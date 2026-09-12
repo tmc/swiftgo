@@ -40,7 +40,7 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		// differentiated, because the Data receiver generated into the
 		// same package carries a scalar count property for the row to
 		// compare.
-		"Foundation": {15, 9},
+		"Foundation": {31, 25},
 		"Symbols":    {68, 0},
 		// 8/0 on the slice's own branch. On the integration branch the
 		// throwing-initializer slice admits the four ML-DSA/ML-KEM
@@ -54,7 +54,7 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		"CryptoKit":         {12, 6},
 		"RealityFoundation": {4, 0},
 		"SwiftData":         {2, 0},
-		"SwiftUI":           {1, 0},
+		"SwiftUI":           {2, 0},
 	}
 	total := ownedPropertyDisclosure{}
 	for fw, w := range want {
@@ -82,8 +82,8 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		total.admitted += got.admitted
 		total.differentiated += got.differentiated
 	}
-	if total != (ownedPropertyDisclosure{102, 15}) {
-		t.Errorf("total admitted/differentiated = %d/%d, want 102/15", total.admitted, total.differentiated)
+	if total != (ownedPropertyDisclosure{119, 31}) {
+		t.Errorf("total admitted/differentiated = %d/%d, want 119/31", total.admitted, total.differentiated)
 	}
 }
 

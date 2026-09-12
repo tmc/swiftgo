@@ -7641,9 +7641,9 @@ func (v *SymmetricKeySize) Close() error {
 //	deriveKey: generic receiver parent
 //	deriveKey: generic receiver parent
 //	description: property accessor is unresolved or unsupported
+//	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
-//	description: unsupported-shape: member of extension CryptoKit.SharedSecret; extension has conformance
 //	encapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	encapsulate: receiver method is ambiguous or unsupported
 //	encapsulate: receiver method is ambiguous or unsupported

@@ -51,7 +51,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 431)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 435)
 
 	type row struct {
 		reason string
@@ -136,8 +136,8 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// 18 -> 9. The drops sum to 118 with no residue.
 		"extension target is generic":           60,
 		"extension target is protocol":          123,
-		"extension target missing or ambiguous": 2,
-		"extension with conformance":            107,
+		"extension target missing or ambiguous": 7,
+		"extension with conformance":            97,
 		"extension with where clause":           75,
 		"frozen receiver":                       146,
 		"generic parameter metadata":            194,
@@ -166,7 +166,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"parameter type lowering":           60,
 		"protocol witness dispatch":         25,
 		"receiver inheritance":              3,
-		"receiver initializer selection":    157,
+		"receiver initializer selection":    155,
 		"receiver inout storage":            40,
 		"receiver method selection":         54,
 		// 38 -> 40: 2 SwiftUI failable inits on enum parents now visible.
@@ -196,7 +196,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// -> 463, and "noreturn result" is the family they land in.
 		"noreturn result":                      10, // MEASURE
 		"receiver property accessor selection": 111,
-		"receiver property type lowering":      463,
+		"receiver property type lowering":      462,
 		"result type lowering":                 2,
 		"static member metatype":               29,
 		"subscript receiver":                   9,
@@ -219,7 +219,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// (679 -> 776). Refused stays 5732 and the families still sum
 		// to it, so nothing landed outside the histogram.
 		"top-level kind is not a function":  776,
-		"unmeasured standard type lowering": 10,
+		"unmeasured standard type lowering": 14,
 		"unnamed declaration":               1,
 		"unsupported scalar or vector type": 10,
 		// The static surface (docs/specs/static-surface-by-metadata-2026-09-02.md):

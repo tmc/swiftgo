@@ -61,6 +61,21 @@ func swiftVerifyAffineTransformHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyAttributeContainerDescription() string {
+	v, err := lib.NewAttributeContainer()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyAttributedStringLocalizationOptionsInflect() string {
 	v, err := lib.NewAttributedStringLocalizationOptions()
 	if err != nil {
@@ -166,6 +181,21 @@ func swiftVerifyAttributedStringMarkdownSourcePositionHashValue(a0 int, a1 int, 
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyAttributedSubstringDescription() string {
+	v, err := lib.NewAttributedSubstring()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCalendarRecurrenceRuleMonthIndex(a0 int, a1 bool) string {
 	v, err := lib.NewCalendarRecurrenceRuleMonthWithArg0IsLeap(a0, a1)
 	if err != nil {
@@ -218,12 +248,86 @@ func swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount(a0 string) st
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyCharacterSetInvertedDescription(a0 string) string {
+	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Inverted()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription(a0 string) string {
+	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Inverted()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetHashValue(a0 string) string {
 	v, err := lib.NewCharacterSetWithCharactersIn(a0)
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetDescription(a0 string) string {
+	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetDebugDescription(a0 string) string {
+	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -787,6 +891,36 @@ func swiftVerifyDateHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyDateDebugDescription() string {
+	v, err := lib.NewDateWithDefault()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateDescription() string {
+	v, err := lib.NewDateWithDefault()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyDateComponentsHTTPFormatStyleHashValue() string {
 	v, err := lib.NewDateComponentsHTTPFormatStyle()
 	if err != nil {
@@ -847,6 +981,36 @@ func swiftVerifyDateIntervalHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyDateIntervalDescription() string {
+	v, err := lib.NewDateInterval()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateIntervalDebugDescription() string {
+	v, err := lib.NewDateInterval()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyIndexPathCount() string {
 	v, err := lib.NewIndexPath()
 	if err != nil {
@@ -868,6 +1032,36 @@ func swiftVerifyIndexPathHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyIndexPathDescription() string {
+	v, err := lib.NewIndexPath()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyIndexPathDebugDescription() string {
+	v, err := lib.NewIndexPath()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -913,6 +1107,36 @@ func swiftVerifyIndexSetHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyIndexSetDescription() string {
+	v, err := lib.NewIndexSet()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyIndexSetDebugDescription() string {
+	v, err := lib.NewIndexSet()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -989,6 +1213,62 @@ func swiftVerifyLocaleVariantCode(a0 string) string {
 	}
 	got, err := v.VariantCode()
 	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ExemplarCharacterSet()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDebugDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ExemplarCharacterSet()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
@@ -1355,6 +1635,36 @@ func swiftVerifyLocaleHashValue(a0 string) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyLocaleDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleDebugDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyLocaleCollationDebugDescription(a0 string) string {
 	v, err := lib.NewLocaleCollationWithArg0(a0)
 	if err != nil {
@@ -1712,6 +2022,44 @@ func swiftVerifyMorphologyCustomPronounHashValue() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyPersonNameComponentsDescription(a0 string) string {
+	v, err := lib.NewPersonNameComponentsWithArg0(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func swiftVerifyPersonNameComponentsDebugDescription(a0 string) string {
+	v, err := lib.NewPersonNameComponentsWithArg0(a0)
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		return "threw"
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
 }
 
 func swiftVerifyPersonNameComponentsParseStrategyHashValue() string {
@@ -2244,6 +2592,62 @@ func swiftVerifyOwnedPropertyURLBaseURLPathExtension(a0 string) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLBaseURLDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLDebugDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
@@ -2584,6 +2988,50 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension(a0 string) string {
 		panic(err)
 	}
 	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -3158,6 +3606,50 @@ func swiftVerifyOwnedPropertyURLStandardizedPathExtension(a0 string) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLStandardizedDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedDebugDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
@@ -3510,12 +4002,86 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension(a0 string) stri
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLStandardizedFileURLDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLHashValue(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDebugDescription(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -3973,6 +4539,62 @@ func swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLComponentsUrlDescription() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlDebugDescription() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLComponentsString() string {
 	v, err := lib.NewURLComponents()
 	if err != nil {
@@ -3994,6 +4616,36 @@ func swiftVerifyURLComponentsHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsDescription() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsDebugDescription() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -4280,6 +4932,62 @@ func swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeInter
 		panic(err)
 	}
 	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AttributeModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AttributeModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
 }
 
 func swiftVerifyURLResourceValuesLinkCount() string {
@@ -4745,6 +5453,62 @@ func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() str
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -5193,6 +5957,62 @@ func swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesTypeIdentifier() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -5485,6 +6305,62 @@ func swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSi
 		panic(err)
 	}
 	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AddedToDirectoryDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AddedToDirectoryDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
 }
 
 func swiftVerifyURLResourceValuesMayHaveExtendedAttributes() string {
@@ -6066,6 +6942,62 @@ func swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinc
 	return swiftFloat(got)
 }
 
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeCreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeCreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -6514,6 +7446,62 @@ func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtensio
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesVolumeUUIDString() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -6844,6 +7832,118 @@ func swiftVerifyURLResourceValuesUbiquitousItemIsShared() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.UbiquitousSharedItemOwnerNameComponents()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.UbiquitousSharedItemOwnerNameComponents()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.UbiquitousSharedItemMostRecentEditorNameComponents()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.UbiquitousSharedItemMostRecentEditorNameComponents()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesFileSize() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -7004,6 +8104,48 @@ func TestDifferential(t *testing.T) {
 		Flags:  nil,
 		Env:    nil,
 	}, []swiftgen.Case{
+		{Name: "controlCharacters.description", Swift: "Foundation.CharacterSet.controlCharacters.description", Go: func() string { return swiftVerifyCharacterSetControlCharactersDescription() }},
+		{Name: "controlCharacters.debugDescription", Swift: "Foundation.CharacterSet.controlCharacters.debugDescription", Go: func() string { return swiftVerifyCharacterSetControlCharactersDebugDescription() }},
+		{Name: "whitespaces.description", Swift: "Foundation.CharacterSet.whitespaces.description", Go: func() string { return swiftVerifyCharacterSetWhitespacesDescription() }},
+		{Name: "whitespaces.debugDescription", Swift: "Foundation.CharacterSet.whitespaces.debugDescription", Go: func() string { return swiftVerifyCharacterSetWhitespacesDebugDescription() }},
+		{Name: "whitespacesAndNewlines.description", Swift: "Foundation.CharacterSet.whitespacesAndNewlines.description", Go: func() string { return swiftVerifyCharacterSetWhitespacesAndNewlinesDescription() }},
+		{Name: "whitespacesAndNewlines.debugDescription", Swift: "Foundation.CharacterSet.whitespacesAndNewlines.debugDescription", Go: func() string { return swiftVerifyCharacterSetWhitespacesAndNewlinesDebugDescription() }},
+		{Name: "decimalDigits.description", Swift: "Foundation.CharacterSet.decimalDigits.description", Go: func() string { return swiftVerifyCharacterSetDecimalDigitsDescription() }},
+		{Name: "decimalDigits.debugDescription", Swift: "Foundation.CharacterSet.decimalDigits.debugDescription", Go: func() string { return swiftVerifyCharacterSetDecimalDigitsDebugDescription() }},
+		{Name: "letters.description", Swift: "Foundation.CharacterSet.letters.description", Go: func() string { return swiftVerifyCharacterSetLettersDescription() }},
+		{Name: "letters.debugDescription", Swift: "Foundation.CharacterSet.letters.debugDescription", Go: func() string { return swiftVerifyCharacterSetLettersDebugDescription() }},
+		{Name: "lowercaseLetters.description", Swift: "Foundation.CharacterSet.lowercaseLetters.description", Go: func() string { return swiftVerifyCharacterSetLowercaseLettersDescription() }},
+		{Name: "lowercaseLetters.debugDescription", Swift: "Foundation.CharacterSet.lowercaseLetters.debugDescription", Go: func() string { return swiftVerifyCharacterSetLowercaseLettersDebugDescription() }},
+		{Name: "uppercaseLetters.description", Swift: "Foundation.CharacterSet.uppercaseLetters.description", Go: func() string { return swiftVerifyCharacterSetUppercaseLettersDescription() }},
+		{Name: "uppercaseLetters.debugDescription", Swift: "Foundation.CharacterSet.uppercaseLetters.debugDescription", Go: func() string { return swiftVerifyCharacterSetUppercaseLettersDebugDescription() }},
+		{Name: "nonBaseCharacters.description", Swift: "Foundation.CharacterSet.nonBaseCharacters.description", Go: func() string { return swiftVerifyCharacterSetNonBaseCharactersDescription() }},
+		{Name: "nonBaseCharacters.debugDescription", Swift: "Foundation.CharacterSet.nonBaseCharacters.debugDescription", Go: func() string { return swiftVerifyCharacterSetNonBaseCharactersDebugDescription() }},
+		{Name: "alphanumerics.description", Swift: "Foundation.CharacterSet.alphanumerics.description", Go: func() string { return swiftVerifyCharacterSetAlphanumericsDescription() }},
+		{Name: "alphanumerics.debugDescription", Swift: "Foundation.CharacterSet.alphanumerics.debugDescription", Go: func() string { return swiftVerifyCharacterSetAlphanumericsDebugDescription() }},
+		{Name: "decomposables.description", Swift: "Foundation.CharacterSet.decomposables.description", Go: func() string { return swiftVerifyCharacterSetDecomposablesDescription() }},
+		{Name: "decomposables.debugDescription", Swift: "Foundation.CharacterSet.decomposables.debugDescription", Go: func() string { return swiftVerifyCharacterSetDecomposablesDebugDescription() }},
+		{Name: "illegalCharacters.description", Swift: "Foundation.CharacterSet.illegalCharacters.description", Go: func() string { return swiftVerifyCharacterSetIllegalCharactersDescription() }},
+		{Name: "illegalCharacters.debugDescription", Swift: "Foundation.CharacterSet.illegalCharacters.debugDescription", Go: func() string { return swiftVerifyCharacterSetIllegalCharactersDebugDescription() }},
+		{Name: "punctuationCharacters.description", Swift: "Foundation.CharacterSet.punctuationCharacters.description", Go: func() string { return swiftVerifyCharacterSetPunctuationCharactersDescription() }},
+		{Name: "punctuationCharacters.debugDescription", Swift: "Foundation.CharacterSet.punctuationCharacters.debugDescription", Go: func() string { return swiftVerifyCharacterSetPunctuationCharactersDebugDescription() }},
+		{Name: "capitalizedLetters.description", Swift: "Foundation.CharacterSet.capitalizedLetters.description", Go: func() string { return swiftVerifyCharacterSetCapitalizedLettersDescription() }},
+		{Name: "capitalizedLetters.debugDescription", Swift: "Foundation.CharacterSet.capitalizedLetters.debugDescription", Go: func() string { return swiftVerifyCharacterSetCapitalizedLettersDebugDescription() }},
+		{Name: "symbols.description", Swift: "Foundation.CharacterSet.symbols.description", Go: func() string { return swiftVerifyCharacterSetSymbolsDescription() }},
+		{Name: "symbols.debugDescription", Swift: "Foundation.CharacterSet.symbols.debugDescription", Go: func() string { return swiftVerifyCharacterSetSymbolsDebugDescription() }},
+		{Name: "newlines.description", Swift: "Foundation.CharacterSet.newlines.description", Go: func() string { return swiftVerifyCharacterSetNewlinesDescription() }},
+		{Name: "newlines.debugDescription", Swift: "Foundation.CharacterSet.newlines.debugDescription", Go: func() string { return swiftVerifyCharacterSetNewlinesDebugDescription() }},
+		{Name: "urlUserAllowed.description", Swift: "Foundation.CharacterSet.urlUserAllowed.description", Go: func() string { return swiftVerifyCharacterSetUrlUserAllowedDescription() }},
+		{Name: "urlUserAllowed.debugDescription", Swift: "Foundation.CharacterSet.urlUserAllowed.debugDescription", Go: func() string { return swiftVerifyCharacterSetUrlUserAllowedDebugDescription() }},
+		{Name: "urlPasswordAllowed.description", Swift: "Foundation.CharacterSet.urlPasswordAllowed.description", Go: func() string { return swiftVerifyCharacterSetUrlPasswordAllowedDescription() }},
+		{Name: "urlPasswordAllowed.debugDescription", Swift: "Foundation.CharacterSet.urlPasswordAllowed.debugDescription", Go: func() string { return swiftVerifyCharacterSetUrlPasswordAllowedDebugDescription() }},
+		{Name: "urlHostAllowed.description", Swift: "Foundation.CharacterSet.urlHostAllowed.description", Go: func() string { return swiftVerifyCharacterSetUrlHostAllowedDescription() }},
+		{Name: "urlHostAllowed.debugDescription", Swift: "Foundation.CharacterSet.urlHostAllowed.debugDescription", Go: func() string { return swiftVerifyCharacterSetUrlHostAllowedDebugDescription() }},
+		{Name: "urlPathAllowed.description", Swift: "Foundation.CharacterSet.urlPathAllowed.description", Go: func() string { return swiftVerifyCharacterSetUrlPathAllowedDescription() }},
+		{Name: "urlPathAllowed.debugDescription", Swift: "Foundation.CharacterSet.urlPathAllowed.debugDescription", Go: func() string { return swiftVerifyCharacterSetUrlPathAllowedDebugDescription() }},
+		{Name: "urlQueryAllowed.description", Swift: "Foundation.CharacterSet.urlQueryAllowed.description", Go: func() string { return swiftVerifyCharacterSetUrlQueryAllowedDescription() }},
+		{Name: "urlQueryAllowed.debugDescription", Swift: "Foundation.CharacterSet.urlQueryAllowed.debugDescription", Go: func() string { return swiftVerifyCharacterSetUrlQueryAllowedDebugDescription() }},
+		{Name: "urlFragmentAllowed.description", Swift: "Foundation.CharacterSet.urlFragmentAllowed.description", Go: func() string { return swiftVerifyCharacterSetUrlFragmentAllowedDescription() }},
+		{Name: "urlFragmentAllowed.debugDescription", Swift: "Foundation.CharacterSet.urlFragmentAllowed.debugDescription", Go: func() string { return swiftVerifyCharacterSetUrlFragmentAllowedDebugDescription() }},
 		{
 			Name:  "errorDomain/0",
 			Swift: "Foundation.MachError.errorDomain",
@@ -7332,6 +8474,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "autoupdatingCurrent.quotationEndDelimiter", Swift: "Foundation.Locale.autoupdatingCurrent.quotationEndDelimiter", Go: func() string { return swiftVerifyLocaleAutoupdatingCurrentQuotationEndDelimiter() }},
 		{Name: "autoupdatingCurrent.alternateQuotationBeginDelimiter", Swift: "Foundation.Locale.autoupdatingCurrent.alternateQuotationBeginDelimiter", Go: func() string { return swiftVerifyLocaleAutoupdatingCurrentAlternateQuotationBeginDelimiter() }},
 		{Name: "autoupdatingCurrent.alternateQuotationEndDelimiter", Swift: "Foundation.Locale.autoupdatingCurrent.alternateQuotationEndDelimiter", Go: func() string { return swiftVerifyLocaleAutoupdatingCurrentAlternateQuotationEndDelimiter() }},
+		{Name: "autoupdatingCurrent.description", Swift: "Foundation.Locale.autoupdatingCurrent.description", Go: func() string { return swiftVerifyLocaleAutoupdatingCurrentDescription() }},
+		{Name: "autoupdatingCurrent.debugDescription", Swift: "Foundation.Locale.autoupdatingCurrent.debugDescription", Go: func() string { return swiftVerifyLocaleAutoupdatingCurrentDebugDescription() }},
 		{Name: "current.identifier", Swift: "Foundation.Locale.current.identifier", Go: func() string { return swiftVerifyLocaleCurrentIdentifier() }},
 		{Name: "current.languageCode", Swift: "Foundation.Locale.current.languageCode", Go: func() string { return swiftVerifyLocaleCurrentLanguageCode() }},
 		{Name: "current.regionCode", Swift: "Foundation.Locale.current.regionCode", Go: func() string { return swiftVerifyLocaleCurrentRegionCode() }},
@@ -7348,6 +8492,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "current.quotationEndDelimiter", Swift: "Foundation.Locale.current.quotationEndDelimiter", Go: func() string { return swiftVerifyLocaleCurrentQuotationEndDelimiter() }},
 		{Name: "current.alternateQuotationBeginDelimiter", Swift: "Foundation.Locale.current.alternateQuotationBeginDelimiter", Go: func() string { return swiftVerifyLocaleCurrentAlternateQuotationBeginDelimiter() }},
 		{Name: "current.alternateQuotationEndDelimiter", Swift: "Foundation.Locale.current.alternateQuotationEndDelimiter", Go: func() string { return swiftVerifyLocaleCurrentAlternateQuotationEndDelimiter() }},
+		{Name: "current.description", Swift: "Foundation.Locale.current.description", Go: func() string { return swiftVerifyLocaleCurrentDescription() }},
+		{Name: "current.debugDescription", Swift: "Foundation.Locale.current.debugDescription", Go: func() string { return swiftVerifyLocaleCurrentDebugDescription() }},
 		{
 			Name:  "canonicalIdentifier/0",
 			Swift: "Foundation.Locale.canonicalIdentifier(from: \"\")",
@@ -7466,7 +8612,11 @@ func TestDifferential(t *testing.T) {
 			Swift: "Foundation.TimeZone.timeZoneDataVersion",
 			Go:    func() string { return swiftVerifyTimeZoneTimeZoneDataVersion() },
 		},
+		{Name: "current.debugDescription", Swift: "Foundation.TimeZone.current.debugDescription", Go: func() string { return swiftVerifyTimeZoneCurrentDebugDescription() }},
+		{Name: "current.description", Swift: "Foundation.TimeZone.current.description", Go: func() string { return swiftVerifyTimeZoneCurrentDescription() }},
 		{Name: "current.identifier", Swift: "Foundation.TimeZone.current.identifier", Go: func() string { return swiftVerifyTimeZoneCurrentIdentifier() }},
+		{Name: "autoupdatingCurrent.debugDescription", Swift: "Foundation.TimeZone.autoupdatingCurrent.debugDescription", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentDebugDescription() }},
+		{Name: "autoupdatingCurrent.description", Swift: "Foundation.TimeZone.autoupdatingCurrent.description", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentDescription() }},
 		{Name: "autoupdatingCurrent.identifier", Swift: "Foundation.TimeZone.autoupdatingCurrent.identifier", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentIdentifier() }},
 		{Name: "currentDirectory.absoluteString", Swift: "Foundation.URL.currentDirectory().absoluteString", Go: func() string { return swiftVerifyURLCurrentDirectoryAbsoluteString() }},
 		{Name: "currentDirectory.absoluteString", Swift: "Foundation.URL.currentDirectory().absoluteString", Go: func() string { return swiftVerifyURLCurrentDirectoryAbsoluteString() }},
@@ -7564,6 +8714,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "currentDirectory.pathExtension", Swift: "Foundation.URL.currentDirectory().pathExtension", Go: func() string { return swiftVerifyURLCurrentDirectoryPathExtension() }},
 		{Name: "currentDirectory.pathExtension", Swift: "Foundation.URL.currentDirectory().pathExtension", Go: func() string { return swiftVerifyURLCurrentDirectoryPathExtension() }},
 		{Name: "currentDirectory.pathExtension", Swift: "Foundation.URL.currentDirectory().pathExtension", Go: func() string { return swiftVerifyURLCurrentDirectoryPathExtension() }},
+		{Name: "currentDirectory.description", Swift: "Foundation.URL.currentDirectory().description", Go: func() string { return swiftVerifyURLCurrentDirectoryDescription() }},
+		{Name: "currentDirectory.description", Swift: "Foundation.URL.currentDirectory().description", Go: func() string { return swiftVerifyURLCurrentDirectoryDescription() }},
+		{Name: "currentDirectory.description", Swift: "Foundation.URL.currentDirectory().description", Go: func() string { return swiftVerifyURLCurrentDirectoryDescription() }},
+		{Name: "currentDirectory.description", Swift: "Foundation.URL.currentDirectory().description", Go: func() string { return swiftVerifyURLCurrentDirectoryDescription() }},
+		{Name: "currentDirectory.description", Swift: "Foundation.URL.currentDirectory().description", Go: func() string { return swiftVerifyURLCurrentDirectoryDescription() }},
+		{Name: "currentDirectory.description", Swift: "Foundation.URL.currentDirectory().description", Go: func() string { return swiftVerifyURLCurrentDirectoryDescription() }},
+		{Name: "currentDirectory.debugDescription", Swift: "Foundation.URL.currentDirectory().debugDescription", Go: func() string { return swiftVerifyURLCurrentDirectoryDebugDescription() }},
+		{Name: "currentDirectory.debugDescription", Swift: "Foundation.URL.currentDirectory().debugDescription", Go: func() string { return swiftVerifyURLCurrentDirectoryDebugDescription() }},
+		{Name: "currentDirectory.debugDescription", Swift: "Foundation.URL.currentDirectory().debugDescription", Go: func() string { return swiftVerifyURLCurrentDirectoryDebugDescription() }},
+		{Name: "currentDirectory.debugDescription", Swift: "Foundation.URL.currentDirectory().debugDescription", Go: func() string { return swiftVerifyURLCurrentDirectoryDebugDescription() }},
+		{Name: "currentDirectory.debugDescription", Swift: "Foundation.URL.currentDirectory().debugDescription", Go: func() string { return swiftVerifyURLCurrentDirectoryDebugDescription() }},
+		{Name: "currentDirectory.debugDescription", Swift: "Foundation.URL.currentDirectory().debugDescription", Go: func() string { return swiftVerifyURLCurrentDirectoryDebugDescription() }},
 		{Name: "homeDirectory.absoluteString", Swift: "Foundation.URL.homeDirectory.absoluteString", Go: func() string { return swiftVerifyURLHomeDirectoryAbsoluteString() }},
 		{Name: "homeDirectory.relativeString", Swift: "Foundation.URL.homeDirectory.relativeString", Go: func() string { return swiftVerifyURLHomeDirectoryRelativeString() }},
 		{Name: "homeDirectory.scheme", Swift: "Foundation.URL.homeDirectory.scheme", Go: func() string { return swiftVerifyURLHomeDirectoryScheme() }},
@@ -7580,6 +8742,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "homeDirectory.pathComponents", Swift: "Foundation.URL.homeDirectory.pathComponents", Go: func() string { return swiftVerifyURLHomeDirectoryPathComponents() }},
 		{Name: "homeDirectory.lastPathComponent", Swift: "Foundation.URL.homeDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLHomeDirectoryLastPathComponent() }},
 		{Name: "homeDirectory.pathExtension", Swift: "Foundation.URL.homeDirectory.pathExtension", Go: func() string { return swiftVerifyURLHomeDirectoryPathExtension() }},
+		{Name: "homeDirectory.description", Swift: "Foundation.URL.homeDirectory.description", Go: func() string { return swiftVerifyURLHomeDirectoryDescription() }},
+		{Name: "homeDirectory.debugDescription", Swift: "Foundation.URL.homeDirectory.debugDescription", Go: func() string { return swiftVerifyURLHomeDirectoryDebugDescription() }},
 		{Name: "temporaryDirectory.absoluteString", Swift: "Foundation.URL.temporaryDirectory.absoluteString", Go: func() string { return swiftVerifyURLTemporaryDirectoryAbsoluteString() }},
 		{Name: "temporaryDirectory.relativeString", Swift: "Foundation.URL.temporaryDirectory.relativeString", Go: func() string { return swiftVerifyURLTemporaryDirectoryRelativeString() }},
 		{Name: "temporaryDirectory.scheme", Swift: "Foundation.URL.temporaryDirectory.scheme", Go: func() string { return swiftVerifyURLTemporaryDirectoryScheme() }},
@@ -7596,6 +8760,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "temporaryDirectory.pathComponents", Swift: "Foundation.URL.temporaryDirectory.pathComponents", Go: func() string { return swiftVerifyURLTemporaryDirectoryPathComponents() }},
 		{Name: "temporaryDirectory.lastPathComponent", Swift: "Foundation.URL.temporaryDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLTemporaryDirectoryLastPathComponent() }},
 		{Name: "temporaryDirectory.pathExtension", Swift: "Foundation.URL.temporaryDirectory.pathExtension", Go: func() string { return swiftVerifyURLTemporaryDirectoryPathExtension() }},
+		{Name: "temporaryDirectory.description", Swift: "Foundation.URL.temporaryDirectory.description", Go: func() string { return swiftVerifyURLTemporaryDirectoryDescription() }},
+		{Name: "temporaryDirectory.debugDescription", Swift: "Foundation.URL.temporaryDirectory.debugDescription", Go: func() string { return swiftVerifyURLTemporaryDirectoryDebugDescription() }},
 		{Name: "cachesDirectory.absoluteString", Swift: "Foundation.URL.cachesDirectory.absoluteString", Go: func() string { return swiftVerifyURLCachesDirectoryAbsoluteString() }},
 		{Name: "cachesDirectory.relativeString", Swift: "Foundation.URL.cachesDirectory.relativeString", Go: func() string { return swiftVerifyURLCachesDirectoryRelativeString() }},
 		{Name: "cachesDirectory.scheme", Swift: "Foundation.URL.cachesDirectory.scheme", Go: func() string { return swiftVerifyURLCachesDirectoryScheme() }},
@@ -7612,6 +8778,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "cachesDirectory.pathComponents", Swift: "Foundation.URL.cachesDirectory.pathComponents", Go: func() string { return swiftVerifyURLCachesDirectoryPathComponents() }},
 		{Name: "cachesDirectory.lastPathComponent", Swift: "Foundation.URL.cachesDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLCachesDirectoryLastPathComponent() }},
 		{Name: "cachesDirectory.pathExtension", Swift: "Foundation.URL.cachesDirectory.pathExtension", Go: func() string { return swiftVerifyURLCachesDirectoryPathExtension() }},
+		{Name: "cachesDirectory.description", Swift: "Foundation.URL.cachesDirectory.description", Go: func() string { return swiftVerifyURLCachesDirectoryDescription() }},
+		{Name: "cachesDirectory.debugDescription", Swift: "Foundation.URL.cachesDirectory.debugDescription", Go: func() string { return swiftVerifyURLCachesDirectoryDebugDescription() }},
 		{Name: "applicationDirectory.absoluteString", Swift: "Foundation.URL.applicationDirectory.absoluteString", Go: func() string { return swiftVerifyURLApplicationDirectoryAbsoluteString() }},
 		{Name: "applicationDirectory.relativeString", Swift: "Foundation.URL.applicationDirectory.relativeString", Go: func() string { return swiftVerifyURLApplicationDirectoryRelativeString() }},
 		{Name: "applicationDirectory.scheme", Swift: "Foundation.URL.applicationDirectory.scheme", Go: func() string { return swiftVerifyURLApplicationDirectoryScheme() }},
@@ -7628,6 +8796,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "applicationDirectory.pathComponents", Swift: "Foundation.URL.applicationDirectory.pathComponents", Go: func() string { return swiftVerifyURLApplicationDirectoryPathComponents() }},
 		{Name: "applicationDirectory.lastPathComponent", Swift: "Foundation.URL.applicationDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLApplicationDirectoryLastPathComponent() }},
 		{Name: "applicationDirectory.pathExtension", Swift: "Foundation.URL.applicationDirectory.pathExtension", Go: func() string { return swiftVerifyURLApplicationDirectoryPathExtension() }},
+		{Name: "applicationDirectory.description", Swift: "Foundation.URL.applicationDirectory.description", Go: func() string { return swiftVerifyURLApplicationDirectoryDescription() }},
+		{Name: "applicationDirectory.debugDescription", Swift: "Foundation.URL.applicationDirectory.debugDescription", Go: func() string { return swiftVerifyURLApplicationDirectoryDebugDescription() }},
 		{Name: "libraryDirectory.absoluteString", Swift: "Foundation.URL.libraryDirectory.absoluteString", Go: func() string { return swiftVerifyURLLibraryDirectoryAbsoluteString() }},
 		{Name: "libraryDirectory.relativeString", Swift: "Foundation.URL.libraryDirectory.relativeString", Go: func() string { return swiftVerifyURLLibraryDirectoryRelativeString() }},
 		{Name: "libraryDirectory.scheme", Swift: "Foundation.URL.libraryDirectory.scheme", Go: func() string { return swiftVerifyURLLibraryDirectoryScheme() }},
@@ -7644,6 +8814,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "libraryDirectory.pathComponents", Swift: "Foundation.URL.libraryDirectory.pathComponents", Go: func() string { return swiftVerifyURLLibraryDirectoryPathComponents() }},
 		{Name: "libraryDirectory.lastPathComponent", Swift: "Foundation.URL.libraryDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLLibraryDirectoryLastPathComponent() }},
 		{Name: "libraryDirectory.pathExtension", Swift: "Foundation.URL.libraryDirectory.pathExtension", Go: func() string { return swiftVerifyURLLibraryDirectoryPathExtension() }},
+		{Name: "libraryDirectory.description", Swift: "Foundation.URL.libraryDirectory.description", Go: func() string { return swiftVerifyURLLibraryDirectoryDescription() }},
+		{Name: "libraryDirectory.debugDescription", Swift: "Foundation.URL.libraryDirectory.debugDescription", Go: func() string { return swiftVerifyURLLibraryDirectoryDebugDescription() }},
 		{Name: "userDirectory.absoluteString", Swift: "Foundation.URL.userDirectory.absoluteString", Go: func() string { return swiftVerifyURLUserDirectoryAbsoluteString() }},
 		{Name: "userDirectory.relativeString", Swift: "Foundation.URL.userDirectory.relativeString", Go: func() string { return swiftVerifyURLUserDirectoryRelativeString() }},
 		{Name: "userDirectory.scheme", Swift: "Foundation.URL.userDirectory.scheme", Go: func() string { return swiftVerifyURLUserDirectoryScheme() }},
@@ -7660,6 +8832,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "userDirectory.pathComponents", Swift: "Foundation.URL.userDirectory.pathComponents", Go: func() string { return swiftVerifyURLUserDirectoryPathComponents() }},
 		{Name: "userDirectory.lastPathComponent", Swift: "Foundation.URL.userDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLUserDirectoryLastPathComponent() }},
 		{Name: "userDirectory.pathExtension", Swift: "Foundation.URL.userDirectory.pathExtension", Go: func() string { return swiftVerifyURLUserDirectoryPathExtension() }},
+		{Name: "userDirectory.description", Swift: "Foundation.URL.userDirectory.description", Go: func() string { return swiftVerifyURLUserDirectoryDescription() }},
+		{Name: "userDirectory.debugDescription", Swift: "Foundation.URL.userDirectory.debugDescription", Go: func() string { return swiftVerifyURLUserDirectoryDebugDescription() }},
 		{Name: "documentsDirectory.absoluteString", Swift: "Foundation.URL.documentsDirectory.absoluteString", Go: func() string { return swiftVerifyURLDocumentsDirectoryAbsoluteString() }},
 		{Name: "documentsDirectory.relativeString", Swift: "Foundation.URL.documentsDirectory.relativeString", Go: func() string { return swiftVerifyURLDocumentsDirectoryRelativeString() }},
 		{Name: "documentsDirectory.scheme", Swift: "Foundation.URL.documentsDirectory.scheme", Go: func() string { return swiftVerifyURLDocumentsDirectoryScheme() }},
@@ -7676,6 +8850,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "documentsDirectory.pathComponents", Swift: "Foundation.URL.documentsDirectory.pathComponents", Go: func() string { return swiftVerifyURLDocumentsDirectoryPathComponents() }},
 		{Name: "documentsDirectory.lastPathComponent", Swift: "Foundation.URL.documentsDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLDocumentsDirectoryLastPathComponent() }},
 		{Name: "documentsDirectory.pathExtension", Swift: "Foundation.URL.documentsDirectory.pathExtension", Go: func() string { return swiftVerifyURLDocumentsDirectoryPathExtension() }},
+		{Name: "documentsDirectory.description", Swift: "Foundation.URL.documentsDirectory.description", Go: func() string { return swiftVerifyURLDocumentsDirectoryDescription() }},
+		{Name: "documentsDirectory.debugDescription", Swift: "Foundation.URL.documentsDirectory.debugDescription", Go: func() string { return swiftVerifyURLDocumentsDirectoryDebugDescription() }},
 		{Name: "desktopDirectory.absoluteString", Swift: "Foundation.URL.desktopDirectory.absoluteString", Go: func() string { return swiftVerifyURLDesktopDirectoryAbsoluteString() }},
 		{Name: "desktopDirectory.relativeString", Swift: "Foundation.URL.desktopDirectory.relativeString", Go: func() string { return swiftVerifyURLDesktopDirectoryRelativeString() }},
 		{Name: "desktopDirectory.scheme", Swift: "Foundation.URL.desktopDirectory.scheme", Go: func() string { return swiftVerifyURLDesktopDirectoryScheme() }},
@@ -7692,6 +8868,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "desktopDirectory.pathComponents", Swift: "Foundation.URL.desktopDirectory.pathComponents", Go: func() string { return swiftVerifyURLDesktopDirectoryPathComponents() }},
 		{Name: "desktopDirectory.lastPathComponent", Swift: "Foundation.URL.desktopDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLDesktopDirectoryLastPathComponent() }},
 		{Name: "desktopDirectory.pathExtension", Swift: "Foundation.URL.desktopDirectory.pathExtension", Go: func() string { return swiftVerifyURLDesktopDirectoryPathExtension() }},
+		{Name: "desktopDirectory.description", Swift: "Foundation.URL.desktopDirectory.description", Go: func() string { return swiftVerifyURLDesktopDirectoryDescription() }},
+		{Name: "desktopDirectory.debugDescription", Swift: "Foundation.URL.desktopDirectory.debugDescription", Go: func() string { return swiftVerifyURLDesktopDirectoryDebugDescription() }},
 		{Name: "applicationSupportDirectory.absoluteString", Swift: "Foundation.URL.applicationSupportDirectory.absoluteString", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryAbsoluteString() }},
 		{Name: "applicationSupportDirectory.relativeString", Swift: "Foundation.URL.applicationSupportDirectory.relativeString", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryRelativeString() }},
 		{Name: "applicationSupportDirectory.scheme", Swift: "Foundation.URL.applicationSupportDirectory.scheme", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryScheme() }},
@@ -7708,6 +8886,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "applicationSupportDirectory.pathComponents", Swift: "Foundation.URL.applicationSupportDirectory.pathComponents", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryPathComponents() }},
 		{Name: "applicationSupportDirectory.lastPathComponent", Swift: "Foundation.URL.applicationSupportDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryLastPathComponent() }},
 		{Name: "applicationSupportDirectory.pathExtension", Swift: "Foundation.URL.applicationSupportDirectory.pathExtension", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryPathExtension() }},
+		{Name: "applicationSupportDirectory.description", Swift: "Foundation.URL.applicationSupportDirectory.description", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryDescription() }},
+		{Name: "applicationSupportDirectory.debugDescription", Swift: "Foundation.URL.applicationSupportDirectory.debugDescription", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryDebugDescription() }},
 		{Name: "downloadsDirectory.absoluteString", Swift: "Foundation.URL.downloadsDirectory.absoluteString", Go: func() string { return swiftVerifyURLDownloadsDirectoryAbsoluteString() }},
 		{Name: "downloadsDirectory.relativeString", Swift: "Foundation.URL.downloadsDirectory.relativeString", Go: func() string { return swiftVerifyURLDownloadsDirectoryRelativeString() }},
 		{Name: "downloadsDirectory.scheme", Swift: "Foundation.URL.downloadsDirectory.scheme", Go: func() string { return swiftVerifyURLDownloadsDirectoryScheme() }},
@@ -7724,6 +8904,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "downloadsDirectory.pathComponents", Swift: "Foundation.URL.downloadsDirectory.pathComponents", Go: func() string { return swiftVerifyURLDownloadsDirectoryPathComponents() }},
 		{Name: "downloadsDirectory.lastPathComponent", Swift: "Foundation.URL.downloadsDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLDownloadsDirectoryLastPathComponent() }},
 		{Name: "downloadsDirectory.pathExtension", Swift: "Foundation.URL.downloadsDirectory.pathExtension", Go: func() string { return swiftVerifyURLDownloadsDirectoryPathExtension() }},
+		{Name: "downloadsDirectory.description", Swift: "Foundation.URL.downloadsDirectory.description", Go: func() string { return swiftVerifyURLDownloadsDirectoryDescription() }},
+		{Name: "downloadsDirectory.debugDescription", Swift: "Foundation.URL.downloadsDirectory.debugDescription", Go: func() string { return swiftVerifyURLDownloadsDirectoryDebugDescription() }},
 		{Name: "moviesDirectory.absoluteString", Swift: "Foundation.URL.moviesDirectory.absoluteString", Go: func() string { return swiftVerifyURLMoviesDirectoryAbsoluteString() }},
 		{Name: "moviesDirectory.relativeString", Swift: "Foundation.URL.moviesDirectory.relativeString", Go: func() string { return swiftVerifyURLMoviesDirectoryRelativeString() }},
 		{Name: "moviesDirectory.scheme", Swift: "Foundation.URL.moviesDirectory.scheme", Go: func() string { return swiftVerifyURLMoviesDirectoryScheme() }},
@@ -7740,6 +8922,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "moviesDirectory.pathComponents", Swift: "Foundation.URL.moviesDirectory.pathComponents", Go: func() string { return swiftVerifyURLMoviesDirectoryPathComponents() }},
 		{Name: "moviesDirectory.lastPathComponent", Swift: "Foundation.URL.moviesDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLMoviesDirectoryLastPathComponent() }},
 		{Name: "moviesDirectory.pathExtension", Swift: "Foundation.URL.moviesDirectory.pathExtension", Go: func() string { return swiftVerifyURLMoviesDirectoryPathExtension() }},
+		{Name: "moviesDirectory.description", Swift: "Foundation.URL.moviesDirectory.description", Go: func() string { return swiftVerifyURLMoviesDirectoryDescription() }},
+		{Name: "moviesDirectory.debugDescription", Swift: "Foundation.URL.moviesDirectory.debugDescription", Go: func() string { return swiftVerifyURLMoviesDirectoryDebugDescription() }},
 		{Name: "musicDirectory.absoluteString", Swift: "Foundation.URL.musicDirectory.absoluteString", Go: func() string { return swiftVerifyURLMusicDirectoryAbsoluteString() }},
 		{Name: "musicDirectory.relativeString", Swift: "Foundation.URL.musicDirectory.relativeString", Go: func() string { return swiftVerifyURLMusicDirectoryRelativeString() }},
 		{Name: "musicDirectory.scheme", Swift: "Foundation.URL.musicDirectory.scheme", Go: func() string { return swiftVerifyURLMusicDirectoryScheme() }},
@@ -7756,6 +8940,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "musicDirectory.pathComponents", Swift: "Foundation.URL.musicDirectory.pathComponents", Go: func() string { return swiftVerifyURLMusicDirectoryPathComponents() }},
 		{Name: "musicDirectory.lastPathComponent", Swift: "Foundation.URL.musicDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLMusicDirectoryLastPathComponent() }},
 		{Name: "musicDirectory.pathExtension", Swift: "Foundation.URL.musicDirectory.pathExtension", Go: func() string { return swiftVerifyURLMusicDirectoryPathExtension() }},
+		{Name: "musicDirectory.description", Swift: "Foundation.URL.musicDirectory.description", Go: func() string { return swiftVerifyURLMusicDirectoryDescription() }},
+		{Name: "musicDirectory.debugDescription", Swift: "Foundation.URL.musicDirectory.debugDescription", Go: func() string { return swiftVerifyURLMusicDirectoryDebugDescription() }},
 		{Name: "picturesDirectory.absoluteString", Swift: "Foundation.URL.picturesDirectory.absoluteString", Go: func() string { return swiftVerifyURLPicturesDirectoryAbsoluteString() }},
 		{Name: "picturesDirectory.relativeString", Swift: "Foundation.URL.picturesDirectory.relativeString", Go: func() string { return swiftVerifyURLPicturesDirectoryRelativeString() }},
 		{Name: "picturesDirectory.scheme", Swift: "Foundation.URL.picturesDirectory.scheme", Go: func() string { return swiftVerifyURLPicturesDirectoryScheme() }},
@@ -7772,6 +8958,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "picturesDirectory.pathComponents", Swift: "Foundation.URL.picturesDirectory.pathComponents", Go: func() string { return swiftVerifyURLPicturesDirectoryPathComponents() }},
 		{Name: "picturesDirectory.lastPathComponent", Swift: "Foundation.URL.picturesDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLPicturesDirectoryLastPathComponent() }},
 		{Name: "picturesDirectory.pathExtension", Swift: "Foundation.URL.picturesDirectory.pathExtension", Go: func() string { return swiftVerifyURLPicturesDirectoryPathExtension() }},
+		{Name: "picturesDirectory.description", Swift: "Foundation.URL.picturesDirectory.description", Go: func() string { return swiftVerifyURLPicturesDirectoryDescription() }},
+		{Name: "picturesDirectory.debugDescription", Swift: "Foundation.URL.picturesDirectory.debugDescription", Go: func() string { return swiftVerifyURLPicturesDirectoryDebugDescription() }},
 		{Name: "sharedPublicDirectory.absoluteString", Swift: "Foundation.URL.sharedPublicDirectory.absoluteString", Go: func() string { return swiftVerifyURLSharedPublicDirectoryAbsoluteString() }},
 		{Name: "sharedPublicDirectory.relativeString", Swift: "Foundation.URL.sharedPublicDirectory.relativeString", Go: func() string { return swiftVerifyURLSharedPublicDirectoryRelativeString() }},
 		{Name: "sharedPublicDirectory.scheme", Swift: "Foundation.URL.sharedPublicDirectory.scheme", Go: func() string { return swiftVerifyURLSharedPublicDirectoryScheme() }},
@@ -7788,6 +8976,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "sharedPublicDirectory.pathComponents", Swift: "Foundation.URL.sharedPublicDirectory.pathComponents", Go: func() string { return swiftVerifyURLSharedPublicDirectoryPathComponents() }},
 		{Name: "sharedPublicDirectory.lastPathComponent", Swift: "Foundation.URL.sharedPublicDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLSharedPublicDirectoryLastPathComponent() }},
 		{Name: "sharedPublicDirectory.pathExtension", Swift: "Foundation.URL.sharedPublicDirectory.pathExtension", Go: func() string { return swiftVerifyURLSharedPublicDirectoryPathExtension() }},
+		{Name: "sharedPublicDirectory.description", Swift: "Foundation.URL.sharedPublicDirectory.description", Go: func() string { return swiftVerifyURLSharedPublicDirectoryDescription() }},
+		{Name: "sharedPublicDirectory.debugDescription", Swift: "Foundation.URL.sharedPublicDirectory.debugDescription", Go: func() string { return swiftVerifyURLSharedPublicDirectoryDebugDescription() }},
 		{Name: "trashDirectory.absoluteString", Swift: "Foundation.URL.trashDirectory.absoluteString", Go: func() string { return swiftVerifyURLTrashDirectoryAbsoluteString() }},
 		{Name: "trashDirectory.relativeString", Swift: "Foundation.URL.trashDirectory.relativeString", Go: func() string { return swiftVerifyURLTrashDirectoryRelativeString() }},
 		{Name: "trashDirectory.scheme", Swift: "Foundation.URL.trashDirectory.scheme", Go: func() string { return swiftVerifyURLTrashDirectoryScheme() }},
@@ -7804,6 +8994,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "trashDirectory.pathComponents", Swift: "Foundation.URL.trashDirectory.pathComponents", Go: func() string { return swiftVerifyURLTrashDirectoryPathComponents() }},
 		{Name: "trashDirectory.lastPathComponent", Swift: "Foundation.URL.trashDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLTrashDirectoryLastPathComponent() }},
 		{Name: "trashDirectory.pathExtension", Swift: "Foundation.URL.trashDirectory.pathExtension", Go: func() string { return swiftVerifyURLTrashDirectoryPathExtension() }},
+		{Name: "trashDirectory.description", Swift: "Foundation.URL.trashDirectory.description", Go: func() string { return swiftVerifyURLTrashDirectoryDescription() }},
+		{Name: "trashDirectory.debugDescription", Swift: "Foundation.URL.trashDirectory.debugDescription", Go: func() string { return swiftVerifyURLTrashDirectoryDebugDescription() }},
 		{
 			Name:  "timeIntervalBetween1970AndReferenceDate/0",
 			Swift: "Foundation.Date.timeIntervalBetween1970AndReferenceDate",
@@ -7811,8 +9003,12 @@ func TestDifferential(t *testing.T) {
 		},
 		{Name: "distantFuture.timeIntervalSinceReferenceDate", Swift: "Foundation.Date.distantFuture.timeIntervalSinceReferenceDate", Go: func() string { return swiftVerifyDateDistantFutureTimeIntervalSinceReferenceDate() }},
 		{Name: "distantFuture.timeIntervalSince1970", Swift: "Foundation.Date.distantFuture.timeIntervalSince1970", Go: func() string { return swiftVerifyDateDistantFutureTimeIntervalSince1970() }},
+		{Name: "distantFuture.debugDescription", Swift: "Foundation.Date.distantFuture.debugDescription", Go: func() string { return swiftVerifyDateDistantFutureDebugDescription() }},
+		{Name: "distantFuture.description", Swift: "Foundation.Date.distantFuture.description", Go: func() string { return swiftVerifyDateDistantFutureDescription() }},
 		{Name: "distantPast.timeIntervalSinceReferenceDate", Swift: "Foundation.Date.distantPast.timeIntervalSinceReferenceDate", Go: func() string { return swiftVerifyDateDistantPastTimeIntervalSinceReferenceDate() }},
 		{Name: "distantPast.timeIntervalSince1970", Swift: "Foundation.Date.distantPast.timeIntervalSince1970", Go: func() string { return swiftVerifyDateDistantPastTimeIntervalSince1970() }},
+		{Name: "distantPast.debugDescription", Swift: "Foundation.Date.distantPast.debugDescription", Go: func() string { return swiftVerifyDateDistantPastDebugDescription() }},
+		{Name: "distantPast.description", Swift: "Foundation.Date.distantPast.description", Go: func() string { return swiftVerifyDateDistantPastDescription() }},
 		{Name: "identity.description", Swift: "Foundation.AffineTransform.identity.description", Go: func() string { return swiftVerifyAffineTransformIdentityDescription() }},
 		{Name: "identity.debugDescription", Swift: "Foundation.AffineTransform.identity.debugDescription", Go: func() string { return swiftVerifyAffineTransformIdentityDebugDescription() }},
 		{Name: "fileNoSuchFileError.rawValue", Swift: "Foundation.CocoaError.fileNoSuchFileError.rawValue", Go: func() string { return swiftVerifyCocoaErrorFileNoSuchFileErrorRawValue() }},
@@ -7923,6 +9119,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "AffineTransform.debugDescription", Swift: "AffineTransform().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDebugDescription()) }},
 		{Name: "AffineTransform.debugDescription", Swift: "AffineTransform().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDebugDescription()) }},
 		{Name: "AffineTransform.debugDescription", Swift: "AffineTransform().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDebugDescription()) }},
+		{Name: "AttributeContainer.description", Swift: "AttributeContainer().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributeContainerDescription()) }},
+		{Name: "AttributeContainer.description", Swift: "AttributeContainer().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributeContainerDescription()) }},
+		{Name: "AttributeContainer.description", Swift: "AttributeContainer().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributeContainerDescription()) }},
+		{Name: "AttributeContainer.description", Swift: "AttributeContainer().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributeContainerDescription()) }},
+		{Name: "AttributeContainer.description", Swift: "AttributeContainer().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributeContainerDescription()) }},
+		{Name: "AttributeContainer.description", Swift: "AttributeContainer().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributeContainerDescription()) }},
 		{Name: "AttributedString.LocalizationOptions.inflect", Swift: "AttributedString.LocalizationOptions().inflect", Go: func() string { return fmt.Sprint(swiftVerifyAttributedStringLocalizationOptionsInflect()) }},
 		{Name: "AttributedString.LocalizationOptions.inflect", Swift: "AttributedString.LocalizationOptions().inflect", Go: func() string { return fmt.Sprint(swiftVerifyAttributedStringLocalizationOptionsInflect()) }},
 		{Name: "AttributedString.LocalizationOptions.inflect", Swift: "AttributedString.LocalizationOptions().inflect", Go: func() string { return fmt.Sprint(swiftVerifyAttributedStringLocalizationOptionsInflect()) }},
@@ -8019,6 +9221,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "AttributedString.MarkdownSourcePosition.endColumn", Swift: "AttributedString.MarkdownSourcePosition(startLine: 3, startColumn: 10, endLine: 17, endColumn: 24).endColumn", Go: func() string {
 			return fmt.Sprint(swiftVerifyAttributedStringMarkdownSourcePositionEndColumn(3, 10, 17, 24))
 		}},
+		{Name: "AttributedSubstring.description", Swift: "AttributedSubstring().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributedSubstringDescription()) }},
+		{Name: "AttributedSubstring.description", Swift: "AttributedSubstring().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributedSubstringDescription()) }},
+		{Name: "AttributedSubstring.description", Swift: "AttributedSubstring().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributedSubstringDescription()) }},
+		{Name: "AttributedSubstring.description", Swift: "AttributedSubstring().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributedSubstringDescription()) }},
+		{Name: "AttributedSubstring.description", Swift: "AttributedSubstring().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributedSubstringDescription()) }},
+		{Name: "AttributedSubstring.description", Swift: "AttributedSubstring().description", Go: func() string { return fmt.Sprint(swiftVerifyAttributedSubstringDescription()) }},
 		{Name: "Calendar.RecurrenceRule.Month.index", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: false).index", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIndex(3, false)) }},
 		{Name: "Calendar.RecurrenceRule.Month.index", Swift: "Calendar.RecurrenceRule.Month(-3, isLeap: true).index", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIndex(-3, true)) }},
 		{Name: "Calendar.RecurrenceRule.Month.index", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: false).index", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIndex(3, false)) }},
@@ -8042,6 +9250,46 @@ func TestDifferential(t *testing.T) {
 		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/tmp/swiftgo-v1") }},
 		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").bitmapRepresentation.count", Go: func() string {
 			return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/tmp/swiftgo-v1") }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.description", Go: func() string {
+			return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/private/var/tmp") }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/tmp/3/leaf.dat") }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/tmp/swiftgo-v1") }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.description", Go: func() string {
+			return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/private/var/tmp") }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/tmp/swiftgo-v1")) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyCharacterSetDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/private/var/tmp")) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/tmp/3/leaf.dat")) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/tmp/swiftgo-v1")) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyCharacterSetDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/private/var/tmp")) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/tmp/3/leaf.dat")) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/usr/share/a long component name/file.txt"))
 		}},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(3)) }},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: -3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(-3)) }},
@@ -8188,6 +9436,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "IndexPath.count", Swift: "IndexPath().count", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathCount()) }},
 		{Name: "IndexPath.count", Swift: "IndexPath().count", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathCount()) }},
 		{Name: "IndexPath.count", Swift: "IndexPath().count", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathCount()) }},
+		{Name: "IndexPath.description", Swift: "IndexPath().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDescription()) }},
+		{Name: "IndexPath.description", Swift: "IndexPath().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDescription()) }},
+		{Name: "IndexPath.description", Swift: "IndexPath().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDescription()) }},
+		{Name: "IndexPath.description", Swift: "IndexPath().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDescription()) }},
+		{Name: "IndexPath.description", Swift: "IndexPath().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDescription()) }},
+		{Name: "IndexPath.description", Swift: "IndexPath().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDescription()) }},
+		{Name: "IndexPath.debugDescription", Swift: "IndexPath().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDebugDescription()) }},
+		{Name: "IndexPath.debugDescription", Swift: "IndexPath().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDebugDescription()) }},
+		{Name: "IndexPath.debugDescription", Swift: "IndexPath().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDebugDescription()) }},
+		{Name: "IndexPath.debugDescription", Swift: "IndexPath().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDebugDescription()) }},
+		{Name: "IndexPath.debugDescription", Swift: "IndexPath().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDebugDescription()) }},
+		{Name: "IndexPath.debugDescription", Swift: "IndexPath().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexPathDebugDescription()) }},
 		{Name: "IndexSet.count", Swift: "IndexSet().count", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetCount()) }},
 		{Name: "IndexSet.count", Swift: "IndexSet().count", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetCount()) }},
 		{Name: "IndexSet.count", Swift: "IndexSet().count", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetCount()) }},
@@ -8200,6 +9460,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "IndexSet.isEmpty", Swift: "IndexSet().isEmpty", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetIsEmpty()) }},
 		{Name: "IndexSet.isEmpty", Swift: "IndexSet().isEmpty", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetIsEmpty()) }},
 		{Name: "IndexSet.isEmpty", Swift: "IndexSet().isEmpty", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetIsEmpty()) }},
+		{Name: "IndexSet.description", Swift: "IndexSet().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDescription()) }},
+		{Name: "IndexSet.description", Swift: "IndexSet().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDescription()) }},
+		{Name: "IndexSet.description", Swift: "IndexSet().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDescription()) }},
+		{Name: "IndexSet.description", Swift: "IndexSet().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDescription()) }},
+		{Name: "IndexSet.description", Swift: "IndexSet().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDescription()) }},
+		{Name: "IndexSet.description", Swift: "IndexSet().description", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDescription()) }},
+		{Name: "IndexSet.debugDescription", Swift: "IndexSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDebugDescription()) }},
+		{Name: "IndexSet.debugDescription", Swift: "IndexSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDebugDescription()) }},
+		{Name: "IndexSet.debugDescription", Swift: "IndexSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDebugDescription()) }},
+		{Name: "IndexSet.debugDescription", Swift: "IndexSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDebugDescription()) }},
+		{Name: "IndexSet.debugDescription", Swift: "IndexSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDebugDescription()) }},
+		{Name: "IndexSet.debugDescription", Swift: "IndexSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyIndexSetDebugDescription()) }},
 		{Name: "Locale.identifier", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").identifier", Go: func() string { return fmt.Sprint(swiftVerifyLocaleIdentifier("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.identifier", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").identifier", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleIdentifier("/usr/share/a long component name/file.txt"))
@@ -8249,6 +9521,36 @@ func TestDifferential(t *testing.T) {
 		{Name: "Locale.variantCode", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").variantCode", Go: func() string { return fmt.Sprint(swiftVerifyLocaleVariantCode("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.variantCode", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").variantCode", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleVariantCode("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "Locale.exemplarCharacterSet.description", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").exemplarCharacterSet { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.exemplarCharacterSet.description", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").exemplarCharacterSet { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.exemplarCharacterSet.description", Swift: "{ () -> String in if let p = Locale(identifier: \"/private/var/tmp\").exemplarCharacterSet { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDescription("/private/var/tmp")
+		}},
+		{Name: "Locale.exemplarCharacterSet.description", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/3/leaf.dat\").exemplarCharacterSet { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDescription("/tmp/3/leaf.dat") }},
+		{Name: "Locale.exemplarCharacterSet.description", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").exemplarCharacterSet { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.exemplarCharacterSet.description", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").exemplarCharacterSet { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.exemplarCharacterSet.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").exemplarCharacterSet { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "Locale.exemplarCharacterSet.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").exemplarCharacterSet { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.exemplarCharacterSet.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/private/var/tmp\").exemplarCharacterSet { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDebugDescription("/private/var/tmp")
+		}},
+		{Name: "Locale.exemplarCharacterSet.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/3/leaf.dat\").exemplarCharacterSet { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDebugDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "Locale.exemplarCharacterSet.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").exemplarCharacterSet { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "Locale.exemplarCharacterSet.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").exemplarCharacterSet { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleExemplarCharacterSetDebugDescription("/usr/share/a long component name/file.txt")
 		}},
 		{Name: "Locale.collationIdentifier", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").collationIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyLocaleCollationIdentifier("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.collationIdentifier", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").collationIdentifier", Go: func() string {
@@ -8442,6 +9744,26 @@ func TestDifferential(t *testing.T) {
 		{Name: "Locale.variant.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").variant { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyLocaleVariantDebugDescription("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "Locale.description", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDescription("/tmp/swiftgo-v1")) }},
+		{Name: "Locale.description", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyLocaleDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "Locale.description", Swift: "Locale(identifier: \"/private/var/tmp\").description", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDescription("/private/var/tmp")) }},
+		{Name: "Locale.description", Swift: "Locale(identifier: \"/tmp/3/leaf.dat\").description", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDescription("/tmp/3/leaf.dat")) }},
+		{Name: "Locale.description", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDescription("/tmp/swiftgo-v1")) }},
+		{Name: "Locale.description", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyLocaleDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "Locale.debugDescription", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "Locale.debugDescription", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyLocaleDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "Locale.debugDescription", Swift: "Locale(identifier: \"/private/var/tmp\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDebugDescription("/private/var/tmp")) }},
+		{Name: "Locale.debugDescription", Swift: "Locale(identifier: \"/tmp/3/leaf.dat\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDebugDescription("/tmp/3/leaf.dat")) }},
+		{Name: "Locale.debugDescription", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyLocaleDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "Locale.debugDescription", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyLocaleDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
 		{Name: "Locale.Collation.debugDescription", Swift: "Locale.Collation(\"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyLocaleCollationDebugDescription("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Collation.debugDescription", Swift: "Locale.Collation(\"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleCollationDebugDescription("/usr/share/a long component name/file.txt"))
@@ -8596,6 +9918,26 @@ func TestDifferential(t *testing.T) {
 		{Name: "LocalizedStringResource.localizedStringResource.table", Swift: "LocalizedStringResource(stringLiteral: \"/usr/share/a long component name/file.txt\").localizedStringResource.table", Go: func() string {
 			return swiftVerifyOwnedPropertyLocalizedStringResourceLocalizedStringResourceTable("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/tmp/swiftgo-v1")) }},
+		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/private/var/tmp\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/private/var/tmp")) }},
+		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/3/leaf.dat\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/tmp/3/leaf.dat")) }},
+		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/tmp/swiftgo-v1")) }},
+		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/private/var/tmp\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/private/var/tmp")) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/3/leaf.dat\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/tmp/3/leaf.dat")) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
 		{Name: "PredicateCodableConfiguration.debugDescription", Swift: "PredicateCodableConfiguration().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPredicateCodableConfigurationDebugDescription()) }},
 		{Name: "PredicateCodableConfiguration.debugDescription", Swift: "PredicateCodableConfiguration().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPredicateCodableConfigurationDebugDescription()) }},
 		{Name: "PredicateCodableConfiguration.debugDescription", Swift: "PredicateCodableConfiguration().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPredicateCodableConfigurationDebugDescription()) }},
@@ -8702,34 +10044,34 @@ func TestDifferential(t *testing.T) {
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/0",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/1",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go: func() string {
 				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
 			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/2",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/private/var/tmp\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/private/var/tmp\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/private/var/tmp") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/3",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/3/leaf.dat\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/3/leaf.dat\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/3/leaf.dat") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/4",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/5",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go: func() string {
 				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
 			},
@@ -8924,6 +10266,26 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/private/var/tmp") }},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/private/var/tmp") }},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
 		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/tmp/swiftgo-v1") }},
 		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.absoluteString", Go: func() string {
 			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/usr/share/a long component name/file.txt")
@@ -9083,6 +10445,26 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/tmp/swiftgo-v1") }},
 		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathExtension", Go: func() string {
 			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/private/var/tmp") }},
+		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/tmp/3/leaf.dat") }},
+		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/private/var/tmp") }},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/usr/share/a long component name/file.txt")
 		}},
 		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/tmp/swiftgo-v1")) }},
 		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/usr/share/a long component name/file.txt")) }},
@@ -9348,6 +10730,26 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathExtension", Go: func() string {
 			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/private/var/tmp") }},
+		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/tmp/3/leaf.dat") }},
+		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/private/var/tmp") }},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/usr/share/a long component name/file.txt")
+		}},
 		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/tmp/swiftgo-v1") }},
 		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.absoluteString", Go: func() string {
 			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/usr/share/a long component name/file.txt")
@@ -9524,6 +10926,54 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathExtension", Go: func() string {
 			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/private/var/tmp") }},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/tmp/3/leaf.dat") }},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/private/var/tmp")
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/private/var/tmp")) }},
+		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/tmp/3/leaf.dat")) }},
+		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/private/var/tmp")) }},
+		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/tmp/3/leaf.dat")) }},
+		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
 		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
 		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
 		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
@@ -9620,12 +11070,36 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
 		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
 		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
+		{Name: "URLComponents.url.description", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDescription() }},
+		{Name: "URLComponents.url.description", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDescription() }},
+		{Name: "URLComponents.url.description", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDescription() }},
+		{Name: "URLComponents.url.description", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDescription() }},
+		{Name: "URLComponents.url.description", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDescription() }},
+		{Name: "URLComponents.url.description", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDescription() }},
+		{Name: "URLComponents.url.debugDescription", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDebugDescription() }},
+		{Name: "URLComponents.url.debugDescription", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDebugDescription() }},
+		{Name: "URLComponents.url.debugDescription", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDebugDescription() }},
+		{Name: "URLComponents.url.debugDescription", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDebugDescription() }},
+		{Name: "URLComponents.url.debugDescription", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDebugDescription() }},
+		{Name: "URLComponents.url.debugDescription", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlDebugDescription() }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
+		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
+		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
+		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
+		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
+		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
+		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
+		{Name: "URLComponents.debugDescription", Swift: "URLComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDebugDescription()) }},
+		{Name: "URLComponents.debugDescription", Swift: "URLComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDebugDescription()) }},
+		{Name: "URLComponents.debugDescription", Swift: "URLComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDebugDescription()) }},
+		{Name: "URLComponents.debugDescription", Swift: "URLComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDebugDescription()) }},
+		{Name: "URLComponents.debugDescription", Swift: "URLComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDebugDescription()) }},
+		{Name: "URLComponents.debugDescription", Swift: "URLComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDebugDescription()) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: -3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(-3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
@@ -9758,6 +11232,30 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970()
 		}},
+		{Name: "URLResourceValues.attributeModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDescription() }},
+		{Name: "URLResourceValues.attributeModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDescription() }},
+		{Name: "URLResourceValues.attributeModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDescription() }},
+		{Name: "URLResourceValues.attributeModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDescription() }},
+		{Name: "URLResourceValues.attributeModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDescription() }},
+		{Name: "URLResourceValues.attributeModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateDescription() }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
@@ -9860,6 +11358,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
 		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
 		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
+		{Name: "URLResourceValues.parentDirectory.description", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDescription() }},
+		{Name: "URLResourceValues.parentDirectory.description", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDescription() }},
+		{Name: "URLResourceValues.parentDirectory.description", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDescription() }},
+		{Name: "URLResourceValues.parentDirectory.description", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDescription() }},
+		{Name: "URLResourceValues.parentDirectory.description", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDescription() }},
+		{Name: "URLResourceValues.parentDirectory.description", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDescription() }},
+		{Name: "URLResourceValues.parentDirectory.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDebugDescription() }},
+		{Name: "URLResourceValues.parentDirectory.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDebugDescription() }},
+		{Name: "URLResourceValues.parentDirectory.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDebugDescription() }},
+		{Name: "URLResourceValues.parentDirectory.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDebugDescription() }},
+		{Name: "URLResourceValues.parentDirectory.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDebugDescription() }},
+		{Name: "URLResourceValues.parentDirectory.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryDebugDescription() }},
 		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
 		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
 		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
@@ -9956,6 +11466,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
 		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
 		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
+		{Name: "URLResourceValues.volume.description", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDescription() }},
+		{Name: "URLResourceValues.volume.description", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDescription() }},
+		{Name: "URLResourceValues.volume.description", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDescription() }},
+		{Name: "URLResourceValues.volume.description", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDescription() }},
+		{Name: "URLResourceValues.volume.description", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDescription() }},
+		{Name: "URLResourceValues.volume.description", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDescription() }},
+		{Name: "URLResourceValues.volume.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDebugDescription() }},
+		{Name: "URLResourceValues.volume.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDebugDescription() }},
+		{Name: "URLResourceValues.volume.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDebugDescription() }},
+		{Name: "URLResourceValues.volume.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDebugDescription() }},
+		{Name: "URLResourceValues.volume.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDebugDescription() }},
+		{Name: "URLResourceValues.volume.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeDebugDescription() }},
 		{Name: "URLResourceValues.typeIdentifier", Swift: "URLResourceValues().typeIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTypeIdentifier()) }},
 		{Name: "URLResourceValues.typeIdentifier", Swift: "URLResourceValues().typeIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTypeIdentifier()) }},
 		{Name: "URLResourceValues.typeIdentifier", Swift: "URLResourceValues().typeIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTypeIdentifier()) }},
@@ -10094,6 +11616,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970()
 		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDebugDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDebugDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDebugDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDebugDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDebugDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDebugDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.description", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.description", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.description", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.description", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.description", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDescription() }},
+		{Name: "URLResourceValues.addedToDirectoryDate.description", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateDescription() }},
 		{Name: "URLResourceValues.mayHaveExtendedAttributes", Swift: "URLResourceValues().mayHaveExtendedAttributes", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayHaveExtendedAttributes()) }},
 		{Name: "URLResourceValues.mayHaveExtendedAttributes", Swift: "URLResourceValues().mayHaveExtendedAttributes", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayHaveExtendedAttributes()) }},
 		{Name: "URLResourceValues.mayHaveExtendedAttributes", Swift: "URLResourceValues().mayHaveExtendedAttributes", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayHaveExtendedAttributes()) }},
@@ -10370,6 +11904,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970()
 		}},
+		{Name: "URLResourceValues.volumeCreationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDescription() }},
+		{Name: "URLResourceValues.volumeCreationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateDescription() }},
 		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
 		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
 		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
@@ -10490,6 +12036,30 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
 		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
 		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDescription() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDescription() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDescription() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDescription() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDescription() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.description", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDescription() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDebugDescription()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDebugDescription()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDebugDescription()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDebugDescription()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDebugDescription()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingDebugDescription()
+		}},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
@@ -10622,6 +12192,78 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription()
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription()
+		}},
 		{Name: "URLResourceValues.fileSize", Swift: "URLResourceValues().fileSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileSize()) }},
 		{Name: "URLResourceValues.fileSize", Swift: "URLResourceValues().fileSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileSize()) }},
 		{Name: "URLResourceValues.fileSize", Swift: "URLResourceValues().fileSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileSize()) }},
@@ -10671,10 +12313,16 @@ func TestUndifferentiatedLiveness(t *testing.T) {
 		{Name: "now.timeIntervalSinceReferenceDate", Go: func() string { return swiftVerifyDateNowTimeIntervalSinceReferenceDate() }},
 		{Name: "now.timeIntervalSinceNow", Go: func() string { return swiftVerifyDateNowTimeIntervalSinceNow() }},
 		{Name: "now.timeIntervalSince1970", Go: func() string { return swiftVerifyDateNowTimeIntervalSince1970() }},
+		{Name: "now.debugDescription", Go: func() string { return swiftVerifyDateNowDebugDescription() }},
+		{Name: "now.description", Go: func() string { return swiftVerifyDateNowDescription() }},
 		{Name: "Date.timeIntervalSinceReferenceDate", Go: func() string { return fmt.Sprint(swiftVerifyDateTimeIntervalSinceReferenceDate()) }},
 		{Name: "Date.timeIntervalSinceNow", Go: func() string { return fmt.Sprint(swiftVerifyDateTimeIntervalSinceNow()) }},
 		{Name: "Date.timeIntervalSince1970", Go: func() string { return fmt.Sprint(swiftVerifyDateTimeIntervalSince1970()) }},
+		{Name: "Date.debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyDateDebugDescription()) }},
+		{Name: "Date.description", Go: func() string { return fmt.Sprint(swiftVerifyDateDescription()) }},
 		{Name: "DateInterval.duration", Go: func() string { return fmt.Sprint(swiftVerifyDateIntervalDuration()) }},
+		{Name: "DateInterval.description", Go: func() string { return fmt.Sprint(swiftVerifyDateIntervalDescription()) }},
+		{Name: "DateInterval.debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyDateIntervalDebugDescription()) }},
 		{Name: "UUID.uuidString", Go: func() string { return fmt.Sprint(swiftVerifyUUIDUuidString()) }},
 		{Name: "UUID.description", Go: func() string { return fmt.Sprint(swiftVerifyUUIDDescription()) }},
 		{Name: "UUID.debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyUUIDDebugDescription()) }},
@@ -11410,12 +13058,72 @@ func swiftVerifyCharacterSetControlCharactersHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetControlCharactersDescription() string {
+	v, err := lib.CharacterSetControlCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetControlCharactersDebugDescription() string {
+	v, err := lib.CharacterSetControlCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetWhitespacesHashValue() string {
 	v, err := lib.CharacterSetWhitespaces()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetWhitespacesDescription() string {
+	v, err := lib.CharacterSetWhitespaces()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetWhitespacesDebugDescription() string {
+	v, err := lib.CharacterSetWhitespaces()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11440,12 +13148,72 @@ func swiftVerifyCharacterSetWhitespacesAndNewlinesHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetWhitespacesAndNewlinesDescription() string {
+	v, err := lib.CharacterSetWhitespacesAndNewlines()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetWhitespacesAndNewlinesDebugDescription() string {
+	v, err := lib.CharacterSetWhitespacesAndNewlines()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetDecimalDigitsHashValue() string {
 	v, err := lib.CharacterSetDecimalDigits()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetDecimalDigitsDescription() string {
+	v, err := lib.CharacterSetDecimalDigits()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetDecimalDigitsDebugDescription() string {
+	v, err := lib.CharacterSetDecimalDigits()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11470,12 +13238,72 @@ func swiftVerifyCharacterSetLettersHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetLettersDescription() string {
+	v, err := lib.CharacterSetLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetLettersDebugDescription() string {
+	v, err := lib.CharacterSetLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetLowercaseLettersHashValue() string {
 	v, err := lib.CharacterSetLowercaseLetters()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetLowercaseLettersDescription() string {
+	v, err := lib.CharacterSetLowercaseLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetLowercaseLettersDebugDescription() string {
+	v, err := lib.CharacterSetLowercaseLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11500,12 +13328,72 @@ func swiftVerifyCharacterSetUppercaseLettersHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetUppercaseLettersDescription() string {
+	v, err := lib.CharacterSetUppercaseLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUppercaseLettersDebugDescription() string {
+	v, err := lib.CharacterSetUppercaseLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetNonBaseCharactersHashValue() string {
 	v, err := lib.CharacterSetNonBaseCharacters()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetNonBaseCharactersDescription() string {
+	v, err := lib.CharacterSetNonBaseCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetNonBaseCharactersDebugDescription() string {
+	v, err := lib.CharacterSetNonBaseCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11530,12 +13418,72 @@ func swiftVerifyCharacterSetAlphanumericsHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetAlphanumericsDescription() string {
+	v, err := lib.CharacterSetAlphanumerics()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetAlphanumericsDebugDescription() string {
+	v, err := lib.CharacterSetAlphanumerics()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetDecomposablesHashValue() string {
 	v, err := lib.CharacterSetDecomposables()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetDecomposablesDescription() string {
+	v, err := lib.CharacterSetDecomposables()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetDecomposablesDebugDescription() string {
+	v, err := lib.CharacterSetDecomposables()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11560,12 +13508,72 @@ func swiftVerifyCharacterSetIllegalCharactersHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetIllegalCharactersDescription() string {
+	v, err := lib.CharacterSetIllegalCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetIllegalCharactersDebugDescription() string {
+	v, err := lib.CharacterSetIllegalCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetPunctuationCharactersHashValue() string {
 	v, err := lib.CharacterSetPunctuationCharacters()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetPunctuationCharactersDescription() string {
+	v, err := lib.CharacterSetPunctuationCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetPunctuationCharactersDebugDescription() string {
+	v, err := lib.CharacterSetPunctuationCharacters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11590,12 +13598,72 @@ func swiftVerifyCharacterSetCapitalizedLettersHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetCapitalizedLettersDescription() string {
+	v, err := lib.CharacterSetCapitalizedLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetCapitalizedLettersDebugDescription() string {
+	v, err := lib.CharacterSetCapitalizedLetters()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetSymbolsHashValue() string {
 	v, err := lib.CharacterSetSymbols()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetSymbolsDescription() string {
+	v, err := lib.CharacterSetSymbols()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetSymbolsDebugDescription() string {
+	v, err := lib.CharacterSetSymbols()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11620,12 +13688,72 @@ func swiftVerifyCharacterSetNewlinesHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetNewlinesDescription() string {
+	v, err := lib.CharacterSetNewlines()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetNewlinesDebugDescription() string {
+	v, err := lib.CharacterSetNewlines()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetUrlUserAllowedHashValue() string {
 	v, err := lib.CharacterSetUrlUserAllowed()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlUserAllowedDescription() string {
+	v, err := lib.CharacterSetUrlUserAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlUserAllowedDebugDescription() string {
+	v, err := lib.CharacterSetUrlUserAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11650,12 +13778,72 @@ func swiftVerifyCharacterSetUrlPasswordAllowedHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetUrlPasswordAllowedDescription() string {
+	v, err := lib.CharacterSetUrlPasswordAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlPasswordAllowedDebugDescription() string {
+	v, err := lib.CharacterSetUrlPasswordAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetUrlHostAllowedHashValue() string {
 	v, err := lib.CharacterSetUrlHostAllowed()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlHostAllowedDescription() string {
+	v, err := lib.CharacterSetUrlHostAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlHostAllowedDebugDescription() string {
+	v, err := lib.CharacterSetUrlHostAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -11680,6 +13868,36 @@ func swiftVerifyCharacterSetUrlPathAllowedHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetUrlPathAllowedDescription() string {
+	v, err := lib.CharacterSetUrlPathAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlPathAllowedDebugDescription() string {
+	v, err := lib.CharacterSetUrlPathAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetUrlQueryAllowedHashValue() string {
 	v, err := lib.CharacterSetUrlQueryAllowed()
 	if err != nil {
@@ -11695,12 +13913,72 @@ func swiftVerifyCharacterSetUrlQueryAllowedHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyCharacterSetUrlQueryAllowedDescription() string {
+	v, err := lib.CharacterSetUrlQueryAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlQueryAllowedDebugDescription() string {
+	v, err := lib.CharacterSetUrlQueryAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetUrlFragmentAllowedHashValue() string {
 	v, err := lib.CharacterSetUrlFragmentAllowed()
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlFragmentAllowedDescription() string {
+	v, err := lib.CharacterSetUrlFragmentAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCharacterSetUrlFragmentAllowedDebugDescription() string {
+	v, err := lib.CharacterSetUrlFragmentAllowed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -13035,6 +15313,36 @@ func swiftVerifyLocaleAutoupdatingCurrentHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyLocaleAutoupdatingCurrentDescription() string {
+	v, err := lib.LocaleAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleAutoupdatingCurrentDebugDescription() string {
+	v, err := lib.LocaleAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyLocaleCurrentIdentifier() string {
 	v, err := lib.LocaleCurrent()
 	if err != nil {
@@ -13281,6 +15589,36 @@ func swiftVerifyLocaleCurrentHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleCurrentDescription() string {
+	v, err := lib.LocaleCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleCurrentDebugDescription() string {
+	v, err := lib.LocaleCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -13817,6 +16155,36 @@ func swiftVerifyTimeZoneTimeZoneDataVersion() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyTimeZoneCurrentDebugDescription() string {
+	v, err := lib.TimeZoneCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyTimeZoneCurrentDescription() string {
+	v, err := lib.TimeZoneCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyTimeZoneCurrentHashValue() string {
 	v, err := lib.TimeZoneCurrent()
 	if err != nil {
@@ -13838,6 +16206,36 @@ func swiftVerifyTimeZoneCurrentIdentifier() string {
 		panic(err)
 	}
 	got, err := v.Identifier()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyTimeZoneAutoupdatingCurrentDebugDescription() string {
+	v, err := lib.TimeZoneAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyTimeZoneAutoupdatingCurrentDescription() string {
+	v, err := lib.TimeZoneAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
 	if err != nil {
 		panic(err)
 	}
@@ -14132,6 +16530,36 @@ func swiftVerifyURLCurrentDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLCurrentDirectoryDescription() string {
+	v, err := lib.URLCurrentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLCurrentDirectoryDebugDescription() string {
+	v, err := lib.URLCurrentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLHomeDirectoryAbsoluteString() string {
 	v, err := lib.URLHomeDirectory()
 	if err != nil {
@@ -14378,6 +16806,36 @@ func swiftVerifyURLHomeDirectoryHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryDescription() string {
+	v, err := lib.URLHomeDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryDebugDescription() string {
+	v, err := lib.URLHomeDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -14642,6 +17100,36 @@ func swiftVerifyURLTemporaryDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLTemporaryDirectoryDescription() string {
+	v, err := lib.URLTemporaryDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLTemporaryDirectoryDebugDescription() string {
+	v, err := lib.URLTemporaryDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLCachesDirectoryAbsoluteString() string {
 	v, err := lib.URLCachesDirectory()
 	if err != nil {
@@ -14888,6 +17376,36 @@ func swiftVerifyURLCachesDirectoryHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLCachesDirectoryDescription() string {
+	v, err := lib.URLCachesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLCachesDirectoryDebugDescription() string {
+	v, err := lib.URLCachesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -15152,6 +17670,36 @@ func swiftVerifyURLApplicationDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLApplicationDirectoryDescription() string {
+	v, err := lib.URLApplicationDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLApplicationDirectoryDebugDescription() string {
+	v, err := lib.URLApplicationDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLLibraryDirectoryAbsoluteString() string {
 	v, err := lib.URLLibraryDirectory()
 	if err != nil {
@@ -15398,6 +17946,36 @@ func swiftVerifyURLLibraryDirectoryHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLLibraryDirectoryDescription() string {
+	v, err := lib.URLLibraryDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLLibraryDirectoryDebugDescription() string {
+	v, err := lib.URLLibraryDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -15662,6 +18240,36 @@ func swiftVerifyURLUserDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLUserDirectoryDescription() string {
+	v, err := lib.URLUserDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLUserDirectoryDebugDescription() string {
+	v, err := lib.URLUserDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLDocumentsDirectoryAbsoluteString() string {
 	v, err := lib.URLDocumentsDirectory()
 	if err != nil {
@@ -15908,6 +18516,36 @@ func swiftVerifyURLDocumentsDirectoryHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDocumentsDirectoryDescription() string {
+	v, err := lib.URLDocumentsDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDocumentsDirectoryDebugDescription() string {
+	v, err := lib.URLDocumentsDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -16172,6 +18810,36 @@ func swiftVerifyURLDesktopDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLDesktopDirectoryDescription() string {
+	v, err := lib.URLDesktopDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDesktopDirectoryDebugDescription() string {
+	v, err := lib.URLDesktopDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLApplicationSupportDirectoryAbsoluteString() string {
 	v, err := lib.URLApplicationSupportDirectory()
 	if err != nil {
@@ -16418,6 +19086,36 @@ func swiftVerifyURLApplicationSupportDirectoryHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLApplicationSupportDirectoryDescription() string {
+	v, err := lib.URLApplicationSupportDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLApplicationSupportDirectoryDebugDescription() string {
+	v, err := lib.URLApplicationSupportDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -16682,6 +19380,36 @@ func swiftVerifyURLDownloadsDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLDownloadsDirectoryDescription() string {
+	v, err := lib.URLDownloadsDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDownloadsDirectoryDebugDescription() string {
+	v, err := lib.URLDownloadsDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLMoviesDirectoryAbsoluteString() string {
 	v, err := lib.URLMoviesDirectory()
 	if err != nil {
@@ -16928,6 +19656,36 @@ func swiftVerifyURLMoviesDirectoryHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLMoviesDirectoryDescription() string {
+	v, err := lib.URLMoviesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLMoviesDirectoryDebugDescription() string {
+	v, err := lib.URLMoviesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -17192,6 +19950,36 @@ func swiftVerifyURLMusicDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLMusicDirectoryDescription() string {
+	v, err := lib.URLMusicDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLMusicDirectoryDebugDescription() string {
+	v, err := lib.URLMusicDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLPicturesDirectoryAbsoluteString() string {
 	v, err := lib.URLPicturesDirectory()
 	if err != nil {
@@ -17438,6 +20226,36 @@ func swiftVerifyURLPicturesDirectoryHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPicturesDirectoryDescription() string {
+	v, err := lib.URLPicturesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPicturesDirectoryDebugDescription() string {
+	v, err := lib.URLPicturesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
 	if err != nil {
 		panic(err)
 	}
@@ -17702,6 +20520,36 @@ func swiftVerifyURLSharedPublicDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLSharedPublicDirectoryDescription() string {
+	v, err := lib.URLSharedPublicDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLSharedPublicDirectoryDebugDescription() string {
+	v, err := lib.URLSharedPublicDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLTrashDirectoryAbsoluteString() string {
 	v, err := lib.URLTrashDirectory()
 	if err != nil {
@@ -17957,6 +20805,36 @@ func swiftVerifyURLTrashDirectoryHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLTrashDirectoryDescription() string {
+	v, err := lib.URLTrashDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLTrashDirectoryDebugDescription() string {
+	v, err := lib.URLTrashDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyDateTimeIntervalBetween1970AndReferenceDate() string {
 	got, err := lib.DateTimeIntervalBetween1970AndReferenceDate()
 	if err != nil {
@@ -18016,6 +20894,36 @@ func swiftVerifyDateDistantFutureHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateDistantFutureDebugDescription() string {
+	v, err := lib.DateDistantFuture()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateDistantFutureDescription() string {
+	v, err := lib.DateDistantFuture()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
 	if err != nil {
 		panic(err)
 	}
@@ -18085,6 +20993,36 @@ func swiftVerifyDateDistantPastHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyDateDistantPastDebugDescription() string {
+	v, err := lib.DateDistantPast()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateDistantPastDescription() string {
+	v, err := lib.DateDistantPast()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyDateNowTimeIntervalSinceReferenceDate() string {
 	v, err := lib.DateNow()
 	if err != nil {
@@ -18136,6 +21074,36 @@ func swiftVerifyDateNowHashValue() string {
 		panic(err)
 	}
 	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateNowDebugDescription() string {
+	v, err := lib.DateNow()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateNowDescription() string {
+	v, err := lib.DateNow()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
 	if err != nil {
 		panic(err)
 	}
@@ -19910,10 +22878,18 @@ func verifyURLStopAccessingSecurityScopedResource(init0 string) string {
 	if err != nil {
 		panic(err)
 	}
+	w16, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	w17, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
 	if err := v.Close(); err != nil {
 		panic(err)
 	}
-	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + swiftArrayString(w13) + "|" + fmt.Sprint(w14) + "|" + fmt.Sprint(w15)
+	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + swiftArrayString(w13) + "|" + fmt.Sprint(w14) + "|" + fmt.Sprint(w15) + "|" + fmt.Sprint(w16) + "|" + fmt.Sprint(w17)
 }
 
 func verifyURLComponentsHash() string {

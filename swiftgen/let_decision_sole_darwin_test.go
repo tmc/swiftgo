@@ -61,7 +61,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 431)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 435)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}

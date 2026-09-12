@@ -50,7 +50,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 431)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 435)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {
@@ -70,7 +70,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// (docs/specs/census-hygiene-2026-09-03.md) takes ten Never-typed
 	// getters out, named "noreturn result" before the type table is
 	// consulted. 483 -> 473 on either alone, 463 together.
-	if got, want := len(target), 463; got != want {
+	if got, want := len(target), 462; got != want {
 		t.Fatalf("receiver property type population = %d, want %d", got, want)
 	}
 
@@ -92,7 +92,7 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// (docs/specs/census-hygiene-2026-09-03.md); the two sets are
 	// disjoint, so the population's 483 -> 463 arrives here entire.
 	wantBlockers := map[string]int{
-		"property accessor is unresolved or unsupported":                                          460,
+		"property accessor is unresolved or unsupported":                                          459,
 		"accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured": 3,
 	}
 	if got := receiverPropertyExpectedNext(parsed.Decls, target); !reflect.DeepEqual(got, wantBlockers) {

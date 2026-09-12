@@ -252,17 +252,19 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 		// method's result does.
 		return g.ownedValuePropertyBinding(d, kind, isClass)
 	}
-	if d.Scope == swiftinterface.ScopeExtension {
-		// [swiftmangle.Property] carries one module, so it cannot say
-		// that the accessor mangles in one and the extended type is
-		// declared in another — the difference an extension-context
-		// component is written from. A property of an extension of the
-		// same module would mangle correctly and one of a foreign or
-		// retargeted extension would not, and nothing here can tell the
-		// caller which it got, so both are refused.
-		return PropertyBinding{}, "property of an extension; the accessor mangler carries one module"
-	}
 	module := g.manglingModuleOf(d)
+	nominal := d.ParentType
+	if d.Scope == swiftinterface.ScopeExtension {
+		// A local extension uses the nominal's accessor spelling. A foreign
+		// or retargeted extension still needs two mangling modules.
+		module = g.extensionManglingModuleOf(d)
+		if !d.ExtensionResolved || module != g.Module || d.ExtensionModule != module ||
+			(d.Name != "description" && d.Name != "debugDescription") || goResult != "string" ||
+			len(d.Accessors) != 1 || d.Accessors[0] != "get" {
+			return PropertyBinding{}, "property of an extension; the accessor mangler carries one module"
+		}
+		nominal = d.ExtensionNominal
+	}
 	if module == "" {
 		return PropertyBinding{}, "no mangling module for the parent type"
 	}
@@ -296,8 +298,8 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	if !hasGetter {
 		return PropertyBinding{}, "no getter accessor"
 	}
-	kinds := g.manglingTypeKinds(module, d.ParentType, d.Results)
-	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Get)
+	kinds := g.manglingTypeKinds(module, nominal, d.Results)
+	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: nominal, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Get)
 	if err != nil {
 		return PropertyBinding{}, "getter mangler: " + err.Error()
 	}
@@ -309,7 +311,7 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	}
 	var setter string
 	if hasSetter {
-		setter, err = swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Set)
+		setter, err = swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: nominal, NominalKind: kind, Name: d.Name, Type: d.Results[0], TypeKinds: kinds}, swiftmangle.Set)
 		if err != nil {
 			return PropertyBinding{}, "setter mangler: " + err.Error()
 		}

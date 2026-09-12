@@ -1558,6 +1558,16 @@ func ResolveExtensionProvenance(decls []Decl, module string) {
 	resolveExtensionProvenance(decls, nil, module)
 }
 
+// descriptionGetter identifies concrete String getters whose calling convention
+// does not require the extension's protocol witness table. Other conformance
+// members retain their existing refusal.
+func descriptionGetter(d *Decl) bool {
+	return d.Kind == KindVar && !d.IsStatic && !d.IsAsync && !d.IsThrows &&
+		(d.Name == "description" || d.Name == "debugDescription") &&
+		len(d.Params) == 0 && len(d.Results) == 1 && d.Results[0] == "Swift.String" &&
+		len(d.Accessors) == 1 && d.Accessors[0] == "get"
+}
+
 func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module string) {
 	type nominal struct {
 		kind                   DeclKind
@@ -1594,7 +1604,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 			d.ExtensionResolutionWhy = "extension target is foreign module"
 			continue
 		}
-		if d.ExtensionConformance {
+		if d.ExtensionConformance && !descriptionGetter(d) {
 			d.ExtensionResolutionWhy = "extension has conformance"
 			continue
 		}
@@ -3019,7 +3029,8 @@ func Classify(d *Decl, handle uintptr) {
 		// ResolveExtensionProvenance is what turns a guess into a read.
 		// It runs before this and sets ExtensionResolved only when the
 		// extension names a unique local public struct or final class with
-		// no conformance, no where clause and no generic parameters — that
+		// no where clause and no generic parameters. Conformance extensions
+		// resolve only concrete description getters. That
 		// is, when every part of the context the symbol records was read
 		// off the header rather than assumed. The two module facts the
 		// symbol needs are then both in hand: ExtensionManglingModule,

@@ -55,7 +55,7 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 431)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 435)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
@@ -106,7 +106,7 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	wantKinds := map[swiftinterface.DeclKind]int{
 		// init 261 -> 225: the same 36 phantom initializers the prose
 		// fix removes from SwiftUI. var is unchanged at 88.
-		swiftinterface.KindInit: 225, swiftinterface.KindVar: 88,
+		swiftinterface.KindInit: 223, swiftinterface.KindVar: 88,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -183,7 +183,7 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 		// receiver members ahead of method selection: 115 of the
 		// 273 are out of reach at macOS 26.0.
 		"macOS unavailable":         114,
-		"receiver method selection": 157,
+		"receiver method selection": 155,
 		"receiver parent kind":      1,
 		// "static member metatype" until the static surface
 		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the one

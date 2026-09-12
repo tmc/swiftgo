@@ -242,8 +242,8 @@
       "config": "census",
       "module": "CoreML",
       "library": "/System/Library/Frameworks/CoreML.framework/CoreML",
-      "module_total": 457,
-      "module_accepted": 13,
+      "module_total": 460,
+      "module_accepted": 16,
       "closure_indexed_denominator": 2,
       "closure_accepted": 0,
       "rows": [
@@ -266,8 +266,8 @@
       "config": "binding",
       "module": "CoreML",
       "library": "/System/Library/Frameworks/CoreML.framework/CoreML",
-      "module_total": 457,
-      "module_accepted": 13,
+      "module_total": 460,
+      "module_accepted": 16,
       "closure_indexed_denominator": 2,
       "closure_accepted": 0,
       "rows": [

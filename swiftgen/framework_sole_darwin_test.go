@@ -61,7 +61,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 431)
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 435)
 
 	type familyCount = struct {
 		Population int
@@ -72,7 +72,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// swallowing the headers of inlinable/emit-into-client declarations,
 	// so their parameters never entered any family. Accepted is unchanged.
 	wantFamilies := map[string]familyCount{
-		"array":      {138, 0},
+		"array":      {156, 0},
 		"dictionary": {1, 0},
 		"enum":       {92, 0},
 		// 0 -> 3: the Double? property lowering
@@ -80,7 +80,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		// Double? getters of SwiftUI.ProgressiveImmersionStyle named in
 		// the baseline note above; each carries a Double? and so counts
 		// in the optional family.
-		"optional": {562, 3},
+		"optional": {691, 4},
 		"set":      {6, 0},
 		// 5 -> 6: K8 bound SwiftUI.InterfaceOrientation.id.getter, a
 		// String getter on an owned value (see the baseline note above).
@@ -88,7 +88,7 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		// SwiftUI.TabViewCustomization.resetSectionOrder(for:). It is a
 		// String in an argument register rather than a String answer, and
 		// it counts in this family the same way.
-		"string":   {188, 7},
+		"string":   {266, 8},
 		"variadic": {11, 0},
 	}
 	// Accepted per family is the B3 claim: framework-sole yield was declined by

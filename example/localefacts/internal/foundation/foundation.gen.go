@@ -254,6 +254,8 @@ type Handle struct {
 	symOwnedMetadataTermOfAddress                                                                                                   uintptr
 	symTermOfAddressHashValueGetter                                                                                                 uintptr
 	symOwnedMetadataTimeZone                                                                                                        uintptr
+	symTimeZoneDebugDescriptionGetter                                                                                               uintptr
+	symTimeZoneDescriptionGetter                                                                                                    uintptr
 	symTimeZoneHashValueGetter                                                                                                      uintptr
 	symTimeZoneIdentifierGetter                                                                                                     uintptr
 	symOwnedMetadataURL                                                                                                             uintptr
@@ -599,6 +601,9 @@ type Handle struct {
 	symAffineTransformDescriptionGetter                                                                                             uintptr
 	symAffineTransformDebugDescriptionGetter                                                                                        uintptr
 	symAffineTransformHashValueGetter                                                                                               uintptr
+	symAttributeContainerMetadata                                                                                                   uintptr
+	symAttributeContainerInit                                                                                                       uintptr
+	symAttributeContainerDescriptionGetter                                                                                          uintptr
 	symAttributedStringLocalizationOptionsMetadata                                                                                  uintptr
 	symAttributedStringLocalizationOptionsInit                                                                                      uintptr
 	symAttributedStringLocalizationOptionsInflectGetter                                                                             uintptr
@@ -612,6 +617,9 @@ type Handle struct {
 	symAttributedStringMarkdownSourcePositionEndLineGetter                                                                          uintptr
 	symAttributedStringMarkdownSourcePositionEndColumnGetter                                                                        uintptr
 	symAttributedStringMarkdownSourcePositionHashValueGetter                                                                        uintptr
+	symAttributedSubstringMetadata                                                                                                  uintptr
+	symAttributedSubstringInit                                                                                                      uintptr
+	symAttributedSubstringDescriptionGetter                                                                                         uintptr
 	symCalendarRecurrenceRuleMonthMetadata                                                                                          uintptr
 	symNewCalendarRecurrenceRuleMonthWithArg0IsLeap                                                                                 uintptr
 	symNewCalendarRecurrenceRuleMonthWithIntegerLiteral                                                                             uintptr
@@ -627,6 +635,8 @@ type Handle struct {
 	symCharacterSetBitmapRepresentationGetter                                                                                       uintptr
 	symCharacterSetInvertedGetter                                                                                                   uintptr
 	symCharacterSetHashValueGetter                                                                                                  uintptr
+	symCharacterSetDescriptionGetter                                                                                                uintptr
+	symCharacterSetDebugDescriptionGetter                                                                                           uintptr
 	symCocoaErrorCodeMetadata                                                                                                       uintptr
 	symCocoaErrorCodeInit                                                                                                           uintptr
 	symCocoaErrorCodeRawValueGetter                                                                                                 uintptr
@@ -646,6 +656,8 @@ type Handle struct {
 	symDateTimeIntervalSinceNowGetter                                                                                               uintptr
 	symDateTimeIntervalSince1970Getter                                                                                              uintptr
 	symDateHashValueGetter                                                                                                          uintptr
+	symDateDebugDescriptionGetter                                                                                                   uintptr
+	symDateDescriptionGetter                                                                                                        uintptr
 	symDateComponentsHTTPFormatStyleMetadata                                                                                        uintptr
 	symDateComponentsHTTPFormatStyleInit                                                                                            uintptr
 	symDateComponentsHTTPFormatStyleHashValueGetter                                                                                 uintptr
@@ -658,12 +670,16 @@ type Handle struct {
 	symDateIntervalDurationGetter                                                                                                   uintptr
 	symDateIntervalDurationSetter                                                                                                   uintptr
 	symDateIntervalHashValueGetter                                                                                                  uintptr
+	symDateIntervalDescriptionGetter                                                                                                uintptr
+	symDateIntervalDebugDescriptionGetter                                                                                           uintptr
 	symIndexPathMetadata                                                                                                            uintptr
 	symIndexPathInit                                                                                                                uintptr
 	symIndexPathDropLast                                                                                                            uintptr
 	symIndexPathHash                                                                                                                uintptr
 	symIndexPathCountGetter                                                                                                         uintptr
 	symIndexPathHashValueGetter                                                                                                     uintptr
+	symIndexPathDescriptionGetter                                                                                                   uintptr
+	symIndexPathDebugDescriptionGetter                                                                                              uintptr
 	symIndexSetMetadata                                                                                                             uintptr
 	symIndexSetInit                                                                                                                 uintptr
 	symIndexSetHash                                                                                                                 uintptr
@@ -674,6 +690,8 @@ type Handle struct {
 	symIndexSetEndIndexGetter                                                                                                       uintptr
 	symIndexSetIsEmptyGetter                                                                                                        uintptr
 	symIndexSetHashValueGetter                                                                                                      uintptr
+	symIndexSetDescriptionGetter                                                                                                    uintptr
+	symIndexSetDebugDescriptionGetter                                                                                               uintptr
 	symLocaleMetadata                                                                                                               uintptr
 	symLocaleInit                                                                                                                   uintptr
 	symLocaleHash                                                                                                                   uintptr
@@ -705,6 +723,8 @@ type Handle struct {
 	symLocaleSubdivisionGetter                                                                                                      uintptr
 	symLocaleVariantGetter                                                                                                          uintptr
 	symLocaleHashValueGetter                                                                                                        uintptr
+	symLocaleDescriptionGetter                                                                                                      uintptr
+	symLocaleDebugDescriptionGetter                                                                                                 uintptr
 	symLocaleCollationMetadata                                                                                                      uintptr
 	symNewLocaleCollationWithArg0                                                                                                   uintptr
 	symNewLocaleCollationWithStringLiteral                                                                                          uintptr
@@ -763,6 +783,8 @@ type Handle struct {
 	symNewPersonNameComponentsWithDefault                                                                                           uintptr
 	symPersonNameComponentsHash                                                                                                     uintptr
 	symPersonNameComponentsHashValueGetter                                                                                          uintptr
+	symPersonNameComponentsDescriptionGetter                                                                                        uintptr
+	symPersonNameComponentsDebugDescriptionGetter                                                                                   uintptr
 	symPersonNameComponentsParseStrategyMetadata                                                                                    uintptr
 	symPersonNameComponentsParseStrategyInit                                                                                        uintptr
 	symPersonNameComponentsParseStrategyHashValueGetter                                                                             uintptr
@@ -816,12 +838,16 @@ type Handle struct {
 	symURLStandardizedGetter                                                                                                        uintptr
 	symURLStandardizedFileURLGetter                                                                                                 uintptr
 	symURLHashValueGetter                                                                                                           uintptr
+	symURLDescriptionGetter                                                                                                         uintptr
+	symURLDebugDescriptionGetter                                                                                                    uintptr
 	symURLComponentsMetadata                                                                                                        uintptr
 	symURLComponentsInit                                                                                                            uintptr
 	symURLComponentsHash                                                                                                            uintptr
 	symURLComponentsUrlGetter                                                                                                       uintptr
 	symURLComponentsStringGetter                                                                                                    uintptr
 	symURLComponentsHashValueGetter                                                                                                 uintptr
+	symURLComponentsDescriptionGetter                                                                                               uintptr
+	symURLComponentsDebugDescriptionGetter                                                                                          uintptr
 	symURLErrorCodeMetadata                                                                                                         uintptr
 	symURLErrorCodeInit                                                                                                             uintptr
 	symURLErrorCodeRawValueGetter                                                                                                   uintptr
@@ -1112,6 +1138,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation13TermOfAddressVMa", &lib.symOwnedMetadataTermOfAddress},
 		{"$s10Foundation13TermOfAddressV9hashValueSivg", &lib.symTermOfAddressHashValueGetter},
 		{"$s10Foundation8TimeZoneVMa", &lib.symOwnedMetadataTimeZone},
+		{"$s10Foundation8TimeZoneV16debugDescriptionSSvg", &lib.symTimeZoneDebugDescriptionGetter},
+		{"$s10Foundation8TimeZoneV11descriptionSSvg", &lib.symTimeZoneDescriptionGetter},
 		{"$s10Foundation8TimeZoneV9hashValueSivg", &lib.symTimeZoneHashValueGetter},
 		{"$s10Foundation8TimeZoneV10identifierSSvg", &lib.symTimeZoneIdentifierGetter},
 		{"$s10Foundation3URLVMa", &lib.symOwnedMetadataURL},
@@ -1457,6 +1485,9 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation15AffineTransformV11descriptionSSvg", &lib.symAffineTransformDescriptionGetter},
 		{"$s10Foundation15AffineTransformV16debugDescriptionSSvg", &lib.symAffineTransformDebugDescriptionGetter},
 		{"$s10Foundation15AffineTransformV9hashValueSivg", &lib.symAffineTransformHashValueGetter},
+		{"$s10Foundation18AttributeContainerVMa", &lib.symAttributeContainerMetadata},
+		{"$s10Foundation18AttributeContainerVACycfC", &lib.symAttributeContainerInit},
+		{"$s10Foundation18AttributeContainerV11descriptionSSvg", &lib.symAttributeContainerDescriptionGetter},
 		{"$s10Foundation16AttributedStringV19LocalizationOptionsVMa", &lib.symAttributedStringLocalizationOptionsMetadata},
 		{"$s10Foundation16AttributedStringV19LocalizationOptionsVAEycfC", &lib.symAttributedStringLocalizationOptionsInit},
 		{"$s10Foundation16AttributedStringV19LocalizationOptionsV7inflectSbvg", &lib.symAttributedStringLocalizationOptionsInflectGetter},
@@ -1470,6 +1501,9 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV7endLineSivg", &lib.symAttributedStringMarkdownSourcePositionEndLineGetter},
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV9endColumnSivg", &lib.symAttributedStringMarkdownSourcePositionEndColumnGetter},
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV9hashValueSivg", &lib.symAttributedStringMarkdownSourcePositionHashValueGetter},
+		{"$s10Foundation19AttributedSubstringVMa", &lib.symAttributedSubstringMetadata},
+		{"$s10Foundation19AttributedSubstringVACycfC", &lib.symAttributedSubstringInit},
+		{"$s10Foundation19AttributedSubstringV11descriptionSSvg", &lib.symAttributedSubstringDescriptionGetter},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV5MonthVMa", &lib.symCalendarRecurrenceRuleMonthMetadata},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV5MonthV_6isLeapAGSi_SbtcfC", &lib.symNewCalendarRecurrenceRuleMonthWithArg0IsLeap},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV5MonthV14integerLiteralAGSi_tcfC", &lib.symNewCalendarRecurrenceRuleMonthWithIntegerLiteral},
@@ -1485,6 +1519,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation12CharacterSetV20bitmapRepresentationAA4DataVvg", &lib.symCharacterSetBitmapRepresentationGetter},
 		{"$s10Foundation12CharacterSetV8invertedACvg", &lib.symCharacterSetInvertedGetter},
 		{"$s10Foundation12CharacterSetV9hashValueSivg", &lib.symCharacterSetHashValueGetter},
+		{"$s10Foundation12CharacterSetV11descriptionSSvg", &lib.symCharacterSetDescriptionGetter},
+		{"$s10Foundation12CharacterSetV16debugDescriptionSSvg", &lib.symCharacterSetDebugDescriptionGetter},
 		{"$s10Foundation10CocoaErrorV4CodeVMa", &lib.symCocoaErrorCodeMetadata},
 		{"$s10Foundation10CocoaErrorV4CodeV8rawValueAESi_tcfC", &lib.symCocoaErrorCodeInit},
 		{"$s10Foundation10CocoaErrorV4CodeV8rawValueSivg", &lib.symCocoaErrorCodeRawValueGetter},
@@ -1504,6 +1540,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation4DateV20timeIntervalSinceNowSdvg", &lib.symDateTimeIntervalSinceNowGetter},
 		{"$s10Foundation4DateV21timeIntervalSince1970Sdvg", &lib.symDateTimeIntervalSince1970Getter},
 		{"$s10Foundation4DateV9hashValueSivg", &lib.symDateHashValueGetter},
+		{"$s10Foundation4DateV16debugDescriptionSSvg", &lib.symDateDebugDescriptionGetter},
+		{"$s10Foundation4DateV11descriptionSSvg", &lib.symDateDescriptionGetter},
 		{"$s10Foundation14DateComponentsV15HTTPFormatStyleVMa", &lib.symDateComponentsHTTPFormatStyleMetadata},
 		{"$s10Foundation14DateComponentsV15HTTPFormatStyleVAEycfC", &lib.symDateComponentsHTTPFormatStyleInit},
 		{"$s10Foundation14DateComponentsV15HTTPFormatStyleV9hashValueSivg", &lib.symDateComponentsHTTPFormatStyleHashValueGetter},
@@ -1516,12 +1554,16 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation12DateIntervalV8durationSdvg", &lib.symDateIntervalDurationGetter},
 		{"$s10Foundation12DateIntervalV8durationSdvs", &lib.symDateIntervalDurationSetter},
 		{"$s10Foundation12DateIntervalV9hashValueSivg", &lib.symDateIntervalHashValueGetter},
+		{"$s10Foundation12DateIntervalV11descriptionSSvg", &lib.symDateIntervalDescriptionGetter},
+		{"$s10Foundation12DateIntervalV16debugDescriptionSSvg", &lib.symDateIntervalDebugDescriptionGetter},
 		{"$s10Foundation9IndexPathVMa", &lib.symIndexPathMetadata},
 		{"$s10Foundation9IndexPathVACycfC", &lib.symIndexPathInit},
 		{"$s10Foundation9IndexPathV8dropLastACyF", &lib.symIndexPathDropLast},
 		{"$s10Foundation9IndexPathV4hash4intoys6HasherVz_tF", &lib.symIndexPathHash},
 		{"$s10Foundation9IndexPathV5countSivg", &lib.symIndexPathCountGetter},
 		{"$s10Foundation9IndexPathV9hashValueSivg", &lib.symIndexPathHashValueGetter},
+		{"$s10Foundation9IndexPathV11descriptionSSvg", &lib.symIndexPathDescriptionGetter},
+		{"$s10Foundation9IndexPathV16debugDescriptionSSvg", &lib.symIndexPathDebugDescriptionGetter},
 		{"$s10Foundation8IndexSetVMa", &lib.symIndexSetMetadata},
 		{"$s10Foundation8IndexSetVACycfC", &lib.symIndexSetInit},
 		{"$s10Foundation8IndexSetV4hash4intoys6HasherVz_tF", &lib.symIndexSetHash},
@@ -1532,6 +1574,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8IndexSetV03endB0AC0B0Vvg", &lib.symIndexSetEndIndexGetter},
 		{"$s10Foundation8IndexSetV7isEmptySbvg", &lib.symIndexSetIsEmptyGetter},
 		{"$s10Foundation8IndexSetV9hashValueSivg", &lib.symIndexSetHashValueGetter},
+		{"$s10Foundation8IndexSetV11descriptionSSvg", &lib.symIndexSetDescriptionGetter},
+		{"$s10Foundation8IndexSetV16debugDescriptionSSvg", &lib.symIndexSetDebugDescriptionGetter},
 		{"$s10Foundation6LocaleVMa", &lib.symLocaleMetadata},
 		{"$s10Foundation6LocaleV10identifierACSS_tcfC", &lib.symLocaleInit},
 		{"$s10Foundation6LocaleV4hash4intoys6HasherVz_tF", &lib.symLocaleHash},
@@ -1563,6 +1607,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV11subdivisionAC11SubdivisionVSgvg", &lib.symLocaleSubdivisionGetter},
 		{"$s10Foundation6LocaleV7variantAC7VariantVSgvg", &lib.symLocaleVariantGetter},
 		{"$s10Foundation6LocaleV9hashValueSivg", &lib.symLocaleHashValueGetter},
+		{"$s10Foundation6LocaleV11descriptionSSvg", &lib.symLocaleDescriptionGetter},
+		{"$s10Foundation6LocaleV16debugDescriptionSSvg", &lib.symLocaleDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV9CollationVMa", &lib.symLocaleCollationMetadata},
 		{"$s10Foundation6LocaleV9CollationVyAESScfC", &lib.symNewLocaleCollationWithArg0},
 		{"$s10Foundation6LocaleV9CollationV13stringLiteralAESS_tcfC", &lib.symNewLocaleCollationWithStringLiteral},
@@ -1621,6 +1667,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation20PersonNameComponentsVACycfC", &lib.symNewPersonNameComponentsWithDefault},
 		{"$s10Foundation20PersonNameComponentsV4hash4intoys6HasherVz_tF", &lib.symPersonNameComponentsHash},
 		{"$s10Foundation20PersonNameComponentsV9hashValueSivg", &lib.symPersonNameComponentsHashValueGetter},
+		{"$s10Foundation20PersonNameComponentsV11descriptionSSvg", &lib.symPersonNameComponentsDescriptionGetter},
+		{"$s10Foundation20PersonNameComponentsV16debugDescriptionSSvg", &lib.symPersonNameComponentsDebugDescriptionGetter},
 		{"$s10Foundation20PersonNameComponentsV13ParseStrategyVMa", &lib.symPersonNameComponentsParseStrategyMetadata},
 		{"$s10Foundation20PersonNameComponentsV13ParseStrategyVAEycfC", &lib.symPersonNameComponentsParseStrategyInit},
 		{"$s10Foundation20PersonNameComponentsV13ParseStrategyV9hashValueSivg", &lib.symPersonNameComponentsParseStrategyHashValueGetter},
@@ -1674,12 +1722,16 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV12standardizedACvg", &lib.symURLStandardizedGetter},
 		{"$s10Foundation3URLV016standardizedFileB0ACvg", &lib.symURLStandardizedFileURLGetter},
 		{"$s10Foundation3URLV9hashValueSivg", &lib.symURLHashValueGetter},
+		{"$s10Foundation3URLV11descriptionSSvg", &lib.symURLDescriptionGetter},
+		{"$s10Foundation3URLV16debugDescriptionSSvg", &lib.symURLDebugDescriptionGetter},
 		{"$s10Foundation13URLComponentsVMa", &lib.symURLComponentsMetadata},
 		{"$s10Foundation13URLComponentsVACycfC", &lib.symURLComponentsInit},
 		{"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF", &lib.symURLComponentsHash},
 		{"$s10Foundation13URLComponentsV3urlAA3URLVSgvg", &lib.symURLComponentsUrlGetter},
 		{"$s10Foundation13URLComponentsV6stringSSSgvg", &lib.symURLComponentsStringGetter},
 		{"$s10Foundation13URLComponentsV9hashValueSivg", &lib.symURLComponentsHashValueGetter},
+		{"$s10Foundation13URLComponentsV11descriptionSSvg", &lib.symURLComponentsDescriptionGetter},
+		{"$s10Foundation13URLComponentsV16debugDescriptionSSvg", &lib.symURLComponentsDebugDescriptionGetter},
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symURLErrorCodeMetadata},
 		{"$s10Foundation8URLErrorV4CodeV8rawValueAESi_tcfC", &lib.symURLErrorCodeInit},
 		{"$s10Foundation8URLErrorV4CodeV8rawValueSivg", &lib.symURLErrorCodeRawValueGetter},
@@ -2463,6 +2515,18 @@ var planTermOfAddressHashValueGetter = swiftcall.Plan{
 var planOwnedMetadataTimeZone = swiftcall.Plan{
 	Symbol: "$s10Foundation8TimeZoneVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planTimeZoneDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8TimeZoneV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planTimeZoneDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8TimeZoneV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planTimeZoneHashValueGetter = swiftcall.Plan{
@@ -4844,6 +4908,24 @@ var planAffineTransformHashValueGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planAttributeContainerMetadata = swiftcall.Plan{
+	Symbol: "$s10Foundation18AttributeContainerVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planAttributeContainerInit = swiftcall.Plan{
+	Symbol:         "$s10Foundation18AttributeContainerVACycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planAttributeContainerDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation18AttributeContainerV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planAttributedStringLocalizationOptionsMetadata = swiftcall.Plan{
 	Symbol: "$s10Foundation16AttributedStringV19LocalizationOptionsVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -4932,6 +5014,24 @@ var planAttributedStringMarkdownSourcePositionHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation16AttributedStringV22MarkdownSourcePositionV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planAttributedSubstringMetadata = swiftcall.Plan{
+	Symbol: "$s10Foundation19AttributedSubstringVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planAttributedSubstringInit = swiftcall.Plan{
+	Symbol:         "$s10Foundation19AttributedSubstringVACycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planAttributedSubstringDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation19AttributedSubstringV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planCalendarRecurrenceRuleMonthMetadata = swiftcall.Plan{
@@ -5044,6 +5144,18 @@ var planCharacterSetHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation12CharacterSetV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planCharacterSetDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12CharacterSetV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planCharacterSetDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12CharacterSetV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planCocoaErrorCodeMetadata = swiftcall.Plan{
@@ -5193,6 +5305,18 @@ var planDateHashValueGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planDateDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation4DateV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planDateDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation4DateV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planDateComponentsHTTPFormatStyleMetadata = swiftcall.Plan{
 	Symbol: "$s10Foundation14DateComponentsV15HTTPFormatStyleVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -5271,6 +5395,18 @@ var planDateIntervalHashValueGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planDateIntervalDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12DateIntervalV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planDateIntervalDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12DateIntervalV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planIndexPathMetadata = swiftcall.Plan{
 	Symbol: "$s10Foundation9IndexPathVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -5309,6 +5445,18 @@ var planIndexPathHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation9IndexPathV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planIndexPathDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation9IndexPathV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planIndexPathDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation9IndexPathV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planIndexSetMetadata = swiftcall.Plan{
@@ -5375,6 +5523,18 @@ var planIndexSetHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation8IndexSetV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planIndexSetDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8IndexSetV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planIndexSetDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8IndexSetV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planLocaleMetadata = swiftcall.Plan{
@@ -5578,6 +5738,18 @@ var planLocaleHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planLocaleDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planLocaleDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planLocaleCollationMetadata = swiftcall.Plan{
@@ -6003,6 +6175,18 @@ var planPersonNameComponentsHashValueGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planPersonNameComponentsDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation20PersonNameComponentsV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planPersonNameComponentsDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation20PersonNameComponentsV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planPersonNameComponentsParseStrategyMetadata = swiftcall.Plan{
 	Symbol: "$s10Foundation20PersonNameComponentsV13ParseStrategyVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -6379,6 +6563,18 @@ var planURLHashValueGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planURLComponentsMetadata = swiftcall.Plan{
 	Symbol: "$s10Foundation13URLComponentsVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -6417,6 +6613,18 @@ var planURLComponentsHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation13URLComponentsV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLComponentsDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planURLErrorCodeMetadata = swiftcall.Plan{
@@ -9548,6 +9756,48 @@ func (v *TimeZone) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// DebugDescription reads TimeZone.debugDescription from this value's own storage.
+func (v *TimeZone) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planTimeZoneDebugDescriptionGetter.Execute(v.lib.symTimeZoneDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Description reads TimeZone.description from this value's own storage.
+func (v *TimeZone) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planTimeZoneDescriptionGetter.Execute(v.lib.symTimeZoneDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // HashValue reads TimeZone.hashValue from this value's own storage.
@@ -22279,6 +22529,93 @@ func (v *AffineTransform) Close() error {
 	return err
 }
 
+// AttributeContainer owns one initialized AttributeContainer value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type AttributeContainer struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *AttributeContainer) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: AttributeContainer: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: AttributeContainer: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: AttributeContainer: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewAttributeContainer() (*AttributeContainer, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planAttributeContainerMetadata.Execute(lib.symAttributeContainerMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planAttributeContainerInit.Execute(lib.symAttributeContainerInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &AttributeContainer{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *AttributeContainer) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planAttributeContainerDescriptionGetter.Execute(v.lib.symAttributeContainerDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *AttributeContainer) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // AttributedStringLocalizationOptions owns one initialized AttributedString.LocalizationOptions value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type AttributedStringLocalizationOptions struct {
@@ -22511,6 +22848,93 @@ func (v *AttributedStringMarkdownSourcePosition) HashValue() (int, error) {
 // ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
 // A value that holds nothing — closed once before — reports nothing.
 func (v *AttributedStringMarkdownSourcePosition) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// AttributedSubstring owns one initialized AttributedSubstring value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type AttributedSubstring struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *AttributedSubstring) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: AttributedSubstring: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: AttributedSubstring: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: AttributedSubstring: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewAttributedSubstring() (*AttributedSubstring, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planAttributedSubstringMetadata.Execute(lib.symAttributedSubstringMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planAttributedSubstringInit.Execute(lib.symAttributedSubstringInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &AttributedSubstring{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *AttributedSubstring) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planAttributedSubstringDescriptionGetter.Execute(v.lib.symAttributedSubstringDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *AttributedSubstring) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -22864,6 +23288,46 @@ func (v *CharacterSet) HashValue() (int, error) {
 		return 0, err
 	}
 	return int(result.R1), nil
+}
+
+func (v *CharacterSet) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planCharacterSetDescriptionGetter.Execute(v.lib.symCharacterSetDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *CharacterSet) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planCharacterSetDebugDescriptionGetter.Execute(v.lib.symCharacterSetDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once. Destruction is the one
@@ -23353,6 +23817,46 @@ func (v *Date) HashValue() (int, error) {
 	return int(result.R1), nil
 }
 
+func (v *Date) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planDateDebugDescriptionGetter.Execute(v.lib.symDateDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *Date) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planDateDescriptionGetter.Execute(v.lib.symDateDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once. Destruction is the one
 // operation exempt from the generation check every other method makes:
 // a value whose handle was closed first still owns a live Swift object,
@@ -23640,6 +24144,46 @@ func (v *DateInterval) HashValue() (int, error) {
 	return int(result.R1), nil
 }
 
+func (v *DateInterval) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planDateIntervalDescriptionGetter.Execute(v.lib.symDateIntervalDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *DateInterval) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planDateIntervalDebugDescriptionGetter.Execute(v.lib.symDateIntervalDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once. Destruction is the one
 // operation exempt from the generation check every other method makes:
 // a value whose handle was closed first still owns a live Swift object,
@@ -23790,6 +24334,46 @@ func (v *IndexPath) HashValue() (int, error) {
 		return 0, err
 	}
 	return int(result.R1), nil
+}
+
+func (v *IndexPath) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planIndexPathDescriptionGetter.Execute(v.lib.symIndexPathDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *IndexPath) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planIndexPathDebugDescriptionGetter.Execute(v.lib.symIndexPathDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once. Destruction is the one
@@ -24028,6 +24612,46 @@ func (v *IndexSet) HashValue() (int, error) {
 		return 0, err
 	}
 	return int(result.R1), nil
+}
+
+func (v *IndexSet) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planIndexSetDescriptionGetter.Execute(v.lib.symIndexSetDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *IndexSet) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planIndexSetDebugDescriptionGetter.Execute(v.lib.symIndexSetDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once. Destruction is the one
@@ -25095,6 +25719,46 @@ func (v *Locale) HashValue() (int, error) {
 		return 0, err
 	}
 	return int(result.R1), nil
+}
+
+func (v *Locale) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planLocaleDescriptionGetter.Execute(v.lib.symLocaleDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *Locale) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planLocaleDebugDescriptionGetter.Execute(v.lib.symLocaleDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once. Destruction is the one
@@ -26682,6 +27346,46 @@ func (v *PersonNameComponents) HashValue() (int, error) {
 	return int(result.R1), nil
 }
 
+func (v *PersonNameComponents) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planPersonNameComponentsDescriptionGetter.Execute(v.lib.symPersonNameComponentsDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *PersonNameComponents) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planPersonNameComponentsDebugDescriptionGetter.Execute(v.lib.symPersonNameComponentsDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once. Destruction is the one
 // operation exempt from the generation check every other method makes:
 // a value whose handle was closed first still owns a live Swift object,
@@ -28082,6 +28786,46 @@ func (v *URL) HashValue() (int, error) {
 	return int(result.R1), nil
 }
 
+func (v *URL) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLDescriptionGetter.Execute(v.lib.symURLDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *URL) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLDebugDescriptionGetter.Execute(v.lib.symURLDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once. Destruction is the one
 // operation exempt from the generation check every other method makes:
 // a value whose handle was closed first still owns a live Swift object,
@@ -28285,6 +29029,46 @@ func (v *URLComponents) HashValue() (int, error) {
 		return 0, err
 	}
 	return int(result.R1), nil
+}
+
+func (v *URLComponents) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLComponentsDescriptionGetter.Execute(v.lib.symURLComponentsDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *URLComponents) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLComponentsDebugDescriptionGetter.Execute(v.lib.symURLComponentsDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Close ends this value's life, exactly once. Destruction is the one
@@ -31042,8 +31826,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer of extension AttributeContainer; the initializer mangler carries one module and an extension member needs the extended type's as well
 //	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
 //	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
@@ -33425,25 +34207,16 @@ func (v *UUID) Close() error {
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
-//	debugDescription: unsupported-shape: member of extension Foundation.Calendar; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.CharacterSet; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.Data; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.Date; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.DateComponents; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.DateInterval; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.Expression; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.IndexPath; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.IndexSet; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.Locale; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.Measurement; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.PersonNameComponents; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.Predicate; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.TimeZone; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.URL; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.URLComponents; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.URLQueryItem; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation.URLRequest; extension has conformance
-//	debugDescription: unsupported-shape: member of extension Foundation._NSRange; extension has conformance
+//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
+//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
+//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
+//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
+//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
+//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
+//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
+//	debugDescription: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
+//	debugDescription: unsupported-shape: member of extension Foundation.Measurement; extension target is generic
+//	debugDescription: unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
 //	decimalSeparator: generic receiver parent
 //	decimalSeparator: generic receiver parent
 //	decimalSeparator: unsupported-shape: member of extension Foundation.Decimal.FormatStyle; nested extension
@@ -33523,7 +34296,7 @@ func (v *UUID) Close() error {
 //	definiteness: unsupported property type
 //	denmark: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	dependentMorphology: unsupported property type
-//	description: method of extension Date is ambiguous or unsupported
+//	description: Go name Description is already declared on receiver Date; the method cannot be named without shadowing it
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
@@ -33535,77 +34308,66 @@ func (v *UUID) Close() error {
 //	description: property accessor is unresolved or unsupported
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unsupported-shape: member of extension Foundation.AttributeContainer; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.AttributedString.Runs.Run; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.AttributedString.Runs; extension has conformance
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unsupported-shape: member of extension Foundation.AttributedString.Runs.Run; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.AttributedString.Runs; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Foundation.AttributedStringKey; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
-//	description: unsupported-shape: member of extension Foundation.Calendar.RecurrenceRule.End; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.Calendar; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.CharacterSet; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.Data; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.DateComponents; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.DateInterval; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.Decimal; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.Expression; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.IndexPath; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.IndexSet; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.Locale; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.Measurement; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PersonNameComponents; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.Predicate; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ExpressionEvaluate; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.PredicateEvaluate; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension has conformance
+//	description: unsupported-shape: member of extension Foundation.Calendar.RecurrenceRule.End; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.Measurement; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ExpressionEvaluate; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.PredicateEvaluate; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
-//	description: unsupported-shape: member of extension Foundation.TimeZone; extension has conformance
 //	description: unsupported-shape: member of extension Foundation.URL.ParseStrategy; nested extension
-//	description: unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.URL.Template.VariableName; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.URL.Template; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.URL; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.URLComponents; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.URLQueryItem; extension has conformance
-//	description: unsupported-shape: member of extension Foundation.URLRequest; extension has conformance
-//	description: unsupported-shape: member of extension Foundation._NSRange; extension has conformance
+//	description: unsupported-shape: member of extension Foundation.URL.Template.Value; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.URL.Template.VariableName; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.URL.Template; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Swift.String.Encoding; extension target is foreign module
 //	determination: unsupported property type
 //	devanagari: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -34134,8 +34896,8 @@ func (v *UUID) Close() error {
 //	fileWriteUnsupportedSchemeError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileWriteVolumeReadOnly: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileWriteVolumeReadOnlyError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
-//	filter: member of extension AttributeContainer; no receiver wrapper is built for that type
-//	filter: member of extension AttributeContainer; no receiver wrapper is built for that type
+//	filter: method of extension AttributeContainer is ambiguous or unsupported
+//	filter: method of extension AttributeContainer is ambiguous or unsupported
 //	filter: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	filter: unsupported-shape: member of extension Swift.Sequence; extension target is foreign module
 //	filteredIndexSet: callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists
@@ -35323,7 +36085,7 @@ func (v *UUID) Close() error {
 //	mergeAttributes: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	mergeAttributes: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
 //	mergeAttributes: unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance
-//	merging: member of extension AttributeContainer; no receiver wrapper is built for that type
+//	merging: method of extension AttributeContainer is ambiguous or unsupported
 //	mergingAttributes: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	messages: generic-runtime: conformance requirement Identifier : Foundation.NotificationCenter.MessageIdentifier; no witness table is acquired
 //	messages: generic-runtime: conformance requirement Identifier : Foundation.NotificationCenter.MessageIdentifier; no witness table is acquired
