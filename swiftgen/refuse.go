@@ -484,6 +484,9 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if d.InitFailability != swiftinterface.FailableNone {
+			return false
+		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
 				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {
@@ -549,6 +552,9 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if d.InitFailability != swiftinterface.FailableNone {
+			return nil
+		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
 				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {

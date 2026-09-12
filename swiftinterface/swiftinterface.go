@@ -39,10 +39,24 @@ const (
 	KindAssociatedType DeclKind = "associatedtype"
 )
 
+// Failability records whether an initializer declaration is non-failable,
+// failable returning an Optional (init?), or implicitly unwrapped (init!).
+type Failability string
+
+const (
+	FailableNone     Failability = ""
+	FailableOptional Failability = "?"
+	FailableIUO      Failability = "!"
+)
+
 type Verdict string
 
 const (
-	VerdictDirect             Verdict = "direct"
+	VerdictDirect Verdict = "direct"
+	// VerdictFailableInit is an initializer declared with init? or init!.
+	// An allocating failable initializer returns an Optional rather than
+	// the direct instance; its return representation is unmeasured.
+	VerdictFailableInit       Verdict = "failable-initializer"
 	VerdictStub               Verdict = "stub"
 	VerdictNoSymbol           Verdict = "no-symbol"
 	VerdictDispatchUnmeasured Verdict = "dispatch-unmeasured"
@@ -271,11 +285,15 @@ type Decl struct {
 	IsPublic                  bool
 	Name                      string
 	Kind                      DeclKind
-	Labels                    []string
-	Params                    []Param
-	Results                   []string
-	IsStatic                  bool
-	IsFinal                   bool
+	// InitFailability records whether an initializer was declared with
+	// init? (FailableOptional), init! (FailableIUO), or an ordinary init
+	// (FailableNone).
+	InitFailability Failability
+	Labels          []string
+	Params          []Param
+	Results         []string
+	IsStatic        bool
+	IsFinal         bool
 	// IsLet records that the property was declared with "let" rather than
 	// "var". A let is get-only by construction and prints no accessor block,
 	// because there is no setter and no modify coroutine to print. CORRECTED
@@ -1203,11 +1221,19 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			}
 		} else if kind == KindInit {
 			// Anchored on the initializer keyword for the same reason.
-			if idx := keywordIndex(line, "init"); idx != -1 {
+			if idx := initDeclAt(line); idx != -1 {
 				after := idx + len("init")
 				if parenIdx := strings.Index(line[after:], "("); parenIdx != -1 {
 					start := after + parenIdx
-					declSpelling = strings.TrimSpace(line[after:start])
+					between := strings.TrimSpace(line[after:start])
+					if strings.HasPrefix(between, "?") {
+						d.InitFailability = FailableOptional
+						between = strings.TrimSpace(between[1:])
+					} else if strings.HasPrefix(between, "!") {
+						d.InitFailability = FailableIUO
+						between = strings.TrimSpace(between[1:])
+					}
+					declSpelling = between
 					if end := matchParen(line, start); end != -1 {
 						d.Params = parseParams(line[start+1 : end])
 						d.Results = []string{}
@@ -1742,21 +1768,35 @@ func ResolveImportedExtensions(decls []Decl, module string, imported map[string]
 // knows enough to not count a brace inside a comment or a string literal, and
 // that gives up loudly rather than quietly when the nesting stops making sense.
 // Giving up is the whole design: a member of an actor reported as top level is
-// a wrong answer, while a member reported as unknown is a refusal, and every
+// shape this counter cannot read must land on the second.
+
 // initDeclAt finds where an initializer declaration begins on a line.
 // Initializers have no name between the keyword and their parameter list,
-// but they may carry a generic parameter list: "init(" and "init<F>(" are
-// both initializer declarations. Without handling "init<", generic
+// but they may carry a failability marker ('?' or '!') and a generic
+// parameter list: "init(", "init?(", "init!(", "init<", "init?<", "init!<"
+// are all initializer declarations. Without handling "init<", generic
 // initializers printed with @_alwaysEmitIntoClient bodies were invisible
 // to the declaration scan and never became counted entries in the census.
+// Without handling "init?" and "init!", failable and implicitly unwrapped
+// initializers were similarly dropped and invisible.
 func initDeclAt(line string) int {
-	if i := strings.Index(line, "init("); i != -1 {
-		return i
+	for i := 0; ; {
+		j := keywordIndex(line[i:], "init")
+		if j == -1 {
+			return -1
+		}
+		pos := i + j
+		rest := strings.TrimLeft(line[pos+len("init"):], " \t")
+		if strings.HasPrefix(rest, "?") || strings.HasPrefix(rest, "!") {
+			rest = strings.TrimLeft(rest[1:], " \t")
+		}
+		if strings.HasPrefix(rest, "(") || strings.HasPrefix(rest, "<") {
+			return pos
+		}
+		i = pos + len("init")
 	}
-	return strings.Index(line, "init<")
 }
 
-// shape this counter cannot read must land on the second.
 type scopeTracker struct {
 	stack []scopeFrame
 	// comment is the depth of open /* */ comments. Swift nests them.
@@ -3027,6 +3067,14 @@ func Classify(d *Decl, handle uintptr) {
 			}
 			d.Reason = "subscript; its accessors are mangled and called, but no receiver is obtained"
 		}
+		return
+	}
+
+	// An allocating failable initializer returns an Optional rather than
+	// the direct instance; its return representation is unmeasured.
+	if d.Kind == KindInit && d.InitFailability != FailableNone {
+		d.Verdict = VerdictFailableInit
+		d.Reason = "failable initializer; return representation is unmeasured"
 		return
 	}
 

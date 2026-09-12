@@ -206,7 +206,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl) {
 	switch d.Kind {
 	case swiftinterface.KindInit:
-		if d.Verdict == swiftinterface.VerdictDirect {
+		if d.Verdict == swiftinterface.VerdictDirect && d.InitFailability == swiftinterface.FailableNone {
 			gr.inits = append(gr.inits, d)
 		}
 	case swiftinterface.KindFunc:
@@ -849,7 +849,7 @@ func declIdentity(d *swiftinterface.Decl) string {
 			}
 			parts[i] = label + ": " + p.Type
 		}
-		return prefix + "init(" + strings.Join(parts, ", ") + ")"
+		return prefix + "init" + string(d.InitFailability) + "(" + strings.Join(parts, ", ") + ")"
 	case swiftinterface.KindVar:
 		return prefix + d.Name + "." + accessorIdentity(d)
 	case swiftinterface.KindSubscript:
@@ -916,7 +916,7 @@ func (g *Generator) selectedReceiverPlans() ([]receiverPlan, error) {
 		initMatches := 0
 		for i := range g.Decls {
 			d := &g.Decls[i]
-			if d.Kind != swiftinterface.KindInit || d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved || d.ExtensionModule != g.Module || d.ExtensionNominal != sel.Name {
+			if d.Kind != swiftinterface.KindInit || d.InitFailability != swiftinterface.FailableNone || d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved || d.ExtensionModule != g.Module || d.ExtensionNominal != sel.Name {
 				continue
 			}
 			for _, sig := range sel.Initializers {
@@ -1003,7 +1003,7 @@ func (g *Generator) selectedStructReceiverPlan(sel ReceiverSelection) (receiverP
 	initIndex := -1
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if d.Scope != swiftinterface.ScopeType || d.ParentType != sel.Name || d.ParentKind != swiftinterface.KindStruct || d.Kind != swiftinterface.KindInit {
+		if d.Scope != swiftinterface.ScopeType || d.ParentType != sel.Name || d.ParentKind != swiftinterface.KindStruct || d.Kind != swiftinterface.KindInit || d.InitFailability != swiftinterface.FailableNone {
 			continue
 		}
 		for _, sig := range sel.Initializers {
