@@ -484,18 +484,21 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
-		if d.InitFailability != swiftinterface.FailableNone {
+		isFailable := d.InitFailability == swiftinterface.FailableOptional
+		if d.InitFailability != swiftinterface.FailableNone && !isFailable {
 			return false
 		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
 				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {
-					return true
+					if in.Failable == isFailable {
+						return true
+					}
 				}
 			}
 			return false
 		}
-		if receiver.Initializer == "" || len(d.Params) != len(receiver.InitParams) {
+		if receiver.Initializer == "" || len(d.Params) != len(receiver.InitParams) || isFailable {
 			return false
 		}
 		return receiverParamsMatch(d.Params, receiver.InitParams, receiver.InitLabels)
@@ -552,13 +555,16 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
-		if d.InitFailability != swiftinterface.FailableNone {
+		isFailable := d.InitFailability == swiftinterface.FailableOptional
+		if d.InitFailability != swiftinterface.FailableNone && !isFailable {
 			return nil
 		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
 				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels) {
-					return []string{in.Symbol}
+					if in.Failable == isFailable {
+						return []string{in.Symbol}
+					}
 				}
 			}
 			return nil

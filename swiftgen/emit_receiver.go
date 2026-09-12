@@ -76,6 +76,22 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 				fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%s, thrown)\n\t}\n", thrownErr)
 			}
 			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, object: object.R1}, nil\n}\n\n", typeName)
+		} else if in.Failable {
+			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+			b.WriteString("\toptType, err := lib.runtime.OptionalType(typ)\n\tif err != nil { return nil, err }\n")
+			b.WriteString("\toptVal, err := swiftruntime.NewManagedValue(optType)\n\tif err != nil { return nil, err }\n")
+			fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, 0, uintptr(optVal.Pointer()), args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
+			b.WriteString("\tif err != nil { optVal.Discard(); return nil, err }\n")
+			b.WriteString("\toptVal.SetInitialized()\n")
+			b.WriteString("\ttag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)\n")
+			b.WriteString("\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif tag > 1 {\n\t\terr := fmt.Errorf(\"invalid optional tag %d\", tag)\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif tag == 1 {\n\t\tif err := optVal.Destroy(); err != nil { return nil, err }\n\t\treturn nil, nil\n\t}\n")
+			b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif err := value.InitializeCopy(optVal.Pointer()); err != nil {\n")
+			b.WriteString("\t\tvalue.Discard()\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif err := optVal.Destroy(); err != nil {\n\t\tif dErr := value.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n}\n\n", typeName)
 		} else {
 			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
 			if words > 0 {

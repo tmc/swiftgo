@@ -508,6 +508,17 @@ func packageUsesGenericValues(res *Result) bool {
 	return false
 }
 
+func packageUsesFailable(res *Result) bool {
+	for _, r := range res.Receivers {
+		for _, in := range r.initializers() {
+			if in.Failable {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // packageUsesAsyncIndirect reports whether any async binding returns a value
 // through a buffer this package allocates. It needs the runtime for the same
 // two reasons a receiver wrapper does: the buffer is sized from the type's own

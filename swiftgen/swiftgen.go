@@ -159,6 +159,17 @@ type Generator struct {
 	// class or method-name switch: an overload, a final class, an async member,
 	// or another module's similarly named member has no admission here.
 	NonFinalThrowingMethods []string
+
+	// FailableInitializers names the declaration identities of failable
+	// initializers whose ABI and lifetime contract have been measured. It is
+	// empty by default: failable initializers remain refused unless explicitly
+	// admitted here.
+	//
+	// This is an identity list (e.g. "Foundation.URL.init?(string: Swift.String)"):
+	// an overload, a generic initializer, or another module's similarly named
+	// type has no admission here.
+	FailableInitializers []string
+
 	// VoidFuncs names non-throwing top-level Void declarations whose caller
 	// supplies an explicit lifecycle witness. It is empty by default, so a
 	// bare successful call remains insufficient evidence for admission.
@@ -630,6 +641,10 @@ type InitializerBinding struct {
 	// ownership modifier (see ownership.go), never from the type or the
 	// framework.
 	CallerDestroys []bool
+	// Failable is whether the initializer was declared with init?,
+	// returning an Optional rather than the direct instance. A failable
+	// initializer returns (*Receiver, nil) for .some and (nil, nil) for .none.
+	Failable bool
 }
 
 // initializers returns the constructors the wrapper emits. A binding the

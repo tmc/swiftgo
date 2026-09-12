@@ -208,6 +208,8 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 	case swiftinterface.KindInit:
 		if d.Verdict == swiftinterface.VerdictDirect && d.InitFailability == swiftinterface.FailableNone {
 			gr.inits = append(gr.inits, d)
+		} else if d.InitFailability == swiftinterface.FailableOptional && g.failableInitializerAdmitted(d) {
+			gr.inits = append(gr.inits, d)
 		}
 	case swiftinterface.KindFunc:
 		// A throwing method is admitted on the same terms as a
@@ -259,6 +261,51 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.subscripts = append(gr.subscripts, d)
 		}
 	}
+}
+
+func (g *Generator) failableInitializerAdmitted(d *swiftinterface.Decl) bool {
+	if d.InitFailability != swiftinterface.FailableOptional {
+		return false
+	}
+	// Initializer must not be generic, throwing, or async.
+	if len(d.GenericParams) > 0 || d.IsThrows || d.IsAsync {
+		return false
+	}
+	// Parent must be a resilient, non-generic, non-frozen struct.
+	if d.ParentKind != swiftinterface.KindStruct || d.ParentFrozen || d.ParentGeneric {
+		return false
+	}
+	// Bound to an explicitly admitted measured failable initializer identity.
+	identity := declIdentity(d)
+	admitted := false
+	for _, id := range g.FailableInitializers {
+		if id == identity {
+			admitted = true
+			break
+		}
+	}
+	if !admitted {
+		return false
+	}
+	// Measured contract: exactly 1 non-inout, non-escaping, __shared String param.
+	if len(d.Params) != 1 {
+		return false
+	}
+	p := d.Params[0]
+	if p.InOut || p.Escaping || p.Ownership != "__shared" {
+		return false
+	}
+	t, ok := receiverParamType(p.Type)
+	if !ok || t != "string" {
+		return false
+	}
+	typeName := receiverNominalName(d)
+	if labels, ok := g.ReceiverInitializers[typeName]; ok {
+		if len(labels) != 1 || labels[0] != p.Label {
+			return false
+		}
+	}
+	return true
 }
 
 // receiverNominalName is the type name a member names its receiver by.
@@ -498,11 +545,13 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		if initModule == "" {
 			continue
 		}
+		isFailable := in.InitFailability == swiftinterface.FailableOptional
 		initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
 			Module: initModule, Nominal: typeName, NominalKind: gr.kind,
 			Labels: initLabels, Params: swiftParamTypes(in.Params),
 			TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(in.Params)),
 			Throws:    in.IsThrows,
+			Failable:  isFailable,
 		})
 		if err != nil || g.Probe(initializer) != nil {
 			continue
@@ -514,6 +563,9 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			// x21 is read only where the initializer's convention
 			// puts an error there.
 			Throws: in.IsThrows,
+		}
+		if isFailable {
+			initPlan.Self = swiftcall.SelfNone
 		}
 		result, indirect, refuse := initResult(gr.isClass, in.ParentFrozen, initParams)
 		if refuse != "" {
@@ -559,6 +611,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			Labels:       vi.initLabels,
 			Plan:         vi.plan,
 			Throws:       vi.decl.IsThrows,
+			Failable:     vi.decl.InitFailability == swiftinterface.FailableOptional,
 
 			CallerDestroys: initializerCallerDestroys(vi.decl.Params),
 		})
@@ -1003,7 +1056,13 @@ func (g *Generator) selectedStructReceiverPlan(sel ReceiverSelection) (receiverP
 	initIndex := -1
 	for i := range g.Decls {
 		d := &g.Decls[i]
-		if d.Scope != swiftinterface.ScopeType || d.ParentType != sel.Name || d.ParentKind != swiftinterface.KindStruct || d.Kind != swiftinterface.KindInit || d.InitFailability != swiftinterface.FailableNone {
+		if d.Scope != swiftinterface.ScopeType || d.ParentType != sel.Name || d.ParentKind != swiftinterface.KindStruct || d.Kind != swiftinterface.KindInit {
+			continue
+		}
+		if d.InitFailability != swiftinterface.FailableNone && d.InitFailability != swiftinterface.FailableOptional {
+			continue
+		}
+		if d.InitFailability == swiftinterface.FailableOptional && !g.failableInitializerAdmitted(d) {
 			continue
 		}
 		for _, sig := range sel.Initializers {

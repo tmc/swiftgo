@@ -161,6 +161,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				continue
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
+			if len(receiver.initializers()) > 0 && receiver.initializers()[0].Failable {
+				b.WriteString("\tif v == nil { return \"nil\" }\n")
+			}
 			fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn %s\n}\n\n", property.GoName, verifyRender(property.Type))
 		}
 	}
@@ -514,11 +517,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				continue
 			}
+			isFailable := len(receiver.initializers()) > 0 && receiver.initializers()[0].Failable
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				args := g.receiverPropertyGoArgs(receiver, row)
 				swiftExpr := g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)) + "." + property.Name
 				if receiver.InitThrows {
 					swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
+				} else if isFailable {
+					swiftExpr = "{ () -> String in if let v = " + g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)) + " { return \"\\(v." + property.Name + ")\" } else { return \"nil\" } }()"
 				}
 				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", receiver.TypeName+"."+property.Name, swiftExpr, receiver.GoName, property.GoName, args)
 			}

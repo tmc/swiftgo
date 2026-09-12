@@ -563,6 +563,9 @@ type Init struct {
 	//	m.S.init(base: Int) throws  (struct) $s1m1SV4baseACSi_tKcfC
 	//	m.C.init(base: Int) throws  (class)  $s1m1CC4baseACSi_tKcfC
 	Throws bool
+	// Failable is whether the initializer is failable (init?), returning
+	// an Optional of the instance.
+	Failable bool
 }
 
 // MangleInitializer returns the allocating entry point for a resilient
@@ -594,6 +597,9 @@ func MangleInitializer(in Init) (string, error) {
 	// context already gave an entity index, so it is a back-reference.
 	if err := s.appendType(t); err != nil {
 		return "", fmt.Errorf("mangle initializer %s.%s: result: %w", in.Module, in.Nominal, err)
+	}
+	if in.Failable {
+		s.raw("Sg")
 	}
 	if err := s.appendParams(in.Params, in.Labels); err != nil {
 		return "", fmt.Errorf("mangle initializer %s.%s: %w", in.Module, in.Nominal, err)

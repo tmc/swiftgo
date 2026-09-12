@@ -79,6 +79,11 @@ func (rt *Runtime) NewOptionalNone(payload Type) (*ManagedValue, error) {
 	return value, nil
 }
 
+// OptionalType returns the Optional<payload> type for payload.
+func (rt *Runtime) OptionalType(payload Type) (Type, error) {
+	return rt.optionalType(payload)
+}
+
 func (rt *Runtime) optionalType(payload Type) (Type, error) {
 	mangled := payload.MangledName()
 	if mangled == "" {

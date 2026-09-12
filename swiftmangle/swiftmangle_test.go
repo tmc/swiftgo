@@ -67,20 +67,21 @@ func TestMangleInitializer(t *testing.T) {
 		nominal string
 		kind    Nominal
 		labels  []string
-		params  []string
-		throws  bool
-		want    string
+		params   []string
+		throws   bool
+		failable bool
+		want     string
 	}{
-		{"swiftfixture", "AccS1", Struct, []string{"a"}, []string{"Swift.Int"}, false, "$s12swiftfixture5AccS1V1aACSi_tcfC"},
+		{"swiftfixture", "AccS1", Struct, []string{"a"}, []string{"Swift.Int"}, false, false, "$s12swiftfixture5AccS1V1aACSi_tcfC"},
 		{"swiftfixture", "AccS5", Struct, []string{"a", "b", "c", "d", "e"},
 			[]string{"Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int", "Swift.Int"},
-			false, "$s12swiftfixture5AccS5V1a1b1c1d1eACSi_S4itcfC"},
-		// Throwing initializers, read with nm off a module m built with
-		// -enable-library-evolution; see [Init.Throws].
-		{"m", "S", Struct, []string{"base"}, []string{"Swift.Int"}, true, "$s1m1SV4baseACSi_tKcfC"},
-		{"m", "C", Class, []string{"base"}, []string{"Swift.Int"}, true, "$s1m1CC4baseACSi_tKcfC"},
+			false, false, "$s12swiftfixture5AccS5V1a1b1c1d1eACSi_S4itcfC"},
+		{"m", "S", Struct, []string{"base"}, []string{"Swift.Int"}, true, false, "$s1m1SV4baseACSi_tKcfC"},
+		{"m", "C", Class, []string{"base"}, []string{"Swift.Int"}, true, false, "$s1m1CC4baseACSi_tKcfC"},
+		{"Foundation", "URL", Struct, []string{"string"}, []string{"__shared Swift.String"}, false, true, "$s10Foundation3URLV6stringACSgSSh_tcfC"},
+		{"Foundation", "URL", Struct, []string{"fileURLWithPath"}, []string{"__shared Swift.String"}, false, false, "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC"},
 	} {
-		got, err := MangleInitializer(Init{Module: tt.module, Nominal: tt.nominal, NominalKind: tt.kind, Labels: tt.labels, Params: tt.params, Throws: tt.throws})
+		got, err := MangleInitializer(Init{Module: tt.module, Nominal: tt.nominal, NominalKind: tt.kind, Labels: tt.labels, Params: tt.params, Throws: tt.throws, Failable: tt.failable})
 		if err != nil {
 			t.Fatal(err)
 		}
