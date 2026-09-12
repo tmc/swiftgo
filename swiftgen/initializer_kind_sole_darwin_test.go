@@ -171,7 +171,30 @@ func TestInitializerCensus(t *testing.T) {
 			// blocker is unchanged. The two axes are independent: the
 			// rows above convert refusals to acceptances, this one
 			// deletes rows that were never declarations.
-			total: 6736, accepted: 617, refused: 6119, population: 166,
+			//
+			// 617/6119 -> 621/6115: the property lowering admits
+			// Swift.Int64? and Swift.UInt64? as a RESULT, on the
+			// measurement that MemoryLayout puts Int64?, Int? and UInt64?
+			// at the same size 9, stride 16 and align 8, with the tag
+			// byte at +8 reading 1 for .none. Four
+			// Foundation.URLResourceValues properties bind:
+			// fileContentIdentifier and the two
+			// volumeAvailableCapacityFor*Usage answers are Int64?, and
+			// fileIdentifier is UInt64?.
+			//
+			// The fourth took a second measurement to reach, and the
+			// first reading of it was wrong. It refused as "property
+			// accessor is unresolved or unsupported", which reads as a
+			// missing symbol; the framework's own export table lists
+			// $s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg,
+			// so the symbol was there and swiftgo could not spell it:
+			// Swift.UInt64 was an unmeasured stdlib type in swiftmangle.
+			// Adding it moves exactly one declaration in this module,
+			// which is the measurement that says the widened mangling
+			// admits nothing else by accident.
+			//
+			// Population still 166: a var is not an initializer.
+			total: 6736, accepted: 621, refused: 6115, population: 166,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

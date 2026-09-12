@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 617,
-		"refused": 6119
+		"accepted": 621,
+		"refused": 6115
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "479136dd54ac38ef566ec86a4dfec4314706a62846ee2ae9d4ab417f391d47d0"
+			"sha256": "5a3e9e9d9d074cf756de82d1ef9228a635aefddc3bcabe0c28535a386d4638cc"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "361ff304a19e3026f68235fc231fe87868af096f47b288870057d1d290450950"
+			"sha256": "7f0a6b9d90b01f44a3832e7ecdc498e02bf0c402847952d7f5ebc035057fb521"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "bd213e76b817153c52ef07fc65ef511b2175ecf90cc0d9142f797299b7c43f93"
+			"sha256": "fefc71664d6014e4f802fd28a112b0afe013445f72c9b6b7ab54ce031963e43c"
 		}
 	],
 	"routes": [
@@ -449,6 +449,7 @@
 				"$s10Foundation17URLResourceValuesV13totalFileSizeSiSgvg",
 				"$s10Foundation17URLResourceValuesV13volumeIsLocalSbSgvg",
 				"$s10Foundation17URLResourceValuesV13volumeSubtypeSiSgvg",
+				"$s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg",
 				"$s10Foundation17URLResourceValuesV14isMountTriggerSbSgvg",
 				"$s10Foundation17URLResourceValuesV14isSymbolicLinkSbSgvg",
 				"$s10Foundation17URLResourceValuesV14localizedLabelSSSgvg",
@@ -473,6 +474,7 @@
 				"$s10Foundation17URLResourceValuesV19volumeResourceCountSiSgvg",
 				"$s10Foundation17URLResourceValuesV19volumeTotalCapacitySiSgvg",
 				"$s10Foundation17URLResourceValuesV20preferredIOBlockSizeSiSgvg",
+				"$s10Foundation17URLResourceValuesV21fileContentIdentifiers5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV21volumeMaximumFileSizeSiSgvg",
 				"$s10Foundation17URLResourceValuesV22totalFileAllocatedSizeSiSgvg",
 				"$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg",
@@ -508,6 +510,8 @@
 				"$s10Foundation17URLResourceValuesV33volumeSupportsAdvisoryFileLockingSbSgvg",
 				"$s10Foundation17URLResourceValuesV34ubiquitousItemContainerDisplayNameSSSgvg",
 				"$s10Foundation17URLResourceValuesV36ubiquitousItemHasUnresolvedConflictsSbSgvg",
+				"$s10Foundation17URLResourceValuesV40volumeAvailableCapacityForImportantUsages5Int64VSgvg",
+				"$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV4pathSSSgvg",
 				"$s10Foundation17URLResourceValuesV8fileSizeSiSgvg",
 				"$s10Foundation17URLResourceValuesV8isSparseSbSgvg",

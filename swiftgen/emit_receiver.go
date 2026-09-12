@@ -404,6 +404,12 @@ func receiverResultExpr(goType string) string {
 	switch goType {
 	case "OptionalInt":
 		return "\treturn OptionalIntFromTag(result.R1, result.R2), nil\n}\n\n"
+	case "OptionalInt64":
+		// Int64 fills its word exactly as Int does, so the payload is
+		// in x0 and the tag in x1, the same two registers.
+		return "\treturn OptionalInt64FromTag(result.R1, result.R2), nil\n}\n\n"
+	case "OptionalUint64":
+		return "\treturn OptionalUint64FromTag(result.R1, result.R2), nil\n}\n\n"
 	case "OptionalBool":
 		// One word: the low byte is 0, 1 or the .none byte 2.
 		return "\treturn OptionalBoolFromSpare(result.R1), nil\n}\n\n"
@@ -461,7 +467,7 @@ func zeroValue(goType string) string {
 	switch goType {
 	case "string":
 		return `""`
-	case "OptionalInt", "OptionalString", "OptionalBool", "OptionalFloat64", "OptionalFloat32":
+	case "OptionalInt", "OptionalInt64", "OptionalUint64", "OptionalString", "OptionalBool", "OptionalFloat64", "OptionalFloat32":
 		return goType + "{}"
 	case "bool":
 		return "false"

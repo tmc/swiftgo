@@ -2204,6 +2204,20 @@
       ]
     },
     {
+      "index": 4880,
+      "identity": "Foundation.URLResourceValues.fileIdentifier.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg"
+      ]
+    },
+    {
+      "index": 4881,
+      "identity": "Foundation.URLResourceValues.fileContentIdentifier.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV21fileContentIdentifiers5Int64VSgvg"
+      ]
+    },
+    {
       "index": 4882,
       "identity": "Foundation.URLResourceValues.preferredIOBlockSize.getter",
       "symbols": [
@@ -2313,6 +2327,20 @@
       "identity": "Foundation.URLResourceValues.volumeAvailableCapacity.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV23volumeAvailableCapacitySiSgvg"
+      ]
+    },
+    {
+      "index": 4905,
+      "identity": "Foundation.URLResourceValues.volumeAvailableCapacityForImportantUsage.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV40volumeAvailableCapacityForImportantUsages5Int64VSgvg"
+      ]
+    },
+    {
+      "index": 4906,
+      "identity": "Foundation.URLResourceValues.volumeAvailableCapacityForOpportunisticUsage.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg"
       ]
     },
     {
@@ -43722,9 +43750,9 @@
       "index": 4518,
       "identity": "Foundation.ext:Locale.identifier:fromWindowsLocaleCode=Swift.Int#false-\u003eSwift.String?",
       "name": "identifier",
-      "reason": "result type \"Swift.String?\": optional of Swift.String has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured",
+      "reason": "result type \"Swift.String?\": optional of Swift.String has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured",
       "receiver_reasons": [
-        "result type \"Swift.String?\": optional of Swift.String has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured"
+        "result type \"Swift.String?\": optional of Swift.String has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured"
       ]
     },
     {
@@ -46891,24 +46919,6 @@
       ]
     },
     {
-      "index": 4880,
-      "identity": "Foundation.URLResourceValues.fileIdentifier.getter",
-      "name": "fileIdentifier",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4881,
-      "identity": "Foundation.URLResourceValues.fileContentIdentifier.getter",
-      "name": "fileContentIdentifier",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
       "index": 4886,
       "identity": "Foundation.URLResourceValues.fileSecurity.getter,setter",
       "name": "fileSecurity",
@@ -46966,24 +46976,6 @@
       "index": 4900,
       "identity": "Foundation.URLResourceValues.fileResourceType.getter",
       "name": "fileResourceType",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4905,
-      "identity": "Foundation.URLResourceValues.volumeAvailableCapacityForImportantUsage.getter",
-      "name": "volumeAvailableCapacityForImportantUsage",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4906,
-      "identity": "Foundation.URLResourceValues.volumeAvailableCapacityForOpportunisticUsage.getter",
-      "name": "volumeAvailableCapacityForOpportunisticUsage",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"
@@ -47475,9 +47467,9 @@
       "index": 5050,
       "identity": "Foundation.ext:URL.homeDirectory:forUser=Swift.String#false-\u003eFoundation.URL?",
       "name": "homeDirectory",
-      "reason": "result type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured",
+      "reason": "result type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured",
       "receiver_reasons": [
-        "result type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured"
+        "result type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured"
       ]
     },
     {

@@ -125,6 +125,10 @@ func propertyGoType(spelling string) (string, bool) {
 	switch strings.TrimSpace(spelling) {
 	case "Swift.Int?", "Int?":
 		return "OptionalInt", true
+	case "Swift.Int64?", "Int64?":
+		return "OptionalInt64", true
+	case "Swift.UInt64?", "UInt64?":
+		return "OptionalUint64", true
 	case "Swift.String?", "String?":
 		return "OptionalString", true
 	case "Swift.Bool?", "Bool?":
@@ -198,7 +202,8 @@ func propertyGoTypeSupported(goResult string) bool {
 	case "int", "int64", "int32", "int16", "int8",
 		"uint", "uint64", "uint32", "uint16", "uint8",
 		"string", "bool", "float64", "float32",
-		"OptionalInt", "OptionalString", "OptionalBool",
+		"OptionalInt", "OptionalInt64", "OptionalUint64",
+		"OptionalString", "OptionalBool",
 		"OptionalFloat64", "OptionalFloat32", "[]string":
 		return true
 	default:
@@ -306,7 +311,7 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	// x0 and the object word in x1. A plan that declared one would read
 	// x0 alone and hand the reader a nil object.
 	resultSpec := swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 1}
-	if goResult == "string" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalFloat64" {
+	if goResult == "string" || goResult == "OptionalInt" || goResult == "OptionalInt64" || goResult == "OptionalUint64" || goResult == "OptionalString" || goResult == "OptionalFloat64" {
 		// An Int? getter answers in two registers as well: the payload
 		// in x0 and, because an Int has no spare bits to hold it, a
 		// tag in x1 that is 1 for .none. Measured on the fixture in
@@ -332,7 +337,7 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	if s, ok := g.propertyArrayShape(d.Results[0]); ok {
 		pb.arrayShape = s
 	}
-	if isEnum || goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
+	if isEnum || goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalInt64" || goResult == "OptionalUint64" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
 		// does a setter taking an optional: what the getter answers
 		// in two result registers the setter takes in x0 and x1, and

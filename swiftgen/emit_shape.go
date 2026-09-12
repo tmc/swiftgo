@@ -1509,6 +1509,12 @@ func propertyValueShape(g *Generator, goType, swiftType string) (shape, bool) {
 	case "OptionalInt":
 		s, reason := g.shapeOf("Swift.Int?")
 		return s, reason == ""
+	case "OptionalInt64":
+		s, reason := g.shapeOf("Swift.Int64?")
+		return s, reason == ""
+	case "OptionalUint64":
+		s, reason := g.shapeOf("Swift.UInt64?")
+		return s, reason == ""
 	case "OptionalBool":
 		s, reason := g.shapeOf("Swift.Bool?")
 		return s, reason == ""

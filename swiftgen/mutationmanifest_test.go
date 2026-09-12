@@ -912,6 +912,19 @@ var mutationManifest = []manifestEntry{
 		anchor: "v.lib.arrayBuilderString.Wrap(result.R2)"},
 	{name: "getter symbol mangled for [Int] instead of [String]", test: "TestV1FoundationURLPathComponents", gate: "runStringArrayChild", nullControl: "TestV1FoundationURLPathComponents",
 		anchor: "pathComponentsSaySiGvg\", &lib.sym"},
+	// TestV1FoundationURLResourceValuesOptionalInt64
+	// (foundationurl_optionalint64_teeth_darwin_test.go). The last two run
+	// against BOTH halves of that test and are required to fail one and
+	// pass the other, which is how it states what a nil-only differential
+	// cannot see; the gate named here is the half each must fail.
+	{name: "optional payload and tag registers swapped", test: "TestV1FoundationURLResourceValuesOptionalInt64", gate: "runOptionalInt64Child", nullControl: "TestV1FoundationURLResourceValuesOptionalInt64",
+		anchor: "return OptionalUint64FromTag(result.R2, result.R1), nil"},
+	{name: "payload word off by one", test: "TestV1FoundationURLResourceValuesOptionalInt64", gate: "runOptionalInt64Child", nullControl: "TestV1FoundationURLResourceValuesOptionalInt64",
+		anchor: "return OptionalInt64{Value: int64(lo) + 1, Some: true}"},
+	{name: "unsigned payload truncated to 32 bits", test: "TestV1FoundationURLResourceValuesOptionalInt64", gate: "runOptionalInt64Child", nullControl: "TestV1FoundationURLResourceValuesOptionalInt64",
+		anchor: "return OptionalUint64{Value: uint64(uint32(lo)), Some: true}"},
+	{name: "getter symbol mangled for Int32? instead of Int64?", test: "TestV1FoundationURLResourceValuesOptionalInt64", gate: "runOptionalInt64Child", nullControl: "TestV1FoundationURLResourceValuesOptionalInt64",
+		anchor: "fileContentIdentifiers5Int32VSgvg\", &lib.sym"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

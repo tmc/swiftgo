@@ -3190,6 +3190,36 @@ func swiftVerifyURLResourceValuesLocalizedLabel() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLResourceValuesFileIdentifier() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.FileIdentifier()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesFileContentIdentifier() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.FileContentIdentifier()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesPreferredIOBlockSize() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -3421,6 +3451,36 @@ func swiftVerifyURLResourceValuesVolumeAvailableCapacity() string {
 		panic(err)
 	}
 	got, err := v.VolumeAvailableCapacity()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesVolumeAvailableCapacityForImportantUsage() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.VolumeAvailableCapacityForImportantUsage()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesVolumeAvailableCapacityForOpportunisticUsage() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.VolumeAvailableCapacityForOpportunisticUsage()
 	if err != nil {
 		panic(err)
 	}
@@ -6654,6 +6714,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.localizedLabel", Swift: "URLResourceValues().localizedLabel", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedLabel()) }},
 		{Name: "URLResourceValues.localizedLabel", Swift: "URLResourceValues().localizedLabel", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedLabel()) }},
 		{Name: "URLResourceValues.localizedLabel", Swift: "URLResourceValues().localizedLabel", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedLabel()) }},
+		{Name: "URLResourceValues.fileIdentifier", Swift: "URLResourceValues().fileIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileIdentifier()) }},
+		{Name: "URLResourceValues.fileIdentifier", Swift: "URLResourceValues().fileIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileIdentifier()) }},
+		{Name: "URLResourceValues.fileIdentifier", Swift: "URLResourceValues().fileIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileIdentifier()) }},
+		{Name: "URLResourceValues.fileIdentifier", Swift: "URLResourceValues().fileIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileIdentifier()) }},
+		{Name: "URLResourceValues.fileIdentifier", Swift: "URLResourceValues().fileIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileIdentifier()) }},
+		{Name: "URLResourceValues.fileIdentifier", Swift: "URLResourceValues().fileIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileIdentifier()) }},
+		{Name: "URLResourceValues.fileContentIdentifier", Swift: "URLResourceValues().fileContentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileContentIdentifier()) }},
+		{Name: "URLResourceValues.fileContentIdentifier", Swift: "URLResourceValues().fileContentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileContentIdentifier()) }},
+		{Name: "URLResourceValues.fileContentIdentifier", Swift: "URLResourceValues().fileContentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileContentIdentifier()) }},
+		{Name: "URLResourceValues.fileContentIdentifier", Swift: "URLResourceValues().fileContentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileContentIdentifier()) }},
+		{Name: "URLResourceValues.fileContentIdentifier", Swift: "URLResourceValues().fileContentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileContentIdentifier()) }},
+		{Name: "URLResourceValues.fileContentIdentifier", Swift: "URLResourceValues().fileContentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileContentIdentifier()) }},
 		{Name: "URLResourceValues.preferredIOBlockSize", Swift: "URLResourceValues().preferredIOBlockSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPreferredIOBlockSize()) }},
 		{Name: "URLResourceValues.preferredIOBlockSize", Swift: "URLResourceValues().preferredIOBlockSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPreferredIOBlockSize()) }},
 		{Name: "URLResourceValues.preferredIOBlockSize", Swift: "URLResourceValues().preferredIOBlockSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPreferredIOBlockSize()) }},
@@ -6750,6 +6822,42 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.volumeAvailableCapacity", Swift: "URLResourceValues().volumeAvailableCapacity", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacity()) }},
 		{Name: "URLResourceValues.volumeAvailableCapacity", Swift: "URLResourceValues().volumeAvailableCapacity", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacity()) }},
 		{Name: "URLResourceValues.volumeAvailableCapacity", Swift: "URLResourceValues().volumeAvailableCapacity", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacity()) }},
+		{Name: "URLResourceValues.volumeAvailableCapacityForImportantUsage", Swift: "URLResourceValues().volumeAvailableCapacityForImportantUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForImportantUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForImportantUsage", Swift: "URLResourceValues().volumeAvailableCapacityForImportantUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForImportantUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForImportantUsage", Swift: "URLResourceValues().volumeAvailableCapacityForImportantUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForImportantUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForImportantUsage", Swift: "URLResourceValues().volumeAvailableCapacityForImportantUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForImportantUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForImportantUsage", Swift: "URLResourceValues().volumeAvailableCapacityForImportantUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForImportantUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForImportantUsage", Swift: "URLResourceValues().volumeAvailableCapacityForImportantUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForImportantUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForOpportunisticUsage", Swift: "URLResourceValues().volumeAvailableCapacityForOpportunisticUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForOpportunisticUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForOpportunisticUsage", Swift: "URLResourceValues().volumeAvailableCapacityForOpportunisticUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForOpportunisticUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForOpportunisticUsage", Swift: "URLResourceValues().volumeAvailableCapacityForOpportunisticUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForOpportunisticUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForOpportunisticUsage", Swift: "URLResourceValues().volumeAvailableCapacityForOpportunisticUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForOpportunisticUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForOpportunisticUsage", Swift: "URLResourceValues().volumeAvailableCapacityForOpportunisticUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForOpportunisticUsage())
+		}},
+		{Name: "URLResourceValues.volumeAvailableCapacityForOpportunisticUsage", Swift: "URLResourceValues().volumeAvailableCapacityForOpportunisticUsage", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesVolumeAvailableCapacityForOpportunisticUsage())
+		}},
 		{Name: "URLResourceValues.volumeResourceCount", Swift: "URLResourceValues().volumeResourceCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeResourceCount()) }},
 		{Name: "URLResourceValues.volumeResourceCount", Swift: "URLResourceValues().volumeResourceCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeResourceCount()) }},
 		{Name: "URLResourceValues.volumeResourceCount", Swift: "URLResourceValues().volumeResourceCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeResourceCount()) }},

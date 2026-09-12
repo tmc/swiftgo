@@ -824,6 +824,8 @@ type Handle struct {
 	symURLResourceValuesTypeIdentifierGetter                                                                                        uintptr
 	symURLResourceValuesLocalizedTypeDescriptionGetter                                                                              uintptr
 	symURLResourceValuesLocalizedLabelGetter                                                                                        uintptr
+	symURLResourceValuesFileIdentifierGetter                                                                                        uintptr
+	symURLResourceValuesFileContentIdentifierGetter                                                                                 uintptr
 	symURLResourceValuesPreferredIOBlockSizeGetter                                                                                  uintptr
 	symURLResourceValuesIsReadableGetter                                                                                            uintptr
 	symURLResourceValuesIsWritableGetter                                                                                            uintptr
@@ -840,6 +842,8 @@ type Handle struct {
 	symURLResourceValuesVolumeLocalizedFormatDescriptionGetter                                                                      uintptr
 	symURLResourceValuesVolumeTotalCapacityGetter                                                                                   uintptr
 	symURLResourceValuesVolumeAvailableCapacityGetter                                                                               uintptr
+	symURLResourceValuesVolumeAvailableCapacityForImportantUsageGetter                                                              uintptr
+	symURLResourceValuesVolumeAvailableCapacityForOpportunisticUsageGetter                                                          uintptr
 	symURLResourceValuesVolumeResourceCountGetter                                                                                   uintptr
 	symURLResourceValuesVolumeSupportsPersistentIDsGetter                                                                           uintptr
 	symURLResourceValuesVolumeSupportsSymbolicLinksGetter                                                                           uintptr
@@ -1644,6 +1648,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV14typeIdentifierSSSgvg", &lib.symURLResourceValuesTypeIdentifierGetter},
 		{"$s10Foundation17URLResourceValuesV24localizedTypeDescriptionSSSgvg", &lib.symURLResourceValuesLocalizedTypeDescriptionGetter},
 		{"$s10Foundation17URLResourceValuesV14localizedLabelSSSgvg", &lib.symURLResourceValuesLocalizedLabelGetter},
+		{"$s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg", &lib.symURLResourceValuesFileIdentifierGetter},
+		{"$s10Foundation17URLResourceValuesV21fileContentIdentifiers5Int64VSgvg", &lib.symURLResourceValuesFileContentIdentifierGetter},
 		{"$s10Foundation17URLResourceValuesV20preferredIOBlockSizeSiSgvg", &lib.symURLResourceValuesPreferredIOBlockSizeGetter},
 		{"$s10Foundation17URLResourceValuesV10isReadableSbSgvg", &lib.symURLResourceValuesIsReadableGetter},
 		{"$s10Foundation17URLResourceValuesV10isWritableSbSgvg", &lib.symURLResourceValuesIsWritableGetter},
@@ -1660,6 +1666,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV32volumeLocalizedFormatDescriptionSSSgvg", &lib.symURLResourceValuesVolumeLocalizedFormatDescriptionGetter},
 		{"$s10Foundation17URLResourceValuesV19volumeTotalCapacitySiSgvg", &lib.symURLResourceValuesVolumeTotalCapacityGetter},
 		{"$s10Foundation17URLResourceValuesV23volumeAvailableCapacitySiSgvg", &lib.symURLResourceValuesVolumeAvailableCapacityGetter},
+		{"$s10Foundation17URLResourceValuesV40volumeAvailableCapacityForImportantUsages5Int64VSgvg", &lib.symURLResourceValuesVolumeAvailableCapacityForImportantUsageGetter},
+		{"$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg", &lib.symURLResourceValuesVolumeAvailableCapacityForOpportunisticUsageGetter},
 		{"$s10Foundation17URLResourceValuesV19volumeResourceCountSiSgvg", &lib.symURLResourceValuesVolumeResourceCountGetter},
 		{"$s10Foundation17URLResourceValuesV27volumeSupportsPersistentIDsSbSgvg", &lib.symURLResourceValuesVolumeSupportsPersistentIDsGetter},
 		{"$s10Foundation17URLResourceValuesV27volumeSupportsSymbolicLinksSbSgvg", &lib.symURLResourceValuesVolumeSupportsSymbolicLinksGetter},
@@ -6343,6 +6351,18 @@ var planURLResourceValuesLocalizedLabelGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planURLResourceValuesFileIdentifierGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesFileContentIdentifierGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV21fileContentIdentifiers5Int64VSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planURLResourceValuesPreferredIOBlockSizeGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV20preferredIOBlockSizeSiSgvg",
 	Self:   swiftcall.SelfPointer,
@@ -6435,6 +6455,18 @@ var planURLResourceValuesVolumeTotalCapacityGetter = swiftcall.Plan{
 
 var planURLResourceValuesVolumeAvailableCapacityGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV23volumeAvailableCapacitySiSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesVolumeAvailableCapacityForImportantUsageGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV40volumeAvailableCapacityForImportantUsages5Int64VSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesVolumeAvailableCapacityForOpportunisticUsageGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
@@ -6856,6 +6888,52 @@ func OptionalBoolFromSpare(w uintptr) OptionalBool {
 		return OptionalBool{}
 	}
 	return OptionalBool{Value: w&1 != 0, Some: true}
+}
+
+// OptionalUint64 is Swift.UInt64?.
+type OptionalUint64 struct {
+	Value uint64
+	Some  bool
+}
+
+func (v OptionalUint64) String() string {
+	if !v.Some {
+		return "nil"
+	}
+	return "Optional(" + fmt.Sprint(v.Value) + ")"
+}
+
+// OptionalUint64FromTag reads a tag-word optional: the payload fills its word, so
+// .none cannot be spelled inside it and travels as 1 in a tag word of
+// its own.
+func OptionalUint64FromTag(lo, tag uintptr) OptionalUint64 {
+	if tag&0xff == 1 {
+		return OptionalUint64{}
+	}
+	return OptionalUint64{Value: uint64(lo), Some: true}
+}
+
+// OptionalInt64 is Swift.Int64?.
+type OptionalInt64 struct {
+	Value int64
+	Some  bool
+}
+
+func (v OptionalInt64) String() string {
+	if !v.Some {
+		return "nil"
+	}
+	return "Optional(" + fmt.Sprint(v.Value) + ")"
+}
+
+// OptionalInt64FromTag reads a tag-word optional: the payload fills its word, so
+// .none cannot be spelled inside it and travels as 1 in a tag word of
+// its own.
+func OptionalInt64FromTag(lo, tag uintptr) OptionalInt64 {
+	if tag&0xff == 1 {
+		return OptionalInt64{}
+	}
+	return OptionalInt64{Value: int64(lo), Some: true}
 }
 
 // AttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValue owns one Foundation.AttributeScopes.FoundationAttributes.LocalizedNumberFormatAttribute.Value a call answered. Its storage is sized and
@@ -27491,6 +27569,30 @@ func (v *URLResourceValues) LocalizedLabel() (OptionalString, error) {
 	return OptionalString{Value: text, Some: true}, nil
 }
 
+func (v *URLResourceValues) FileIdentifier() (OptionalUint64, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalUint64{}, err
+	}
+	result, err := planURLResourceValuesFileIdentifierGetter.Execute(v.lib.symURLResourceValuesFileIdentifierGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalUint64{}, err
+	}
+	return OptionalUint64FromTag(result.R1, result.R2), nil
+}
+
+func (v *URLResourceValues) FileContentIdentifier() (OptionalInt64, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalInt64{}, err
+	}
+	result, err := planURLResourceValuesFileContentIdentifierGetter.Execute(v.lib.symURLResourceValuesFileContentIdentifierGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalInt64{}, err
+	}
+	return OptionalInt64FromTag(result.R1, result.R2), nil
+}
+
 func (v *URLResourceValues) PreferredIOBlockSize() (OptionalInt, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalInt{}, err
@@ -27714,6 +27816,30 @@ func (v *URLResourceValues) VolumeAvailableCapacity() (OptionalInt, error) {
 		return OptionalInt{}, err
 	}
 	return OptionalIntFromTag(result.R1, result.R2), nil
+}
+
+func (v *URLResourceValues) VolumeAvailableCapacityForImportantUsage() (OptionalInt64, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalInt64{}, err
+	}
+	result, err := planURLResourceValuesVolumeAvailableCapacityForImportantUsageGetter.Execute(v.lib.symURLResourceValuesVolumeAvailableCapacityForImportantUsageGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalInt64{}, err
+	}
+	return OptionalInt64FromTag(result.R1, result.R2), nil
+}
+
+func (v *URLResourceValues) VolumeAvailableCapacityForOpportunisticUsage() (OptionalInt64, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalInt64{}, err
+	}
+	result, err := planURLResourceValuesVolumeAvailableCapacityForOpportunisticUsageGetter.Execute(v.lib.symURLResourceValuesVolumeAvailableCapacityForOpportunisticUsageGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalInt64{}, err
+	}
+	return OptionalInt64FromTag(result.R1, result.R2), nil
 }
 
 func (v *URLResourceValues) VolumeResourceCount() (OptionalInt, error) {
@@ -32139,10 +32265,8 @@ func (v *UUID) Close() error {
 //	fields: unsupported property type
 //	fiji: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	fileCompletedCount: unsupported-shape: member of extension Foundation.Progress; extension target is missing or ambiguous
-//	fileContentIdentifier: unsupported property type
 //	fileDoesNotExist: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	fileHandleItem: generic: generic signature
-//	fileIdentifier: unsupported property type
 //	fileIsDirectory: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	fileLocking: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileLockingError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
@@ -32734,7 +32858,7 @@ func (v *UUID) Close() error {
 //	hidesScaleName: unsupported-shape: member of extension Foundation.Measurement.FormatStyle; extension has where clause
 //	hindi: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hiragana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	homeDirectory: result type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured
+//	homeDirectory: result type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	honduras: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hongKong: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	host: property accessor is unresolved or unsupported
@@ -32785,7 +32909,7 @@ func (v *UUID) Close() error {
 //	identifier: property accessor is unresolved or unsupported
 //	identifier: property accessor is unresolved or unsupported
 //	identifier: property accessor is unresolved or unsupported
-//	identifier: result type "Swift.String?": optional of Swift.String has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured
+//	identifier: result type "Swift.String?": optional of Swift.String has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	identifier: unsupported property type
 //	identifier: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.TimeZone; extension target is missing or ambiguous
 //	identifier: unsupported-shape: member of extension Foundation.Locale.LanguageCode; extension target is missing or ambiguous
@@ -34616,8 +34740,6 @@ func (v *UUID) Close() error {
 //	visibility: generic: generic signature
 //	vmOpsThreshold: unsupported-shape: parent type __DataStorage is not client-visible
 //	volume: unsupported property type
-//	volumeAvailableCapacityForImportantUsage: unsupported property type
-//	volumeAvailableCapacityForOpportunisticUsage: unsupported property type
 //	volumeCreationDate: unsupported property type
 //	volumeIdentifier: unsupported property type
 //	volumeName: property accessor is unresolved or unsupported

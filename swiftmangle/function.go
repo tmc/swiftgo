@@ -664,6 +664,18 @@ var stdlibNominals = map[string]Nominal{
 	"Int16": Struct,
 	"Int32": Struct,
 	"Int64": Struct,
+	// UInt64 is s6UInt64V, and only UInt64: the unsigned widths are
+	// added one at a time as a declaration needs one, because a mangling
+	// nothing names is a guess carried as a fact. Measured against the
+	// shipped framework's own export table --
+	// `dyld_info -exports /System/Library/Frameworks/Foundation.framework/Foundation`
+	// lists
+	// _$s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg,
+	// which is URLResourceValues.fileIdentifier.getter : Swift.UInt64?
+	// and is the symbol this entry makes nameable. Without it that getter
+	// refuses as an unresolved accessor, which reads as a symbol problem
+	// and is a mangling one.
+	"UInt64": Struct,
 	// Hasher is s6HasherV: swiftfixture's HasherxPair.hash(into:) is
 	// $s12swiftfixture11HasherxPairV4hash4intoys6HasherVz_tF, and the
 	// stdlib's own entry points are $ss6HasherVABycfC (init()) and

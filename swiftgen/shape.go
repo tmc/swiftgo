@@ -126,6 +126,15 @@ func scalarShape(typ string) (shape, bool) {
 		return shape{kind: shapeSubword, width: 4, align: 4, words: 1, file: swiftcall.KindInt, goType: "int32", swift: "Int32"}, true
 	case "Swift.Int64", "Int64":
 		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "int64", swift: "Int64"}, true
+	case "Swift.UInt64", "UInt64":
+		// The unsigned width the optional lowering needs, and only
+		// that one. UInt64 fills its word exactly as Int64 does --
+		// MemoryLayout says size 8, stride 8, align 8 for both -- so
+		// what separates them is the Go type the payload is read into
+		// and not the register it arrives in. The narrower unsigned
+		// widths are absent because no declaration names one through
+		// a shape swiftmangle can spell; see stdlibNominals.
+		return shape{kind: shapeScalar, width: 8, align: 8, words: 1, file: swiftcall.KindInt, goType: "uint64", swift: "UInt64"}, true
 	case "Swift.String", "String":
 		// Measured against a probe compiled the way the fixture is: a
 		// String occupies two consecutive integer registers, the count
@@ -850,7 +859,18 @@ func (g *Generator) optionalShape(typ, inner string) (shape, string) {
 	case p.kind == shapeScalar && p.goType == "bool":
 		// A Bool occupies a byte and takes only 0 and 1, so .none is 2.
 		s.spare, s.words, s.noneTag = true, 1, 2
-	case p.kind == shapeScalar && (p.goType == "int" || p.goType == "int64"):
+	case p.kind == shapeScalar && (p.goType == "int" || p.goType == "int64" || p.goType == "uint64"):
+		// UInt64 is here on a measurement, not on the assumption that
+		// signedness cannot matter: MemoryLayout puts UInt64? at size
+		// 9, stride 16, align 8, byte-identical to Int64? and Int?,
+		// and the tag byte at +8 reads 0 for .some and 1 for .none.
+		// A narrower unsigned type does NOT belong here -- UInt32
+		// leaves four spare bytes in its word, so UInt32? packs the
+		// tag at byte 4 the way Float? does, which is a different
+		// placement this has not measured. Swift.UInt is absent for a
+		// different reason: swiftmangle has no measured mangling for
+		// it, so no UInt? accessor can be named and a shape for it
+		// would be unreachable.
 		s.spare, s.words, s.noneTag = false, 2, 1
 	case p.kind == shapeDouble:
 		// A Double fills its word and has no spare bits, so Double? is
@@ -876,7 +896,7 @@ func (g *Generator) optionalShape(typ, inner string) (shape, string) {
 	case p.kind == shapeStruct && p.frozen && p.words == 1:
 		s.spare, s.words, s.noneTag = false, 2, 1
 	default:
-		return shape{}, fmt.Sprintf("optional of %s has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured", inner)
+		return shape{}, fmt.Sprintf("optional of %s has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured", inner)
 	}
 	s.goType = "Optional" + optionalPayloadName(p)
 	return s, ""
