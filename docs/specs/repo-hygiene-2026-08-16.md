@@ -40,9 +40,9 @@ files unrelated to that subject:
 | `.claude/workflows/roadmap-complete.js` | 1000 |
 | `.mcp.json` | 14 |
 | `internal/nlmaudit/nlmaudit.sh` | 362 |
-| `internal/nlmaudit/questions/code-execution.txt` | 22 |
-| `internal/nlmaudit/questions/code-vs-spec.txt` | 26 |
-| `internal/nlmaudit/questions/spec-vs-swift.txt` | 23 |
+| `internal/nlmaudit/questions/code-execution.txt@08389c297fab` | 22 |
+| `internal/nlmaudit/questions/code-vs-spec.txt@08389c297fab` | 26 |
+| `internal/nlmaudit/questions/spec-vs-swift.txt@08389c297fab` | 23 |
 
 [PROVED: `git show --stat --oneline 08389c2`.]
 

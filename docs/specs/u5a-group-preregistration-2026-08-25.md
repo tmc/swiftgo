@@ -31,7 +31,7 @@ Null control: all gates green on base 38619a4 before mutation proofs.
 3. `swiftui/generate.go`: go:generate line gains -wrappers-out
    wrappers.gen.go.
 4. NEW generated `swiftui/wrappers.gen.go` (line 1 DO NOT EDIT).
-5. DELETE `swiftui/group_darwin_arm64.go` in the same commit (grep first:
+5. DELETE `swiftui/group_darwin_arm64.go@0e851f3dd690` in the same commit (grep first:
    groupDescriptor referenced nowhere else).
 6. `swiftui/generate_test.go`: new TestGeneratedWrappers — regenerate with
    both flags into TempDir, byte-compare wrappers.gen.go (staleness pattern

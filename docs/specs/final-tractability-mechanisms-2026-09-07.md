@@ -73,7 +73,7 @@ kinds among all 3,777 selected rows. A complete join to the target-14.0 file
 matches all 3,777 unique `(framework, index)` keys with identical identity,
 kind and refusal. No member-to-parent name heuristic is used as evidence.
 
-At the review source, `swiftgen/swiftgen.go:2053-2060,2081-2085` recognizes
+At the review source, `swiftgen/swiftgen.go@b6bc5fb79112:2053-2060,2081-2085` recognizes
 nominal kinds and emits the refusal. The generic fallback at line 2099 means
 the string alone is not an eternal proof about future kinds; this conclusion
 rests on the complete finite kind enumeration. The generator processes

@@ -39,52 +39,52 @@ address than the line itself.
 
 | Record | Stale citation | Now in |
 | --- | --- | --- |
-| a2-actors-and-main-actor-2026-08-25.md | `swiftgen/swiftgen.go:1153` | swiftgen/generate.go (Generate) |
-| b4b-resilient-inout-2026-08-19.md | `swiftgen.go:1346` | swiftgen/generate.go (Generate) |
-| b4c-nontrivial-inout-2026-08-19.md | `swiftgen/swiftgen.go:1371-1386,1620-1655` | swiftgen/generate.go (Generate); swiftgen/generate.go (sortedAccepted); swiftgen/refuse.go (receiverRefusalWithConformance) |
-| completion-2026-08-14.md | `swiftgen/swiftgen.go:958-1042` | swiftgen/generate.go (Generate); `swiftgen/swiftgen.go` (RequirementsFor) |
-| coreaidelegates-runtime-gate-2026-08-20.md | `swiftgen/swiftgen.go:3114-3127` | swiftgen/bind_receiver.go (addReceiverMember) |
-| coreaidelegates-runtime-gate-2026-08-20.md | `swiftgen/swiftgen.go:3673-3681` | swiftgen/bind_receiver.go (receiverParamTypes) |
-| deinitializer-tractability-correction-2026-09-07.md | `swiftgen/swiftgen.go:1764-1767` | swiftgen/refuse.go (classReceiverSoleRefusal) |
-| effort-model-2026-08-20.md | `swiftgen/swiftgen.go:1205-1207` | swiftgen/generate.go (Generate) |
-| final-tractability-mechanisms-2026-09-07.md | `swiftgen/swiftgen.go:2053-2060,2081-2085` | swiftgen/refuse.go (receiverRefusalKind) |
-| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go:2624-2625` | swiftgen/bind.go (bindFunction) |
-| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go:2419-2449` | swiftgen/bind.go (bindFunction) |
-| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go:620-634,1542-1551` | swiftgen/generate.go (packageUsesFloat); `swiftgen/swiftgen.go` (InitializerBinding) |
-| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go:3066-3082` | swiftgen/bind_receiver.go (addReceiverMember); swiftgen/bind_receiver.go (receiverBindings) |
-| owned-value-property-getters-2026-09-02.md | `swiftgen/swiftgen.go:4426` | swiftgen/bind_member.go (propertyBindingRefusal) |
-| owned-value-property-getters-2026-09-02.md | `swiftgen.go:5252` | swiftgen/emit.go (emitPlan) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen.go:2110-2130` | swiftgen/refuse.go (receiverDeclAccepted) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go:2102-2122` | swiftgen/refuse.go (receiverDeclAccepted) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen.go:2523,2533` | swiftgen/bind.go (bindFunction) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go:2515,2525` | swiftgen/bind.go (bindFunction) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen.go:2876` | swiftgen/bind.go (receiverBound) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go:2868` | swiftgen/bind.go (?) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen.go:2984,2996` | swiftgen/bind_receiver.go (receiverBindings) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go:2976,2988` | swiftgen/bind_receiver.go (receiverBindings) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen.go:2972` | swiftgen/bind_receiver.go (receiverBindings) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go:2964` | swiftgen/bind_receiver.go (receiverBindings) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen.go:3003` | swiftgen/bind_receiver.go (receiverBindings) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go:2995` | swiftgen/bind_receiver.go (receiverBindings) |
-| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go:2864` | swiftgen/bind.go (nominalKind) |
-| receiver-property-type-sole-2026-08-22.md | `swiftgen/swiftgen.go:1515-1521` | swiftgen/generate.go (packageUsesFloatTest); swiftgen/generate.go (packageUsesThrows) |
-| residual-initializer-execution-2026-09-07.md | `swiftgen/swiftgen.go:3142` | swiftgen/bind_receiver.go (receiverNominalName) |
-| residual-initializer-execution-2026-09-07.md | `swiftgen/swiftgen.go:3458-3510` | swiftgen/bind_receiver.go (buildReceiverBinding) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1740-1742` | swiftgen/refuse.go (classReceiverSoleRefusal) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1515-1521` | swiftgen/generate.go (packageUsesFloatTest); swiftgen/generate.go (packageUsesThrows) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1563-1568` | swiftgen/generate.go (optionalPayloadKind); swiftgen/generate.go (packageUsesFloat) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1572-1580` | swiftgen/generate.go (optionalPayloadKind); swiftgen/generate.go (packageUsesVector) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1749-1752` | swiftgen/refuse.go (classReceiverSoleRefusal) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1521-1545` | swiftgen/generate.go (packageUsesFloat); swiftgen/generate.go (packageUsesFloatTest) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:3091-3158` | swiftgen/bind_receiver.go (addReceiverMember); swiftgen/bind_receiver.go (receiverMethodGoNames) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1576-1577` | swiftgen/generate.go (packageUsesVector) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:2375-2378` | swiftgen/bind.go (bindFunction) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:1588-1589` | swiftgen/generate.go (packageUsesVector) |
-| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go:2643-2678` | swiftgen/bind.go (bindFunction) |
-| yield-chain-2026-08-21.md | `swiftgen/swiftgen.go:1466` | swiftgen/generate.go (packageUsesGenericValues) |
-| yield-chain-2026-08-21.md | `swiftgen/swiftgen.go:1482` | swiftgen/generate.go (packageUsesAsyncIndirect) |
-| yield-chain-2026-08-21.md | `swiftgen.go:2097` | swiftgen/refuse.go (receiverHasProperty) |
-| yield-chain-2026-08-21.md | `swiftgen/swiftgen.go:1526` | swiftgen/generate.go (packageUsesFloatTest) |
+| a2-actors-and-main-actor-2026-08-25.md | `swiftgen/swiftgen.go@e65816bbe33e:1153` | swiftgen/generate.go (Generate) |
+| b4b-resilient-inout-2026-08-19.md | `swiftgen/swiftgen.go@e65816bbe33e:1346` | swiftgen/generate.go (Generate) |
+| b4c-nontrivial-inout-2026-08-19.md | `swiftgen/swiftgen.go@e65816bbe33e:1371-1386,1620-1655` | swiftgen/generate.go (Generate); swiftgen/generate.go (sortedAccepted); swiftgen/refuse.go (receiverRefusalWithConformance) |
+| completion-2026-08-14.md | `swiftgen/swiftgen.go@e65816bbe33e:958-1042` | swiftgen/generate.go (Generate); `swiftgen/swiftgen.go` (RequirementsFor) |
+| coreaidelegates-runtime-gate-2026-08-20.md | `swiftgen/swiftgen.go@e65816bbe33e:3114-3127` | swiftgen/bind_receiver.go (addReceiverMember) |
+| coreaidelegates-runtime-gate-2026-08-20.md | `swiftgen/swiftgen.go@e65816bbe33e:3673-3681` | swiftgen/bind_receiver.go (receiverParamTypes) |
+| deinitializer-tractability-correction-2026-09-07.md | `swiftgen/swiftgen.go@e65816bbe33e:1764-1767` | swiftgen/refuse.go (classReceiverSoleRefusal) |
+| effort-model-2026-08-20.md | `swiftgen/swiftgen.go@e65816bbe33e:1205-1207` | swiftgen/generate.go (Generate) |
+| final-tractability-mechanisms-2026-09-07.md | `swiftgen/swiftgen.go@e65816bbe33e:2053-2060,2081-2085` | swiftgen/refuse.go (receiverRefusalKind) |
+| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go@e65816bbe33e:2624-2625` | swiftgen/bind.go (bindFunction) |
+| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go@e65816bbe33e:2419-2449` | swiftgen/bind.go (bindFunction) |
+| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go@e65816bbe33e:620-634,1542-1551` | swiftgen/generate.go (packageUsesFloat); `swiftgen/swiftgen.go` (InitializerBinding) |
+| generic-interop-roadmap-2026-08-14.md | `swiftgen/swiftgen.go@e65816bbe33e:3066-3082` | swiftgen/bind_receiver.go (addReceiverMember); swiftgen/bind_receiver.go (receiverBindings) |
+| owned-value-property-getters-2026-09-02.md | `swiftgen/swiftgen.go@e65816bbe33e:4426` | swiftgen/bind_member.go (propertyBindingRefusal) |
+| owned-value-property-getters-2026-09-02.md | `swiftgen/swiftgen.go@e65816bbe33e:5252` | swiftgen/emit.go (emitPlan) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2110-2130` | swiftgen/refuse.go (receiverDeclAccepted) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2102-2122` | swiftgen/refuse.go (receiverDeclAccepted) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2523,2533` | swiftgen/bind.go (bindFunction) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2515,2525` | swiftgen/bind.go (bindFunction) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2876` | swiftgen/bind.go (receiverBound) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2868` | swiftgen/bind.go (?) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2984,2996` | swiftgen/bind_receiver.go (receiverBindings) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2976,2988` | swiftgen/bind_receiver.go (receiverBindings) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2972` | swiftgen/bind_receiver.go (receiverBindings) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2964` | swiftgen/bind_receiver.go (receiverBindings) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:3003` | swiftgen/bind_receiver.go (receiverBindings) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2995` | swiftgen/bind_receiver.go (receiverBindings) |
+| plan-013-drift-reconciliation-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2864` | swiftgen/bind.go (nominalKind) |
+| receiver-property-type-sole-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1515-1521` | swiftgen/generate.go (packageUsesFloatTest); swiftgen/generate.go (packageUsesThrows) |
+| residual-initializer-execution-2026-09-07.md | `swiftgen/swiftgen.go@e65816bbe33e:3142` | swiftgen/bind_receiver.go (receiverNominalName) |
+| residual-initializer-execution-2026-09-07.md | `swiftgen/swiftgen.go@e65816bbe33e:3458-3510` | swiftgen/bind_receiver.go (buildReceiverBinding) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1740-1742` | swiftgen/refuse.go (classReceiverSoleRefusal) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1515-1521` | swiftgen/generate.go (packageUsesFloatTest); swiftgen/generate.go (packageUsesThrows) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1563-1568` | swiftgen/generate.go (optionalPayloadKind); swiftgen/generate.go (packageUsesFloat) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1572-1580` | swiftgen/generate.go (optionalPayloadKind); swiftgen/generate.go (packageUsesVector) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1749-1752` | swiftgen/refuse.go (classReceiverSoleRefusal) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1521-1545` | swiftgen/generate.go (packageUsesFloat); swiftgen/generate.go (packageUsesFloatTest) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:3091-3158` | swiftgen/bind_receiver.go (addReceiverMember); swiftgen/bind_receiver.go (receiverMethodGoNames) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1576-1577` | swiftgen/generate.go (packageUsesVector) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2375-2378` | swiftgen/bind.go (bindFunction) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:1588-1589` | swiftgen/generate.go (packageUsesVector) |
+| swiftui-first-blockers-2026-08-22.md | `swiftgen/swiftgen.go@e65816bbe33e:2643-2678` | swiftgen/bind.go (bindFunction) |
+| yield-chain-2026-08-21.md | `swiftgen/swiftgen.go@e65816bbe33e:1466` | swiftgen/generate.go (packageUsesGenericValues) |
+| yield-chain-2026-08-21.md | `swiftgen/swiftgen.go@e65816bbe33e:1482` | swiftgen/generate.go (packageUsesAsyncIndirect) |
+| yield-chain-2026-08-21.md | `swiftgen/swiftgen.go@e65816bbe33e:2097` | swiftgen/refuse.go (receiverHasProperty) |
+| yield-chain-2026-08-21.md | `swiftgen/swiftgen.go@e65816bbe33e:1526` | swiftgen/generate.go (packageUsesFloatTest) |
 
 ## Line-range status
 
@@ -93,10 +93,10 @@ promise that the band still says what the citing record claimed, and for at
 least some of these it demonstrably did not, well before the split:
 
 - `swiftui-first-blockers-2026-08-22.md:104` cites
-  `swiftgen/swiftgen.go:1740-1742` for a gate on "top-level kind is not a
+  `swiftgen/swiftgen.go@e65816bbe33e:1740-1742` for a gate on "top-level kind is not a
   function". At `7f48914` those three lines read `base.skipSoleMetrics = true`
   and its two neighbours.
-- `yield-chain-2026-08-21.md:177` cites `swiftgen/swiftgen.go:1466` for
+- `yield-chain-2026-08-21.md:177` cites `swiftgen/swiftgen.go@e65816bbe33e:1466` for
   `Swift.Int`. At `7f48914` that line is a bare `}`.
 
 These citations were dated at their record's revision and the file moved under

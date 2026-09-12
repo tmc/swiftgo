@@ -150,7 +150,7 @@ found by measuring the generated conformance rather than by reading the code:
 2. `swiftgen.go` refused any pointee that is not one whole integer word. Now a
    two-case switch, because the two pointees are lowered differently for a
    reason about ownership rather than width.
-3. `[FOUND]` **The mangler refused: "needs a nominal kind".** `swiftgen.go:1346`
+3. `[FOUND]` **The mangler refused: "needs a nominal kind".** `swiftgen/swiftgen.go@76a567803885:1346`
    builds the mangler's spelling as `"inout " + p.Type` and `typeNames` never
    stripped the modifier, so the kind lookup skipped the pointee and handed the
    mangler a map without it. Dead code until this slice: no inout of a module

@@ -33,7 +33,7 @@ tests count. Labels: EVIDENCE / PARTIAL(limit named) / NO EVIDENCE.
 | no module exceptions | NO EVIDENCE | No record demonstrates the isomorphic-rename counterfactual or a module-name branch refusal. Nothing found by grep for isomorphic/module-name branch outside the roadmap itself |
 | explicit selection | EVIDENCE | Roadmap :135 carries READ citations (`swiftgen/swiftgen.go:59-76,126-153`); CryptoKit manifest exists (`internal/cryptokit/swiftgen.json`) and selection-not-removal is enforced by census arithmetic (`cmd/swiftgo/census.go:65` RefusalReason histogram) |
 | generation compatibility | EVIDENCE | `compatibility.md:22-64,95-124` + `g1g2-determinism-and-version-2026-08-19.md:15,24,42` [PROVED determinism/version gates] |
-| runtime compatibility | **UNMET — self-declared** | The roadmap row ITSELF carries the verdict at :136-137: `RequireMacOS` called by cryptokit.Open (`internal/cryptokit/cryptokit.gen.go:182-196`) but NOT coreaidelegates.Open (`internal/coreaidelegates/coreaidelegates.go:53-64`). [PROVED partial; LIMIT stated in-source]. This row must stay red until coreaidelegates gains the call |
+| runtime compatibility | **UNMET — self-declared** | The roadmap row ITSELF carries the verdict at :136-137: `RequireMacOS` called by cryptokit.Open (`internal/cryptokit/cryptokit.gen.go:182-196`) but NOT coreaidelegates.Open (`internal/coreaidelegates/coreaidelegates.go@b06c46b7605f:53-64`). [PROVED partial; LIMIT stated in-source]. This row must stay red until coreaidelegates gains the call |
 | runtime matrix | NO EVIDENCE | K=2 requires a second arm64 macOS runtime row; `s5-compatibility-handoff-2026-08-13.md` PROVES no second runtime is reachable from this workspace (:38 area). Gate cannot even start here |
 | generated API | PARTIAL | `g2h-handle-2026-08-15.md:64`; `g2h-close-order-2026-08-16.md:79,93,108` [PROVED handle semantics + close ordering]. Limit: concurrency-safety documentation-and-testing breadth per generated package not consolidated |
 | replay | PARTIAL | `g1g2-determinism-and-version-2026-08-19.md` proves regeneration determinism for checked-in expectations. Limit: "complete generation matrix reproducible from recorded inputs" not demonstrated end-to-end for SwiftUI+CryptoKit+CoreML together |
@@ -2054,12 +2054,12 @@ to line N is *ever-valid* only if the file ever had at least N lines.
 |---|---|---|---|
 | `swiftcall/swiftcall_unsupported.go:1-12` | 12 | **11** | **NO** |
 | `swiftinterface/header.go:122-180` | 180 | **174** | **NO** |
-| `swiftui/button_darwin_arm64.go:101-208` | 208 | 221 | YES |
-| `swiftui/hstack_darwin_arm64.go:71` | 71 | 97 | YES |
+| `swiftui/button_darwin_arm64.go@9beda62ea839:101-208` | 208 | 221 | YES |
+| `swiftui/hstack_darwin_arm64.go@67aa5e81f605:71` | 71 | 97 | YES |
 
 ### Two classes, not one
 
-**DRIFTED (2).** `button_darwin_arm64.go:101-208` and `hstack_darwin_arm64.go:71` were
+**DRIFTED (2).** `swiftui/button_darwin_arm64.go@9beda62ea839:101-208` and `swiftui/hstack_darwin_arm64.go@67aa5e81f605:71` were
 accurate when written and the file shrank afterwards (221→197, 97→68). The document was
 right; the world moved. These are honestly resolvable — against the commit, not HEAD.
 
@@ -2136,7 +2136,7 @@ swiftgo can generate against… Absent provenance is a refusal").
 
 Claim is **fully supported**: `Validate` *is* the generation-refusal mechanism cited.
 
-### 3. RESOLVED-AT-COMMIT — `swiftui/button_darwin_arm64.go:101-208` @ `9beda62`
+### 3. RESOLVED-AT-COMMIT — `swiftui/button_darwin_arm64.go@9beda62ea839:101-208` @ `9beda62`
 
 Cited by `docs/specs/generic-interop-roadmap-2026-08-14.md:77` for "hand-written
 Go-to-Swift callback paths for Button". File is 197 lines at HEAD; it was **221** at
@@ -2150,10 +2150,10 @@ func (a *App) Button(label string, action func()) (*View, error) {
 
 The range begins exactly at the Button function. Citation was accurate when written.
 
-### 4. RESOLVED-AT-COMMIT — `swiftui/hstack_darwin_arm64.go:71` @ `67aa5e8`
+### 4. RESOLVED-AT-COMMIT — `swiftui/hstack_darwin_arm64.go@67aa5e81f605:71` @ `67aa5e8`
 
 Cited by `docs/specs/swiftui-empty-leaf-footprint-2026-08-23.md:71` as
-"`hstack_darwin_arm64.go:71` Spacer size = 9". File is 68 lines at HEAD; it was **97**
+"`swiftui/hstack_darwin_arm64.go@67aa5e81f605:71` Spacer size = 9". File is 68 lines at HEAD; it was **97**
 at `67aa5e8` (2026-08-22T20:09, one day before the document). Re-derived at that commit,
 line 71 is
 
@@ -2673,7 +2673,7 @@ kept and extended, not removed.
 ### The remedy, using machinery the lane already built
 
 `IsAncestor` exists at `gateledger.go:226` and is already applied to `rec.Commit` at
-`cmd/gateledger/merge.go:51`. Point the same function at the stamp: parse the commit, fail
+`cmd/gateledger/merge.go@0d4cedac3b85:51`. Point the same function at the stamp: parse the commit, fail
 on a malformed or absent one, and treat a stamp that is not an ancestor of HEAD as a
 **FAILING** row rather than an excused one — the identical rule already accepted for
 derivation records.

@@ -68,7 +68,7 @@ from the adversary verdict:
 
 - The guard runs inside the tagged oracle window, exactly like its
   precedents (`swiftui/leaves_darwin_arm64.go:23` Image size = 8;
-  `swiftui/hstack_darwin_arm64.go:71` Spacer size = 9). It creates NO
+  `swiftui/hstack_darwin_arm64.go@67aa5e81f605:71` Spacer size = 9). It creates NO
   untagged witness: an untagged build neither executes nor checks it.
 - It is a refusal, not a proof of correct lowering: it catches a nonzero-size
   type bound to an empty-leaf plan, not every conceivable mis-lowering.

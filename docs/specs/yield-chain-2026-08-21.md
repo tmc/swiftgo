@@ -174,9 +174,9 @@ Depth: ~~**4, terminal (not a chain end)**~~ → **5, and it is a chain end.**
 Evidence for each link:
 
 - A1 `[PROVED]` — lift: `receiverRefusalKind` accepted `Swift.Int64` alongside
-  `Swift.Int` (`swiftgen/swiftgen.go:1466`). New reason read back:
+  `Swift.Int` (`swiftgen/swiftgen.go@28c95c6c11fa:1466`). New reason read back:
   `property accessor is unresolved or unsupported`.
-- A2 `[PROVED]` — lift: return "" from `swiftgen/swiftgen.go:1482` when
+- A2 `[PROVED]` — lift: return "" from `swiftgen/swiftgen.go@28c95c6c11fa:1482` when
   `len(d.Accessors) == 0`. The interface declares `public let rawValue:
   Swift.Int64` with no accessor block [PROVED: interface line 126], so the
   accessor list is empty. Result: generation *aborted* with "refused index 61
@@ -253,7 +253,7 @@ The three defects, each `[PROVED]`:
    type Property`] Adding the field and passing it to `newSymbol` — **two
    lines** — makes the getter mangle byte-for-byte to the real SDK symbol.
 4. `swiftgen` never supplies the kinds at any of the four call sites, though it
-   already computes them (`Generator.nominalKind`, `swiftgen.go:2097`, which
+   already computes them (`Generator.nominalKind`, `swiftgen/swiftgen.go@28c95c6c11fa:2097`, which
    keys nested names as `"Outer.Inner"` already).
 
 **Revised size class: S** (a field, a parameter, one parser call, and a map the
@@ -310,7 +310,7 @@ Depth: **3, terminal.** [PROVED]
   `YCDBG group "SigningIdentifier" inits=1 props=0 methods=0`. So B2 was
   **not** in fact a live link for this declaration — the reason string
   `initializer is ambiguous or unsupported` is composed by
-  `receiverRefusalKind` (`swiftgen/swiftgen.go:1526`) for *any* unbound `init`
+  `receiverRefusalKind` (`swiftgen/swiftgen.go@28c95c6c11fa:1526`) for *any* unbound `init`
   of an otherwise-eligible parent, and does not mean the initializers were
   ambiguous. **The generated reason string was misleading and the lift is what
   caught it.**

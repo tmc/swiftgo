@@ -4,7 +4,7 @@
 
 [PROVED] The SwiftUI first-blocker census contains 567 rows whose verbatim
 reason is `unsupported property type`. Lifting only the `Swift.Int` restriction
-at `swiftgen/swiftgen.go:1515-1521` admits none:
+at `swiftgen/swiftgen.go@1b9e062d00ae:1515-1521` admits none:
 
 ```
 population 567

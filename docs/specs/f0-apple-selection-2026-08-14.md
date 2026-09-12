@@ -53,7 +53,7 @@ interface header: target "arm64e-apple-macos27.0" is arm64e; swiftgo generates f
 ```
 
 [PROVED: `censusHeader.generation_refusal` in census-report.json for both
-inputs; READ: `swiftinterface/header.go:122-180` and `swiftgen/swiftgen.go`
+inputs; READ: `swiftinterface/header.go@a81885ee4f55:122-174` and `swiftgen/swiftgen.go`
 target constants]
 
 The roadmap section 9 lists arm64e as a separate architecture program whose

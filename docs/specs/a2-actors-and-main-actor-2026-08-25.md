@@ -218,7 +218,7 @@ generated binding that was emitted and never called would have passed.
 ### 7.1 The generated package pumps its own main thread
 
 A package that binds a main-actor declaration needs the process's main thread.
-`packageUsesMainActor` (`swiftgen/swiftgen.go:1153`) decides, and when it is
+`packageUsesMainActor` (`swiftgen/swiftgen.go@734e9797b7f7:1153`) decides, and when it is
 true the emitted `TestMain` locks the main thread, runs the suite on another
 goroutine, and drains — and the package carries
 `TestMainActorPumpIsRunning`, which fails with a sentence rather than hanging
@@ -346,7 +346,7 @@ The other 16 instances were correct: `->` :91, :121, :142,
 :174; `mainloop_darwin.go` :178, :191, :198, :206;
 `->` :53, :84; `->`
 :27, :58, :89; `internal/fixture/fixture.swift:3539`;
-`swiftgen/swiftgen.go:1153`; and the ledger's own line 301.
+`swiftgen/swiftgen.go@734e9797b7f7:1153`; and the ledger's own line 301.
 
 **The review reported a false citation of `swiftui/mainthread_darwin_arm64_test.go:59`
 for a Go channel select loop. That citation is not in this record.** The claim
@@ -522,7 +522,7 @@ from the other side.
 
 Unchanged and re-verified, because `38486e7` edits none of these files:
 `swiftinterface/swiftinterface.go` 3299 and 3318, `swiftgen/async.go` 227 and
-303–305, `swiftgen/swiftgen.go:1153`, `internal/fixture/fixture.swift:3539`, and
+303–305, `swiftgen/swiftgen.go@734e9797b7f7:1153`, `internal/fixture/fixture.swift:3539`, and
 the gate ledger's line 301.
 
 **Line 420 is NOT superseded.** It cites

@@ -19,8 +19,8 @@ import (
 // one after repairing citations is the point; raising one to make a red build
 // green is the defect this file exists to prevent.
 const (
-	maxUnresolvedCitations = 348
-	maxProblems            = 356
+	maxUnresolvedCitations = 328
+	maxProblems            = 325
 )
 
 // minCorpusCitations guards the denominator. A ratchet that passes because the
@@ -54,15 +54,26 @@ const minCorpusCitations = 2000
 // becomes the line-range error it always was. Deleting ast, the largest piece
 // at 34,894 lines, cost nothing: no record cites it.
 //
-// None of the twelve is repairable. The records are immutable and preserve
-// their line counts, and the files they name were removed, not moved -- an
-// updated path would be a different claim than the one the record made.
+// Both raises were argued from the immutability rule: a record could not be
+// edited, so a citation into a moved file could not be repointed, so the
+// budget had to absorb it. That argument is retired. A citation now pins the
+// commit it measured (path@sha:line), which is a claim about an object git
+// holds forever, so moving a file no longer breaks anything and the twelve
+// repaired themselves along with 125 others.
+//
+// What is left is not unrepairable for want of permission. It is unrepairable
+// because there is nothing to point at: eleven citations name paths that were
+// never committed under any name at any commit -- pre-registered test files
+// that were never written, a sibling record that was never authored, and two
+// fixture paths that existed only inside one test's temporary directory -- and
+// six are catalogue rows in the gate ledger that exist to record a broken
+// citation, so repairing them would falsify the ledger.
 var maxByClass = map[string]int{
 	"ambiguous":    82,
 	"bare-name":    164,
 	"external":     62,
-	"line-range":   17,
-	"missing-file": 31,
+	"line-range":   6,
+	"missing-file": 11,
 }
 
 // The raw budgets score the corpus with catalogue exclusion switched off.
@@ -71,8 +82,8 @@ var maxByClass = map[string]int{
 // it means 186 problems are invisible to the numbers above. Drift added
 // inside a catalogue record would not move them at all. These do.
 const (
-	maxRawUnresolved = 534
-	maxRawProblems   = 546
+	maxRawUnresolved = 514
+	maxRawProblems   = 515
 )
 
 // classRE matches speclint's per-class tally lines, which are a class name
@@ -95,16 +106,9 @@ var summaryRE = regexp.MustCompile(`# (\d+) citations = (\d+) resolved \+ (\d+) 
 // runSpeclint runs the real binary over the real corpus and returns its
 // output. speclint exits 1 while the corpus is red, so the error is expected;
 // the summary line on stdout is the result.
-//
-// The errata record names the 49 citations that the 2026-09-11 split of
-// swiftgen.go left pointing past the end of the file that kept the name. They
-// are exempted by name rather than by raising a budget, so the class counts
-// below still mean what they meant before the split, and speclint reports a
-// stale-exemption for any entry that stops suppressing something.
 func runSpeclint(t *testing.T, extra ...string) string {
 	t.Helper()
-	args := append([]string{"run", ".", "-root", repoRoot, "-specs", "docs/specs",
-		"-errata", "docs/specs/swiftgen-split-errata-2026-09-11.md"}, extra...)
+	args := append([]string{"run", ".", "-root", repoRoot, "-specs", "docs/specs"}, extra...)
 	out, _ := exec.Command("go", args...).CombinedOutput()
 	return string(out)
 }

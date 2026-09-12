@@ -58,7 +58,7 @@ required.** Both halves are the answer; neither alone is.
   `darwin && cgo` → `darwin`. `grep -rn 'import "C"' --include=*.go .` finds
   nothing anywhere in the repo.
 
-- **Weaker.** [PROVED] `internal/objcblock/synth_darwin.go`'s
+- **Weaker.** [PROVED] `internal/objcblock/synth_darwin.go@379bdf074e5b`'s
   `synthCopyReleaseOnForeignThread` spawns its worker with
   `purego.NewCallback(...)` AS the pthread start routine and issues the
   copy/release from inside that callback. The thread is therefore already

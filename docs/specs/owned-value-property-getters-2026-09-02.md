@@ -66,7 +66,7 @@ error.
 
 Every loop that assumed a property is a scalar or a String was extended, not
 excluded, wherever the property has a witness to compare:
-`swiftgen/swiftgen.go:4426` dispatches the emitter, `:5066` and `:5245` emit
+`swiftgen/swiftgen.go@efdfe8e60c47:4426` dispatches the emitter, `:5066` and `:5245` emit
 the witness differential rows described below, `:5110`, `:5120`, `:5265` and
 `:5268` keep an owned-value property out of the rows that render a value
 directly, and `swiftgen/async.go` (`asyncResultOf`) skips owned-value
@@ -169,7 +169,7 @@ and `numberingSystem`. The generated package did not compile
 ("redeclared in this block"). The fix is one function,
 `ownedPropertyVerifyName` (`swiftgen/valuechain.go:675`), read by both the
 helper declaration (`valuechain.go:682`) and the row that calls it
-(`swiftgen.go:5252`) so the two cannot drift; the prefix is
+(`swiftgen/swiftgen.go@efdfe8e60c47:5252`) so the two cannot drift; the prefix is
 `swiftVerifyOwnedProperty`. The fixture could not have caught this.
 
 ## What moved

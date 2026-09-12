@@ -82,7 +82,7 @@ licensed.
    supertype from protocol conformances. `swiftinterface/swiftinterface.go`
    near :1975. Today's `frame.inheritance` bool becomes a parsed list; the
    bool is derivable from it, so nothing downstream needs to change at once.
-2. In `receiverRefusal` (`swiftgen/swiftgen.go:1205-1207`) and the
+2. In `receiverRefusal` (`swiftgen/swiftgen.go@28c95c6c11fa:1205-1207`) and the
    group-formation gate (:1905-1908), admit a non-frozen, non-generic struct
    parent whose clause contains NO class entry. `ConformingReceivers` stays,
    and stays honoured, so the change is additive.

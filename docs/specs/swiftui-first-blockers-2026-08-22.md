@@ -101,14 +101,14 @@ generator to bind, so admission should not be widened.
 
 | Family | Producing site | Classification | Reason |
 | --- | --- | --- | --- |
-| top-level kind is not a function | `swiftgen/swiftgen.go:1740-1742` | **mixed: 769 mechanism / 680 correctness** | The source gate is one sentence over seven declaration kinds. The 600 initializers, 164 properties, and 5 subscripts have callable ABI accessors or constructors but no route through `bind`. The 636 structs, 28 enums, 15 classes, and 1 deinitializer are declarations, not call sites. |
-| receiver property type lowering | `swiftgen/swiftgen.go:1515-1521` | **mechanism gap** | The receiver path accepts only a single `Swift.Int` result. The ABI does not impose that restriction; owned value lowering does. |
+| top-level kind is not a function | `swiftgen/swiftgen.go@ca8bcbda0ef7:1740-1742` | **mixed: 769 mechanism / 680 correctness** | The source gate is one sentence over seven declaration kinds. The 600 initializers, 164 properties, and 5 subscripts have callable ABI accessors or constructors but no route through `bind`. The 636 structs, 28 enums, 15 classes, and 1 deinitializer are declarations, not call sites. |
+| receiver property type lowering | `swiftgen/swiftgen.go@ca8bcbda0ef7:1515-1521` | **mechanism gap** | The receiver path accepts only a single `Swift.Int` result. The ABI does not impose that restriction; owned value lowering does. |
 | extension target in foreign module | `swiftinterface/swiftinterface.go:1483-1485`, `:2708-2715` | **mechanism gap** | The symbol needs the extended nominal's module and kind. The local resolver deliberately has neither for a foreign target. Imported provenance and image routing can supply them; guessing cannot. |
 | generic runtime witness table | `swiftinterface/swiftinterface.go:2623-2626`, `swiftinterface/generic.go:495-504` | **mechanism gap** | These declarations need a substitution map and a concrete conformance witness table. No caller currently acquires one. |
 | emit-into-client linkage | `swiftinterface/swiftinterface.go:2584-2587` | **correctness refusal** | `@_alwaysEmitIntoClient` and back-deployed bodies are public non-ABI code emitted into a client. The framework exports no ABI symbol for `dlsym` to call. |
 | actor isolation | `swiftinterface/swiftinterface.go:2606-2611` | **mechanism gap** | A foreign-thread caller needs an executor hop. Bypassing the refusal would violate isolation; an executor-aware caller could close it. |
-| generic receiver parent | `swiftgen/swiftgen.go:1563-1568` | **mechanism gap** | Receiver construction lacks generic metadata, substitutions, witnesses, and owned storage for the instantiated parent. |
-| receiver initializer selection | `swiftgen/swiftgen.go:1572-1580` | **mechanism gap** | The receiver was otherwise eligible, but no exact initializer overload and storage plan was selected. |
+| generic receiver parent | `swiftgen/swiftgen.go@ca8bcbda0ef7:1563-1568` | **mechanism gap** | Receiver construction lacks generic metadata, substitutions, witnesses, and owned storage for the instantiated parent. |
+| receiver initializer selection | `swiftgen/swiftgen.go@ca8bcbda0ef7:1572-1580` | **mechanism gap** | The receiver was otherwise eligible, but no exact initializer overload and storage plan was selected. |
 | static member metatype | `swiftinterface/swiftinterface.go:2837-2854` | **mechanism gap** | The static-method caller convention remains unmeasured here. The reason's claim that metadata is passed must not be treated as proved merely because the classifier says it. |
 | extension target missing or ambiguous | `swiftinterface/swiftinterface.go:1499-1502`, `:2708-2715` | **mechanism gap** | The local resolver found other than one eligible local nominal. The one string does not distinguish zero matches from multiple matches, so it is too coarse to justify admission without a provenance census. |
 
@@ -163,14 +163,14 @@ row count is not that site's population.
 
 | Rank | Family | Kind | Producing site | Actual decision site when LABEL |
 | ---: | --- | --- | --- | --- |
-| 1 | top-level kind is not a function | **GATE** | `swiftgen/swiftgen.go:1749-1752` | — |
-| 2 | receiver property type lowering | **LABEL** | `swiftgen/swiftgen.go:1521-1545` | `propertyBinding` accepts or rejects each accessor at `swiftgen/swiftgen.go:3091-3158`; `buildReceiverBinding` keeps only successful properties at `:2680-2685`; `Generate` asks for a label only after receiver acceptance failed at `:900-917`. |
+| 1 | top-level kind is not a function | **GATE** | `swiftgen/swiftgen.go@ca8bcbda0ef7:1749-1752` | — |
+| 2 | receiver property type lowering | **LABEL** | `swiftgen/swiftgen.go@ca8bcbda0ef7:1521-1545` | `propertyBinding` accepts or rejects each accessor at `swiftgen/swiftgen.go@ca8bcbda0ef7:3091-3158`; `buildReceiverBinding` keeps only successful properties at `:2680-2685`; `Generate` asks for a label only after receiver acceptance failed at `:900-917`. |
 | 3 | extension target in foreign module | **GATE** | provenance remains unresolved at `swiftinterface/swiftinterface.go:1483-1485`, and `Classify` refuses it at `:2708-2715` | — |
 | 4 | generic runtime witness table | **GATE** | `swiftinterface/swiftinterface.go:2623-2626`; the requirement-kind reason is selected at `swiftinterface/generic.go:495-504` | — |
 | 5 | emit-into-client linkage | **GATE** | `swiftinterface/swiftinterface.go:2584-2587` | — |
 | 6 | actor isolation | **GATE** | `swiftinterface/swiftinterface.go:2608-2611` | — |
-| 7 | generic receiver parent | **LABEL** | `swiftgen/swiftgen.go:1576-1577` | `receiverBindings` excludes a generic parent before creating its receiver group at `swiftgen/swiftgen.go:2375-2378`. |
-| 8 | receiver initializer selection | **LABEL** | `swiftgen/swiftgen.go:1588-1589` | `buildReceiverBinding` requires one selected initializer and then lowers, mangles, and resolves it at `swiftgen/swiftgen.go:2643-2678`; `receiverDeclAccepted` credits only the selected signature at `:1619-1625`. |
+| 7 | generic receiver parent | **LABEL** | `swiftgen/swiftgen.go@ca8bcbda0ef7:1576-1577` | `receiverBindings` excludes a generic parent before creating its receiver group at `swiftgen/swiftgen.go@ca8bcbda0ef7:2375-2378`. |
+| 8 | receiver initializer selection | **LABEL** | `swiftgen/swiftgen.go@ca8bcbda0ef7:1588-1589` | `buildReceiverBinding` requires one selected initializer and then lowers, mangles, and resolves it at `swiftgen/swiftgen.go@ca8bcbda0ef7:2643-2678`; `receiverDeclAccepted` credits only the selected signature at `:1619-1625`. |
 | 9 | static member metatype | **GATE** | `swiftinterface/swiftinterface.go:2837-2854` | —; its convention remains UNCLASSIFIED-PENDING-MEASUREMENT. |
 | 10 | extension target missing or ambiguous | **GATE** | the local resolver finds other than one candidate at `swiftinterface/swiftinterface.go:1499-1502`, and `Classify` refuses it at `:2708-2715` | — |
 

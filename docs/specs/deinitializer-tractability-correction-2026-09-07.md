@@ -53,7 +53,7 @@ f333bd1deeb5c794b084c4f9ef1717add8d4a4c65c0c3908d015bbf5f62cec78
 At the SwiftGo pin, `swiftinterface/swiftinterface.go:2763-2779` records two
 entry points and the absence of ownership tracking. Its historical compiled
 fixture claim is corroboration, not a runtime experiment rerun here.
-`swiftgen/swiftgen.go:1764-1767` directly refuses `KindDeinit`. These are
+`swiftgen/swiftgen.go@b6bc5fb79112:1764-1767` directly refuses `KindDeinit`. These are
 implementation refusals, not a proof of permanent impossibility.
 
 ## Population and rule lineage

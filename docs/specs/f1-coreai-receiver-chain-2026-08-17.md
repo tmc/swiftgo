@@ -170,7 +170,7 @@ else: on H27 the cross-built binary does not stand beside its source, so it
 skips there naming `swiftgen.json`, which is visible in the transcript above.
 
 The binding, from the checked-in
-`internal/coreaidelegates/coreaidelegates.go`:
+`internal/coreaidelegates/coreaidelegates.go@b06c46b7605f`:
 
 ```go
 func (lib *Handle) AIModelCacheDefault() (*AIModelCache, error) {

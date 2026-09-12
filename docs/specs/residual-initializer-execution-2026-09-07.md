@@ -65,7 +65,7 @@ primary receiver pass visits each parent group once. The branch emits each
 selected valid initializer's identity after parameters, mangling, symbol probe,
 result planning, and constructor naming; the recorded terminal selection is
 still a refusal. Original source locations at the pin are
-`swiftgen/swiftgen.go:3142` (initializer probe) and `:3244` (no-members return).
+`swiftgen/swiftgen.go@b6bc5fb79112:3142` (initializer probe) and `:3244` (no-members return).
 Instrumented branch sites are retained in `final-instrumentation.patch` and
 `selected-paths.jsonl`.
 
@@ -114,7 +114,7 @@ exits are retained in final-script-controls.json. This script uses only Python
 stdlib and does not depend on a checkout-relative or hardcoded input path.
 `population.jsonl` enumerates all 241 initializers, their exact event IDs, every
 same-parent non-init row, accepted formal matches and accepted receiver matches.
-`summary.json` preserves nonzero denominators. The matcher follows pinned `swiftgen/swiftgen.go:3458-3510`: functions encode
+`summary.json` preserves nonzero denominators. The matcher follows pinned `swiftgen/swiftgen.go@b6bc5fb79112:3458-3510`: functions encode
 parameters as `:label=type#inout`; initializers and subscripts use balanced
 parentheses, with subscript results after the closing parenthesis. Nine
 calibrations cover these encodings, closure parameters, result-only mentions,

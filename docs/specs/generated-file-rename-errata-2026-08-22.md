@@ -11,10 +11,10 @@ The complete old-to-new mapping for files renamed by that commit is:
 
 | Old path | Current path |
 | --- | --- |
-| `swiftui/supported_gen.go` | `swiftui/supported.gen.go` |
-| `swiftui/s1_callplans_gen.go` | `swiftui/callplans.gen.go` |
-| `internal/cryptokit/cryptokit.go` | `internal/cryptokit/cryptokit.gen.go` |
-| `internal/cryptokit/cryptokit_verify_test.go` | `internal/cryptokit/cryptokit.gen_test.go` |
+| `swiftui/supported_gen.go@0c6e1b11e6f3` | `swiftui/supported.gen.go` |
+| `swiftui/s1_callplans_gen.go@0c6e1b11e6f3` | `swiftui/callplans.gen.go` |
+| `internal/cryptokit/cryptokit.go@89f419f5873a` | `internal/cryptokit/cryptokit.gen.go` |
+| `internal/cryptokit/cryptokit_verify_test.go@89f419f5873a` | `internal/cryptokit/cryptokit.gen_test.go` |
 
 `internal/coreaidelegates` was not renamed by `9da3690`; its generated files
 retain their old names because the required macOS 27 SDK was unavailable. The
@@ -51,7 +51,7 @@ replacement filename does not make every historical line range current.
   the affected citation named no line range.
 - `internal/cryptokit/cryptokit.gen.go:178-195` is the current start of `Open`,
   and its `RequireMacOS` check is at line 183. The old roadmap citation
-  `internal/cryptokit/cryptokit.go:102-116` now maps to a real file but not to
+  `internal/cryptokit/cryptokit.go@89f419f5873a:102-116` now maps to a real file but not to
   the same lines; the current lines 102-116 are symbol fields.
 - The other CryptoKit citations name whole generated files rather than line
   ranges. Their replacement paths exist.

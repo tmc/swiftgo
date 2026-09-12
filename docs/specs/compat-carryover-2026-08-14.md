@@ -29,7 +29,7 @@ same shape in `swiftcall/swiftcall_unsupported.go`: a deliberate compile-time
 conversion error whose message names the required platform. Every consumer of
 the carrier (swiftruntime, swiftgen, cmd/swiftgo, generated packages) reports
 that same error when cross-built, because the refusal happens in the package
-they import. [READ: `swiftcall/swiftcall_unsupported.go:1-12`]
+they import. [READ: `swiftcall/swiftcall_unsupported.go@90055526c37c:1-11`]
 
 Before this slice, cross-building a consumer failed obscurely:
 
@@ -169,7 +169,7 @@ no dead exported API, no stray binary tracked. [READ:
 ### What had to be fixed
 
 Five pre-existing formatting findings, all whitespace-only, were corrected
-with `gofmt -w`: `internal/objcblock/synth_darwin.go`,
+with `gofmt -w`: `internal/objcblock/synth_darwin.go@379bdf074e5b`,
 `internal/swiftuiprobe/callback_darwin.go`,
 `internal/swiftuiprobe/binding_trampoline_darwin.go`,
 `internal/swiftuiprobe/binding_darwin_test.go`, and

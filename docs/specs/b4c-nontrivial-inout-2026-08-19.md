@@ -31,7 +31,7 @@ initializer arguments each have a readable integer property of the same name
 and type. The differential uses that matched public surface for construction
 and observation. It does not enumerate `NonTrivialValue.tracker`, synthesize its
 class-reference layout, or special-case the fixture type's name. [READ:
-`swiftgen/swiftgen.go:1371-1386,1620-1655`; PROVED:
+`swiftgen/swiftgen.go@dc69b0bbdbc5:1371-1386,1620-1655`; PROVED:
 `TestB4cNonTrivialInOutAdmission`]
 
 `makeNonTrivialValue` remains refused as a direct resilient-struct result. Its

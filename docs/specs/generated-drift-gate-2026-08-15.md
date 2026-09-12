@@ -4,7 +4,7 @@
 
 ## 1. The drift
 
-`example/coreml/coreml.go` and `example/cryptokit/cryptokit.go` were the only
+`example/coreml/coreml.go@e548982a35f0` and `example/cryptokit/cryptokit.go@e548982a35f0` were the only
 committed swiftgen output outside `testdata`. Both still carried the shape G2h
 removed — an `init` that opened the image and panicked on failure — and a
 package doc claiming every symbol resolves at init. No `go:generate` directive
