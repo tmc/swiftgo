@@ -1768,6 +1768,7 @@ func ResolveImportedExtensions(decls []Decl, module string, imported map[string]
 // knows enough to not count a brace inside a comment or a string literal, and
 // that gives up loudly rather than quietly when the nesting stops making sense.
 // Giving up is the whole design: a member of an actor reported as top level is
+// a wrong answer, while a member reported as unknown is a refusal, and every
 // shape this counter cannot read must land on the second.
 
 // initDeclAt finds where an initializer declaration begins on a line.
