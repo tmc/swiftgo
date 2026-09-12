@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -84,27 +85,34 @@ func TestREADMECountsMatchTheTree(t *testing.T) {
 }
 
 // countTracked counts tracked files matching glob whose contents match re.
-// An empty re counts every tracked file matching the glob.
+//
+// git grep exits 1 when it matches nothing. That is an answer, not a failure:
+// it says the tree carries no file with that build tag, which is precisely the
+// drift this file exists to report. Reading it as a failure is how the gate
+// went blind. A README row named a tag whose only carrier had been deleted, the
+// count failed, the failure read as "git unavailable", and t.Skipf skipped the
+// whole test -- suppressing that row's drift and, with it, the total assertion
+// over every other row. Two numbers were wrong for two commits and the gate
+// reported ok. Only an exit status other than 1 means git could not answer.
+//
+// A zero is therefore returned to the caller rather than failed here. The
+// caller knows what it asked for and can say which row is wrong; this function
+// cannot tell a deleted carrier from a misspelled tag, and both are drift
+// between the README and the tree either way.
 func countTracked(t *testing.T, re, glob string) int {
 	t.Helper()
-	var out []byte
-	var err error
-	if re == "" {
-		out, err = exec.Command("git", "-C", repoRoot, "ls-files", glob).Output()
-	} else {
-		out, err = exec.Command("git", "-C", repoRoot, "grep", "-l", re, "--", glob).Output()
-	}
+	out, err := exec.Command("git", "-C", repoRoot, "grep", "-l", re, "--", glob).Output()
 	if err != nil {
-		t.Skipf("git unavailable or not a checkout: %v", err)
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+			t.Skipf("git unavailable or not a checkout: %v", err)
+		}
 	}
 	n := 0
 	for _, line := range strings.Split(string(out), "\n") {
 		if strings.TrimSpace(line) != "" {
 			n++
 		}
-	}
-	if n == 0 {
-		t.Fatalf("counting %q in %q found nothing; the instrument is broken, not the tree", re, glob)
 	}
 	return n
 }
