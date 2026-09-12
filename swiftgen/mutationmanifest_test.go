@@ -1536,8 +1536,15 @@ func blindArms(fn *ast.FuncDecl) int {
 // TestManifestSeesEveryTaggedTest is the complement gate. Every check above
 // starts from the cases discovery found, so all of them are satisfied by a
 // manifest that records exactly what the manifest can see. This one starts
-// from the tagged Test functions instead, and requires each to contribute a
-// case to the manifest or to be named in blindTests with its size.
+// from the tagged Test functions instead, and accounts for every case-table
+// arm in each: an arm is either discovered, and so gated above, or named in
+// blindTests.
+//
+// It reads the blind count for every test, not only for the ones that
+// contribute nothing. A test whose table mixes keyed and positional elements
+// is half visible, and a gate that stopped at the first discovered case would
+// pass it -- which is this file's own failure mode, one level up. There is no
+// such table today; the check is what keeps it that way.
 func TestManifestSeesEveryTaggedTest(t *testing.T) {
 	tests := taggedTests(t, ".")
 	if len(tests) == 0 {
@@ -1547,30 +1554,41 @@ func TestManifestSeesEveryTaggedTest(t *testing.T) {
 	for _, tc := range tests {
 		seen[tc.name] = true
 		b, listed := blindTests[tc.name]
-		if tc.discovered > 0 {
-			if listed {
-				t.Errorf("%s contributes %d case(s) to the manifest but is still recorded blind: drop the blindTests entry", tc.name, tc.discovered)
+
+		// Every blind arm is accounted for, whether or not the test
+		// also contributes a case the manifest can see. Reading the
+		// arm count only when discovered is zero would let a table
+		// that mixes keyed and positional elements hide the
+		// positional half behind the first keyed one, which is the
+		// same shape of hole this gate exists to close.
+		if tc.arms > 0 {
+			if !listed {
+				t.Errorf("%s (%s) carries %d case-table arms the manifest cannot see, and contributes %d it can.\n"+
+					"\tRecord each blind arm in mutationManifest, or name the test in blindTests with its arm count and why discovery misses it.",
+					tc.name, tc.file, tc.arms, tc.discovered)
+				continue
+			}
+			if b.arms != tc.arms {
+				t.Errorf("%s carries %d blind arms, blindTests records %d: an arm was added or removed where the manifest cannot see it.\n\t%s",
+					tc.name, tc.arms, b.arms, b.why)
 			}
 			continue
 		}
-		// Nothing in the manifest comes from this test. That is a
-		// finding unless it carries no case table at all, and a test
-		// named Teeth is expected to carry one.
-		if tc.arms == 0 && !strings.HasSuffix(tc.name, "Teeth") {
-			if listed {
-				t.Errorf("%s carries no case table and is not named Teeth, so it needs no blindTests entry: drop it", tc.name)
+
+		// No blind arms. A test named Teeth is expected to carry a
+		// case table, so one that contributes nothing at all is still
+		// a finding.
+		if tc.discovered == 0 && strings.HasSuffix(tc.name, "Teeth") {
+			if !listed {
+				t.Errorf("%s (%s) is named Teeth, contributes no case to the manifest, and carries no case table at all.\n"+
+					"\tGive it one, or name it in blindTests with the reason it has none.", tc.name, tc.file)
 			}
 			continue
 		}
-		if !listed {
-			t.Errorf("%s (%s) contributes no case to the manifest and carries %d case-table arms the manifest cannot see.\n"+
-				"\tRecord each arm in mutationManifest, or name the test in blindTests with its arm count and why discovery misses it.",
-				tc.name, tc.file, tc.arms)
-			continue
-		}
-		if b.arms != tc.arms {
-			t.Errorf("%s carries %d blind arms, blindTests records %d: an arm was added or removed where the manifest cannot see it.\n\t%s",
-				tc.name, tc.arms, b.arms, b.why)
+
+		if listed {
+			t.Errorf("%s has nothing the manifest cannot see: it contributes %d case(s) and carries 0 blind arms, so the blindTests entry now records nothing.\n\tDrop it.",
+				tc.name, tc.discovered)
 		}
 	}
 	for name, b := range blindTests {
