@@ -170,8 +170,8 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 		},
 		Imports:           []Import{{Module: "Other", Path: iface}},
 		SelectionFile:     selection,
-		SubstitutionsFile:  substitutions,
-		VerifySamplesFile:  verifySamples,
+		SubstitutionsFile: substitutions,
+		VerifySamplesFile: verifySamples,
 		FailableInitializers: []string{
 			"Fixture.URL.init:=Swift.String#false->Fixture.URL?",
 		},

@@ -63,10 +63,10 @@ func TestNominalKindChangesSymbol(t *testing.T) {
 
 func TestMangleInitializer(t *testing.T) {
 	for _, tt := range []struct {
-		module  string
-		nominal string
-		kind    Nominal
-		labels  []string
+		module   string
+		nominal  string
+		kind     Nominal
+		labels   []string
 		params   []string
 		throws   bool
 		failable bool
