@@ -263,6 +263,29 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 	}
 }
 
+// namesInitializer reports whether some initializer of the interface has this
+// identity.
+//
+// [Generator.FailableInitializers] is surgical: one exact identity, parameter
+// types spelled out, per initializer the caller has measured. An entry matching
+// no declaration is therefore a typo or a mangled flag value and never a
+// deliberate no-op, so [Generator.generate] rejects it — the position
+// [Generator.Substitutions] takes, and deliberately not the one
+// [Generator.AsyncFuncs] takes, where a list spanning frameworks expects most
+// of its names to be absent from any single interface.
+//
+// Matching here is existence, not admission. An initializer that exists but
+// fails the measured contract below is refused by name in the ledger, which is
+// a different and already-loud answer.
+func (g *Generator) namesInitializer(identity string) bool {
+	for i := range g.Decls {
+		if d := &g.Decls[i]; d.Kind == swiftinterface.KindInit && declIdentity(d) == identity {
+			return true
+		}
+	}
+	return false
+}
+
 func (g *Generator) failableInitializerAdmitted(d *swiftinterface.Decl) bool {
 	if d.InitFailability != swiftinterface.FailableOptional {
 		return false

@@ -221,3 +221,84 @@ public struct Probe {
 		t.Errorf("generated Go source contains reference to failable init: %s", goSrc)
 	}
 }
+
+// TestUnmatchedFailableInitializerIsAnError pins the position
+// [Generator.FailableInitializers] takes on an entry that names nothing.
+//
+// The list is surgical — one exact identity, parameter types spelled out, per
+// initializer whose ABI has been measured — so an entry matching no
+// declaration is a typo or a mangled flag value, never a deliberate no-op. It
+// therefore follows [Generator.Substitutions] and errors, rather than
+// [Generator.AsyncFuncs], where a list spanning frameworks expects most of its
+// names to be absent from any single interface.
+//
+// The multi-parameter row is the case that motivated this. Its identity holds
+// a comma of its own, so under the old comma-separated -failableinits flag it
+// arrived as two fragments; each named nothing, and the generator bound nothing
+// and said nothing. Now it is named.
+func TestUnmatchedFailableInitializerIsAnError(t *testing.T) {
+	const src = `public struct Wide {
+  public init?(tag: Swift.String)
+}
+`
+	for _, test := range []struct {
+		name     string
+		identity string
+	}{
+		{
+			name:     "typo in the label",
+			identity: "mp.Wide.init?(taag: Swift.String)",
+		},
+		{
+			name:     "not marked failable",
+			identity: "mp.Wide.init(tag: Swift.String)",
+		},
+		{
+			// The fragments a comma-separated flag used to produce.
+			name:     "fragment of a multi-parameter identity",
+			identity: "mp.Wide.init?(tag: Swift.String",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := swiftinterface.Parse(strings.NewReader(src), "mp")
+			if err != nil {
+				t.Fatal(err)
+			}
+			decls := parsed.Decls
+			for i := range decls {
+				decls[i].Module = "mp"
+				swiftinterface.Classify(&decls[i], 0)
+			}
+			g := Generator{Module: "mp", Header: testHeader("mp"), MinimumMacOS: "26.0",
+				Library: "libmp.dylib", Decls: decls, Probe: resolveAll,
+				FailableInitializers: []string{test.identity}}
+			_, err = g.Generate()
+			if err == nil {
+				t.Fatalf("Generate accepted %q, which names no initializer", test.identity)
+			}
+			if !strings.Contains(err.Error(), "names no initializer") || !strings.Contains(err.Error(), test.identity) {
+				t.Errorf("error %q does not name the unmatched identity", err)
+			}
+		})
+	}
+
+	// The control: the identity that does match is not rejected by this
+	// check. It may still be refused by the measured contract, which is a
+	// different and already-loud answer, so this half asserts only that
+	// Generate does not fail with the unmatched-identity error.
+	parsed, err := swiftinterface.Parse(strings.NewReader(src), "mp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	decls := parsed.Decls
+	for i := range decls {
+		decls[i].Module = "mp"
+		swiftinterface.Classify(&decls[i], 0)
+	}
+	g := Generator{Module: "mp", Header: testHeader("mp"), MinimumMacOS: "26.0",
+		Library: "libmp.dylib", Decls: decls, Probe: resolveAll,
+		FailableInitializers: []string{"mp.Wide.init?(tag: Swift.String)"}}
+	if _, err := g.Generate(); err != nil && strings.Contains(err.Error(), "names no initializer") {
+		t.Errorf("Generate rejected the identity that does match: %v", err)
+	}
+}

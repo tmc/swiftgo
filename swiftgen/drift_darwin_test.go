@@ -866,8 +866,10 @@ func genArgs(man Manifest, iface, out string) []string {
 	if len(man.IteratorTypes) > 0 {
 		args = append(args, "-iterators", strings.Join(man.IteratorTypes, ","))
 	}
-	if len(man.FailableInitializers) > 0 {
-		args = append(args, "-failableinits", strings.Join(man.FailableInitializers, ","))
+	// One flag per identity: an identity spells its parameter list, so it
+	// carries commas and no comma-separated form can hold two of them.
+	for _, id := range man.FailableInitializers {
+		args = append(args, "-failableinits", id)
 	}
 	// The remaining four are the inputs schema 2 added. Before it, a
 	// regeneration ran without them and the byte comparison failed, which

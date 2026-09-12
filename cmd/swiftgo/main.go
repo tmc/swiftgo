@@ -151,8 +151,8 @@ func gen(args []string) error {
 	nonFinalThrows := fs.String("nonfinal-throws", "", "comma-separated qualified non-final throwing method identities")
 	voidFuncs := fs.String("voidfuncs", "", "comma-separated non-throwing top-level Void functions with explicit lifecycle witnesses")
 	iterators := fs.String("iterators", "", "comma-separated concrete IteratorProtocol types qualified for witness generation")
-	failableInits := fs.String("failableinits", "", "comma-separated qualified failable initializer identities")
-	failableInitsHyphen := fs.String("failable-inits", "", "alias for -failableinits")
+	var failableInits identityList
+	fs.Var(&failableInits, "failableinits", "qualified failable initializer identity; repeat the flag to name more than one")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
 	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
@@ -162,7 +162,7 @@ func gen(args []string) error {
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-voidfuncs list] [-iterators list] [-failableinits list] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-voidfuncs list] [-iterators list] [-failableinits identity] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
@@ -198,12 +198,6 @@ func gen(args []string) error {
 	if err != nil {
 		return err
 	}
-	var failableInitList []string
-	if *failableInits != "" {
-		failableInitList = splitList(*failableInits)
-	} else if *failableInitsHyphen != "" {
-		failableInitList = splitList(*failableInitsHyphen)
-	}
 	g := swiftgen.Generator{
 		Module:                  module,
 		Library:                 library,
@@ -225,7 +219,7 @@ func gen(args []string) error {
 		VerifySamplesFile:    *verifySamplesPath,
 		VoidFuncs:            splitList(*voidFuncs),
 		IteratorTypes:        splitList(*iterators),
-		FailableInitializers: failableInitList,
+		FailableInitializers: failableInits,
 		Typealiases:          f.Typealiases,
 		Require:              &require,
 	}
@@ -311,6 +305,27 @@ func goTest(dir, pattern string) error {
 	if !strings.Contains(buf.String(), runMarker) {
 		return fmt.Errorf("verify: no TestDifferential ran in %s: go test printed no %q", pattern, runMarker)
 	}
+	return nil
+}
+
+// identityList collects a flag that may be repeated, one whole value per
+// occurrence.
+//
+// A declaration identity spells out its parameter list —
+// "Foundation.URL.init?(string: Swift.String, encodingInvalidCharacters:
+// Swift.Bool)" — so it contains commas of its own and cannot survive
+// [splitList]. Under a comma-separated flag every multi-parameter identity was
+// shredded into fragments that matched no declaration, which is unrepresentable
+// rather than merely awkward.
+type identityList []string
+
+func (l *identityList) String() string { return strings.Join(*l, "; ") }
+
+func (l *identityList) Set(v string) error {
+	if v == "" {
+		return fmt.Errorf("empty identity")
+	}
+	*l = append(*l, v)
 	return nil
 }
 

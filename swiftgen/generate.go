@@ -314,6 +314,12 @@ func (g *Generator) Generate() (*Result, error) {
 				g.Module, s.Name)
 		}
 	}
+	for _, id := range g.FailableInitializers {
+		if !g.namesInitializer(id) {
+			return nil, fmt.Errorf("generate %s: failable initializer identity %q names no initializer of this interface",
+				g.Module, id)
+		}
+	}
 	for _, b := range res.Bound {
 		if b.GoName == "" || b.Symbol == "" {
 			return nil, fmt.Errorf("generate %s: admitted declaration is missing Go name or symbol", g.Module)

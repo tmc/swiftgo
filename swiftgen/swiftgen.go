@@ -168,6 +168,13 @@ type Generator struct {
 	// This is an identity list (e.g. "Foundation.URL.init?(string: Swift.String)"):
 	// an overload, a generic initializer, or another module's similarly named
 	// type has no admission here.
+	//
+	// An entry naming no initializer of the interface is an error, the
+	// position [Generator.Substitutions] takes and deliberately not the one
+	// [Generator.AsyncFuncs] takes. The list is surgical, one exact identity
+	// per measured initializer, so an unmatched entry is a typo and never a
+	// deliberate no-op. An initializer that exists but fails the measured
+	// contract is a different answer: it is refused by name in the ledger.
 	FailableInitializers []string
 
 	// VoidFuncs names non-throwing top-level Void declarations whose caller

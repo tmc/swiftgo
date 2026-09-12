@@ -103,3 +103,32 @@ func TestClassifyResolvesQualifiedExtension(t *testing.T) {
 		t.Fatalf("classify declarations = %+v", decls)
 	}
 }
+
+// TestIdentityListHoldsAMultiParameterIdentity pins the reason -failableinits
+// is a repeated flag and not a comma-separated one.
+//
+// A declaration identity spells its parameter list, so a two-parameter
+// initializer's identity contains ", " inside itself. Under splitList that
+// identity became two fragments, neither of which named any declaration; the
+// admission was therefore unrepresentable, and it failed silently.
+func TestIdentityListHoldsAMultiParameterIdentity(t *testing.T) {
+	const twoParams = "Foundation.URL.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)"
+	const oneParam = "Foundation.URL.init?(string: Swift.String)"
+
+	if got := splitList(twoParams); len(got) != 2 {
+		t.Fatalf("splitList(%q) = %v (%d entries), want the 2 fragments that motivated the repeated flag", twoParams, got, len(got))
+	}
+
+	var l identityList
+	for _, id := range []string{oneParam, twoParams} {
+		if err := l.Set(id); err != nil {
+			t.Fatalf("Set(%q): %v", id, err)
+		}
+	}
+	if len(l) != 2 || l[0] != oneParam || l[1] != twoParams {
+		t.Fatalf("identityList = %#v, want both identities whole and in order", []string(l))
+	}
+	if err := l.Set(""); err == nil {
+		t.Error("Set(\"\") succeeded; an empty identity names nothing and must not be collected")
+	}
+}
