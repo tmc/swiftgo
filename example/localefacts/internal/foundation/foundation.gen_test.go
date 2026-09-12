@@ -1184,6 +1184,34 @@ func swiftVerifyOwnedPropertyLocaleMeasurementSystemDebugDescription(a0 string) 
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyLocaleCurrencyDebugDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Currency()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyOwnedPropertyLocaleNumberingSystemDebugDescription(a0 string) string {
 	v, err := lib.NewLocale(a0)
 	if err != nil {
@@ -1214,6 +1242,90 @@ func swiftVerifyOwnedPropertyLocaleCollationDebugDescription(a0 string) string {
 	p, err := v.Collation()
 	if err != nil {
 		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyLocaleRegionDebugDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Region()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyLocaleSubdivisionDebugDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Subdivision()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyLocaleVariantDebugDescription(a0 string) string {
+	v, err := lib.NewLocale(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Variant()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
 	}
 	got, err := p.DebugDescription()
 	if err != nil {
@@ -1676,6 +1788,454 @@ func swiftVerifyURLRelativeString(a0 string) string {
 	}
 	got, err := v.RelativeString()
 	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLAbsoluteString(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLRelativeString(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLScheme(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLIsFileURL(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLHost(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPort(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLUser(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPassword(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPath(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLRelativePath(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLQuery(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLFragment(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPathComponents(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLLastPathComponent(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPathExtension(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
@@ -2965,6 +3525,454 @@ func swiftVerifyURLHashValue(a0 string) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlRelativeString() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlScheme() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlIsFileURL() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlHost() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlPort() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlUser() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlPassword() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlPath() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlRelativePath() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlQuery() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlFragment() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlHasDirectoryPath() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlPathComponents() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlLastPathComponent() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Url()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLComponentsString() string {
 	v, err := lib.NewURLComponents()
 	if err != nil {
@@ -3190,6 +4198,90 @@ func swiftVerifyURLResourceValuesHasHiddenExtension() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AttributeModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceReferenceDate()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceNow() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AttributeModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceNow()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AttributeModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSince1970()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
 func swiftVerifyURLResourceValuesLinkCount() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -3197,6 +4289,902 @@ func swiftVerifyURLResourceValuesLinkCount() string {
 	}
 	got, err := v.LinkCount()
 	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryAbsoluteString() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativeString() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryScheme() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryIsFileURL() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHost() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPort() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryUser() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPassword() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativePath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryQuery() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryFragment() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHasDirectoryPath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathComponents() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryLastPathComponent() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ParentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativeString() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeScheme() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeIsFileURL() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeHost() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumePort() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeUser() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumePassword() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumePath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativePath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeQuery() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeFragment() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeHasDirectoryPath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumePathComponents() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeLastPathComponent() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Volume()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
@@ -3413,6 +5401,90 @@ func swiftVerifyURLResourceValuesDocumentIdentifier() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceReferenceDate() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AddedToDirectoryDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceReferenceDate()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceNow() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AddedToDirectoryDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceNow()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AddedToDirectoryDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSince1970()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
 }
 
 func swiftVerifyURLResourceValuesMayHaveExtendedAttributes() string {
@@ -3902,6 +5974,538 @@ func swiftVerifyURLResourceValuesVolumeIsReadOnly() string {
 	}
 	got, err := v.VolumeIsReadOnly()
 	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceReferenceDate() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeCreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceReferenceDate()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceNow() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeCreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceNow()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeCreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSince1970()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativeString() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingScheme() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingIsFileURL() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHost() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPort() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingUser() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPassword() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativePath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingQuery() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingFragment() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHasDirectoryPath() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathComponents() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingLastPathComponent() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.VolumeURLForRemounting()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
@@ -5776,6 +8380,16 @@ func TestDifferential(t *testing.T) {
 		{Name: "Locale.measurementSystem.debugDescription", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").measurementSystem.debugDescription", Go: func() string {
 			return swiftVerifyOwnedPropertyLocaleMeasurementSystemDebugDescription("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "Locale.currency.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").currency { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleCurrencyDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.currency.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").currency { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleCurrencyDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.currency.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/private/var/tmp\").currency { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleCurrencyDebugDescription("/private/var/tmp") }},
+		{Name: "Locale.currency.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/3/leaf.dat\").currency { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleCurrencyDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "Locale.currency.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").currency { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleCurrencyDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.currency.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").currency { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleCurrencyDebugDescription("/usr/share/a long component name/file.txt")
+		}},
 		{Name: "Locale.numberingSystem.debugDescription", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").numberingSystem.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyLocaleNumberingSystemDebugDescription("/tmp/swiftgo-v1") }},
 		{Name: "Locale.numberingSystem.debugDescription", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").numberingSystem.debugDescription", Go: func() string {
 			return swiftVerifyOwnedPropertyLocaleNumberingSystemDebugDescription("/usr/share/a long component name/file.txt")
@@ -5797,6 +8411,36 @@ func TestDifferential(t *testing.T) {
 		{Name: "Locale.collation.debugDescription", Swift: "Locale(identifier: \"/tmp/swiftgo-v1\").collation.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyLocaleCollationDebugDescription("/tmp/swiftgo-v1") }},
 		{Name: "Locale.collation.debugDescription", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").collation.debugDescription", Go: func() string {
 			return swiftVerifyOwnedPropertyLocaleCollationDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.region.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").region { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleRegionDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.region.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").region { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleRegionDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.region.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/private/var/tmp\").region { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleRegionDebugDescription("/private/var/tmp") }},
+		{Name: "Locale.region.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/3/leaf.dat\").region { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleRegionDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "Locale.region.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").region { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleRegionDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.region.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").region { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleRegionDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.subdivision.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").subdivision { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleSubdivisionDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.subdivision.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").subdivision { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleSubdivisionDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.subdivision.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/private/var/tmp\").subdivision { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleSubdivisionDebugDescription("/private/var/tmp") }},
+		{Name: "Locale.subdivision.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/3/leaf.dat\").subdivision { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleSubdivisionDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "Locale.subdivision.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").subdivision { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleSubdivisionDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.subdivision.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").subdivision { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleSubdivisionDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.variant.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").variant { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleVariantDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.variant.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").variant { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleVariantDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "Locale.variant.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/private/var/tmp\").variant { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleVariantDebugDescription("/private/var/tmp") }},
+		{Name: "Locale.variant.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/3/leaf.dat\").variant { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleVariantDebugDescription("/tmp/3/leaf.dat") }},
+		{Name: "Locale.variant.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/tmp/swiftgo-v1\").variant { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyLocaleVariantDebugDescription("/tmp/swiftgo-v1") }},
+		{Name: "Locale.variant.debugDescription", Swift: "{ () -> String in if let p = Locale(identifier: \"/usr/share/a long component name/file.txt\").variant { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyLocaleVariantDebugDescription("/usr/share/a long component name/file.txt")
 		}},
 		{Name: "Locale.Collation.debugDescription", Swift: "Locale.Collation(\"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyLocaleCollationDebugDescription("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Collation.debugDescription", Swift: "Locale.Collation(\"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
@@ -6119,6 +8763,166 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativeString("/tmp/swiftgo-v1")) }},
 		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativeString", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLRelativeString("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/private/var/tmp") }},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/private/var/tmp") }},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/private/var/tmp") }},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/private/var/tmp") }},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/private/var/tmp") }},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/private/var/tmp") }},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/private/var/tmp") }},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/private/var/tmp") }},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/private/var/tmp") }},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/private/var/tmp") }},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/private/var/tmp") }},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/private/var/tmp") }},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/private/var/tmp") }},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/private/var/tmp") }},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/private/var/tmp") }},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/private/var/tmp") }},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/tmp/3/leaf.dat") }},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/tmp/swiftgo-v1") }},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/usr/share/a long component name/file.txt")
 		}},
 		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/tmp/swiftgo-v1") }},
 		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.absoluteString", Go: func() string {
@@ -6720,6 +9524,102 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathExtension", Go: func() string {
 			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
+		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
+		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
+		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
+		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
+		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
+		{Name: "URLComponents.url.relativeString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativeString() }},
+		{Name: "URLComponents.url.relativeString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativeString() }},
+		{Name: "URLComponents.url.relativeString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativeString() }},
+		{Name: "URLComponents.url.relativeString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativeString() }},
+		{Name: "URLComponents.url.relativeString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativeString() }},
+		{Name: "URLComponents.url.relativeString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativeString() }},
+		{Name: "URLComponents.url.scheme", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlScheme() }},
+		{Name: "URLComponents.url.scheme", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlScheme() }},
+		{Name: "URLComponents.url.scheme", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlScheme() }},
+		{Name: "URLComponents.url.scheme", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlScheme() }},
+		{Name: "URLComponents.url.scheme", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlScheme() }},
+		{Name: "URLComponents.url.scheme", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlScheme() }},
+		{Name: "URLComponents.url.isFileURL", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlIsFileURL() }},
+		{Name: "URLComponents.url.isFileURL", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlIsFileURL() }},
+		{Name: "URLComponents.url.isFileURL", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlIsFileURL() }},
+		{Name: "URLComponents.url.isFileURL", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlIsFileURL() }},
+		{Name: "URLComponents.url.isFileURL", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlIsFileURL() }},
+		{Name: "URLComponents.url.isFileURL", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlIsFileURL() }},
+		{Name: "URLComponents.url.host", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHost() }},
+		{Name: "URLComponents.url.host", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHost() }},
+		{Name: "URLComponents.url.host", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHost() }},
+		{Name: "URLComponents.url.host", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHost() }},
+		{Name: "URLComponents.url.host", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHost() }},
+		{Name: "URLComponents.url.host", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHost() }},
+		{Name: "URLComponents.url.port", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPort() }},
+		{Name: "URLComponents.url.port", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPort() }},
+		{Name: "URLComponents.url.port", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPort() }},
+		{Name: "URLComponents.url.port", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPort() }},
+		{Name: "URLComponents.url.port", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPort() }},
+		{Name: "URLComponents.url.port", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPort() }},
+		{Name: "URLComponents.url.user", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlUser() }},
+		{Name: "URLComponents.url.user", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlUser() }},
+		{Name: "URLComponents.url.user", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlUser() }},
+		{Name: "URLComponents.url.user", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlUser() }},
+		{Name: "URLComponents.url.user", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlUser() }},
+		{Name: "URLComponents.url.user", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlUser() }},
+		{Name: "URLComponents.url.password", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPassword() }},
+		{Name: "URLComponents.url.password", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPassword() }},
+		{Name: "URLComponents.url.password", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPassword() }},
+		{Name: "URLComponents.url.password", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPassword() }},
+		{Name: "URLComponents.url.password", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPassword() }},
+		{Name: "URLComponents.url.password", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPassword() }},
+		{Name: "URLComponents.url.path", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPath() }},
+		{Name: "URLComponents.url.path", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPath() }},
+		{Name: "URLComponents.url.path", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPath() }},
+		{Name: "URLComponents.url.path", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPath() }},
+		{Name: "URLComponents.url.path", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPath() }},
+		{Name: "URLComponents.url.path", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPath() }},
+		{Name: "URLComponents.url.relativePath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativePath() }},
+		{Name: "URLComponents.url.relativePath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativePath() }},
+		{Name: "URLComponents.url.relativePath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativePath() }},
+		{Name: "URLComponents.url.relativePath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativePath() }},
+		{Name: "URLComponents.url.relativePath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativePath() }},
+		{Name: "URLComponents.url.relativePath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlRelativePath() }},
+		{Name: "URLComponents.url.query", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlQuery() }},
+		{Name: "URLComponents.url.query", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlQuery() }},
+		{Name: "URLComponents.url.query", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlQuery() }},
+		{Name: "URLComponents.url.query", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlQuery() }},
+		{Name: "URLComponents.url.query", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlQuery() }},
+		{Name: "URLComponents.url.query", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlQuery() }},
+		{Name: "URLComponents.url.fragment", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlFragment() }},
+		{Name: "URLComponents.url.fragment", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlFragment() }},
+		{Name: "URLComponents.url.fragment", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlFragment() }},
+		{Name: "URLComponents.url.fragment", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlFragment() }},
+		{Name: "URLComponents.url.fragment", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlFragment() }},
+		{Name: "URLComponents.url.fragment", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlFragment() }},
+		{Name: "URLComponents.url.hasDirectoryPath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHasDirectoryPath() }},
+		{Name: "URLComponents.url.hasDirectoryPath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHasDirectoryPath() }},
+		{Name: "URLComponents.url.hasDirectoryPath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHasDirectoryPath() }},
+		{Name: "URLComponents.url.hasDirectoryPath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHasDirectoryPath() }},
+		{Name: "URLComponents.url.hasDirectoryPath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHasDirectoryPath() }},
+		{Name: "URLComponents.url.hasDirectoryPath", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlHasDirectoryPath() }},
+		{Name: "URLComponents.url.pathComponents", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathComponents() }},
+		{Name: "URLComponents.url.pathComponents", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathComponents() }},
+		{Name: "URLComponents.url.pathComponents", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathComponents() }},
+		{Name: "URLComponents.url.pathComponents", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathComponents() }},
+		{Name: "URLComponents.url.pathComponents", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathComponents() }},
+		{Name: "URLComponents.url.pathComponents", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathComponents() }},
+		{Name: "URLComponents.url.lastPathComponent", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlLastPathComponent() }},
+		{Name: "URLComponents.url.lastPathComponent", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlLastPathComponent() }},
+		{Name: "URLComponents.url.lastPathComponent", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlLastPathComponent() }},
+		{Name: "URLComponents.url.lastPathComponent", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlLastPathComponent() }},
+		{Name: "URLComponents.url.lastPathComponent", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlLastPathComponent() }},
+		{Name: "URLComponents.url.lastPathComponent", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlLastPathComponent() }},
+		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
+		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
+		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
+		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
+		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
+		{Name: "URLComponents.url.pathExtension", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlPathExtension() }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
@@ -6804,12 +9704,258 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
 		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
 		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSince1970()
+		}},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
+		{Name: "URLResourceValues.parentDirectory.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryAbsoluteString() }},
+		{Name: "URLResourceValues.parentDirectory.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryAbsoluteString() }},
+		{Name: "URLResourceValues.parentDirectory.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryAbsoluteString() }},
+		{Name: "URLResourceValues.parentDirectory.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryAbsoluteString() }},
+		{Name: "URLResourceValues.parentDirectory.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryAbsoluteString() }},
+		{Name: "URLResourceValues.parentDirectory.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryAbsoluteString() }},
+		{Name: "URLResourceValues.parentDirectory.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativeString() }},
+		{Name: "URLResourceValues.parentDirectory.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativeString() }},
+		{Name: "URLResourceValues.parentDirectory.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativeString() }},
+		{Name: "URLResourceValues.parentDirectory.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativeString() }},
+		{Name: "URLResourceValues.parentDirectory.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativeString() }},
+		{Name: "URLResourceValues.parentDirectory.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativeString() }},
+		{Name: "URLResourceValues.parentDirectory.scheme", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryScheme() }},
+		{Name: "URLResourceValues.parentDirectory.scheme", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryScheme() }},
+		{Name: "URLResourceValues.parentDirectory.scheme", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryScheme() }},
+		{Name: "URLResourceValues.parentDirectory.scheme", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryScheme() }},
+		{Name: "URLResourceValues.parentDirectory.scheme", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryScheme() }},
+		{Name: "URLResourceValues.parentDirectory.scheme", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryScheme() }},
+		{Name: "URLResourceValues.parentDirectory.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryIsFileURL() }},
+		{Name: "URLResourceValues.parentDirectory.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryIsFileURL() }},
+		{Name: "URLResourceValues.parentDirectory.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryIsFileURL() }},
+		{Name: "URLResourceValues.parentDirectory.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryIsFileURL() }},
+		{Name: "URLResourceValues.parentDirectory.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryIsFileURL() }},
+		{Name: "URLResourceValues.parentDirectory.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryIsFileURL() }},
+		{Name: "URLResourceValues.parentDirectory.host", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHost() }},
+		{Name: "URLResourceValues.parentDirectory.host", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHost() }},
+		{Name: "URLResourceValues.parentDirectory.host", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHost() }},
+		{Name: "URLResourceValues.parentDirectory.host", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHost() }},
+		{Name: "URLResourceValues.parentDirectory.host", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHost() }},
+		{Name: "URLResourceValues.parentDirectory.host", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHost() }},
+		{Name: "URLResourceValues.parentDirectory.port", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPort() }},
+		{Name: "URLResourceValues.parentDirectory.port", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPort() }},
+		{Name: "URLResourceValues.parentDirectory.port", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPort() }},
+		{Name: "URLResourceValues.parentDirectory.port", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPort() }},
+		{Name: "URLResourceValues.parentDirectory.port", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPort() }},
+		{Name: "URLResourceValues.parentDirectory.port", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPort() }},
+		{Name: "URLResourceValues.parentDirectory.user", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryUser() }},
+		{Name: "URLResourceValues.parentDirectory.user", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryUser() }},
+		{Name: "URLResourceValues.parentDirectory.user", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryUser() }},
+		{Name: "URLResourceValues.parentDirectory.user", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryUser() }},
+		{Name: "URLResourceValues.parentDirectory.user", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryUser() }},
+		{Name: "URLResourceValues.parentDirectory.user", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryUser() }},
+		{Name: "URLResourceValues.parentDirectory.password", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPassword() }},
+		{Name: "URLResourceValues.parentDirectory.password", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPassword() }},
+		{Name: "URLResourceValues.parentDirectory.password", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPassword() }},
+		{Name: "URLResourceValues.parentDirectory.password", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPassword() }},
+		{Name: "URLResourceValues.parentDirectory.password", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPassword() }},
+		{Name: "URLResourceValues.parentDirectory.password", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPassword() }},
+		{Name: "URLResourceValues.parentDirectory.path", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.path", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.path", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.path", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.path", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.path", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativePath() }},
+		{Name: "URLResourceValues.parentDirectory.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativePath() }},
+		{Name: "URLResourceValues.parentDirectory.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativePath() }},
+		{Name: "URLResourceValues.parentDirectory.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativePath() }},
+		{Name: "URLResourceValues.parentDirectory.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativePath() }},
+		{Name: "URLResourceValues.parentDirectory.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryRelativePath() }},
+		{Name: "URLResourceValues.parentDirectory.query", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryQuery() }},
+		{Name: "URLResourceValues.parentDirectory.query", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryQuery() }},
+		{Name: "URLResourceValues.parentDirectory.query", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryQuery() }},
+		{Name: "URLResourceValues.parentDirectory.query", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryQuery() }},
+		{Name: "URLResourceValues.parentDirectory.query", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryQuery() }},
+		{Name: "URLResourceValues.parentDirectory.query", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryQuery() }},
+		{Name: "URLResourceValues.parentDirectory.fragment", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryFragment() }},
+		{Name: "URLResourceValues.parentDirectory.fragment", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryFragment() }},
+		{Name: "URLResourceValues.parentDirectory.fragment", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryFragment() }},
+		{Name: "URLResourceValues.parentDirectory.fragment", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryFragment() }},
+		{Name: "URLResourceValues.parentDirectory.fragment", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryFragment() }},
+		{Name: "URLResourceValues.parentDirectory.fragment", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryFragment() }},
+		{Name: "URLResourceValues.parentDirectory.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHasDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHasDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHasDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHasDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHasDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryHasDirectoryPath() }},
+		{Name: "URLResourceValues.parentDirectory.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathComponents() }},
+		{Name: "URLResourceValues.parentDirectory.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathComponents() }},
+		{Name: "URLResourceValues.parentDirectory.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathComponents() }},
+		{Name: "URLResourceValues.parentDirectory.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathComponents() }},
+		{Name: "URLResourceValues.parentDirectory.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathComponents() }},
+		{Name: "URLResourceValues.parentDirectory.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathComponents() }},
+		{Name: "URLResourceValues.parentDirectory.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryLastPathComponent() }},
+		{Name: "URLResourceValues.parentDirectory.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryLastPathComponent() }},
+		{Name: "URLResourceValues.parentDirectory.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryLastPathComponent() }},
+		{Name: "URLResourceValues.parentDirectory.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryLastPathComponent() }},
+		{Name: "URLResourceValues.parentDirectory.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryLastPathComponent() }},
+		{Name: "URLResourceValues.parentDirectory.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryLastPathComponent() }},
+		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
+		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
+		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
+		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
+		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
+		{Name: "URLResourceValues.parentDirectory.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().parentDirectory { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesParentDirectoryPathExtension() }},
+		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
+		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
+		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
+		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
+		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
+		{Name: "URLResourceValues.volume.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeAbsoluteString() }},
+		{Name: "URLResourceValues.volume.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativeString() }},
+		{Name: "URLResourceValues.volume.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativeString() }},
+		{Name: "URLResourceValues.volume.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativeString() }},
+		{Name: "URLResourceValues.volume.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativeString() }},
+		{Name: "URLResourceValues.volume.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativeString() }},
+		{Name: "URLResourceValues.volume.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativeString() }},
+		{Name: "URLResourceValues.volume.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeScheme() }},
+		{Name: "URLResourceValues.volume.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeScheme() }},
+		{Name: "URLResourceValues.volume.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeScheme() }},
+		{Name: "URLResourceValues.volume.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeScheme() }},
+		{Name: "URLResourceValues.volume.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeScheme() }},
+		{Name: "URLResourceValues.volume.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeScheme() }},
+		{Name: "URLResourceValues.volume.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeIsFileURL() }},
+		{Name: "URLResourceValues.volume.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeIsFileURL() }},
+		{Name: "URLResourceValues.volume.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeIsFileURL() }},
+		{Name: "URLResourceValues.volume.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeIsFileURL() }},
+		{Name: "URLResourceValues.volume.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeIsFileURL() }},
+		{Name: "URLResourceValues.volume.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeIsFileURL() }},
+		{Name: "URLResourceValues.volume.host", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHost() }},
+		{Name: "URLResourceValues.volume.host", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHost() }},
+		{Name: "URLResourceValues.volume.host", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHost() }},
+		{Name: "URLResourceValues.volume.host", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHost() }},
+		{Name: "URLResourceValues.volume.host", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHost() }},
+		{Name: "URLResourceValues.volume.host", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHost() }},
+		{Name: "URLResourceValues.volume.port", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePort() }},
+		{Name: "URLResourceValues.volume.port", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePort() }},
+		{Name: "URLResourceValues.volume.port", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePort() }},
+		{Name: "URLResourceValues.volume.port", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePort() }},
+		{Name: "URLResourceValues.volume.port", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePort() }},
+		{Name: "URLResourceValues.volume.port", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePort() }},
+		{Name: "URLResourceValues.volume.user", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeUser() }},
+		{Name: "URLResourceValues.volume.user", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeUser() }},
+		{Name: "URLResourceValues.volume.user", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeUser() }},
+		{Name: "URLResourceValues.volume.user", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeUser() }},
+		{Name: "URLResourceValues.volume.user", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeUser() }},
+		{Name: "URLResourceValues.volume.user", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeUser() }},
+		{Name: "URLResourceValues.volume.password", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePassword() }},
+		{Name: "URLResourceValues.volume.password", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePassword() }},
+		{Name: "URLResourceValues.volume.password", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePassword() }},
+		{Name: "URLResourceValues.volume.password", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePassword() }},
+		{Name: "URLResourceValues.volume.password", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePassword() }},
+		{Name: "URLResourceValues.volume.password", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePassword() }},
+		{Name: "URLResourceValues.volume.path", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePath() }},
+		{Name: "URLResourceValues.volume.path", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePath() }},
+		{Name: "URLResourceValues.volume.path", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePath() }},
+		{Name: "URLResourceValues.volume.path", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePath() }},
+		{Name: "URLResourceValues.volume.path", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePath() }},
+		{Name: "URLResourceValues.volume.path", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePath() }},
+		{Name: "URLResourceValues.volume.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativePath() }},
+		{Name: "URLResourceValues.volume.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativePath() }},
+		{Name: "URLResourceValues.volume.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativePath() }},
+		{Name: "URLResourceValues.volume.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativePath() }},
+		{Name: "URLResourceValues.volume.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativePath() }},
+		{Name: "URLResourceValues.volume.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeRelativePath() }},
+		{Name: "URLResourceValues.volume.query", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeQuery() }},
+		{Name: "URLResourceValues.volume.query", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeQuery() }},
+		{Name: "URLResourceValues.volume.query", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeQuery() }},
+		{Name: "URLResourceValues.volume.query", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeQuery() }},
+		{Name: "URLResourceValues.volume.query", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeQuery() }},
+		{Name: "URLResourceValues.volume.query", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeQuery() }},
+		{Name: "URLResourceValues.volume.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeFragment() }},
+		{Name: "URLResourceValues.volume.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeFragment() }},
+		{Name: "URLResourceValues.volume.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeFragment() }},
+		{Name: "URLResourceValues.volume.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeFragment() }},
+		{Name: "URLResourceValues.volume.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeFragment() }},
+		{Name: "URLResourceValues.volume.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeFragment() }},
+		{Name: "URLResourceValues.volume.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHasDirectoryPath() }},
+		{Name: "URLResourceValues.volume.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHasDirectoryPath() }},
+		{Name: "URLResourceValues.volume.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHasDirectoryPath() }},
+		{Name: "URLResourceValues.volume.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHasDirectoryPath() }},
+		{Name: "URLResourceValues.volume.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHasDirectoryPath() }},
+		{Name: "URLResourceValues.volume.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeHasDirectoryPath() }},
+		{Name: "URLResourceValues.volume.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathComponents() }},
+		{Name: "URLResourceValues.volume.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathComponents() }},
+		{Name: "URLResourceValues.volume.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathComponents() }},
+		{Name: "URLResourceValues.volume.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathComponents() }},
+		{Name: "URLResourceValues.volume.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathComponents() }},
+		{Name: "URLResourceValues.volume.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathComponents() }},
+		{Name: "URLResourceValues.volume.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeLastPathComponent() }},
+		{Name: "URLResourceValues.volume.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeLastPathComponent() }},
+		{Name: "URLResourceValues.volume.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeLastPathComponent() }},
+		{Name: "URLResourceValues.volume.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeLastPathComponent() }},
+		{Name: "URLResourceValues.volume.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeLastPathComponent() }},
+		{Name: "URLResourceValues.volume.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeLastPathComponent() }},
+		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
+		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
+		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
+		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
+		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
+		{Name: "URLResourceValues.volume.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volume { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumePathExtension() }},
 		{Name: "URLResourceValues.typeIdentifier", Swift: "URLResourceValues().typeIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTypeIdentifier()) }},
 		{Name: "URLResourceValues.typeIdentifier", Swift: "URLResourceValues().typeIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTypeIdentifier()) }},
 		{Name: "URLResourceValues.typeIdentifier", Swift: "URLResourceValues().typeIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTypeIdentifier()) }},
@@ -6894,6 +10040,60 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.documentIdentifier", Swift: "URLResourceValues().documentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesDocumentIdentifier()) }},
 		{Name: "URLResourceValues.documentIdentifier", Swift: "URLResourceValues().documentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesDocumentIdentifier()) }},
 		{Name: "URLResourceValues.documentIdentifier", Swift: "URLResourceValues().documentIdentifier", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesDocumentIdentifier()) }},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.addedToDirectoryDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().addedToDirectoryDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesAddedToDirectoryDateTimeIntervalSince1970()
+		}},
 		{Name: "URLResourceValues.mayHaveExtendedAttributes", Swift: "URLResourceValues().mayHaveExtendedAttributes", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayHaveExtendedAttributes()) }},
 		{Name: "URLResourceValues.mayHaveExtendedAttributes", Swift: "URLResourceValues().mayHaveExtendedAttributes", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayHaveExtendedAttributes()) }},
 		{Name: "URLResourceValues.mayHaveExtendedAttributes", Swift: "URLResourceValues().mayHaveExtendedAttributes", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayHaveExtendedAttributes()) }},
@@ -7116,6 +10316,180 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.volumeIsReadOnly", Swift: "URLResourceValues().volumeIsReadOnly", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeIsReadOnly()) }},
 		{Name: "URLResourceValues.volumeIsReadOnly", Swift: "URLResourceValues().volumeIsReadOnly", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeIsReadOnly()) }},
 		{Name: "URLResourceValues.volumeIsReadOnly", Swift: "URLResourceValues().volumeIsReadOnly", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeIsReadOnly()) }},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.volumeCreationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().volumeCreationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeCreationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.absoluteString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingAbsoluteString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativeString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativeString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativeString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativeString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativeString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativeString", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativeString() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingScheme() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingScheme() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingScheme() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingScheme() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingScheme() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.scheme", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingScheme() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingIsFileURL() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingIsFileURL() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingIsFileURL() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingIsFileURL() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingIsFileURL() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.isFileURL", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingIsFileURL() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.host", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHost() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.host", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHost() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.host", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHost() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.host", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHost() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.host", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHost() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.host", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHost() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.port", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPort() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.port", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPort() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.port", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPort() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.port", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPort() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.port", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPort() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.port", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPort() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.user", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingUser() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.user", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingUser() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.user", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingUser() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.user", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingUser() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.user", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingUser() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.user", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingUser() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.password", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPassword() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.password", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPassword() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.password", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPassword() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.password", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPassword() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.password", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPassword() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.password", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPassword() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.path", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.path", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.path", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.path", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.path", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.path", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativePath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativePath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativePath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativePath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativePath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.relativePath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingRelativePath() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.query", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingQuery() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.query", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingQuery() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.query", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingQuery() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.query", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingQuery() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.query", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingQuery() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.query", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingQuery() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingFragment() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingFragment() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingFragment() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingFragment() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingFragment() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.fragment", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingFragment() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHasDirectoryPath()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHasDirectoryPath()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHasDirectoryPath()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHasDirectoryPath()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHasDirectoryPath()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.hasDirectoryPath", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingHasDirectoryPath()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathComponents() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathComponents() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathComponents() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathComponents() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathComponents() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathComponents", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathComponents() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingLastPathComponent()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingLastPathComponent()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingLastPathComponent()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingLastPathComponent()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingLastPathComponent()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.lastPathComponent", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingLastPathComponent()
+		}},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
+		{Name: "URLResourceValues.volumeURLForRemounting.pathExtension", Swift: "{ () -> String in if let p = URLResourceValues().volumeURLForRemounting { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesVolumeURLForRemountingPathExtension() }},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},

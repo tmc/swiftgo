@@ -823,6 +823,13 @@ type PropertyBinding struct {
 	// from the answer's own value witness table. Only a shape measured by
 	// name sets it: see [Generator.foundationDataResult].
 	DirectResultWords int
+	// OptionalValue records that the getter answers
+	// Optional<ValueResult> rather than ValueResult. The buffer still
+	// travels through the indirect-result register; .none is tag 1 read
+	// by the PAYLOAD type's getEnumTagSinglePayload with one empty case,
+	// which is the same read the failable initializer's result takes.
+	// See docs/specs/optional-owned-value-result-2026-09-12.md.
+	OptionalValue bool
 	// GetterPlan is the plan for the getter call.
 	GetterPlan swiftcall.Plan
 	// SetterPlan is the plan for the setter call; zero when there is none.

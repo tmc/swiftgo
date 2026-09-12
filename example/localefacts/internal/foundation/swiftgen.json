@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 628,
-		"refused": 6108
+		"accepted": 644,
+		"refused": 6092
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "fa6b3bee4bae25a3bc33382181619b30a102a5f470d6050dc506c267dadc51f2"
+			"sha256": "508fc0518bb027342865508033355339d5896c54bf5d82f664a72d19127bc818"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "5a86c9b74e4d8c4be071d252b86bf20e84b85bc637452b6db2e10da772d6b17c"
+			"sha256": "447fee0979d79d1b04477209baa7edec046dd8c856339f1dc10c67b6a613edfd"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "29e0daaa1f9482495a32b95f882edefd1b35a0c93c129469ffcc083a51158bc4"
+			"sha256": "0565c1af69d6ebd706d06f7bfc3496ff0b379b2687392dec2f970c94fcaf8979"
 		}
 	],
 	"routes": [
@@ -402,6 +402,7 @@
 				"$s10Foundation12DateIntervalVACycfC",
 				"$s10Foundation12DateIntervalVMa",
 				"$s10Foundation13TermOfAddressVMa",
+				"$s10Foundation13URLComponentsV3urlAA3URLVSgvg",
 				"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF",
 				"$s10Foundation13URLComponentsV6stringSSSgvg",
 				"$s10Foundation13URLComponentsV9hashValueSivg",
@@ -457,6 +458,7 @@
 				"$s10Foundation17URLResourceValuesV14volumeTypeNameSSSgvg",
 				"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvg",
 				"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvs",
+				"$s10Foundation17URLResourceValuesV15parentDirectoryAA3URLVSgvg",
 				"$s10Foundation17URLResourceValuesV16isUbiquitousItemSbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeIsInternalSbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeIsReadOnlySbSgvg",
@@ -470,6 +472,7 @@
 				"$s10Foundation17URLResourceValuesV18documentIdentifierSiSgvg",
 				"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvg",
 				"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs",
+				"$s10Foundation17URLResourceValuesV18volumeCreationDateAA0F0VSgvg",
 				"$s10Foundation17URLResourceValuesV18volumeIsJournalingSbSgvg",
 				"$s10Foundation17URLResourceValuesV19directoryEntryCountSiSgvg",
 				"$s10Foundation17URLResourceValuesV19mayShareFileContentSbSgvg",
@@ -477,6 +480,7 @@
 				"$s10Foundation17URLResourceValuesV19volumeLocalizedNameSSSgvg",
 				"$s10Foundation17URLResourceValuesV19volumeResourceCountSiSgvg",
 				"$s10Foundation17URLResourceValuesV19volumeTotalCapacitySiSgvg",
+				"$s10Foundation17URLResourceValuesV20addedToDirectoryDateAA0G0VSgvg",
 				"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvg",
 				"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvs",
 				"$s10Foundation17URLResourceValuesV20preferredIOBlockSizeSiSgvg",
@@ -487,6 +491,7 @@
 				"$s10Foundation17URLResourceValuesV22volumeIsRootFileSystemSbSgvg",
 				"$s10Foundation17URLResourceValuesV22volumeSupportsRenamingSbSgvg",
 				"$s10Foundation17URLResourceValuesV22volumeSupportsZeroRunsSbSgvg",
+				"$s10Foundation17URLResourceValuesV22volumeURLForRemountingAA3URLVSgvg",
 				"$s10Foundation17URLResourceValuesV23applicationIsScriptableSbSgvg",
 				"$s10Foundation17URLResourceValuesV23volumeAvailableCapacitySiSgvg",
 				"$s10Foundation17URLResourceValuesV23volumeMountFromLocationSSSgvg",
@@ -494,6 +499,7 @@
 				"$s10Foundation17URLResourceValuesV24localizedTypeDescriptionSSSgvg",
 				"$s10Foundation17URLResourceValuesV24ubiquitousItemIsUploadedSbSgvg",
 				"$s10Foundation17URLResourceValuesV24volumeSupportsJournalingSbSgvg",
+				"$s10Foundation17URLResourceValuesV25attributeModificationDateAA0F0VSgvg",
 				"$s10Foundation17URLResourceValuesV25mayHaveExtendedAttributesSbSgvg",
 				"$s10Foundation17URLResourceValuesV25ubiquitousItemIsUploadingSbSgvg",
 				"$s10Foundation17URLResourceValuesV25volumeSupportsCompressionSbSgvg",
@@ -518,9 +524,12 @@
 				"$s10Foundation17URLResourceValuesV33volumeSupportsAdvisoryFileLockingSbSgvg",
 				"$s10Foundation17URLResourceValuesV34ubiquitousItemContainerDisplayNameSSSgvg",
 				"$s10Foundation17URLResourceValuesV36ubiquitousItemHasUnresolvedConflictsSbSgvg",
+				"$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg",
 				"$s10Foundation17URLResourceValuesV40volumeAvailableCapacityForImportantUsages5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV4pathSSSgvg",
+				"$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg",
+				"$s10Foundation17URLResourceValuesV6volumeAA3URLVSgvg",
 				"$s10Foundation17URLResourceValuesV8fileSizeSiSgvg",
 				"$s10Foundation17URLResourceValuesV8isHiddenSbSgvg",
 				"$s10Foundation17URLResourceValuesV8isHiddenSbSgvs",
@@ -556,6 +565,7 @@
 				"$s10Foundation32FormatStyleCapitalizationContextVMa",
 				"$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationVMa",
 				"$s10Foundation3URLV016standardizedFileB0ACvg",
+				"$s10Foundation3URLV04baseB0ACSgvg",
 				"$s10Foundation3URLV06isFileB0Sbvg",
 				"$s10Foundation3URLV08absoluteB0ACvg",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa",
@@ -636,6 +646,7 @@
 				"$s10Foundation6LocaleV11SubdivisionV9hashValueSivg",
 				"$s10Foundation6LocaleV11SubdivisionVMa",
 				"$s10Foundation6LocaleV11SubdivisionVyAESScfC",
+				"$s10Foundation6LocaleV11subdivisionAC11SubdivisionVSgvg",
 				"$s10Foundation6LocaleV11variantCodeSSSgvg",
 				"$s10Foundation6LocaleV12LanguageCodeV16debugDescriptionSSvg",
 				"$s10Foundation6LocaleV12LanguageCodeV9hashValueSivg",
@@ -659,6 +670,7 @@
 				"$s10Foundation6LocaleV17measurementSystemAC011MeasurementD0Vvg",
 				"$s10Foundation6LocaleV18collatorIdentifierSSSgvg",
 				"$s10Foundation6LocaleV19collationIdentifierSSSgvg",
+				"$s10Foundation6LocaleV20exemplarCharacterSetAA0dE0VSgvg",
 				"$s10Foundation6LocaleV21quotationEndDelimiterSSSgvg",
 				"$s10Foundation6LocaleV23quotationBeginDelimiterSSSgvg",
 				"$s10Foundation6LocaleV30alternateQuotationEndDelimiterSSSgvg",
@@ -673,17 +685,21 @@
 				"$s10Foundation6LocaleV6ScriptV9hashValueSivg",
 				"$s10Foundation6LocaleV6ScriptVMa",
 				"$s10Foundation6LocaleV6ScriptVyAESScfC",
+				"$s10Foundation6LocaleV6regionAC6RegionVSgvg",
 				"$s10Foundation6LocaleV7VariantV16debugDescriptionSSvg",
 				"$s10Foundation6LocaleV7VariantV9hashValueSivg",
 				"$s10Foundation6LocaleV7VariantVMa",
 				"$s10Foundation6LocaleV7VariantVyAESScfC",
+				"$s10Foundation6LocaleV7variantAC7VariantVSgvg",
 				"$s10Foundation6LocaleV8CurrencyV16debugDescriptionSSvg",
 				"$s10Foundation6LocaleV8CurrencyV9hashValueSivg",
 				"$s10Foundation6LocaleV8CurrencyVMa",
 				"$s10Foundation6LocaleV8CurrencyVyAESScfC",
 				"$s10Foundation6LocaleV8LanguageVMa",
 				"$s10Foundation6LocaleV8calendarAA8CalendarVvg",
+				"$s10Foundation6LocaleV8currencyAC8CurrencyVSgvg",
 				"$s10Foundation6LocaleV8languageAC8LanguageVvg",
+				"$s10Foundation6LocaleV8timeZoneAA04TimeD0VSgvg",
 				"$s10Foundation6LocaleV9CollationV16debugDescriptionSSvg",
 				"$s10Foundation6LocaleV9CollationV9hashValueSivg",
 				"$s10Foundation6LocaleV9CollationVMa",

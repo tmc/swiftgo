@@ -30,7 +30,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesAsync(res) {
 		b.WriteString("\t\"context\"\n")
 	}
-	if packageUsesCallbackValue(res) || packageUsesFailable(res) {
+	if packageUsesCallbackValue(res) || packageUsesFailable(res) || packageUsesOptionalOwnedProperty(res) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")

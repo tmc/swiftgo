@@ -1061,7 +1061,21 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 			},
 		}, ""
 	}
-	owned, ok := g.ownedValueFor(spelling)
+	// An Optional of an owned value is the same call with one more read
+	// on the answer. The payload spelling is what names the type whose
+	// metadata sizes the payload box; the FULL spelling, question mark
+	// included, is what the mangler needs -- it writes the Sg the getter
+	// symbol carries, and the payload spelling mangles a different name
+	// that resolves to nothing. The question mark is stripped here and
+	// not in [Generator.ownedValueFor], which is shared with the
+	// value-chain method result, the static getter and the free-function
+	// result; an optional owned value is unmeasured on all three.
+	payload := spelling
+	optional := false
+	if inner, ok := optionalPayload(spelling); ok {
+		payload, optional = inner, true
+	}
+	owned, ok := g.ownedValueFor(payload)
 	if !ok {
 		return PropertyBinding{}, "unsupported property type " + spelling + "; no owned value is emitted for it"
 	}
@@ -1073,6 +1087,7 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 		Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name),
 		Getter: getter, Type: "*" + owned.GoName, IsComputed: len(d.Accessors) > 0,
 		ValueResult: owned.TypeName, ValueResultGo: owned.GoName, OwnedValue: owned,
+		OptionalValue: optional,
 		GetterPlan: swiftcall.Plan{
 			Symbol:         getter,
 			Self:           swiftcall.SelfPointer,
@@ -1144,6 +1159,10 @@ func writeWrappedComment(b *bytes.Buffer, text string) {
 // with the plan's word count refuses rather than mis-sizing the store or
 // dropping a +1 answer.
 func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, pkg string, receiver ReceiverBinding, property PropertyBinding, self string) {
+	if property.OptionalValue {
+		g.emitOptionalOwnedValueProperty(b, receiver, property, self)
+		return
+	}
 	typeName := receiver.GoName
 	out := property.ValueResultGo
 	words := property.DirectResultWords
@@ -1186,6 +1205,55 @@ func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, pkg string, receiver
 		b.WriteString("\truntime.KeepAlive(result)\n")
 	}
 	fmt.Fprintf(b, "\treturn &%s{lib: v.lib, gen: v.lib.gen, value: result}, nil\n}\n\n", out)
+}
+
+// emitOptionalOwnedValueProperty reads an indirect Optional result using runtime
+// metadata. The payload value witness table distinguishes none from some;
+// copying the payload lets the returned wrapper outlive the optional buffer.
+func (g *Generator) emitOptionalOwnedValueProperty(b *bytes.Buffer, receiver ReceiverBinding, property PropertyBinding, self string) {
+	typeName := receiver.GoName
+	out := property.ValueResultGo
+	writeWrappedComment(b, fmt.Sprintf(
+		"%s reads %s.%s. It answers an Optional<%s.%s> through the indirect-result "+
+			"register and reads the tag off it: a nil first result with a nil error is "+
+			"Swift's .none and nothing else is. A non-nil answer is owned by the caller "+
+			"and must be Closed.",
+		property.GoName, receiver.TypeName, property.Name, g.Module, property.ValueResult))
+	fmt.Fprintf(b, "func (v *%s) %s() (*%s, error) {\n", typeName, property.GoName, out)
+	b.WriteString("\tif err := v.check(nil); err != nil { return nil, err }\n")
+	fmt.Fprintf(b, "\tmeta, err := %s.Execute(v.lib.%s, 0, 0, nil)\n", planVar("OwnedMetadata"+out), symbolVar("OwnedMetadata"+out))
+	b.WriteString("\tif err != nil { return nil, err }\n")
+	b.WriteString("\ttyp, err := v.lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+	b.WriteString("\toptType, err := v.lib.runtime.OptionalType(typ)\n\tif err != nil { return nil, err }\n")
+	b.WriteString("\toptVal, err := swiftruntime.NewManagedValue(optType)\n\tif err != nil { return nil, err }\n")
+	fmt.Fprintf(b, "\t_, err = %s.Execute(v.lib.%s, %s, uintptr(optVal.Pointer()), nil)\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self)
+	b.WriteString("\truntime.KeepAlive(v)\n")
+	b.WriteString("\tif err != nil { optVal.Discard(); return nil, err }\n")
+	b.WriteString("\toptVal.SetInitialized()\n")
+	b.WriteString("\ttag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)\n")
+	b.WriteString("\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif tag > 1 {\n\t\terr := fmt.Errorf(\"invalid optional tag %d\", tag)\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif tag == 1 {\n\t\tif err := optVal.Destroy(); err != nil { return nil, err }\n\t\treturn nil, nil\n\t}\n")
+	b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif err := value.InitializeCopy(optVal.Pointer()); err != nil {\n")
+	b.WriteString("\t\tvalue.Discard()\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif err := optVal.Destroy(); err != nil {\n\t\tif dErr := value.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	fmt.Fprintf(b, "\treturn &%s{lib: v.lib, gen: v.lib.gen, value: value}, nil\n}\n\n", out)
+}
+
+// packageUsesOptionalOwnedProperty reports whether any receiver answers an
+// Optional of an owned value from a property getter. Such a getter joins the
+// destroy error onto the read error, which is what ties the errors import to
+// it.
+func packageUsesOptionalOwnedProperty(res *Result) bool {
+	for _, r := range res.Receivers {
+		for _, p := range r.Properties {
+			if p.OptionalValue {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // ownedPropertyWitnesses lists the scalar and String properties of the value
@@ -1267,6 +1335,13 @@ func ownedPropertyVerifyName(receiver ReceiverBinding, property, witness Propert
 // fmt.Sprint of a []string writes [a b c] where Swift writes ["a", "b", "c"],
 // so a hardcoded fmt.Sprint here compared two spellings of the same value and
 // reported a lowering that agrees as one that does not.
+//
+// Two shapes answer "nil" rather than a witness, and the Swift side spells
+// both the same way: a failable initializer that answered .none, so there is
+// no receiver to read through, and an optional property that answered .none,
+// so there is no value. A nil first result from an optional getter is .none
+// and only .none -- an error is returned as an error -- so the nil branch
+// here is a measurement of the tag and not a swallowed failure.
 func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, property, witness PropertyBinding) {
 	fmt.Fprintf(b, "func %s(", ownedPropertyVerifyName(receiver, property, witness))
 	for i, typ := range receiver.InitParams {
@@ -1283,7 +1358,13 @@ func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, pr
 		fmt.Fprintf(b, "a%d", i)
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	if ins := receiver.initializers(); len(ins) > 0 && ins[0].Failable {
+		b.WriteString("\tif v == nil { return \"nil\" }\n")
+	}
 	fmt.Fprintf(b, "\tp, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
+	if property.OptionalValue {
+		b.WriteString("\tif p == nil {\n\t\tif err := v.Close(); err != nil { panic(err) }\n\t\treturn \"nil\"\n\t}\n")
+	}
 	fmt.Fprintf(b, "\tgot, err := p.%s()\n\tif err != nil { panic(err) }\n", witness.GoName)
 	b.WriteString("\tif err := p.Close(); err != nil { panic(err) }\n")
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")

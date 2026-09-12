@@ -9,6 +9,7 @@
 package foundation
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"runtime"
@@ -229,6 +230,7 @@ type Handle struct {
 	symOwnedMetadataIndexSetRangeView                                                                                               uintptr
 	symOwnedMetadataLocale                                                                                                          uintptr
 	symOwnedMetadataLocaleCollation                                                                                                 uintptr
+	symOwnedMetadataLocaleCurrency                                                                                                  uintptr
 	symOwnedMetadataLocaleLanguage                                                                                                  uintptr
 	symOwnedMetadataLocaleLanguageCode                                                                                              uintptr
 	symOwnedMetadataLocaleMeasurementSystem                                                                                         uintptr
@@ -236,6 +238,7 @@ type Handle struct {
 	symOwnedMetadataLocaleRegion                                                                                                    uintptr
 	symOwnedMetadataLocaleRegionCategory                                                                                            uintptr
 	symOwnedMetadataLocaleScript                                                                                                    uintptr
+	symOwnedMetadataLocaleSubdivision                                                                                               uintptr
 	symOwnedMetadataLocaleVariant                                                                                                   uintptr
 	symOwnedMetadataLocalizedStringResource                                                                                         uintptr
 	symOwnedMetadataMorphology                                                                                                      uintptr
@@ -243,6 +246,7 @@ type Handle struct {
 	symOwnedMetadataNumberFormatStyleConfigurationGrouping                                                                          uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationNotation                                                                          uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy                                                               uintptr
+	symOwnedMetadataPersonNameComponents                                                                                            uintptr
 	symOwnedMetadataPredicateCodableConfiguration                                                                                   uintptr
 	symOwnedMetadataPredicateError                                                                                                  uintptr
 	symPredicateErrorDebugDescriptionGetter                                                                                         uintptr
@@ -678,6 +682,7 @@ type Handle struct {
 	symLocaleRegionCodeGetter                                                                                                       uintptr
 	symLocaleScriptCodeGetter                                                                                                       uintptr
 	symLocaleVariantCodeGetter                                                                                                      uintptr
+	symLocaleExemplarCharacterSetGetter                                                                                             uintptr
 	symLocaleCalendarGetter                                                                                                         uintptr
 	symLocaleCollationIdentifierGetter                                                                                              uintptr
 	symLocaleUsesMetricSystemGetter                                                                                                 uintptr
@@ -691,9 +696,14 @@ type Handle struct {
 	symLocaleAlternateQuotationBeginDelimiterGetter                                                                                 uintptr
 	symLocaleAlternateQuotationEndDelimiterGetter                                                                                   uintptr
 	symLocaleMeasurementSystemGetter                                                                                                uintptr
+	symLocaleCurrencyGetter                                                                                                         uintptr
 	symLocaleNumberingSystemGetter                                                                                                  uintptr
 	symLocaleLanguageGetter                                                                                                         uintptr
 	symLocaleCollationGetter                                                                                                        uintptr
+	symLocaleRegionGetter                                                                                                           uintptr
+	symLocaleTimeZoneGetter                                                                                                         uintptr
+	symLocaleSubdivisionGetter                                                                                                      uintptr
+	symLocaleVariantGetter                                                                                                          uintptr
 	symLocaleHashValueGetter                                                                                                        uintptr
 	symLocaleCollationMetadata                                                                                                      uintptr
 	symNewLocaleCollationWithArg0                                                                                                   uintptr
@@ -785,6 +795,7 @@ type Handle struct {
 	symURLDataRepresentationGetter                                                                                                  uintptr
 	symURLAbsoluteStringGetter                                                                                                      uintptr
 	symURLRelativeStringGetter                                                                                                      uintptr
+	symURLBaseURLGetter                                                                                                             uintptr
 	symURLAbsoluteURLGetter                                                                                                         uintptr
 	symURLSchemeGetter                                                                                                              uintptr
 	symURLIsFileURLGetter                                                                                                           uintptr
@@ -806,6 +817,7 @@ type Handle struct {
 	symURLComponentsMetadata                                                                                                        uintptr
 	symURLComponentsInit                                                                                                            uintptr
 	symURLComponentsHash                                                                                                            uintptr
+	symURLComponentsUrlGetter                                                                                                       uintptr
 	symURLComponentsStringGetter                                                                                                    uintptr
 	symURLComponentsHashValueGetter                                                                                                 uintptr
 	symURLErrorCodeMetadata                                                                                                         uintptr
@@ -829,7 +841,10 @@ type Handle struct {
 	symURLResourceValuesIsHiddenSetter                                                                                              uintptr
 	symURLResourceValuesHasHiddenExtensionGetter                                                                                    uintptr
 	symURLResourceValuesHasHiddenExtensionSetter                                                                                    uintptr
+	symURLResourceValuesAttributeModificationDateGetter                                                                             uintptr
 	symURLResourceValuesLinkCountGetter                                                                                             uintptr
+	symURLResourceValuesParentDirectoryGetter                                                                                       uintptr
+	symURLResourceValuesVolumeGetter                                                                                                uintptr
 	symURLResourceValuesTypeIdentifierGetter                                                                                        uintptr
 	symURLResourceValuesLocalizedTypeDescriptionGetter                                                                              uintptr
 	symURLResourceValuesLocalizedLabelGetter                                                                                        uintptr
@@ -845,6 +860,7 @@ type Handle struct {
 	symURLResourceValuesCanonicalPathGetter                                                                                         uintptr
 	symURLResourceValuesIsMountTriggerGetter                                                                                        uintptr
 	symURLResourceValuesDocumentIdentifierGetter                                                                                    uintptr
+	symURLResourceValuesAddedToDirectoryDateGetter                                                                                  uintptr
 	symURLResourceValuesMayHaveExtendedAttributesGetter                                                                             uintptr
 	symURLResourceValuesIsPurgeableGetter                                                                                           uintptr
 	symURLResourceValuesIsSparseGetter                                                                                              uintptr
@@ -878,6 +894,8 @@ type Handle struct {
 	symURLResourceValuesVolumeIsAutomountedGetter                                                                                   uintptr
 	symURLResourceValuesVolumeIsLocalGetter                                                                                         uintptr
 	symURLResourceValuesVolumeIsReadOnlyGetter                                                                                      uintptr
+	symURLResourceValuesVolumeCreationDateGetter                                                                                    uintptr
+	symURLResourceValuesVolumeURLForRemountingGetter                                                                                uintptr
 	symURLResourceValuesVolumeUUIDStringGetter                                                                                      uintptr
 	symURLResourceValuesVolumeLocalizedNameGetter                                                                                   uintptr
 	symURLResourceValuesVolumeIsEncryptedGetter                                                                                     uintptr
@@ -901,6 +919,8 @@ type Handle struct {
 	symURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter                                                                      uintptr
 	symURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter                                                                      uintptr
 	symURLResourceValuesUbiquitousItemIsSharedGetter                                                                                uintptr
+	symURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter                                                               uintptr
+	symURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter                                                    uintptr
 	symURLResourceValuesFileSizeGetter                                                                                              uintptr
 	symURLResourceValuesFileAllocatedSizeGetter                                                                                     uintptr
 	symURLResourceValuesTotalFileSizeGetter                                                                                         uintptr
@@ -1066,6 +1086,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8IndexSetV9RangeViewVMa", &lib.symOwnedMetadataIndexSetRangeView},
 		{"$s10Foundation6LocaleVMa", &lib.symOwnedMetadataLocale},
 		{"$s10Foundation6LocaleV9CollationVMa", &lib.symOwnedMetadataLocaleCollation},
+		{"$s10Foundation6LocaleV8CurrencyVMa", &lib.symOwnedMetadataLocaleCurrency},
 		{"$s10Foundation6LocaleV8LanguageVMa", &lib.symOwnedMetadataLocaleLanguage},
 		{"$s10Foundation6LocaleV12LanguageCodeVMa", &lib.symOwnedMetadataLocaleLanguageCode},
 		{"$s10Foundation6LocaleV17MeasurementSystemVMa", &lib.symOwnedMetadataLocaleMeasurementSystem},
@@ -1073,6 +1094,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV6RegionVMa", &lib.symOwnedMetadataLocaleRegion},
 		{"$s10Foundation6LocaleV6RegionV8CategoryVMa", &lib.symOwnedMetadataLocaleRegionCategory},
 		{"$s10Foundation6LocaleV6ScriptVMa", &lib.symOwnedMetadataLocaleScript},
+		{"$s10Foundation6LocaleV11SubdivisionVMa", &lib.symOwnedMetadataLocaleSubdivision},
 		{"$s10Foundation6LocaleV7VariantVMa", &lib.symOwnedMetadataLocaleVariant},
 		{"$s10Foundation23LocalizedStringResourceVMa", &lib.symOwnedMetadataLocalizedStringResource},
 		{"$s10Foundation10MorphologyVMa", &lib.symOwnedMetadataMorphology},
@@ -1080,6 +1102,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationGrouping},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationNotation},
 		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy},
+		{"$s10Foundation20PersonNameComponentsVMa", &lib.symOwnedMetadataPersonNameComponents},
 		{"$s10Foundation29PredicateCodableConfigurationVMa", &lib.symOwnedMetadataPredicateCodableConfiguration},
 		{"$s10Foundation14PredicateErrorVMa", &lib.symOwnedMetadataPredicateError},
 		{"$s10Foundation14PredicateErrorV16debugDescriptionSSvg", &lib.symPredicateErrorDebugDescriptionGetter},
@@ -1515,6 +1538,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV10regionCodeSSSgvg", &lib.symLocaleRegionCodeGetter},
 		{"$s10Foundation6LocaleV10scriptCodeSSSgvg", &lib.symLocaleScriptCodeGetter},
 		{"$s10Foundation6LocaleV11variantCodeSSSgvg", &lib.symLocaleVariantCodeGetter},
+		{"$s10Foundation6LocaleV20exemplarCharacterSetAA0dE0VSgvg", &lib.symLocaleExemplarCharacterSetGetter},
 		{"$s10Foundation6LocaleV8calendarAA8CalendarVvg", &lib.symLocaleCalendarGetter},
 		{"$s10Foundation6LocaleV19collationIdentifierSSSgvg", &lib.symLocaleCollationIdentifierGetter},
 		{"$s10Foundation6LocaleV16usesMetricSystemSbvg", &lib.symLocaleUsesMetricSystemGetter},
@@ -1528,9 +1552,14 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV32alternateQuotationBeginDelimiterSSSgvg", &lib.symLocaleAlternateQuotationBeginDelimiterGetter},
 		{"$s10Foundation6LocaleV30alternateQuotationEndDelimiterSSSgvg", &lib.symLocaleAlternateQuotationEndDelimiterGetter},
 		{"$s10Foundation6LocaleV17measurementSystemAC011MeasurementD0Vvg", &lib.symLocaleMeasurementSystemGetter},
+		{"$s10Foundation6LocaleV8currencyAC8CurrencyVSgvg", &lib.symLocaleCurrencyGetter},
 		{"$s10Foundation6LocaleV15numberingSystemAC09NumberingD0Vvg", &lib.symLocaleNumberingSystemGetter},
 		{"$s10Foundation6LocaleV8languageAC8LanguageVvg", &lib.symLocaleLanguageGetter},
 		{"$s10Foundation6LocaleV9collationAC9CollationVvg", &lib.symLocaleCollationGetter},
+		{"$s10Foundation6LocaleV6regionAC6RegionVSgvg", &lib.symLocaleRegionGetter},
+		{"$s10Foundation6LocaleV8timeZoneAA04TimeD0VSgvg", &lib.symLocaleTimeZoneGetter},
+		{"$s10Foundation6LocaleV11subdivisionAC11SubdivisionVSgvg", &lib.symLocaleSubdivisionGetter},
+		{"$s10Foundation6LocaleV7variantAC7VariantVSgvg", &lib.symLocaleVariantGetter},
 		{"$s10Foundation6LocaleV9hashValueSivg", &lib.symLocaleHashValueGetter},
 		{"$s10Foundation6LocaleV9CollationVMa", &lib.symLocaleCollationMetadata},
 		{"$s10Foundation6LocaleV9CollationVyAESScfC", &lib.symNewLocaleCollationWithArg0},
@@ -1622,6 +1651,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV18dataRepresentationAA4DataVvg", &lib.symURLDataRepresentationGetter},
 		{"$s10Foundation3URLV14absoluteStringSSvg", &lib.symURLAbsoluteStringGetter},
 		{"$s10Foundation3URLV14relativeStringSSvg", &lib.symURLRelativeStringGetter},
+		{"$s10Foundation3URLV04baseB0ACSgvg", &lib.symURLBaseURLGetter},
 		{"$s10Foundation3URLV08absoluteB0ACvg", &lib.symURLAbsoluteURLGetter},
 		{"$s10Foundation3URLV6schemeSSSgvg", &lib.symURLSchemeGetter},
 		{"$s10Foundation3URLV06isFileB0Sbvg", &lib.symURLIsFileURLGetter},
@@ -1643,6 +1673,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation13URLComponentsVMa", &lib.symURLComponentsMetadata},
 		{"$s10Foundation13URLComponentsVACycfC", &lib.symURLComponentsInit},
 		{"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF", &lib.symURLComponentsHash},
+		{"$s10Foundation13URLComponentsV3urlAA3URLVSgvg", &lib.symURLComponentsUrlGetter},
 		{"$s10Foundation13URLComponentsV6stringSSSgvg", &lib.symURLComponentsStringGetter},
 		{"$s10Foundation13URLComponentsV9hashValueSivg", &lib.symURLComponentsHashValueGetter},
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symURLErrorCodeMetadata},
@@ -1666,7 +1697,10 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV8isHiddenSbSgvs", &lib.symURLResourceValuesIsHiddenSetter},
 		{"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvg", &lib.symURLResourceValuesHasHiddenExtensionGetter},
 		{"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs", &lib.symURLResourceValuesHasHiddenExtensionSetter},
+		{"$s10Foundation17URLResourceValuesV25attributeModificationDateAA0F0VSgvg", &lib.symURLResourceValuesAttributeModificationDateGetter},
 		{"$s10Foundation17URLResourceValuesV9linkCountSiSgvg", &lib.symURLResourceValuesLinkCountGetter},
+		{"$s10Foundation17URLResourceValuesV15parentDirectoryAA3URLVSgvg", &lib.symURLResourceValuesParentDirectoryGetter},
+		{"$s10Foundation17URLResourceValuesV6volumeAA3URLVSgvg", &lib.symURLResourceValuesVolumeGetter},
 		{"$s10Foundation17URLResourceValuesV14typeIdentifierSSSgvg", &lib.symURLResourceValuesTypeIdentifierGetter},
 		{"$s10Foundation17URLResourceValuesV24localizedTypeDescriptionSSSgvg", &lib.symURLResourceValuesLocalizedTypeDescriptionGetter},
 		{"$s10Foundation17URLResourceValuesV14localizedLabelSSSgvg", &lib.symURLResourceValuesLocalizedLabelGetter},
@@ -1682,6 +1716,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV13canonicalPathSSSgvg", &lib.symURLResourceValuesCanonicalPathGetter},
 		{"$s10Foundation17URLResourceValuesV14isMountTriggerSbSgvg", &lib.symURLResourceValuesIsMountTriggerGetter},
 		{"$s10Foundation17URLResourceValuesV18documentIdentifierSiSgvg", &lib.symURLResourceValuesDocumentIdentifierGetter},
+		{"$s10Foundation17URLResourceValuesV20addedToDirectoryDateAA0G0VSgvg", &lib.symURLResourceValuesAddedToDirectoryDateGetter},
 		{"$s10Foundation17URLResourceValuesV25mayHaveExtendedAttributesSbSgvg", &lib.symURLResourceValuesMayHaveExtendedAttributesGetter},
 		{"$s10Foundation17URLResourceValuesV11isPurgeableSbSgvg", &lib.symURLResourceValuesIsPurgeableGetter},
 		{"$s10Foundation17URLResourceValuesV8isSparseSbSgvg", &lib.symURLResourceValuesIsSparseGetter},
@@ -1715,6 +1750,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV19volumeIsAutomountedSbSgvg", &lib.symURLResourceValuesVolumeIsAutomountedGetter},
 		{"$s10Foundation17URLResourceValuesV13volumeIsLocalSbSgvg", &lib.symURLResourceValuesVolumeIsLocalGetter},
 		{"$s10Foundation17URLResourceValuesV16volumeIsReadOnlySbSgvg", &lib.symURLResourceValuesVolumeIsReadOnlyGetter},
+		{"$s10Foundation17URLResourceValuesV18volumeCreationDateAA0F0VSgvg", &lib.symURLResourceValuesVolumeCreationDateGetter},
+		{"$s10Foundation17URLResourceValuesV22volumeURLForRemountingAA3URLVSgvg", &lib.symURLResourceValuesVolumeURLForRemountingGetter},
 		{"$s10Foundation17URLResourceValuesV16volumeUUIDStringSSSgvg", &lib.symURLResourceValuesVolumeUUIDStringGetter},
 		{"$s10Foundation17URLResourceValuesV19volumeLocalizedNameSSSgvg", &lib.symURLResourceValuesVolumeLocalizedNameGetter},
 		{"$s10Foundation17URLResourceValuesV17volumeIsEncryptedSbSgvg", &lib.symURLResourceValuesVolumeIsEncryptedGetter},
@@ -1738,6 +1775,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter},
 		{"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvs", &lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter},
 		{"$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsSharedGetter},
+		{"$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg", &lib.symURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter},
+		{"$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg", &lib.symURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter},
 		{"$s10Foundation17URLResourceValuesV8fileSizeSiSgvg", &lib.symURLResourceValuesFileSizeGetter},
 		{"$s10Foundation17URLResourceValuesV17fileAllocatedSizeSiSgvg", &lib.symURLResourceValuesFileAllocatedSizeGetter},
 		{"$s10Foundation17URLResourceValuesV13totalFileSizeSiSgvg", &lib.symURLResourceValuesTotalFileSizeGetter},
@@ -2299,6 +2338,11 @@ var planOwnedMetadataLocaleCollation = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planOwnedMetadataLocaleCurrency = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV8CurrencyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataLocaleLanguage = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV8LanguageVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2334,6 +2378,11 @@ var planOwnedMetadataLocaleScript = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planOwnedMetadataLocaleSubdivision = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV11SubdivisionVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataLocaleVariant = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV7VariantVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2366,6 +2415,11 @@ var planOwnedMetadataNumberFormatStyleConfigurationNotation = swiftcall.Plan{
 
 var planOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy = swiftcall.Plan{
 	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataPersonNameComponents = swiftcall.Plan{
+	Symbol: "$s10Foundation20PersonNameComponentsVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -5373,6 +5427,13 @@ var planLocaleVariantCodeGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planLocaleExemplarCharacterSetGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation6LocaleV20exemplarCharacterSetAA0dE0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planLocaleCalendarGetter = swiftcall.Plan{
 	Symbol:         "$s10Foundation6LocaleV8calendarAA8CalendarVvg",
 	Self:           swiftcall.SelfPointer,
@@ -5453,6 +5514,13 @@ var planLocaleMeasurementSystemGetter = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planLocaleCurrencyGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation6LocaleV8currencyAC8CurrencyVSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planLocaleNumberingSystemGetter = swiftcall.Plan{
 	Symbol:         "$s10Foundation6LocaleV15numberingSystemAC09NumberingD0Vvg",
 	Self:           swiftcall.SelfPointer,
@@ -5469,6 +5537,34 @@ var planLocaleLanguageGetter = swiftcall.Plan{
 
 var planLocaleCollationGetter = swiftcall.Plan{
 	Symbol:         "$s10Foundation6LocaleV9collationAC9CollationVvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleRegionGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation6LocaleV6regionAC6RegionVSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleTimeZoneGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation6LocaleV8timeZoneAA04TimeD0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleSubdivisionGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation6LocaleV11subdivisionAC11SubdivisionVSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleVariantGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation6LocaleV7variantAC7VariantVSgvg",
 	Self:           swiftcall.SelfPointer,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
@@ -6138,6 +6234,13 @@ var planURLRelativeStringGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planURLBaseURLGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV04baseB0ACSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLAbsoluteURLGetter = swiftcall.Plan{
 	Symbol:         "$s10Foundation3URLV08absoluteB0ACvg",
 	Self:           swiftcall.SelfPointer,
@@ -6268,6 +6371,13 @@ var planURLComponentsHash = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsUrlGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation13URLComponentsV3urlAA3URLVSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLComponentsStringGetter = swiftcall.Plan{
@@ -6423,10 +6533,31 @@ var planURLResourceValuesHasHiddenExtensionSetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planURLResourceValuesAttributeModificationDateGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV25attributeModificationDateAA0F0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLResourceValuesLinkCountGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV9linkCountSiSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesParentDirectoryGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV15parentDirectoryAA3URLVSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesVolumeGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV6volumeAA3URLVSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesTypeIdentifierGetter = swiftcall.Plan{
@@ -6520,6 +6651,13 @@ var planURLResourceValuesDocumentIdentifierGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV18documentIdentifierSiSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesAddedToDirectoryDateGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV20addedToDirectoryDateAA0G0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesMayHaveExtendedAttributesGetter = swiftcall.Plan{
@@ -6720,6 +6858,20 @@ var planURLResourceValuesVolumeIsReadOnlyGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLResourceValuesVolumeCreationDateGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV18volumeCreationDateAA0F0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesVolumeURLForRemountingGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV22volumeURLForRemountingAA3URLVSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLResourceValuesVolumeUUIDStringGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV16volumeUUIDStringSSSgvg",
 	Self:   swiftcall.SelfPointer,
@@ -6859,6 +7011,20 @@ var planURLResourceValuesUbiquitousItemIsSharedGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesFileSizeGetter = swiftcall.Plan{
@@ -24050,6 +24216,81 @@ func (v *Locale) VariantCode() (OptionalString, error) {
 	return OptionalString{Value: text, Some: true}, nil
 }
 
+// ExemplarCharacterSet reads Locale.exemplarCharacterSet. It answers an
+// Optional<Foundation.CharacterSet> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *Locale) ExemplarCharacterSet() (*CharacterSet, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataCharacterSet.Execute(v.lib.symOwnedMetadataCharacterSet, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planLocaleExemplarCharacterSetGetter.Execute(v.lib.symLocaleExemplarCharacterSetGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &CharacterSet{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
 // Calendar reads Locale.calendar. It answers a Foundation.Calendar by
 // value, through the indirect-result register, into storage sized from
 // that type's own value witness table. The caller owns the answer and
@@ -24352,6 +24593,81 @@ func (v *Locale) MeasurementSystem() (*LocaleMeasurementSystem, error) {
 	return &LocaleMeasurementSystem{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
+// Currency reads Locale.currency. It answers an
+// Optional<Foundation.Locale.Currency> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *Locale) Currency() (*LocaleCurrency, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataLocaleCurrency.Execute(v.lib.symOwnedMetadataLocaleCurrency, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planLocaleCurrencyGetter.Execute(v.lib.symLocaleCurrencyGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &LocaleCurrency{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
 // NumberingSystem reads Locale.numberingSystem. It answers a
 // Foundation.Locale.NumberingSystem by value, through the
 // indirect-result register, into storage sized from that type's own
@@ -24440,6 +24756,306 @@ func (v *Locale) Collation() (*LocaleCollation, error) {
 	}
 	result.SetInitialized()
 	return &LocaleCollation{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Region reads Locale.region. It answers an
+// Optional<Foundation.Locale.Region> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *Locale) Region() (*LocaleRegion, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataLocaleRegion.Execute(v.lib.symOwnedMetadataLocaleRegion, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planLocaleRegionGetter.Execute(v.lib.symLocaleRegionGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &LocaleRegion{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// TimeZone reads Locale.timeZone. It answers an
+// Optional<Foundation.TimeZone> through the indirect-result register
+// and reads the tag off it: a nil first result with a nil error is
+// Swift's .none and nothing else is. A non-nil answer is owned by the
+// caller and must be Closed.
+func (v *Locale) TimeZone() (*TimeZone, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataTimeZone.Execute(v.lib.symOwnedMetadataTimeZone, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planLocaleTimeZoneGetter.Execute(v.lib.symLocaleTimeZoneGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &TimeZone{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// Subdivision reads Locale.subdivision. It answers an
+// Optional<Foundation.Locale.Subdivision> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *Locale) Subdivision() (*LocaleSubdivision, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataLocaleSubdivision.Execute(v.lib.symOwnedMetadataLocaleSubdivision, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planLocaleSubdivisionGetter.Execute(v.lib.symLocaleSubdivisionGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &LocaleSubdivision{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// Variant reads Locale.variant. It answers an
+// Optional<Foundation.Locale.Variant> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *Locale) Variant() (*LocaleVariant, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataLocaleVariant.Execute(v.lib.symOwnedMetadataLocaleVariant, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planLocaleVariantGetter.Execute(v.lib.symLocaleVariantGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &LocaleVariant{lib: v.lib, gen: v.lib.gen, value: value}, nil
 }
 
 func (v *Locale) HashValue() (int, error) {
@@ -26882,6 +27498,80 @@ func (v *URL) RelativeString() (string, error) {
 	return text, nil
 }
 
+// BaseURL reads URL.baseURL. It answers an Optional<Foundation.URL>
+// through the indirect-result register and reads the tag off it: a nil
+// first result with a nil error is Swift's .none and nothing else is. A
+// non-nil answer is owned by the caller and must be Closed.
+func (v *URL) BaseURL() (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLBaseURLGetter.Execute(v.lib.symURLBaseURLGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URL{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
 // AbsoluteURL reads URL.absoluteURL. It answers a Foundation.URL by
 // value, through the indirect-result register, into storage sized from
 // that type's own value witness table. The caller owns the answer and
@@ -27354,6 +28044,80 @@ func (v *URLComponents) Hash() (int, error) {
 	return int(result.R1), nil
 }
 
+// Url reads URLComponents.url. It answers an Optional<Foundation.URL>
+// through the indirect-result register and reads the tag off it: a nil
+// first result with a nil error is Swift's .none and nothing else is. A
+// non-nil answer is owned by the caller and must be Closed.
+func (v *URLComponents) Url() (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLComponentsUrlGetter.Execute(v.lib.symURLComponentsUrlGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URL{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
 func (v *URLComponents) String() (OptionalString, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalString{}, err
@@ -27755,6 +28519,82 @@ func (v *URLResourceValues) SetHasHiddenExtension(x OptionalBool) error {
 	return err
 }
 
+// AttributeModificationDate reads
+// URLResourceValues.attributeModificationDate. It answers an
+// Optional<Foundation.Date> through the indirect-result register and
+// reads the tag off it: a nil first result with a nil error is Swift's
+// .none and nothing else is. A non-nil answer is owned by the caller
+// and must be Closed.
+func (v *URLResourceValues) AttributeModificationDate() (*Date, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesAttributeModificationDateGetter.Execute(v.lib.symURLResourceValuesAttributeModificationDateGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &Date{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
 func (v *URLResourceValues) LinkCount() (OptionalInt, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalInt{}, err
@@ -27765,6 +28605,156 @@ func (v *URLResourceValues) LinkCount() (OptionalInt, error) {
 		return OptionalInt{}, err
 	}
 	return OptionalIntFromTag(result.R1, result.R2), nil
+}
+
+// ParentDirectory reads URLResourceValues.parentDirectory. It answers
+// an Optional<Foundation.URL> through the indirect-result register and
+// reads the tag off it: a nil first result with a nil error is Swift's
+// .none and nothing else is. A non-nil answer is owned by the caller
+// and must be Closed.
+func (v *URLResourceValues) ParentDirectory() (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesParentDirectoryGetter.Execute(v.lib.symURLResourceValuesParentDirectoryGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URL{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// Volume reads URLResourceValues.volume. It answers an
+// Optional<Foundation.URL> through the indirect-result register and
+// reads the tag off it: a nil first result with a nil error is Swift's
+// .none and nothing else is. A non-nil answer is owned by the caller
+// and must be Closed.
+func (v *URLResourceValues) Volume() (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesVolumeGetter.Execute(v.lib.symURLResourceValuesVolumeGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URL{lib: v.lib, gen: v.lib.gen, value: value}, nil
 }
 
 func (v *URLResourceValues) TypeIdentifier() (OptionalString, error) {
@@ -28004,6 +28994,81 @@ func (v *URLResourceValues) DocumentIdentifier() (OptionalInt, error) {
 		return OptionalInt{}, err
 	}
 	return OptionalIntFromTag(result.R1, result.R2), nil
+}
+
+// AddedToDirectoryDate reads URLResourceValues.addedToDirectoryDate. It
+// answers an Optional<Foundation.Date> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *URLResourceValues) AddedToDirectoryDate() (*Date, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesAddedToDirectoryDateGetter.Execute(v.lib.symURLResourceValuesAddedToDirectoryDateGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &Date{lib: v.lib, gen: v.lib.gen, value: value}, nil
 }
 
 func (v *URLResourceValues) MayHaveExtendedAttributes() (OptionalBool, error) {
@@ -28413,6 +29478,157 @@ func (v *URLResourceValues) VolumeIsReadOnly() (OptionalBool, error) {
 	return OptionalBoolFromSpare(result.R1), nil
 }
 
+// VolumeCreationDate reads URLResourceValues.volumeCreationDate. It
+// answers an Optional<Foundation.Date> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *URLResourceValues) VolumeCreationDate() (*Date, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesVolumeCreationDateGetter.Execute(v.lib.symURLResourceValuesVolumeCreationDateGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &Date{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// VolumeURLForRemounting reads
+// URLResourceValues.volumeURLForRemounting. It answers an
+// Optional<Foundation.URL> through the indirect-result register and
+// reads the tag off it: a nil first result with a nil error is Swift's
+// .none and nothing else is. A non-nil answer is owned by the caller
+// and must be Closed.
+func (v *URLResourceValues) VolumeURLForRemounting() (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesVolumeURLForRemountingGetter.Execute(v.lib.symURLResourceValuesVolumeURLForRemountingGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URL{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
 func (v *URLResourceValues) VolumeUUIDString() (OptionalString, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalString{}, err
@@ -28746,6 +29962,158 @@ func (v *URLResourceValues) UbiquitousItemIsShared() (OptionalBool, error) {
 		return OptionalBool{}, err
 	}
 	return OptionalBoolFromSpare(result.R1), nil
+}
+
+// UbiquitousSharedItemOwnerNameComponents reads
+// URLResourceValues.ubiquitousSharedItemOwnerNameComponents. It answers
+// an Optional<Foundation.PersonNameComponents> through the
+// indirect-result register and reads the tag off it: a nil first result
+// with a nil error is Swift's .none and nothing else is. A non-nil
+// answer is owned by the caller and must be Closed.
+func (v *URLResourceValues) UbiquitousSharedItemOwnerNameComponents() (*PersonNameComponents, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataPersonNameComponents.Execute(v.lib.symOwnedMetadataPersonNameComponents, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter.Execute(v.lib.symURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &PersonNameComponents{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// UbiquitousSharedItemMostRecentEditorNameComponents reads
+// URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.
+// It answers an Optional<Foundation.PersonNameComponents> through the
+// indirect-result register and reads the tag off it: a nil first result
+// with a nil error is Swift's .none and nothing else is. A non-nil
+// answer is owned by the caller and must be Closed.
+func (v *URLResourceValues) UbiquitousSharedItemMostRecentEditorNameComponents() (*PersonNameComponents, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataPersonNameComponents.Execute(v.lib.symOwnedMetadataPersonNameComponents, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter.Execute(v.lib.symURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &PersonNameComponents{lib: v.lib, gen: v.lib.gen, value: value}, nil
 }
 
 func (v *URLResourceValues) FileSize() (OptionalInt, error) {
@@ -31292,7 +32660,6 @@ func (v *UUID) Close() error {
 //	addObserver: generic-runtime: conformance requirement Message : Foundation.NotificationCenter.AsyncMessage; no witness table is acquired
 //	addTimeInterval: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	addValue: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	addedToDirectoryDate: unsupported property type
 //	addingPercentEncoding: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	addingPercentEscapes: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	addingTimeInterval: receiver method is ambiguous or unsupported
@@ -31460,7 +32827,6 @@ func (v *UUID) Close() error {
 //	attributeChanged: generic-runtime: conformance requirement T : Foundation.AttributedStringKey; no witness table is acquired
 //	attributeChanged: generic-runtime: conformance requirement T : Foundation.AttributedStringKey; no witness table is acquired
 //	attributeKeys: generic: generic signature
-//	attributeModificationDate: unsupported property type
 //	attributed: generic: generic signature
 //	attributed: generic: generic signature
 //	attributed: generic: generic signature
@@ -31513,7 +32879,6 @@ func (v *UUID) Close() error {
 //	base64EncodedData: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
 //	base64EncodedString: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
 //	base64URLAlphabet: unsupported-shape: member of extension Foundation.NSData.Base64EncodingOptions; extension target is missing or ambiguous
-//	baseURL: unsupported property type
 //	belarus: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	belarusian: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	belgium: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -31814,7 +33179,6 @@ func (v *UUID) Close() error {
 //	curaçao: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	currency: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	currency: generic-runtime: same-type requirement Self == Foundation.IntegerFormatStyle<V>.Currency; no substitution map is formed
-//	currency: unsupported property type
 //	currency: unsupported property type
 //	currency: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
 //	currency: unsupported-shape: member of extension Foundation.ParseableFormatStyle; extension has where clause
@@ -32562,7 +33926,6 @@ func (v *UUID) Close() error {
 //	executableNotLoadableError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	executableRuntimeMismatch: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	executableRuntimeMismatchError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
-//	exemplarCharacterSet: unsupported property type
 //	exemplarLocation: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.TimeZone; extension target is missing or ambiguous
 //	exponent: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	expression: unsupported property type
@@ -34134,7 +35497,6 @@ func (v *UUID) Close() error {
 //	paragraphRange: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	paraguay: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	parent: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
-//	parentDirectory: unsupported property type
 //	parse: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	parse: receiver method is ambiguous or unsupported
 //	parse: receiver method is ambiguous or unsupported
@@ -34378,7 +35740,6 @@ func (v *UUID) Close() error {
 //	reflexiveForm: property accessor is unresolved or unsupported
 //	regex: unsupported property type
 //	regex: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
-//	region: unsupported property type
 //	region: unsupported property type
 //	region: unsupported property type
 //	region: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
@@ -34761,7 +36122,6 @@ func (v *UUID) Close() error {
 //	subdirectory: property accessor is unresolved or unsupported
 //	subdivision: parameter 0 type Region cannot be constructed; its initializer is not bound
 //	subdivision: unsupported property type
-//	subdivision: unsupported property type
 //	subject: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	subjectForm: property accessor is unresolved or unsupported
 //	substring: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
@@ -34823,7 +36183,6 @@ func (v *UUID) Close() error {
 //	timeSeparator: unsupported property type
 //	timeSeparator: unsupported-shape: member of extension Foundation.Date.ISO8601FormatStyle; extension target is missing or ambiguous
 //	timeSeparator: unsupported-shape: member of extension Foundation.DateComponents.ISO8601FormatStyle; extension target is missing or ambiguous
-//	timeZone: unsupported property type
 //	timeZone: unsupported property type
 //	timeZone: unsupported property type
 //	timeZone: unsupported property type
@@ -34911,8 +36270,6 @@ func (v *UUID) Close() error {
 //	ubiquitousItemUploadingError: unsupported property type
 //	ubiquitousSharedItemCurrentUserPermissions: unsupported property type
 //	ubiquitousSharedItemCurrentUserRole: unsupported property type
-//	ubiquitousSharedItemMostRecentEditorNameComponents: unsupported property type
-//	ubiquitousSharedItemOwnerNameComponents: unsupported property type
 //	ubiquityIdentityDidChange: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	uganda: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	ukraine: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -34970,9 +36327,8 @@ func (v *UUID) Close() error {
 //	upperBound: property accessor is unresolved or unsupported
 //	uppercased: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	urdu: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	url: receiver method is ambiguous or unsupported
+//	url: Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it
 //	url: unmeasured: property; no accessor symbol is mangled or called
-//	url: unsupported property type
 //	url: unsupported property type
 //	url: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
 //	url: unsupported-shape: member of extension Foundation.ParseStrategy; extension has where clause
@@ -35043,7 +36399,6 @@ func (v *UUID) Close() error {
 //	variable: unsupported property type
 //	variable: unsupported property type
 //	variant: unsupported property type
-//	variant: unsupported property type
 //	vaticanCity: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	venezuela: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	verbatim: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
@@ -35055,11 +36410,8 @@ func (v *UUID) Close() error {
 //	vietnamese: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	visibility: generic: generic signature
 //	vmOpsThreshold: unsupported-shape: parent type __DataStorage is not client-visible
-//	volume: unsupported property type
-//	volumeCreationDate: unsupported property type
 //	volumeIdentifier: unsupported property type
 //	volumeName: property accessor is unresolved or unsupported
-//	volumeURLForRemounting: unsupported property type
 //	wallisFutuna: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	weather: generic: generic signature
 //	week: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous

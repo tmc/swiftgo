@@ -1215,6 +1215,13 @@
       ]
     },
     {
+      "index": 2331,
+      "identity": "Foundation.Locale.exemplarCharacterSet.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV20exemplarCharacterSetAA0dE0VSgvg"
+      ]
+    },
+    {
       "index": 2332,
       "identity": "Foundation.Locale.calendar.getter",
       "symbols": [
@@ -1306,6 +1313,13 @@
       ]
     },
     {
+      "index": 2345,
+      "identity": "Foundation.Locale.currency.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV8currencyAC8CurrencyVSgvg"
+      ]
+    },
+    {
       "index": 2346,
       "identity": "Foundation.Locale.numberingSystem.getter",
       "symbols": [
@@ -1324,6 +1338,34 @@
       "identity": "Foundation.Locale.collation.getter",
       "symbols": [
         "$s10Foundation6LocaleV9collationAC9CollationVvg"
+      ]
+    },
+    {
+      "index": 2353,
+      "identity": "Foundation.Locale.region.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV6regionAC6RegionVSgvg"
+      ]
+    },
+    {
+      "index": 2354,
+      "identity": "Foundation.Locale.timeZone.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV8timeZoneAA04TimeD0VSgvg"
+      ]
+    },
+    {
+      "index": 2355,
+      "identity": "Foundation.Locale.subdivision.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV11subdivisionAC11SubdivisionVSgvg"
+      ]
+    },
+    {
+      "index": 2356,
+      "identity": "Foundation.Locale.variant.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV7variantAC7VariantVSgvg"
       ]
     },
     {
@@ -2208,10 +2250,31 @@
       ]
     },
     {
+      "index": 4870,
+      "identity": "Foundation.URLResourceValues.attributeModificationDate.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV25attributeModificationDateAA0F0VSgvg"
+      ]
+    },
+    {
       "index": 4871,
       "identity": "Foundation.URLResourceValues.linkCount.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV9linkCountSiSgvg"
+      ]
+    },
+    {
+      "index": 4872,
+      "identity": "Foundation.URLResourceValues.parentDirectory.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV15parentDirectoryAA3URLVSgvg"
+      ]
+    },
+    {
+      "index": 4873,
+      "identity": "Foundation.URLResourceValues.volume.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV6volumeAA3URLVSgvg"
       ]
     },
     {
@@ -2311,6 +2374,13 @@
       "identity": "Foundation.URLResourceValues.documentIdentifier.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV18documentIdentifierSiSgvg"
+      ]
+    },
+    {
+      "index": 4894,
+      "identity": "Foundation.URLResourceValues.addedToDirectoryDate.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV20addedToDirectoryDateAA0G0VSgvg"
       ]
     },
     {
@@ -2545,6 +2615,20 @@
       ]
     },
     {
+      "index": 4930,
+      "identity": "Foundation.URLResourceValues.volumeCreationDate.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV18volumeCreationDateAA0F0VSgvg"
+      ]
+    },
+    {
+      "index": 4931,
+      "identity": "Foundation.URLResourceValues.volumeURLForRemounting.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV22volumeURLForRemountingAA3URLVSgvg"
+      ]
+    },
+    {
       "index": 4932,
       "identity": "Foundation.URLResourceValues.volumeUUIDString.getter",
       "symbols": [
@@ -2700,6 +2784,20 @@
       ]
     },
     {
+      "index": 4960,
+      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemOwnerNameComponents.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg"
+      ]
+    },
+    {
+      "index": 4961,
+      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg"
+      ]
+    },
+    {
       "index": 4963,
       "identity": "Foundation.URLResourceValues.fileSize.getter",
       "symbols": [
@@ -2767,6 +2865,13 @@
       "identity": "Foundation.URL.relativeString.getter",
       "symbols": [
         "$s10Foundation3URLV14relativeStringSSvg"
+      ]
+    },
+    {
+      "index": 4984,
+      "identity": "Foundation.URL.baseURL.getter",
+      "symbols": [
+        "$s10Foundation3URLV04baseB0ACSgvg"
       ]
     },
     {
@@ -3154,6 +3259,13 @@
       "identity": "Foundation.URLComponents.init()",
       "symbols": [
         "$s10Foundation13URLComponentsVACycfC"
+      ]
+    },
+    {
+      "index": 5086,
+      "identity": "Foundation.URLComponents.url.getter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV3urlAA3URLVSgvg"
       ]
     },
     {
@@ -24737,26 +24849,6 @@
       ]
     },
     {
-      "index": 2331,
-      "identity": "Foundation.Locale.exemplarCharacterSet.getter",
-      "name": "exemplarCharacterSet",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2345,
-      "identity": "Foundation.Locale.currency.getter",
-      "name": "currency",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2347,
       "identity": "Foundation.Locale.availableNumberingSystems.getter",
       "name": "availableNumberingSystems",
@@ -24790,46 +24882,6 @@
       "index": 2351,
       "identity": "Foundation.Locale.hourCycle.getter",
       "name": "hourCycle",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2353,
-      "identity": "Foundation.Locale.region.getter",
-      "name": "region",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2354,
-      "identity": "Foundation.Locale.timeZone.getter",
-      "name": "timeZone",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2355,
-      "identity": "Foundation.Locale.subdivision.getter",
-      "name": "subdivision",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2356,
-      "identity": "Foundation.Locale.variant.getter",
-      "name": "variant",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",
@@ -46884,33 +46936,6 @@
       ]
     },
     {
-      "index": 4870,
-      "identity": "Foundation.URLResourceValues.attributeModificationDate.getter",
-      "name": "attributeModificationDate",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4872,
-      "identity": "Foundation.URLResourceValues.parentDirectory.getter",
-      "name": "parentDirectory",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4873,
-      "identity": "Foundation.URLResourceValues.volume.getter",
-      "name": "volume",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
       "index": 4876,
       "identity": "Foundation.URLResourceValues.labelNumber.getter,setter",
       "name": "labelNumber",
@@ -46965,15 +46990,6 @@
       ]
     },
     {
-      "index": 4894,
-      "identity": "Foundation.URLResourceValues.addedToDirectoryDate.getter",
-      "name": "addedToDirectoryDate",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
       "index": 4895,
       "identity": "Foundation.URLResourceValues.quarantineProperties.getter,setter",
       "name": "quarantineProperties",
@@ -46986,24 +47002,6 @@
       "index": 4900,
       "identity": "Foundation.URLResourceValues.fileResourceType.getter",
       "name": "fileResourceType",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4930,
-      "identity": "Foundation.URLResourceValues.volumeCreationDate.getter",
-      "name": "volumeCreationDate",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4931,
-      "identity": "Foundation.URLResourceValues.volumeURLForRemounting.getter",
-      "name": "volumeURLForRemounting",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"
@@ -47058,24 +47056,6 @@
       "index": 4959,
       "identity": "Foundation.URLResourceValues.ubiquitousSharedItemCurrentUserPermissions.getter",
       "name": "ubiquitousSharedItemCurrentUserPermissions",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4960,
-      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemOwnerNameComponents.getter",
-      "name": "ubiquitousSharedItemOwnerNameComponents",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4961,
-      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.getter",
-      "name": "ubiquitousSharedItemMostRecentEditorNameComponents",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"
@@ -47196,16 +47176,6 @@
       "reason": "generic: generic signature",
       "receiver_reasons": [
         "generic: generic signature",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4984,
-      "identity": "Foundation.URL.baseURL.getter",
-      "name": "baseURL",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47651,22 +47621,12 @@
       ]
     },
     {
-      "index": 5086,
-      "identity": "Foundation.URLComponents.url.getter",
-      "name": "url",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5087,
       "identity": "Foundation.URLComponents.url:relativeTo=Foundation.URL?#false-\u003eFoundation.URL?",
       "name": "url",
-      "reason": "receiver method is ambiguous or unsupported",
+      "reason": "Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it",
       "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
+        "Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it",
         "receiver parent has inheritance or conformance"
       ]
     },

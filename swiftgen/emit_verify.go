@@ -512,7 +512,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
 					for row := 0; row < g.receiverSampleRows(receiver); row++ {
 						args := g.receiverPropertyGoArgs(receiver, row)
-						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.TypeName+"."+property.Name+"."+witness.Name, g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))+"."+property.Name+"."+witness.Name, ownedPropertyVerifyName(receiver, property, witness), args)
+						recvExpr := g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))
+						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.TypeName+"."+property.Name+"."+witness.Name, ownedPropertySwiftExpr(receiver, property, witness, recvExpr), ownedPropertyVerifyName(receiver, property, witness), args)
 					}
 				}
 				continue
@@ -908,4 +909,36 @@ func emitUndifferentiatedLiveness(b *bytes.Buffer, cases string) {
 	b.WriteString("\t\t\tt.Errorf(\"%s: rendered %q, so the value did not come back\", c.Name, got)\n")
 	b.WriteString("\t\t}\n")
 	b.WriteString("\t}\n}\n")
+}
+
+// ownedPropertySwiftExpr is the Swift side of one owned-property witness
+// row: the witness read through the value the property answers, rendered as
+// a String so that a .none on either binding spells "nil" the way
+// [emitOwnedPropertyVerifyHelper] does.
+//
+// A receiver built by a failable initializer and a property answering an
+// optional are the same question asked twice, so both are unwrapped by if
+// let and both answer "nil"; with neither, the expression is the plain
+// member chain the non-optional rows have always compared.
+func ownedPropertySwiftExpr(receiver ReceiverBinding, property, witness PropertyBinding, recvExpr string) string {
+	ins := receiver.initializers()
+	failable := len(ins) > 0 && ins[0].Failable
+	chain := recvExpr
+	if failable {
+		chain = "v"
+	}
+	read := chain + "." + property.Name + "." + witness.Name
+	if property.OptionalValue {
+		read = "p." + witness.Name
+	}
+	body := "return \"\\(" + read + ")\""
+	switch {
+	case failable && property.OptionalValue:
+		return "{ () -> String in if let v = " + recvExpr + ", let p = v." + property.Name + " { " + body + " } else { return \"nil\" } }()"
+	case failable:
+		return "{ () -> String in if let v = " + recvExpr + " { " + body + " } else { return \"nil\" } }()"
+	case property.OptionalValue:
+		return "{ () -> String in if let p = " + recvExpr + "." + property.Name + " { " + body + " } else { return \"nil\" } }()"
+	}
+	return read
 }
