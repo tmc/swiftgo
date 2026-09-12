@@ -2,6 +2,8 @@ package swiftgo_test
 
 import (
 	"bytes"
+	"go/format"
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -101,10 +103,52 @@ func testNoStagedBinary(t *testing.T) {
 	}
 }
 
+// gofmt is not a release clause; it is the condition every clause assumes.
+// Nothing in the suite observes formatting, and a check run by hand is scoped
+// to whatever directory the person was working in, so main carried two
+// unformatted files under example/ for two days and no run was wrong about it.
+//
+// The population is the tracked Go files, which is what git ls-files answers
+// and what a walk does not: a walk also finds the stale agent worktrees under
+// .claude/ and every generated tree an interrupted test run left behind.
+//
+// docs/specs is excluded because its Go files are captured evidence. They
+// record what a file looked like at the commit a record measured, and
+// reformatting one would edit the measurement.
+func testGofmt(t *testing.T) {
+	out, err := exec.Command("git", "ls-files", "-z", "*.go").Output()
+	if err != nil {
+		t.Fatalf("list tracked Go files: %v", err)
+	}
+	names := strings.FieldsFunc(string(out), func(r rune) bool { return r == 0 })
+	if len(names) == 0 {
+		t.Fatal("no tracked Go files; the instrument is broken, which is not the same as a clean tree")
+	}
+	for _, name := range names {
+		if strings.HasPrefix(name, "docs/specs/") {
+			continue
+		}
+		src, err := os.ReadFile(name)
+		if err != nil {
+			t.Errorf("read %s: %v", name, err)
+			continue
+		}
+		want, err := format.Source(src)
+		if err != nil {
+			t.Errorf("%s: does not parse: %v", name, err)
+			continue
+		}
+		if !bytes.Equal(src, want) {
+			t.Errorf("%s is not gofmt'd; run gofmt -w %s", name, name)
+		}
+	}
+}
+
 // TestRelease is the gate docs/README.md publishes. Each clause is a subtest
 // so a failure names the clause that is not met.
 func TestRelease(t *testing.T) {
 	t.Run("named gates still exist", testNamedGatesStillExist)
 	t.Run("runtime matrix", testRuntimeMatrix)
 	t.Run("no staged binary", testNoStagedBinary)
+	t.Run("gofmt", testGofmt)
 }
