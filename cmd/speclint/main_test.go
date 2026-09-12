@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -423,5 +424,100 @@ func TestUnparseableIsNotAPass(t *testing.T) {
 	}
 	if m, err := decls(empty); err == nil {
 		t.Fatalf("decls on a declaration-free file returned %v, want an error", m)
+	}
+}
+
+// TestPinnedCitationSurvivesTheFileChanging is the whole argument for the
+// pinned form in one test. Two citations name the same line of the same file.
+// One pins the commit it was measured at; the other does not. The file is then
+// truncated, as files are.
+//
+// The unpinned citation becomes a line-range problem and stays one forever:
+// the line it names is gone, the record cannot be repaired by editing the
+// file, and freezing the record does not help, because what moved is the code.
+// That is the shape of 149 of this corpus's 156 permanent problems.
+//
+// The pinned citation still resolves, because git still has the blob.
+func TestPinnedCitationSurvivesTheFileChanging(t *testing.T) {
+	root := tree(t, map[string]string{
+		"a.go": "package a\nvar A int\nvar B int\nvar C int\nvar D int\n", // 5 lines
+	})
+	git := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", root}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	git("init", "-q")
+	git("config", "user.email", "t@example.com")
+	git("config", "user.name", "t")
+	git("add", "a.go")
+	git("commit", "-q", "-m", "add a.go")
+	sha := git("rev-parse", "HEAD")
+
+	// a.go loses its tail, which is what happened to swiftgen.go: the
+	// corpus cites line 1153 of a file that now has 968.
+	if err := os.WriteFile(filepath.Join(root, "a.go"), []byte("package a\nvar A int\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	spec := "pinned `a.go@" + sha[:12] + ":4`, unpinned `a.go:4`\n"
+	if err := os.MkdirAll(filepath.Join(root, "docs/specs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "docs/specs/p.md"), []byte(spec), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	l := lint(t, root)
+	if l.total != 2 {
+		t.Fatalf("total = %d, want 2", l.total)
+	}
+	if len(l.problems) != 1 {
+		t.Fatalf("problems = %d, want exactly 1 (the unpinned citation): %v", len(l.problems), l.problems)
+	}
+	if got := l.problems[0]; got.kind != "line-range" || !strings.HasPrefix(got.cite, "a.go:4") {
+		t.Fatalf("problem = %+v, want line-range on the unpinned a.go:4", got)
+	}
+	if l.checked != 2 {
+		t.Fatalf("resolved = %d, want 2: the pinned citation resolves through git", l.checked)
+	}
+}
+
+// TestPinnedCitationStillFailsOnARealError guards the other direction: pinning
+// must not be a way to silence a citation. A span past the end of the file AT
+// THAT COMMIT is a defect the author can fix, and it is reported.
+func TestPinnedCitationStillFailsOnARealError(t *testing.T) {
+	root := tree(t, map[string]string{"a.go": "package a\nvar A int\n"})
+	git := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", root}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	git("init", "-q")
+	git("config", "user.email", "t@example.com")
+	git("config", "user.name", "t")
+	git("add", "a.go")
+	git("commit", "-q", "-m", "add a.go")
+	sha := git("rev-parse", "HEAD")
+
+	if err := os.MkdirAll(filepath.Join(root, "docs/specs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "past the end even then `a.go@" + sha[:12] + ":99`, and a wrong sha `a.go@0000000000:1`\n"
+	if err := os.WriteFile(filepath.Join(root, "docs/specs/p.md"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	l := lint(t, root)
+	kinds := map[string]int{}
+	for _, p := range l.problems {
+		kinds[p.kind]++
+	}
+	if kinds["pinned-range"] != 1 || kinds["pinned-missing"] != 1 {
+		t.Fatalf("kinds = %v, want one pinned-range and one pinned-missing", kinds)
 	}
 }

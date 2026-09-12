@@ -39,6 +39,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -261,14 +262,19 @@ type linter struct {
 	exempt          map[string]bool
 	errataFired     map[string]bool
 	blindExemptions []string
-	landed          map[string]bool
-	landedTwins     []string
-	missingTwin     []string
-	multiHit        []multiHit
-	root            string
-	strict          bool
-	window          int
-	problems        []problem
+
+	// Content of a path at a commit, for citations that pin one. Cached
+	// because a record cites the same commit many times.
+	blobs       map[string]string
+	blobErrs    map[string]error
+	landed      map[string]bool
+	landedTwins []string
+	missingTwin []string
+	multiHit    []multiHit
+	root        string
+	strict      bool
+	window      int
+	problems    []problem
 
 	total             int
 	checked           int // citations whose path resolved
@@ -401,7 +407,12 @@ func isCheckout(dir string) bool {
 // about the corpus, not a claim that a file exists at a path.
 var histRE = regexp.MustCompile("(`[A-Za-z0-9_./~-]+`\\s+[0-9]+[,;]\\s*){2,}")
 
-var citeRE = regexp.MustCompile("`([A-Za-z0-9_./~-]*[A-Za-z0-9_-]\\.(?:go|swift|json|md|s|h|txt|tbd))((?::[0-9]+(?:-[0-9]+)?)(?:,[0-9]+(?:-[0-9]+)?)*)?`")
+// A citation may pin the commit it was measured at, as path@sha:line. Line
+// numbers in a record are a claim about a tree at a moment; unpinned, that
+// moment is implicit and the claim rots the first time the file moves. Pinned,
+// the claim is about an object git will hold forever, so it is checkable for
+// as long as the repository exists and can never need repair.
+var citeRE = regexp.MustCompile("`([A-Za-z0-9_./~-]*[A-Za-z0-9_-]\\.(?:go|swift|json|md|s|h|txt|tbd))(?:@([0-9a-f]{7,40}))?((?::[0-9]+(?:-[0-9]+)?)(?:,[0-9]+(?:-[0-9]+)?)*)?`")
 
 // identRE matches a backticked identifier, used as a quote fragment.
 var identRE = regexp.MustCompile("`([A-Za-z_][A-Za-z0-9_.]*)`")
@@ -433,9 +444,17 @@ func (l *linter) checkFile(spec string) error {
 		}
 		for _, m := range citeRE.FindAllStringSubmatchIndex(text, -1) {
 			path := text[m[2]:m[3]]
-			spans := ""
+			at := ""
 			if m[4] >= 0 {
-				spans = text[m[4]:m[5]]
+				at = text[m[4]:m[5]]
+			}
+			spans := ""
+			if m[6] >= 0 {
+				spans = text[m[6]:m[7]]
+			}
+			if at != "" {
+				l.checkPinned(spec, i+1, path, at, spans)
+				continue
 			}
 			l.checkCitation(spec, i+1, text, path, spans)
 			l.checkEphemeral(spec, i+1, lines, text, path, spans)
@@ -725,6 +744,79 @@ func (l *linter) checkEphemeral(spec string, specLine int, lines []string, text,
 		"ephemeral-bare", path,
 		"names a generated artifact that nothing in this record produces; " +
 			"state the command, or cite it near one"})
+}
+
+// checkPinned adjudicates a citation that names the commit it was measured
+// at: path@sha:line. The content is read from git, not from the working tree,
+// so the answer does not depend on what the tree looks like today.
+//
+// This is the citation form that cannot rot. An unpinned line number is a
+// claim about whichever tree the reader happens to have, and the corpus
+// carries 156 line-range and missing-file problems that are exactly that
+// claim going stale -- 149 of them naming Go files that moved. None of those
+// is repairable by editing the cited file, and freezing the RECORD does not
+// help, because the thing that moved is the code. Pinning moves the claim to
+// an object git keeps forever.
+//
+// A failure here is a real defect the author can fix, not rot: either the sha
+// is wrong, or the file genuinely did not say that there.
+func (l *linter) checkPinned(spec string, specLine int, path, at, spans string) {
+	l.total++
+	src, err := l.gitShow(at, path)
+	if err != nil {
+		l.problems = append(l.problems, problem{spec, specLine, l.total,
+			"pinned-missing", path + "@" + at + spans,
+			"git cannot read that path at that commit: " + err.Error()})
+		return
+	}
+	l.checked++
+	if strings.TrimPrefix(spans, ":") == "" {
+		return
+	}
+	l.spanned++
+	n := strings.Count(src, "\n")
+	if !strings.HasSuffix(src, "\n") && src != "" {
+		n++
+	}
+	for _, span := range strings.Split(strings.TrimPrefix(spans, ":"), ",") {
+		if span == "" {
+			continue
+		}
+		if _, hi := parseSpan(span); hi > n {
+			l.problems = append(l.problems, problem{spec, specLine, l.total,
+				"pinned-range", path + "@" + at + spans,
+				fmt.Sprintf("%s had %d lines at %s", path, n, at)})
+		}
+	}
+}
+
+// gitShow reads a path's content at a commit, caching by both, because a
+// record cites the same commit many times over.
+func (l *linter) gitShow(at, path string) (string, error) {
+	key := at + ":" + path
+	if l.blobs == nil {
+		l.blobs = map[string]string{}
+		l.blobErrs = map[string]error{}
+	}
+	if s, ok := l.blobs[key]; ok {
+		return s, nil
+	}
+	if err, ok := l.blobErrs[key]; ok {
+		return "", err
+	}
+	// Run git in the linted tree, not the process's directory. The paths in
+	// a citation are relative to the corpus root, and a git invoked
+	// elsewhere resolves them against a different repository or none.
+	out, err := exec.Command("git", "-C", l.root, "show", key).Output()
+	if err != nil {
+		if ee, ok := err.(*exec.ExitError); ok && len(ee.Stderr) > 0 {
+			err = errors.New(strings.TrimSpace(string(ee.Stderr)))
+		}
+		l.blobErrs[key] = err
+		return "", err
+	}
+	l.blobs[key] = string(out)
+	return string(out), nil
 }
 
 func (l *linter) checkCitation(spec string, specLine int, text, path, spans string) {
