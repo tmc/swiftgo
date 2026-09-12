@@ -67,6 +67,21 @@ func mutationChildOutcome(out []byte, err error, test, work string) string {
 	return "UNSCREENED"
 }
 
+// mutationChildTimedOut reports whether a child run was killed by go test's
+// own timeout rather than reaching a verdict.
+//
+// mutationChildOutcome folds this into UNSCREENED, which is the right score: a
+// run that never finished screened nothing, and a hang is not evidence that a
+// mutant was caught. But UNSCREENED alone does not tell a reader which of the
+// unscreened reasons happened, and the two call for opposite responses. A
+// build failure or a crash is about the change under test; a timeout is
+// usually about the host, and these budgets are wall clock on a machine whose
+// load is not controlled. Callers report the distinction so the reader is not
+// left to find "test timed out" in the child's embedded output.
+func mutationChildTimedOut(out []byte) bool {
+	return bytes.Contains(out, []byte("test timed out"))
+}
+
 func TestMutationChildExit(t *testing.T) {
 	if os.Getenv("SWIFTGO_MUTATION_CHILD_EXIT") == "1" {
 		os.Exit(1)

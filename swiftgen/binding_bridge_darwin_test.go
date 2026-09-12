@@ -387,6 +387,21 @@ func bindingUINull(t bindingT, h *Handle) {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("generated package does not compile cgo-free: %v\n%s", err, out)
 	}
+	// bindingBridgeChildTimeout bounds each arm's child run. The whole test
+	// takes 17-21s on an idle host across six runs, so nine arms leave this
+	// budget about twenty times the work it bounds. It has still been
+	// exhausted once, on a host running a parallel agent workflow, where the
+	// arm that waits on the process main thread starved while unrelated
+	// timings on the same host inflated 3.5x.
+	//
+	// It is left where it is. One load-induced red is not a measurement of the
+	// distribution, and raising the budget trades a red that names the wrong
+	// cause for a hang that takes proportionally longer to surface. What was
+	// missing was not headroom but the failure message below, which now says
+	// the budget was hit instead of leaving the reader to find "test timed
+	// out" inside the child's output.
+	const bindingBridgeChildTimeout = "45s"
+
 	for _, arm := range []struct{ name, receipt, work, want string }{
 		{"", `"arm":"binding-full","status":"PASS"`, "work: cases=6 contexts=2 cleanup=PASS", "PASS"},
 		{"null", `"arm":"binding-null","status":"PASS","go-callback-entries":0,"state-changes":0`, "work: cases=6 contexts=2 cleanup=PASS", "PASS"},
@@ -398,11 +413,14 @@ func bindingUINull(t bindingT, h *Handle) {
 		{"ui-holder-mutant", "semantic mismatch: omitted CallbackHolder.retire retained callback owners", "work: cases=2 contexts=2 cleanup=REPAIRED", "SEMANTIC-FAIL"},
 		{"ui-wrong-thread", "semantic mismatch: UI call was not routed to the process main thread", "work: thread=worker cleanup=PASS", "SEMANTIC-FAIL"},
 	} {
-		cmd = exec.Command("go", "test", "-json", "-count=1", "-run", "^TestBindingBridge$", "-timeout=45s", ".")
+		cmd = exec.Command("go", "test", "-json", "-count=1", "-run", "^TestBindingBridge$", "-timeout="+bindingBridgeChildTimeout, ".")
 		cmd.Dir = outDir
 		cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "BINDING_ARM="+arm.name, "BINDING_LIBRARY="+lib)
 		out, err := cmd.CombinedOutput()
 		if got := mutationChildOutcome(out, err, "TestBindingBridge", arm.work); got != arm.want {
+			if mutationChildTimedOut(out) {
+				t.Fatalf("%s outcome = %s, want %s: the child did not reach a verdict, it was killed by the %s budget above. That budget is wall clock and this arm waits on the process main thread, so a loaded host can exhaust it without anything being wrong with the generated code; re-run on an idle host before reading this as a regression: %v\n%s", arm.name, got, arm.want, bindingBridgeChildTimeout, err, out)
+			}
 			t.Fatalf("%s outcome = %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
 		}
 		if !bindingBridgeReceipt(out, arm.receipt) {
