@@ -28686,13 +28686,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): frozen receiver
-//	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
@@ -29102,26 +29095,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer of extension AttributeContainer; the initializer mangler carries one module and an extension member needs the extended type's as well
 //	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
 //	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
@@ -29217,7 +29190,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): unmeasured: String parameter
 //	(unnamed init): unmeasured: variadic of Foundation.IndexPath.Element, which Swift passes as an Array: Array parameter
 //	(unnamed init): unsupported-shape: inout parameter of type Swift.Bool; only a whole-word integer pointee's storage is measured
-//	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
@@ -29353,10 +29325,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Foundation.NSSet; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.NSSet; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.NSSet; extension target is missing or ambiguous
-//	(unnamed init): unsupported-shape: member of extension Foundation.NSSortDescriptor; extension target is missing or ambiguous
-//	(unnamed init): unsupported-shape: member of extension Foundation.NSSortDescriptor; extension target is missing or ambiguous
-//	(unnamed init): unsupported-shape: member of extension Foundation.NSSortDescriptor; extension target is missing or ambiguous
-//	(unnamed init): unsupported-shape: member of extension Foundation.NSSortDescriptor; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.NSString; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.NSString; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.NSString; extension target is missing or ambiguous
@@ -29492,7 +29460,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Foundation._BridgedStoredNSError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	(unnamed init): unsupported-shape: member of extension Foundation._NSRange; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
-//	(unnamed init): unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
@@ -29501,9 +29468,7 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Dictionary; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
@@ -29520,25 +29485,19 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.FloatingPointRoundingRule; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
@@ -29568,14 +29527,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.String; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.String; nested extension
@@ -29591,29 +29542,19 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
-//	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension System.FilePath; extension target is foreign module
-//	(unnamed init): unsupported-shape: unreadable parameter type
-//	(unnamed init): unsupported-shape: unreadable parameter type
-//	(unnamed init): unsupported-shape: unreadable parameter type
-//	(unnamed init): unsupported-shape: unreadable parameter type
-//	(unnamed init): unsupported-shape: unreadable parameter type
 //	(unnamed init): unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured
 //	(unnamed init): unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured
 //	(unnamed init): unsupported-type: float or vector argument beyond scalar Double and Float is unmeasured
@@ -29712,9 +29653,6 @@ func (v *UUID) Close() error {
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UTF8View; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UnicodeScalarView; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.NSData; extension has conformance
-//	(unnamed subscript): unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
-//	(unnamed subscript): unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
-//	(unnamed subscript): unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	*: unsupported-shape: member of extension Foundation.Decimal; extension has conformance
 //	*: unsupported-shape: member of extension Foundation.Measurement; extension target is generic
 //	*: unsupported-shape: member of extension Foundation.Measurement; extension target is generic
@@ -34520,7 +34458,6 @@ func (v *UUID) Close() error {
 //	twoDigits: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Year; extension target is missing or ambiguous
 //	twoDigits: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.YearForWeekOfYear; extension target is missing or ambiguous
 //	twoDigitsNoAMPM: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Hour; extension target is missing or ambiguous
-//	type: not a function; only functions are bound
 //	ubiquitousFileNotUploadedDueToQuota: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousFileNotUploadedDueToQuotaError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousFileUbiquityServerNotAvailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous

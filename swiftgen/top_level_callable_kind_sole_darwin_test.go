@@ -104,7 +104,9 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// blocker before their kind is reached, so they leave this population.
 	// init is unchanged at 261: none of the sixteen is an initializer.
 	wantKinds := map[swiftinterface.DeclKind]int{
-		swiftinterface.KindInit: 261, swiftinterface.KindVar: 88,
+		// init 261 -> 225: the same 36 phantom initializers the prose
+		// fix removes from SwiftUI. var is unchanged at 88.
+		swiftinterface.KindInit: 225, swiftinterface.KindVar: 88,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -173,8 +175,10 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 		// gone from this population, so their next blockers go with them.
 		"extension receiver wrapper": 3,
 		"frozen receiver":            20,
-		"generic receiver parent":    51,
-		"protocol witness dispatch":  2,
+		// 51 -> 15: the same 36 phantom initializers the prose fix
+		// removes from SwiftUI, all of which blocked here.
+		"generic receiver parent":   15,
+		"protocol witness dispatch": 2,
 		// 273 until the main-pi-session merge named unavailable
 		// receiver members ahead of method selection: 115 of the
 		// 273 are out of reach at macOS 26.0.

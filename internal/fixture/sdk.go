@@ -141,6 +141,13 @@ func sdkRoots() []string {
 	return rankSDKs(candidates, os.Getenv(SDKPreferenceEnv), activeDeveloperDir())
 }
 
+// sdkFrameworkVersions are the versioned-bundle directories a framework's
+// Modules directory is reached through, in the order they are tried. Most
+// frameworks ship Versions/A, but not all: Foundation ships Versions/C, so a
+// search that knows only about A reports Foundation as unavailable and every
+// caller skips it.
+var sdkFrameworkVersions = []string{"Versions/A", "Versions/Current"}
+
 // FindInterface returns the path of module's macOS .swiftinterface inside any
 // installed SDK, searching every Xcode and CommandLineTools SDK root. The bool
 // reports whether one was found; searched lists the roots tried, in the order
@@ -156,9 +163,11 @@ func FindInterface(module string) (path string, searched []string, ok bool) {
 		for _, dir := range sdkFrameworkDirs {
 			root := filepath.Join(sdk, dir)
 			searched = append(searched, root)
-			p := filepath.Join(root, module+".framework", "Versions/A/Modules", module+".swiftmodule", "arm64e-apple-macos.swiftinterface")
-			if _, err := os.Stat(p); err == nil {
-				return p, searched, true
+			for _, version := range sdkFrameworkVersions {
+				p := filepath.Join(root, module+".framework", version, "Modules", module+".swiftmodule", "arm64e-apple-macos.swiftinterface")
+				if _, err := os.Stat(p); err == nil {
+					return p, searched, true
+				}
 			}
 		}
 	}

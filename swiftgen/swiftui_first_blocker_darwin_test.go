@@ -126,16 +126,23 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"extension initializer mangling": 3,
 		"extension receiver wrapper":     9,
 		// 560 -> 562: 2 SwiftUI failable inits on foreign module extensions now visible.
-		"extension target in foreign module":    562,
-		"extension target is generic":           61,
+		"extension target in foreign module": 562,
+		// The declaration scan no longer reads a declaration out of an
+		// attribute's quoted prose, which removes 118 SwiftUI rows, all
+		// of them refusals. They land in five families and nowhere else:
+		// "extension target is generic" 61 -> 60, "extension with where
+		// clause" 85 -> 75, "generic parameter metadata" 251 -> 194,
+		// "generic receiver parent" 387 -> 346 and "subscript receiver"
+		// 18 -> 9. The drops sum to 118 with no residue.
+		"extension target is generic":           60,
 		"extension target is protocol":          123,
 		"extension target missing or ambiguous": 2,
 		"extension with conformance":            107,
-		"extension with where clause":           85,
+		"extension with where clause":           75,
 		"frozen receiver":                       146,
-		"generic parameter metadata":            251,
+		"generic parameter metadata":            194,
 		// 383 -> 387: 4 SwiftUI failable inits on generic parents now visible.
-		"generic receiver parent":           387,
+		"generic receiver parent":           346,
 		"generic runtime layout constraint": 2,
 		"generic runtime substitution map":  160,
 		"generic runtime witness table":     568,
@@ -192,7 +199,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"receiver property type lowering":      463,
 		"result type lowering":                 2,
 		"static member metatype":               29,
-		"subscript receiver":                   18,
+		"subscript receiver":                   9,
 		// "throwing non-function" 5 -> 0 with the throwing-initializer
 		// slice (docs/specs/abi-edge-throwing-init-2026-09-02.md): 3 moved
 		// to receiver initializer selection (189 -> 192), 2 to protocol

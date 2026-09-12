@@ -157,7 +157,21 @@ func TestInitializerCensus(t *testing.T) {
 			// this interface whose type is Foundation.Data and whose
 			// parent is a value-chain receiver. Population still 186:
 			// neither is an initializer.
-			total: 6799, accepted: 617, refused: 6182, population: 186,
+			//
+			// 6799/617/6182 -> 6736/617/6119: the declaration scan no
+			// longer reads a declaration out of an attribute's quoted
+			// prose. All 63 removals are refusals -- accepted is
+			// unchanged at 617, which is the invariant that says no real
+			// API was deleted -- and 20 of them are the phantom
+			// Foundation.URL.init(filePath: directoryHint:relativeTo:)
+			// that the four deprecated fileURLWithPath initializers'
+			// @available messages manufactured, five per initializer.
+			// Population 186 -> 166 and "receiver method is ambiguous or
+			// unsupported" 139 -> 119 are that same 20; every other
+			// blocker is unchanged. The two axes are independent: the
+			// rows above convert refusals to acceptances, this one
+			// deletes rows that were never declarations.
+			total: 6736, accepted: 617, refused: 6119, population: 166,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -165,7 +179,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
 				"method of extension URL is ambiguous or unsupported":                                                          2,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  139,
+				"receiver method is ambiguous or unsupported":                                                                  119,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    11,
 			},
@@ -207,10 +221,15 @@ func TestInitializerCensus(t *testing.T) {
 			// 430/5740 -> 431/5739: the same String-parameter admission
 			// binds SwiftUI.TabViewCustomization.resetSectionOrder(for:).
 			// Population unchanged at 261: it is not an initializer.
-			total: 6170, accepted: 431, refused: 5739, population: 261,
+			// 6170/431/5739 -> 6052/431/5621: the same prose fix. All
+			// 118 removals are refusals and accepted is unchanged at
+			// 431. Population 261 -> 225 and "generic receiver parent"
+			// 51 -> 15 are the same 36 phantoms; every other blocker is
+			// unchanged.
+			total: 6052, accepted: 431, refused: 5621, population: 225,
 			blockers: map[string]int{
 				"frozen receiver":         12,
-				"generic receiver parent": 51,
+				"generic receiver parent": 15,
 				"member of extension AttributedTextSelection; no receiver wrapper is built for that type":                      2,
 				"member of extension DropProposal; no receiver wrapper is built for that type":                                 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,

@@ -3,7 +3,7 @@
 	"module": "Foundation",
 	"package": "foundation",
 	"minimum_macos": "26.0",
-	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
+	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Versions/Current/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/Frameworks/Foundation.framework/Foundation",
 	"library_identity": {
 		"macos_product_build": "25G83",
@@ -16,18 +16,18 @@
 		"compiler_version": "Apple Swift version 6.3.2 effective-5.10 (swiftlang-6.3.2.1.2 clang-2100.0.123.2)",
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
-		"declarations": 6799,
+		"declarations": 6736,
 		"accepted": 617,
-		"refused": 6182
+		"refused": 6119
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "52136bfc41c9f4500405fe799e71926aab5e35ef5a57d1356d30005f69005494"
+			"sha256": "479136dd54ac38ef566ec86a4dfec4314706a62846ee2ae9d4ab417f391d47d0"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "8b384e34585e8894353b7dea92e5ed52720491999a1d4f3d83bf8dbf2683dbd0"
+			"sha256": "361ff304a19e3026f68235fc231fe87868af096f47b288870057d1d290450950"
 		},
 		{
 			"name": "foundation.gen_test.go",

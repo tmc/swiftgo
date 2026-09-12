@@ -946,13 +946,23 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 		// the scan; when it was consumed here as attribute-run text its
 		// trailing brace pushed an unattributed scope frame and its body
 		// lines parsed as phantom members at unknown depth.
+		//
+		// The keywords are looked for outside the line's string
+		// literals. An attribute that quotes a declaration —
+		// @available's message and renamed both do — names the keyword
+		// in prose, and reading it as syntax invented a declaration per
+		// attribute line; see [maskStringLiterals].
+		keywords := line
+		if strings.HasPrefix(line, "@") {
+			keywords = maskStringLiterals(line)
+		}
 		if strings.HasPrefix(line, "@") &&
-			!strings.Contains(line, "func ") && !strings.Contains(line, "struct ") &&
-			!strings.Contains(line, "class ") && !strings.Contains(line, "enum ") &&
-			!strings.Contains(line, "var ") && keywordIndex(line, "let") == -1 &&
-			keywordIndex(line, "deinit") == -1 &&
-			keywordIndex(line, "subscript") == -1 &&
-			keywordIndex(line, "init") == -1 {
+			!strings.Contains(keywords, "func ") && !strings.Contains(keywords, "struct ") &&
+			!strings.Contains(keywords, "class ") && !strings.Contains(keywords, "enum ") &&
+			!strings.Contains(keywords, "var ") && keywordIndex(keywords, "let") == -1 &&
+			keywordIndex(keywords, "deinit") == -1 &&
+			keywordIndex(keywords, "subscript") == -1 &&
+			keywordIndex(keywords, "init") == -1 {
 			for _, w := range strings.Fields(line) {
 				if strings.HasPrefix(w, "@") {
 					currentAttributes = append(currentAttributes, w)
@@ -2531,6 +2541,39 @@ func declThrows(line string) (throws bool, errorType string) {
 		}
 	}
 	return false, ""
+}
+
+// maskStringLiterals blanks the contents of every double-quoted string literal
+// on the line, keeping its length so that an index into the result indexes the
+// original just as well.
+//
+// An attribute's message is prose, not syntax. swiftc prints
+//
+//	@available(macOS, deprecated: 100000.0, message: "Use init(filePath:directoryHint:relativeTo:) instead")
+//
+// above four of Foundation.URL's deprecated initializers, and the declaration
+// scan read "init(" out of that sentence: each such line became a phantom
+// initializer with one parameter labelled filePath and typed
+// "directoryHint:relativeTo:". Foundation.URL alone carried 20 of them, every
+// one counted as a declaration and refused as an ambiguous initializer.
+func maskStringLiterals(line string) string {
+	b := []byte(line)
+	quoted := false
+	for i := 0; i < len(b); i++ {
+		switch {
+		case quoted && b[i] == '\\':
+			b[i] = ' '
+			if i+1 < len(b) {
+				i++
+				b[i] = ' '
+			}
+		case b[i] == '"':
+			quoted = !quoted
+		case quoted:
+			b[i] = ' '
+		}
+	}
+	return string(b)
 }
 
 // keywordIndex finds word in line at identifier boundaries on both sides, so
