@@ -43,7 +43,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// slice never had to get right because its
 				// target was a struct.
 				name: "the class nominal letter written as a struct's",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ", &lib.symAIModelCacheDefault},`,
 				new:  `{"$s15CoreAIDelegates12AIModelCacheV7defaultACvgZ", &lib.symAIModelCacheDefault},`,
 			},
@@ -52,7 +52,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// instance getter of the same property of the
 				// same class.
 				name: "the static Z dropped from the class-static name",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ", &lib.symAIModelCacheDefault},`,
 				new:  `{"$s15CoreAIDelegates12AIModelCacheC7defaultACvg", &lib.symAIModelCacheDefault},`,
 			},
@@ -62,7 +62,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// produces: the quoting is source syntax and
 				// the identifier is seven characters, not nine.
 				name: "the keyword name mangled with its backquotes",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ", &lib.symAIModelCacheDefault},`,
 				new:  "{\"$s15CoreAIDelegates12AIModelCacheC9`default`ACvgZ\", &lib.symAIModelCacheDefault},",
 			},
@@ -73,7 +73,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// the accessor must be a refusal at Open rather
 				// than a call made with a zero self register.
 				name: "the metadata accessor's nominal letter written as a struct's",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s15CoreAIDelegates12AIModelCacheCMa", &lib.symMetadataCoreAIDelegatesAIModelCache},`,
 				new:  `{"$s15CoreAIDelegates12AIModelCacheVMa", &lib.symMetadataCoreAIDelegatesAIModelCache},`,
 			},
@@ -84,7 +84,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// be: the plan must not quietly stop describing
 				// a static call.
 				name: "the class-static call declared to write no self register",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old: `var planAIModelCacheDefault = swiftcall.Plan{
 	Symbol: "$s15CoreAIDelegates12AIModelCacheC7defaultACvgZ",
 	Self:   swiftcall.SelfMetatype,`,
@@ -101,7 +101,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// process whose metadata this package already
 				// resolves.
 				name: "the instance's type named from the wrong metadata",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  "\tty, err := v.lib.runtime.ObjectType(v.object)",
 				new:  "\tty, err := v.lib.runtime.TypeFromPointer(v.lib.symMetadataCoreAIRuntimeAIModel)",
 			},
@@ -113,7 +113,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// the copy still compiles: a mutation that does
 				// not build is a build error, not a result.
 				name: "a zero metatype in the class's self register",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  "planAIModelCacheDefault.Execute(lib.symAIModelCacheDefault, m0.R1, 0, args)",
 				new:  "planAIModelCacheDefault.Execute(lib.symAIModelCacheDefault, m0.R1*0, 0, args)",
 			},
@@ -125,7 +125,7 @@ func TestF1CoreAIMutationTeeth(t *testing.T) {
 				// the gate's assertion on it still passes and
 				// what varies is only the word in the register.
 				name: "another type's metatype in the class's self register",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  `{"$s15CoreAIDelegates12AIModelCacheCMa", &lib.symMetadataCoreAIDelegatesAIModelCache},`,
 				new:  `{"$s15CoreAIDelegates21SpecializationOptionsVMa", &lib.symMetadataCoreAIDelegatesAIModelCache},`,
 			},
@@ -157,7 +157,7 @@ func TestF1CoreAIOwnershipMutationTeeth(t *testing.T) {
 				// count does not come back down and the gate
 				// says by how much.
 				name: "the release of the +1 class reference dropped",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  "\tv.lib.runtime.Release(v.object)\n\tv.object = 0\n\treturn nil\n}",
 				new:  "\tv.object = 0 // the release the wrapper owes, dropped\n\treturn nil\n}",
 			},
@@ -167,7 +167,7 @@ func TestF1CoreAIOwnershipMutationTeeth(t *testing.T) {
 				// a getter hands back a borrowed reference; the
 				// count climbs at twice the rate.
 				name: "the +1 result retained again as though it were +0",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  "\treturn &AIModelCache{lib: lib, gen: lib.gen, object: result.R1}, nil",
 				new:  "\t_, _ = lib.runtime.Retain(result.R1)\n\treturn &AIModelCache{lib: lib, gen: lib.gen, object: result.R1}, nil",
 			},
@@ -177,7 +177,7 @@ func TestF1CoreAIOwnershipMutationTeeth(t *testing.T) {
 				// the gate's own second-Close check reads the
 				// count going below where it started.
 				name: "Close left repeatable, so a second one releases again",
-				file: "internal/coreaidelegates/coreaidelegates.go",
+				file: "internal/coreaidelegates/coreaidelegates.gen.go",
 				old:  "\tv.lib.runtime.Release(v.object)\n\tv.object = 0\n\treturn nil\n}",
 				new:  "\tv.lib.runtime.Release(v.object) // and no zeroing, so Close is repeatable\n\treturn nil\n}",
 			},
