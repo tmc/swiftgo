@@ -22,11 +22,9 @@ about what they cover:
 
 ```text
 go test -tags swiftuioracle ./...      # 77 test files: SwiftUI differential oracle
-go test -tags swiftgenmutation ./...   # 78 test files: generator mutation teeth
+go test -tags swiftgenmutation ./...   # 79 test files: generator mutation teeth
 go test -tags ownershipprobe ./...     # 1 test file
 go test -tags d2b3probe ./...          # 1 test file
-go test -tags swiftgoasmcgocall ./...  # 1 test file: parked runtime.asmcgocall
-                                       #   carrier; does not link on go1.27
 go test -tags swiftstringprobe ./...   # 2 test files: escaping String closure
                                        #   probe; externally driven, see below
 go test -tags swiftsetterprobe ./...   # 1 test file: escaping String setter
