@@ -191,7 +191,7 @@
         "sha256": "1eac08b03c7127b680291020572680db45794b4b621ddfeae47919cf2e363a6d"
       },
       "module": "CoreML",
-      "module_total": 457,
+      "module_total": 460,
       "name": "linear-predict",
       "objc_selectors": [
         {

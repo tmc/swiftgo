@@ -16,18 +16,18 @@
 		"compiler_version": "Apple Swift version 6.3.2 effective-5.10 (swiftlang-6.3.2.1.2 clang-2100.0.123.2)",
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
-		"declarations": 6690,
+		"declarations": 6799,
 		"accepted": 608,
-		"refused": 6082
+		"refused": 6191
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "2a7be22043f839bd937728d6eb619f4dae1ed70dfa1a4eaa8f27be2c4921a0af"
+			"sha256": "11694662d7265736a450ba5fc8f79b62a33f2695ca0c157ab563b05230812de3"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "3c4924cacf05a6c568756da37ae11774bd639d8fffb9100dae847096182566ee"
+			"sha256": "ae94c080de2f5c6c41264999d3c8f1b8ca90fb1ee948237c6d565a9d6dbd32ad"
 		},
 		{
 			"name": "foundation.gen_test.go",

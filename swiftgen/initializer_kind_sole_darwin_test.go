@@ -132,7 +132,10 @@ func TestInitializerCensus(t *testing.T) {
 			// TimeZone.hashValue -- each refused at 370eaf5 as an owned value
 			// property whose hash is seeded per process. None is lost. The
 			// population and the blocker map are unchanged.
-			total: 6690, accepted: 608, refused: 6082, population: 186,
+			// 6690/608/6082 -> 6799/608/6191: failable initializer visibility
+			// makes 109 Foundation init? declarations visible, all of which
+			// refuse. Accepted unchanged at 608; population unchanged at 186.
+			total: 6799, accepted: 608, refused: 6191, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -176,7 +179,10 @@ func TestInitializerCensus(t *testing.T) {
 			// repin, which generated SwiftUI at both commits and diffed the
 			// accepted identities. The population and the blocker map are
 			// unchanged: no initializer moved.
-			total: 6162, accepted: 430, refused: 5732, population: 261,
+			// 6162/430/5732 -> 6170/430/5740: failable initializer visibility
+			// makes 8 SwiftUI init? declarations visible, all of which
+			// refuse. Accepted unchanged at 430; population unchanged at 261.
+			total: 6170, accepted: 430, refused: 5740, population: 261,
 			blockers: map[string]int{
 				"frozen receiver":         12,
 				"generic receiver parent": 51,

@@ -123,7 +123,8 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"emit-into-client linkage":              590,
 		"extension initializer mangling":        3,
 		"extension receiver wrapper":            9,
-		"extension target in foreign module":    560,
+		// 560 -> 562: 2 SwiftUI failable inits on foreign module extensions now visible.
+		"extension target in foreign module":    562,
 		"extension target is generic":           61,
 		"extension target is protocol":          123,
 		"extension target missing or ambiguous": 2,
@@ -131,7 +132,8 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"extension with where clause":           85,
 		"frozen receiver":                       146,
 		"generic parameter metadata":            251,
-		"generic receiver parent":               383,
+		// 383 -> 387: 4 SwiftUI failable inits on generic parents now visible.
+		"generic receiver parent":               387,
 		"generic runtime layout constraint":     2,
 		"generic runtime substitution map":      160,
 		"generic runtime witness table":         568,
@@ -155,7 +157,8 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"receiver initializer selection":    157,
 		"receiver inout storage":            40,
 		"receiver method selection":         54,
-		"receiver parent kind":              38,
+		// 38 -> 40: 2 SwiftUI failable inits on enum parents now visible.
+		"receiver parent kind":              40,
 		// K8 (docs/specs/owned-value-props-2026-09-03.md): 28 rows left
 		// "receiver property accessor selection" (132 -> 104). 27 are
 		// hashValue getters on init-less structs held as owned values,

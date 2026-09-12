@@ -28186,6 +28186,38 @@ func (v *UUID) Close() error {
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
@@ -28251,6 +28283,7 @@ func (v *UUID) Close() error {
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
+//	(unnamed init): generic receiver parent
 //	(unnamed init): generic receiver parent
 //	(unnamed init): generic receiver parent
 //	(unnamed init): generic receiver parent
@@ -28361,6 +28394,10 @@ func (v *UUID) Close() error {
 //	(unnamed init): generic receiver parent
 //	(unnamed init): generic receiver parent
 //	(unnamed init): generic-runtime: conformance requirement ElementSequence : Swift.Sequence; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Input : ObjectiveC.NSObject; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement Input : ObjectiveC.NSObject; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
@@ -28393,16 +28430,26 @@ func (v *UUID) Close() error {
 //	(unnamed init): generic-runtime: conformance requirement S : Foundation.AttributeScope; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement S : Foundation.AttributeScope; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement S : Foundation.AttributeScope; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement S : Foundation.AttributedStringProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement S : Foundation.AttributedStringProtocol; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement S : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement S : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement S : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement S : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement S : Swift.Sequence; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement S : Swift.Sequence; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement T : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement T : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement T : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement T : Foundation.ParseStrategy; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement T : Foundation.ParseStrategy; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement T : Swift.BinaryInteger; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement T : Swift.BinaryInteger; no witness table is acquired
+//	(unnamed init): generic-runtime: conformance requirement T : Swift.BinaryInteger; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement ValueRange : Swift.RangeExpression; no witness table is acquired
 //	(unnamed init): generic-runtime: same-type requirement Format == Foundation.FloatingPointFormatStyle<Value>.Currency; no substitution map is formed
 //	(unnamed init): generic-runtime: same-type requirement Format == Foundation.FloatingPointFormatStyle<Value>.Percent; no substitution map is formed
@@ -28414,6 +28461,9 @@ func (v *UUID) Close() error {
 //	(unnamed init): generic-runtime: same-type requirement Result == RHS.Output; no substitution map is formed
 //	(unnamed init): generic-runtime: same-type requirement Self == S.ParseOutput; no substitution map is formed
 //	(unnamed init): generic-runtime: same-type requirement Self == S.ParseOutput; no substitution map is formed
+//	(unnamed init): generic: generic signature
+//	(unnamed init): generic: generic signature
+//	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
@@ -28615,6 +28665,8 @@ func (v *UUID) Close() error {
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
+//	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
+//	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
@@ -28625,6 +28677,36 @@ func (v *UUID) Close() error {
 //	(unnamed init): receiver parent has inheritance or conformance
 //	(unnamed init): receiver parent has inheritance or conformance
 //	(unnamed init): receiver parent has inheritance or conformance
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
+//	(unnamed init): receiver parent is not a resilient struct
 //	(unnamed init): receiver parent is not a resilient struct
 //	(unnamed init): receiver parent is not a resilient struct
 //	(unnamed init): receiver parent is not a resilient struct
@@ -28665,11 +28747,13 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Foundation.AffineTransform; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.AttributeContainer; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.AttributedString; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.AttributedString; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.AttributedString; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation.Bundle; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.Bundle; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Calendar.Identifier; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Calendar.MatchingPolicy; extension has conformance
@@ -28682,6 +28766,8 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Foundation.CharacterSet; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.ComparisonResult; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Data; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
+//	(unnamed init): unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.Date.AttributedStyle; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Date.FormatString; extension has conformance
@@ -28708,6 +28794,7 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Foundation.Decimal.ParseStrategy; extension has where clause
 //	(unnamed init): unsupported-shape: member of extension Foundation.Decimal.ParseStrategy; extension has where clause
 //	(unnamed init): unsupported-shape: member of extension Foundation.Decimal.ParseStrategy; extension has where clause
+//	(unnamed init): unsupported-shape: member of extension Foundation.Decimal; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Decimal; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Decimal; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Decimal; extension has conformance
@@ -28910,6 +28997,7 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation.URL.Template; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.URL; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.URL; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.URLCache; extension target is missing or ambiguous
@@ -28926,8 +29014,11 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Foundation.UndoManager; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.UserDefaults; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.UserDefaults; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation._BridgedNSError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
+//	(unnamed init): unsupported-shape: member of extension Foundation._BridgedStoredNSError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	(unnamed init): unsupported-shape: member of extension Foundation._BridgedStoredNSError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	(unnamed init): unsupported-shape: member of extension Foundation._NSRange; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
@@ -28937,7 +29028,9 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Dictionary; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
@@ -28954,24 +29047,32 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Float; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.FloatingPointRoundingRule; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Int16; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Int64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Int8; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Int; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Optional; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.Range; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.RangeSet; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String.Encoding; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String.LocalizationValue; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
@@ -29000,6 +29101,8 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.String; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.String; nested extension
@@ -29015,18 +29118,24 @@ func (v *UUID) Close() error {
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.UInt16; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt32; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.UInt64; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt8; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.UInt; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension System.FilePath; extension target is foreign module
 //	(unnamed init): unsupported-shape: unreadable parameter type
 //	(unnamed init): unsupported-shape: unreadable parameter type
 //	(unnamed init): unsupported-shape: unreadable parameter type
