@@ -83,7 +83,7 @@ func testURLMethodOwnership(t *testing.T, original, genPath, genDir string, run 
 	t.Log("method lifetime alias: ordinary ownership diagnostic, not valid semantic kill")
 
 	leak := mutateGenFunc(t, original, "func (v *URL) Close() error {", "err := v.value.Destroy()", "retainedMethodValues = append(retainedMethodValues, v.value); var err error") + "\nvar retainedMethodValues []*swiftruntime.ManagedValue\n"
-	const balanceWork = "URL method release work: balanced_pairs=768 held_results=768 closed_results=768"
+	const balanceWork = "URL method release work: balanced_pairs=1536 held_results=1536 closed_results=1536"
 	for _, arm := range []struct{ name, source, want string }{
 		{"fixed", original, "PASS"}, {"omitted destroy", leak, "SEMANTIC-FAIL"}, {"null", original, "PASS"},
 	} {
@@ -240,7 +240,28 @@ func TestURLMethodReleaseBalance(t *testing.T) {
 			read(a)
 			must(a.Close())
 		}
-		const n = 256
+		// n is the number of pairs each phase builds, and blockSlack is
+		// what the heap may retain across a phase without failing it.
+		//
+		// blockSlack is a CONSTANT, not a fraction of n, because the
+		// noise it absorbs is constant. Measured 2026-09-11: closing
+		// every held result left 102 native blocks at n=256 and 102
+		// again at n=1024, and the residue moved between operations and
+		// between phases across the two runs -- it landed on
+		// ResolvingSymlinksInPath's held phase once and on
+		// DeletingLastPathComponent's the next time. A per-call leak
+		// cannot do that; one-time growth landing in whichever window it
+		// falls in can.
+		//
+		// The old tolerance was n/4, which scales the allowance with the
+		// phase size while the noise stays put. At n=256 that allowed 64
+		// against 102 of noise, so this gate failed on correct output.
+		// Raising n instead of the fraction separates the two: a real
+		// leak is at least one block per held result, so it reads at
+		// least n, while the noise stays near 102. blockSlack sits
+		// between them with room on both sides.
+		const n = 512
+		const blockSlack = 256
 		before := blocks()
 		for i := 0; i < n; i++ {
 			u, a := pair()
@@ -250,8 +271,8 @@ func TestURLMethodReleaseBalance(t *testing.T) {
 			balancedPairs++
 		}
 		balanced := blocks()
-		if balanced-before > n/4 {
-			t.Errorf("semantic mismatch: %d balanced URL pairs left %d native blocks, tolerance %d", n, balanced-before, n/4)
+		if balanced-before > blockSlack {
+			t.Errorf("semantic mismatch: %d balanced URL pairs left %d native blocks, tolerance %d", n, balanced-before, blockSlack)
 		}
 		held := make([]*URL, 0, n)
 		leakBefore := blocks()
@@ -271,10 +292,10 @@ func TestURLMethodReleaseBalance(t *testing.T) {
 			closedResults++
 		}
 		recovered := blocks()
-		if recovered-leakBefore > n/4 {
-			t.Errorf("semantic mismatch: closing held results left %d native blocks, tolerance %d", recovered-leakBefore, n/4)
+		if recovered-leakBefore > blockSlack {
+			t.Errorf("semantic mismatch: closing held results left %d native blocks, tolerance %d", recovered-leakBefore, blockSlack)
 		}
-		t.Logf("%s native blocks: balanced=%d held=%d recovered=%d tolerance=%d", operation.name, balanced-before, leaked-leakBefore, recovered-leakBefore, n/4)
+		t.Logf("%s native blocks: balanced=%d held=%d recovered=%d tolerance=%d", operation.name, balanced-before, leaked-leakBefore, recovered-leakBefore, blockSlack)
 	}
 	t.Logf("URL method release work: balanced_pairs=%d held_results=%d closed_results=%d", balancedPairs, heldResults, closedResults)
 }
