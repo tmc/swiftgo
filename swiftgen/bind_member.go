@@ -194,9 +194,20 @@ func (g *Generator) propertyArrayShape(spelling string) (shape, bool) {
 	return s, true
 }
 
-// propertyGoTypeSupported reports whether the Go type returned by
-// [propertyGoType] is in the supported scalar, string, or optional result set
-// for property bindings and receiver properties.
+// settableGoType reports whether a property setter taking this Go type has a
+// measured argument placement: one integer word in x0 for an Int, a Bool or a
+// Bool?, s0 for a Float and d0 for a Double. Every other spelling's setter is
+// refused; see propertyBindingRefusal for the two reasons, register count and
+// ownership.
+func settableGoType(goResult string) bool {
+	switch goResult {
+	case "int", "bool", "float64", "float32", "OptionalBool":
+		return true
+	}
+	return false
+}
+
+// propertyGoTypeSupported reports whether the property result has a lowering.
 func propertyGoTypeSupported(goResult string) bool {
 	switch goResult {
 	case "int", "int64", "int32", "int16", "int8",
@@ -276,8 +287,10 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	// This slice measures an Int64 stored let: one constructor argument and
 	// one getter result. A mutable Int64 property would also need its setter
 	// parameter rendered as int64; keep that distinct shape refused. A
-	// Float setter is measured (TestTypeLowerProperties) and admitted.
-	if (goResult != "int" && goResult != "bool" && goResult != "float64" && goResult != "float32") && hasSetter {
+	// Float setter is measured (TestTypeLowerProperties) and admitted, and
+	// so is a Bool? setter: see the strip list below for why that one
+	// optional and no other.
+	if !settableGoType(goResult) && hasSetter {
 		return PropertyBinding{}, "a setter on a " + goResult + " property is unmeasured"
 	}
 	if !hasGetter {
@@ -337,12 +350,31 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	if s, ok := g.propertyArrayShape(d.Results[0]); ok {
 		pb.arrayShape = s
 	}
-	if isEnum || goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalInt64" || goResult == "OptionalUint64" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
+	if isEnum || goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalInt64" || goResult == "OptionalUint64" || goResult == "OptionalString" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so
-		// does a setter taking an optional: what the getter answers
-		// in two result registers the setter takes in x0 and x1, and
-		// that half has not been measured. An enum setter takes the
-		// case index in x0, which is not measured either.
+		// does a setter taking an optional whose payload fills its own
+		// word: what the getter answers in two result registers the
+		// setter takes in x0 and x1, and that half has not been
+		// measured. An enum setter takes the case index in x0, which is
+		// not measured either.
+		//
+		// Swift.Bool? is off this list, and it is off it because it is
+		// not that shape. Its getter answers ONE word, decoded by
+		// OptionalBoolFromSpare, and its setter takes ONE word.
+		// Measured caller-side on the shipped Foundation: three
+		// constant callers of Foundation.URLResourceValues.isHidden
+		// compile to `mov x20, x0 ; mov w0, #1` for true, `#0` for
+		// false and `#2` for nil, with nothing in x1 and no retain of
+		// the argument. That is the same spare-byte encoding
+		// OptionalBoolFromSpare reads, taken in the other direction.
+		//
+		// Swift.String? deliberately stays refused even though it is
+		// also two-word-free on the setter side, because its ownership
+		// differs: the caller of the name setter calls
+		// swift_bridgeObjectRetain on the object word before the
+		// branch, so that setter takes its argument at +1 while a
+		// method argument is +0. Admitting it here with the +0 emitter
+		// would leak or double-free.
 		pb.HasSetter, pb.Setter, hasSetter = false, "", false
 	}
 	if hasSetter {

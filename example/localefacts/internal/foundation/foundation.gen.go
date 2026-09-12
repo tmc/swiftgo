@@ -778,6 +778,7 @@ type Handle struct {
 	symURLRemoveAllCachedResourceValues                                                                                             uintptr
 	symURLResolveSymlinksInPath                                                                                                     uintptr
 	symURLResolvingSymlinksInPath                                                                                                   uintptr
+	symURLSetResourceValues                                                                                                         uintptr
 	symURLStandardize                                                                                                               uintptr
 	symURLStartAccessingSecurityScopedResource                                                                                      uintptr
 	symURLStopAccessingSecurityScopedResource                                                                                       uintptr
@@ -817,9 +818,17 @@ type Handle struct {
 	symURLResourceValuesIsDirectoryGetter                                                                                           uintptr
 	symURLResourceValuesIsSymbolicLinkGetter                                                                                        uintptr
 	symURLResourceValuesIsVolumeGetter                                                                                              uintptr
+	symURLResourceValuesIsPackageGetter                                                                                             uintptr
+	symURLResourceValuesIsPackageSetter                                                                                             uintptr
 	symURLResourceValuesIsApplicationGetter                                                                                         uintptr
 	symURLResourceValuesApplicationIsScriptableGetter                                                                               uintptr
 	symURLResourceValuesIsSystemImmutableGetter                                                                                     uintptr
+	symURLResourceValuesIsUserImmutableGetter                                                                                       uintptr
+	symURLResourceValuesIsUserImmutableSetter                                                                                       uintptr
+	symURLResourceValuesIsHiddenGetter                                                                                              uintptr
+	symURLResourceValuesIsHiddenSetter                                                                                              uintptr
+	symURLResourceValuesHasHiddenExtensionGetter                                                                                    uintptr
+	symURLResourceValuesHasHiddenExtensionSetter                                                                                    uintptr
 	symURLResourceValuesLinkCountGetter                                                                                             uintptr
 	symURLResourceValuesTypeIdentifierGetter                                                                                        uintptr
 	symURLResourceValuesLocalizedTypeDescriptionGetter                                                                              uintptr
@@ -830,6 +839,8 @@ type Handle struct {
 	symURLResourceValuesIsReadableGetter                                                                                            uintptr
 	symURLResourceValuesIsWritableGetter                                                                                            uintptr
 	symURLResourceValuesIsExecutableGetter                                                                                          uintptr
+	symURLResourceValuesIsExcludedFromBackupGetter                                                                                  uintptr
+	symURLResourceValuesIsExcludedFromBackupSetter                                                                                  uintptr
 	symURLResourceValuesPathGetter                                                                                                  uintptr
 	symURLResourceValuesCanonicalPathGetter                                                                                         uintptr
 	symURLResourceValuesIsMountTriggerGetter                                                                                        uintptr
@@ -887,6 +898,8 @@ type Handle struct {
 	symURLResourceValuesUbiquitousItemIsUploadingGetter                                                                             uintptr
 	symURLResourceValuesUbiquitousItemDownloadRequestedGetter                                                                       uintptr
 	symURLResourceValuesUbiquitousItemContainerDisplayNameGetter                                                                    uintptr
+	symURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter                                                                      uintptr
+	symURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter                                                                      uintptr
 	symURLResourceValuesUbiquitousItemIsSharedGetter                                                                                uintptr
 	symURLResourceValuesFileSizeGetter                                                                                              uintptr
 	symURLResourceValuesFileAllocatedSizeGetter                                                                                     uintptr
@@ -1602,6 +1615,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV29removeAllCachedResourceValuesyyF", &lib.symURLRemoveAllCachedResourceValues},
 		{"$s10Foundation3URLV21resolveSymlinksInPathyyF", &lib.symURLResolveSymlinksInPath},
 		{"$s10Foundation3URLV23resolvingSymlinksInPathACyF", &lib.symURLResolvingSymlinksInPath},
+		{"$s10Foundation3URLV17setResourceValuesyyAA011URLResourceE0VKF", &lib.symURLSetResourceValues},
 		{"$s10Foundation3URLV11standardizeyyF", &lib.symURLStandardize},
 		{"$s10Foundation3URLV36startAccessingSecurityScopedResourceSbyF", &lib.symURLStartAccessingSecurityScopedResource},
 		{"$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF", &lib.symURLStopAccessingSecurityScopedResource},
@@ -1641,9 +1655,17 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV11isDirectorySbSgvg", &lib.symURLResourceValuesIsDirectoryGetter},
 		{"$s10Foundation17URLResourceValuesV14isSymbolicLinkSbSgvg", &lib.symURLResourceValuesIsSymbolicLinkGetter},
 		{"$s10Foundation17URLResourceValuesV8isVolumeSbSgvg", &lib.symURLResourceValuesIsVolumeGetter},
+		{"$s10Foundation17URLResourceValuesV9isPackageSbSgvg", &lib.symURLResourceValuesIsPackageGetter},
+		{"$s10Foundation17URLResourceValuesV9isPackageSbSgvs", &lib.symURLResourceValuesIsPackageSetter},
 		{"$s10Foundation17URLResourceValuesV13isApplicationSbSgvg", &lib.symURLResourceValuesIsApplicationGetter},
 		{"$s10Foundation17URLResourceValuesV23applicationIsScriptableSbSgvg", &lib.symURLResourceValuesApplicationIsScriptableGetter},
 		{"$s10Foundation17URLResourceValuesV17isSystemImmutableSbSgvg", &lib.symURLResourceValuesIsSystemImmutableGetter},
+		{"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvg", &lib.symURLResourceValuesIsUserImmutableGetter},
+		{"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvs", &lib.symURLResourceValuesIsUserImmutableSetter},
+		{"$s10Foundation17URLResourceValuesV8isHiddenSbSgvg", &lib.symURLResourceValuesIsHiddenGetter},
+		{"$s10Foundation17URLResourceValuesV8isHiddenSbSgvs", &lib.symURLResourceValuesIsHiddenSetter},
+		{"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvg", &lib.symURLResourceValuesHasHiddenExtensionGetter},
+		{"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs", &lib.symURLResourceValuesHasHiddenExtensionSetter},
 		{"$s10Foundation17URLResourceValuesV9linkCountSiSgvg", &lib.symURLResourceValuesLinkCountGetter},
 		{"$s10Foundation17URLResourceValuesV14typeIdentifierSSSgvg", &lib.symURLResourceValuesTypeIdentifierGetter},
 		{"$s10Foundation17URLResourceValuesV24localizedTypeDescriptionSSSgvg", &lib.symURLResourceValuesLocalizedTypeDescriptionGetter},
@@ -1654,6 +1676,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV10isReadableSbSgvg", &lib.symURLResourceValuesIsReadableGetter},
 		{"$s10Foundation17URLResourceValuesV10isWritableSbSgvg", &lib.symURLResourceValuesIsWritableGetter},
 		{"$s10Foundation17URLResourceValuesV12isExecutableSbSgvg", &lib.symURLResourceValuesIsExecutableGetter},
+		{"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvg", &lib.symURLResourceValuesIsExcludedFromBackupGetter},
+		{"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvs", &lib.symURLResourceValuesIsExcludedFromBackupSetter},
 		{"$s10Foundation17URLResourceValuesV4pathSSSgvg", &lib.symURLResourceValuesPathGetter},
 		{"$s10Foundation17URLResourceValuesV13canonicalPathSSSgvg", &lib.symURLResourceValuesCanonicalPathGetter},
 		{"$s10Foundation17URLResourceValuesV14isMountTriggerSbSgvg", &lib.symURLResourceValuesIsMountTriggerGetter},
@@ -1711,6 +1735,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV25ubiquitousItemIsUploadingSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsUploadingGetter},
 		{"$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadRequestedSbSgvg", &lib.symURLResourceValuesUbiquitousItemDownloadRequestedGetter},
 		{"$s10Foundation17URLResourceValuesV34ubiquitousItemContainerDisplayNameSSSgvg", &lib.symURLResourceValuesUbiquitousItemContainerDisplayNameGetter},
+		{"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter},
+		{"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvs", &lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter},
 		{"$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsSharedGetter},
 		{"$s10Foundation17URLResourceValuesV8fileSizeSiSgvg", &lib.symURLResourceValuesFileSizeGetter},
 		{"$s10Foundation17URLResourceValuesV17fileAllocatedSizeSiSgvg", &lib.symURLResourceValuesFileAllocatedSizeGetter},
@@ -6066,6 +6092,16 @@ var planURLResolvingSymlinksInPath = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planURLSetResourceValues = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV17setResourceValuesyyAA011URLResourceE0VKF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
 var planURLStandardize = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV11standardizeyyF",
 	Self:   swiftcall.SelfPointer,
@@ -6309,6 +6345,21 @@ var planURLResourceValuesIsVolumeGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLResourceValuesIsPackageGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV9isPackageSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesIsPackageSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV9isPackageSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLResourceValuesIsApplicationGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV13isApplicationSbSgvg",
 	Self:   swiftcall.SelfPointer,
@@ -6325,6 +6376,51 @@ var planURLResourceValuesIsSystemImmutableGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV17isSystemImmutableSbSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesIsUserImmutableGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesIsUserImmutableSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesIsHiddenGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV8isHiddenSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesIsHiddenSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV8isHiddenSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesHasHiddenExtensionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesHasHiddenExtensionSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesLinkCountGetter = swiftcall.Plan{
@@ -6385,6 +6481,21 @@ var planURLResourceValuesIsExecutableGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV12isExecutableSbSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesIsExcludedFromBackupGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesIsExcludedFromBackupSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesPathGetter = swiftcall.Plan{
@@ -6727,6 +6838,21 @@ var planURLResourceValuesUbiquitousItemContainerDisplayNameGetter = swiftcall.Pl
 	Symbol: "$s10Foundation17URLResourceValuesV34ubiquitousItemContainerDisplayNameSSSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesUbiquitousItemIsSharedGetter = swiftcall.Plan{
@@ -26608,6 +26734,35 @@ func (v *URL) ResolvingSymlinksInPath() (*URL, error) {
 	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
+// SetResourceValues calls URL.setResourceValues(_:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// Its symbol is mangled in module Foundation.
+func (v *URL) SetResourceValues(a0 *URLResourceValues) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	result, err := planURLSetResourceValues.Execute(v.lib.symURLSetResourceValues, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		return err
+	}
+	if result.Err != 0 {
+		thrown := swiftruntime.ExtractError(result.Err)
+		v.lib.runtime.ErrorRelease(result.Err)
+		return fmt.Errorf("foundation: URL.SetResourceValues: %w", thrown)
+	}
+	return nil
+}
+
 // Standardize calls URL.standardize().
 // It is a MUTATING method: the self register carries the address of
 // this value's own storage and the callee writes through it, so the
@@ -27452,6 +27607,34 @@ func (v *URLResourceValues) IsVolume() (OptionalBool, error) {
 	return OptionalBoolFromSpare(result.R1), nil
 }
 
+func (v *URLResourceValues) IsPackage() (OptionalBool, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalBool{}, err
+	}
+	result, err := planURLResourceValuesIsPackageGetter.Execute(v.lib.symURLResourceValuesIsPackageGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalBool{}, err
+	}
+	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) SetIsPackage(x OptionalBool) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	word := uintptr(2)
+	if x.Some {
+		word = 0
+		if x.Value {
+			word = 1
+		}
+	}
+	_, err := planURLResourceValuesIsPackageSetter.Execute(v.lib.symURLResourceValuesIsPackageSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(word)})
+	runtime.KeepAlive(v)
+	return err
+}
+
 func (v *URLResourceValues) IsApplication() (OptionalBool, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalBool{}, err
@@ -27486,6 +27669,90 @@ func (v *URLResourceValues) IsSystemImmutable() (OptionalBool, error) {
 		return OptionalBool{}, err
 	}
 	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) IsUserImmutable() (OptionalBool, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalBool{}, err
+	}
+	result, err := planURLResourceValuesIsUserImmutableGetter.Execute(v.lib.symURLResourceValuesIsUserImmutableGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalBool{}, err
+	}
+	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) SetIsUserImmutable(x OptionalBool) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	word := uintptr(2)
+	if x.Some {
+		word = 0
+		if x.Value {
+			word = 1
+		}
+	}
+	_, err := planURLResourceValuesIsUserImmutableSetter.Execute(v.lib.symURLResourceValuesIsUserImmutableSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(word)})
+	runtime.KeepAlive(v)
+	return err
+}
+
+func (v *URLResourceValues) IsHidden() (OptionalBool, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalBool{}, err
+	}
+	result, err := planURLResourceValuesIsHiddenGetter.Execute(v.lib.symURLResourceValuesIsHiddenGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalBool{}, err
+	}
+	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) SetIsHidden(x OptionalBool) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	word := uintptr(2)
+	if x.Some {
+		word = 0
+		if x.Value {
+			word = 1
+		}
+	}
+	_, err := planURLResourceValuesIsHiddenSetter.Execute(v.lib.symURLResourceValuesIsHiddenSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(word)})
+	runtime.KeepAlive(v)
+	return err
+}
+
+func (v *URLResourceValues) HasHiddenExtension() (OptionalBool, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalBool{}, err
+	}
+	result, err := planURLResourceValuesHasHiddenExtensionGetter.Execute(v.lib.symURLResourceValuesHasHiddenExtensionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalBool{}, err
+	}
+	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) SetHasHiddenExtension(x OptionalBool) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	word := uintptr(2)
+	if x.Some {
+		word = 0
+		if x.Value {
+			word = 1
+		}
+	}
+	_, err := planURLResourceValuesHasHiddenExtensionSetter.Execute(v.lib.symURLResourceValuesHasHiddenExtensionSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(word)})
+	runtime.KeepAlive(v)
+	return err
 }
 
 func (v *URLResourceValues) LinkCount() (OptionalInt, error) {
@@ -27639,6 +27906,34 @@ func (v *URLResourceValues) IsExecutable() (OptionalBool, error) {
 		return OptionalBool{}, err
 	}
 	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) IsExcludedFromBackup() (OptionalBool, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalBool{}, err
+	}
+	result, err := planURLResourceValuesIsExcludedFromBackupGetter.Execute(v.lib.symURLResourceValuesIsExcludedFromBackupGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalBool{}, err
+	}
+	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) SetIsExcludedFromBackup(x OptionalBool) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	word := uintptr(2)
+	if x.Some {
+		word = 0
+		if x.Value {
+			word = 1
+		}
+	}
+	_, err := planURLResourceValuesIsExcludedFromBackupSetter.Execute(v.lib.symURLResourceValuesIsExcludedFromBackupSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(word)})
+	runtime.KeepAlive(v)
+	return err
 }
 
 func (v *URLResourceValues) Path() (OptionalString, error) {
@@ -28411,6 +28706,34 @@ func (v *URLResourceValues) UbiquitousItemContainerDisplayName() (OptionalString
 		return OptionalString{}, err
 	}
 	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLResourceValues) UbiquitousItemIsExcludedFromSync() (OptionalBool, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalBool{}, err
+	}
+	result, err := planURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter.Execute(v.lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalBool{}, err
+	}
+	return OptionalBoolFromSpare(result.R1), nil
+}
+
+func (v *URLResourceValues) SetUbiquitousItemIsExcludedFromSync(x OptionalBool) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	word := uintptr(2)
+	if x.Some {
+		word = 0
+		if x.Value {
+			word = 1
+		}
+	}
+	_, err := planURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter.Execute(v.lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(word)})
+	runtime.KeepAlive(v)
+	return err
 }
 
 func (v *URLResourceValues) UbiquitousItemIsShared() (OptionalBool, error) {
@@ -32496,7 +32819,6 @@ func (v *UUID) Close() error {
 //	hanTraditional: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hanifiRohingya: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hasCommonParent: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
-//	hasHiddenExtension: property accessor is unresolved or unsupported
 //	hasMember: receiver method is ambiguous or unsupported
 //	hash: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hash: frozen receiver
@@ -33080,13 +33402,11 @@ func (v *UUID) Close() error {
 //	isDaylightSavingTime: receiver method is ambiguous or unsupported
 //	isEqual: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isEquivalent: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
-//	isExcludedFromBackup: property accessor is unresolved or unsupported
 //	isExecutableError: unmeasured: property; no accessor symbol is mangled or called
 //	isExternallyOwned: property accessor is unresolved or unsupported
 //	isFileError: unmeasured: property; no accessor symbol is mangled or called
 //	isFinite: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isFormattingError: unmeasured: property; no accessor symbol is mangled or called
-//	isHidden: property accessor is unresolved or unsupported
 //	isISOCurrency: unsupported-shape: member of extension Foundation.Locale.Currency; extension target is missing or ambiguous
 //	isISOLanguage: unsupported-shape: member of extension Foundation.Locale.LanguageCode; extension target is missing or ambiguous
 //	isISORegion: unsupported-shape: member of extension Foundation.Locale.Region; extension target is missing or ambiguous
@@ -33098,7 +33418,6 @@ func (v *UUID) Close() error {
 //	isLessThanOrEqualTo: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isNormal: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
-//	isPackage: property accessor is unresolved or unsupported
 //	isPositive: property accessor is unresolved or unsupported
 //	isPrior: property accessor is unresolved or unsupported
 //	isPropertyListError: unmeasured: property; no accessor symbol is mangled or called
@@ -33113,7 +33432,6 @@ func (v *UUID) Close() error {
 //	isUbiquitousFileError: unmeasured: property; no accessor symbol is mangled or called
 //	isUnspecified: unmeasured: property; no accessor symbol is mangled or called
 //	isUserActivityError: unmeasured: property; no accessor symbol is mangled or called
-//	isUserImmutable: property accessor is unresolved or unsupported
 //	isValid: property accessor is unresolved or unsupported
 //	isValid: unsupported-shape: member of extension Foundation.AttributedString.Index; extension target is missing or ambiguous
 //	isValid: unsupported-shape: member of extension Foundation.AttributedString.Index; extension target is missing or ambiguous
@@ -34300,7 +34618,6 @@ func (v *UUID) Close() error {
 //	setCustomPronoun: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	setLength: receiver parent has inheritance or conformance
 //	setPositions: unsupported property type
-//	setResourceValues: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	setTemporaryResourceValue: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	setValue: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	setValue: mutating-self: mutating method; self is inout and its storage is unmeasured
@@ -34589,7 +34906,6 @@ func (v *UUID) Close() error {
 //	ubiquitousFileUnavailableError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousItemDownloadingError: unsupported property type
 //	ubiquitousItemDownloadingStatus: unsupported property type
-//	ubiquitousItemIsExcludedFromSync: property accessor is unresolved or unsupported
 //	ubiquitousItemIsSyncPaused: unmeasured: property; no accessor symbol is mangled or called
 //	ubiquitousItemSupportedSyncControls: unmeasured: property; no accessor symbol is mangled or called
 //	ubiquitousItemUploadingError: unsupported property type

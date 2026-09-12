@@ -194,7 +194,8 @@ func TestInitializerCensus(t *testing.T) {
 			// admits nothing else by accident.
 			//
 			// Population still 166: a var is not an initializer.
-			total: 6736, accepted: 621, refused: 6115, population: 166,
+			// Six Bool? properties and URL.setResourceValues add seven rows.
+			total: 6736, accepted: 628, refused: 6108, population: 166,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

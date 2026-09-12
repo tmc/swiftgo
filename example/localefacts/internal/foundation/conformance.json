@@ -2155,6 +2155,14 @@
       ]
     },
     {
+      "index": 4860,
+      "identity": "Foundation.URLResourceValues.isPackage.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV9isPackageSbSgvg",
+        "$s10Foundation17URLResourceValuesV9isPackageSbSgvs"
+      ]
+    },
+    {
       "index": 4861,
       "identity": "Foundation.URLResourceValues.isApplication.getter",
       "symbols": [
@@ -2173,6 +2181,30 @@
       "identity": "Foundation.URLResourceValues.isSystemImmutable.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV17isSystemImmutableSbSgvg"
+      ]
+    },
+    {
+      "index": 4864,
+      "identity": "Foundation.URLResourceValues.isUserImmutable.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvg",
+        "$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvs"
+      ]
+    },
+    {
+      "index": 4865,
+      "identity": "Foundation.URLResourceValues.isHidden.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV8isHiddenSbSgvg",
+        "$s10Foundation17URLResourceValuesV8isHiddenSbSgvs"
+      ]
+    },
+    {
+      "index": 4866,
+      "identity": "Foundation.URLResourceValues.hasHiddenExtension.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvg",
+        "$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs"
       ]
     },
     {
@@ -2243,6 +2275,14 @@
       "identity": "Foundation.URLResourceValues.isExecutable.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV12isExecutableSbSgvg"
+      ]
+    },
+    {
+      "index": 4887,
+      "identity": "Foundation.URLResourceValues.isExcludedFromBackup.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvg",
+        "$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvs"
       ]
     },
     {
@@ -2645,6 +2685,14 @@
       ]
     },
     {
+      "index": 4956,
+      "identity": "Foundation.URLResourceValues.ubiquitousItemIsExcludedFromSync.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvg",
+        "$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvs"
+      ]
+    },
+    {
       "index": 4957,
       "identity": "Foundation.URLResourceValues.ubiquitousItemIsShared.getter",
       "symbols": [
@@ -2943,6 +2991,13 @@
       "identity": "Foundation.URL.checkPromisedItemIsReachable-\u003eSwift.Bool",
       "symbols": [
         "$s10Foundation3URLV28checkPromisedItemIsReachableSbyKF"
+      ]
+    },
+    {
+      "index": 5024,
+      "identity": "Foundation.URL.setResourceValues:=Foundation.URLResourceValues#false",
+      "symbols": [
+        "$s10Foundation3URLV17setResourceValuesyyAA011URLResourceE0VKF"
       ]
     },
     {
@@ -46802,42 +46857,6 @@
       ]
     },
     {
-      "index": 4860,
-      "identity": "Foundation.URLResourceValues.isPackage.getter,setter",
-      "name": "isPackage",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
-      "index": 4864,
-      "identity": "Foundation.URLResourceValues.isUserImmutable.getter,setter",
-      "name": "isUserImmutable",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
-      "index": 4865,
-      "identity": "Foundation.URLResourceValues.isHidden.getter,setter",
-      "name": "isHidden",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
-      "index": 4866,
-      "identity": "Foundation.URLResourceValues.hasHiddenExtension.getter,setter",
-      "name": "hasHiddenExtension",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 4867,
       "identity": "Foundation.URLResourceValues.creationDate.getter,setter",
       "name": "creationDate",
@@ -46925,15 +46944,6 @@
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"
-      ]
-    },
-    {
-      "index": 4887,
-      "identity": "Foundation.URLResourceValues.isExcludedFromBackup.getter,setter",
-      "name": "isExcludedFromBackup",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -47033,15 +47043,6 @@
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"
-      ]
-    },
-    {
-      "index": 4956,
-      "identity": "Foundation.URLResourceValues.ubiquitousItemIsExcludedFromSync.getter,setter",
-      "name": "ubiquitousItemIsExcludedFromSync",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -47275,16 +47276,6 @@
       "reason": "generic: generic signature",
       "receiver_reasons": [
         "generic: generic signature",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5024,
-      "identity": "Foundation.URL.setResourceValues:=Foundation.URLResourceValues#false",
-      "name": "setResourceValues",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured",
         "receiver parent has inheritance or conformance"
       ]
     },

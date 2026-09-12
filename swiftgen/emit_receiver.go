@@ -230,6 +230,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		if property.HasSetter {
 			fmt.Fprintf(b, "func (v *%s) Set%s(x %s) error {\n", typeName, property.GoName, setterParamType(typ))
 			b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
+			b.WriteString(setterArgPrelude(typ))
 			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{%s})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self, setterArgExpr(typ))
 		}
 	}
@@ -366,14 +367,35 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 }
 
 // setterParamType is the Go parameter type of a property setter. A Float
-// setter takes a float32; every other admitted setter takes the Int the
-// setter suite writes.
+// setter takes a float32, a Bool? setter takes the same OptionalBool its
+// getter answers, and every other admitted setter takes the Int the setter
+// suite writes.
+//
+// The Bool? case must not fall through to int. A Set method taking a bare
+// word would let a caller hand the callee a byte no Optional<Bool> can hold,
+// and the register it lands in is the one the callee reads its tag out of.
 func setterParamType(goType string) string {
 	switch goType {
-	case "float32", "float64":
+	case "float32", "float64", "OptionalBool":
 		return goType
 	}
 	return "int"
+}
+
+// setterArgPrelude renders the statements a setter needs before it can name
+// its one argument word, and "" for a setter whose argument is the parameter
+// itself.
+//
+// Only Optional<Bool> has one. It is the inverse of OptionalBoolFromSpare:
+// one word, 1 for true, 0 for false and 2 for .none, 2 being the first byte
+// value a Bool cannot take. Measured caller-side on the shipped Foundation
+// against three constant callers of URLResourceValues.isHidden; see the strip
+// list in propertyBindingRefusal.
+func setterArgPrelude(goType string) string {
+	if goType != "OptionalBool" {
+		return ""
+	}
+	return "\tword := uintptr(2)\n\tif x.Some {\n\t\tword = 0\n\t\tif x.Value {\n\t\t\tword = 1\n\t\t}\n\t}\n"
 }
 
 // setterArgExpr renders the one swiftcall.Arg a property setter passes: the
@@ -388,6 +410,9 @@ func setterArgExpr(goType string) string {
 		return "swiftcall.Float(uint64(math.Float32bits(x)))"
 	case "float64":
 		return "swiftcall.Float(math.Float64bits(x))"
+	case "OptionalBool":
+		// The word setterArgPrelude built, in x0 and nothing in x1.
+		return "swiftcall.Int(word)"
 	}
 	return "swiftcall.Int(uintptr(x))"
 }

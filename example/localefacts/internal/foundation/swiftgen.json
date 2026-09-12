@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 621,
-		"refused": 6115
+		"accepted": 628,
+		"refused": 6108
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "5a3e9e9d9d074cf756de82d1ef9228a635aefddc3bcabe0c28535a386d4638cc"
+			"sha256": "fa6b3bee4bae25a3bc33382181619b30a102a5f470d6050dc506c267dadc51f2"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "7f0a6b9d90b01f44a3832e7ecdc498e02bf0c402847952d7f5ebc035057fb521"
+			"sha256": "5a86c9b74e4d8c4be071d252b86bf20e84b85bc637452b6db2e10da772d6b17c"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "fefc71664d6014e4f802fd28a112b0afe013445f72c9b6b7ab54ce031963e43c"
+			"sha256": "29e0daaa1f9482495a32b95f882edefd1b35a0c93c129469ffcc083a51158bc4"
 		}
 	],
 	"routes": [
@@ -455,6 +455,8 @@
 				"$s10Foundation17URLResourceValuesV14localizedLabelSSSgvg",
 				"$s10Foundation17URLResourceValuesV14typeIdentifierSSSgvg",
 				"$s10Foundation17URLResourceValuesV14volumeTypeNameSSSgvg",
+				"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvg",
+				"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvs",
 				"$s10Foundation17URLResourceValuesV16isUbiquitousItemSbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeIsInternalSbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeIsReadOnlySbSgvg",
@@ -466,6 +468,8 @@
 				"$s10Foundation17URLResourceValuesV17volumeIsEncryptedSbSgvg",
 				"$s10Foundation17URLResourceValuesV17volumeIsRemovableSbSgvg",
 				"$s10Foundation17URLResourceValuesV18documentIdentifierSiSgvg",
+				"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvg",
+				"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs",
 				"$s10Foundation17URLResourceValuesV18volumeIsJournalingSbSgvg",
 				"$s10Foundation17URLResourceValuesV19directoryEntryCountSiSgvg",
 				"$s10Foundation17URLResourceValuesV19mayShareFileContentSbSgvg",
@@ -473,6 +477,8 @@
 				"$s10Foundation17URLResourceValuesV19volumeLocalizedNameSSSgvg",
 				"$s10Foundation17URLResourceValuesV19volumeResourceCountSiSgvg",
 				"$s10Foundation17URLResourceValuesV19volumeTotalCapacitySiSgvg",
+				"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvg",
+				"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvs",
 				"$s10Foundation17URLResourceValuesV20preferredIOBlockSizeSiSgvg",
 				"$s10Foundation17URLResourceValuesV21fileContentIdentifiers5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV21volumeMaximumFileSizeSiSgvg",
@@ -503,6 +509,8 @@
 				"$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadRequestedSbSgvg",
 				"$s10Foundation17URLResourceValuesV31volumeSupportsAccessPermissionsSbSgvg",
 				"$s10Foundation17URLResourceValuesV31volumeSupportsExclusiveRenamingSbSgvg",
+				"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvg",
+				"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvs",
 				"$s10Foundation17URLResourceValuesV32volumeLocalizedFormatDescriptionSSSgvg",
 				"$s10Foundation17URLResourceValuesV32volumeSupportsCasePreservedNamesSbSgvg",
 				"$s10Foundation17URLResourceValuesV32volumeSupportsCaseSensitiveNamesSbSgvg",
@@ -514,8 +522,12 @@
 				"$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV4pathSSSgvg",
 				"$s10Foundation17URLResourceValuesV8fileSizeSiSgvg",
+				"$s10Foundation17URLResourceValuesV8isHiddenSbSgvg",
+				"$s10Foundation17URLResourceValuesV8isHiddenSbSgvs",
 				"$s10Foundation17URLResourceValuesV8isSparseSbSgvg",
 				"$s10Foundation17URLResourceValuesV8isVolumeSbSgvg",
+				"$s10Foundation17URLResourceValuesV9isPackageSbSgvg",
+				"$s10Foundation17URLResourceValuesV9isPackageSbSgvs",
 				"$s10Foundation17URLResourceValuesV9linkCountSiSgvg",
 				"$s10Foundation17URLResourceValuesVACycfC",
 				"$s10Foundation17URLResourceValuesVMa",
@@ -558,6 +570,7 @@
 				"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 				"$s10Foundation3URLV16hasDirectoryPathSbvg",
 				"$s10Foundation3URLV17lastPathComponentSSvg",
+				"$s10Foundation3URLV17setResourceValuesyyAA011URLResourceE0VKF",
 				"$s10Foundation3URLV18dataRepresentationAA4DataVvg",
 				"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF",
 				"$s10Foundation3URLV19appendPathComponentyySSF",

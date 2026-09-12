@@ -933,6 +933,7 @@ var mutationManifest = []manifestEntry{
 // ordinary command's budget is the ten-minute default, and a regenerate-and-
 // child-test case costs seconds to tens of seconds each.
 var untaggedTeethAllowlist = map[string]string{
+	"TestFoundationURLBoolSetters":        "runs one unmutated Foundation Bool? setter consumer against a compiled Swift oracle; no source mutation; 36 comparisons and six closed-value guards",
 	"TestGenerateFixture":                 "runs the unmutated differential exactly once, as the green path the mutation teeth are read against; it applies no mutation and iterates no case table",
 	"TestSwiftgenMutationSuite":           "runs the complete tagged mutation suite once so the ordinary package test cannot report green while a tagged tooth is red; the tagged build excludes the launcher and an inherited marker prevents recursion through child tests",
 	"TestV1FoundationURLFromGo":           "generates one receiver over Foundation.URL and runs its child go test exactly once, as the green path; it applies no mutation and iterates no case table. Measured cost on DEV: 0.9s, of which the child run is 0.4s — the package it generates has one receiver and six properties, not the whole fixture",
@@ -1438,6 +1439,7 @@ type blindTest struct {
 // adding a blind arm is red, removing one is red, and a new blind test is red
 // -- and each entry is a worklist item that says what shape has to be read.
 var blindTests = map[string]blindTest{
+	"TestFoundationURLSetResourceValues":               {10, "positional arms mutate the generated resource-values caller: six semantic controls, three unscreened controls, and one null control"},
 	"TestAexThrowingInitTeeth":                         {7, "positional []struct{name, mutated}: seven rewrites of the throwing-initializer thunk, struct and class"},
 	"TestAexThrowingReceiverTeeth":                     {4, "positional []struct{name, mutated}: four rewrites of the throwing-receiver error path"},
 	"TestBindingBridgeGeneratedConsumer":               {9, "positional []struct{name, receipt, work, want}: nine consumer arms, each a receipt the generated binding must produce"},

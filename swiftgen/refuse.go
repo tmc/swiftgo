@@ -627,6 +627,17 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	return nil
 }
 
+// structParamGoName is the Go pointer type a resilient-struct parameter of
+// this module is rendered as: the nominal with its module qualifier dropped,
+// which is what [Generator.valueChainStructParam] produced.
+func structParamGoName(spelling string) string {
+	name := strings.TrimSpace(spelling)
+	if i := strings.Index(name, "."); i >= 0 {
+		name = name[i+1:]
+	}
+	return "*" + receiverGoName(name)
+}
+
 func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) bool {
 	if len(params) != len(types) || len(params) != len(labels) {
 		return false
@@ -653,6 +664,16 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string) 
 		t, ok := valueChainParamType(p.Type)
 		if !ok {
 			t, ok = receiverParamType(p.Type)
+		}
+		if !ok && strings.HasPrefix(types[i], "*") {
+			// A resilient struct of this module passed by address,
+			// which only the value chain admits and only for a
+			// type it can construct. The bound member is the
+			// authority on the admission; what has to agree here
+			// is that the spelling and the Go pointer type name
+			// the same nominal, so a sibling overload taking a
+			// different struct is not credited to this binding.
+			t, ok = structParamGoName(p.Type), true
 		}
 		if !ok || p.InOut || t != types[i] || p.Label != labels[i] {
 			return false

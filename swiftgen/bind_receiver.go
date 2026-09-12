@@ -247,8 +247,16 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		// is that the callee STORES through it, so the wrapper's own
 		// buffer must be the storage — which it is, because the wrapper
 		// passes the address of the value it owns and never a copy.
+		//
+		// A THROWING mutating method reaches the same clause. What the
+		// throw adds is x21, which [swiftcall.Plan.Throws] spends and
+		// [Generator.valueChainMethodBinding] now sets; measured
+		// caller-side on URL.setResourceValues(_:), where self is in
+		// x20, the argument in x0, and x21 is zeroed before the branch
+		// and read after. Nothing else moves, so refusing the shape
+		// here would have been refusing a register.
 		if d.Verdict == swiftinterface.VerdictMutatingSelf && d.IsMutating && !d.IsStatic &&
-			!d.IsThrows && !d.IsAsync && len(d.Results) == 0 &&
+			!d.IsAsync && len(d.Results) == 0 &&
 			goIdentifier(d.Name) && g.valueChain(gr.name) {
 			gr.methods = append(gr.methods, d)
 		}

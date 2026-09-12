@@ -156,8 +156,18 @@ func TestK2ValueChainRefusesEveryShapeItDidNotMeasure(t *testing.T) {
 	}{
 		{"a mutating method that also answers a value: the write through the self register and the answer are two effects and only the first was measured",
 			func(d *swiftinterface.Decl) { d.Results = []string{"Swift.Int"} }},
-		{"a throwing mutating method: x21 and the self store are separate measurements",
-			func(d *swiftinterface.Decl) { d.IsThrows = true }},
+		// This row is the finalize shape, which is admitted, with
+		// nothing varying but throws: so it isolates the pairing and
+		// not the result. A throwing mutating Void method IS now
+		// admitted; TestK2ValueChainAdmitsAThrowingMutatingVoidMethod
+		// is that side and says what was measured.
+		{"a throwing method that also answers a value: x8 and x21 are spent on one call, and whether the callee leaves the indirect-result storage alone on the thrown path was not measured",
+			func(d *swiftinterface.Decl) {
+				d.IsMutating = false
+				d.Verdict = swiftinterface.VerdictDirect
+				d.IsThrows = true
+				d.Results = []string{"m.Hasher.Digest"}
+			}},
 		{"an async mutating method: the self register at entry is not the self register on resume",
 			func(d *swiftinterface.Decl) { d.IsAsync = true }},
 		{"a static mutating method: there is no receiver value at all",
@@ -237,6 +247,43 @@ func TestK2ValueChainAdmitsAStringParameter(t *testing.T) {
 	}
 }
 
+// TestK2ValueChainAdmitsAThrowingMutatingVoidMethod is the other side of the
+// throwing row in the table above: on the Void path a throw costs exactly one
+// register and moves nothing else, so refusing it was refusing a register.
+//
+// Measured caller-side against the shipped Foundation on
+// Foundation.URL.setResourceValues(_:), a mutating throwing Void method that
+// takes one resilient struct. swiftc -O emits `mov x20, <url storage> ;
+// mov x0, <values storage> ; mov x21, #0 ; bl ...` and reads x21 after the
+// branch: self is still the self register, the argument is still x0, and x21
+// is the whole difference. [swiftcall.Plan.Throws] is the field that spends
+// it. The end-to-end gate is
+// TestFoundationURLSetResourceValues, whose calibration arm clears exactly
+// this flag and requires the differential to stop seeing the throw.
+func TestK2ValueChainAdmitsAThrowingMutatingVoidMethod(t *testing.T) {
+	g, _ := k2Chain()
+	d := swiftinterface.Decl{
+		Module: "m", Kind: swiftinterface.KindFunc, Name: "f",
+		Scope: swiftinterface.ScopeType, ScopeName: "Hasher", ParentType: "Hasher",
+		ParentKind: swiftinterface.KindStruct, ParentHasInheritance: true, IsPublic: true,
+		IsMutating: true, IsThrows: true, Verdict: swiftinterface.VerdictMutatingSelf,
+	}
+	gr := &receiverGroup{name: "Hasher", kind: swiftmangle.Struct, manglingModule: "m"}
+	mb, ok := g.valueChainMethodBinding(&d, gr, "Hasher", "F")
+	if !ok {
+		t.Fatal("the value chain refused a throwing mutating Void method, which is measured")
+	}
+	if !mb.Throws || !mb.Plan.Throws {
+		t.Errorf("binding records Throws=%v and Plan.Throws=%v, want both true: without the plan flag x21 is never zeroed and every throw reports success", mb.Throws, mb.Plan.Throws)
+	}
+	if mb.Plan.Self != swiftcall.SelfPointer {
+		t.Errorf("self kind is %v, want SelfPointer: the throw does not move self", mb.Plan.Self)
+	}
+	if mb.Plan.IndirectResult {
+		t.Error("a throwing Void method declares an indirect result; x8 is not spent on this path")
+	}
+}
+
 // TestK2AValueChainIsOnlyAResilientStruct requires the conformance lift to
 // be exactly that and nothing more: a frozen struct, a generic one, a class
 // and an enum are not value chains, whatever members they carry.
@@ -264,5 +311,71 @@ func TestK2AValueChainIsOnlyAResilientStruct(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestValueChainStructParameterOwnership(t *testing.T) {
+	for _, tt := range []struct {
+		ownership string
+		want      bool
+	}{
+		{"", true},
+		{"borrowing", true},
+		{"__shared", true},
+		{"consuming", false},
+		{"__owned", false},
+		{"unknown", false},
+	} {
+		t.Run(tt.ownership, func(t *testing.T) {
+			g, _ := k2Chain()
+			g.Decls = append(g.Decls, swiftinterface.Decl{
+				Module: "m", Kind: swiftinterface.KindVar, Name: "state", IsPublic: true,
+				Scope: swiftinterface.ScopeType, ScopeName: "Hasher", ParentType: "Hasher",
+				ParentKind: swiftinterface.KindStruct, Results: []string{"Swift.Bool?"},
+				Accessors: []string{"get", "set"},
+			})
+			_, _, ok := g.valueChainParams([]swiftinterface.Param{{Type: "m.Hasher", Ownership: tt.ownership}})
+			if ok != tt.want {
+				t.Fatalf("ownership %q admitted=%v, want %v", tt.ownership, ok, tt.want)
+			}
+		})
+	}
+}
+
+func TestValueChainStructParameterRegeneration(t *testing.T) {
+	g, _ := k2Chain()
+	g.Header = testHeader("m")
+	g.Library = "libm.dylib"
+	g.Decls = append(g.Decls, swiftinterface.Decl{
+		Module: "m", Kind: swiftinterface.KindFunc, Name: "apply", IsPublic: true,
+		Scope: swiftinterface.ScopeType, ScopeName: "Hasher", ParentType: "Hasher",
+		ParentKind: swiftinterface.KindStruct, IsMutating: true, IsThrows: true,
+		Verdict: swiftinterface.VerdictMutatingSelf,
+		Params:  []swiftinterface.Param{{Type: "m.Hasher"}},
+	})
+	g.Decls = append(g.Decls, swiftinterface.Decl{
+		Module: "m", Kind: swiftinterface.KindVar, Name: "state", IsPublic: true,
+		Scope: swiftinterface.ScopeType, ScopeName: "Hasher", ParentType: "Hasher",
+		ParentKind: swiftinterface.KindStruct, Results: []string{"Swift.Bool?"},
+		Accessors: []string{"get", "set"},
+	})
+	for _, want := range []bool{true, false} {
+		res, err := g.Generate()
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, r := range res.Receivers {
+			for _, m := range r.Methods {
+				if m.SwiftName == "apply" {
+					found = true
+				}
+			}
+		}
+		if found != want {
+			t.Fatalf("apply admitted=%v, want %v", found, want)
+		}
+		// Removing the only observable field must invalidate argument admission.
+		g.Decls = g.Decls[:len(g.Decls)-1]
 	}
 }

@@ -241,6 +241,9 @@ type Generator struct {
 	// "asked, and the answer was no".
 	dataBinding     *ReceiverBinding
 	dataBindingDone bool
+	// valueChainStructParams is [Generator.valueChainStructParam]'s answer
+	// per nominal, the empty string for a refusal, computed on first use.
+	valueChainStructParams map[string]string
 	// initlessGroups holds, per nominal, the struct receiver group that
 	// formed but built no receiver because the type declares no direct
 	// initializer. receiverBindings fills it; ownedValueProperties reads

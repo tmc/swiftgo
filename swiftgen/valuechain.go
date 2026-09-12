@@ -106,12 +106,97 @@ func valueChainParamType(spelling string) (string, bool) {
 	return "", false
 }
 
+// valueChainStructParam answers the Go parameter type for a resilient struct
+// of this module passed BY ADDRESS, or reports that this generation will not
+// pass one.
+//
+// The word is the address of the value's own storage, and the argument is
+// @in_guaranteed: the CALLER destroys it after the call and the callee does
+// not consume it. Measured caller-side against the shipped Foundation, on
+// Foundation.URL.setResourceValues(_:) — `mov x0, <values storage> ;
+// mov x20, <url storage> ; mov x21, #0 ; bl ...` and then, after the branch,
+// `ldr x8, [<values VWT>, #8] ; blr x8` on that same storage. So the emitter
+// passes the pointer the wrapper already owns and releases nothing.
+//
+// Three conditions, and the third is about the differential rather than the
+// call. The type must be a value chain by shape, it must have a metadata
+// accessor and storage this package can own ([Generator.ownedValueFor]), and
+// it must declare BOTH a no-argument direct initializer and a settable
+// property whose setter placement is measured. The third is
+// [Generator.resilientParamShape]'s rule restated for this path: a
+// differential has to construct the argument and observe what it holds
+// independently on both sides, and a type this package can only default-
+// construct and never name a field of gives a differential nothing that
+// distinguishes a correct call from a skipped one.
+func (g *Generator) valueChainStructParam(spelling string) (string, bool) {
+	name := strings.TrimPrefix(strings.TrimSpace(spelling), g.Module+".")
+	if name == "" || strings.ContainsAny(name, "<>()[]?,") {
+		return "", false
+	}
+	if g.valueChainStructParams == nil {
+		g.valueChainStructParams = map[string]string{}
+	}
+	if goType, seen := g.valueChainStructParams[name]; seen {
+		return goType, goType != ""
+	}
+	goType := ""
+	defer func() { g.valueChainStructParams[name] = goType }()
+	if !g.valueChain(name) {
+		return "", false
+	}
+	if _, ok := g.ownedValueFor(name); !ok {
+		return "", false
+	}
+	constructible, nameable := false, false
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeType || d.ParentType != name || d.ScopeName != name {
+			continue
+		}
+		switch d.Kind {
+		case swiftinterface.KindInit:
+			if d.Verdict == swiftinterface.VerdictDirect && d.InitFailability == swiftinterface.FailableNone && len(d.Params) == 0 {
+				constructible = true
+			}
+		case swiftinterface.KindVar:
+			if len(d.Results) != 1 {
+				continue
+			}
+			t, ok := propertyGoType(d.Results[0])
+			if ok && settableGoType(t) && hasAccessor(d, "get") && hasAccessor(d, "set") {
+				nameable = true
+			}
+		}
+	}
+	if !constructible || !nameable {
+		return "", false
+	}
+	goType = "*" + receiverGoName(name)
+	return goType, true
+}
+
+// hasAccessor reports whether a property declaration prints this accessor.
+func hasAccessor(d *swiftinterface.Decl, want string) bool {
+	for _, accessor := range d.Accessors {
+		if accessor == want {
+			return true
+		}
+	}
+	return false
+}
+
 // valueChainParams renders a member's parameter list as Go types and labels.
-func valueChainParams(params []swiftinterface.Param) ([]string, []string, bool) {
+func (g *Generator) valueChainParams(params []swiftinterface.Param) ([]string, []string, bool) {
 	types := make([]string, len(params))
 	labels := make([]string, len(params))
 	for i, p := range params {
 		t, ok := valueChainParamType(p.Type)
+		if !ok {
+			if paramOwnershipReason(i, p) != "" {
+				return nil, nil, false
+			}
+			t, ok = g.valueChainStructParam(p.Type)
+		}
 		if !ok || p.InOut {
 			return nil, nil, false
 		}
@@ -173,11 +258,35 @@ func valueChainPlacements(params []string) []swiftcall.ArgSpec {
 // nor a resilient struct of this module, and any declaration whose symbol does
 // not resolve.
 func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
-	params, labels, ok := valueChainParams(d.Params)
+	params, labels, ok := g.valueChainParams(d.Params)
 	if !ok {
 		return MethodBinding{}, false
 	}
-	if d.IsAsync || d.IsThrows || d.IsStatic || d.Scope != swiftinterface.ScopeType {
+	// A throwing method is admitted on the same terms as a non-throwing
+	// one, and the terms are what the caller does differently: nothing but
+	// x21. Measured caller-side against the shipped Foundation on
+	// URL.setResourceValues(_:), a mutating throwing Void method — self
+	// stays in x20, the one argument stays in x0, and the caller zeroes x21
+	// before the branch and reads it after. [swiftcall.Plan.Throws] is the
+	// field that spends that register, so admitting the shape is setting
+	// that flag and changing no placement.
+	// The struct-argument witness applies a throwing mutation with no result.
+	// Other methods need their own argument samples and execution witness.
+	for _, typ := range params {
+		if strings.HasPrefix(typ, "*") && (!d.IsMutating || !d.IsThrows || len(d.Results) != 0) {
+			return MethodBinding{}, false
+		}
+	}
+	if d.IsAsync || d.IsStatic || d.Scope != swiftinterface.ScopeType {
+		return MethodBinding{}, false
+	}
+	// Throwing is admitted on the Void path ONLY. A throwing call that also
+	// answers a resilient struct spends x8 and x21 on the same call, and
+	// whether the callee leaves the indirect-result storage untouched on
+	// the thrown path decides whether this package may destroy it; neither
+	// half was measured here. So that pairing stays refused, and the
+	// refusal is narrower than the one it replaces rather than wider.
+	if d.IsThrows && len(d.Results) != 0 {
 		return MethodBinding{}, false
 	}
 	var goResult, swiftResult string
@@ -213,7 +322,11 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 	default:
 		return MethodBinding{}, false
 	}
-	kinds := g.manglingTypeKinds(gr.manglingModule, typeName, []string{swiftResult})
+	// The kind map has to name every module type the SYMBOL mentions, and
+	// with a resilient-struct parameter admitted that is no longer the
+	// result alone: the mangler asks for the nominal kind of each
+	// parameter's type and refuses the whole declaration without it.
+	kinds := g.manglingTypeKinds(gr.manglingModule, typeName, append([]string{swiftResult}, swiftParamTypes(d.Params)...))
 
 	module := g.manglingModuleOf(d)
 	if module == "" {
@@ -229,6 +342,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		Labels:        labels,
 		Result:        swiftResult,
 		TypeKinds:     kinds,
+		Throws:        d.IsThrows,
 	})
 	if err != nil || g.Probe(symbol) != nil {
 		return MethodBinding{}, false
@@ -238,10 +352,12 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		Params: params, Labels: labels, Result: goResult,
 		ManglingModule: module,
 		Mutating:       d.IsMutating,
+		Throws:         d.IsThrows,
 		Plan: swiftcall.Plan{
 			Symbol: symbol,
 			Self:   swiftcall.SelfPointer,
 			Args:   valueChainPlacements(params),
+			Throws: d.IsThrows,
 		},
 	}
 	if owned != nil {
@@ -723,6 +839,7 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 		b.WriteString("\tvar pinner runtime.Pinner\n\tdefer pinner.Unpin()\n")
 	}
 	fmt.Fprintf(b, "\targs := make([]swiftcall.Arg, 0, %s)\n", valueChainMethodArgCount(method.Params))
+	var keepAlive []string
 	for i, typ := range method.Params {
 		name := fmt.Sprintf("a%d", i)
 		switch typ {
@@ -743,6 +860,18 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
 		case "bool":
 			fmt.Fprintf(b, "\tif %s { args = append(args, swiftcall.Int(1)) } else { args = append(args, swiftcall.Int(0)) }\n", name)
+		default:
+			// A resilient struct of this module, passed BY ADDRESS:
+			// one word holding the address of the storage that
+			// wrapper already owns. The handle check is the
+			// cross-handle refusal every other binding handed a
+			// wrapped value makes, and nothing here releases the
+			// argument: it is @in_guaranteed, so this caller
+			// destroys it when the wrapper is closed and the callee
+			// destroys nothing.
+			fmt.Fprintf(b, "\tif err := %s.check(v.lib); err != nil { %serr }\n", name, fail)
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s.value.Pointer())))\n", name)
+			keepAlive = append(keepAlive, name)
 		}
 	}
 	plan := planVar(typeName + method.GoName)
@@ -757,8 +886,31 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 				break
 			}
 		}
-		fmt.Fprintf(b, "\t_, err %s %s.Execute(v.lib.%s, %s, 0, args)\n", assign, plan, sym, self)
-		b.WriteString("\truntime.KeepAlive(v)\n\treturn err\n}\n\n")
+		result := "_"
+		if method.Throws {
+			result = "result"
+		}
+		fmt.Fprintf(b, "\t%s, err %s %s.Execute(v.lib.%s, %s, 0, args)\n", result, assign, plan, sym, self)
+		b.WriteString("\truntime.KeepAlive(v)\n")
+		for _, name := range keepAlive {
+			fmt.Fprintf(b, "\truntime.KeepAlive(%s)\n", name)
+		}
+		if method.Throws {
+			// Execute carries x21 in Result.Err and returns a Go
+			// error only for its own refusals, so a binding that
+			// returned that error alone reported success on every
+			// throw. The box is the caller's at +1 and exactly one
+			// release destroys it, which is the contract
+			// emitThrowCheck writes for a top-level function.
+			b.WriteString("\tif err != nil { return err }\n")
+			b.WriteString("\tif result.Err != 0 {\n")
+			b.WriteString("\t\tthrown := swiftruntime.ExtractError(result.Err)\n")
+			b.WriteString("\t\tv.lib.runtime.ErrorRelease(result.Err)\n")
+			fmt.Fprintf(b, "\t\treturn fmt.Errorf(%q, thrown)\n\t}\n", pkg+": "+typeName+"."+method.GoName+": %w")
+			b.WriteString("\treturn nil\n}\n\n")
+			return
+		}
+		b.WriteString("\treturn err\n}\n\n")
 		return
 	}
 	out := method.ValueResultGo
@@ -768,6 +920,9 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 	b.WriteString("\tresult, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
 	fmt.Fprintf(b, "\t_, err = %s.Execute(v.lib.%s, %s, uintptr(result.Pointer()), args)\n", plan, sym, self)
 	b.WriteString("\truntime.KeepAlive(v)\n")
+	for _, name := range keepAlive {
+		fmt.Fprintf(b, "\truntime.KeepAlive(%s)\n", name)
+	}
 	b.WriteString("\tif err != nil { result.Discard(); return nil, err }\n")
 	b.WriteString("\tresult.SetInitialized()\n")
 	fmt.Fprintf(b, "\treturn &%s{lib: v.lib, gen: v.lib.gen, value: result}, nil\n}\n\n", out)

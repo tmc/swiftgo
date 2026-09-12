@@ -3085,6 +3085,21 @@ func swiftVerifyURLResourceValuesIsVolume() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLResourceValuesIsPackage() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.IsPackage()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesIsApplication() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -3121,6 +3136,51 @@ func swiftVerifyURLResourceValuesIsSystemImmutable() string {
 		panic(err)
 	}
 	got, err := v.IsSystemImmutable()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesIsUserImmutable() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.IsUserImmutable()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesIsHidden() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.IsHidden()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesHasHiddenExtension() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HasHiddenExtension()
 	if err != nil {
 		panic(err)
 	}
@@ -3271,6 +3331,21 @@ func swiftVerifyURLResourceValuesIsExecutable() string {
 		panic(err)
 	}
 	got, err := v.IsExecutable()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesIsExcludedFromBackup() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.IsExcludedFromBackup()
 	if err != nil {
 		panic(err)
 	}
@@ -4126,6 +4201,21 @@ func swiftVerifyURLResourceValuesUbiquitousItemContainerDisplayName() string {
 		panic(err)
 	}
 	got, err := v.UbiquitousItemContainerDisplayName()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesUbiquitousItemIsExcludedFromSync() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.UbiquitousItemIsExcludedFromSync()
 	if err != nil {
 		panic(err)
 	}
@@ -6672,6 +6762,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.isVolume", Swift: "URLResourceValues().isVolume", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsVolume()) }},
 		{Name: "URLResourceValues.isVolume", Swift: "URLResourceValues().isVolume", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsVolume()) }},
 		{Name: "URLResourceValues.isVolume", Swift: "URLResourceValues().isVolume", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsVolume()) }},
+		{Name: "URLResourceValues.isPackage", Swift: "URLResourceValues().isPackage", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsPackage()) }},
+		{Name: "URLResourceValues.isPackage", Swift: "URLResourceValues().isPackage", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsPackage()) }},
+		{Name: "URLResourceValues.isPackage", Swift: "URLResourceValues().isPackage", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsPackage()) }},
+		{Name: "URLResourceValues.isPackage", Swift: "URLResourceValues().isPackage", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsPackage()) }},
+		{Name: "URLResourceValues.isPackage", Swift: "URLResourceValues().isPackage", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsPackage()) }},
+		{Name: "URLResourceValues.isPackage", Swift: "URLResourceValues().isPackage", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsPackage()) }},
 		{Name: "URLResourceValues.isApplication", Swift: "URLResourceValues().isApplication", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsApplication()) }},
 		{Name: "URLResourceValues.isApplication", Swift: "URLResourceValues().isApplication", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsApplication()) }},
 		{Name: "URLResourceValues.isApplication", Swift: "URLResourceValues().isApplication", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsApplication()) }},
@@ -6690,6 +6786,24 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.isSystemImmutable", Swift: "URLResourceValues().isSystemImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsSystemImmutable()) }},
 		{Name: "URLResourceValues.isSystemImmutable", Swift: "URLResourceValues().isSystemImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsSystemImmutable()) }},
 		{Name: "URLResourceValues.isSystemImmutable", Swift: "URLResourceValues().isSystemImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsSystemImmutable()) }},
+		{Name: "URLResourceValues.isUserImmutable", Swift: "URLResourceValues().isUserImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsUserImmutable()) }},
+		{Name: "URLResourceValues.isUserImmutable", Swift: "URLResourceValues().isUserImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsUserImmutable()) }},
+		{Name: "URLResourceValues.isUserImmutable", Swift: "URLResourceValues().isUserImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsUserImmutable()) }},
+		{Name: "URLResourceValues.isUserImmutable", Swift: "URLResourceValues().isUserImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsUserImmutable()) }},
+		{Name: "URLResourceValues.isUserImmutable", Swift: "URLResourceValues().isUserImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsUserImmutable()) }},
+		{Name: "URLResourceValues.isUserImmutable", Swift: "URLResourceValues().isUserImmutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsUserImmutable()) }},
+		{Name: "URLResourceValues.isHidden", Swift: "URLResourceValues().isHidden", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsHidden()) }},
+		{Name: "URLResourceValues.isHidden", Swift: "URLResourceValues().isHidden", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsHidden()) }},
+		{Name: "URLResourceValues.isHidden", Swift: "URLResourceValues().isHidden", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsHidden()) }},
+		{Name: "URLResourceValues.isHidden", Swift: "URLResourceValues().isHidden", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsHidden()) }},
+		{Name: "URLResourceValues.isHidden", Swift: "URLResourceValues().isHidden", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsHidden()) }},
+		{Name: "URLResourceValues.isHidden", Swift: "URLResourceValues().isHidden", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsHidden()) }},
+		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
+		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
+		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
+		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
+		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
+		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
 		{Name: "URLResourceValues.linkCount", Swift: "URLResourceValues().linkCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLinkCount()) }},
@@ -6750,6 +6864,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.isExecutable", Swift: "URLResourceValues().isExecutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExecutable()) }},
 		{Name: "URLResourceValues.isExecutable", Swift: "URLResourceValues().isExecutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExecutable()) }},
 		{Name: "URLResourceValues.isExecutable", Swift: "URLResourceValues().isExecutable", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExecutable()) }},
+		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
+		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
+		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
+		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
+		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
+		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
 		{Name: "URLResourceValues.path", Swift: "URLResourceValues().path", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPath()) }},
 		{Name: "URLResourceValues.path", Swift: "URLResourceValues().path", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPath()) }},
 		{Name: "URLResourceValues.path", Swift: "URLResourceValues().path", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPath()) }},
@@ -7116,6 +7236,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.ubiquitousItemContainerDisplayName", Swift: "URLResourceValues().ubiquitousItemContainerDisplayName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemContainerDisplayName()) }},
 		{Name: "URLResourceValues.ubiquitousItemContainerDisplayName", Swift: "URLResourceValues().ubiquitousItemContainerDisplayName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemContainerDisplayName()) }},
 		{Name: "URLResourceValues.ubiquitousItemContainerDisplayName", Swift: "URLResourceValues().ubiquitousItemContainerDisplayName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemContainerDisplayName()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsExcludedFromSync", Swift: "URLResourceValues().ubiquitousItemIsExcludedFromSync", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsExcludedFromSync()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsExcludedFromSync", Swift: "URLResourceValues().ubiquitousItemIsExcludedFromSync", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsExcludedFromSync()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsExcludedFromSync", Swift: "URLResourceValues().ubiquitousItemIsExcludedFromSync", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsExcludedFromSync()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsExcludedFromSync", Swift: "URLResourceValues().ubiquitousItemIsExcludedFromSync", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsExcludedFromSync()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsExcludedFromSync", Swift: "URLResourceValues().ubiquitousItemIsExcludedFromSync", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsExcludedFromSync()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsExcludedFromSync", Swift: "URLResourceValues().ubiquitousItemIsExcludedFromSync", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsExcludedFromSync()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
