@@ -39,8 +39,10 @@ func TestS1GeneratedCallPlanTeeth(t *testing.T) {
 			name: "foreground generic metadata precedes the receiver witness",
 			file: "swiftui/callplans.gen.go",
 			gate: "TestS1GenericOrderGate",
-			old:  `Hidden:       []string{"receiver-metadata", "style-metadata", "receiver-witness", "style-witness"}`,
-			new:  `Hidden:       []string{"receiver-metadata", "receiver-witness", "style-metadata", "style-witness"}`,
+			old: `Descriptor:   s1DescriptorModifierForeground,
+	Hidden:       []string{"receiver-metadata", "style-metadata", "receiver-witness", "style-witness"}`,
+			new: `Descriptor:   s1DescriptorModifierForeground,
+	Hidden:       []string{"receiver-metadata", "receiver-witness", "style-metadata", "style-witness"}`,
 		},
 		{
 			name: "the shadow color temporary is not destroyed",

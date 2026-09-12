@@ -145,8 +145,17 @@ func runTreeMutationTeeth(t *testing.T, pkg string, mutations []treeMutation) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(src), m.old) {
-				t.Fatalf("%s does not contain %q, so this mutation never applied and proves nothing", m.file, m.old)
+			// A locator is required to name exactly one site. Zero
+			// means the mutation never applied and the case proves
+			// nothing, which is the rot a rename or a refactor
+			// leaves behind. More than one means Replace rewrites
+			// whichever happens to come first, so the case measures
+			// a site chosen by declaration order rather than the one
+			// it is named for, and a regenerated file can move the
+			// mutation to a different decision without changing a
+			// line of test source.
+			if n := strings.Count(string(src), m.old); n != 1 {
+				t.Fatalf("%s contains %q %d times, want exactly 1: a locator that names no site proves nothing, and one that names several mutates whichever comes first", m.file, m.old, n)
 			}
 			mutated := strings.Replace(string(src), m.old, m.new, 1)
 			if err := os.WriteFile(path, []byte(mutated), 0o644); err != nil {
