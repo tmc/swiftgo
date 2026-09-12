@@ -871,6 +871,10 @@ func renderValue(goType, expr string) string {
 		// printing that gives 3.141590118408203, which Swift never
 		// prints (TestNarrowIntegerE2EWithPolarityProof).
 		return "swiftFloat32(" + expr + ")"
+	case "[]string":
+		// fmt.Sprint of a []string gives [a b c]; Swift quotes and
+		// escapes each element and separates them with ", ".
+		return "swiftArrayString(" + expr + ")"
 	}
 	return "fmt.Sprint(" + expr + ")"
 }

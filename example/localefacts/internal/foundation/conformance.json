@@ -2764,6 +2764,13 @@
       ]
     },
     {
+      "index": 5040,
+      "identity": "Foundation.URL.pathComponents.getter",
+      "symbols": [
+        "$s10Foundation3URLV14pathComponentsSaySSGvg"
+      ]
+    },
+    {
       "index": 5041,
       "identity": "Foundation.URL.lastPathComponent.getter",
       "symbols": [
@@ -47632,16 +47639,6 @@
       ]
     },
     {
-      "index": 5040,
-      "identity": "Foundation.URL.pathComponents.getter",
-      "name": "pathComponents",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5060,
       "identity": "Foundation.URL.setResourceValues:=Foundation.URLResourceValues#false",
       "name": "setResourceValues",
@@ -54524,9 +54521,9 @@
       "index": 5861,
       "identity": "Foundation.RecoverableError.recoveryOptions.getter",
       "name": "recoveryOptions",
-      "reason": "unsupported property type",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
-        "unsupported property type",
+        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },

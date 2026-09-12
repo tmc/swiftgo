@@ -17,24 +17,28 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6799,
-		"accepted": 614,
-		"refused": 6185
+		"accepted": 615,
+		"refused": 6184
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "688ad2415699cc627eca98b4801cb4a83bcb64d38653b8b1b95186b5f2377ac9"
+			"sha256": "62914c2e310faeff232f7e7e486d1ec6e1d1a116aa92c373fb0554b486a9e66f"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "2a05c053f1cbe92139f6c616a8bb37b571e19805489274c9a8fa4edee9ce22c5"
+			"sha256": "f0665b6fb3c14d4f71f8319b41c24425d5fcdd24b908c7eaa7c064441edc0bd9"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "9d7a5b62f7cd8e1220156c40079ab2c04a238829ee9a03c147efbbb04797f6e0"
+			"sha256": "407f1866d9c54e6a6011a6a62ab1cbcf03f885d306147c78353719ea2f56d021"
 		}
 	],
 	"routes": [
+		{
+			"capability": "array",
+			"runtime": "github.com/tmc/swiftgo/swiftarray"
+		},
 		{
 			"capability": "call",
 			"runtime": "github.com/tmc/swiftgo/swiftcall",
@@ -544,6 +548,7 @@
 				"$s10Foundation3URLV12standardizedACvg",
 				"$s10Foundation3URLV13pathExtensionSSvg",
 				"$s10Foundation3URLV14absoluteStringSSvg",
+				"$s10Foundation3URLV14pathComponentsSaySSGvg",
 				"$s10Foundation3URLV14relativeStringSSvg",
 				"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 				"$s10Foundation3URLV16hasDirectoryPathSbvg",

@@ -177,6 +177,21 @@ func (g *Generator) paramShapeOf(p swiftinterface.Param) (shape, string) {
 		return s, ""
 	}
 	s, reason := g.shapeOf(p.Type)
+	if reason == "" && s.kind == shapeArray && s.elems[0].kind == shapeString {
+		// The return of one is measured; its passing is not. Reading a
+		// Swift-built buffer takes each element at +0 and copies it;
+		// BUILDING one means constructing every element's storage into
+		// a buffer the callee borrows at +0, and who owns those
+		// elements when the call returns is not something anything here
+		// has watched. emitArrayElementStore would write a Go string
+		// header into Swift's buffer, which is not a String.
+		//
+		// The sentence is the one arrayShape refused the whole shape
+		// with before the result direction was measured, unchanged, so
+		// that cmd/sdkcensus classifies the parameter refusal under the
+		// rule already written for it.
+		return shape{}, "array of String: each element carries its own storage and ownership, which is unmeasured inside a buffer"
+	}
 	if reason == "" && s.kind == shapeStruct && s.file == swiftcall.KindFloat {
 		// The return of one is measured; its passing is not. A struct
 		// of two Doubles presumably takes d0 and d1 the way it is
@@ -904,11 +919,27 @@ func arrayElement(typ string) (string, bool) {
 // where each of those is a named test.
 //
 // The element types admitted are the scalars whose in-memory layout is already
-// measured and whose stride the value witness table reports. Every other
-// element is refused by name: an element with its own ownership, or one whose
-// stride is not part of its ABI, is a different problem from the Array. A
-// nominal element never reaches here — swiftinterface refuses it, because the
-// interface line does not say whether its stride is part of its ABI.
+// measured and whose stride the value witness table reports, and Swift.String.
+// Every other element is refused by name: an element whose stride is not part
+// of its ABI is a different problem from the Array. A nominal element never
+// reaches here — swiftinterface refuses it, because the interface line does
+// not say whether its stride is part of its ABI.
+//
+// A String element owns a reference, which the scalars do not, so it is
+// measured separately and only as a RESULT; see [Generator.paramShapeOf] for
+// the argument direction, which is not measured. What was established, on
+// darwin/arm64: the element stride is the element type's own, read from its
+// value witness table rather than assumed (16 for String — swiftarray.NewBuilder
+// refuses a zero stride, and swiftarray's TestStringValueElements asserts the
+// 16); an element is read at +0 without being consumed and its bytes are copied
+// out with swiftstring.String.GoString, which copies and does not release, so
+// the copy outlives the buffer; and the buffer itself arrives at +1, so the
+// frame that read it owes exactly one release, which also releases every
+// element. swiftarray.Value.Release runs Array<Element>'s own destroy witness
+// for that. The buffer word and the count's place inside it were read off a
+// Swift caller: `bl _$s10Foundation3URLV14pathComponentsSaySSGvg; ldr x19, [x0,
+// #16]; bl _swift_bridgeObjectRelease` — one integer word in x0, no indirect
+// result, the count at +16, and the caller releasing it.
 func (g *Generator) arrayShape(typ, elem string) (shape, string) {
 	e, reason := g.shapeOf(elem)
 	if reason != "" {
@@ -918,7 +949,6 @@ func (g *Generator) arrayShape(typ, elem string) (shape, string) {
 	case e.kind == shapeScalar && (e.goType == "int" || e.goType == "int64"):
 	case e.kind == shapeDouble || e.kind == shapeFloat:
 	case e.kind == shapeString:
-		return shape{}, "array of String: each element carries its own storage and ownership, which is unmeasured inside a buffer"
 	case e.kind == shapeArray:
 		return shape{}, "array of Array: each element is itself a reference-counted buffer, which is unmeasured inside a buffer"
 	default:

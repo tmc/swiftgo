@@ -1025,6 +1025,13 @@ func ownedPropertyVerifyName(receiver ReceiverBinding, property, witness Propert
 // emitOwnedPropertyVerifyHelper writes the Go side of one witness row: build
 // the receiver, read the owned value, read the witness through it, close
 // both, and render the witness the way the scalar helpers do.
+//
+// The render goes through [verifyRender] and not fmt.Sprint, so that a
+// witness whose Go spelling differs from Swift's print is rendered once and
+// in one place. A [Swift.String] witness is the shape that made this matter:
+// fmt.Sprint of a []string writes [a b c] where Swift writes ["a", "b", "c"],
+// so a hardcoded fmt.Sprint here compared two spellings of the same value and
+// reported a lowering that agrees as one that does not.
 func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, property, witness PropertyBinding) {
 	fmt.Fprintf(b, "func %s(", ownedPropertyVerifyName(receiver, property, witness))
 	for i, typ := range receiver.InitParams {
@@ -1045,5 +1052,5 @@ func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, pr
 	fmt.Fprintf(b, "\tgot, err := p.%s()\n\tif err != nil { panic(err) }\n", witness.GoName)
 	b.WriteString("\tif err := p.Close(); err != nil { panic(err) }\n")
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-	b.WriteString("\treturn fmt.Sprint(got)\n}\n\n")
+	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(witness.Type))
 }

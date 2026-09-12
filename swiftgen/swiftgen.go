@@ -810,6 +810,11 @@ type PropertyBinding struct {
 	GetterPlan swiftcall.Plan
 	// SetterPlan is the plan for the setter call; zero when there is none.
 	SetterPlan swiftcall.Plan
+	// arrayShape is the Array shape a getter typed [Swift.String] answers,
+	// zero for every other property. It carries the element's mangled
+	// name, which is what the generated Open resolves the Array metadata
+	// and the element stride from. See [Generator.propertyArrayShape].
+	arrayShape shape
 }
 
 // SubscriptBinding is one ordinary getter/setter subscript on a receiver.

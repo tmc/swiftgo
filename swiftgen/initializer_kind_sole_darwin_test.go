@@ -142,7 +142,14 @@ func TestInitializerCensus(t *testing.T) {
 			// appendPathComponent(_:isDirectory:), appendPathExtension(_:)
 			// and the three appending* answers. Population unchanged at
 			// 186: none of the six is an initializer.
-			total: 6799, accepted: 614, refused: 6185, population: 186,
+			// 614/6185 -> 615/6184: the property lowering admits
+			// [Swift.String] as a RESULT, measured on
+			// Foundation.URL.pathComponents, which is the one member it
+			// binds. RecoverableError.recoveryOptions is [Swift.String]
+			// too and stays refused, its reason moving from "unsupported
+			// property type" to the accessor it does not export.
+			// Population unchanged at 186: a var is not an initializer.
+			total: 6799, accepted: 615, refused: 6184, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

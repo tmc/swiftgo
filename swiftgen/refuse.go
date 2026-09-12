@@ -374,7 +374,7 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		}
 		goRes, ok := propertyGoType(d.Results[0])
 		_, isEnum := g.propertyEnumShape(d.Results[0])
-		unsupportedType := len(d.Results) != 1 || !(isEnum || (ok && (goRes == "int" || goRes == "int64" || goRes == "string" || goRes == "bool" || goRes == "float64" || goRes == "float32" || goRes == "OptionalInt" || goRes == "OptionalString" || goRes == "OptionalBool" || goRes == "OptionalFloat64" || goRes == "OptionalFloat32")))
+		unsupportedType := len(d.Results) != 1 || !(isEnum || (ok && (goRes == "int" || goRes == "int64" || goRes == "string" || goRes == "bool" || goRes == "float64" || goRes == "float32" || goRes == "OptionalInt" || goRes == "OptionalString" || goRes == "OptionalBool" || goRes == "OptionalFloat64" || goRes == "OptionalFloat32" || goRes == "[]string")))
 		if unsupportedType && !g.measureReceiverPropertyType {
 			return "unsupported property type"
 		}

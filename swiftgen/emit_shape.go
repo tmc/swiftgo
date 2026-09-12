@@ -1183,7 +1183,16 @@ func emitArrayReader(b *bytes.Buffer, s shape) {
 	fmt.Fprintf(b, "\tout := make(%s, n)\n", s.goType)
 	b.WriteString("\tfor i := range out {\n")
 	b.WriteString("\t\tp, err := v.Element(i)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n")
-	fmt.Fprintf(b, "\t\tout[i] = *(*%s)(p)\n", e.goType)
+	if e.kind == shapeString {
+		// The element is borrowed at +0 and not consumed: GoString
+		// COPIES the bytes into Go memory and releases nothing, so the
+		// copy outlives the buffer's release and the buffer still owns
+		// every element until its destroy witness runs.
+		b.WriteString("\t\tsv := *(*swiftstring.String)(p)\n")
+		b.WriteString("\t\tout[i], err = sv.GoString()\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n")
+	} else {
+		fmt.Fprintf(b, "\t\tout[i] = *(*%s)(p)\n", e.goType)
+	}
 	b.WriteString("\t}\n\treturn out, nil\n}\n\n")
 }
 
@@ -1213,17 +1222,37 @@ func arrayElementRender(e shape) string {
 		return "swiftFloat(e)"
 	case shapeFloat:
 		return "swiftFloat32(e)"
+	case shapeString:
+		// Swift quotes and escapes a String inside a collection where
+		// it prints the same value bare at the top level. See
+		// swiftStringQuoted.
+		return "swiftStringQuoted(e)"
 	default:
 		return "fmt.Sprint(e)"
 	}
 }
 
-// arrayResultShapes lists the Array shapes bindings return.
+// arrayResultShapes lists the Array shapes a package reads back: what a
+// binding returns and what a receiver property answers.
 func arrayResultShapes(res *Result) []shape {
 	var out []shape
 	for _, bind := range res.Bound {
 		if bind.ResultShape.kind == shapeArray {
 			out = append(out, bind.ResultShape)
+		}
+	}
+	return append(out, receiverArrayShapes(res)...)
+}
+
+// receiverArrayShapes lists the Array shapes receiver properties answer. Their
+// shape is carried on the binding because this walk has no Generator to ask.
+func receiverArrayShapes(res *Result) []shape {
+	var out []shape
+	for _, receiver := range res.Receivers {
+		for _, property := range receiver.Properties {
+			if property.arrayShape.kind == shapeArray {
+				out = append(out, property.arrayShape)
+			}
 		}
 	}
 	return out
@@ -1280,8 +1309,17 @@ func packageUsesFloat32Render(res *Result) bool {
 	return false
 }
 
-// arrayShapes lists every Array shape a binding moves, in either direction.
+// arrayShapes lists every Array shape the package moves, in either direction:
+// a binding's arguments and results, and a receiver property's result.
 func arrayShapes(res *Result) []shape {
+	return append(bindingArrayShapes(res), receiverArrayShapes(res)...)
+}
+
+// bindingArrayShapes lists every Array shape a top-level binding moves. It is
+// separate from [arrayShapes] because it is what decides the unsafe import: a
+// binding BUILDS an Array argument, which names unsafe.Pointer in the fill
+// func, where reading one back does not.
+func bindingArrayShapes(res *Result) []shape {
 	var out []shape
 	for _, bind := range res.Bound {
 		for _, s := range bind.ParamShapes {
@@ -1294,6 +1332,18 @@ func arrayShapes(res *Result) []shape {
 		}
 	}
 	return out
+}
+
+// packageUsesStringArrayRender reports whether the package reads back an Array
+// of String, and so needs the renderer that quotes and escapes an element the
+// way Swift prints one inside a collection.
+func packageUsesStringArrayRender(res *Result) bool {
+	for _, s := range arrayResultShapes(res) {
+		if s.elems[0].kind == shapeString {
+			return true
+		}
+	}
+	return false
 }
 
 // packageUsesArray reports whether any binding moves an Array, and so needs the
@@ -1489,6 +1539,23 @@ func enumPropertyResultExpr(s shape) string {
 		return fmt.Sprintf("\treturn %sFromSpare(result.R1), nil\n}\n\n", s.goType)
 	}
 	return fmt.Sprintf("\treturn %s(result.R1 & 0xff), nil\n}\n\n", s.goType)
+}
+
+// arrayPropertyResultExpr renders the tail of a receiver property whose getter
+// answers an Array: the buffer word is wrapped, its elements are copied into Go
+// memory, and the buffer is then released.
+//
+// The order is the contract. The buffer arrives at +1 -- the caller owes one
+// release, which is what a Swift caller does with `bl
+// _swift_bridgeObjectRelease` after reading the count -- and its destroy
+// witness releases every element, so the elements have to be copied first. The
+// release is not deferred: an error from it is the method's error.
+func arrayPropertyResultExpr(s shape) string {
+	return fmt.Sprintf("\tret := v.lib.%s.Wrap(result.R1)\n", arrayBuilderVar(s)) +
+		fmt.Sprintf("\tout, err := %s(ret)\n", arrayReaderName(s)) +
+		"\tif err != nil { return nil, err }\n" +
+		"\tif err := ret.Release(); err != nil { return nil, err }\n" +
+		"\treturn out, nil\n}\n\n"
 }
 
 // enumPropertyZero is the Go zero literal an early error return names for an
@@ -1716,6 +1783,13 @@ func packageUsesString(res *Result) bool {
 			}
 		}
 	}
+	// An Array-of-String reader reads each element as a
+	// swiftstring.String and copies it out with GoString.
+	for _, s := range arrayResultShapes(res) {
+		if s.elems[0].kind == shapeString {
+			return true
+		}
+	}
 	return false
 }
 
@@ -1743,7 +1817,7 @@ func packageUsesKeepAlive(res *Result) bool {
 // packageUsesUnsafe reports whether any generated function passes a buffer
 // address as an argument or result pointer.
 func packageUsesUnsafe(res *Result) bool {
-	if packageUsesArray(res) {
+	if len(bindingArrayShapes(res)) > 0 {
 		return true
 	}
 	// A bound hash(into:) takes the address of the Hasher storage it

@@ -17,6 +17,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
+	"github.com/tmc/swiftgo/swiftarray"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 	"github.com/tmc/swiftgo/swiftstring"
@@ -50,6 +51,57 @@ func swiftFloat(v float64) string {
 		s += ".0"
 	}
 	return s
+}
+
+// swiftStringQuoted renders a String the way Swift prints one INSIDE a
+// collection: quoted and escaped, where the same value prints bare at the
+// top level, so the differential compares a Go value against a Swift one
+// byte for byte.
+//
+// The escape table is measured rather than assumed: String(describing:) of
+// a [String] carrying each character was compiled with swiftc and the
+// scalars read back. Quote, backslash, tab, newline, return, NUL and
+// apostrophe each take a two-character escape; every other ASCII control,
+// DEL included, takes \u{HH} with UPPERCASE hex zero-padded to an even
+// number of digits (0x07 prints \u{07}, 0x1B prints \u{1B}). Every
+// non-ASCII byte passes through: U+0085, U+00A0, U+200B and U+FEFF all
+// print raw, and so does a combining mark inside its cluster, which is
+// what a decomposed file path is made of.
+//
+// The one shape this does not reproduce is a grapheme-extending scalar
+// that BEGINS a grapheme cluster: Swift prints U+0301 alone as \u{0301}
+// and this returns it raw. Reproducing that needs the grapheme-break
+// tables, and no value any differential row here compares has that shape.
+func swiftStringQuoted(v string) string {
+	const hexDigits = "0123456789ABCDEF"
+	out := make([]byte, 0, len(v)+2)
+	out = append(out, '"')
+	for i := 0; i < len(v); i++ {
+		switch c := v[i]; c {
+		case '"':
+			out = append(out, '\\', '"')
+		case '\\':
+			out = append(out, '\\', '\\')
+		case '\t':
+			out = append(out, '\\', 't')
+		case '\n':
+			out = append(out, '\\', 'n')
+		case '\r':
+			out = append(out, '\\', 'r')
+		case 0:
+			out = append(out, '\\', '0')
+		case '\'':
+			out = append(out, '\\', '\'')
+		default:
+			if c < 0x20 || c == 0x7f {
+				out = append(out, '\\', 'u', '{', hexDigits[c>>4], hexDigits[c&0xf], '}')
+				continue
+			}
+			out = append(out, c)
+		}
+	}
+	out = append(out, '"')
+	return string(out)
 }
 
 // A Handle is one open image, the Swift runtime state that goes with it,
@@ -741,6 +793,7 @@ type Handle struct {
 	symURLQueryGetter                                                                                                               uintptr
 	symURLFragmentGetter                                                                                                            uintptr
 	symURLHasDirectoryPathGetter                                                                                                    uintptr
+	symURLPathComponentsGetter                                                                                                      uintptr
 	symURLLastPathComponentGetter                                                                                                   uintptr
 	symURLPathExtensionGetter                                                                                                       uintptr
 	symURLStandardizedGetter                                                                                                        uintptr
@@ -843,6 +896,7 @@ type Handle struct {
 	symUUIDDescriptionGetter                                                                                                        uintptr
 	symUUIDDebugDescriptionGetter                                                                                                   uintptr
 	symUUIDHashValueGetter                                                                                                          uintptr
+	arrayBuilderString                                                                                                              *swiftarray.Builder
 }
 
 // handleGen hands out one generation per open. A generation is never
@@ -881,6 +935,10 @@ func Open(path string) (*Handle, error) {
 		if sym == "swift_errorRelease" {
 			return nil, fmt.Errorf("foundation: open Swift runtime: swift_errorRelease is not exported, so a thrown error's box could not be released")
 		}
+	}
+	lib.arrayBuilderString, err = swiftarray.NewBuilder("SS")
+	if err != nil {
+		return nil, fmt.Errorf("foundation: Array element metadata: %w", err)
 	}
 	for _, s := range []struct {
 		name string
@@ -1552,6 +1610,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV5querySSSgvg", &lib.symURLQueryGetter},
 		{"$s10Foundation3URLV8fragmentSSSgvg", &lib.symURLFragmentGetter},
 		{"$s10Foundation3URLV16hasDirectoryPathSbvg", &lib.symURLHasDirectoryPathGetter},
+		{"$s10Foundation3URLV14pathComponentsSaySSGvg", &lib.symURLPathComponentsGetter},
 		{"$s10Foundation3URLV17lastPathComponentSSvg", &lib.symURLLastPathComponentGetter},
 		{"$s10Foundation3URLV13pathExtensionSSvg", &lib.symURLPathExtensionGetter},
 		{"$s10Foundation3URLV12standardizedACvg", &lib.symURLStandardizedGetter},
@@ -6085,6 +6144,12 @@ var planURLHasDirectoryPathGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLPathComponentsGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV14pathComponentsSaySSGvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planURLLastPathComponentGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV17lastPathComponentSSvg",
 	Self:   swiftcall.SelfPointer,
@@ -9266,6 +9331,40 @@ func (v *URLFormatStyleHostDisplayOption) Close() error {
 	err := v.value.Destroy()
 	v.value = nil
 	return err
+}
+
+// arrayReadString copies the elements of a Swift [Swift.String] into Go memory. The
+// copy is independent of the Swift value and stays valid after its release.
+func arrayReadString(v swiftarray.Value) ([]string, error) {
+	n, err := v.Count()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, n)
+	for i := range out {
+		p, err := v.Element(i)
+		if err != nil {
+			return nil, err
+		}
+		sv := *(*swiftstring.String)(p)
+		out[i], err = sv.GoString()
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// swiftArrayString renders a [Swift.String] the way Swift's print does.
+func swiftArrayString(v []string) string {
+	out := "["
+	for i, e := range v {
+		if i > 0 {
+			out += ", "
+		}
+		out += swiftStringQuoted(e)
+	}
+	return out + "]"
 }
 
 // TermOfAddressNeutral reads the static property Foundation.TermOfAddress.neutral.
@@ -26701,6 +26800,26 @@ func (v *URL) HasDirectoryPath() (bool, error) {
 	return result.R1&1 != 0, nil
 }
 
+func (v *URL) PathComponents() ([]string, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	result, err := planURLPathComponentsGetter.Execute(v.lib.symURLPathComponentsGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return nil, err
+	}
+	ret := v.lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, err
+	}
+	if err := ret.Release(); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (v *URL) LastPathComponent() (string, error) {
 	if err := v.check(nil); err != nil {
 		return "", err
@@ -33585,7 +33704,6 @@ func (v *UUID) Close() error {
 //	path: property accessor is unresolved or unsupported
 //	path: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	path: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
-//	pathComponents: unsupported property type
 //	pattern: unsupported-shape: member of extension Swift.Duration; nested extension
 //	percent: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	percent: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -33776,7 +33894,7 @@ func (v *UUID) Close() error {
 //	receive: generic-runtime: conformance requirement S : Combine.Subscriber; no witness table is acquired
 //	receive: generic-runtime: same-type requirement Value == S.Input; no substitution map is formed
 //	receive: unsupported-shape: member of extension Foundation.URLSessionWebSocketTask; extension target is missing or ambiguous
-//	recoveryOptions: unsupported property type
+//	recoveryOptions: property accessor is unresolved or unsupported
 //	recoverySuggestion: property accessor is unresolved or unsupported
 //	recoverySuggestion: unsupported-shape: member of extension Foundation.LocalizedError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	recurrences: receiver method is ambiguous or unsupported

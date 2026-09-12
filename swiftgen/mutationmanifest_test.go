@@ -903,6 +903,15 @@ var mutationManifest = []manifestEntry{
 		anchor: `Hidden:       []string{"receiver-metadata", "receiver-witness", "style-metadata", "style-witness"}`},
 	{name: "the shadow color temporary is not destroyed", test: "TestS1GeneratedCallPlanTeeth", gate: "TestS1DestroyGate", nullControl: "runTreeMutationTeeth",
 		anchor: "\treturn v.modify(\"shadow\""},
+	// TestV1FoundationURLPathComponents (foundationurl_stringarray_teeth_darwin_test.go)
+	{name: "element stride 8 instead of the value witness table's 16", test: "TestV1FoundationURLPathComponents", gate: "runStringArrayChild", nullControl: "TestV1FoundationURLPathComponents",
+		anchor: "p, err := v.Element(0)"},
+	{name: "one element short of the buffer's own count", test: "TestV1FoundationURLPathComponents", gate: "runStringArrayChild", nullControl: "TestV1FoundationURLPathComponents",
+		anchor: "out := make([]string, n-1)"},
+	{name: "result read from x1 instead of x0", test: "TestV1FoundationURLPathComponents", gate: "runStringArrayChild", nullControl: "TestV1FoundationURLPathComponents",
+		anchor: "v.lib.arrayBuilderString.Wrap(result.R2)"},
+	{name: "getter symbol mangled for [Int] instead of [String]", test: "TestV1FoundationURLPathComponents", gate: "runStringArrayChild", nullControl: "TestV1FoundationURLPathComponents",
+		anchor: "pathComponentsSaySiGvg\", &lib.sym"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child

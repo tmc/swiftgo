@@ -108,6 +108,16 @@ func receiverGoType(spelling string) (string, bool) {
 //   - OptionalFloat32 is Swift.Float?: five bytes packed in ONE word, the
 //     Float's bits in the low four and the tag in byte 4 (.none is
 //     0x1_0000_0000). Same measurement.
+//   - []string is [Swift.String]: ONE integer word in x0 addressing the
+//     reference-counted buffer, with no indirect result, the element count
+//     inside that buffer at +16, and the element stride read from String's own
+//     value witness table (16). The getter answers it at +1, so the caller
+//     owes one release. Measured with swiftc -O -emit-assembly on
+//     `u.pathComponents.count`, which compiles to `bl
+//     _$s10Foundation3URLV14pathComponentsSaySSGvg; ldr x19, [x0, #16]; bl
+//     _swift_bridgeObjectRelease`, and read back through swiftarray in both
+//     the released and the deliberately-leaking arm. See
+//     [Generator.arrayShape]; an Array-of-String PARAMETER stays refused.
 func propertyGoType(spelling string) (string, bool) {
 	if t, ok := receiverGoType(spelling); ok {
 		return t, true
@@ -123,6 +133,8 @@ func propertyGoType(spelling string) (string, bool) {
 		return "OptionalFloat64", true
 	case "Swift.Float?", "Float?":
 		return "OptionalFloat32", true
+	case "[Swift.String]", "[String]":
+		return "[]string", true
 	}
 	return "", false
 }
@@ -161,6 +173,23 @@ func (g *Generator) propertyEnumShape(spelling string) (shape, bool) {
 	return shape{}, false
 }
 
+// propertyArrayShape is the second property lowering propertyGoType names
+// from the spelling but the emitter cannot emit from the name alone: an Array
+// whose element is a String. The shape carries the element's mangled name,
+// which is what resolves the Array metadata and the element's value witness
+// table at Open, and the emitters key the generated Builder and reader off it.
+//
+// It answers only for a String element. An Array of Int or Double reaches a
+// receiver property nowhere in the SDK this measured, and admitting one here
+// would emit a reader whose element decode nothing observed on that path.
+func (g *Generator) propertyArrayShape(spelling string) (shape, bool) {
+	s, reason := g.shapeOf(strings.TrimSpace(spelling))
+	if reason != "" || s.kind != shapeArray || s.elems[0].kind != shapeString {
+		return shape{}, false
+	}
+	return s, true
+}
+
 // propertyGoTypeSupported reports whether the Go type returned by
 // [propertyGoType] is in the supported scalar, string, or optional result set
 // for property bindings and receiver properties.
@@ -170,7 +199,7 @@ func propertyGoTypeSupported(goResult string) bool {
 		"uint", "uint64", "uint32", "uint16", "uint8",
 		"string", "bool", "float64", "float32",
 		"OptionalInt", "OptionalString", "OptionalBool",
-		"OptionalFloat64", "OptionalFloat32":
+		"OptionalFloat64", "OptionalFloat32", "[]string":
 		return true
 	default:
 		return false
@@ -294,6 +323,14 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 			Self:   swiftcall.SelfPointer,
 			Result: resultSpec,
 		},
+	}
+	// The Array shape travels on the binding rather than being recomputed
+	// from the spelling in each emitter: the package-level Builder walk has
+	// no Generator in hand, and two answers to the same question are two
+	// places for them to differ. SubscriptBinding.boundsCount is the same
+	// arrangement.
+	if s, ok := g.propertyArrayShape(d.Results[0]); ok {
+		pb.arrayShape = s
 	}
 	if isEnum || goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalString" || goResult == "OptionalBool" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
 		// Setters for unmeasured scalar widths stay unmeasured, and so

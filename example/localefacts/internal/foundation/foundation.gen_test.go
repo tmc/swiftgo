@@ -1926,6 +1926,28 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
@@ -2133,6 +2155,21 @@ func swiftVerifyURLHasDirectoryPath(a0 string) string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPathComponents(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLLastPathComponent(a0 string) string {
@@ -2449,6 +2486,28 @@ func swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath(a0 string) string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedPathComponents(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyOwnedPropertyURLStandardizedLastPathComponent(a0 string) string {
@@ -2779,6 +2838,28 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath(a0 string) s
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent(a0 string) string {
@@ -4667,6 +4748,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "currentDirectory.hasDirectoryPath", Swift: "Foundation.URL.currentDirectory().hasDirectoryPath", Go: func() string { return swiftVerifyURLCurrentDirectoryHasDirectoryPath() }},
 		{Name: "currentDirectory.hasDirectoryPath", Swift: "Foundation.URL.currentDirectory().hasDirectoryPath", Go: func() string { return swiftVerifyURLCurrentDirectoryHasDirectoryPath() }},
 		{Name: "currentDirectory.hasDirectoryPath", Swift: "Foundation.URL.currentDirectory().hasDirectoryPath", Go: func() string { return swiftVerifyURLCurrentDirectoryHasDirectoryPath() }},
+		{Name: "currentDirectory.pathComponents", Swift: "Foundation.URL.currentDirectory().pathComponents", Go: func() string { return swiftVerifyURLCurrentDirectoryPathComponents() }},
+		{Name: "currentDirectory.pathComponents", Swift: "Foundation.URL.currentDirectory().pathComponents", Go: func() string { return swiftVerifyURLCurrentDirectoryPathComponents() }},
+		{Name: "currentDirectory.pathComponents", Swift: "Foundation.URL.currentDirectory().pathComponents", Go: func() string { return swiftVerifyURLCurrentDirectoryPathComponents() }},
+		{Name: "currentDirectory.pathComponents", Swift: "Foundation.URL.currentDirectory().pathComponents", Go: func() string { return swiftVerifyURLCurrentDirectoryPathComponents() }},
+		{Name: "currentDirectory.pathComponents", Swift: "Foundation.URL.currentDirectory().pathComponents", Go: func() string { return swiftVerifyURLCurrentDirectoryPathComponents() }},
+		{Name: "currentDirectory.pathComponents", Swift: "Foundation.URL.currentDirectory().pathComponents", Go: func() string { return swiftVerifyURLCurrentDirectoryPathComponents() }},
 		{Name: "currentDirectory.lastPathComponent", Swift: "Foundation.URL.currentDirectory().lastPathComponent", Go: func() string { return swiftVerifyURLCurrentDirectoryLastPathComponent() }},
 		{Name: "currentDirectory.lastPathComponent", Swift: "Foundation.URL.currentDirectory().lastPathComponent", Go: func() string { return swiftVerifyURLCurrentDirectoryLastPathComponent() }},
 		{Name: "currentDirectory.lastPathComponent", Swift: "Foundation.URL.currentDirectory().lastPathComponent", Go: func() string { return swiftVerifyURLCurrentDirectoryLastPathComponent() }},
@@ -4692,6 +4779,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "homeDirectory.query", Swift: "Foundation.URL.homeDirectory.query", Go: func() string { return swiftVerifyURLHomeDirectoryQuery() }},
 		{Name: "homeDirectory.fragment", Swift: "Foundation.URL.homeDirectory.fragment", Go: func() string { return swiftVerifyURLHomeDirectoryFragment() }},
 		{Name: "homeDirectory.hasDirectoryPath", Swift: "Foundation.URL.homeDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLHomeDirectoryHasDirectoryPath() }},
+		{Name: "homeDirectory.pathComponents", Swift: "Foundation.URL.homeDirectory.pathComponents", Go: func() string { return swiftVerifyURLHomeDirectoryPathComponents() }},
 		{Name: "homeDirectory.lastPathComponent", Swift: "Foundation.URL.homeDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLHomeDirectoryLastPathComponent() }},
 		{Name: "homeDirectory.pathExtension", Swift: "Foundation.URL.homeDirectory.pathExtension", Go: func() string { return swiftVerifyURLHomeDirectoryPathExtension() }},
 		{Name: "temporaryDirectory.absoluteString", Swift: "Foundation.URL.temporaryDirectory.absoluteString", Go: func() string { return swiftVerifyURLTemporaryDirectoryAbsoluteString() }},
@@ -4707,6 +4795,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "temporaryDirectory.query", Swift: "Foundation.URL.temporaryDirectory.query", Go: func() string { return swiftVerifyURLTemporaryDirectoryQuery() }},
 		{Name: "temporaryDirectory.fragment", Swift: "Foundation.URL.temporaryDirectory.fragment", Go: func() string { return swiftVerifyURLTemporaryDirectoryFragment() }},
 		{Name: "temporaryDirectory.hasDirectoryPath", Swift: "Foundation.URL.temporaryDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLTemporaryDirectoryHasDirectoryPath() }},
+		{Name: "temporaryDirectory.pathComponents", Swift: "Foundation.URL.temporaryDirectory.pathComponents", Go: func() string { return swiftVerifyURLTemporaryDirectoryPathComponents() }},
 		{Name: "temporaryDirectory.lastPathComponent", Swift: "Foundation.URL.temporaryDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLTemporaryDirectoryLastPathComponent() }},
 		{Name: "temporaryDirectory.pathExtension", Swift: "Foundation.URL.temporaryDirectory.pathExtension", Go: func() string { return swiftVerifyURLTemporaryDirectoryPathExtension() }},
 		{Name: "cachesDirectory.absoluteString", Swift: "Foundation.URL.cachesDirectory.absoluteString", Go: func() string { return swiftVerifyURLCachesDirectoryAbsoluteString() }},
@@ -4722,6 +4811,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "cachesDirectory.query", Swift: "Foundation.URL.cachesDirectory.query", Go: func() string { return swiftVerifyURLCachesDirectoryQuery() }},
 		{Name: "cachesDirectory.fragment", Swift: "Foundation.URL.cachesDirectory.fragment", Go: func() string { return swiftVerifyURLCachesDirectoryFragment() }},
 		{Name: "cachesDirectory.hasDirectoryPath", Swift: "Foundation.URL.cachesDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLCachesDirectoryHasDirectoryPath() }},
+		{Name: "cachesDirectory.pathComponents", Swift: "Foundation.URL.cachesDirectory.pathComponents", Go: func() string { return swiftVerifyURLCachesDirectoryPathComponents() }},
 		{Name: "cachesDirectory.lastPathComponent", Swift: "Foundation.URL.cachesDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLCachesDirectoryLastPathComponent() }},
 		{Name: "cachesDirectory.pathExtension", Swift: "Foundation.URL.cachesDirectory.pathExtension", Go: func() string { return swiftVerifyURLCachesDirectoryPathExtension() }},
 		{Name: "applicationDirectory.absoluteString", Swift: "Foundation.URL.applicationDirectory.absoluteString", Go: func() string { return swiftVerifyURLApplicationDirectoryAbsoluteString() }},
@@ -4737,6 +4827,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "applicationDirectory.query", Swift: "Foundation.URL.applicationDirectory.query", Go: func() string { return swiftVerifyURLApplicationDirectoryQuery() }},
 		{Name: "applicationDirectory.fragment", Swift: "Foundation.URL.applicationDirectory.fragment", Go: func() string { return swiftVerifyURLApplicationDirectoryFragment() }},
 		{Name: "applicationDirectory.hasDirectoryPath", Swift: "Foundation.URL.applicationDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLApplicationDirectoryHasDirectoryPath() }},
+		{Name: "applicationDirectory.pathComponents", Swift: "Foundation.URL.applicationDirectory.pathComponents", Go: func() string { return swiftVerifyURLApplicationDirectoryPathComponents() }},
 		{Name: "applicationDirectory.lastPathComponent", Swift: "Foundation.URL.applicationDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLApplicationDirectoryLastPathComponent() }},
 		{Name: "applicationDirectory.pathExtension", Swift: "Foundation.URL.applicationDirectory.pathExtension", Go: func() string { return swiftVerifyURLApplicationDirectoryPathExtension() }},
 		{Name: "libraryDirectory.absoluteString", Swift: "Foundation.URL.libraryDirectory.absoluteString", Go: func() string { return swiftVerifyURLLibraryDirectoryAbsoluteString() }},
@@ -4752,6 +4843,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "libraryDirectory.query", Swift: "Foundation.URL.libraryDirectory.query", Go: func() string { return swiftVerifyURLLibraryDirectoryQuery() }},
 		{Name: "libraryDirectory.fragment", Swift: "Foundation.URL.libraryDirectory.fragment", Go: func() string { return swiftVerifyURLLibraryDirectoryFragment() }},
 		{Name: "libraryDirectory.hasDirectoryPath", Swift: "Foundation.URL.libraryDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLLibraryDirectoryHasDirectoryPath() }},
+		{Name: "libraryDirectory.pathComponents", Swift: "Foundation.URL.libraryDirectory.pathComponents", Go: func() string { return swiftVerifyURLLibraryDirectoryPathComponents() }},
 		{Name: "libraryDirectory.lastPathComponent", Swift: "Foundation.URL.libraryDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLLibraryDirectoryLastPathComponent() }},
 		{Name: "libraryDirectory.pathExtension", Swift: "Foundation.URL.libraryDirectory.pathExtension", Go: func() string { return swiftVerifyURLLibraryDirectoryPathExtension() }},
 		{Name: "userDirectory.absoluteString", Swift: "Foundation.URL.userDirectory.absoluteString", Go: func() string { return swiftVerifyURLUserDirectoryAbsoluteString() }},
@@ -4767,6 +4859,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "userDirectory.query", Swift: "Foundation.URL.userDirectory.query", Go: func() string { return swiftVerifyURLUserDirectoryQuery() }},
 		{Name: "userDirectory.fragment", Swift: "Foundation.URL.userDirectory.fragment", Go: func() string { return swiftVerifyURLUserDirectoryFragment() }},
 		{Name: "userDirectory.hasDirectoryPath", Swift: "Foundation.URL.userDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLUserDirectoryHasDirectoryPath() }},
+		{Name: "userDirectory.pathComponents", Swift: "Foundation.URL.userDirectory.pathComponents", Go: func() string { return swiftVerifyURLUserDirectoryPathComponents() }},
 		{Name: "userDirectory.lastPathComponent", Swift: "Foundation.URL.userDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLUserDirectoryLastPathComponent() }},
 		{Name: "userDirectory.pathExtension", Swift: "Foundation.URL.userDirectory.pathExtension", Go: func() string { return swiftVerifyURLUserDirectoryPathExtension() }},
 		{Name: "documentsDirectory.absoluteString", Swift: "Foundation.URL.documentsDirectory.absoluteString", Go: func() string { return swiftVerifyURLDocumentsDirectoryAbsoluteString() }},
@@ -4782,6 +4875,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "documentsDirectory.query", Swift: "Foundation.URL.documentsDirectory.query", Go: func() string { return swiftVerifyURLDocumentsDirectoryQuery() }},
 		{Name: "documentsDirectory.fragment", Swift: "Foundation.URL.documentsDirectory.fragment", Go: func() string { return swiftVerifyURLDocumentsDirectoryFragment() }},
 		{Name: "documentsDirectory.hasDirectoryPath", Swift: "Foundation.URL.documentsDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLDocumentsDirectoryHasDirectoryPath() }},
+		{Name: "documentsDirectory.pathComponents", Swift: "Foundation.URL.documentsDirectory.pathComponents", Go: func() string { return swiftVerifyURLDocumentsDirectoryPathComponents() }},
 		{Name: "documentsDirectory.lastPathComponent", Swift: "Foundation.URL.documentsDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLDocumentsDirectoryLastPathComponent() }},
 		{Name: "documentsDirectory.pathExtension", Swift: "Foundation.URL.documentsDirectory.pathExtension", Go: func() string { return swiftVerifyURLDocumentsDirectoryPathExtension() }},
 		{Name: "desktopDirectory.absoluteString", Swift: "Foundation.URL.desktopDirectory.absoluteString", Go: func() string { return swiftVerifyURLDesktopDirectoryAbsoluteString() }},
@@ -4797,6 +4891,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "desktopDirectory.query", Swift: "Foundation.URL.desktopDirectory.query", Go: func() string { return swiftVerifyURLDesktopDirectoryQuery() }},
 		{Name: "desktopDirectory.fragment", Swift: "Foundation.URL.desktopDirectory.fragment", Go: func() string { return swiftVerifyURLDesktopDirectoryFragment() }},
 		{Name: "desktopDirectory.hasDirectoryPath", Swift: "Foundation.URL.desktopDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLDesktopDirectoryHasDirectoryPath() }},
+		{Name: "desktopDirectory.pathComponents", Swift: "Foundation.URL.desktopDirectory.pathComponents", Go: func() string { return swiftVerifyURLDesktopDirectoryPathComponents() }},
 		{Name: "desktopDirectory.lastPathComponent", Swift: "Foundation.URL.desktopDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLDesktopDirectoryLastPathComponent() }},
 		{Name: "desktopDirectory.pathExtension", Swift: "Foundation.URL.desktopDirectory.pathExtension", Go: func() string { return swiftVerifyURLDesktopDirectoryPathExtension() }},
 		{Name: "applicationSupportDirectory.absoluteString", Swift: "Foundation.URL.applicationSupportDirectory.absoluteString", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryAbsoluteString() }},
@@ -4812,6 +4907,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "applicationSupportDirectory.query", Swift: "Foundation.URL.applicationSupportDirectory.query", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryQuery() }},
 		{Name: "applicationSupportDirectory.fragment", Swift: "Foundation.URL.applicationSupportDirectory.fragment", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryFragment() }},
 		{Name: "applicationSupportDirectory.hasDirectoryPath", Swift: "Foundation.URL.applicationSupportDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryHasDirectoryPath() }},
+		{Name: "applicationSupportDirectory.pathComponents", Swift: "Foundation.URL.applicationSupportDirectory.pathComponents", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryPathComponents() }},
 		{Name: "applicationSupportDirectory.lastPathComponent", Swift: "Foundation.URL.applicationSupportDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryLastPathComponent() }},
 		{Name: "applicationSupportDirectory.pathExtension", Swift: "Foundation.URL.applicationSupportDirectory.pathExtension", Go: func() string { return swiftVerifyURLApplicationSupportDirectoryPathExtension() }},
 		{Name: "downloadsDirectory.absoluteString", Swift: "Foundation.URL.downloadsDirectory.absoluteString", Go: func() string { return swiftVerifyURLDownloadsDirectoryAbsoluteString() }},
@@ -4827,6 +4923,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "downloadsDirectory.query", Swift: "Foundation.URL.downloadsDirectory.query", Go: func() string { return swiftVerifyURLDownloadsDirectoryQuery() }},
 		{Name: "downloadsDirectory.fragment", Swift: "Foundation.URL.downloadsDirectory.fragment", Go: func() string { return swiftVerifyURLDownloadsDirectoryFragment() }},
 		{Name: "downloadsDirectory.hasDirectoryPath", Swift: "Foundation.URL.downloadsDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLDownloadsDirectoryHasDirectoryPath() }},
+		{Name: "downloadsDirectory.pathComponents", Swift: "Foundation.URL.downloadsDirectory.pathComponents", Go: func() string { return swiftVerifyURLDownloadsDirectoryPathComponents() }},
 		{Name: "downloadsDirectory.lastPathComponent", Swift: "Foundation.URL.downloadsDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLDownloadsDirectoryLastPathComponent() }},
 		{Name: "downloadsDirectory.pathExtension", Swift: "Foundation.URL.downloadsDirectory.pathExtension", Go: func() string { return swiftVerifyURLDownloadsDirectoryPathExtension() }},
 		{Name: "moviesDirectory.absoluteString", Swift: "Foundation.URL.moviesDirectory.absoluteString", Go: func() string { return swiftVerifyURLMoviesDirectoryAbsoluteString() }},
@@ -4842,6 +4939,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "moviesDirectory.query", Swift: "Foundation.URL.moviesDirectory.query", Go: func() string { return swiftVerifyURLMoviesDirectoryQuery() }},
 		{Name: "moviesDirectory.fragment", Swift: "Foundation.URL.moviesDirectory.fragment", Go: func() string { return swiftVerifyURLMoviesDirectoryFragment() }},
 		{Name: "moviesDirectory.hasDirectoryPath", Swift: "Foundation.URL.moviesDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLMoviesDirectoryHasDirectoryPath() }},
+		{Name: "moviesDirectory.pathComponents", Swift: "Foundation.URL.moviesDirectory.pathComponents", Go: func() string { return swiftVerifyURLMoviesDirectoryPathComponents() }},
 		{Name: "moviesDirectory.lastPathComponent", Swift: "Foundation.URL.moviesDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLMoviesDirectoryLastPathComponent() }},
 		{Name: "moviesDirectory.pathExtension", Swift: "Foundation.URL.moviesDirectory.pathExtension", Go: func() string { return swiftVerifyURLMoviesDirectoryPathExtension() }},
 		{Name: "musicDirectory.absoluteString", Swift: "Foundation.URL.musicDirectory.absoluteString", Go: func() string { return swiftVerifyURLMusicDirectoryAbsoluteString() }},
@@ -4857,6 +4955,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "musicDirectory.query", Swift: "Foundation.URL.musicDirectory.query", Go: func() string { return swiftVerifyURLMusicDirectoryQuery() }},
 		{Name: "musicDirectory.fragment", Swift: "Foundation.URL.musicDirectory.fragment", Go: func() string { return swiftVerifyURLMusicDirectoryFragment() }},
 		{Name: "musicDirectory.hasDirectoryPath", Swift: "Foundation.URL.musicDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLMusicDirectoryHasDirectoryPath() }},
+		{Name: "musicDirectory.pathComponents", Swift: "Foundation.URL.musicDirectory.pathComponents", Go: func() string { return swiftVerifyURLMusicDirectoryPathComponents() }},
 		{Name: "musicDirectory.lastPathComponent", Swift: "Foundation.URL.musicDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLMusicDirectoryLastPathComponent() }},
 		{Name: "musicDirectory.pathExtension", Swift: "Foundation.URL.musicDirectory.pathExtension", Go: func() string { return swiftVerifyURLMusicDirectoryPathExtension() }},
 		{Name: "picturesDirectory.absoluteString", Swift: "Foundation.URL.picturesDirectory.absoluteString", Go: func() string { return swiftVerifyURLPicturesDirectoryAbsoluteString() }},
@@ -4872,6 +4971,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "picturesDirectory.query", Swift: "Foundation.URL.picturesDirectory.query", Go: func() string { return swiftVerifyURLPicturesDirectoryQuery() }},
 		{Name: "picturesDirectory.fragment", Swift: "Foundation.URL.picturesDirectory.fragment", Go: func() string { return swiftVerifyURLPicturesDirectoryFragment() }},
 		{Name: "picturesDirectory.hasDirectoryPath", Swift: "Foundation.URL.picturesDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLPicturesDirectoryHasDirectoryPath() }},
+		{Name: "picturesDirectory.pathComponents", Swift: "Foundation.URL.picturesDirectory.pathComponents", Go: func() string { return swiftVerifyURLPicturesDirectoryPathComponents() }},
 		{Name: "picturesDirectory.lastPathComponent", Swift: "Foundation.URL.picturesDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLPicturesDirectoryLastPathComponent() }},
 		{Name: "picturesDirectory.pathExtension", Swift: "Foundation.URL.picturesDirectory.pathExtension", Go: func() string { return swiftVerifyURLPicturesDirectoryPathExtension() }},
 		{Name: "sharedPublicDirectory.absoluteString", Swift: "Foundation.URL.sharedPublicDirectory.absoluteString", Go: func() string { return swiftVerifyURLSharedPublicDirectoryAbsoluteString() }},
@@ -4887,6 +4987,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "sharedPublicDirectory.query", Swift: "Foundation.URL.sharedPublicDirectory.query", Go: func() string { return swiftVerifyURLSharedPublicDirectoryQuery() }},
 		{Name: "sharedPublicDirectory.fragment", Swift: "Foundation.URL.sharedPublicDirectory.fragment", Go: func() string { return swiftVerifyURLSharedPublicDirectoryFragment() }},
 		{Name: "sharedPublicDirectory.hasDirectoryPath", Swift: "Foundation.URL.sharedPublicDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLSharedPublicDirectoryHasDirectoryPath() }},
+		{Name: "sharedPublicDirectory.pathComponents", Swift: "Foundation.URL.sharedPublicDirectory.pathComponents", Go: func() string { return swiftVerifyURLSharedPublicDirectoryPathComponents() }},
 		{Name: "sharedPublicDirectory.lastPathComponent", Swift: "Foundation.URL.sharedPublicDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLSharedPublicDirectoryLastPathComponent() }},
 		{Name: "sharedPublicDirectory.pathExtension", Swift: "Foundation.URL.sharedPublicDirectory.pathExtension", Go: func() string { return swiftVerifyURLSharedPublicDirectoryPathExtension() }},
 		{Name: "trashDirectory.absoluteString", Swift: "Foundation.URL.trashDirectory.absoluteString", Go: func() string { return swiftVerifyURLTrashDirectoryAbsoluteString() }},
@@ -4902,6 +5003,7 @@ func TestDifferential(t *testing.T) {
 		{Name: "trashDirectory.query", Swift: "Foundation.URL.trashDirectory.query", Go: func() string { return swiftVerifyURLTrashDirectoryQuery() }},
 		{Name: "trashDirectory.fragment", Swift: "Foundation.URL.trashDirectory.fragment", Go: func() string { return swiftVerifyURLTrashDirectoryFragment() }},
 		{Name: "trashDirectory.hasDirectoryPath", Swift: "Foundation.URL.trashDirectory.hasDirectoryPath", Go: func() string { return swiftVerifyURLTrashDirectoryHasDirectoryPath() }},
+		{Name: "trashDirectory.pathComponents", Swift: "Foundation.URL.trashDirectory.pathComponents", Go: func() string { return swiftVerifyURLTrashDirectoryPathComponents() }},
 		{Name: "trashDirectory.lastPathComponent", Swift: "Foundation.URL.trashDirectory.lastPathComponent", Go: func() string { return swiftVerifyURLTrashDirectoryLastPathComponent() }},
 		{Name: "trashDirectory.pathExtension", Swift: "Foundation.URL.trashDirectory.pathExtension", Go: func() string { return swiftVerifyURLTrashDirectoryPathExtension() }},
 		{
@@ -5750,34 +5852,34 @@ func TestDifferential(t *testing.T) {
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/0",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/1",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
 			Go: func() string {
 				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
 			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/2",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/private/var/tmp\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/private/var/tmp\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/private/var/tmp") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/3",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/3/leaf.dat\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/3/leaf.dat\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/3/leaf.dat") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/4",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
 			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/5",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)\" }()",
 			Go: func() string {
 				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
 			},
@@ -5932,6 +6034,16 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.hasDirectoryPath", Go: func() string {
 			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("/usr/share/a long component name/file.txt")
 		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/private/var/tmp") }},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/tmp/3/leaf.dat") }},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
 		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/tmp/swiftgo-v1") }},
 		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.lastPathComponent", Go: func() string {
 			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/usr/share/a long component name/file.txt")
@@ -6025,6 +6137,16 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/tmp/swiftgo-v1")) }},
 		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hasDirectoryPath", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/tmp/swiftgo-v1")) }},
+		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/private/var/tmp")) }},
+		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/tmp/3/leaf.dat")) }},
+		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/tmp/swiftgo-v1")) }},
+		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("/usr/share/a long component name/file.txt"))
 		}},
 		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").lastPathComponent", Go: func() string { return fmt.Sprint(swiftVerifyURLLastPathComponent("/tmp/swiftgo-v1")) }},
 		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").lastPathComponent", Go: func() string {
@@ -6175,6 +6297,16 @@ func TestDifferential(t *testing.T) {
 		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/tmp/swiftgo-v1") }},
 		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.hasDirectoryPath", Go: func() string {
 			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/private/var/tmp") }},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/tmp/3/leaf.dat") }},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/usr/share/a long component name/file.txt")
 		}},
 		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("/tmp/swiftgo-v1") }},
 		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.lastPathComponent", Go: func() string {
@@ -6333,6 +6465,16 @@ func TestDifferential(t *testing.T) {
 		}},
 		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.hasDirectoryPath", Go: func() string {
 			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/private/var/tmp") }},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/tmp/3/leaf.dat") }},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/tmp/swiftgo-v1") }},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/usr/share/a long component name/file.txt")
 		}},
 		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.lastPathComponent", Go: func() string {
 			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("/tmp/swiftgo-v1")
@@ -10256,6 +10398,21 @@ func swiftVerifyURLCurrentDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLCurrentDirectoryPathComponents() string {
+	v, err := lib.URLCurrentDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLCurrentDirectoryLastPathComponent() string {
 	v, err := lib.URLCurrentDirectory()
 	if err != nil {
@@ -10494,6 +10651,21 @@ func swiftVerifyURLHomeDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryPathComponents() string {
+	v, err := lib.URLHomeDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLHomeDirectoryLastPathComponent() string {
@@ -10736,6 +10908,21 @@ func swiftVerifyURLTemporaryDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLTemporaryDirectoryPathComponents() string {
+	v, err := lib.URLTemporaryDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLTemporaryDirectoryLastPathComponent() string {
 	v, err := lib.URLTemporaryDirectory()
 	if err != nil {
@@ -10974,6 +11161,21 @@ func swiftVerifyURLCachesDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLCachesDirectoryPathComponents() string {
+	v, err := lib.URLCachesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLCachesDirectoryLastPathComponent() string {
@@ -11216,6 +11418,21 @@ func swiftVerifyURLApplicationDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLApplicationDirectoryPathComponents() string {
+	v, err := lib.URLApplicationDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLApplicationDirectoryLastPathComponent() string {
 	v, err := lib.URLApplicationDirectory()
 	if err != nil {
@@ -11454,6 +11671,21 @@ func swiftVerifyURLLibraryDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLLibraryDirectoryPathComponents() string {
+	v, err := lib.URLLibraryDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLLibraryDirectoryLastPathComponent() string {
@@ -11696,6 +11928,21 @@ func swiftVerifyURLUserDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLUserDirectoryPathComponents() string {
+	v, err := lib.URLUserDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLUserDirectoryLastPathComponent() string {
 	v, err := lib.URLUserDirectory()
 	if err != nil {
@@ -11934,6 +12181,21 @@ func swiftVerifyURLDocumentsDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDocumentsDirectoryPathComponents() string {
+	v, err := lib.URLDocumentsDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLDocumentsDirectoryLastPathComponent() string {
@@ -12176,6 +12438,21 @@ func swiftVerifyURLDesktopDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLDesktopDirectoryPathComponents() string {
+	v, err := lib.URLDesktopDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLDesktopDirectoryLastPathComponent() string {
 	v, err := lib.URLDesktopDirectory()
 	if err != nil {
@@ -12414,6 +12691,21 @@ func swiftVerifyURLApplicationSupportDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLApplicationSupportDirectoryPathComponents() string {
+	v, err := lib.URLApplicationSupportDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLApplicationSupportDirectoryLastPathComponent() string {
@@ -12656,6 +12948,21 @@ func swiftVerifyURLDownloadsDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLDownloadsDirectoryPathComponents() string {
+	v, err := lib.URLDownloadsDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLDownloadsDirectoryLastPathComponent() string {
 	v, err := lib.URLDownloadsDirectory()
 	if err != nil {
@@ -12894,6 +13201,21 @@ func swiftVerifyURLMoviesDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLMoviesDirectoryPathComponents() string {
+	v, err := lib.URLMoviesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLMoviesDirectoryLastPathComponent() string {
@@ -13136,6 +13458,21 @@ func swiftVerifyURLMusicDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLMusicDirectoryPathComponents() string {
+	v, err := lib.URLMusicDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLMusicDirectoryLastPathComponent() string {
 	v, err := lib.URLMusicDirectory()
 	if err != nil {
@@ -13374,6 +13711,21 @@ func swiftVerifyURLPicturesDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPicturesDirectoryPathComponents() string {
+	v, err := lib.URLPicturesDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLPicturesDirectoryLastPathComponent() string {
@@ -13616,6 +13968,21 @@ func swiftVerifyURLSharedPublicDirectoryHasDirectoryPath() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLSharedPublicDirectoryPathComponents() string {
+	v, err := lib.URLSharedPublicDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLSharedPublicDirectoryLastPathComponent() string {
 	v, err := lib.URLSharedPublicDirectory()
 	if err != nil {
@@ -13854,6 +14221,21 @@ func swiftVerifyURLTrashDirectoryHasDirectoryPath() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLTrashDirectoryPathComponents() string {
+	v, err := lib.URLTrashDirectory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyURLTrashDirectoryLastPathComponent() string {
@@ -15842,18 +16224,22 @@ func verifyURLStopAccessingSecurityScopedResource(init0 string) string {
 	if err != nil {
 		panic(err)
 	}
-	w13, err := v.LastPathComponent()
+	w13, err := v.PathComponents()
 	if err != nil {
 		panic(err)
 	}
-	w14, err := v.PathExtension()
+	w14, err := v.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	w15, err := v.PathExtension()
 	if err != nil {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
 		panic(err)
 	}
-	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + fmt.Sprint(w13) + "|" + fmt.Sprint(w14)
+	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + swiftArrayString(w13) + "|" + fmt.Sprint(w14) + "|" + fmt.Sprint(w15)
 }
 
 func verifyURLComponentsHash() string {

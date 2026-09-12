@@ -213,6 +213,13 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		if s, ok := g.propertyEnumShape(property.SwiftType); ok {
 			zero, resultExpr = enumPropertyZero(s), enumPropertyResultExpr(s)
 		}
+		if property.arrayShape.kind == shapeArray {
+			// A slice, so the zero is nil and not "0".
+			// receiverResultExpr is deliberately left without an
+			// Array case: the subscript path shares it and returns
+			// a bare 0 on error, which no slice-typed member can.
+			zero, resultExpr = "nil", arrayPropertyResultExpr(property.arrayShape)
+		}
 		fmt.Fprintf(b, "func (v *%s) %s() (%s, error) {\n", typeName, property.GoName, typ)
 		fmt.Fprintf(b, "\tif err := v.check(nil); err != nil { return %s, err }\n", zero)
 		propertySelf, args := self, "nil"
