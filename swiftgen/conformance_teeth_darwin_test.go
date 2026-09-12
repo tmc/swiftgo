@@ -144,6 +144,26 @@ func TestT1cMetadataAndWitnessTeeth(t *testing.T) {
 		t.Fatalf("null control RED: the unmutated generated package does not pass its differential, so no mutation below proves anything:\n%s", out)
 	}
 
+	// Every green prefix must name a case the generator actually emits.
+	// The assertion each one backs is an absence, and an absence is
+	// satisfied by a prefix that matches nothing at all: emit_verify writes
+	// these names as SwiftName<substitutions>/row, so a change to that
+	// format would leave each green silently unmatchable and every
+	// anchoring check below permanently satisfied. Requiring the prefix in
+	// the clean package first is what makes the absence evidence.
+	clean, err := os.ReadFile(filepath.Join(cleanDir, "swiftfixture.gen_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cases {
+		if c.green == "" {
+			continue
+		}
+		if !strings.Contains(string(clean), c.green) {
+			t.Fatalf("the generated differential declares no case named %q, so the anchoring check for %q cannot fail", c.green, c.name)
+		}
+	}
+
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			out := mutateAndRun(t, c.old, c.new)

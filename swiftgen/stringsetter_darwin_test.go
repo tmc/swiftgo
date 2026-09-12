@@ -55,8 +55,14 @@ func TestS1StringSetterGeneratedConsumer(t *testing.T) {
 			t.Errorf("generated String setter path is missing %q", want)
 		}
 	}
-	if strings.Contains(generated, "func(v int) int") {
-		t.Fatal("generated String setter path emitted an Int callback")
+	// The Int spelling is taken from the emitter rather than written out
+	// here. This assertion is an absence, and an absence passes when its
+	// needle stops matching anything at all, so a copy of the spelling
+	// would go quiet the moment callbackLiteral changed the Int arm while
+	// leaving the String arm above it alone.
+	intCallback := shape{callbackFunc: "func(int) int"}.callbackLiteral()
+	if strings.Contains(generated, intCallback) {
+		t.Fatalf("generated String setter path emitted an Int callback %q", intCallback)
 	}
 	res.Files["generated_consumer_test.go"] = []byte(fmt.Sprintf(`package setterprep
 
