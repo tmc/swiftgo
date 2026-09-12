@@ -109,6 +109,84 @@ func (g *Generator) foundationDataBinding() (ReceiverBinding, bool) {
 	}, true
 }
 
+// cachedFoundationDataBinding is [Generator.foundationDataBinding] asked at
+// most once per generation. The walk is over every declaration, and the
+// result-direction admission asks about it once per candidate property.
+func (g *Generator) cachedFoundationDataBinding() (ReceiverBinding, bool) {
+	if !g.dataBindingDone {
+		g.dataBindingDone = true
+		if r, ok := g.foundationDataBinding(); ok {
+			g.dataBinding = &r
+		}
+	}
+	if g.dataBinding == nil {
+		return ReceiverBinding{}, false
+	}
+	return *g.dataBinding, true
+}
+
+// foundationDataResult is the measured Foundation.Data recipe for a member
+// that ANSWERS a Data, and the word count its result occupies.
+//
+// What is measured is Foundation.Data on macOS arm64 at two integer result
+// registers, not "a frozen struct comes back directly". Foundation prints
+//
+//	@inline(never) public func rep(_ u: URL) -> Data { u.dataRepresentation }
+//
+// and swiftc -Onone -emit-ir declares the callee
+//
+//	declare swiftcc { i64, i64 } @"$s10Foundation3URLV18dataRepresentationAA4DataVvg"(ptr noalias swiftself)
+//
+// with no sret parameter: two integer results returned directly, and one
+// swiftself pointer. That is the same class of compiler fact
+// TestDirectReceiverInitializer already reads for Data's own constructors,
+// whose plans carry the same two-word result, and the same two words
+// [ReceiverBinding.directSelfWords] hands back to Data's count getter.
+// docs/specs/foundation-data-direct-result-2026-09-12.md records the runtime
+// arms: reading the pair in the other order, or through the indirect-result
+// register, answers an empty Data rather than crashing.
+//
+// The admission is gated on foundationDataBinding, so it inherits that
+// recipe's Foundation/macos/arm64(e) header conditions and its five-symbol
+// probe, and it fires only when the *Data wrapper is emitted into the same
+// package -- without which the answer would have no Count to read and the
+// generated differential would compare nothing.
+func (g *Generator) foundationDataResult(spelling string) (OwnedValue, int, bool) {
+	if g.resolveAlias(spelling) != "Foundation.Data" {
+		return OwnedValue{}, 0, false
+	}
+	data, ok := g.cachedFoundationDataBinding()
+	if !ok {
+		return OwnedValue{}, 0, false
+	}
+	return OwnedValue{
+		TypeName:     data.TypeName,
+		GoName:       data.GoName,
+		Metadata:     data.Metadata,
+		MetadataPlan: data.MetadataPlan,
+	}, data.directSelfWords, true
+}
+
+// emitDirectResultGuard writes the check that the storage the answer's own
+// value witness table sized is the size the plan's word count claims. It
+// runs BEFORE the call, so a layout that disagrees is a refusal rather than
+// a call whose +1 answer is then dropped on the floor.
+func emitDirectResultGuard(b *bytes.Buffer, words int, typeVar, failure string) {
+	fmt.Fprintf(b, "\tif layout := %s.Layout(); layout.Size != %d || layout.Alignment > 8 { return nil, fmt.Errorf(%q, layout) }\n", typeVar, words*8, failure)
+}
+
+// emitDirectResultStore writes the words the call returned into the storage
+// the guard admitted. Both sites that read a value out of the result
+// registers -- an initializer and an owned-value property getter -- share
+// these two emitters, so the guard and the store cannot drift apart.
+func emitDirectResultStore(b *bytes.Buffer, words int, valueVar, resultVar string) {
+	fmt.Fprintf(b, "\t*(*[%d]uintptr)(%s.Pointer()) = [%d]uintptr{", words, valueVar, words)
+	for i := 1; i <= words; i++ {
+		fmt.Fprintf(b, "%s.R%d,", resultVar, i)
+	}
+	b.WriteString("}\n")
+}
+
 // emitDirectSelf appends the explicitly measured direct-self operands after
 // the explicit parameters. The plan places them; storage size does not.
 func emitDirectSelf(b *bytes.Buffer, words int) {

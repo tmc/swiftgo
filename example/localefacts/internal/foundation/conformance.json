@@ -199,6 +199,13 @@
       ]
     },
     {
+      "index": 195,
+      "identity": "Foundation.CharacterSet.bitmapRepresentation.getter",
+      "symbols": [
+        "$s10Foundation12CharacterSetV20bitmapRepresentationAA4DataVvg"
+      ]
+    },
+    {
       "index": 196,
       "identity": "Foundation.CharacterSet.inverted.getter",
       "symbols": [
@@ -2663,6 +2670,13 @@
       "identity": "Foundation.URL.init(fileURLWithPath: Swift.String)",
       "symbols": [
         "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC"
+      ]
+    },
+    {
+      "index": 5017,
+      "identity": "Foundation.URL.dataRepresentation.getter",
+      "symbols": [
+        "$s10Foundation3URLV18dataRepresentationAA4DataVvg"
       ]
     },
     {
@@ -5856,16 +5870,6 @@
       "reason": "failable-initializer: failable initializer; return representation is unmeasured",
       "receiver_reasons": [
         "failable-initializer: failable initializer; return representation is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 195,
-      "identity": "Foundation.CharacterSet.bitmapRepresentation.getter",
-      "name": "bitmapRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47545,16 +47549,6 @@
       "reason": "generic: generic signature",
       "receiver_reasons": [
         "generic: generic signature",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5017,
-      "identity": "Foundation.URL.dataRepresentation.getter",
-      "name": "dataRepresentation",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
         "receiver parent has inheritance or conformance"
       ]
     },

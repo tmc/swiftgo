@@ -13,6 +13,7 @@ import (
 // Generate produces the binding package and its differential test.
 func (g *Generator) Generate() (*Result, error) {
 	g.valueChains = nil
+	g.dataBinding, g.dataBindingDone = nil, false
 	if g.Module == "" {
 		return nil, fmt.Errorf("generate: no module")
 	}

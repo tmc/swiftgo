@@ -196,6 +196,28 @@ func swiftVerifyCalendarRecurrenceRuleMonthIsLeap(a0 int, a1 bool) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount(a0 string) string {
+	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.BitmapRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Count()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyCharacterSetHashValue(a0 string) string {
 	v, err := lib.NewCharacterSetWithCharactersIn(a0)
 	if err != nil {
@@ -1602,6 +1624,28 @@ func swiftVerifyPredicateCodableConfigurationDebugDescription() string {
 	}
 	got, err := v.DebugDescription()
 	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLDataRepresentationCount(a0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.DataRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Count()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
@@ -5233,6 +5277,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "Calendar.RecurrenceRule.Month.isLeap", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: true).isLeap", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIsLeap(3, true)) }},
 		{Name: "Calendar.RecurrenceRule.Month.isLeap", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: false).isLeap", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIsLeap(3, false)) }},
 		{Name: "Calendar.RecurrenceRule.Month.isLeap", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: true).isLeap", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIsLeap(3, true)) }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/tmp/swiftgo-v1") }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").bitmapRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").bitmapRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/private/var/tmp")
+		}},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/tmp/3/leaf.dat") }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/tmp/swiftgo-v1") }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").bitmapRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/usr/share/a long component name/file.txt")
+		}},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(3)) }},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: -3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(-3)) }},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(3)) }},
@@ -5884,6 +5940,16 @@ func TestDifferential(t *testing.T) {
 				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
 			},
 		},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/tmp/swiftgo-v1") }},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/private/var/tmp") }},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/tmp/3/leaf.dat") }},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/tmp/swiftgo-v1") }},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("/usr/share/a long component name/file.txt")
+		}},
 		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLAbsoluteString("/tmp/swiftgo-v1")) }},
 		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteString", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLAbsoluteString("/usr/share/a long component name/file.txt"))

@@ -22,7 +22,7 @@ type ownedPropertyDisclosure struct {
 // number of owned-value property getters admitted against the number that
 // [Generator.ownedPropertyWitnesses] can differentiate. The comment on
 // ownedPropertyWitnesses used to claim every bound owned-value property was
-// differentiated; measured, 89 of 96 were not (87 of 100 on the
+// differentiated; measured, 89 of 96 were not (87 of 102 on the
 // integration branch), and this test is what makes
 // the corrected comment refutable. A slice that adds witnesses moves the
 // second column and must repin it here; a slice that admits more getters
@@ -34,7 +34,13 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
 	want := map[string]ownedPropertyDisclosure{
-		"Foundation": {13, 7},
+		// 13/7 -> 15/9: the Data direct-result admission binds
+		// URL.dataRepresentation and
+		// CharacterSet.bitmapRepresentation, and both are
+		// differentiated, because the Data receiver generated into the
+		// same package carries a scalar count property for the row to
+		// compare.
+		"Foundation": {15, 9},
 		"Symbols":    {68, 0},
 		// 8/0 on the slice's own branch. On the integration branch the
 		// throwing-initializer slice admits the four ML-DSA/ML-KEM
@@ -76,8 +82,8 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		total.admitted += got.admitted
 		total.differentiated += got.differentiated
 	}
-	if total != (ownedPropertyDisclosure{100, 13}) {
-		t.Errorf("total admitted/differentiated = %d/%d, want 100/13", total.admitted, total.differentiated)
+	if total != (ownedPropertyDisclosure{102, 15}) {
+		t.Errorf("total admitted/differentiated = %d/%d, want 102/15", total.admitted, total.differentiated)
 	}
 }
 

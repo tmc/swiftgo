@@ -149,7 +149,15 @@ func TestInitializerCensus(t *testing.T) {
 			// too and stays refused, its reason moving from "unsupported
 			// property type" to the accessor it does not export.
 			// Population unchanged at 186: a var is not an initializer.
-			total: 6799, accepted: 615, refused: 6184, population: 186,
+			//
+			// 615/6184 -> 617/6182: the owned-value property getter
+			// admits Foundation.Data answered in two integer result
+			// registers, which binds URL.dataRepresentation and
+			// CharacterSet.bitmapRepresentation -- the two members of
+			// this interface whose type is Foundation.Data and whose
+			// parent is a value-chain receiver. Population still 186:
+			// neither is an initializer.
+			total: 6799, accepted: 617, refused: 6182, population: 186,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

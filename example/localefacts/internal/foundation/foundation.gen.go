@@ -214,6 +214,7 @@ type Handle struct {
 	symOwnedMetadataCocoaErrorCode                                                                                                  uintptr
 	symOwnedMetadataCurrencyFormatStyleConfigurationPresentation                                                                    uintptr
 	symOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy                                                             uintptr
+	symOwnedMetadataData                                                                                                            uintptr
 	symOwnedMetadataDate                                                                                                            uintptr
 	symOwnedMetadataDateComponentsFormatStyleField                                                                                  uintptr
 	symOwnedMetadataDateComponentsFormatStyleStyle                                                                                  uintptr
@@ -619,6 +620,7 @@ type Handle struct {
 	symNewCharacterSetWithDefault                                                                                                   uintptr
 	symCharacterSetHash                                                                                                             uintptr
 	symCharacterSetInvert                                                                                                           uintptr
+	symCharacterSetBitmapRepresentationGetter                                                                                       uintptr
 	symCharacterSetInvertedGetter                                                                                                   uintptr
 	symCharacterSetHashValueGetter                                                                                                  uintptr
 	symCocoaErrorCodeMetadata                                                                                                       uintptr
@@ -779,6 +781,7 @@ type Handle struct {
 	symURLStandardize                                                                                                               uintptr
 	symURLStartAccessingSecurityScopedResource                                                                                      uintptr
 	symURLStopAccessingSecurityScopedResource                                                                                       uintptr
+	symURLDataRepresentationGetter                                                                                                  uintptr
 	symURLAbsoluteStringGetter                                                                                                      uintptr
 	symURLRelativeStringGetter                                                                                                      uintptr
 	symURLAbsoluteURLGetter                                                                                                         uintptr
@@ -1031,6 +1034,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation10CocoaErrorV4CodeVMa", &lib.symOwnedMetadataCocoaErrorCode},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationVMa", &lib.symOwnedMetadataCurrencyFormatStyleConfigurationPresentation},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyVMa", &lib.symOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy},
+		{"$s10Foundation4DataVMa", &lib.symOwnedMetadataData},
 		{"$s10Foundation4DateVMa", &lib.symOwnedMetadataDate},
 		{"$s10Foundation4DateV21ComponentsFormatStyleV5FieldVMa", &lib.symOwnedMetadataDateComponentsFormatStyleField},
 		{"$s10Foundation4DateV21ComponentsFormatStyleV0E0VMa", &lib.symOwnedMetadataDateComponentsFormatStyleStyle},
@@ -1436,6 +1440,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation12CharacterSetVACycfC", &lib.symNewCharacterSetWithDefault},
 		{"$s10Foundation12CharacterSetV4hash4intoys6HasherVz_tF", &lib.symCharacterSetHash},
 		{"$s10Foundation12CharacterSetV6invertyyF", &lib.symCharacterSetInvert},
+		{"$s10Foundation12CharacterSetV20bitmapRepresentationAA4DataVvg", &lib.symCharacterSetBitmapRepresentationGetter},
 		{"$s10Foundation12CharacterSetV8invertedACvg", &lib.symCharacterSetInvertedGetter},
 		{"$s10Foundation12CharacterSetV9hashValueSivg", &lib.symCharacterSetHashValueGetter},
 		{"$s10Foundation10CocoaErrorV4CodeVMa", &lib.symCocoaErrorCodeMetadata},
@@ -1596,6 +1601,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11standardizeyyF", &lib.symURLStandardize},
 		{"$s10Foundation3URLV36startAccessingSecurityScopedResourceSbyF", &lib.symURLStartAccessingSecurityScopedResource},
 		{"$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF", &lib.symURLStopAccessingSecurityScopedResource},
+		{"$s10Foundation3URLV18dataRepresentationAA4DataVvg", &lib.symURLDataRepresentationGetter},
 		{"$s10Foundation3URLV14absoluteStringSSvg", &lib.symURLAbsoluteStringGetter},
 		{"$s10Foundation3URLV14relativeStringSSvg", &lib.symURLRelativeStringGetter},
 		{"$s10Foundation3URLV08absoluteB0ACvg", &lib.symURLAbsoluteURLGetter},
@@ -2180,6 +2186,11 @@ var planOwnedMetadataCurrencyFormatStyleConfigurationPresentation = swiftcall.Pl
 
 var planOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy = swiftcall.Plan{
 	Symbol: "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataData = swiftcall.Plan{
+	Symbol: "$s10Foundation4DataVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -4924,6 +4935,12 @@ var planCharacterSetInvert = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planCharacterSetBitmapRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12CharacterSetV20bitmapRepresentationAA4DataVvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planCharacterSetInvertedGetter = swiftcall.Plan{
 	Symbol:         "$s10Foundation12CharacterSetV8invertedACvg",
 	Self:           swiftcall.SelfPointer,
@@ -6057,6 +6074,12 @@ var planURLStopAccessingSecurityScopedResource = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLDataRepresentationGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV18dataRepresentationAA4DataVvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planURLAbsoluteStringGetter = swiftcall.Plan{
@@ -22369,6 +22392,41 @@ func (v *CharacterSet) Invert() error {
 	return err
 }
 
+// BitmapRepresentation reads CharacterSet.bitmapRepresentation. It
+// answers a Foundation.Data by value, in 2 integer result registers,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+func (v *CharacterSet) BitmapRepresentation() (*Data, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataData.Execute(v.lib.symOwnedMetadataData, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	if layout := typ.Layout(); layout.Size != 16 || layout.Alignment > 8 {
+		return nil, fmt.Errorf("foundation: CharacterSet.BitmapRepresentation: direct result layout mismatch: %v", layout)
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	r, err := planCharacterSetBitmapRepresentationGetter.Execute(v.lib.symCharacterSetBitmapRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	*(*[2]uintptr)(result.Pointer()) = [2]uintptr{r.R1, r.R2}
+	result.SetInitialized()
+	runtime.KeepAlive(result)
+	return &Data{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
 // Inverted reads CharacterSet.inverted. It answers a
 // Foundation.CharacterSet by value, through the indirect-result
 // register, into storage sized from that type's own value witness
@@ -26514,6 +26572,41 @@ func (v *URL) StopAccessingSecurityScopedResource() error {
 	_, err := planURLStopAccessingSecurityScopedResource.Execute(v.lib.symURLStopAccessingSecurityScopedResource, uintptr(v.value.Pointer()), 0, args)
 	runtime.KeepAlive(v)
 	return err
+}
+
+// DataRepresentation reads URL.dataRepresentation. It answers a
+// Foundation.Data by value, in 2 integer result registers, into storage
+// sized from that type's own value witness table. The caller owns the
+// answer and must Close it.
+func (v *URL) DataRepresentation() (*Data, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataData.Execute(v.lib.symOwnedMetadataData, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	if layout := typ.Layout(); layout.Size != 16 || layout.Alignment > 8 {
+		return nil, fmt.Errorf("foundation: URL.DataRepresentation: direct result layout mismatch: %v", layout)
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	r, err := planURLDataRepresentationGetter.Execute(v.lib.symURLDataRepresentationGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	*(*[2]uintptr)(result.Pointer()) = [2]uintptr{r.R1, r.R2}
+	result.SetInitialized()
+	runtime.KeepAlive(result)
+	return &Data{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
 func (v *URL) AbsoluteString() (string, error) {
@@ -31042,7 +31135,6 @@ func (v *UUID) Close() error {
 //	bermuda: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	bhutan: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	binding: generic: generic signature
-//	bitmapRepresentation: unsupported property type
 //	bodo: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	bolivia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	bookmarkData: parameter 0 type URL: initializer parameter "fileURLWithPath" has no matching readable integer property
@@ -31391,7 +31483,6 @@ func (v *UUID) Close() error {
 //	dataItem: generic: generic signature
 //	dataLengthExceedsMaximum: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	dataNotAllowed: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
-//	dataRepresentation: unsupported property type
 //	dataTaskPublisher: unsupported-shape: member of extension Foundation.URLSession; extension target is missing or ambiguous
 //	dataTaskPublisher: unsupported-shape: member of extension Foundation.URLSession; extension target is missing or ambiguous
 //	date: receiver method is ambiguous or unsupported

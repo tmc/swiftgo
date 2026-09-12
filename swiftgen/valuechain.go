@@ -853,8 +853,17 @@ func valueChainMethodArgCount(params []string) string {
 // what it did not measure is refused here by shape: a class receiver, a
 // property of an extension, a stored var or a computed property with a
 // setter (the setter's parameter convention is a separate measurement), a
-// coroutine accessor, and any type [Generator.ownedValueFor] will not hand
+// coroutine accessor, and any type neither
+// [Generator.foundationDataResult] nor [Generator.ownedValueFor] will hand
 // back.
+//
+// The two arms differ only in where the answer arrives. ownedValueFor
+// answers for a resilient struct, whose value travels through the
+// indirect-result register; foundationDataResult answers only for
+// Foundation.Data, whose two words were measured in the result registers
+// themselves. A type admitted by neither is refused, and a frozen type is
+// not admitted by the second merely for being frozen: see
+// docs/specs/foundation-data-direct-result-2026-09-12.md.
 //
 // The second result is the reason it did not bind, "" when it did.
 func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, string) {
@@ -875,24 +884,35 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 		return PropertyBinding{}, "resilient struct stored var; its setter is unmeasured"
 	}
 	spelling := g.resolveAlias(d.Results[0])
+	// The direct arm first: a type whose result convention has been
+	// measured in the result registers is not reached by ownedValueFor,
+	// which refuses a frozen type by shape. If nothing admits the
+	// spelling directly, control falls through and the refusal string is
+	// the one it always was.
+	if owned, words, ok := g.foundationDataResult(spelling); ok {
+		getter, reason := g.ownedGetterSymbol(d, kind, spelling)
+		if reason != "" {
+			return PropertyBinding{}, reason
+		}
+		return PropertyBinding{
+			Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name),
+			Getter: getter, Type: "*" + owned.GoName, IsComputed: len(d.Accessors) > 0,
+			ValueResult: owned.TypeName, ValueResultGo: owned.GoName, OwnedValue: owned,
+			DirectResultWords: words,
+			GetterPlan: swiftcall.Plan{
+				Symbol: getter,
+				Self:   swiftcall.SelfPointer,
+				Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: words},
+			},
+		}, ""
+	}
 	owned, ok := g.ownedValueFor(spelling)
 	if !ok {
 		return PropertyBinding{}, "unsupported property type " + spelling + "; no owned value is emitted for it"
 	}
-	module := g.manglingModuleOf(d)
-	if module == "" {
-		return PropertyBinding{}, "no mangling module for the parent type"
-	}
-	if g.propertyBindingVisit != nil {
-		g.propertyBindingVisit(d)
-	}
-	kinds := g.manglingTypeKinds(module, d.ParentType, []string{spelling})
-	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: spelling, TypeKinds: kinds}, swiftmangle.Get)
-	if err != nil {
-		return PropertyBinding{}, "getter mangler: " + err.Error()
-	}
-	if err := g.Probe(getter); err != nil {
-		return PropertyBinding{}, "getter symbol " + getter + " did not probe: " + err.Error()
+	getter, reason := g.ownedGetterSymbol(d, kind, spelling)
+	if reason != "" {
+		return PropertyBinding{}, reason
 	}
 	return PropertyBinding{
 		Identity: declIdentity(d), Name: d.Name, GoName: exportedName(d.Name),
@@ -904,6 +924,30 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 			IndirectResult: true,
 		},
 	}, ""
+}
+
+// ownedGetterSymbol mangles and probes the getter of an owned-value
+// property. Both arms of [Generator.ownedValuePropertyBinding] call it, so
+// the direct-result arm and the indirect one cannot mangle a member two
+// different ways. The second result is the reason it did not resolve, ""
+// when it did.
+func (g *Generator) ownedGetterSymbol(d *swiftinterface.Decl, kind swiftmangle.Nominal, spelling string) (string, string) {
+	module := g.manglingModuleOf(d)
+	if module == "" {
+		return "", "no mangling module for the parent type"
+	}
+	if g.propertyBindingVisit != nil {
+		g.propertyBindingVisit(d)
+	}
+	kinds := g.manglingTypeKinds(module, d.ParentType, []string{spelling})
+	getter, err := swiftmangle.MangleAccessor(swiftmangle.Property{Module: module, Nominal: d.ParentType, NominalKind: kind, Name: d.Name, Type: spelling, TypeKinds: kinds}, swiftmangle.Get)
+	if err != nil {
+		return "", "getter mangler: " + err.Error()
+	}
+	if err := g.Probe(getter); err != nil {
+		return "", "getter symbol " + getter + " did not probe: " + err.Error()
+	}
+	return getter, ""
 }
 
 // commentWidth is the column a generated doc comment wraps at, counting the
@@ -937,24 +981,55 @@ func writeWrappedComment(b *bytes.Buffer, text string) {
 // [Generator.emitValueChainMethod]'s owned-result tail with no arguments:
 // the answer's storage is sized from the ANSWER's value witness table and
 // marked initialized only after the call returned without error.
-func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, receiver ReceiverBinding, property PropertyBinding, self string) {
+//
+// A property whose DirectResultWords is positive reads the answer out of
+// the result registers instead, and the storage it is written into is the
+// same storage, sized the same way and destroyed by the same Close. The
+// layout guard runs before the call, so a runtime layout that disagrees
+// with the plan's word count refuses rather than mis-sizing the store or
+// dropping a +1 answer.
+func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, pkg string, receiver ReceiverBinding, property PropertyBinding, self string) {
 	typeName := receiver.GoName
 	out := property.ValueResultGo
+	words := property.DirectResultWords
+	where := "through the indirect-result register"
+	if words > 0 {
+		where = fmt.Sprintf("in %d integer result registers", words)
+	}
 	writeWrappedComment(b, fmt.Sprintf(
-		"%s reads %s.%s. It answers a %s.%s by value, through the indirect-result register, "+
+		"%s reads %s.%s. It answers a %s.%s by value, %s, "+
 			"into storage sized from that type's own value witness table. The caller owns "+
 			"the answer and must Close it.",
-		property.GoName, receiver.TypeName, property.Name, g.Module, property.ValueResult))
+		property.GoName, receiver.TypeName, property.Name, g.Module, property.ValueResult, where))
 	fmt.Fprintf(b, "func (v *%s) %s() (*%s, error) {\n", typeName, property.GoName, out)
 	b.WriteString("\tif err := v.check(nil); err != nil { return nil, err }\n")
 	fmt.Fprintf(b, "\tmeta, err := %s.Execute(v.lib.%s, 0, 0, nil)\n", planVar("OwnedMetadata"+out), symbolVar("OwnedMetadata"+out))
 	b.WriteString("\tif err != nil { return nil, err }\n")
 	b.WriteString("\ttyp, err := v.lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+	if words > 0 {
+		emitDirectResultGuard(b, words, "typ", pkg+": "+typeName+"."+property.GoName+": direct result layout mismatch: %v")
+	}
 	b.WriteString("\tresult, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
-	fmt.Fprintf(b, "\t_, err = %s.Execute(v.lib.%s, %s, uintptr(result.Pointer()), nil)\n", planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self)
+	got := "_, err ="
+	if words > 0 {
+		got = "r, err :="
+	}
+	indirect := "uintptr(result.Pointer())"
+	if words > 0 {
+		// The answer is in the result registers, so there is no
+		// buffer for the callee to write through.
+		indirect = "0"
+	}
+	fmt.Fprintf(b, "\t%s %s.Execute(v.lib.%s, %s, %s, nil)\n", got, planVar(typeName+property.GoName+"Getter"), symbolVar(typeName+property.GoName+"Getter"), self, indirect)
 	b.WriteString("\truntime.KeepAlive(v)\n")
 	b.WriteString("\tif err != nil { result.Discard(); return nil, err }\n")
+	if words > 0 {
+		emitDirectResultStore(b, words, "result", "r")
+	}
 	b.WriteString("\tresult.SetInitialized()\n")
+	if words > 0 {
+		b.WriteString("\truntime.KeepAlive(result)\n")
+	}
 	fmt.Fprintf(b, "\treturn &%s{lib: v.lib, gen: v.lib.gen, value: result}, nil\n}\n\n", out)
 }
 
@@ -975,16 +1050,21 @@ func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, receiver ReceiverBin
 // population and no count. Measured instead, on this host's SDK:
 //
 //	framework           admitted  differentiated
-//	Foundation                13               7
+//	Foundation                15               9
 //	Symbols                   68               0
 //	CryptoKit                  8               0   (12 / 6 merged; see
 //	                                                 the disclosure test)
 //	RealityFoundation          4               0
 //	SwiftData                  2               0
 //	SwiftUI                    1               0
-//	total                     96               7
+//	total                     98               9
 //
-// So 89 of the 96 owned-value property getters this generator admits from
+// Foundation's 15 include the two Foundation.Data answers --
+// URL.dataRepresentation and CharacterSet.bitmapRepresentation -- and both
+// are differentiated, because the Data receiver generated beside them
+// carries a scalar count for the row to compare.
+//
+// So 89 of the 98 owned-value property getters this generator admits from
 // the SDK carry no differential row of their own. They rest on the
 // mechanism measured on the fixture (swiftfixture.AccS2.point/.swapped)
 // and on Foundation.URL, and on nothing else.

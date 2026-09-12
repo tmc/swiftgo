@@ -43,6 +43,7 @@ var PruneDirs = []string{".git", ".claude", "scratch", "testdata", "node_modules
 // TestScratchCoversEveryInTreeTempPattern reads the module's test sources and
 // requires this list to cover every one of them.
 var TestdataScratchPrefixes = []string{
+	"dataresultgen",
 	"gen",
 	"swiftcallcopy",
 	"swiftclosurecopy",

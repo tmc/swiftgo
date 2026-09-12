@@ -234,6 +234,13 @@ type Generator struct {
 	// valueChains is [Generator.valueChain]'s answer for every nominal that
 	// has a member written in its body, computed on first use.
 	valueChains map[string]bool
+	// dataBinding caches [Generator.foundationDataBinding]'s answer, which
+	// walks every declaration and which the result-direction admission in
+	// [Generator.foundationDataResult] asks about once per candidate
+	// property. dataBindingDone distinguishes "not asked yet" from
+	// "asked, and the answer was no".
+	dataBinding     *ReceiverBinding
+	dataBindingDone bool
 	// initlessGroups holds, per nominal, the struct receiver group that
 	// formed but built no receiver because the type declares no direct
 	// initializer. receiverBindings fills it; ownedValueProperties reads
@@ -797,15 +804,22 @@ type PropertyBinding struct {
 	// is true of the first and false of the second, so anything choosing
 	// between those assertions needs this fact.
 	IsComputed bool
-	// ValueResult and ValueResultGo name the resilient struct this
-	// property answers by value, empty when it answers a scalar or a
-	// String. The getter writes it through the indirect-result register
-	// into storage the generated method allocates, and OwnedValue is how
-	// that storage is sized. Type is then "*" + ValueResultGo, and there
-	// is never a setter: see [Generator.ownedValuePropertyBinding].
+	// ValueResult and ValueResultGo name the struct this property answers
+	// by value, empty when it answers a scalar or a String. OwnedValue is
+	// how the storage the generated method allocates for the answer is
+	// sized. Type is then "*" + ValueResultGo, and there is never a
+	// setter: see [Generator.ownedValuePropertyBinding].
 	ValueResult   string
 	ValueResultGo string
 	OwnedValue    OwnedValue
+	// DirectResultWords is how many integer result registers carry the
+	// answered value. Zero means the getter writes the answer through the
+	// indirect-result register, which is what a resilient answer does;
+	// a positive count means the answer comes back directly in that many
+	// words and the generated method stores them into storage it sized
+	// from the answer's own value witness table. Only a shape measured by
+	// name sets it: see [Generator.foundationDataResult].
+	DirectResultWords int
 	// GetterPlan is the plan for the getter call.
 	GetterPlan swiftcall.Plan
 	// SetterPlan is the plan for the setter call; zero when there is none.

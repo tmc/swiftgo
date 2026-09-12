@@ -95,7 +95,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		} else {
 			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
 			if words > 0 {
-				fmt.Fprintf(b, "\tif layout := typ.Layout(); layout.Size != %d || layout.Alignment > 8 { return nil, fmt.Errorf(%q, layout) }\n", words*8, pkg+": "+in.GoName+": direct result layout mismatch: %v")
+				emitDirectResultGuard(b, words, "typ", pkg+": "+in.GoName+": direct result layout mismatch: %v")
 			}
 			b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
 			if in.Throws {
@@ -118,11 +118,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 				b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
 			}
 			if words > 0 {
-				fmt.Fprintf(b, "\t*(*[%d]uintptr)(value.Pointer()) = [%d]uintptr{", words, words)
-				for i := 1; i <= words; i++ {
-					fmt.Fprintf(b, "result.R%d,", i)
-				}
-				b.WriteString("}\n")
+				emitDirectResultStore(b, words, "value", "result")
 			}
 			b.WriteString("\tvalue.SetInitialized()\n")
 			if words > 0 {
@@ -202,7 +198,7 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 	}
 	for _, property := range receiver.Properties {
 		if property.ValueResult != "" {
-			g.emitOwnedValueProperty(b, receiver, property, self)
+			g.emitOwnedValueProperty(b, pkg, receiver, property, self)
 			continue
 		}
 		typ := property.Type
