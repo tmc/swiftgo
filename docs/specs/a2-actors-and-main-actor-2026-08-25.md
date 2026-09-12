@@ -41,7 +41,7 @@ already does everything required. [PROVED by running both, §3 and §4]
 member, and under library evolution its direct symbol is not exported at all.
 `nm -gU` on the fixture exports `…A2xActorC4stepyS2iYaFTj` and its `TjTu` and
 no direct pair, and `TestA2ActorThunkContextSizeIsTheThunksOwn`
-(`swiftmainloop/->:91`) gates both directions: the
+(`swiftmainloop/actor_darwin_arm64_test.go:91`) gates both directions: the
 `TjTu` entry equals `dlsym` of the thunk, and `dlsym` of the direct symbol
 fails. [PROVED]
 
@@ -69,7 +69,7 @@ logged by the gate on every run — writes the receiver in x20 and the argument
 in x0, and branches. Nothing about the hop is the caller's business: it is
 emitted past the thunk, in the real callee. [PROVED: the call returns the
 actor's answer, `TestA2ActorCallReturnsTheActorsAnswer`
-(`->:121`)]
+(`actor_darwin_arm64_test.go:121`)]
 
 The receiver is BORROWED for the whole call, as F2 measured for a final class,
 and the caller's +1 must outlive the completion rather than the enqueue.
@@ -123,7 +123,7 @@ alone leaves the loop parked in `CFRunLoopRunInMode` with nothing to observe
 it; `stopWithoutWake` (`:198`) exists only so the fourth tooth can measure that.
 
 `TestA2MainActorRunsOnTheMainThread`
-(`swiftmainloop/->:53`) pins the CALLER to a
+(`swiftmainloop/mainactor_darwin_arm64_test.go:53`) pins the CALLER to a
 worker thread, asserts that worker is not the main thread, drives
 `a2xMainStep`, and then asks **Swift** whether the body ran on the main thread
 — the body calls `pthread_main_np` on the thread it is running on and moves one
@@ -145,7 +145,7 @@ implementation that lost the flag across the hop would answer correctly for a
 non-isolated callee and wrongly for these two.
 
 `TestA2CancelBeforeEnqueueIsSeenByTheActor`
-(`swiftmainloop/->:27`) and
+(`swiftmainloop/shutdown_darwin_arm64_test.go:27`) and
 `…ByTheMainActor` (`:58`) each drive the same callee on both polarities:
 cancelled answers −1, uncancelled answers 7. A gate with one polarity would be
 satisfied by a callee that always answered −1. [PROVED]
@@ -342,9 +342,9 @@ own frame". The residual isolation refusal in `asyncCommonRefusal` is at
 attribute. The A2 amendment in `section5-gate-ledger-2026-08-25.md` repeats
 `swiftgen/async.go:296` and is superseded the same way.
 
-The other 16 instances were correct: `->` :91, :121, :142,
+The other 16 instances were correct: `actor_darwin_arm64_test.go` :91, :121, :142,
 :174; `mainloop_darwin.go` :178, :191, :198, :206;
-`->` :53, :84; `->`
+`mainactor_darwin_arm64_test.go` :53, :84; `shutdown_darwin_arm64_test.go`
 :27, :58, :89; `internal/fixture/fixture.swift:3539`;
 `swiftgen/swiftgen.go@734e9797b7f7:1153`; and the ledger's own line 301.
 
@@ -417,11 +417,11 @@ direct pair; §6's `go test … ./swiftmainloop/`; §10's `./swiftmainloop/` and
 a main-actor call through it has a bounded wait rather than an unbounded one".
 That was FALSE, and this record's §5 and §6 lean on it.
 
-`waitCall` (`swiftmainloop/->:152` at `ebbe131`)
+`waitCall` (`swiftmainloop/main_darwin_arm64_test.go:152` at `ebbe131`)
 reported its `a2Wait` = 60 s deadline with `t.Fatalf`. Every main-actor gate
 calls it from a WORKER goroutine, and `Fatalf` outside the test goroutine calls
 `runtime.Goexit`, which kills the worker before it can send its result. The
-receive at `->:69` then blocks forever, so a
+receive at `mainactor_darwin_arm64_test.go:69` then blocks forever, so a
 broken pump costs a hang to `go test -timeout` — 90 minutes under the mandated
 budget — instead of a named failure at 60 s.
 
@@ -431,7 +431,7 @@ queue is never drained. Running only `TestA2MainActorRunsOnTheMainThread`:
 
 | | wall clock | what `go test` said |
 | --- | --- | --- |
-| before, `Fatalf` | **180.3 s**, the whole `-timeout=180s` | `FAIL`, no test named; `panic: test timed out`, goroutine 7 blocked on `->:69` |
+| before, `Fatalf` | **180.3 s**, the whole `-timeout=180s` | `FAIL`, no test named; `panic: test timed out`, goroutine 7 blocked on `mainactor_darwin_arm64_test.go:69` |
 | after, `Errorf` | **60.03 s** | `--- FAIL: TestA2MainActorRunsOnTheMainThread (60.03s)`, naming `$s12swiftfixture11a2xMainStepyS2iYaFTu` as the call that hung |
 
 `TestA2MainActorStaysOnTheMainThreadAcrossASuspension` goes red at 60.00 s under
@@ -500,13 +500,13 @@ lines above them):
 | `Loop.Stop` `:191` | **200** |
 | `stopWithoutWake` `:198` | **207** |
 
-**Lines 44, 72, 79, 97** (`->`, all +10 — `runActor`
+**Lines 44, 72, 79, 97** (`actor_darwin_arm64_test.go`, all +10 — `runActor`
 gained ten lines above them): `TestA2ActorThunkContextSizeIsTheThunksOwn` `:91`
 → **101**; `TestA2ActorCallReturnsTheActorsAnswer` `:121` → **131**;
 `TestA2ActorConcurrentCallsDoNotOverlap` `:142` → **152**;
 `TestA2ActorAdmitsReentry` `:174` → **184**.
 
-**Lines 126 and 133** (`->`, both +9 —
+**Lines 126 and 133** (`mainactor_darwin_arm64_test.go`, both +9 —
 `runMainActor` gained nine lines above them):
 `TestA2MainActorRunsOnTheMainThread` `:53` → **62**;
 `TestA2MainActorStaysOnTheMainThreadAcrossASuspension` `:84` → **93**.
@@ -516,7 +516,7 @@ gained ten lines above them): `TestA2ActorThunkContextSizeIsTheThunksOwn` `:91`
 **Lines 345–349**, the enumeration "The other 16 instances were correct", is
 superseded for the ten above. Those citations WERE correct when that sentence
 was written, at `ebbe131`; nine of them are not now. The three that stand
-unmoved are `->` :27, :58, :89 — that file is the
+unmoved are `shutdown_darwin_arm64_test.go` :27, :58, :89 — that file is the
 one A2 test file `38486e7` did not touch, which is the rule stated above, seen
 from the other side.
 
@@ -526,7 +526,7 @@ Unchanged and re-verified, because `38486e7` edits none of these files:
 the gate ledger's line 301.
 
 **Line 420 is NOT superseded.** It cites
-`swiftmainloop/->:152` for `waitCall` and says
+`swiftmainloop/main_darwin_arm64_test.go:152` for `waitCall` and says
 "at `ebbe131`" in the same parenthesis. `waitCall` is at **192** now; the
 citation is correct as written because it is scoped to the commit it names —
 that is what a commit-scoped citation is for. Likewise the `:69` inside the
@@ -549,7 +549,7 @@ It named **three** lines. Ten had rotted. Adjudicated one by one:
    body and cannot see an append-only correction further down the same file, so
    in an append-only corpus a corrected citation stays reported forever. Not a
    defect in the tool; a consequence of the convention.
-3. **line 420, `->:152` → 192.** A FALSE POSITIVE of a
+3. **line 420, `swiftmainloop/main_darwin_arm64_test.go:152` → 192.** A FALSE POSITIVE of a
    kind not in the tool's stated caveats: the citation is explicitly scoped
    "at `ebbe131`" and is correct at that commit. The matcher resolves
    declarations against the working tree and has no notion of a commit-scoped
@@ -576,7 +576,7 @@ of this file, and **all four should be left alone**. Recorded here so nobody
 | --- | --- | --- |
 | 118 | body cites `mainloop_darwin.go:206`, now 215 | superseded above; append-only means the body line stays as written |
 | 190 | body cites `swiftinterface.go:3188`, now 3299 | superseded in section A of the first amendment |
-| 420 | cites `->:152`, now 192 | scoped "at `ebbe131`" and correct at that commit |
+| 420 | cites `swiftmainloop/main_darwin_arm64_test.go:152`, now 192 | scoped "at `ebbe131`" and correct at that commit |
 | 529 | the row above quotes `:152` while explaining it | a citation of a citation — correcting it would erase the example |
 
 An append-only corpus and a working-tree linter cannot agree by construction:

@@ -307,7 +307,7 @@ mutation was credited until it was fixed. The generator now emits a deferred
 
 Nothing was deleted. Every entry below changed value.
 
-**`internal/cryptokit/->`**
+**`internal/cryptokit/family_gate_darwin_test.go`**
 
 * `k1Accepted` `19` → `22`. The three new declarations are named below; the
   refused count moves with it, `503` → `500`, and both are asserted against the

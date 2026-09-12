@@ -345,7 +345,7 @@ Nothing was deleted. Each entry is a value that changed and why.
    and a `description` property, and each adds one refusal of the kind its
    shape already produced. No rule changed and no declaration changed verdict.
 
-4. **`swiftarray/->`, `TestB3cFloatStride`**: the stride
+4. **`swiftarray/representation_darwin_arm64_test.go`, `TestB3cFloatStride`**: the stride
    assertion changed from `t.Errorf` to `t.Fatalf`. Everything after it writes
    elements at that stride and hands the buffer to Swift, so a wrong stride is
    a corrupt Array and whether the corruption produces a wrong number or a

@@ -20,8 +20,8 @@ name: `swiftgen/drift_darwin_test.go:68`, `swiftgen/manifest_roundtrip_test.go:2
 `cp -R`, a tool with no exclusion vocabulary and no tolerance for an entry that
 disappears between readdir and open:
 
-    swiftarray/->:222   cp -R <module root>/. <tmp>, t.Fatalf on error
-    swiftmangle/->:108        the same
+    swiftarray/teeth_darwin_arm64_test.go:222   cp -R <module root>/. <tmp>, t.Fatalf on error
+    swiftmangle/teeth_darwin_test.go:108        the same
 
 `[PROVED]` Both are live in the untagged gate of record: b3c is
 `//go:build darwin && arm64`, g1m is `//go:build darwin`. Between them they made
@@ -67,7 +67,7 @@ writer's location is load-bearing and documented; the reader's breadth was not.
 
 ## The false green found on the way, which mattered more
 
-`[PROVED]` `swiftmangle/->` had no null control, and its
+`[PROVED]` `swiftmangle/teeth_darwin_test.go` had no null control, and its
 entire verdict was `if err == nil { t.Fatalf("the gate passed") }`. Any non-zero
 child exit read as a caught mutation: a copy that would not build, a missing
 fixture dylib, an unrelated panic. Removing the race would have removed a red
@@ -97,7 +97,7 @@ SKIPS in the unmutated copy as a skip of the case rather than a pass.
 - `TestCopySurfacesRealErrors` — the control without which "swallow every error"
   passes the two above.
 
-`swiftarray/->` — `TestCopyWorkTreePrunesVolatileDirs`,
+`swiftarray/teeth_darwin_arm64_test.go` — `TestCopyWorkTreePrunesVolatileDirs`,
 a top-level test rather than a case inside `TestB3cMutationTeeth`, which skips
 without `swiftc` and under `-short`.
 
@@ -143,13 +143,13 @@ PASS, none skipped, 21.3s.
 
 ## Changed expectations
 
-`swiftarray/->` — the null control's condition
+`swiftarray/teeth_darwin_arm64_test.go` — the null control's condition
 changes from "the child exited zero" to "the child exited zero AND a named gate
 reported `--- PASS`". No case was deleted and no mutation changed. The old
 condition was strictly weaker and was satisfiable by a run that measured
 nothing.
 
-`swiftmangle/->` — the verdict changes from "the child
+`swiftmangle/teeth_darwin_test.go` — the verdict changes from "the child
 exited non-zero" to "the child exited non-zero, did not fail to build, and a
 named gate reported `--- FAIL`", and gains a null control it never had. Both
 mutations and all four cases are unchanged and all four still pass.

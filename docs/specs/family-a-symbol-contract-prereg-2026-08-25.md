@@ -20,7 +20,7 @@ stands on an unlanded measurement repeats the premise-drift S1-A created.
    and mechanical sweeps MUST NOT touch this file: its entire value is
    independence from the generation chain.
 
-2. `swiftui/->` (tag swiftuioracle),
+2. `swiftui/symbol_contract_darwin_arm64_test.go` (tag swiftuioracle),
    test name TestS1SymbolContractGate:
    - For every manifest `lookups` entry with kind "type": resolve via
      rt.TypeByMangledName(value), read VWT().Size.

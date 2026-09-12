@@ -239,7 +239,7 @@ rather than written for a case no input reaches: `T2axClassOnly: AnyObject`,
   The third and the last two exercise the word-substitution form, which the
   compiler uses because the protocol's name shares words with the function's.
   A composition and a standard-library protocol are still refused with the
-  existing `unsupported type` message, which `swiftmangle/->`
+  existing `unsupported type` message, which `swiftmangle/compiler_signatures_darwin_test.go`
   already pins for `any Swift.Error`.
 
 ## Changed expectations
@@ -313,7 +313,7 @@ machinery already refuses for stated reasons:
 - `wantIdentities` and the bound-name list: the ten additions above.
 
 **`swiftmangle`** — no golden changed. `any Swift.Error` still errors with
-`unsupported type`, which `->:261` pins.
+`unsupported type`, which `compiler_signatures_darwin_test.go:261` pins.
 
 ## Ledger
 
@@ -438,7 +438,7 @@ call, per the rule C1a and C1b both used.
 
 | Gate | Where | What it proves | Tag |
 | --- | --- | --- | --- |
-| `TestT2aContainerShape` | `swiftexistential/->` | the container is `existential`, forty bytes, named `swiftfixture.T2axValue`; `any T2axClassOnly` is sixteen; the builder refuses it with the measured number in the message | untagged |
+| `TestT2aContainerShape` | `swiftexistential/container_darwin_arm64_test.go` | the container is `existential`, forty bytes, named `swiftfixture.T2axValue`; `any T2axClassOnly` is sixteen; the builder refuses it with the measured number in the message | untagged |
 | **`TestT2aBothResidencies`** | same | **both residencies execute**: three payloads, each classified by the value witness flag, all non-trivial, landing on two different sides, and the inline candidate exactly as wide as the boxed-at-the-same-size one | untagged |
 | `TestT2aPayloadIndirection` | same | the payload address for each residency reads the sentinel; the container's first word is *not* the value for a boxed payload; `t2axCall` returns `code*7+3` for all three | untagged |
 | **`TestT2aOwnershipLedger`** | same | **the lifetime count**: five checkpoints per residency, inline and boxed, through `Copy`, `Take` and `Destroy` | untagged |

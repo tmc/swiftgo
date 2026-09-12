@@ -98,7 +98,7 @@ swiftstring code change was required. [READ:
 `docs/specs/s4-string-2026-08-13.md`]
 
 The narrower recorded vet gate, `go vet ./swiftui/`, passes. `go vet ./...` is not a current release command and reports `unsafe.Pointer` diagnostics. CORRECTED 2026-08-21: the packages named here were `internal/objcblock` and `internal/swiftuiprobe`; `internal/objcblock` was removed in `cd064d2` and no longer exists.
-Re-measured 2026-08-21: 77 `possible misuse of unsafe.Pointer` diagnostics across four packages -- 39 `internal/swiftuiprobe`, 18 `swiftobjc`, 15 `swiftclosure`, and 5 `swiftcall` (`swiftcall/async_darwin_arm64.go:54,55,438` plus two in `->`).
+Re-measured 2026-08-21: 77 `possible misuse of unsafe.Pointer` diagnostics across four packages -- 39 `internal/swiftuiprobe`, 18 `swiftobjc`, 15 `swiftclosure`, and 5 `swiftcall` (`swiftcall/async_darwin_arm64.go:54,55,438` plus two in `asyncshape_darwin_arm64_test.go`).
 `swiftcall` is the ABI core and the 2026-08-13 record did not contemplate it being in the set, which makes the decision below more urgent, not less. Decide whether those packages
 need audited suppressions or whether the release contract intentionally keeps a
 scoped vet gate before adding repository-wide vet to the command set. That decision is NOT made here.

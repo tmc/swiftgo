@@ -166,7 +166,7 @@ TestMutationNullControlsExist pass in scratch/logs/hasher-second.log.
   gains the "$ss" branch (internal/cryptokit/cryptokit.gen.go:458), and
   CryptoKit's eight hash(into:) rows, all on owned-value digests with no
   receiver wrapper, move from the swiftinterface refusal to the receiver
-  path's inout reason. internal/cryptokit/->:592
+  path's inout reason. internal/cryptokit/family_gate_darwin_test.go:592
   refreezes that entry (8 -> 8 under the new reason). Package gate:
   scratch/logs/hasher-gate-cryptokit2.log, RUN=70, no FAIL, EXIT=0.
 - swiftgen/testdata/swiftfixture.ledger.json refrozen at 12cab03

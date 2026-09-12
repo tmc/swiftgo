@@ -25,7 +25,7 @@ Baseline: 0b3840f, tree clean. Toolchain: `swiftc --version` reports
 * **`swiftmangle`** emits the inout marker. `z` follows the parameter's own
   type and precedes the tuple separator, inside the parameter list, where `K`
   closes the whole function type and stands outside it. Gated in
-  `swiftmangle/->` against seven symbols read out of
+  `swiftmangle/inout_test.go` against seven symbols read out of
   `nm -gU libswiftfixture.dylib`.
 * **`swiftinterface`** stops reading the throws effect with a keyword scan.
   `declThrows` reads it at bracket depth zero and before the top-level arrow,

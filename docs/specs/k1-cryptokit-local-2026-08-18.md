@@ -389,7 +389,7 @@ covered by the tagged run and by nothing else.
 
 Nothing was deleted. Three expectations changed VALUE.
 
-1. `swiftinterface/->`, case `onAnEnum`:
+1. `swiftinterface/staticgetter_test.go`, case `onAnEnum`:
 
        was: {"onAnEnum", VerdictMetatypeSelf, "static property of enum"}
        now: {"onAnEnum", VerdictDirect, ""}

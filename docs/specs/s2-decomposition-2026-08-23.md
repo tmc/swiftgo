@@ -28,12 +28,12 @@ Already exists (each claim carries its derivation):
 - **Conditionals**: deliberately NOT `_ConditionalContent`. T7 proved Go-side
   branching passing the selected `AnyView`
   (`docs/NEXT-swiftui-v2.md:70-72`: "v2 therefore never constructs a
-  conditional"). Probe: `internal/swiftuiprobe/->:23`.
+  conditional"). Probe: `internal/swiftuiprobe/conditional_darwin_test.go:23`.
 - **ForEach**: count-based and keyed-by-index forms exist in the package —
   `App.ForEach` (`swiftui/foreach_darwin_arm64.go:238`),
   `forEachValue`/`forEachKeyedValue` (:246, :250), self-keypath pattern
   (:443); keyed init mangle pinned in
-  `internal/swiftuiprobe/->:20-22`. Shrink under host
+  `internal/swiftuiprobe/foreach_darwin_test.go:20-22`. Shrink under host
   has an oracle (`swiftui/foreach_residual_darwin_arm64_test.go:17`).
 - **Persistent-host root replacement** for teardown/rebuild:
   `swiftui/host_darwin_arm64.go:245`.

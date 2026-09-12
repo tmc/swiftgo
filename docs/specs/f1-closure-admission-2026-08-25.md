@@ -176,7 +176,7 @@ Stated flatly, because a partial reported as complete is worse than no work:
    refused (`generic receiver parent`), and `SymmetricKey.init<D>(data:)` is a
    parser gap F0 already named. The three accepted declarations cover the
    scenario's SHA256 sub-path only. A differential over that sub-path exists
-   independently in `internal/cryptokit/->` (Go vs Swift
+   independently in `internal/cryptokit/sha256_gate_darwin_test.go` (Go vs Swift
    vs NIST vs `crypto/sha256`) but it is not framed against, or joined to, the
    F0 closure — connecting them is unfinished work, not a claim made here.
 2. **No CoreML consumer at all.** 0/2 accepted, and the sync prediction entry
@@ -282,7 +282,7 @@ still no running consumer for either scenario"). [Line numbers re-derived with
 Nothing else in this document is superseded. Section 4 items 2 and 4 stand as
 written, and F1 is NOT upgraded: it remains PARTIAL.
 
-WHAT CHANGED. `internal/cryptokit/->` joins the
+WHAT CHANGED. `internal/cryptokit/consumer_join_darwin_test.go` joins the
 three accepted CK-F0-1 declarations to the three CryptoKit entry points this
 project already calls, **on the mangled symbol** — the one artefact the planner
 and the running chain produce independently. The chain then runs and its digest

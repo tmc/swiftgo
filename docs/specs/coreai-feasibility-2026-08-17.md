@@ -367,7 +367,7 @@ to red/green — one command, and E1 should do it first.
 `[PROVED]` A compiled fixture **cannot** produce the `::` spelling: both
 `extension E1xHost` and `extension swiftfixture.E1xHost` print back dotted, so
 the source spelling is not preserved. Covering `::` needs a hand-written
-interface fixture in the style of `swiftinterface/->:20`.
+interface fixture in the style of `swiftinterface/subscript_test.go:20`.
 Both spellings must be tested; only one is reachable through `fixture.swift`.
 
 `[PROVED]` **`@_originallyDefinedIn` requires an explicit `@available` for the

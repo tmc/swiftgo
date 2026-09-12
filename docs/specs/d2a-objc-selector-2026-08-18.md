@@ -55,7 +55,7 @@ an assertion on the VALUE and not by an error.
 
 ## Gates
 
-`swiftobjc/->`:
+`swiftobjc/gate_darwin_test.go`:
 
 - `TestD2aSelectorCallAgreesWithSwift` — seven inputs sent through the plan and
   computed again by a Swift program compiled against the fixture module, not by

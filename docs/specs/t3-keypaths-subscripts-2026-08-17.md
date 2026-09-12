@@ -496,7 +496,7 @@ control.
 **`swiftmangle/symbol.go`.** The doc comment cited
 `TestMangleSignaturesAgainstCompiler`, which greps to nothing anywhere in the
 repository. It now cites `TestG1mSignaturesAgainstCompiler`, which exists at
-`swiftmangle/->:160`.
+`swiftmangle/compiler_signatures_darwin_test.go:160`.
 
 ## Disclosed limits
 

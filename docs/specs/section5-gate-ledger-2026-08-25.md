@@ -528,7 +528,7 @@ worktree:
     cd /Users/tmc/tmp/swiftgo-integ-base31
     GOWORK=off go test -count=1 -timeout 90m -run TestS1PlannedSymbolsAreGenerated ./swiftui/
     --- FAIL: TestS1PlannedSymbolsAreGenerated (0.00s)
-        ->:117: $s7SwiftUI9RectangleVACycfC is hand-written outside s1_callplans.gen.go
+        call_darwin_arm64_test.go:117: $s7SwiftUI9RectangleVACycfC is hand-written outside s1_callplans.gen.go
         ... (Circle, EmptyView, Divider identical)
 
 S1 was ALREADY RED at 31c867d, byte-identical failure. So the correct reading is
@@ -846,7 +846,7 @@ take the commit message's word for it. Planting `$s7SwiftUI6CircleVACycfC` into
 `swiftui/binding_darwin_arm64.go` and running the gate:
 
     --- FAIL: TestS1PlannedSymbolsAreGenerated
-        ->:125: $s7SwiftUI6CircleVACycfC is hand-written outside s1_callplans.gen.go
+        call_darwin_arm64_test.go:125: $s7SwiftUI6CircleVACycfC is hand-written outside s1_callplans.gen.go
 
 The tooth still bites on every other non-generated file. Exclusion is by exact
 filename, not pattern. File restored from a saved copy; tree clean.
@@ -1136,7 +1136,7 @@ gate-existence claims. Analyzer grading (recorded below) moves all three OFF
 
 ### S3 — COVERED-STATIC
 
-Gate: `TestS3StateControlsGate` in swiftui/->
+Gate: `TestS3StateControlsGate` in swiftui/state_controls_gate_test.go
 (path-c 39514EB2, landed 6627d1e). Planted-positive both polarities.
 Verdict vocabulary: COVERED-STATIC;RUNTIME-UNMEASURED.
 STILL NOT MEASURED — eight named runtime clauses: programmatic set round-trip,
@@ -1145,7 +1145,7 @@ selection, focus, close, post-close rejection.
 
 ### S4 — GATE EXISTS, PREMISE SUSPENDED, ABSENT-DOMINANT
 
-Gate: `TestS4Gate` in swiftui/-> (path-a 7A91760B, cf48ed0).
+Gate: `TestS4Gate` in swiftui/navigation_gate_test.go (path-a 7A91760B, cf48ed0).
 Population pinned at 56 fataling either direction including zero; planted
 decoy and planted violation both fatal-if-not-fired; token-boundary
 declaration matching. Verdict vocabulary:
@@ -1158,7 +1158,7 @@ premise holding.
 
 ### S2 — PAIRED-STATIC with named remainder
 
-Gate: `TestS2CompositionGate` in swiftui/->
+Gate: `TestS2CompositionGate` in swiftui/composition_gate_test.go
 (path-a, 92daf2c). Population pinned at 48 fataling either direction;
 per-operation oracle+mutation pairing checked by token-boundary declaration
 match over package test sources; planted decoy (synthetic paired op must
@@ -1892,7 +1892,7 @@ landed. The row declines on a description of a world that no longer exists.
 
 > "no running consumer; four milestone teeth unrun; CoreML arm skipped off-host"
 
-False. `internal/cryptokit/->` exists — `//go:build
+False. `internal/cryptokit/consumer_join_darwin_test.go` exists — `//go:build
 darwin`, untagged, therefore in the default path — and was run:
 
 ```
@@ -2242,7 +2242,7 @@ swiftgen/testdata/f0/f0-selection.json
 
 Readers found: `swiftgen/selection_gate_test.go:41` (the F0 gate and its two teeth),
 `swiftgen/coreaiclosure_admission_darwin_test.go`, `swiftgen/sdkdeterminism_darwin_test.go:14`,
-`internal/cryptokit/->:62`.
+`internal/cryptokit/consumer_join_darwin_test.go:62`.
 
 So `TestF0SelectionGate`, `TestF0SelectionMutationTeeth`, `TestF0SDKPinMutationTeeth` and
 `TestF1ClosureAdmission` — **four of the seventeen** — are one root cause, not four.

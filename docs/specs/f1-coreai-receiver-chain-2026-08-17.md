@@ -64,39 +64,39 @@ gates):
 === RUN   TestDoubleClose
 --- PASS: TestDoubleClose (0.00s)
 === RUN   TestF0CoreAIFirstCall
-    ->:104: Go    coreaidelegates.Handle.AIModelDeviceArchitectureName() = "h16s"
-    ->:105: Swift print(CoreAIRuntime.AIModel.deviceArchitectureName) = "h16s"
+    firstcall_gate_darwin_test.go:104: Go    coreaidelegates.Handle.AIModelDeviceArchitectureName() = "h16s"
+    firstcall_gate_darwin_test.go:105: Swift print(CoreAIRuntime.AIModel.deviceArchitectureName) = "h16s"
 --- PASS: TestF0CoreAIFirstCall (0.43s)
 === RUN   TestF0ResultStorageFormIsRecorded
-    ->:185: metadata = 0x2ee56b920, result registers = 0x73363168 0xe400000000000000, text = "h16s" (4 bytes)
-    ->:192: the result is a small-form String, so its release is a no-op and no ownership mistake on this call is observable here
+    firstcall_gate_darwin_test.go:185: metadata = 0x2ee56b920, result registers = 0x73363168 0xe400000000000000, text = "h16s" (4 bytes)
+    firstcall_gate_darwin_test.go:192: the result is a small-form String, so its release is a no-op and no ownership mistake on this call is observable here
 --- PASS: TestF0ResultStorageFormIsRecorded (0.00s)
 === RUN   TestF0SkipIsGatedByTheFrameworkItNames
-    ->:208: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host, so nothing skipped
+    firstcall_gate_darwin_test.go:208: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host, so nothing skipped
 --- PASS: TestF0SkipIsGatedByTheFrameworkItNames (0.00s)
 === RUN   TestF1CoreAIClassStatic
-    ->:92: Go    coreaidelegates.Handle.AIModelCacheDefault() = instance 0x6000004fc000 of type "CoreAIDelegates.AIModelCache"
-    ->:93: Swift print(String(reflecting: type(of: CoreAIDelegates.AIModelCache.default))) = "CoreAIDelegates.AIModelCache"
-    ->:125: Swift print(AIModelCache.default === AIModelCache.default) = "true", and Go read the same instance twice
+    classstatic_gate_darwin_test.go:92: Go    coreaidelegates.Handle.AIModelCacheDefault() = instance 0x6000004fc000 of type "CoreAIDelegates.AIModelCache"
+    classstatic_gate_darwin_test.go:93: Swift print(String(reflecting: type(of: CoreAIDelegates.AIModelCache.default))) = "CoreAIDelegates.AIModelCache"
+    classstatic_gate_darwin_test.go:125: Swift print(AIModelCache.default === AIModelCache.default) = "true", and Go read the same instance twice
 --- PASS: TestF1CoreAIClassStatic (0.98s)
 === RUN   TestF1ClassStaticOwnershipIsObservable
-    ->:177: retain count 3 -> 11 over 8 results whose release was not run
-    ->:194: retain count 11 -> 3 over the same 8 results closed
-    ->:225: a second Close left the count at 3
+    classstatic_gate_darwin_test.go:177: retain count 3 -> 11 over 8 results whose release was not run
+    classstatic_gate_darwin_test.go:194: retain count 11 -> 3 over the same 8 results closed
+    classstatic_gate_darwin_test.go:225: a second Close left the count at 3
 --- PASS: TestF1ClassStaticOwnershipIsObservable (0.00s)
 === RUN   TestF1SkipIsGatedByTheFrameworkItNames
-    ->:264: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host, so nothing skipped
+    classstatic_gate_darwin_test.go:264: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host, so nothing skipped
 --- PASS: TestF1SkipIsGatedByTheFrameworkItNames (0.00s)
 === RUN   TestF1GeneratedFilesMatchTheirManifest
-    ->:316: SKIP, which is not a pass: swiftgen.json is not beside this test binary, so the generated output cannot be hashed against its manifest here: stat swiftgen.json: no such file or directory
+    classstatic_gate_darwin_test.go:316: SKIP, which is not a pass: swiftgen.json is not beside this test binary, so the generated output cannot be hashed against its manifest here: stat swiftgen.json: no such file or directory
 --- SKIP: TestF1GeneratedFilesMatchTheirManifest (0.00s)
 === RUN   TestF1ModelChainReachability
-    ->:382: model chain probe:
+    classstatic_gate_darwin_test.go:382: model chain probe:
         TRIED 301
         LOADED 0
         OUTCOME 93 AIModelCacheError
         OUTCOME 208 AssetError
-    ->:400: UNRESOLVED, which is not a pass: 301 candidate model directories were driven through AIModelCache.default.model(for:options:) in Swift on this host and none loaded, so loadFunction(named:) was not reached by any route, Swift's included
+    classstatic_gate_darwin_test.go:400: UNRESOLVED, which is not a pass: 301 candidate model directories were driven through AIModelCache.default.model(for:options:) in Swift on this host and none loaded, so loadFunction(named:) was not reached by any route, Swift's included
 --- SKIP: TestF1ModelChainReachability (4.50s)
 PASS
 ```
@@ -159,7 +159,7 @@ The four files it wrote are checked in unmodified under
 hashes every file it owns:
 
 ```
-    ->:334: swiftgen.json: 43 declarations, 2 accepted, 41 refused, interface 431ecb7736a25fecd87f7083bad60bae52e9ddfd39573ea0b2324b1c31df823a
+    classstatic_gate_darwin_test.go:334: swiftgen.json: 43 declarations, 2 accepted, 41 refused, interface 431ecb7736a25fecd87f7083bad60bae52e9ddfd39573ea0b2324b1c31df823a
 --- PASS: TestF1GeneratedFilesMatchTheirManifest (0.00s)
 ```
 
@@ -301,13 +301,13 @@ two land the Optional measurement described below.
 
 ```
 === RUN   TestF1SinglePayloadWitnessesOverTwoPayloadShapes/swiftfixture.ResilientPoint_(two_Ints,_no_extra_inhabitants)
-    ->:83: swiftfixture.ResilientPoint: size 16 stride 16 xi 0; Optional: size 17 stride 24 xi 0
-    ->:131: .none written over poison reads tag 1, bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 aa aa aa aa aa aa aa
-    ->:174: an all-zero buffer reads tag 0 (.some)
+    optional_singlepayload_darwin_test.go:83: swiftfixture.ResilientPoint: size 16 stride 16 xi 0; Optional: size 17 stride 24 xi 0
+    optional_singlepayload_darwin_test.go:131: .none written over poison reads tag 1, bytes 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 aa aa aa aa aa aa aa
+    optional_singlepayload_darwin_test.go:174: an all-zero buffer reads tag 0 (.some)
 === RUN   TestF1SinglePayloadWitnessesOverTwoPayloadShapes/swiftfixture.T2bxOwnedValue_(one_class_reference)
-    ->:83: swiftfixture.T2bxOwnedValue: size 8 stride 8 xi 2147483647; Optional: size 8 stride 8 xi 2147483646
-    ->:131: .none written over poison reads tag 1, bytes 00 00 00 00 00 00 00 00
-    ->:174: an all-zero buffer reads tag 1 (.none)
+    optional_singlepayload_darwin_test.go:83: swiftfixture.T2bxOwnedValue: size 8 stride 8 xi 2147483647; Optional: size 8 stride 8 xi 2147483646
+    optional_singlepayload_darwin_test.go:131: .none written over poison reads tag 1, bytes 00 00 00 00 00 00 00 00
+    optional_singlepayload_darwin_test.go:174: an all-zero buffer reads tag 1 (.none)
 --- PASS: TestF1SinglePayloadWitnessesOverTwoPayloadShapes (0.34s)
 ```
 
@@ -357,17 +357,17 @@ verbatim from H27 against separately built mutated binaries:
 ```
 ===== the release of the +1 class reference dropped =====
 === RUN   TestF1ClassStaticOwnershipIsObservable
-    ->:177: retain count 2 -> 10 over 8 results whose release was not run
-    ->:194: retain count 10 -> 10 over the same 8 results closed
-    ->:196: the count came back to 10, want 2: Close released 0 references for 8 values
+    classstatic_gate_darwin_test.go:177: retain count 2 -> 10 over 8 results whose release was not run
+    classstatic_gate_darwin_test.go:194: retain count 10 -> 10 over the same 8 results closed
+    classstatic_gate_darwin_test.go:196: the count came back to 10, want 2: Close released 0 references for 8 values
 --- FAIL: TestF1ClassStaticOwnershipIsObservable (0.00s)
 ===== the +1 result retained again as though it were +0 =====
-    ->:177: retain count 3 -> 19 over 8 results whose release was not run
-    ->:179: the count went 3 -> 19 over 8 dropped results, want +8: the getter's result is not +1, or the instrument does not see it, and either way the balance below proves nothing
+    classstatic_gate_darwin_test.go:177: retain count 3 -> 19 over 8 results whose release was not run
+    classstatic_gate_darwin_test.go:179: the count went 3 -> 19 over 8 dropped results, want +8: the getter's result is not +1, or the instrument does not see it, and either way the balance below proves nothing
 --- FAIL: TestF1ClassStaticOwnershipIsObservable (0.00s)
 ===== Close left repeatable, so a second one releases again =====
-    ->:194: retain count 10 -> 2 over the same 8 results closed
-    ->:208: value 0 still reports a pointer after Close, so Close released a reference without ending the value and a second Close would release it again
+    classstatic_gate_darwin_test.go:194: retain count 10 -> 2 over the same 8 results closed
+    classstatic_gate_darwin_test.go:208: value 0 still reports a pointer after Close, so Close released a reference without ending the value and a second Close would release it again
 --- FAIL: TestF1ClassStaticOwnershipIsObservable (0.00s)
 ```
 
@@ -385,7 +385,7 @@ A symbol tooth, verbatim:
 
 ```
 === RUN   TestF1CoreAIClassStatic
-    ->:62: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host and the generated package did not open against it: coreaidelegates: resolve $s15CoreAIDelegates12AIModelCacheV7defaultACvgZ: dlsym $s15CoreAIDelegates12AIModelCacheV7defaultACvgZ: dlsym(0x36cbcca18, $s15CoreAIDelegates12AIModelCacheV7defaultACvgZ): symbol not found
+    classstatic_gate_darwin_test.go:62: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is present on this host and the generated package did not open against it: coreaidelegates: resolve $s15CoreAIDelegates12AIModelCacheV7defaultACvgZ: dlsym $s15CoreAIDelegates12AIModelCacheV7defaultACvgZ: dlsym(0x36cbcca18, $s15CoreAIDelegates12AIModelCacheV7defaultACvgZ): symbol not found
 --- FAIL: TestF1CoreAIClassStatic (0.00s)
 ```
 
@@ -412,15 +412,15 @@ contradicts.
 
 ```
 === RUN   TestF1CoreAIClassStatic
-    ->:57: SKIP, which is not a pass: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is not on this host, so no CoreAI function can be called here: open image: dlopen ... (no such file, not in dyld cache)
+    classstatic_gate_darwin_test.go:57: SKIP, which is not a pass: /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates is not on this host, so no CoreAI function can be called here: open image: dlopen ... (no such file, not in dyld cache)
 --- SKIP: TestF1CoreAIClassStatic (0.00s)
 === RUN   TestF1ClassStaticOwnershipIsObservable
 --- SKIP: TestF1ClassStaticOwnershipIsObservable (0.00s)
 === RUN   TestF1SkipIsGatedByTheFrameworkItNames
-    ->:294: the gate skipped, naming /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates
+    classstatic_gate_darwin_test.go:294: the gate skipped, naming /System/Library/SubFrameworks/CoreAIDelegates.framework/CoreAIDelegates
 --- PASS: TestF1SkipIsGatedByTheFrameworkItNames (0.32s)
 === RUN   TestF1GeneratedFilesMatchTheirManifest
-    ->:334: swiftgen.json: 43 declarations, 2 accepted, 41 refused, interface 431ecb7736a25fecd87f7083bad60bae52e9ddfd39573ea0b2324b1c31df823a
+    classstatic_gate_darwin_test.go:334: swiftgen.json: 43 declarations, 2 accepted, 41 refused, interface 431ecb7736a25fecd87f7083bad60bae52e9ddfd39573ea0b2324b1c31df823a
 --- PASS: TestF1GeneratedFilesMatchTheirManifest (0.00s)
 === RUN   TestF1ModelChainReachability
 --- SKIP: TestF1ModelChainReachability (0.00s)
@@ -519,7 +519,7 @@ duplicated verdict prefix: `unmeasured: unmeasured: String parameter` →
 `unmeasured: String parameter`, and so on. This is F0's second recorded defect
 being fixed; the reasons themselves are unchanged.
 
-`[PROVED]` 6. `swiftinterface/->`,
+`[PROVED]` 6. `swiftinterface/staticgetter_test.go`,
 `TestF0StaticGetterAdmission`: `onAClass` keeps `metatype-self` and its reason
 changes from *"a class var selects its override out of that register"* to
 *"static property of non-final class"*, and `onAnEnum` likewise. Three cases are

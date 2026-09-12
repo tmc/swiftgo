@@ -74,7 +74,7 @@ Both cost a segfault each and are worth recording.
 
 ## The experiment
 
-`internal/swiftuiprobe/->`, `TestQ2ObservableState`.
+`internal/swiftuiprobe/observable_state_darwin_test.go`, `TestQ2ObservableState`.
 The tree is hosted ONCE and never rebuilt.
 
 ```text

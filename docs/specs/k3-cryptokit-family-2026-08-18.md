@@ -27,7 +27,7 @@ The counts, from `internal/cryptokit/conformance.json`:
 ## Changed expectations
 
 Two checked-in values move. Both are in
-`internal/cryptokit/->`, both change by value, and neither
+`internal/cryptokit/family_gate_darwin_test.go`, both change by value, and neither
 expectation is deleted.
 
 - `k1Accepted`: 22 → **28**. The six are SHA384's and SHA512's `init`,
@@ -92,7 +92,7 @@ as if it named one.
 
 ## Gates
 
-`internal/cryptokit/->`:
+`internal/cryptokit/sha2family_gate_darwin_test.go`:
 
 - `TestK3TheFamilyAgreesWithNISTAndWithSwift` — six messages × two types,
   each checked three ways: published FIPS 180-4 vector where one exists, a

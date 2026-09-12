@@ -21,7 +21,7 @@ no rejection branch in that measured path. [PROVED: `TestT33DiagnoseClonedRecord
 
 `TestT33DynamicConformanceRegistration` and
 `TestT33DynamicConformanceRegistrationRefusal` were deleted. They encoded the
-withdrawn claim rather than a stable mechanism. [READ: `internal/swiftuiprobe/->`]
+withdrawn claim rather than a stable mechanism. [READ: `internal/swiftuiprobe/synthetic_view_darwin_test.go`]
 
 Their verdict accepted either `swiftgo T33 heap-relative range wall` or
 `swiftgo T33 heap record not discoverable`. The first marker was printed before

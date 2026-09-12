@@ -401,7 +401,7 @@ sections are left as written.
    external_properties and witnessed by K7 (x509 parse of the derived public
    PEM, PublicKey.Equal against Go's derivation); the two Curve25519 getters
    remain undifferentiated and are counted in item 2.
-6. `internal/cryptokit/->` said "71 accepted ... which
+6. `internal/cryptokit/family_gate_darwin_test.go` said "71 accepted ... which
    seventy-one" beside k1Accepted = 81; corrected to 81.
 
 ## Errata — 2026-09-11, swiftgen.go split

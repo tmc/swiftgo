@@ -64,16 +64,16 @@ defects in it. Two records depend on it:
 - `swiftui-t13-visible-window-2026-08-08.md` — PROVED that an `NSEvent`
   left-down/up pair delivered to a visible window makes the direct Swift
   closure write its Go sentinel. [READ: that record, lines 5-11;
-  `->:45`]
+  `visible_button_darwin_test.go:45`]
 - `zero-cgo-2026-08-11.md` step 3 — `TestT10PuregoButtonInteraction` drives
   "the existing T10 in-process NSEvent press machinery" and requires the Go
   counter to increment exactly once. [READ: that record, lines 75-81;
-  `->:33`]
+  `purego_button_interaction_darwin_test.go:33`]
 
 Both fail today at the same point:
 
 ```text
-->:20: NSEvent Button sentinel = 0, want 1
+visible_button_darwin_test.go:20: NSEvent Button sentinel = 0, want 1
 ```
 
 The press is delivered and now carries correct coordinates; the action does not

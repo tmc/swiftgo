@@ -30,7 +30,7 @@ macOS SDK 26.5.
 
 ## The four controls
 
-`internal/swiftuiprobe/->`. Each selector gets its
+`internal/swiftuiprobe/msgsend_abi_darwin_test.go`. Each selector gets its
 own control; none was repaired on the strength of the shared cause. Every
 control checks the corrected path against an independent expectation first, so
 that "the two paths disagree" cannot be mistaken for "the corrected path is

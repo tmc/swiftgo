@@ -30,7 +30,7 @@ spelling. Roadmap B2 worked around the word table by renaming its fixtures
 Every rule below was read off `nm -gU` on compiled fixtures, not off the
 specification. The measuring corpus is under `~/tmp/g1m` (scratch); the
 permanent corpus is `internal/fixture/fixture.swift` plus the case table in
-`swiftmangle/->`, which is the gate of record.
+`swiftmangle/compiler_signatures_darwin_test.go`, which is the gate of record.
 
 `swift-demangle` was not used as an oracle anywhere. The demangler accepts forms
 the linker never emits, so a demangle-clean symbol can still name nothing.
@@ -114,7 +114,7 @@ Each branch below has: an accepted declaration identity that enters it, the
 symbol read back, an nm match and a dlsym resolution, a mutation that goes red,
 and a named gate that fails if the branch is removed. The nm match and the dlsym
 resolution are performed by `TestG1mSignaturesAgainstCompiler`
-(`swiftmangle/->`), which compares the encoder's output with a
+(`swiftmangle/compiler_signatures_darwin_test.go`), which compares the encoder's output with a
 symbol written out in the case *and* requires that symbol to be in the export
 table of the compiled fixture *and* resolves it with `dl.Dlsym`.
 

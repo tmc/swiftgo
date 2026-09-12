@@ -64,7 +64,7 @@ no project dylib, no @_cdecl. The Swift oracles below are test-only.
    ok. swiftgen/owned_value_props_darwin_test.go:17
    `TestK8OwnedValueBindsItsGetters` pins the four properties, no setter,
    and the four identities in the accepted set.
-2. CryptoKit (internal/cryptokit/->:
+2. CryptoKit (internal/cryptokit/owned_description_gate_darwin_test.go:
    47, 185, 213, 258): `Description()` of the SHA-256, SHA-384, SHA-512,
    Insecure.SHA-1 and Insecure.MD5 digests of "abc", read by the generated
    getter (internal/cryptokit/cryptokit.gen.go:2514 for SHA256Digest),
@@ -142,7 +142,7 @@ slice did not carry through; a follow-up should surface that reason.
 
 ## Pins moved (each with a comment at the site)
 
-- internal/cryptokit/->:436 k1Accepted 107 -> 115;
+- internal/cryptokit/family_gate_darwin_test.go:436 k1Accepted 107 -> 115;
   :583 hashValue reason frozen at 8, accessor reason 27 -> 11; eight
   description getters added to k1AcceptedIdentities; k5/k6/k7 107 -> 115.
 - swiftgen/swiftgen_darwin_test.go:651, 817 OvxMakeReport and the four

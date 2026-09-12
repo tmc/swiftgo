@@ -149,7 +149,7 @@ fixture declaration that did not.
 
 ### 5. Gates
 
-`swiftdispatch/->`, all green on this host:
+`swiftdispatch/dispatch_darwin_arm64_test.go`, all green on this host:
 
 | gate | what it compares |
 | --- | --- |
@@ -185,7 +185,7 @@ Tooth 1, reproduced by hand in a scratch copy:
 
 ```
 === RUN   TestD1NullaryWitnessAgreesWithSwift
-    ->:232: witness nullary = 5612731360281, Swift's own entry = 42
+    dispatch_darwin_arm64_test.go:232: witness nullary = 5612731360281, Swift's own entry = 42
 --- FAIL: TestD1NullaryWitnessAgreesWithSwift (0.23s)
 ```
 
