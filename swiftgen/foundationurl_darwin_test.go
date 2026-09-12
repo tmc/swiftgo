@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -113,20 +114,8 @@ func TestV1FoundationURLFromGo(t *testing.T) {
 		got = append(got, p.Name+":"+p.Type)
 	}
 	t.Logf("URL properties bound: %v", got)
-	wantTypes := map[string]string{
-		"path":              "string",
-		"absoluteString":    "string",
-		"relativeString":    "string",
-		"relativePath":      "string",
-		"lastPathComponent": "string",
-		"pathExtension":     "string",
-		"isFileURL":         "bool",
-		"hasDirectoryPath":  "bool",
-	}
-	for _, p := range r.Properties {
-		if want, ok := wantTypes[p.Name]; !ok || p.Type != want {
-			t.Errorf("property %s has Go type %q, want %q", p.Name, p.Type, want)
-		}
+	if err := checkFoundationURLProperties(r.Properties); err != nil {
+		t.Fatal(err)
 	}
 	ok, text := runFoundationURLPackage(t, dir)
 	t.Logf("%s", text)
@@ -143,6 +132,81 @@ func TestV1FoundationURLFromGo(t *testing.T) {
 	}
 	if !ok {
 		t.Fatal("the generated package's own tests failed")
+	}
+}
+
+// checkFoundationURLProperties requires every requested property exactly once.
+// Checking only emitted properties lets omissions silently reduce coverage.
+func checkFoundationURLProperties(properties []PropertyBinding) error {
+	want := map[string]string{
+		"path":              "string",
+		"absoluteString":    "string",
+		"relativeString":    "string",
+		"relativePath":      "string",
+		"lastPathComponent": "string",
+		"pathExtension":     "string",
+		"isFileURL":         "bool",
+		"hasDirectoryPath":  "bool",
+	}
+	seen := make(map[string]bool)
+	for _, p := range properties {
+		typ, ok := want[p.Name]
+		if !ok {
+			return fmt.Errorf("unexpected URL property %q", p.Name)
+		}
+		if seen[p.Name] {
+			return fmt.Errorf("duplicate URL property %q", p.Name)
+		}
+		if p.Type != typ {
+			return fmt.Errorf("URL property %s has Go type %q, want %q", p.Name, p.Type, typ)
+		}
+		seen[p.Name] = true
+	}
+	if len(seen) != len(want) {
+		return fmt.Errorf("URL has %d properties, want %d", len(seen), len(want))
+	}
+	return nil
+}
+
+func TestFoundationURLPropertyCoverage(t *testing.T) {
+	properties := []PropertyBinding{
+		{Name: "path", Type: "string"},
+		{Name: "absoluteString", Type: "string"},
+		{Name: "relativeString", Type: "string"},
+		{Name: "relativePath", Type: "string"},
+		{Name: "lastPathComponent", Type: "string"},
+		{Name: "pathExtension", Type: "string"},
+		{Name: "isFileURL", Type: "bool"},
+		{Name: "hasDirectoryPath", Type: "bool"},
+	}
+	if err := checkFoundationURLProperties(properties); err != nil {
+		t.Fatalf("complete properties: %v", err)
+	}
+	for i, p := range properties {
+		t.Run("missing/"+p.Name, func(t *testing.T) {
+			got := append([]PropertyBinding(nil), properties[:i]...)
+			got = append(got, properties[i+1:]...)
+			if err := checkFoundationURLProperties(got); err == nil {
+				t.Fatal("accepted missing property")
+			}
+		})
+	}
+	for _, tt := range []struct {
+		name  string
+		input []PropertyBinding
+		want  string
+	}{
+		{"empty", nil, "URL has 0 properties, want 8"},
+		{"duplicate", append(append([]PropertyBinding(nil), properties...), properties[0]), "duplicate URL property"},
+		{"unexpected", append(append([]PropertyBinding(nil), properties...), PropertyBinding{Name: "unknown", Type: "string"}), "unexpected URL property"},
+		{"wrong type", append([]PropertyBinding{{Name: "path", Type: "bool"}}, properties[1:]...), "has Go type"},
+		{"duplicate replaces missing", append([]PropertyBinding{properties[1]}, properties[1:]...), "duplicate URL property"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := checkFoundationURLProperties(tt.input); err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("checkFoundationURLProperties = %v, want %q", err, tt.want)
+			}
+		})
 	}
 }
 
