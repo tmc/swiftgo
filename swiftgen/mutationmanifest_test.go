@@ -888,11 +888,11 @@ var mutationManifest = []manifestEntry{
 
 	// TestT36StaticEmissionTeeth (staticemission_teeth_darwin_test.go)
 	{name: "the static record emitted into writable data", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticRelocations", nullControl: "runTreeMutationTeeth",
-		anchor: "GLOBL T36_STATIC_IMAGE(SB), NOPTR, $280"},
+		anchor: "GLOBL STATIC_IMAGE(SB), NOPTR, $280"},
 	{name: "the conformance record points four bytes past its descriptor", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticRelocations", nullControl: "runTreeMutationTeeth",
-		anchor: "DATA T36_STATIC_IMAGE+0(SB)/4, $12"},
+		anchor: "DATA STATIC_IMAGE+0(SB)/4, $12"},
 	{name: "the static image symbol given process-wide scope", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticSymbolsAreObjectLocal", nullControl: "runTreeMutationTeeth",
-		anchor: "#define T36_STATIC_IMAGE t36StaticImage"},
+		anchor: "#define STATIC_IMAGE staticImage"},
 	{name: "the static witness computes the adjacent answer", test: "TestT36StaticEmissionTeeth", gate: "TestT36StaticConformanceDispatch", nullControl: "runTreeMutationTeeth",
 		anchor: "ADD $37, R0"},
 
