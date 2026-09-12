@@ -334,6 +334,25 @@ var mechanisms = []Mechanism{
 			"project takes routinely, and the ones already taken are what the " +
 			"2870 accepted declarations rest on.",
 	},
+	{
+		Name:  "failable-initializer",
+		Class: Addressable,
+		Basis: "MEASURED, and this is not the evidence default. A failable " +
+			"initializer returns Optional<Self>, and swiftinterface.Classify " +
+			"refuses every one of them up front because that return " +
+			"representation had not been observed. It has been now: the " +
+			"Optional return of Foundation.URL.init?(string:) is measured and " +
+			"bound, and so is the two-parameter " +
+			"init?(string:encodingInvalidCharacters:). Both are witnessed " +
+			"against Swift by a differential with an inverting calibration arm. " +
+			"So the class rests on a binding that exists rather than on the " +
+			"absence of a proof that none can. The 66 rows stay refused only " +
+			"because admission is opt-in per identity and no committed manifest " +
+			"names any of them; each remaining row differs from a measured one " +
+			"in its parameter shape, which is the measurement this project takes " +
+			"routinely. See " +
+			"docs/specs/failable-initializer-parameter-list-2026-09-12.md.",
+	},
 }
 
 // rules maps refusal text to a mechanism. Order does not matter: every rule
@@ -455,12 +474,16 @@ var rules = []partitionRule{
 	{Mechanism: "type-lowering", All: []string{"unsupported-shape: unreadable parameter type"}, Not: nil, Pattern: `^unsupported-shape: unreadable parameter type$`},
 	{Mechanism: "type-lowering", All: []string{"key-path:"}, Not: nil, Pattern: `^key-path: (erased key path (parameter|result); the root and value types are not in the type|reference-writable key path (parameter|result); the class-root setter is unmeasured|key path (parameter|result); the value is a runtime-built class instance no binding constructs)$`},
 
-	// The two clauses the census-hygiene relabel introduced. They are
+	// The clauses introduced after the v1 lineage was frozen. They are
 	// appended rather than filed beside their kin because every rule above
-	// is addressed by index from classifier-controls-v1.json; their own
-	// controls are in classifier-census-hygiene-v1.json.
+	// is addressed by index from classifier-controls-v1.json, so an
+	// insertion would renumber the rules below it and point a control at a
+	// predicate it was not written for. Their own controls are in
+	// classifier-census-hygiene-v1.json and
+	// classifier-failable-initializer-v1.json.
 	{Mechanism: "noreturn-result", All: []string{"noreturn result:"}, Not: nil, Pattern: `^noreturn result: a Never-typed getter does not return; no call plan can read a result$`},
 	{Mechanism: "property-accessor", All: []string{"the receiver path refused"}, Not: nil, Pattern: `^owned value property: the parent declares [0-9]+ initializer\(s\) the receiver path refused, and only an init-less struct's getters are read on an owned value$`},
+	{Mechanism: "failable-initializer", All: []string{"failable-initializer:"}, Not: nil, Pattern: `^failable-initializer: failable initializer; return representation is unmeasured$`},
 }
 
 // Rule patterns compile once. An invalid grammar disables classification and

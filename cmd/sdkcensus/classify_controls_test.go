@@ -99,11 +99,14 @@ func TestRefusalRuleControls(t *testing.T) {
 		t.Fatal(rulePatternError)
 	}
 	// 89 predicates carry the v1 lineage; the two the census-hygiene
-	// relabel needed are held by TestRefusalSupplementalControls, the way
-	// the deinitializer anchors are, so the v1 manifest and its hash stay
-	// as they were frozen.
-	if len(rules) != 91 {
-		t.Fatalf("rules=%d, want91 including opaque foreign rule and the two census-hygiene rules controlled in TestRefusalSupplementalControls", len(rules))
+	// relabel needed and the failable-initializer clause are held by
+	// TestRefusalSupplementalControls, the way the deinitializer anchors
+	// are, so the v1 manifest and its hash stay as they were frozen. Every
+	// rule added since the freeze is appended after the lineage, because a
+	// control names its rule by index and an insertion would renumber the
+	// rules below it.
+	if len(rules) != 92 {
+		t.Fatalf("rules=%d, want92 including opaque foreign rule and the three post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -194,6 +197,30 @@ func TestRefusalSupplementalControls(t *testing.T) {
 		}
 		if got, ok := Classify(c.Negative); ok {
 			t.Errorf("census-hygiene negative %s accepted as %s", c.ID, got.Name)
+		}
+	}
+
+	// A failable initializer is refused by one fixed clause with no
+	// formatted part, so its grammar has a single spelling to accept. The
+	// rule is keyed on that whole clause rather than on the
+	// "failable-initializer:" prefix, and this control is what holds it
+	// there.
+	var failable []struct {
+		ID                string `json:"id"`
+		Positive          string `json:"positive"`
+		Negative          string `json:"negative"`
+		ExpectedMechanism string `json:"expected_mechanism"`
+	}
+	controlFixture(t, "classifier-failable-initializer-v1.json", "e176f1cd3fe599c1c2bbe4d60d0898f878761c3d411e1962ea488d8ceb55321c", &failable)
+	if len(failable) != 1 {
+		t.Fatal("failable-initializer supplement count")
+	}
+	for _, c := range failable {
+		if got, ok := Classify(c.Positive); !ok || got.Name != c.ExpectedMechanism {
+			t.Errorf("failable-initializer positive %s classified as %s,%v; want %s,true", c.ID, got.Name, ok, c.ExpectedMechanism)
+		}
+		if got, ok := Classify(c.Negative); ok {
+			t.Errorf("failable-initializer negative %s accepted as %s", c.ID, got.Name)
 		}
 	}
 }
