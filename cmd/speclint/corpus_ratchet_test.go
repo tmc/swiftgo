@@ -69,11 +69,95 @@ const minCorpusCitations = 2000
 // six are catalogue rows in the gate ledger that exist to record a broken
 // citation, so repairing them would falsify the ledger.
 var maxByClass = map[string]int{
-	"ambiguous":    82,
-	"bare-name":    164,
-	"external":     62,
-	"line-range":   6,
-	"missing-file": 11,
+	"ambiguous": 82,
+	"bare-name": 164,
+	"external":  62,
+}
+
+// init derives the two classes that unrepairable owns. Their ceiling is the
+// size of that list, so a number and a list cannot drift apart.
+func init() {
+	for _, e := range unrepairable {
+		maxByClass[e.Class]++
+	}
+}
+
+// unrepairable names every citation that cannot be repaired, and why. It
+// replaces a pair of counts.
+//
+// A count is the wrong instrument at this size. A budget of 6 with no backing
+// list is a policy that some six are permanently exempt without saying which,
+// and it nets to zero when one is repaired and another introduced, which reads
+// green. A named set makes a repair shrink the list and a new failure appear as
+// an unnamed entry, and neither can hide the other.
+//
+// The six gate-ledger rows are not exemptions. A row in
+// section5-gate-ledger-2026-08-25.md exists to record that a citation is
+// broken, so it must STAY broken: repairing one would make the ledger lie about
+// the state it exists to record. Naming them here is what turns six exempt rows
+// into six positive gates, because the check below also fails a named entry
+// that stops firing.
+//
+// The key is the record, the line, and the cited text, which is what speclint
+// prints. An edit above a cited line moves the key; the check then reports the
+// entry as no longer firing and the new position as unnamed, which is the
+// repair instruction.
+var unrepairable = map[string]struct{ Class, Why string }{
+	"docs/specs/c2a-escaping-closure-2026-08-15.md:32: swiftgen/testdata/gen173263601/swiftfixture.go":              {"missing-file", "a fixture written into the temporary directory of one test run; never committed under any name"},
+	"docs/specs/c2b-context-lifetime-2026-08-15.md:278: swiftgen/testdata/gen1253487484/swiftfixture.go":            {"missing-file", "a fixture written into the temporary directory of one test run; never committed under any name"},
+	"docs/specs/coreaidelegates-runtime-gate-2026-08-20.md:99: internal/coreaidelegates/minimumos_darwin_test.go":   {"missing-file", "a test file this record proposed; never written"},
+	"docs/specs/effort-model-2026-08-20.md:468: swiftgen/frontier_test.go":                                          {"missing-file", "a test file this record proposed; never written"},
+	"docs/specs/effort-model-2026-08-20.md:468: swiftgen/testdata/frontier.json":                                    {"missing-file", "a payload this record proposed; never written"},
+	"docs/specs/g5-mlx-u1a-2026-08-13.md:42: swiftgen/swiftgen_darwin_arm64_test.go":                                {"missing-file", "names a file and a receiver_close_guard mutation row no commit ever had; swiftgen_darwin_test.go exists but does not carry that anchor, so it is not a misnaming"},
+	"docs/specs/post-plan013-counterfactuals-2026-08-22.md:184: swiftui/s2_spatial_init_probe_darwin_arm64_test.go": {"missing-file", "a probe this record proposed; never written"},
+	"docs/specs/q2-registrar-route-2026-08-23.md:4: docs/specs/q2-observable-state-2026-08-23.md":                   {"missing-file", "a sibling record this one refers to; never authored"},
+	"docs/specs/q2-registrar-route-2026-08-23.md:321: docs/specs/q2-observable-state-2026-08-23.md":                 {"missing-file", "a sibling record this one refers to; never authored"},
+	"docs/specs/s4-gate-prereg-2026-08-25.md:7: swiftui/s4_gate_darwin_arm64_test.go":                               {"missing-file", "a pre-registration naming the gate it asks for; the gate landed under another name"},
+	"docs/specs/section5-gate-ledger-2026-08-25.md:2055: swiftcall/swiftcall_unsupported.go:1-12":                   {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
+	"docs/specs/section5-gate-ledger-2026-08-25.md:2056: swiftinterface/header.go:122-180":                          {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
+	"docs/specs/section5-gate-ledger-2026-08-25.md:2066: swiftcall_unsupported.go:1-12":                             {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
+	"docs/specs/section5-gate-ledger-2026-08-25.md:2066: header.go:122-180":                                         {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
+	"docs/specs/section5-gate-ledger-2026-08-25.md:2113: swiftcall/swiftcall_unsupported.go:1-12":                   {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
+	"docs/specs/section5-gate-ledger-2026-08-25.md:2126: swiftinterface/header.go:122-180":                          {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
+	"docs/specs/swiftgen-red-triage-2026-08-26.md:39: docs/specs/evidence-2026-08-25/swiftgen.json":                 {"missing-file", "the record asserts this file does NOT exist; the citation is one of absence"},
+}
+
+// residueRE matches the problems unrepairable owns. speclint prints the citing
+// record as an absolute path when it is given -root, so the key is the
+// corpus-relative tail:
+//
+//	/abs/docs/specs/effort-model-2026-08-20.md:468: missing-file: swiftgen/frontier_test.go
+var residueRE = regexp.MustCompile(`(?m)^.*?(docs/specs/[^:]+:\d+): (line-range|missing-file): (\S+)`)
+
+// TestUnrepairableCitationsAreNamed requires every line-range and missing-file
+// problem to be named in unrepairable, and every entry there to still fire.
+func TestUnrepairableCitationsAreNamed(t *testing.T) {
+	out := runSpeclint(t)
+	got := map[string]string{}
+	for _, m := range residueRE.FindAllStringSubmatch(out, -1) {
+		got[m[1]+": "+m[3]] = m[2]
+	}
+	if len(got) == 0 {
+		t.Fatal("speclint reported no line-range or missing-file problems at all, so this check proves nothing")
+	}
+	for key, class := range got {
+		e, ok := unrepairable[key]
+		if !ok {
+			t.Errorf("unnamed %s: %s\n\tRepair it by pinning the commit it measured, or name it in "+
+				"unrepairable with the reason it cannot be repaired.", class, key)
+			continue
+		}
+		if e.Class != class {
+			t.Errorf("%s: named as %s, reported as %s", key, e.Class, class)
+		}
+	}
+	for key, e := range unrepairable {
+		if _, ok := got[key]; !ok {
+			t.Errorf("%s no longer reports %s, so this entry is stale: %s\n\tIf the citation was repaired, "+
+				"drop the entry. If it is a gate-ledger row, the ledger now disagrees with the corpus it records.",
+				key, e.Class, e.Why)
+		}
+	}
 }
 
 // The raw budgets score the corpus with catalogue exclusion switched off.
