@@ -2093,7 +2093,9 @@ func TestGenerateFixtureRefusals(t *testing.T) {
 		// (abi-edge-throwing-init).
 		// 31 -> 32: RmwOptionalInit.limit.getter (receiver-member-widen).
 		"property accessor is unresolved or unsupported": 32,
-		"receiver parent is not a resilient struct":      2,
+		// 2 -> 4: SimpleEnum.init?(rawValue:) and SrxHost.Mode.init?(rawValue:)
+		// failable initializers now visible and refused on enum receiver path.
+		"receiver parent is not a resilient struct":      4,
 		// D1 split the string above. It covered four unrelated
 		// mechanisms; these two name two of them, and the classifier's
 		// own metatype-self verdict — which the string used to

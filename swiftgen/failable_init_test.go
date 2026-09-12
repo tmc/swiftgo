@@ -163,11 +163,39 @@ public struct Probe {
 		Probe:        resolveAll,
 		MinimumMacOS: "26.0",
 		Library:      "libfixture.dylib",
+		Selection: &Selection{
+			Module: "Fixture",
+			Receivers: []ReceiverSelection{{
+				Kind: swiftinterface.KindStruct,
+				Name: "Probe",
+				Initializers: []Signature{
+					{Labels: []string{"value"}, Params: []string{"Swift.Int"}},
+				},
+				Members: []MemberSelection{{Kind: swiftinterface.KindVar, Name: "value"}},
+			}},
+		},
 	}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatalf("Generate error: %v", err)
 	}
+
+	// 1. Verify ordinary initializer is accepted in res.Accepted.
+	var ordinaryAccepted bool
+	for _, acc := range res.Accepted {
+		d := &f.Decls[acc.Index]
+		if d.Kind == swiftinterface.KindInit && d.InitFailability == swiftinterface.FailableNone {
+			ordinaryAccepted = true
+			if acc.Identity != "Fixture.Probe.init(value: Swift.Int)" {
+				t.Errorf("ordinary init identity = %q, want Fixture.Probe.init(value: Swift.Int)", acc.Identity)
+			}
+		}
+	}
+	if !ordinaryAccepted {
+		t.Fatalf("ordinary init was not accepted in generation")
+	}
+
+	// 2. Verify failable initializer is refused with explicit reason.
 	var failableRefused bool
 	for _, ref := range res.Refused {
 		d := &f.Decls[ref.Index]
@@ -182,13 +210,14 @@ public struct Probe {
 	if !failableRefused {
 		t.Errorf("failable init was not in refused list")
 	}
-	// Verify that generated code contains no constructor for failValue
-	for name, content := range res.Files {
-		if strings.HasSuffix(name, ".go") {
-			s := string(content)
-			if strings.Contains(s, "failValue") || strings.Contains(s, "FailValue") {
-				t.Errorf("generated Go file %s contains reference to failable init: %s", name, s)
-			}
-		}
+
+	// 3. Verify that generated code contains constructor for ordinary init (NewProbe)
+	// and NO constructor for failable init (failValue).
+	goSrc := string(res.Files["fixture.gen.go"])
+	if !strings.Contains(goSrc, "func (lib *Handle) NewProbe(") {
+		t.Errorf("generated Go source missing ordinary constructor NewProbe: %s", goSrc)
+	}
+	if strings.Contains(goSrc, "failValue") || strings.Contains(goSrc, "FailValue") {
+		t.Errorf("generated Go source contains reference to failable init: %s", goSrc)
 	}
 }
