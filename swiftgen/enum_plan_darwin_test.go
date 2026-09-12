@@ -118,7 +118,7 @@ func TestB3aEnumRefusals(t *testing.T) {
 		},
 		{
 			"swiftfixture..g1mxOptionalPair:=swiftfixture.AccF2?#false->Swift.Int",
-			`parameter 0 has type "swiftfixture.AccF2?": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured`,
+			`parameter 0 has type "swiftfixture.AccF2?": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured`,
 		},
 		{
 			"swiftfixture..wrapOptionalClass:=swiftfixture.DestroyTracker?#false->swiftfixture.DestroyTracker?",

@@ -178,3 +178,47 @@ unchanged.
 
 `internal/cryptokit` and `internal/coreaidelegates` are byte-identical, which
 is the drift gate confirming the widened mangling did not leak into them.
+
+## The refusal message is pinned in five places, and this missed three
+
+Adding `UInt64` to `optionalShape`'s default arm changed one human-readable
+sentence, and that sentence is load-bearing. Five things consume it. Only one
+of them -- the generated packages, which this landing regenerated anyway --
+went in updated, and `ddc88aa` was committed red.
+
+What went red, and what found it:
+
+| consumer | kind | what failed |
+| --- | --- | --- |
+| `cmd/sdkcensus/classify.go` rule70 | anchored whole-clause regex | `TestPartitionCoversTheCensus`: 6 reasons, 8 declarations unclassified SDK-wide |
+| `cmd/sdkcensus/testdata/classifier-controls-v1.json` control 70 | frozen positive control | the positive no longer matched its own rule |
+| `swiftgen/enum_plan_darwin_test.go` | expected reason literal | `TestB3aEnumRefusals` |
+| `swiftgen/testdata/swiftfixture.ledger.json` | frozen reason histogram | `TestB0LedgerGate`, at index 285 |
+| the three committed generated packages | refusal reasons in `example/localefacts/internal/foundation/conformance.json` and its two siblings | nothing: regenerating them was already part of the landing |
+
+The 92-second `TestPartitionCoversTheCensus` and the 200-second
+`./swiftgen/` run are why this was not caught before the commit: the fast
+gates were all green. That is a fact about which commands were run, not about
+the tests, and the correction is to run those two on any change to a refusal
+string rather than to make them cheaper.
+
+Two of the five were NOT edited, deliberately. `cmd/sdkcensus/testdata/classifier-lineages.json`
+is a frozen provenance record that no test reads and whose own note says the
+production source is the authoritative grammar; rewriting its
+`pattern_at_repair` would falsify the repair history it exists to preserve.
+`cmd/sdkcensus/testdata/classifier-controls-v1.json` is sha256-pinned, so the new wording arrives as
+`cmd/sdkcensus/testdata/classifier-control70-v2.json`, the mechanism control
+46 established -- the
+frozen bytes stay frozen, the replacement carries its own hash, and the test
+requires the negative to be unchanged so a replacement cannot quietly weaken
+the rule while moving its positive.
+
+Rule70 was not widened to accept both wordings. The old clause is emitted
+nowhere, so a pattern tolerating it would carry a dead grammar, and rule70's
+whole point is that it matches a whole clause rather than a substring.
+Calibration: restoring the old pattern reddens
+`TestRefusalRuleControls` by name -- "intended rule70 did not match positive".
+
+The dated records that quote the old wording -- `docs/specs/b3a-enum-optional-2026-08-15.md`
+and `docs/specs/metatype-self-post-k5-2026-08-22.json` -- are snapshots of what the
+emitter said on their dates and are left as they are.

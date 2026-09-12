@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "supersedes_manifest_sha256": "aa020ee58b276b252c1667a5c2a91b2a3ffb0331e8dada22bdd61b49772bea0a",
+  "control_id": "70",
+  "original_positive": "optional of Control.Widget has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64 or a one-word frozen struct) are what is measured",
+  "original_positive_status": "STALE; the emitter no longer produces this clause",
+  "replacement_positive": "optional of Control.Widget has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured",
+  "negative": "trace record has no measured tag placement; all binding optionals have known layouts",
+  "source_pin": "ddc88aa86137947f74bc451e2a07e65846a34a94",
+  "source": "swiftgen/shape.go:852-872",
+  "source_sha256_at_replacement": "b845cfd1053e8e069b311ed993577727f90b1fad0278e6cc76e425ffa7d3831b",
+  "construction": "optionalShape's default arm names the payload placements it has measured. The arm gained UInt64 when MemoryLayout was read for it: Int64?, UInt64? and Int? are all size 9, stride 16, align 8, with the tag in the ninth byte. The clause the emitter prints therefore lists three one-word payloads where it listed two, and rule70's anchored pattern -- which pins the whole clause on purpose -- stopped matching every optional refusal in the SDK.",
+  "reason": "Not a repair of a wrong control. The original positive was a faithful instantiation of the grammar as it stood, and it is preserved above; the grammar itself moved because a payload that was unmeasured got measured. Widening rule70 to accept both wordings was rejected: the old clause is no longer emitted anywhere, so a pattern tolerating it would carry a dead grammar and weaken the anchor that makes this rule a whole-clause match rather than a substring one. Observed red before the replacement: TestPartitionCoversTheCensus reported 6 unclassified reasons covering 8 declarations SDK-wide, all of them optional refusals carrying the new clause.",
+  "execution": "RUN; the replacement positive is matched by rule70 and classified type-lowering, and the frozen negative is still rejected",
+  "review": "PENDING"
+}

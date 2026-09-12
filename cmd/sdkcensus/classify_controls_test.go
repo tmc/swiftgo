@@ -68,6 +68,26 @@ func refusalControls(t *testing.T) []refusalControl {
 			manifest.Controls[i].Positive = replacement.Positive
 		}
 	}
+	// Rule70's clause moved because a payload that was unmeasured got
+	// measured: optionalShape now names UInt64 beside Int and Int64, so the
+	// v1 positive instantiates a grammar the emitter no longer prints. The
+	// frozen bytes stay frozen and the new wording arrives the same way
+	// control 46's did, with the negative required to be unchanged -- a
+	// replacement that moved both halves could hide a weakened rule.
+	var tagPlacement struct {
+		Positive string `json:"replacement_positive"`
+		Negative string `json:"negative"`
+	}
+	controlFixture(t, "classifier-control70-v2.json", "7a436a6ab73b350cf8f040f93732721eab66087e8c8dd838a41ca6df316ff914", &tagPlacement)
+	for i := range manifest.Controls {
+		if manifest.Controls[i].ID == "70" {
+			if manifest.Controls[i].Negative != tagPlacement.Negative {
+				t.Fatal("replacement changed negative")
+			}
+			manifest.Controls[i].Positive = tagPlacement.Positive
+		}
+	}
+
 	var retirement struct {
 		Original int `json:"original_rule"`
 	}
