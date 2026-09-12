@@ -271,7 +271,7 @@ func TestCommitProvenanceIsARecipe(t *testing.T) {
 // The rule exists because proximity was the wrong model: a record states its
 // command once near the top and discusses results for hundreds of lines after,
 // so seven citations were called bare while their exact invocation sat in the
-// same immutable file.
+// same file.
 func TestRecordGeneratesLinksByOutputPath(t *testing.T) {
 	gen := "go run ./cmd/swiftgo gen -macos 26.0 CryptoKit /System/... -o internal/cryptokit"
 	for _, tt := range []struct {

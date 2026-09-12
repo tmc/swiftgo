@@ -585,7 +585,7 @@ var outputDirRE = regexp.MustCompile(`-o\s+(\S+)`)
 // Proximity alone was the wrong model. A record states the command that made
 // its evidence ONCE, near the top, and then discusses the results for hundreds
 // of lines; ephemeralWindow could never see it. Seven citations were being
-// called bare while their exact command sat in the same immutable file --
+// called bare while their exact command sat in the same file --
 // k3-cryptokit-family cites internal/cryptokit/swiftgen.json at :13 and runs
 // `swiftgo gen ... -o internal/cryptokit` at :134.
 //

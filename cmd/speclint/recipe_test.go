@@ -21,10 +21,10 @@ var buildTagRE = regexp.MustCompile(`(?m)^//go:build (.+)$`)
 // recipeExempt freezes the recipes that were already broken when this check
 // was written. Each is a real defect for anyone who runs it.
 //
-// They are frozen rather than fixed because every one of them lives in a
-// historical record: docs/specs is immutable, and a plan record describes what
-// was planned on its date. Editing them to name today's tests would rewrite
-// what those documents say happened. What this check buys is that the set
+// They are frozen rather than fixed because a plan record describes what was
+// planned on its date. Editing them to name today's tests would rewrite what
+// those documents say happened. Records are editable now, so this is a
+// judgment about historical accuracy, not a restriction. What this check buys is that the set
 // cannot GROW: a recipe written tomorrow against a test that does not exist,
 // or against a tagged test without its tag, fails on the day it is written.
 //
@@ -55,10 +55,9 @@ var recipeExempt = map[string]string{
 // there. recipeExempt holds recipes that never ran on any day; its policy is
 // that the set cannot grow, because a recipe written against a test that does
 // not exist fails on the day it is written. A recipe invalidated by a later
-// deletion has no such day. Neither mechanical repair is available to it
-// either: docs/specs is immutable, so the record cannot be edited to name
-// today's test, and the named test cannot be restored, because the mechanism
-// it measured was removed with it.
+// deletion has no such day, and repointing it is not available either: the
+// named test cannot be restored, because the mechanism it measured was removed
+// with it, and no test today measures the same thing.
 //
 // An entry is not a waiver. Each names the commit that removed the test, and
 // the check re-derives that claim rather than reading it: the commit must

@@ -116,9 +116,11 @@ go test -run TestRelease .  # the R1 release gate
 
 - `specs/*-YYYY-MM-DD.md` are measurement reports or historical decisions.
   Their observations remain evidence at the recorded commit and host; their
-  status sections are not current project state. These files are immutable:
-  corrections are dated banners appended at the end, and they preserve the
-  file's line count because other records cite them by line range.
+  status sections are not current project state. A record cites code as
+  `path@sha:line`, pinning the commit it measured, so a citation stays
+  checkable after the file moves and a record can be edited without breaking
+  one. Correct a record in place and append a dated banner when the correction
+  changes a conclusion.
 - `NEXT.md` and `NEXT-*.md` are historical handoffs, each carrying a banner
   saying so. Follow links from the governing roadmap instead of treating their
   "next" sections as current.

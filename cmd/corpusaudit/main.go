@@ -1,5 +1,5 @@
-// Command corpusaudit reports unresolved provenance for immutable
-// documentation artifacts.
+// Command corpusaudit reports unresolved provenance for documentation
+// artifacts.
 package main
 
 import (
