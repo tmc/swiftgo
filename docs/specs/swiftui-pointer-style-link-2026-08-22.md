@@ -9,7 +9,8 @@ The generated-leaves path now exposes `View.PointerStyleLink()`. It acquires
 
 This was a clean cost-recovery increment after the first two Optional families
 were implemented in an interleaved interval. Work began at
-18:11:14-0700 from commit `681c507`; the regenerated conservation gate was
+18:11:14-0700 from commit `681c507`, logged in
+`docs/specs/swiftui-pointer-style-link-evidence-2026-08-22.txt`; the regenerated conservation gate was
 restored green at 18:12:54-0700. No other work occurred in the interval.
 
 ## Conservation

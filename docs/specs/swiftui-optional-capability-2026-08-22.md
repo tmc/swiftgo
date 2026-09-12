@@ -22,7 +22,8 @@ lifted alone, and it does not change the 452-row package-level census.
 
 ## Before and conservation
 
-The baseline was commit `416b2fb`:
+The baseline was commit `416b2fb`; the raw run is
+`docs/specs/swiftui-optional-capability-evidence-2026-08-22.txt`:
 
 | Artifact | Before | After | Gained | Lost | Changed |
 | --- | ---: | ---: | ---: | ---: | ---: |

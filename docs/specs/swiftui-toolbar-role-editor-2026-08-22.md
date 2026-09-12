@@ -51,7 +51,8 @@ $s7SwiftUI4ViewPAAE11toolbarRoleyQrAA07ToolbarE0VFQOMQ
 The getter writes through the indirect-result register. The consumer receives
 the role pointer in `x0`, `AnyView` metadata in `x1`, the `AnyView: View`
 witness in `x2`, `self` in `x20`, and its opaque result through `x8`. The
-combined SwiftUI and SwiftUICore runtime export list contained 65,594 lines;
+combined SwiftUI and SwiftUICore runtime export list contained 65,594 lines
+(`docs/specs/swiftui-toolbar-role-editor-evidence-2026-08-22.txt`);
 all three symbols above were present and a fabricated symbol was absent.
 
 `toolbarRoleValue` resolves the runtime metadata, allocates stride-sized and

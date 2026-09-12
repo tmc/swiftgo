@@ -34,17 +34,13 @@ import (
 // that counts itself is measuring the observer.
 const censusFile = "cmd/speclint/payload_census_test.go"
 
-var uncited = map[string]string{
-	"docs/specs/swiftui-optional-capability-evidence-2026-08-22.txt": "primary evidence: swiftui-optional-capability-2026-08-22.md:25 asserts a baseline whose numbers exist only here. The record never cites it.",
-	"docs/specs/swiftui-pointer-style-link-evidence-2026-08-22.txt":  "primary evidence: swiftui-pointer-style-link-2026-08-22.md:12 cites a run whose timestamps and PASS lines exist only here. The record never cites it.",
-	"docs/specs/swiftui-toolbar-role-editor-evidence-2026-08-22.txt": "primary evidence: the 65,594-line export count and the raw oracle output behind swiftui-toolbar-role-editor-2026-08-22.md:54 exist only here. Committed alongside the record in 416b2fb; the record contains neither \"evidence\" nor \".txt\".",
-}
-
-// The three rows above are not approval. The repair is one added citation
-// each, which would promote them to speclint-enforced at no cost in bytes --
-// but docs/README.md:119 and docs/specs/README.md:45 declare these records
-// immutable, so adding one is an owner's call, not a linter's. Until that
-// ruling, this map is the decision on the record.
+// uncited declares a payload that no record cites, with the decision behind
+// it. It is empty: the three rows it held were evidence files whose records
+// asserted numbers that existed only in them, and the repair was one citation
+// each. It stayed unrepaired only because docs/README.md declared the records
+// immutable. That rule is gone, the citations are written, and the gate is now
+// absolute -- every tracked payload is named by the record it belongs to.
+var uncited = map[string]string{}
 
 func trackedPaths(t *testing.T, root string) []string {
 	t.Helper()
