@@ -151,6 +151,8 @@ func gen(args []string) error {
 	nonFinalThrows := fs.String("nonfinal-throws", "", "comma-separated qualified non-final throwing method identities")
 	voidFuncs := fs.String("voidfuncs", "", "comma-separated non-throwing top-level Void functions with explicit lifecycle witnesses")
 	iterators := fs.String("iterators", "", "comma-separated concrete IteratorProtocol types qualified for witness generation")
+	failableInits := fs.String("failableinits", "", "comma-separated qualified failable initializer identities")
+	failableInitsHyphen := fs.String("failable-inits", "", "alias for -failableinits")
 	minimumMacOS := fs.String("macos", "", "minimum macOS version the generated package targets, as in 26.0")
 	arch := fs.String("arch", "arm64", "architecture the interface must name: arm64, or arm64e for a module that ships no arm64 slice")
 	importList := fs.String("imports", "", "comma-separated Module=path interfaces read for their public nominal kinds, for extensions of foreign types")
@@ -160,7 +162,7 @@ func gen(args []string) error {
 	}
 	rest := fs.Args()
 	if len(rest) != 5 || rest[3] != "-o" {
-		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-voidfuncs list] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
+		return fmt.Errorf("usage: swiftgo gen -macos <version> [-arch arm64|arm64e] [-async list] [-nonfinal-throws list] [-voidfuncs list] [-iterators list] [-failableinits list] [-imports list] [-select path] [-substitutions path] [-verify-samples path] [-swiftflags list] [-swiftenv list] [-swiftimports list] <interface> <Module> <library> -o <dir>")
 	}
 	iface, module, library, outdir := rest[0], rest[1], rest[2], rest[4]
 	if *minimumMacOS == "" {
@@ -196,6 +198,12 @@ func gen(args []string) error {
 	if err != nil {
 		return err
 	}
+	var failableInitList []string
+	if *failableInits != "" {
+		failableInitList = splitList(*failableInits)
+	} else if *failableInitsHyphen != "" {
+		failableInitList = splitList(*failableInitsHyphen)
+	}
 	g := swiftgen.Generator{
 		Module:                  module,
 		Library:                 library,
@@ -211,14 +219,15 @@ func gen(args []string) error {
 		AsyncFuncs:              splitList(*asyncFuncs),
 		NonFinalThrowingMethods: splitList(*nonFinalThrows),
 		// Recorded, not used: classify above has already consumed these.
-		Imports:           imports,
-		SelectionFile:     *selectionPath,
-		SubstitutionsFile: *substitutionPath,
-		VerifySamplesFile: *verifySamplesPath,
-		VoidFuncs:         splitList(*voidFuncs),
-		IteratorTypes:     splitList(*iterators),
-		Typealiases:       f.Typealiases,
-		Require:           &require,
+		Imports:              imports,
+		SelectionFile:        *selectionPath,
+		SubstitutionsFile:    *substitutionPath,
+		VerifySamplesFile:    *verifySamplesPath,
+		VoidFuncs:            splitList(*voidFuncs),
+		IteratorTypes:        splitList(*iterators),
+		FailableInitializers: failableInitList,
+		Typealiases:          f.Typealiases,
+		Require:              &require,
 	}
 	if *selectionPath != "" {
 		data, err := os.ReadFile(*selectionPath)

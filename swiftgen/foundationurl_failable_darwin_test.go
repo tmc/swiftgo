@@ -3,14 +3,17 @@
 package swiftgen
 
 import (
+	"bytes"
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftinterface"
@@ -171,7 +174,7 @@ var foundationURLFailableGates = []string{
 
 func runFoundationURLFailablePackage(t *testing.T, dir string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v", ".")
+	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^("+strings.Join(foundationURLFailableGates, "|")+")$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()
@@ -281,16 +284,22 @@ func mutateFileOnce(t *testing.T, src, old, new string) string {
 	return strings.Replace(src, old, new, 1)
 }
 
-func writeTempPackage(t *testing.T, files map[string][]byte) string {
+func writeTempDir(t *testing.T, prefix string) string {
 	t.Helper()
 	if err := os.MkdirAll("testdata", 0o755); err != nil {
 		t.Fatal(err)
 	}
-	dir, err := os.MkdirTemp("testdata", "v1urlfailablegen")
+	dir, err := os.MkdirTemp("testdata", prefix)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	return dir
+}
+
+func writeTempPackage(t *testing.T, files map[string][]byte) string {
+	t.Helper()
+	dir := writeTempDir(t, "v1urlfailablegen")
 	for name, content := range files {
 		if err := os.WriteFile(filepath.Join(dir, name), content, 0o644); err != nil {
 			t.Fatal(err)
@@ -513,5 +522,210 @@ func TestFailableNontrivialOwnerWitness(t *testing.T) {
 	// Repaired: now owner is deallocated!
 	if g := goneCount(); g != 1 {
 		t.Fatalf("owner was NOT deallocated after repair of optVal temporary; gone=%d, want 1", g)
+	}
+}
+
+// TestV1FoundationURLFailableManifestReplay executes the generated consumer from
+// actual manifest replay via cmd/swiftgo gen CLI. It proves that:
+// 1. FailableInitializers is persisted in swiftgen.json by Manifest/Write.
+// 2. genArgs reconstructs -failableinits along with other recorded inputs.
+// 3. Replay produces byte-for-byte identical generated source and manifest.
+// 4. The replayed package passes all failable consumer gates (some, none, ownership balances).
+// 5. Removing the recorded admission strictly refuses the constructor rather than silently emitting it.
+func TestV1FoundationURLFailableManifestReplay(t *testing.T) {
+	path := foundationInterfacePath(t)
+	if _, err := os.Stat(path); err != nil {
+		t.Skipf("no Foundation interface at %s: %v", path, err)
+	}
+
+	configDir := writeTempDir(t, "v1urlfailableconfig")
+	selectionPath := filepath.Join(configDir, "selection.json")
+	sel := Selection{
+		Module: "Foundation",
+		Receivers: []ReceiverSelection{
+			{
+				Kind: swiftinterface.KindStruct,
+				Name: "URL",
+				Initializers: []Signature{
+					{Labels: []string{"string"}, Params: []string{"Swift.String"}},
+				},
+				Members: []MemberSelection{
+					{Kind: swiftinterface.KindVar, Name: "absoluteString"},
+					{Kind: swiftinterface.KindVar, Name: "hasDirectoryPath"},
+					{Kind: swiftinterface.KindVar, Name: "isFileURL"},
+					{Kind: swiftinterface.KindVar, Name: "lastPathComponent"},
+					{Kind: swiftinterface.KindVar, Name: "path"},
+					{Kind: swiftinterface.KindVar, Name: "pathExtension"},
+					{Kind: swiftinterface.KindVar, Name: "relativePath"},
+					{Kind: swiftinterface.KindVar, Name: "relativeString"},
+				},
+			},
+		},
+	}
+	selBytes, err := json.MarshalIndent(sel, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(selectionPath, selBytes, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	samplesPath := filepath.Join(configDir, "verify-samples.json")
+	samples := VerifySamples{
+		Module: "Foundation",
+		Bindings: []BindingSample{
+			{
+				Identity: "Foundation.URL.init?(string: Swift.String)",
+				Source:   "Foundation.URL(string:) verification samples including some and none",
+				StringRows: [][]string{
+					{"https://example.com"},
+					{"sub/dir/file.txt"},
+					{"https://example.com/café"},
+					{"http://["},
+				},
+			},
+		},
+	}
+	samplesBytes, err := json.MarshalIndent(samples, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(samplesPath, samplesBytes, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. Initial generation into origDir via cmd/swiftgo gen CLI
+	origDir := writeTempDir(t, "v1urlfailableorig")
+	genInitialArgs := []string{
+		"run", "../cmd/swiftgo", "gen",
+		"-macos", "26.0",
+		"-arch", "arm64e",
+		"-select", selectionPath,
+		"-verify-samples", samplesPath,
+		"-failableinits", "Foundation.URL.init?(string: Swift.String)",
+		path, "Foundation", "/System/Library/Frameworks/Foundation.framework/Foundation",
+		"-o", origDir,
+	}
+	t0 := time.Now()
+	cmdGen := exec.Command("go", genInitialArgs...)
+	cmdGen.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if out, err := cmdGen.CombinedOutput(); err != nil {
+		t.Fatalf("initial cmd/swiftgo gen: %v\n%s", err, out)
+	}
+	t.Logf("cmdGen took %v", time.Since(t0))
+
+	// 2. Read manifest from origDir and verify persistence of admission
+	man, err := ReadManifest(origDir)
+	if err != nil {
+		t.Fatalf("ReadManifest(origDir): %v", err)
+	}
+	if len(man.FailableInitializers) != 1 || man.FailableInitializers[0] != "Foundation.URL.init?(string: Swift.String)" {
+		t.Fatalf("man.FailableInitializers = %v, want [Foundation.URL.init?(string: Swift.String)]", man.FailableInitializers)
+	}
+	if man.Selection == nil || man.Selection.Path != selectionPath {
+		t.Fatalf("man.Selection = %#v, want path %s", man.Selection, selectionPath)
+	}
+	if man.VerifySamples == nil || man.VerifySamples.Path != samplesPath {
+		t.Fatalf("man.VerifySamples = %#v, want path %s", man.VerifySamples, samplesPath)
+	}
+
+	// 3. Replay generation into replayDir using genArgs(man, man.Interface, replayDir)
+	replayDir := writeTempDir(t, "v1urlfailablereplay")
+	replayArgs := append([]string{"run", "../cmd/swiftgo"}, genArgs(man, man.Interface, replayDir)...)
+	t1 := time.Now()
+	cmdReplay := exec.Command("go", replayArgs...)
+	cmdReplay.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if out, err := cmdReplay.CombinedOutput(); err != nil {
+		t.Fatalf("replay cmd/swiftgo gen: %v\n%s", err, out)
+	}
+	t.Logf("cmdReplay took %v", time.Since(t1))
+
+	// 4. Verify replayed manifest has identical admission and inputs
+	replayedMan, err := ReadManifest(replayDir)
+	if err != nil {
+		t.Fatalf("ReadManifest(replayDir): %v", err)
+	}
+	if strings.Join(replayedMan.FailableInitializers, ",") != strings.Join(man.FailableInitializers, ",") {
+		t.Fatalf("replayed failableinits = %v, want %v", replayedMan.FailableInitializers, man.FailableInitializers)
+	}
+
+	// 5. Verify byte-for-byte generated source identity between origDir and replayDir
+	for _, name := range []string{"foundation.gen.go", "foundation.gen_test.go", "conformance.json", "swiftgen.json"} {
+		origBytes, err := os.ReadFile(filepath.Join(origDir, name))
+		if err != nil {
+			t.Fatalf("read %s in origDir: %v", name, err)
+		}
+		replayBytes, err := os.ReadFile(filepath.Join(replayDir, name))
+		if err != nil {
+			t.Fatalf("read %s in replayDir: %v", name, err)
+		}
+		if !bytes.Equal(origBytes, replayBytes) {
+			t.Fatalf("generated file %s differs between initial generation and manifest replay", name)
+		}
+	}
+
+	// 6. Execute generated consumer from actual manifest replay
+	if err := os.WriteFile(filepath.Join(replayDir, "zz_v1url_failable_test.go"), foundationURLFailableGate, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const (
+		someWork    = "URL failable some work: comparisons=40 cleanup=8"
+		balanceWork = "URL failable ownership work: balanced=256 leaked=256 recovered=256 none=256"
+	)
+	runFailable := func(dir, test string) ([]byte, error) {
+		cmd := exec.Command("go", "test", "-json", "-count=1", "-run", "^"+test+"$", "-timeout=30s", ".")
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+		return cmd.CombinedOutput()
+	}
+
+	t2 := time.Now()
+	out, err := runFailable(replayDir, "TestURLFailableSome")
+	if got := mutationChildOutcome(out, err, "TestURLFailableSome", someWork); got != "PASS" {
+		t.Fatalf("replayed TestURLFailableSome: %s: %v\n%s", got, err, out)
+	}
+	out, err = runFailable(replayDir, "TestURLFailableNone")
+	if err != nil {
+		t.Fatalf("replayed TestURLFailableNone: %v\n%s", err, out)
+	}
+	out, err = runFailable(replayDir, "TestURLFailableOwnershipBalances")
+	if got := mutationChildOutcome(out, err, "TestURLFailableOwnershipBalances", balanceWork); got != "PASS" {
+		t.Fatalf("replayed TestURLFailableOwnershipBalances: %s: %v\n%s", got, err, out)
+	}
+	ok, text := runFoundationURLFailablePackage(t, replayDir)
+	if why := foundationURLRunNotAResult(text); why != "" {
+		t.Fatalf("the replayed package did not run its tests: %s\n%s", why, text)
+	}
+	for _, gate := range foundationURLFailableGates {
+		if !strings.Contains(text, "=== RUN   "+gate) {
+			t.Errorf("replayed %s never ran", gate)
+		}
+		if !strings.Contains(text, "--- PASS: "+gate) {
+			t.Errorf("replayed %s failed", gate)
+		}
+		if strings.Contains(text, "--- SKIP: "+gate) {
+			t.Errorf("replayed %s skipped", gate)
+		}
+	}
+	if !ok {
+		t.Fatalf("replayed package tests failed:\n%s", text)
+	}
+	t.Logf("child tests took %v", time.Since(t2))
+
+	// 7. Negative control: Removing recorded admission must refuse constructor rather than silently emit
+	refuseDir := writeTempDir(t, "v1urlfailablerefuse")
+	refuseMan := man
+	refuseMan.FailableInitializers = nil
+	refuseArgs := append([]string{"run", "../cmd/swiftgo"}, genArgs(refuseMan, refuseMan.Interface, refuseDir)...)
+	t3 := time.Now()
+	cmdRefuse := exec.Command("go", refuseArgs...)
+	cmdRefuse.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	refuseOut, refuseErr := cmdRefuse.CombinedOutput()
+	t.Logf("cmdRefuse took %v", time.Since(t3))
+	if refuseErr == nil {
+		t.Fatalf("replay without FailableInitializers unexpectedly succeeded:\n%s", refuseOut)
+	}
+	if !strings.Contains(string(refuseOut), "initializer selection matched 0 declarations") {
+		t.Fatalf("replay without FailableInitializers failed with unexpected message:\n%s", refuseOut)
 	}
 }

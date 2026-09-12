@@ -113,6 +113,7 @@ type Manifest struct {
 	NonFinalThrowingMethods []string         `json:"nonfinalthrows,omitempty"`
 	VoidFuncs               []string         `json:"voidfuncs,omitempty"`
 	IteratorTypes           []string         `json:"iterators,omitempty"`
+	FailableInitializers    []string         `json:"failableinits,omitempty"`
 
 	// Imports is the -imports list: the interfaces read for their public
 	// nominal kinds, so that an extension of a type from another module
@@ -372,6 +373,7 @@ func (g *Generator) Manifest(res *Result) (Manifest, error) {
 		NonFinalThrowingMethods: g.NonFinalThrowingMethods,
 		VoidFuncs:               g.VoidFuncs,
 		IteratorTypes:           g.IteratorTypes,
+		FailableInitializers:    g.FailableInitializers,
 		SwiftImports:            g.SwiftImports,
 		SwiftReceiverFactories:  g.SwiftReceiverFactories,
 		Compatibility: Compatibility{

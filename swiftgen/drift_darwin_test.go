@@ -809,6 +809,10 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 		},
 		VerifySamples: &FileRef{Path: "/tmp/verify-samples.json", SHA256: "dd"},
 		VoidFuncs:     []string{"install", "clear"},
+		IteratorTypes: []string{"ItemIterator"},
+		FailableInitializers: []string{
+			"Foundation.URL.init:=Swift.String#false->Foundation.URL?",
+		},
 	}
 	got := strings.Join(genArgs(man, "/tmp/iface.swiftinterface", "/tmp/out"), " ")
 	for _, want := range []string{
@@ -820,6 +824,8 @@ func TestGenArgsReplaysEveryRecordedInput(t *testing.T) {
 		"-substitutions /tmp/subs.json",
 		"-verify-samples /tmp/verify-samples.json",
 		"-voidfuncs install,clear",
+		"-iterators ItemIterator",
+		"-failableinits Foundation.URL.init:=Swift.String#false->Foundation.URL?",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("genArgs = %s\nwant it to pass %q; an input the manifest records and the replay omits is what made a missing flag look like drift", got, want)
@@ -859,6 +865,9 @@ func genArgs(man Manifest, iface, out string) []string {
 	}
 	if len(man.IteratorTypes) > 0 {
 		args = append(args, "-iterators", strings.Join(man.IteratorTypes, ","))
+	}
+	if len(man.FailableInitializers) > 0 {
+		args = append(args, "-failableinits", strings.Join(man.FailableInitializers, ","))
 	}
 	// The remaining four are the inputs schema 2 added. Before it, a
 	// regeneration ran without them and the byte comparison failed, which

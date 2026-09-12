@@ -170,8 +170,11 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 		},
 		Imports:           []Import{{Module: "Other", Path: iface}},
 		SelectionFile:     selection,
-		SubstitutionsFile: substitutions,
-		VerifySamplesFile: verifySamples,
+		SubstitutionsFile:  substitutions,
+		VerifySamplesFile:  verifySamples,
+		FailableInitializers: []string{
+			"Fixture.URL.init:=Swift.String#false->Fixture.URL?",
+		},
 	}
 	man, err := g.Manifest(&Result{})
 	if err != nil {
@@ -189,6 +192,9 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	}
 	if got := man.NonFinalThrowingMethods; len(got) != 1 || got[0] != "Fixture.Service.configure:=Swift.Int#false->Swift.Int" {
 		t.Errorf("NonFinalThrowingMethods = %v, want configured method", got)
+	}
+	if got := man.FailableInitializers; len(got) != 1 || got[0] != "Fixture.URL.init:=Swift.String#false->Fixture.URL?" {
+		t.Errorf("FailableInitializers = %v, want configured failable initializer", got)
 	}
 	if len(man.Imports) != 1 {
 		t.Fatalf("Imports = %v, want one entry", man.Imports)
@@ -231,7 +237,7 @@ func TestManifestRecordsTheInputsItWasGiven(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(empty.Imports) != 0 || len(empty.SwiftImports) != 0 || len(empty.AsyncFuncs) != 0 || len(empty.NonFinalThrowingMethods) != 0 || empty.Selection != nil || empty.Substitutions != nil || empty.VerifySamples != nil {
+	if len(empty.Imports) != 0 || len(empty.SwiftImports) != 0 || len(empty.AsyncFuncs) != 0 || len(empty.NonFinalThrowingMethods) != 0 || empty.Selection != nil || empty.Substitutions != nil || empty.VerifySamples != nil || len(empty.FailableInitializers) != 0 {
 		t.Errorf("a generation given no inputs recorded some: %+v", empty)
 	}
 }
