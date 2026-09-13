@@ -472,6 +472,7 @@ type Handle struct {
 	symURLPicturesDirectory                                                                                                         uintptr
 	symURLSharedPublicDirectory                                                                                                     uintptr
 	symURLTrashDirectory                                                                                                            uintptr
+	symURLComponentsEquals                                                                                                          uintptr
 	symDateTimeIntervalBetween1970AndReferenceDate                                                                                  uintptr
 	symDateDistantFuture                                                                                                            uintptr
 	symDateDistantPast                                                                                                              uintptr
@@ -1415,6 +1416,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV17picturesDirectoryACvgZ", &lib.symURLPicturesDirectory},
 		{"$s10Foundation3URLV21sharedPublicDirectoryACvgZ", &lib.symURLSharedPublicDirectory},
 		{"$s10Foundation3URLV14trashDirectoryACvgZ", &lib.symURLTrashDirectory},
+		{"$s10Foundation13URLComponentsV2eeoiySbAC_ACtFZ", &lib.symURLComponentsEquals},
 		{"$s10Foundation4DateV035timeIntervalBetween1970AndReferenceB0SdvgZ", &lib.symDateTimeIntervalBetween1970AndReferenceDate},
 		{"$s10Foundation4DateV13distantFutureACvgZ", &lib.symDateDistantFuture},
 		{"$s10Foundation4DateV11distantPastACvgZ", &lib.symDateDistantPast},
@@ -4105,6 +4107,15 @@ var planURLTrashDirectory = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsEquals = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV2eeoiySbAC_ACtFZ",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planDateTimeIntervalBetween1970AndReferenceDate = swiftcall.Plan{
@@ -18241,6 +18252,38 @@ func (lib *Handle) URLTrashDirectory() (*URL, error) {
 	}
 	value.SetInitialized()
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLComponentsEquals calls the static method Foundation.URLComponents.==.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin and no metadata
+// argument is passed. Both operands borrow initialized value storage.
+//
+// Symbol: $s10Foundation13URLComponentsV2eeoiySbAC_ACtFZ
+func (lib *Handle) URLComponentsEquals(a *URLComponents, b *URLComponents) (bool, error) {
+	if err := lib.check(); err != nil {
+		var zero bool
+		return zero, err
+	}
+	if err := a.check(lib); err != nil {
+		var zero bool
+		return zero, err
+	}
+	if err := b.check(lib); err != nil {
+		var zero bool
+		return zero, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a.value.Pointer())))
+	args = append(args, swiftcall.Int(uintptr(b.value.Pointer())))
+	result, err := planURLComponentsEquals.Execute(lib.symURLComponentsEquals, 0, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLComponentsEquals: %v", err))
+	}
+	runtime.KeepAlive(a)
+	runtime.KeepAlive(b)
+	return result.R1&1 != 0, nil
 }
 
 // DateTimeIntervalBetween1970AndReferenceDate reads the static property Foundation.Date.timeIntervalBetween1970AndReferenceDate.
@@ -34387,7 +34430,6 @@ func (v *UUID) Close() error {
 //	==: generic-runtime: conformance requirement LeftHandSideType : Foundation.Unit; no witness table is acquired
 //	==: generic-runtime: conformance requirement RHS : Foundation.AttributedStringProtocol; no witness table is acquired
 //	==: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	==: name is not spellable as a Go identifier
 //	==: name is not spellable as a Go identifier
 //	==: name is not spellable as a Go identifier
 //	==: name is not spellable as a Go identifier

@@ -16,11 +16,11 @@ func (g *Generator) equalityReceiver(d *swiftinterface.Decl, static *staticConte
 	if d.Kind != swiftinterface.KindFunc || !d.IsStatic || d.IsAsync || d.ParentFrozen || d.ParentGeneric || d.Verdict != swiftinterface.VerdictMetatypeSelf {
 		return nil
 	}
-	if static == nil || static.module != "Foundation" || static.nominalModule != "Foundation" || static.nominal != "URL" || static.kind != swiftmangle.Struct || d.Name != "==" || d.IsThrows || len(d.Params) != 2 || len(d.Results) != 1 || d.Results[0] != "Swift.Bool" {
+	if static == nil || static.module != "Foundation" || static.nominalModule != "Foundation" || (static.nominal != "URL" && static.nominal != "URLComponents") || static.kind != swiftmangle.Struct || d.Name != "==" || d.IsThrows || len(d.Params) != 2 || len(d.Results) != 1 || d.Results[0] != "Swift.Bool" {
 		return nil
 	}
 	for _, p := range d.Params {
-		if p.Type != "Foundation.URL" || p.InOut || paramOwnershipReason(0, p) != "" {
+		if p.Type != "Foundation."+static.nominal || p.InOut || paramOwnershipReason(0, p) != "" {
 			return nil
 		}
 	}
@@ -45,7 +45,10 @@ func (g *Generator) emitEqualityCase(b *bytes.Buffer, bind Binding, row int) {
 	if len(r.initializers()) > 0 && r.initializers()[0].Failable {
 		expr = "{ () -> String in guard let a = " + lhs + ", let b = " + rhs + " else { return \"nil operand\" }; return String(a == b) }()"
 	}
-	args := g.receiverPropertyGoArgs(r, row) + ", " + g.receiverPropertyGoArgs(r, other)
+	args := g.receiverPropertyGoArgs(r, row)
+	if args != "" {
+		args += ", " + g.receiverPropertyGoArgs(r, other)
+	}
 	fmt.Fprintf(b, "\t\t{Name: %q, Swift: %q, Go: func() string { return swiftVerify%s(%s) }},\n", bind.GoName+fmt.Sprintf("/%d", row), expr, bind.GoName, args)
 }
 

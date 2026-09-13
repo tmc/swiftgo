@@ -9597,6 +9597,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "trashDirectory.pathExtension", Swift: "Foundation.URL.trashDirectory.pathExtension", Go: func() string { return swiftVerifyURLTrashDirectoryPathExtension() }},
 		{Name: "trashDirectory.description", Swift: "Foundation.URL.trashDirectory.description", Go: func() string { return swiftVerifyURLTrashDirectoryDescription() }},
 		{Name: "trashDirectory.debugDescription", Swift: "Foundation.URL.trashDirectory.debugDescription", Go: func() string { return swiftVerifyURLTrashDirectoryDebugDescription() }},
+		{Name: "URLComponentsEquals/0", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
+		{Name: "URLComponentsEquals/1", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
+		{Name: "URLComponentsEquals/2", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
+		{Name: "URLComponentsEquals/3", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
+		{Name: "URLComponentsEquals/4", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
+		{Name: "URLComponentsEquals/5", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
 		{
 			Name:  "timeIntervalBetween1970AndReferenceDate/0",
 			Swift: "Foundation.Date.timeIntervalBetween1970AndReferenceDate",
@@ -22244,6 +22250,31 @@ func swiftVerifyURLTrashDirectoryDebugDescription() string {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsEquals() string {
+	a, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	if a != nil {
+		defer a.Close()
+	}
+	b, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	if b != nil {
+		defer b.Close()
+	}
+	if a == nil || b == nil {
+		return "nil operand"
+	}
+	got, err := lib.URLComponentsEquals(a, b)
+	if err != nil {
 		panic(err)
 	}
 	return fmt.Sprint(got)

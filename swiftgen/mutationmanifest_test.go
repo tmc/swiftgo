@@ -954,6 +954,7 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestFoundationURLResourceNominalGetters":      "one native filesystem fixture for two imported raw-string getters, including ownership and three semantic mutations",
 	"TestFoundationURLResourceKeyLookup":           "one small Foundation consumer: 21 native cases, allocator controls and three semantic/ownership mutations; measured 9.192s including the admission bookkeeping gate",
 	"TestFoundationURLTextSetters":                 "one unmutated Foundation consumer with 110 setter comparisons, 18 closed guards and calibrated ownership loops; measured 34.485s under parallel load",
+	"TestFoundationURLComponentsEquality":          "one native equality consumer with encoding, nil/empty, lifetime and invalid-wrapper controls plus three semantic mutations",
 	"TestFoundationURLEquality":                    "one small URL consumer: native two-operand semantic oracle, handle guards, differential and one semantic mutation; measured 51s under parallel host load",
 	"TestURLPercentEncodedMethods":                 "one small Foundation consumer: native differential plus two semantic controls; 6.58s before parallel host load, 60.33s under load",
 	"TestFoundationURLHomeDirectoryOptionalResult": "one small Foundation consumer: some/none differential, allocator balance and one safe semantic control; 34.37s under parallel host load",

@@ -3618,6 +3618,13 @@
       ]
     },
     {
+      "index": 5115,
+      "identity": "Foundation.URLComponents.==:lhs=Foundation.URLComponents#false:rhs=Foundation.URLComponents#false-\u003eSwift.Bool",
+      "symbols": [
+        "$s10Foundation13URLComponentsV2eeoiySbAC_ACtFZ"
+      ]
+    },
+    {
       "index": 5116,
       "identity": "Foundation.URLComponents.hashValue.getter",
       "symbols": [
@@ -47887,17 +47894,6 @@
       "receiver_reasons": [
         "unsupported property type",
         "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5115,
-      "identity": "Foundation.URLComponents.==:lhs=Foundation.URLComponents#false:rhs=Foundation.URLComponents#false-\u003eSwift.Bool",
-      "name": "==",
-      "reason": "name is not spellable as a Go identifier",
-      "receiver_reasons": [
-        "name is not spellable as a Go identifier",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {

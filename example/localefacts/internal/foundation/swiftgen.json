@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 704,
-		"refused": 6032
+		"accepted": 705,
+		"refused": 6031
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "72d42d52c1e5b9f9462f271a9dbefd2b385f6aefb3d8523633d27a0a32a5f203"
+			"sha256": "7c4cfad80c45d71f2e00e0dd367308503ec55243bb7db757dda4206644788c50"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "78020c588c964526d4c59e948145d88b01181180d727bf22539de0a1e235b979"
+			"sha256": "1a15deabc772fc1819144c0c4abad2530e1ecd650f13274c3fb6fdf77f3ffa03"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "58e00f3c41ff3ff6967bde19b49253d9c130c8f3a449453d556425eb31e02a42"
+			"sha256": "03790548e19abcc8b751ff02ffaad18567bf0b56b9801a37a3fed871f3221712"
 		}
 	],
 	"routes": [
@@ -162,6 +162,7 @@
 				"$s10Foundation13TermOfAddressV7neutralACvgZ",
 				"$s10Foundation13TermOfAddressV8feminineACvgZ",
 				"$s10Foundation13TermOfAddressV9masculineACvgZ",
+				"$s10Foundation13URLComponentsV2eeoiySbAC_ACtFZ",
 				"$s10Foundation14InflectionRuleO10canInflect8languageSbSS_tFZ",
 				"$s10Foundation14InflectionRuleO31canInflectPreferredLocalizationSbvgZ",
 				"$s10Foundation14PredicateErrorV12invalidInputACvgZ",
