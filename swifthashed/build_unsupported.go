@@ -15,3 +15,6 @@ func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
 
 // NewSet reports that construction is unsupported on this platform.
 func NewSet(elem ElemType, elements []any) (Value, error) { return Value{}, errUnsupported }
+
+// NewURLResourceKeySet reports that construction is unsupported on this platform.
+func NewURLResourceKeySet(keys []string) (Value, error) { return Value{}, errUnsupported }

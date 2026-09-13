@@ -9,7 +9,8 @@
 //
 // The element types are the ones the engine has measured: [Int], [Double] and
 // [String]. A key or element must be Int or String, because Double is not the
-// engine's measured Hashable key.
+// engine's measured Hashable key. [NewURLResourceKeySet] separately builds
+// Foundation resource-key sets from their raw String names.
 //
 // Construction is darwin/arm64 only. Everything here reports an error on other
 // platforms rather than returning a word Swift did not make.
