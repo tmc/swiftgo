@@ -1,6 +1,6 @@
 # URL family capability coverage
 
-The current Foundation comparison snapshot accepts 212 of 285 tracked URL-family rows, leaving 73 refused. The generated Foundation package accepts 721 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
+The current Foundation comparison snapshot accepts 214 of 285 tracked URL-family rows, leaving 71 refused. The generated Foundation package accepts 723 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
 
 | Type | Total rows | Before | After |
 | --- | ---: | ---: | ---: |
@@ -18,7 +18,12 @@ go run ./cmd/swiftgo gen -macos 26.0 -arch arm64e "$(xcrun --show-sdk-path)/Syst
 
 The eight-property URL gate now requires the entire expected set and rejects missing, duplicate, unexpected, and incorrectly typed properties. The resource mutation gate requires semantic failures for six mutations and separates three diagnostic failures from its passing control. Optional getter and initializer gates compare with compiled Swift and retain separate fault and symbol-resolution controls.
 
-`URL.init?(string:)` is now qualified with native some/none, ownership, and destroy-once controls. The other URL and URLComponents failable initializers remain refused until their own argument lowering and optional-result witnesses are measured. The directory-relative initializer has 12 path/directory/base comparisons and three invalid-wrapper guards.
+`URL.init?(string:)`, its encoding-invalid-characters overload, and the
+directory-relative initializer are qualified with native some/none, ownership,
+closed/foreign-base, and mutation controls. The URLComponents failable
+initializers remain refused: their generic Optional copy/destroy path leaves
+retained results after close. The directory-relative initializer has 12
+path/directory/base comparisons and three invalid-wrapper guards.
 
 ## Remaining boundaries
 
