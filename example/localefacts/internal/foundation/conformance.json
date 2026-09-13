@@ -9737,9 +9737,9 @@
       "index": 544,
       "identity": "Foundation.IndexSet.RangeView.subscript(_: Foundation.IndexSet.RangeView.Index)-\u003eSwift.Range\u003cFoundation.IndexSet.Element\u003e.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
       "receiver_reasons": [
-        "generic: generic signature",
+        "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -9747,9 +9747,9 @@
       "index": 545,
       "identity": "Foundation.IndexSet.RangeView.subscript(_: Swift.Range\u003cFoundation.IndexSet.RangeView.Index\u003e)-\u003eSwift.Slice\u003cFoundation.IndexSet.RangeView\u003e.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
       "receiver_reasons": [
-        "generic: generic signature",
+        "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -9857,9 +9857,9 @@
       "index": 563,
       "identity": "Foundation.IndexSet.subscript(_: Swift.Range\u003cFoundation.IndexSet.Index\u003e)-\u003eSwift.Slice\u003cFoundation.IndexSet\u003e.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
       "receiver_reasons": [
-        "generic: generic signature",
+        "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -11039,9 +11039,9 @@
       "index": 697,
       "identity": "Foundation.ext:AttributedString.CharacterView.subscript(_: Swift.Range\u003cFoundation.AttributedString.Index\u003e)-\u003eSwift.Slice\u003cFoundation.AttributedString.CharacterView\u003e.getter,setter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.CharacterView; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.CharacterView; extension has conformance"
       ]
     },
     {
@@ -11399,9 +11399,9 @@
       "index": 737,
       "identity": "Foundation.ext:AttributedString.Runs.subscript(_: Foundation.AttributedString.Index)-\u003eFoundation.AttributedString.Runs.AttributesSlice1\u003cT\u003e.Element.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension"
       ]
     },
     {
@@ -11498,9 +11498,9 @@
       "index": 748,
       "identity": "Foundation.ext:AttributedString.Runs.subscript(_: Foundation.AttributedString.Index)-\u003eFoundation.AttributedString.Runs.AttributesSlice2\u003cT, U\u003e.Element.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension"
       ]
     },
     {
@@ -11597,9 +11597,9 @@
       "index": 759,
       "identity": "Foundation.ext:AttributedString.Runs.subscript(_: Foundation.AttributedString.Index)-\u003eFoundation.AttributedString.Runs.AttributesSlice3\u003cT, U, V\u003e.Element.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension"
       ]
     },
     {
@@ -11696,9 +11696,9 @@
       "index": 770,
       "identity": "Foundation.ext:AttributedString.Runs.subscript(_: Foundation.AttributedString.Index)-\u003eFoundation.AttributedString.Runs.AttributesSlice4\u003cT, U, V, W\u003e.Element.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension"
       ]
     },
     {
@@ -11795,9 +11795,9 @@
       "index": 781,
       "identity": "Foundation.ext:AttributedString.Runs.subscript(_: Foundation.AttributedString.Index)-\u003eFoundation.AttributedString.Runs.AttributesSlice5\u003cT, U, V, W, X\u003e.Element.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension"
       ]
     },
     {
@@ -12030,9 +12030,9 @@
       "index": 807,
       "identity": "Foundation.ext:AttributedString.UnicodeScalarView.subscript(_: Swift.Range\u003cFoundation.AttributedString.Index\u003e)-\u003eSwift.Slice\u003cFoundation.AttributedString.UnicodeScalarView\u003e.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.UnicodeScalarView; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.UnicodeScalarView; extension has conformance"
       ]
     },
     {
@@ -12156,9 +12156,9 @@
       "index": 821,
       "identity": "Foundation.ext:AttributedString.UTF8View.subscript(_: Swift.Range\u003cFoundation.AttributedString.Index\u003e)-\u003eFoundation.AttributedString.UTF8View.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.UTF8View; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.UTF8View; extension has conformance"
       ]
     },
     {
@@ -12273,9 +12273,9 @@
       "index": 834,
       "identity": "Foundation.ext:AttributedString.UTF16View.subscript(_: Swift.Range\u003cFoundation.AttributedString.Index\u003e)-\u003eFoundation.AttributedString.UTF16View.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedString.UTF16View; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedString.UTF16View; extension has conformance"
       ]
     },
     {
@@ -13089,9 +13089,9 @@
       "index": 925,
       "identity": "Foundation.ext:AttributedSubstring.subscript(_: some RangeExpression\u003cAttributedString.Index\u003e)-\u003eFoundation.AttributedSubstring.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance"
       ]
     },
     {
@@ -13570,18 +13570,18 @@
       "index": 978,
       "identity": "Foundation.ext:DiscontiguousAttributedSubstring.subscript(_: some RangeExpression\u003cAttributedString.Index\u003e)-\u003eFoundation.DiscontiguousAttributedSubstring.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance"
       ]
     },
     {
       "index": 979,
       "identity": "Foundation.ext:DiscontiguousAttributedSubstring.subscript(_: Swift.RangeSet\u003cFoundation.AttributedString.Index\u003e)-\u003eFoundation.DiscontiguousAttributedSubstring.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance"
       ]
     },
     {
@@ -13651,9 +13651,9 @@
       "index": 987,
       "identity": "Foundation.ext:AttributedStringProtocol.subscript(_: Swift.RangeSet\u003cFoundation.AttributedString.Index\u003e)-\u003eFoundation.DiscontiguousAttributedSubstring.getter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured"
       ]
     },
     {
@@ -49128,9 +49128,9 @@
       "index": 5283,
       "identity": "Foundation.IndexPath.subscript(_: Swift.Range\u003cFoundation.IndexPath.Index\u003e)-\u003eFoundation.IndexPath.getter,setter",
       "name": "(unnamed subscript)",
-      "reason": "generic: generic signature",
+      "reason": "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
       "receiver_reasons": [
-        "generic: generic signature",
+        "subscript: subscript; its accessors are mangled and called, but no receiver is obtained",
         "receiver parent has inheritance or conformance"
       ]
     },

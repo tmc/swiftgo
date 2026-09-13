@@ -35808,23 +35808,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed subscript): generic: generic signature
 //	(unnamed subscript): generic: generic signature
 //	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
-//	(unnamed subscript): generic: generic signature
 //	(unnamed subscript): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed subscript): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed subscript): inlinable: inlinable declaration; no function mangler names its symbol to resolve
@@ -35846,15 +35829,32 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed subscript): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed subscript): objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0
 //	(unnamed subscript): objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0
+//	(unnamed subscript): subscript: subscript; its accessors are mangled and called, but no receiver is obtained
+//	(unnamed subscript): subscript: subscript; its accessors are mangled and called, but no receiver is obtained
+//	(unnamed subscript): subscript: subscript; its accessors are mangled and called, but no receiver is obtained
+//	(unnamed subscript): subscript: subscript; its accessors are mangled and called, but no receiver is obtained
 //	(unnamed subscript): subscript: subscript; its accessors are mangled and called, but no receiver is obtained
 //	(unnamed subscript): subscript: subscript; its accessors are mangled and called, but no receiver is obtained
 //	(unnamed subscript): unsupported-shape: member of extension Dispatch.DispatchData; nested extension
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.CharacterView; extension has conformance
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.CharacterView; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.Runs; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.Runs; extension has conformance
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UTF16View; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UTF16View; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UTF8View; extension has conformance
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UTF8View; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UnicodeScalarView; extension has conformance
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedString.UnicodeScalarView; extension has conformance
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance
+//	(unnamed subscript): unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance
 //	(unnamed subscript): unsupported-shape: member of extension Foundation.NSData; extension has conformance
 //	*: unsupported-shape: member of extension Foundation.Decimal; extension has conformance
 //	*: unsupported-shape: member of extension Foundation.Measurement; extension target is generic

@@ -1258,6 +1258,7 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 				after := idx + len("subscript")
 				if parenIdx := strings.Index(line[after:], "("); parenIdx != -1 {
 					start := after + parenIdx
+					declSpelling = strings.TrimSpace(line[after:start])
 					if end := matchParen(line, start); end != -1 {
 						d.Params = parseIndices(line[start+1 : end])
 						d.Results = parseResult(line[end+1:])
@@ -1336,7 +1337,11 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 			if strings.HasPrefix(strings.TrimSpace(declSpelling), "<") {
 				d.Attributes = append(d.Attributes, "generic_sig")
 			}
-		} else if kind != KindInit && strings.Contains(line, "<") && strings.Contains(line, ">") {
+		} else if kind == KindSubscript {
+			if strings.HasPrefix(strings.TrimSpace(declSpelling), "<") {
+				d.Attributes = append(d.Attributes, "generic_sig")
+			}
+		} else if strings.Contains(line, "<") && strings.Contains(line, ">") {
 			d.Attributes = append(d.Attributes, "generic_sig")
 		}
 

@@ -448,6 +448,14 @@ func TestConcreteGenericParameterTypeDoesNotMarkInitializerGeneric(t *testing.T)
 	}
 }
 
+func TestConcreteGenericResultTypeDoesNotMarkSubscriptGeneric(t *testing.T) {
+	const src = `public subscript(index: Swift.Int) -> Swift.Array<Swift.Int>`
+	d := classifyOne(t, src, "Swift", 1, 0)
+	if d.Verdict == VerdictGeneric || d.Reason == "generic signature" {
+		t.Fatalf("concrete generic result misclassified as generic: verdict=%q reason=%q", d.Verdict, d.Reason)
+	}
+}
+
 // TestT1aEveryRequirementKindHasItsOwnRefusal is the refusal gate. Every
 // requirement kind must reach Classify with a string of its own: a kind
 // answered with another kind's message, or with the unconstrained
