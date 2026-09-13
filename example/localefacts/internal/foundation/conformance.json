@@ -3534,6 +3534,13 @@
       ]
     },
     {
+      "index": 5087,
+      "identity": "Foundation.URLComponents.url:relativeTo=Foundation.URL?#false-\u003eFoundation.URL?",
+      "symbols": [
+        "$s10Foundation13URLComponentsV3url10relativeToAA3URLVSgAH_tF"
+      ]
+    },
+    {
       "index": 5088,
       "identity": "Foundation.URLComponents.string.getter",
       "symbols": [
@@ -47791,16 +47798,6 @@
       "reason": "failable-initializer: failable initializer; return representation is unmeasured",
       "receiver_reasons": [
         "failable-initializer: failable initializer; return representation is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5087,
-      "identity": "Foundation.URLComponents.url:relativeTo=Foundation.URL?#false-\u003eFoundation.URL?",
-      "name": "url",
-      "reason": "Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it",
-      "receiver_reasons": [
-        "Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it",
         "receiver parent has inheritance or conformance"
       ]
     },

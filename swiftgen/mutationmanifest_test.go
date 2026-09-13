@@ -1476,6 +1476,7 @@ var blindTests = map[string]blindTest{
 	"TestFoundationURLQueryArrayMutationTeeth":         {6, "positional table: five semantic optional-array, order and ownership mutations plus one null control"},
 	"TestFoundationURLQueryItemMutationTeeth":          {5, "positional table: four semantic constructor, ownership and array-copy mutations and one null control"},
 	"TestFoundationURLTextSetterMutationTeeth":         {4, "positional table: three semantic setter mutations and one null control, each completes 110 comparisons and 18 guards"},
+	"TestURLComponentsURLMutationTeeth":                {3, "positional table: two semantic url(relativeTo:) mutations and one null control"},
 	"TestV1FoundationURLDirectoryRelativeTo":           {2, "positional table: invert isDirectory or omit the base; both must cause a value mismatch after 12 comparisons and three guards"},
 	"TestFoundationURLSetResourceValues":               {10, "positional arms mutate the generated resource-values caller: six semantic controls, three unscreened controls, and one null control"},
 	"TestAexThrowingInitTeeth":                         {7, "positional []struct{name, mutated}: seven rewrites of the throwing-initializer thunk, struct and class"},

@@ -863,6 +863,7 @@ type Handle struct {
 	symURLComponentsMetadata                                                                                                        uintptr
 	symURLComponentsInit                                                                                                            uintptr
 	symURLComponentsHash                                                                                                            uintptr
+	symURLComponentsUrlRelativeTo                                                                                                   uintptr
 	symURLComponentsUrlGetter                                                                                                       uintptr
 	symURLComponentsStringGetter                                                                                                    uintptr
 	symURLComponentsSchemeGetter                                                                                                    uintptr
@@ -1830,6 +1831,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation13URLComponentsVMa", &lib.symURLComponentsMetadata},
 		{"$s10Foundation13URLComponentsVACycfC", &lib.symURLComponentsInit},
 		{"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF", &lib.symURLComponentsHash},
+		{"$s10Foundation13URLComponentsV3url10relativeToAA3URLVSgAH_tF", &lib.symURLComponentsUrlRelativeTo},
 		{"$s10Foundation13URLComponentsV3urlAA3URLVSgvg", &lib.symURLComponentsUrlGetter},
 		{"$s10Foundation13URLComponentsV6stringSSSgvg", &lib.symURLComponentsStringGetter},
 		{"$s10Foundation13URLComponentsV6schemeSSSgvg", &lib.symURLComponentsSchemeGetter},
@@ -6893,6 +6895,16 @@ var planURLComponentsInit = swiftcall.Plan{
 var planURLComponentsHash = swiftcall.Plan{
 	Symbol: "$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF",
 	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsUrlRelativeTo = swiftcall.Plan{
+	Symbol:         "$s10Foundation13URLComponentsV3url10relativeToAA3URLVSgAH_tF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
@@ -30251,6 +30263,98 @@ func (v *URLComponents) Hash() (int, error) {
 	return int(result.R1), nil
 }
 
+// UrlRelativeTo calls URLComponents.url(relativeTo:).
+// It answers an Optional<Foundation.URL> through the indirect-result register.
+func (v *URLComponents) UrlRelativeTo(base *URL) (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	var out *URL
+	err := swiftruntime.WithAutoreleasePool(func() error {
+		meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+		if err != nil {
+			return err
+		}
+		typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+		if err != nil {
+			return err
+		}
+		optType, err := v.lib.runtime.OptionalType(typ)
+		if err != nil {
+			return err
+		}
+		var optArg *swiftruntime.ManagedValue
+		if base == nil {
+			optArg, err = v.lib.runtime.NewOptionalNone(typ)
+		} else {
+			if err := base.check(v.lib); err != nil {
+				return err
+			}
+			optArg, err = v.lib.runtime.NewOptionalSome(base.value)
+		}
+		if err != nil {
+			return err
+		}
+		defer func() { _ = optArg.Destroy() }()
+		defer runtime.KeepAlive(base)
+		optVal, err := swiftruntime.NewManagedValue(optType)
+		if err != nil {
+			return err
+		}
+		args := []swiftcall.Arg{swiftcall.Int(uintptr(optArg.Pointer()))}
+		_, err = planURLComponentsUrlRelativeTo.Execute(v.lib.symURLComponentsUrlRelativeTo, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), args)
+		runtime.KeepAlive(v)
+		if err != nil {
+			optVal.Discard()
+			return err
+		}
+		optVal.SetInitialized()
+		tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+		if err != nil {
+			if dErr := optVal.Destroy(); dErr != nil {
+				err = errors.Join(err, dErr)
+			}
+			return err
+		}
+		if tag > 1 {
+			err := fmt.Errorf("invalid optional tag %d", tag)
+			if dErr := optVal.Destroy(); dErr != nil {
+				err = errors.Join(err, dErr)
+			}
+			return err
+		}
+		if tag == 1 {
+			if err := optVal.Destroy(); err != nil {
+				return err
+			}
+			return nil
+		}
+		value, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			if dErr := optVal.Destroy(); dErr != nil {
+				err = errors.Join(err, dErr)
+			}
+			return err
+		}
+		if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+			value.Discard()
+			if dErr := optVal.Destroy(); dErr != nil {
+				err = errors.Join(err, dErr)
+			}
+			return err
+		}
+		if err := optVal.Destroy(); err != nil {
+			if dErr := value.Destroy(); dErr != nil {
+				err = errors.Join(err, dErr)
+			}
+			return err
+		}
+		out = &URL{lib: v.lib, gen: v.lib.gen, value: value}
+		return nil
+	})
+	return out, err
+}
+
 // Url reads URLComponents.url. It answers an Optional<Foundation.URL>
 // through the indirect-result register and reads the tag off it: a nil
 // first result with a nil error is Swift's .none and nothing else is. A
@@ -40032,7 +40136,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	upperBound: property accessor is unresolved or unsupported
 //	uppercased: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	urdu: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	url: Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it
 //	url: unmeasured: property; no accessor symbol is mangled or called
 //	url: unsupported property type
 //	url: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause

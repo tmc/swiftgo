@@ -261,6 +261,9 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 	if m, ok := g.urlResourceValuesMethodBinding(d, gr, goName); ok {
 		return m, true
 	}
+	if m, ok := g.urlComponentsURLMethodBinding(d, gr, goName); ok {
+		return m, true
+	}
 	params, labels, ok := g.valueChainParams(d.Params)
 	queryItems := g.urlQueryMethod(d)
 	if queryItems {
@@ -821,6 +824,10 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 		g.emitURLResourceValuesMethod(b, receiver, method, self)
 		return
 	}
+	if method.URLComponentsURL {
+		g.emitURLComponentsURLMethod(b, receiver, method, self)
+		return
+	}
 	typeName := receiver.GoName
 	fmt.Fprintf(b, "// %s calls %s.%s(%s).\n", method.GoName, receiver.TypeName, method.SwiftName, swiftSelector(method.Labels))
 	if method.Mutating {
@@ -1271,6 +1278,11 @@ func packageUsesOptionalOwnedResult(res *Result) bool {
 	for _, r := range res.Receivers {
 		for _, p := range r.Properties {
 			if p.OptionalValue {
+				return true
+			}
+		}
+		for _, m := range r.Methods {
+			if m.URLComponentsURL {
 				return true
 			}
 		}

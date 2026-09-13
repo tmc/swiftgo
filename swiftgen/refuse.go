@@ -690,6 +690,9 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string, 
 		if !ok {
 			t, ok = receiverSelfOptionalParamType(module, selfOptional, p.Type)
 		}
+		if !ok && module == "Foundation" && (p.Type == "Foundation.URL?" || p.Type == "URL?") && types[i] == "*URL" {
+			t, ok = "*URL", true
+		}
 		if !ok && strings.HasPrefix(types[i], "*") {
 			// A resilient struct of this module passed by address,
 			// which only the value chain admits and only for a

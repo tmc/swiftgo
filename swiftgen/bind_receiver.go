@@ -452,7 +452,7 @@ func receiverMethodGoNames(methods []*swiftinterface.Decl, properties []Property
 	order := make([]string, 0, len(methods))
 	for _, d := range methods {
 		name := exportedName(d.Name)
-		if byBaseName[d.Name] > 1 || (taken[name] && urlEncodedStringMethod(d)) {
+		if byBaseName[d.Name] > 1 || (taken[name] && (urlEncodedStringMethod(d) || urlComponentsURLMethod(d))) {
 			name += overloadSuffix(d.Params)
 		}
 		if _, ok := proposed[name]; !ok {

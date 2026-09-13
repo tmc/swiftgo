@@ -17,13 +17,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 715,
-		"refused": 6021
+		"accepted": 716,
+		"refused": 6020
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "176233e1a00dd23a755785de6b3b9f810d14eaeb3b94cc577314d27cd4434ed9"
+			"sha256": "3ef486c01cd8956cb5658d306ea4abea34afe599b43acd72e3b5eb51b266be57"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -35,7 +35,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "703df44087b9500d956776049ffdcca3dda19b1a058a0c87a1b7602c05963c50"
+			"sha256": "33721518e024fd0e221370747e13f78aeeee03bf401f9c60c37e59e3b58ffc94"
 		},
 		{
 			"name": "foundation.gen_test.go",
@@ -453,6 +453,7 @@
 				"$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvs",
 				"$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvg",
 				"$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvs",
+				"$s10Foundation13URLComponentsV3url10relativeToAA3URLVSgAH_tF",
 				"$s10Foundation13URLComponentsV3urlAA3URLVSgvg",
 				"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF",
 				"$s10Foundation13URLComponentsV4hostSSSgvg",
