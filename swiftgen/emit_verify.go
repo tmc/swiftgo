@@ -313,6 +313,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				fmt.Fprintf(&b, "\t\t},\n")
 				continue
 			}
+			if bind.equalityReceiver != nil {
+				g.emitEqualityCase(&b, bind, row)
+				continue
+			}
 			swiftArgs, goArgs := sampleArgs(bind, row)
 			swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
 			if bind.SelfMetatype {
@@ -580,6 +584,8 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			emitExistentialVerifyHelper(&b, bind)
 		case bindingIsEffect(bind):
 			emitEffectVerifyHelper(&b, bind)
+		case bind.equalityReceiver != nil:
+			emitEqualityVerifyHelper(&b, bind)
 		case bindingHasResilientParam(bind):
 			emitVerifyHelper(&b, bind)
 		default:

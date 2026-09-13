@@ -8618,6 +8618,16 @@ func TestDifferential(t *testing.T) {
 		{Name: "autoupdatingCurrent.debugDescription", Swift: "Foundation.TimeZone.autoupdatingCurrent.debugDescription", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentDebugDescription() }},
 		{Name: "autoupdatingCurrent.description", Swift: "Foundation.TimeZone.autoupdatingCurrent.description", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentDescription() }},
 		{Name: "autoupdatingCurrent.identifier", Swift: "Foundation.TimeZone.autoupdatingCurrent.identifier", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentIdentifier() }},
+		{Name: "URLEquals/0", Swift: "(URL(fileURLWithPath: \"/tmp/swiftgo-v1\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLEquals("/tmp/swiftgo-v1", "/tmp/swiftgo-v1") }},
+		{Name: "URLEquals/1", Swift: "(URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\")) == (URL(fileURLWithPath: \"/private/var/tmp\"))", Go: func() string {
+			return swiftVerifyURLEquals("/usr/share/a long component name/file.txt", "/private/var/tmp")
+		}},
+		{Name: "URLEquals/2", Swift: "(URL(fileURLWithPath: \"/private/var/tmp\")) == (URL(fileURLWithPath: \"/private/var/tmp\"))", Go: func() string { return swiftVerifyURLEquals("/private/var/tmp", "/private/var/tmp") }},
+		{Name: "URLEquals/3", Swift: "(URL(fileURLWithPath: \"/tmp/3/leaf.dat\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLEquals("/tmp/3/leaf.dat", "/tmp/swiftgo-v1") }},
+		{Name: "URLEquals/4", Swift: "(URL(fileURLWithPath: \"/tmp/swiftgo-v1\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLEquals("/tmp/swiftgo-v1", "/tmp/swiftgo-v1") }},
+		{Name: "URLEquals/5", Swift: "(URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string {
+			return swiftVerifyURLEquals("/usr/share/a long component name/file.txt", "/tmp/swiftgo-v1")
+		}},
 		{Name: "currentDirectory.absoluteString", Swift: "Foundation.URL.currentDirectory().absoluteString", Go: func() string { return swiftVerifyURLCurrentDirectoryAbsoluteString() }},
 		{Name: "currentDirectory.absoluteString", Swift: "Foundation.URL.currentDirectory().absoluteString", Go: func() string { return swiftVerifyURLCurrentDirectoryAbsoluteString() }},
 		{Name: "currentDirectory.absoluteString", Swift: "Foundation.URL.currentDirectory().absoluteString", Go: func() string { return swiftVerifyURLCurrentDirectoryAbsoluteString() }},
@@ -16656,6 +16666,31 @@ func swiftVerifyTimeZoneAutoupdatingCurrentIdentifier() string {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLEquals(a0 string, b0 string) string {
+	a, err := lib.NewURLWithFileURLWithPath(a0)
+	if err != nil {
+		panic(err)
+	}
+	if a != nil {
+		defer a.Close()
+	}
+	b, err := lib.NewURLWithFileURLWithPath(b0)
+	if err != nil {
+		panic(err)
+	}
+	if b != nil {
+		defer b.Close()
+	}
+	if a == nil || b == nil {
+		return "nil operand"
+	}
+	got, err := lib.URLEquals(a, b)
+	if err != nil {
 		panic(err)
 	}
 	return fmt.Sprint(got)

@@ -215,13 +215,19 @@ func MangleFunc(f Func) (string, error) {
 		}
 	}
 
-	if err := s.appendIdentifier(f.Name); err != nil {
+	labels := f.Labels
+	if f.Name == "==" {
+		// An infix operator carries its operator encoding, and its
+		// parameter names are local names, not argument labels.
+		s.raw("2eeoi")
+		labels = nil
+	} else if err := s.appendIdentifier(f.Name); err != nil {
 		return "", fmt.Errorf("mangle func %s.%s: name: %w", f.Module, f.Name, err)
 	}
-	if err := s.appendLabels(f.Params, f.Labels); err != nil {
+	if err := s.appendLabels(f.Params, labels); err != nil {
 		return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
 	}
-	if err := s.appendSignature(f.Result, f.Params, f.Labels); err != nil {
+	if err := s.appendSignature(f.Result, f.Params, labels); err != nil {
 		return "", fmt.Errorf("mangle func %s.%s: %w", f.Module, f.Name, err)
 	}
 	if f.Async {

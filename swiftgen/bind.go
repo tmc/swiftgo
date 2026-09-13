@@ -75,7 +75,8 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 	if static == nil && (d.ParentType != "" || d.ScopeName != "") {
 		return Binding{}, "not a top-level function; self is unmeasured"
 	}
-	if !goIdentifier(d.Name) {
+	equality := g.equalityReceiver(d, static)
+	if !goIdentifier(d.Name) && equality == nil {
 		return Binding{}, "name is not spellable as a Go identifier"
 	}
 
@@ -130,7 +131,10 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 			// receiver's bound initializer and observes an inout through
 			// matching accessors; its stored fields are private layout and
 			// are not an input to either operation.
-			profile, reason := g.resilientParamShape(s)
+			profile, reason := s, ""
+			if equality == nil {
+				profile, reason = g.resilientParamShape(s)
+			}
 			if reason != "" {
 				if reason == unboundInitializerReason {
 					return Binding{}, fmt.Sprintf("parameter %d type %s %s", i, s.structName, reason)
@@ -333,7 +337,7 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 	}
 
 	plan := swiftcall.Plan{Symbol: sym}
-	if static != nil {
+	if static != nil && equality == nil {
 		plan.Self = swiftcall.SelfMetatype
 	}
 	alloc := &alloc{}
@@ -408,6 +412,12 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		binding.SelfMetatype = true
 		binding.StaticMethod = true
 		binding.Metadata = []MetadataBinding{static.metadata}
+	}
+	if equality != nil {
+		binding.GoName = equality.GoName + "Equals"
+		binding.SelfMetatype = false
+		binding.Metadata = nil
+		binding.equalityReceiver = equality
 	}
 	return binding, ""
 }

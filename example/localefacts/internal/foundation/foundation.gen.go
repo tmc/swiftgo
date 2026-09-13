@@ -451,6 +451,7 @@ type Handle struct {
 	symTimeZoneTimeZoneDataVersion                                                                                                  uintptr
 	symTimeZoneCurrent                                                                                                              uintptr
 	symTimeZoneAutoupdatingCurrent                                                                                                  uintptr
+	symURLEquals                                                                                                                    uintptr
 	symURLCurrentDirectory                                                                                                          uintptr
 	symURLHomeDirectory                                                                                                             uintptr
 	symURLHomeDirectoryForUser                                                                                                      uintptr
@@ -1341,6 +1342,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8TimeZoneV04timeC11DataVersionSSvgZ", &lib.symTimeZoneTimeZoneDataVersion},
 		{"$s10Foundation8TimeZoneV7currentACvgZ", &lib.symTimeZoneCurrent},
 		{"$s10Foundation8TimeZoneV19autoupdatingCurrentACvgZ", &lib.symTimeZoneAutoupdatingCurrent},
+		{"$s10Foundation3URLV2eeoiySbAC_ACtFZ", &lib.symURLEquals},
 		{"$s10Foundation3URLV16currentDirectoryACyFZ", &lib.symURLCurrentDirectory},
 		{"$s10Foundation3URLV13homeDirectoryACvgZ", &lib.symURLHomeDirectory},
 		{"$s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ", &lib.symURLHomeDirectoryForUser},
@@ -3862,6 +3864,15 @@ var planTimeZoneAutoupdatingCurrent = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLEquals = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV2eeoiySbAC_ACtFZ",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planURLCurrentDirectory = swiftcall.Plan{
@@ -17016,6 +17027,38 @@ func (lib *Handle) TimeZoneAutoupdatingCurrent() (*TimeZone, error) {
 	}
 	value.SetInitialized()
 	return &TimeZone{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLEquals calls the static method Foundation.URL.==.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin and no metadata
+// argument is passed. Both operands borrow initialized value storage.
+//
+// Symbol: $s10Foundation3URLV2eeoiySbAC_ACtFZ
+func (lib *Handle) URLEquals(a *URL, b *URL) (bool, error) {
+	if err := lib.check(); err != nil {
+		var zero bool
+		return zero, err
+	}
+	if err := a.check(lib); err != nil {
+		var zero bool
+		return zero, err
+	}
+	if err := b.check(lib); err != nil {
+		var zero bool
+		return zero, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a.value.Pointer())))
+	args = append(args, swiftcall.Int(uintptr(b.value.Pointer())))
+	result, err := planURLEquals.Execute(lib.symURLEquals, 0, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLEquals: %v", err))
+	}
+	runtime.KeepAlive(a)
+	runtime.KeepAlive(b)
+	return result.R1&1 != 0, nil
 }
 
 // URLCurrentDirectory calls the static method Foundation.URL.currentDirectory.
@@ -32747,7 +32790,6 @@ func (v *UUID) Close() error {
 //	==: generic-runtime: conformance requirement LeftHandSideType : Foundation.Unit; no witness table is acquired
 //	==: generic-runtime: conformance requirement RHS : Foundation.AttributedStringProtocol; no witness table is acquired
 //	==: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	==: name is not spellable as a Go identifier
 //	==: name is not spellable as a Go identifier
 //	==: name is not spellable as a Go identifier
 //	==: name is not spellable as a Go identifier

@@ -529,10 +529,9 @@ func goType(spelling string) (string, bool) {
 // parameter's type is the type being generated. An Optional of some OTHER
 // nominal has no metadata to reach here and stays refused.
 //
-// Only the Optional is admitted. A plain URL parameter is @in_guaranteed too
-// and is the same one address word, but Go spells both *URL, so admitting both
-// would need the optionality carried beside the type string; no Foundation.URL
-// member binds on the plain shape alone, so it is not admitted here.
+// This initializer route admits only Optional. Plain resilient arguments on
+// the function route retain shapeStruct and reject nil handles; they never
+// infer optionality from the generated Go pointer spelling.
 func receiverSelfOptionalParamType(module, nominal, spelling string) (string, bool) {
 	if module == "" || nominal == "" {
 		return "", false

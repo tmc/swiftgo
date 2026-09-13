@@ -946,6 +946,7 @@ var mutationManifest = []manifestEntry{
 // ordinary command's budget is the ten-minute default, and a regenerate-and-
 // child-test case costs seconds to tens of seconds each.
 var untaggedTeethAllowlist = map[string]string{
+	"TestFoundationURLEquality":                    "one small URL consumer: native two-operand semantic oracle, handle guards, differential and one semantic mutation; measured 51s under parallel host load",
 	"TestURLPercentEncodedMethods":                 "one small Foundation consumer: native differential plus two semantic controls; 6.58s before parallel host load, 60.33s under load",
 	"TestFoundationURLHomeDirectoryOptionalResult": "one small Foundation consumer: some/none differential, allocator balance and one safe semantic control; 34.37s under parallel host load",
 	"TestFoundationURLComponentsDescriptions":      "native unmutated differential for both concrete description getters",

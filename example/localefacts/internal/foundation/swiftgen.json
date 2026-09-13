@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 674,
-		"refused": 6062
+		"accepted": 675,
+		"refused": 6061
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "fd48b4b17f738465b82220a6c7cf4252551661c4397a8cf1fd89d198c6641cea"
+			"sha256": "3308baf6eb8b2577f473e1d4cb1cfa7dc81327e57546d589ce8c4634e5ad6212"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "b802c39585d97be1b24ebb8148a9fb7ed3f640ad58562a98a351dc454466ed60"
+			"sha256": "93af4e1ce3f912ed30d8f9e253ed25d411987fa882ee6a52bca3a63a2b33b8bb"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "d2bfc9e06edce0b25d837a0cddc3fce0510dbbdcc03ba1cbf7fd09eca245c3c0"
+			"sha256": "3106c675075e1e4029083b56b8dddf13c5312392f6b68f0a445c8181ec8ad07e"
 		}
 	],
 	"routes": [
@@ -276,6 +276,7 @@
 				"$s10Foundation3URLV20applicationDirectoryACvgZ",
 				"$s10Foundation3URLV21sharedPublicDirectoryACvgZ",
 				"$s10Foundation3URLV27applicationSupportDirectoryACvgZ",
+				"$s10Foundation3URLV2eeoiySbAC_ACtFZ",
 				"$s10Foundation4DateV035timeIntervalBetween1970AndReferenceB0SdvgZ",
 				"$s10Foundation4DateV11distantPastACvgZ",
 				"$s10Foundation4DateV13distantFutureACvgZ",
