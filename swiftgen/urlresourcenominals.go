@@ -10,8 +10,10 @@ import (
 
 const importedStringRawBridge = "$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ"
 
-// urlResourceNominalProperty admits only the imported optional getters with
-// non-nil filesystem witnesses. The three iCloud getters have no such witness.
+// urlResourceNominalProperty admits only imported NSString-backed optional
+// getters whose Objective-C typedef has a measured Swift metadata layout.
+// These values are imported typed NSString aliases, so their raw values can
+// use the same bridge as URLFileResourceType and URLFileProtection.
 func (g *Generator) urlResourceNominalProperty(d *swiftinterface.Decl) (PropertyBinding, bool) {
 	if g.Module != "Foundation" || g.manglingModuleOf(d) != "Foundation" ||
 		d.Scope != swiftinterface.ScopeType || d.ParentType != "URLResourceValues" ||
@@ -30,6 +32,18 @@ func (g *Generator) urlResourceNominalProperty(d *swiftinterface.Decl) (Property
 		spelling = "Foundation.URLFileProtection?"
 		mangled = "So23NSURLFileProtectionTypea"
 		symbol = "$s10Foundation17URLResourceValuesV14fileProtectionSo09NSURLFileE4TypeaSgvg"
+	case "ubiquitousItemDownloadingStatus":
+		spelling = "Foundation.URLUbiquitousItemDownloadingStatus?"
+		mangled = "So36NSURLUbiquitousItemDownloadingStatusa"
+		symbol = "$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadingStatusSo015NSURLUbiquitousefG0aSgvg"
+	case "ubiquitousSharedItemCurrentUserRole":
+		spelling = "Foundation.URLUbiquitousSharedItemRole?"
+		mangled = "So29NSURLUbiquitousSharedItemRolea"
+		symbol = "$s10Foundation17URLResourceValuesV35ubiquitousSharedItemCurrentUserRoleSo015NSURLUbiquitousefI0aSgvg"
+	case "ubiquitousSharedItemCurrentUserPermissions":
+		spelling = "Foundation.URLUbiquitousSharedItemPermissions?"
+		mangled = "So36NSURLUbiquitousSharedItemPermissionsa"
+		symbol = "$s10Foundation17URLResourceValuesV42ubiquitousSharedItemCurrentUserPermissionsSo015NSURLUbiquitousefI0aSgvg"
 	default:
 		return PropertyBinding{}, false
 	}

@@ -80,15 +80,8 @@ func TestFoundationURLResourceNominalGetters(t *testing.T) {
 			}
 		}
 	}
-	if len(seen) != 2 || !seen["fileResourceType"] || !seen["fileProtection"] {
+	if len(seen) != 5 || !seen["fileResourceType"] || !seen["fileProtection"] || !seen["ubiquitousItemDownloadingStatus"] || !seen["ubiquitousSharedItemCurrentUserRole"] || !seen["ubiquitousSharedItemCurrentUserPermissions"] {
 		t.Fatalf("properties=%v refused=%+v", seen, r.Refused)
-	}
-	for _, d := range ds {
-		if strings.HasPrefix(d.Name, "ubiquitous") {
-			if _, ok := g.urlResourceNominalProperty(&d); ok {
-				t.Fatalf("nil-only iCloud getter admitted: %s", d.Name)
-			}
-		}
 	}
 	r.Files["resource_nominals_test.go"] = []byte(resourceNominalGate)
 	run := func(files map[string][]byte) (string, error) {
@@ -115,8 +108,8 @@ func TestFoundationURLResourceNominalGetters(t *testing.T) {
 				files[n] = append([]byte(nil), d...)
 			}
 			source := string(files["foundation.gen.go"])
-			if strings.Count(source, mutation.from) != 2 {
-				t.Fatalf("mutation sites=%d, want 2", strings.Count(source, mutation.from))
+			if strings.Count(source, mutation.from) != 5 {
+				t.Fatalf("mutation sites=%d, want 5", strings.Count(source, mutation.from))
 			}
 			files["foundation.gen.go"] = []byte(strings.ReplaceAll(source, mutation.from, mutation.to))
 			out, err := run(files)
@@ -157,23 +150,30 @@ func TestResourceNominals(t *testing.T) {
  for _,path:=range []string{dir,file} {path:=path;expr:="({ () -> String in let v = try! URL(fileURLWithPath: "+strconv.Quote(path)+").resourceValues(forKeys: [.fileResourceTypeKey,.fileProtectionKey]); return (v.fileResourceType?.rawValue ?? \"nil\") + \"|\" + (v.fileProtection?.rawValue ?? \"nil\") })()";cases=append(cases,swiftgen.Case{Name:"resourceNominals/"+filepath.Base(path),Swift:expr,Go:func()string{return read(path)}})}
  swiftgen.Verify(t,swiftgen.Config{Module:"Foundation"},cases)
  v,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};defer v.Close()
- for _,get:=range []func()(OptionalString,error){v.FileResourceType,v.FileProtection} {got,err:=get();if err!=nil||got.Some {t.Fatalf("empty resource values: %v %v",got,err)}}
+ for _,get:=range []func()(OptionalString,error){v.FileResourceType,v.FileProtection,v.UbiquitousItemDownloadingStatus,v.UbiquitousSharedItemCurrentUserRole,v.UbiquitousSharedItemCurrentUserPermissions} {got,err:=get();if err!=nil||got.Some {t.Fatalf("empty resource values: %v %v",got,err)}}
  // These direct Swift factories provide heap-backed +1 imported results.
  // They qualify the common decoder's ownership; filesystem calls above
  // independently qualify the actual Foundation getter symbols and self.
- const source="import Foundation\npublic func fileTypeSome() -> URLFileResourceType? { URLFileResourceType(rawValue: String(repeating: \"type-世界-\\u{0}-\", count: 4)) }\npublic func protectionSome() -> URLFileProtection? { URLFileProtection(rawValue: String(repeating: \"protection-世界-\\u{0}-\", count: 4)) }\n"
+ const source="import Foundation\npublic func fileTypeSome() -> URLFileResourceType? { URLFileResourceType(rawValue: String(repeating: \"type-世界-\\u{0}-\", count: 4)) }\npublic func protectionSome() -> URLFileProtection? { URLFileProtection(rawValue: String(repeating: \"protection-世界-\\u{0}-\", count: 4)) }\npublic func statusSome() -> URLUbiquitousItemDownloadingStatus? { .current }\npublic func roleSome() -> URLUbiquitousSharedItemRole? { .owner }\npublic func permsSome() -> URLUbiquitousSharedItemPermissions? { .readWrite }\n"
  src:=filepath.Join(dir,"factory.swift");if err:=os.WriteFile(src,[]byte(source),0600);err!=nil {t.Fatal(err)}
  dylib:=filepath.Join(dir,"libnominalprobe.dylib");cmd:=exec.Command("swiftc","-emit-library","-module-name","nominalprobe",src,"-o",dylib);if out,err:=cmd.CombinedOutput();err!=nil {t.Fatalf("factory compile: %v\n%s",err,out)}
  h,err:=dl.Dlopen(dylib,dl.RTLD_NOW|dl.RTLD_GLOBAL);if err!=nil {t.Fatal(err)}
  nm:=exec.Command("nm","-g",dylib);symbols,err:=nm.CombinedOutput();if err!=nil {t.Fatal(err)}
  find:=func(name string)uintptr {for _,line:=range strings.Split(string(symbols),"\n") {fields:=strings.Fields(line);if len(fields)==3&&strings.Contains(fields[2],name){p,err:=dl.Dlsym(h,strings.TrimPrefix(fields[2],"_"));if err!=nil {t.Fatal(err)};return p}};t.Fatalf("missing factory %s",name);return 0}
  oldType,oldProtection:=lib.symURLResourceValuesFileResourceTypeGetter,lib.symURLResourceValuesFileProtectionGetter
+ oldStatus,oldRole,oldPerms:=lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter,lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter,lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter
  lib.symURLResourceValuesFileResourceTypeGetter=find("12fileTypeSome")
  lib.symURLResourceValuesFileProtectionGetter=find("14protectionSome")
- defer func(){lib.symURLResourceValuesFileResourceTypeGetter=oldType;lib.symURLResourceValuesFileProtectionGetter=oldProtection}()
+ lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter=find("10statusSome")
+ lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter=find("8roleSome")
+ lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter=find("9permsSome")
+ defer func(){lib.symURLResourceValuesFileResourceTypeGetter=oldType;lib.symURLResourceValuesFileProtectionGetter=oldProtection;lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter=oldStatus;lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter=oldRole;lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter=oldPerms}()
  for _,tc:=range []struct{name,want string;get func()(OptionalString,error)}{
   {"fileResourceType",strings.Repeat("type-世界-\x00-",4),v.FileResourceType},
   {"fileProtection",strings.Repeat("protection-世界-\x00-",4),v.FileProtection},
+  {"ubiquitousItemDownloadingStatus","NSURLUbiquitousItemDownloadingStatusCurrent",v.UbiquitousItemDownloadingStatus},
+  {"ubiquitousSharedItemCurrentUserRole","NSURLUbiquitousSharedItemRoleOwner",v.UbiquitousSharedItemCurrentUserRole},
+  {"ubiquitousSharedItemCurrentUserPermissions","NSURLUbiquitousSharedItemPermissionsReadWrite",v.UbiquitousSharedItemCurrentUserPermissions},
  } {
   for i:=0;i<8;i++ {got,err:=tc.get();if err!=nil||!got.Some||got.Value!=tc.want {t.Fatalf("factory %s=%q %v, want %q",tc.name,got.Value,err,tc.want)}}
   before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
