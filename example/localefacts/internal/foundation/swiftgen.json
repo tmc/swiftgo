@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 695,
-		"refused": 6041
+		"accepted": 702,
+		"refused": 6034
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "d677208713f5e2067db5aa82742debf8db7914377ff32bd3f547f0b49d0d7586"
+			"sha256": "a6719633351f9b5c5a2cd5b90440486a29f5409a6b8f699e5a88cf1c5f9eedc6"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "5103312aa908ac7feda1151d99fe0cd95ae141f4ebd7de83d91b112505eb4c19"
+			"sha256": "299804d5fa73252f3f88b51cc065f2f2abfc29be3e35f3e4ebfe742d7f182765"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "41c0fbb48a7cee8b56637772b8a129c9fa0719b43eea46f8f5cae1575ac81160"
+			"sha256": "2c0de1171c59d6b56267143bed9d73a4a2b18fd869c35adb811e845d84116033"
 		}
 	],
 	"routes": [
@@ -411,6 +411,16 @@
 				"$s10Foundation12DateIntervalV9hashValueSivg",
 				"$s10Foundation12DateIntervalVACycfC",
 				"$s10Foundation12DateIntervalVMa",
+				"$s10Foundation12URLQueryItemV11descriptionSSvg",
+				"$s10Foundation12URLQueryItemV16debugDescriptionSSvg",
+				"$s10Foundation12URLQueryItemV4hash4intoys6HasherVz_tF",
+				"$s10Foundation12URLQueryItemV4name5valueACSSh_SSSghtcfC",
+				"$s10Foundation12URLQueryItemV4nameSSvg",
+				"$s10Foundation12URLQueryItemV4nameSSvs",
+				"$s10Foundation12URLQueryItemV5valueSSSgvg",
+				"$s10Foundation12URLQueryItemV5valueSSSgvs",
+				"$s10Foundation12URLQueryItemV9hashValueSivg",
+				"$s10Foundation12URLQueryItemVMa",
 				"$s10Foundation13TermOfAddressVMa",
 				"$s10Foundation13URLComponentsV11descriptionSSvg",
 				"$s10Foundation13URLComponentsV11encodedHostSSSgvg",

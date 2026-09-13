@@ -892,6 +892,16 @@ type Handle struct {
 	symURLErrorCodeMetadata                                                                                                         uintptr
 	symURLErrorCodeInit                                                                                                             uintptr
 	symURLErrorCodeRawValueGetter                                                                                                   uintptr
+	symURLQueryItemMetadata                                                                                                         uintptr
+	symURLQueryItemInit                                                                                                             uintptr
+	symURLQueryItemHash                                                                                                             uintptr
+	symURLQueryItemNameGetter                                                                                                       uintptr
+	symURLQueryItemNameSetter                                                                                                       uintptr
+	symURLQueryItemValueGetter                                                                                                      uintptr
+	symURLQueryItemValueSetter                                                                                                      uintptr
+	symURLQueryItemHashValueGetter                                                                                                  uintptr
+	symURLQueryItemDescriptionGetter                                                                                                uintptr
+	symURLQueryItemDebugDescriptionGetter                                                                                           uintptr
 	symURLResourceValuesMetadata                                                                                                    uintptr
 	symURLResourceValuesInit                                                                                                        uintptr
 	symURLResourceValuesNameGetter                                                                                                  uintptr
@@ -1822,6 +1832,16 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symURLErrorCodeMetadata},
 		{"$s10Foundation8URLErrorV4CodeV8rawValueAESi_tcfC", &lib.symURLErrorCodeInit},
 		{"$s10Foundation8URLErrorV4CodeV8rawValueSivg", &lib.symURLErrorCodeRawValueGetter},
+		{"$s10Foundation12URLQueryItemVMa", &lib.symURLQueryItemMetadata},
+		{"$s10Foundation12URLQueryItemV4name5valueACSSh_SSSghtcfC", &lib.symURLQueryItemInit},
+		{"$s10Foundation12URLQueryItemV4hash4intoys6HasherVz_tF", &lib.symURLQueryItemHash},
+		{"$s10Foundation12URLQueryItemV4nameSSvg", &lib.symURLQueryItemNameGetter},
+		{"$s10Foundation12URLQueryItemV4nameSSvs", &lib.symURLQueryItemNameSetter},
+		{"$s10Foundation12URLQueryItemV5valueSSSgvg", &lib.symURLQueryItemValueGetter},
+		{"$s10Foundation12URLQueryItemV5valueSSSgvs", &lib.symURLQueryItemValueSetter},
+		{"$s10Foundation12URLQueryItemV9hashValueSivg", &lib.symURLQueryItemHashValueGetter},
+		{"$s10Foundation12URLQueryItemV11descriptionSSvg", &lib.symURLQueryItemDescriptionGetter},
+		{"$s10Foundation12URLQueryItemV16debugDescriptionSSvg", &lib.symURLQueryItemDebugDescriptionGetter},
 		{"$s10Foundation17URLResourceValuesVMa", &lib.symURLResourceValuesMetadata},
 		{"$s10Foundation17URLResourceValuesVACycfC", &lib.symURLResourceValuesInit},
 		{"$s10Foundation17URLResourceValuesV4nameSSSgvg", &lib.symURLResourceValuesNameGetter},
@@ -7053,6 +7073,79 @@ var planURLErrorCodeRawValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation8URLErrorV4CodeV8rawValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLQueryItemMetadata = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLQueryItemInit = swiftcall.Plan{
+	Symbol:         "$s10Foundation12URLQueryItemV4name5valueACSSh_SSSghtcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLQueryItemHash = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLQueryItemNameGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV4nameSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLQueryItemNameSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV4nameSSvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLQueryItemValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV5valueSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLQueryItemValueSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV5valueSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLQueryItemHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLQueryItemDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLQueryItemDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation12URLQueryItemV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planURLResourceValuesMetadata = swiftcall.Plan{
@@ -30580,6 +30673,249 @@ func (v *URLErrorCode) Close() error {
 	return err
 }
 
+// URLQueryItem owns one initialized URLQueryItem value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type URLQueryItem struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *URLQueryItem) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLQueryItem: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLQueryItem: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLQueryItem: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewURLQueryItem(a0 string, a1 OptionalString) (*URLQueryItem, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLQueryItemMetadata.Execute(lib.symURLQueryItemMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	var swiftString1 swiftstring.String
+	if a1.Some {
+		var err error
+		swiftString1, err = swiftstring.FromUTF8(a1.Value)
+		if err != nil {
+			return nil, err
+		}
+	}
+	defer func() { _ = swiftString1.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString1.CountAndFlags), Hi: swiftString1.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLQueryItemInit.Execute(lib.symURLQueryItemInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLQueryItem{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls URLQueryItem.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *URLQueryItem) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planURLQueryItemHash.Execute(v.lib.symURLQueryItemHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+func (v *URLQueryItem) Name() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLQueryItemNameGetter.Execute(v.lib.symURLQueryItemNameGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *URLQueryItem) SetName(x string) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	text, err := swiftstring.FromUTF8(x)
+	if err != nil {
+		return err
+	}
+	_, err = planURLQueryItemNameSetter.Execute(v.lib.symURLQueryItemNameSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLQueryItem) Value() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLQueryItemValueGetter.Execute(v.lib.symURLQueryItemValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLQueryItem) SetValue(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLQueryItemValueSetter.Execute(v.lib.symURLQueryItemValueSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLQueryItem) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planURLQueryItemHashValueGetter.Execute(v.lib.symURLQueryItemHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+func (v *URLQueryItem) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLQueryItemDescriptionGetter.Execute(v.lib.symURLQueryItemDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *URLQueryItem) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLQueryItemDebugDescriptionGetter.Execute(v.lib.symURLQueryItemDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *URLQueryItem) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // URLResourceValues owns one initialized URLResourceValues value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type URLResourceValues struct {
@@ -33442,7 +33778,6 @@ func (v *UUID) Close() error {
 //	(unnamed init): unmeasured: String parameter
 //	(unnamed init): unmeasured: String parameter
 //	(unnamed init): unmeasured: String parameter
-//	(unnamed init): unmeasured: String parameter
 //	(unnamed init): unmeasured: variadic of Foundation.IndexPath.Element, which Swift passes as an Array: Array parameter
 //	(unnamed init): unsupported-shape: inout parameter of type Swift.Bool; only a whole-word integer pointee's storage is measured
 //	(unnamed init): unsupported-shape: member of extension CoreFoundation.CGFloat; extension target is foreign module
@@ -35736,7 +36071,6 @@ func (v *UUID) Close() error {
 //	debugDescription: unmeasured: property; no accessor symbol is mangled or called
 //	debugDescription: unmeasured: property; no accessor symbol is mangled or called
 //	debugDescription: unmeasured: property; no accessor symbol is mangled or called
-//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
 //	debugDescription: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
 //	debugDescription: unsupported-shape: member of extension Foundation.Measurement; extension target is generic
 //	debugDescription: unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
@@ -35829,7 +36163,6 @@ func (v *UUID) Close() error {
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
-//	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
@@ -36677,7 +37010,6 @@ func (v *UUID) Close() error {
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
@@ -36798,7 +37130,6 @@ func (v *UUID) Close() error {
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 3 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
@@ -37663,7 +37994,6 @@ func (v *UUID) Close() error {
 //	myanmar: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	māori: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	name: metatype-self: static property of protocol AttributedStringKey; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them
-//	name: property accessor is unresolved or unsupported
 //	name: property accessor is unresolved or unsupported
 //	name: result type "Foundation.Notification.Name": type "Foundation.Notification.Name" has no measured Go lowering
 //	name: result type "Foundation.Notification.Name": type "Foundation.Notification.Name" has no measured Go lowering
@@ -38770,7 +39100,6 @@ func (v *UUID) Close() error {
 //	uzbekistan: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	value: generic: generic signature
 //	value: metatype-self: static method; self is type metadata, which is not obtained
-//	value: property accessor is unresolved or unsupported
 //	value: property accessor is unresolved or unsupported
 //	value: receiver method is ambiguous or unsupported
 //	value: receiver parent is not a resilient struct

@@ -3625,6 +3625,59 @@
       ]
     },
     {
+      "index": 5127,
+      "identity": "Foundation.URLQueryItem.name.getter",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV4nameSSvg",
+        "$s10Foundation12URLQueryItemV4nameSSvs"
+      ]
+    },
+    {
+      "index": 5128,
+      "identity": "Foundation.URLQueryItem.value.getter",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV5valueSSSgvg",
+        "$s10Foundation12URLQueryItemV5valueSSSgvs"
+      ]
+    },
+    {
+      "index": 5129,
+      "identity": "Foundation.URLQueryItem.init(name: Swift.String, value: Swift.String?)",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV4name5valueACSSh_SSSghtcfC"
+      ]
+    },
+    {
+      "index": 5130,
+      "identity": "Foundation.URLQueryItem.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
+      "index": 5132,
+      "identity": "Foundation.URLQueryItem.hashValue.getter",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV9hashValueSivg"
+      ]
+    },
+    {
+      "index": 5133,
+      "identity": "Foundation.ext:URLQueryItem.description.getter",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV11descriptionSSvg"
+      ]
+    },
+    {
+      "index": 5134,
+      "identity": "Foundation.ext:URLQueryItem.debugDescription.getter",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV16debugDescriptionSSvg"
+      ]
+    },
+    {
       "index": 5163,
       "identity": "Foundation.URL.Template.VariableName.init(_: Swift.String)",
       "symbols": [
@@ -47924,46 +47977,6 @@
       ]
     },
     {
-      "index": 5127,
-      "identity": "Foundation.URLQueryItem.name.getter",
-      "name": "name",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5128,
-      "identity": "Foundation.URLQueryItem.value.getter",
-      "name": "value",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5129,
-      "identity": "Foundation.URLQueryItem.init(name: Swift.String, value: Swift.String?)",
-      "name": "(unnamed init)",
-      "reason": "unmeasured: String parameter",
-      "receiver_reasons": [
-        "unmeasured: String parameter",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5130,
-      "identity": "Foundation.URLQueryItem.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5131,
       "identity": "Foundation.URLQueryItem.==:lhs=Foundation.URLQueryItem#false:rhs=Foundation.URLQueryItem#false-\u003eSwift.Bool",
       "name": "==",
@@ -47972,34 +47985,6 @@
         "name is not spellable as a Go identifier",
         "receiver parent has inheritance or conformance",
         "metatype-self: static method; self is type metadata, which is not obtained"
-      ]
-    },
-    {
-      "index": 5132,
-      "identity": "Foundation.URLQueryItem.hashValue.getter",
-      "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5133,
-      "identity": "Foundation.ext:URLQueryItem.description.getter",
-      "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
-      "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
-      ]
-    },
-    {
-      "index": 5134,
-      "identity": "Foundation.ext:URLQueryItem.debugDescription.getter",
-      "name": "debugDescription",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
-      "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {

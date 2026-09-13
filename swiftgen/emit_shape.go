@@ -1489,6 +1489,10 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 		// type (an Int? parameter is an OptionalInt) and needs it
 		// declared on the same terms.
 		for _, t := range receiverParamTypes(r) {
+			if t == "OptionalString" && !seen[t] {
+				seen[t] = true
+				emitOptionalStringType(b)
+			}
 			if s, ok := propertyValueShape(g, t, ""); ok {
 				g.emitValueType(b, s, seen)
 			}

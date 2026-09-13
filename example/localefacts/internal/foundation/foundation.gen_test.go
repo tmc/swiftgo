@@ -4895,6 +4895,81 @@ func swiftVerifyURLErrorCodeRawValue(a0 int) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLQueryItemName(a0 string, a1 OptionalString) string {
+	v, err := lib.NewURLQueryItem(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Name()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLQueryItemValue(a0 string, a1 OptionalString) string {
+	v, err := lib.NewURLQueryItem(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Value()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLQueryItemHashValue(a0 string, a1 OptionalString) string {
+	v, err := lib.NewURLQueryItem(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLQueryItemDescription(a0 string, a1 OptionalString) string {
+	v, err := lib.NewURLQueryItem(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLQueryItemDebugDescription(a0 string, a1 OptionalString) string {
+	v, err := lib.NewURLQueryItem(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesName() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -11880,6 +11955,74 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
+		{Name: "URLQueryItem.name", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").name", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemName("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.name", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").name", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemName("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.name", Swift: "URLQueryItem(name: \"/private/var/tmp\", value: nil).name", Go: func() string { return fmt.Sprint(swiftVerifyURLQueryItemName("/private/var/tmp", OptionalString{})) }},
+		{Name: "URLQueryItem.name", Swift: "URLQueryItem(name: \"/tmp/3/leaf.dat\", value: \"/tmp/1003/leaf.dat\").name", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemName("/tmp/3/leaf.dat", OptionalString{Some: true, Value: "/tmp/1003/leaf.dat"}))
+		}},
+		{Name: "URLQueryItem.name", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").name", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemName("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.name", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").name", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemName("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.value", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").value", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemValue("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.value", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").value", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemValue("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.value", Swift: "URLQueryItem(name: \"/private/var/tmp\", value: nil).value", Go: func() string { return fmt.Sprint(swiftVerifyURLQueryItemValue("/private/var/tmp", OptionalString{})) }},
+		{Name: "URLQueryItem.value", Swift: "URLQueryItem(name: \"/tmp/3/leaf.dat\", value: \"/tmp/1003/leaf.dat\").value", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemValue("/tmp/3/leaf.dat", OptionalString{Some: true, Value: "/tmp/1003/leaf.dat"}))
+		}},
+		{Name: "URLQueryItem.value", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").value", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemValue("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.value", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").value", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemValue("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.description", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDescription("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.description", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDescription("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.description", Swift: "URLQueryItem(name: \"/private/var/tmp\", value: nil).description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDescription("/private/var/tmp", OptionalString{}))
+		}},
+		{Name: "URLQueryItem.description", Swift: "URLQueryItem(name: \"/tmp/3/leaf.dat\", value: \"/tmp/1003/leaf.dat\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDescription("/tmp/3/leaf.dat", OptionalString{Some: true, Value: "/tmp/1003/leaf.dat"}))
+		}},
+		{Name: "URLQueryItem.description", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDescription("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.description", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDescription("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.debugDescription", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDebugDescription("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.debugDescription", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDebugDescription("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.debugDescription", Swift: "URLQueryItem(name: \"/private/var/tmp\", value: nil).debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDebugDescription("/private/var/tmp", OptionalString{}))
+		}},
+		{Name: "URLQueryItem.debugDescription", Swift: "URLQueryItem(name: \"/tmp/3/leaf.dat\", value: \"/tmp/1003/leaf.dat\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDebugDescription("/tmp/3/leaf.dat", OptionalString{Some: true, Value: "/tmp/1003/leaf.dat"}))
+		}},
+		{Name: "URLQueryItem.debugDescription", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDebugDescription("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.debugDescription", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemDebugDescription("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
 		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
 		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
 		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
@@ -13656,6 +13799,64 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "URLComponents.hashValue/3", Swift: "URLComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHashValue()) }},
 		{Name: "URLComponents.hashValue/4", Swift: "URLComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHashValue()) }},
 		{Name: "URLComponents.hashValue/5", Swift: "URLComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHashValue()) }},
+		{
+			Name:  "URLQueryItem.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLQueryItemHash("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
+			},
+		},
+		{
+			Name:  "URLQueryItem.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLQueryItemHash("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"})
+			},
+		},
+		{
+			Name:  "URLQueryItem.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); URLQueryItem(name: \"/private/var/tmp\", value: nil).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLQueryItemHash("/private/var/tmp", OptionalString{}) },
+		},
+		{
+			Name:  "URLQueryItem.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); URLQueryItem(name: \"/tmp/3/leaf.dat\", value: \"/tmp/1003/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLQueryItemHash("/tmp/3/leaf.dat", OptionalString{Some: true, Value: "/tmp/1003/leaf.dat"})
+			},
+		},
+		{
+			Name:  "URLQueryItem.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLQueryItemHash("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
+			},
+		},
+		{
+			Name:  "URLQueryItem.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLQueryItemHash("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"})
+			},
+		},
+		{Name: "URLQueryItem.hashValue/0", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemHashValue("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.hashValue/1", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemHashValue("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
+		{Name: "URLQueryItem.hashValue/2", Swift: "URLQueryItem(name: \"/private/var/tmp\", value: nil).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemHashValue("/private/var/tmp", OptionalString{}))
+		}},
+		{Name: "URLQueryItem.hashValue/3", Swift: "URLQueryItem(name: \"/tmp/3/leaf.dat\", value: \"/tmp/1003/leaf.dat\").hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemHashValue("/tmp/3/leaf.dat", OptionalString{Some: true, Value: "/tmp/1003/leaf.dat"}))
+		}},
+		{Name: "URLQueryItem.hashValue/4", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemHashValue("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
+		}},
+		{Name: "URLQueryItem.hashValue/5", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQueryItemHashValue("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
+		}},
 		{Name: "URL.Template.VariableName.hashValue/0", Swift: "URL.Template.VariableName(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLTemplateVariableNameHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "URL.Template.VariableName.hashValue/1", Swift: "URL.Template.VariableName(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLTemplateVariableNameHashValue("/usr/share/a long component name/file.txt"))
@@ -24166,6 +24367,21 @@ func verifyURLUserPercentEncoded(init0 string, method0 bool) string {
 
 func verifyURLComponentsHash() string {
 	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLQueryItemHash(init0 string, init1 OptionalString) string {
+	v, err := lib.NewURLQueryItem(init0, init1)
 	if err != nil {
 		panic(err)
 	}

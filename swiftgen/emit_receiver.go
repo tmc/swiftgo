@@ -378,6 +378,12 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 			}
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n",
 				stringVar(i), stringVar(i))
+		case "OptionalString":
+			fmt.Fprintf(b, "\tvar %s swiftstring.String\n", stringVar(i))
+			fmt.Fprintf(b, "\tif %s.Some {\n\t\tvar err error\n\t\t%s, err = swiftstring.FromUTF8(%s.Value)\n\t\tif err != nil { %s }\n\t}\n", name, stringVar(i), name, ret)
+			fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
+			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n", stringVar(i), stringVar(i))
+
 		case "int", "int64", "uint8":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(%s)))\n", name)
 		case "bool":

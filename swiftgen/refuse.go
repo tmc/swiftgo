@@ -643,6 +643,15 @@ func structParamGoName(spelling string) string {
 // name where an Optional of it is an admitted parameter -- the initializer
 // path -- and empty for a method, which does not admit one.
 func receiverParamsMatch(params []swiftinterface.Param, types, labels []string, selfOptional, module string) bool {
+	if module == "Foundation" && selfOptional == "URLQueryItem" && len(types) == 2 && types[1] == "OptionalString" {
+		// The measured initializer borrows both arguments. A refused
+		// ownership sibling must not borrow this constructor's credit.
+		for _, p := range params {
+			if p.Ownership != "__shared" || p.InOut || p.Escaping {
+				return false
+			}
+		}
+	}
 	if len(params) != len(types) || len(params) != len(labels) {
 		return false
 	}
@@ -668,6 +677,9 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string, 
 		t, ok := valueChainParamType(p.Type)
 		if !ok && module == "Foundation" && p.Type == urlResourceKeySet && types[i] == "[]string" {
 			t, ok = "[]string", true
+		}
+		if !ok && urlQueryItemOptionalString(module, selfOptional, p.Type) {
+			t, ok = "OptionalString", true
 		}
 		if !ok {
 			t, ok = receiverParamType(p.Type)

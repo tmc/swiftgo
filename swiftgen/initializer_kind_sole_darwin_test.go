@@ -195,7 +195,7 @@ func TestInitializerCensus(t *testing.T) {
 			//
 			// Optional base arguments remove two initializer-only refusals.
 			// Six Bool? properties and URL.setResourceValues add seven rows.
-			total: 6736, accepted: 695, refused: 6041, population: 162,
+			total: 6736, accepted: 702, refused: 6034, population: 162,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

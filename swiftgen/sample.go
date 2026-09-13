@@ -69,6 +69,11 @@ func receiverSampleSwift(typ string, row, i int) string {
 		// The Double schedule narrowed to a Float on both sides, as
 		// sampleShape spells a top-level Float.
 		return "Float(" + sampleFloat(row, i) + ")"
+	case "OptionalString":
+		if (row+i)%4 == 3 {
+			return "nil"
+		}
+		return swiftStringLiteral(receiverSampleText(row, i))
 	case "OptionalInt":
 		return receiverSampleOptionalInt(row, i, true)
 	case "string":
@@ -131,6 +136,11 @@ func receiverSampleGo(typ string, row, i int) string {
 		return sampleGoFloat(row, i)
 	case "float32":
 		return "float32(" + sampleGoFloat(row, i) + ")"
+	case "OptionalString":
+		if (row+i)%4 == 3 {
+			return "OptionalString{}"
+		}
+		return "OptionalString{Some:true, Value:" + strconv.Quote(receiverSampleText(row, i)) + "}"
 	case "OptionalInt":
 		return receiverSampleOptionalInt(row, i, false)
 	case "string":

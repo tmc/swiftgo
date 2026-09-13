@@ -211,6 +211,9 @@ func settableGoType(goResult string) bool {
 // String setters consume their argument; scalar optionals carry a separate tag.
 // Keep admission within the URL family until other receivers have witnesses.
 func urlSetter(module, nominal, typ string) bool {
+	if module == "Foundation" && nominal == "URLQueryItem" {
+		return typ == "string" || typ == "OptionalString"
+	}
 	if module != "Foundation" || (nominal != "URLComponents" && nominal != "URLResourceValues") {
 		return false
 	}

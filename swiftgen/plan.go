@@ -84,7 +84,7 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 			} else {
 				spill(&spec, 2)
 			}
-		case "string", "*CallbackStringVoid":
+		case "string", "OptionalString", "*CallbackStringVoid":
 			// A String and an escaping String callback each occupy two
 			// consecutive integer words. The callback carries its function
 			// pointer first and its reference-counted context second.

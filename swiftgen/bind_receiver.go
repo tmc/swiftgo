@@ -206,7 +206,7 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl) {
 	switch d.Kind {
 	case swiftinterface.KindInit:
-		if d.Verdict == swiftinterface.VerdictDirect && d.InitFailability == swiftinterface.FailableNone {
+		if d.Verdict == swiftinterface.VerdictDirect && d.InitFailability == swiftinterface.FailableNone || g.urlQueryItemInitializer(d) {
 			gr.inits = append(gr.inits, d)
 		} else if d.InitFailability == swiftinterface.FailableOptional && g.failableInitializerAdmitted(d) {
 			gr.inits = append(gr.inits, d)
@@ -1382,6 +1382,9 @@ func (g *Generator) receiverParamShapesOf(nominal string, params []swiftinterfac
 			return nil, nil, nil, false
 		}
 		t, ok := receiverParamType(p.Type)
+		if !ok && urlQueryItemOptionalString(g.Module, nominal, p.Type) && p.Ownership == "__shared" {
+			t, ok = "OptionalString", true
+		}
 		if !ok {
 			// An Optional of the receiver's own type: one integer
 			// word holding the address of a caller-owned buffer,
@@ -1398,7 +1401,7 @@ func (g *Generator) receiverParamShapesOf(nominal string, params []swiftinterfac
 			types[i], labels[i] = t, p.Label
 			continue
 		}
-		if p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt") {
+		if p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt" && t != "OptionalString") {
 			return nil, nil, nil, false
 		}
 		if paramOwnershipReason(i, p) != "" {
