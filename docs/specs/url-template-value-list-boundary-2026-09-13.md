@@ -1,0 +1,38 @@
+# URL.Template.Value list constructors boundary
+
+This slice covers the two remaining collection constructors:
+
+```text
+Foundation.ext:URL.Template.Value.list:=some Sequence<String>#false->Foundation.URL.Template.Value
+Foundation.ext:URL.Template.Value.associativeList:=some Sequence<(key: String, value: String)>#false->Foundation.URL.Template.Value
+```
+
+Both are refused because the extension target
+`Foundation.URL.Template.Value` is missing or ambiguous. Their direct SIL
+symbols are measurable, but both are generic:
+
+```text
+list<A>: (@in_guaranteed A, @thin Value.Type) -> @out Value
+  where A: Sequence, A.Element == String
+associativeList<A>: (@in_guaranteed A, @thin Value.Type) -> @out Value
+  where A: Sequence, A.Element == (key: String, value: String)
+```
+
+The generated caller must therefore supply an A metadata and Sequence witness
+table, and construct the exact labeled tuple element type for the associative
+form. A Go `[]string` or `[][2]string` representation alone does not provide
+those generic witnesses, and the resulting resilient Value is not currently a
+qualified Go value. Literal constructors are a separate conformance path.
+
+Native controls confirm the semantic payloads independently. A list containing
+ASCII, Unicode, and embedded-NUL strings produced the corresponding rendered
+list. A labeled associative list containing the same classes of values
+preserved key order and rendered the expected dictionary form. Those controls
+do not qualify a generated generic call.
+
+A future narrow adapter should choose fixed concrete Swift array instantiations
+and hide the generic witness acquisition behind a native helper, or add a
+measured runtime Sequence witness path. It then needs copied-element lifetime,
+Unicode/NUL, ordering, result ownership, closed/foreign, and negative symbol
+controls. No implementation is landed here.
+
