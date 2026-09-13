@@ -8744,6 +8744,222 @@ func TestDifferential(t *testing.T) {
 		{Name: "homeDirectory.pathExtension", Swift: "Foundation.URL.homeDirectory.pathExtension", Go: func() string { return swiftVerifyURLHomeDirectoryPathExtension() }},
 		{Name: "homeDirectory.description", Swift: "Foundation.URL.homeDirectory.description", Go: func() string { return swiftVerifyURLHomeDirectoryDescription() }},
 		{Name: "homeDirectory.debugDescription", Swift: "Foundation.URL.homeDirectory.debugDescription", Go: func() string { return swiftVerifyURLHomeDirectoryDebugDescription() }},
+		{Name: "homeDirectory.absoluteString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.absoluteString) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserAbsoluteString("root") }},
+		{Name: "homeDirectory.absoluteString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.absoluteString) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserAbsoluteString("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.absoluteString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.absoluteString) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserAbsoluteString("root") }},
+		{Name: "homeDirectory.absoluteString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.absoluteString) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserAbsoluteString("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.absoluteString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.absoluteString) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserAbsoluteString("root") }},
+		{Name: "homeDirectory.absoluteString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.absoluteString) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserAbsoluteString("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.relativeString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.relativeString) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserRelativeString("root") }},
+		{Name: "homeDirectory.relativeString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.relativeString) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserRelativeString("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.relativeString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.relativeString) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserRelativeString("root") }},
+		{Name: "homeDirectory.relativeString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.relativeString) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserRelativeString("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.relativeString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.relativeString) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserRelativeString("root") }},
+		{Name: "homeDirectory.relativeString", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.relativeString) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserRelativeString("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.scheme", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.scheme) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserScheme("root") }},
+		{Name: "homeDirectory.scheme", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.scheme) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserScheme("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.scheme", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.scheme) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserScheme("root") }},
+		{Name: "homeDirectory.scheme", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.scheme) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserScheme("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.scheme", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.scheme) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserScheme("root") }},
+		{Name: "homeDirectory.scheme", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.scheme) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserScheme("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.isFileURL", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.isFileURL) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserIsFileURL("root") }},
+		{Name: "homeDirectory.isFileURL", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.isFileURL) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserIsFileURL("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.isFileURL", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.isFileURL) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserIsFileURL("root") }},
+		{Name: "homeDirectory.isFileURL", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.isFileURL) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserIsFileURL("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.isFileURL", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.isFileURL) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserIsFileURL("root") }},
+		{Name: "homeDirectory.isFileURL", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.isFileURL) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserIsFileURL("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.host", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.host) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHost("root") }},
+		{Name: "homeDirectory.host", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.host) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHost("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.host", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.host) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHost("root") }},
+		{Name: "homeDirectory.host", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.host) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHost("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.host", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.host) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHost("root") }},
+		{Name: "homeDirectory.host", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.host) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHost("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.port", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.port) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPort("root") }},
+		{Name: "homeDirectory.port", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.port) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPort("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.port", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.port) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPort("root") }},
+		{Name: "homeDirectory.port", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.port) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPort("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.port", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.port) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPort("root") }},
+		{Name: "homeDirectory.port", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.port) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPort("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.user", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.user) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserUser("root") }},
+		{Name: "homeDirectory.user", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.user) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserUser("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.user", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.user) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserUser("root") }},
+		{Name: "homeDirectory.user", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.user) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserUser("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.user", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.user) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserUser("root") }},
+		{Name: "homeDirectory.user", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.user) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserUser("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.password", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.password) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPassword("root") }},
+		{Name: "homeDirectory.password", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.password) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPassword("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.password", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.password) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPassword("root") }},
+		{Name: "homeDirectory.password", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.password) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPassword("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.password", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.password) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPassword("root") }},
+		{Name: "homeDirectory.password", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.password) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPassword("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.path", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.path) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPath("root") }},
+		{Name: "homeDirectory.path", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.path) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.path", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.path) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPath("root") }},
+		{Name: "homeDirectory.path", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.path) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.path", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.path) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPath("root") }},
+		{Name: "homeDirectory.path", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.path) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.relativePath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.relativePath) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserRelativePath("root") }},
+		{Name: "homeDirectory.relativePath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.relativePath) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserRelativePath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.relativePath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.relativePath) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserRelativePath("root") }},
+		{Name: "homeDirectory.relativePath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.relativePath) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserRelativePath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.relativePath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.relativePath) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserRelativePath("root") }},
+		{Name: "homeDirectory.relativePath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.relativePath) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserRelativePath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.query", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.query) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserQuery("root") }},
+		{Name: "homeDirectory.query", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.query) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserQuery("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.query", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.query) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserQuery("root") }},
+		{Name: "homeDirectory.query", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.query) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserQuery("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.query", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.query) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserQuery("root") }},
+		{Name: "homeDirectory.query", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.query) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserQuery("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.fragment", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.fragment) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserFragment("root") }},
+		{Name: "homeDirectory.fragment", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.fragment) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserFragment("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.fragment", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.fragment) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserFragment("root") }},
+		{Name: "homeDirectory.fragment", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.fragment) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserFragment("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.fragment", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.fragment) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserFragment("root") }},
+		{Name: "homeDirectory.fragment", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.fragment) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserFragment("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.hasDirectoryPath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hasDirectoryPath) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHasDirectoryPath("root") }},
+		{Name: "homeDirectory.hasDirectoryPath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hasDirectoryPath) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHasDirectoryPath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.hasDirectoryPath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hasDirectoryPath) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHasDirectoryPath("root") }},
+		{Name: "homeDirectory.hasDirectoryPath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hasDirectoryPath) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHasDirectoryPath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.hasDirectoryPath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hasDirectoryPath) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHasDirectoryPath("root") }},
+		{Name: "homeDirectory.hasDirectoryPath", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hasDirectoryPath) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHasDirectoryPath("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.pathComponents", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.pathComponents) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPathComponents("root") }},
+		{Name: "homeDirectory.pathComponents", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.pathComponents) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPathComponents("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.pathComponents", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.pathComponents) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPathComponents("root") }},
+		{Name: "homeDirectory.pathComponents", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.pathComponents) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPathComponents("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.pathComponents", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.pathComponents) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPathComponents("root") }},
+		{Name: "homeDirectory.pathComponents", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.pathComponents) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPathComponents("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.lastPathComponent", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.lastPathComponent) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserLastPathComponent("root") }},
+		{Name: "homeDirectory.lastPathComponent", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.lastPathComponent) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserLastPathComponent("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.lastPathComponent", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.lastPathComponent) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserLastPathComponent("root") }},
+		{Name: "homeDirectory.lastPathComponent", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.lastPathComponent) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserLastPathComponent("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.lastPathComponent", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.lastPathComponent) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserLastPathComponent("root") }},
+		{Name: "homeDirectory.lastPathComponent", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.lastPathComponent) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserLastPathComponent("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.pathExtension", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.pathExtension) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPathExtension("root") }},
+		{Name: "homeDirectory.pathExtension", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.pathExtension) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPathExtension("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.pathExtension", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.pathExtension) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPathExtension("root") }},
+		{Name: "homeDirectory.pathExtension", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.pathExtension) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPathExtension("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.pathExtension", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.pathExtension) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserPathExtension("root") }},
+		{Name: "homeDirectory.pathExtension", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.pathExtension) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserPathExtension("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.description", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.description) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserDescription("root") }},
+		{Name: "homeDirectory.description", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.description) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserDescription("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.description", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.description) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserDescription("root") }},
+		{Name: "homeDirectory.description", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.description) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserDescription("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.description", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.description) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserDescription("root") }},
+		{Name: "homeDirectory.description", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.description) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserDescription("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.debugDescription", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.debugDescription) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserDebugDescription("root") }},
+		{Name: "homeDirectory.debugDescription", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.debugDescription) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserDebugDescription("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.debugDescription", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.debugDescription) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserDebugDescription("root") }},
+		{Name: "homeDirectory.debugDescription", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.debugDescription) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserDebugDescription("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.debugDescription", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.debugDescription) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserDebugDescription("root") }},
+		{Name: "homeDirectory.debugDescription", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.debugDescription) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserDebugDescription("swiftgo-user-that-does-not-exist-20260912")
+		}},
 		{Name: "temporaryDirectory.absoluteString", Swift: "Foundation.URL.temporaryDirectory.absoluteString", Go: func() string { return swiftVerifyURLTemporaryDirectoryAbsoluteString() }},
 		{Name: "temporaryDirectory.relativeString", Swift: "Foundation.URL.temporaryDirectory.relativeString", Go: func() string { return swiftVerifyURLTemporaryDirectoryRelativeString() }},
 		{Name: "temporaryDirectory.scheme", Swift: "Foundation.URL.temporaryDirectory.scheme", Go: func() string { return swiftVerifyURLTemporaryDirectoryScheme() }},
@@ -12571,6 +12787,18 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "currentDirectory.hashValue", Swift: "Foundation.URL.currentDirectory().hashValue", Go: func() string { return swiftVerifyURLCurrentDirectoryHashValue() }},
 		{Name: "currentDirectory.hashValue", Swift: "Foundation.URL.currentDirectory().hashValue", Go: func() string { return swiftVerifyURLCurrentDirectoryHashValue() }},
 		{Name: "homeDirectory.hashValue", Swift: "Foundation.URL.homeDirectory.hashValue", Go: func() string { return swiftVerifyURLHomeDirectoryHashValue() }},
+		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHashValue("root") }},
+		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHashValue("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHashValue("root") }},
+		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHashValue("swiftgo-user-that-does-not-exist-20260912")
+		}},
+		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHashValue("root") }},
+		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string {
+			return swiftVerifyURLHomeDirectoryForUserHashValue("swiftgo-user-that-does-not-exist-20260912")
+		}},
 		{Name: "temporaryDirectory.hashValue", Swift: "Foundation.URL.temporaryDirectory.hashValue", Go: func() string { return swiftVerifyURLTemporaryDirectoryHashValue() }},
 		{Name: "cachesDirectory.hashValue", Swift: "Foundation.URL.cachesDirectory.hashValue", Go: func() string { return swiftVerifyURLCachesDirectoryHashValue() }},
 		{Name: "applicationDirectory.hashValue", Swift: "Foundation.URL.applicationDirectory.hashValue", Go: func() string { return swiftVerifyURLApplicationDirectoryHashValue() }},
@@ -16992,6 +17220,348 @@ func swiftVerifyURLHomeDirectoryDebugDescription() string {
 	v, err := lib.URLHomeDirectory()
 	if err != nil {
 		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserAbsoluteString(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserRelativeString(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserScheme(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserIsFileURL(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserHost(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserPort(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserUser(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserPassword(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserPath(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserRelativePath(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserQuery(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserFragment(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserHasDirectoryPath(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserPathComponents(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserLastPathComponent(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserPathExtension(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserHashValue(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserDescription(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHomeDirectoryForUserDebugDescription(a0 string) string {
+	v, err := lib.URLHomeDirectoryForUser(a0)
+	if err != nil {
+		panic(err)
+	}
+	if v == nil {
+		return "nil"
 	}
 	got, err := v.DebugDescription()
 	if err != nil {
@@ -22747,6 +23317,17 @@ func TestStringOwnershipBalance(t *testing.T) {
 			_ = swiftVerifyLocaleCanonicalLanguageIdentifier("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
 			_ = swiftVerifyLocaleWindowsLocaleCode("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
 			_ = swiftVerifyTimeZoneTimeZoneDataVersion()
+			{
+				v, err := lib.URLHomeDirectoryForUser("swiftgo-user-that-does-not-exist-20260912")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if v != nil {
+					if err := v.Close(); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
 			_ = swiftVerifyURLErrorErrorDomain()
 		}
 	}, func(n int) {

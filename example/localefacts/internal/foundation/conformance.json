@@ -3290,6 +3290,13 @@
       ]
     },
     {
+      "index": 5050,
+      "identity": "Foundation.ext:URL.homeDirectory:forUser=Swift.String#false-\u003eFoundation.URL?",
+      "symbols": [
+        "$s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ"
+      ]
+    },
+    {
       "index": 5051,
       "identity": "Foundation.ext:URL.temporaryDirectory.getter",
       "symbols": [
@@ -47445,15 +47452,6 @@
       "reason": "generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired"
-      ]
-    },
-    {
-      "index": 5050,
-      "identity": "Foundation.ext:URL.homeDirectory:forUser=Swift.String#false-\u003eFoundation.URL?",
-      "name": "homeDirectory",
-      "reason": "result type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured",
-      "receiver_reasons": [
-        "result type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured"
       ]
     },
     {

@@ -1068,8 +1068,8 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 	// symbol carries, and the payload spelling mangles a different name
 	// that resolves to nothing. The question mark is stripped here and
 	// not in [Generator.ownedValueFor], which is shared with the
-	// value-chain method result, the static getter and the free-function
-	// result; an optional owned value is unmeasured on all three.
+	// value-chain method result and static getter. Static function results
+	// have their own exact admission gate in optionalOwnedFunctionResult.
 	payload := spelling
 	optional := false
 	if inner, ok := optionalPayload(spelling); ok {
@@ -1230,22 +1230,18 @@ func (g *Generator) emitOptionalOwnedValueProperty(b *bytes.Buffer, receiver Rec
 	b.WriteString("\truntime.KeepAlive(v)\n")
 	b.WriteString("\tif err != nil { optVal.Discard(); return nil, err }\n")
 	b.WriteString("\toptVal.SetInitialized()\n")
-	b.WriteString("\ttag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)\n")
-	b.WriteString("\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-	b.WriteString("\tif tag > 1 {\n\t\terr := fmt.Errorf(\"invalid optional tag %d\", tag)\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-	b.WriteString("\tif tag == 1 {\n\t\tif err := optVal.Destroy(); err != nil { return nil, err }\n\t\treturn nil, nil\n\t}\n")
-	b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-	b.WriteString("\tif err := value.InitializeCopy(optVal.Pointer()); err != nil {\n")
-	b.WriteString("\t\tvalue.Discard()\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-	b.WriteString("\tif err := optVal.Destroy(); err != nil {\n\t\tif dErr := value.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-	fmt.Fprintf(b, "\treturn &%s{lib: v.lib, gen: v.lib.gen, value: value}, nil\n}\n\n", out)
+	emitOptionalOwnedResultTail(b, out, "v.lib")
+	b.WriteString("}\n\n")
 }
 
-// packageUsesOptionalOwnedProperty reports whether any receiver answers an
-// Optional of an owned value from a property getter. Such a getter joins the
-// destroy error onto the read error, which is what ties the errors import to
-// it.
-func packageUsesOptionalOwnedProperty(res *Result) bool {
+// packageUsesOptionalOwnedResult reports whether a binding or property joins
+// Optional cleanup errors, requiring the generated errors import.
+func packageUsesOptionalOwnedResult(res *Result) bool {
+	for _, b := range res.Bound {
+		if b.OptionalValue {
+			return true
+		}
+	}
 	for _, r := range res.Receivers {
 		for _, p := range r.Properties {
 			if p.OptionalValue {
@@ -1369,4 +1365,17 @@ func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, pr
 	b.WriteString("\tif err := p.Close(); err != nil { panic(err) }\n")
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
 	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(witness.Type))
+}
+
+// emitOptionalOwnedResultTail copies a present payload and destroys the temporary.
+func emitOptionalOwnedResultTail(b *bytes.Buffer, out, lib string) {
+	b.WriteString("\ttag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)\n")
+	b.WriteString("\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif tag > 1 {\n\t\terr := fmt.Errorf(\"invalid optional tag %d\", tag)\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif tag == 1 {\n\t\tif err := optVal.Destroy(); err != nil { return nil, err }\n\t\treturn nil, nil\n\t}\n")
+	b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif err := value.InitializeCopy(optVal.Pointer()); err != nil {\n")
+	b.WriteString("\t\tvalue.Discard()\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	b.WriteString("\tif err := optVal.Destroy(); err != nil {\n\t\tif dErr := value.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+	fmt.Fprintf(b, "\treturn &%s{lib: %s, gen: %s.gen, value: value}, nil\n", out, lib, lib)
 }

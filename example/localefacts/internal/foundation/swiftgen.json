@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 673,
-		"refused": 6063
+		"accepted": 674,
+		"refused": 6062
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "e2600360ae195b3df006c64250fd091bdfd62ad75069510497b1ae3967880e40"
+			"sha256": "fd48b4b17f738465b82220a6c7cf4252551661c4397a8cf1fd89d198c6641cea"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "d4239a29affb23635a1395e91ffebe67c1be1b177095a85e928a12d33f051744"
+			"sha256": "b802c39585d97be1b24ebb8148a9fb7ed3f640ad58562a98a351dc454466ed60"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "79469132945a90bfb404ece29f52960ba892e05e119f82d82a2b545b842505a1"
+			"sha256": "d2bfc9e06edce0b25d837a0cddc3fce0510dbbdcc03ba1cbf7fd09eca245c3c0"
 		}
 	],
 	"routes": [
@@ -259,6 +259,7 @@
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV16omitIfHTTPFamilyAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV5neverAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV6alwaysAGvgZ",
+				"$s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ",
 				"$s10Foundation3URLV13homeDirectoryACvgZ",
 				"$s10Foundation3URLV13userDirectoryACvgZ",
 				"$s10Foundation3URLV14musicDirectoryACvgZ",

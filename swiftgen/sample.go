@@ -145,6 +145,13 @@ func receiverSampleGo(typ string, row, i int) string {
 // sampleArgs renders one argument row twice: as Swift spells the call, with
 // argument labels, and as Go spells it, without them.
 func sampleArgs(bind Binding, row int) (swift, goCall string) {
+	if bind.OptionalValue && bind.GoName == "URLHomeDirectoryForUser" {
+		user := "root"
+		if row%2 != 0 {
+			user = "swiftgo-user-that-does-not-exist-20260912"
+		}
+		return "forUser: " + strconv.Quote(user), strconv.Quote(user)
+	}
 	var sw, gc []string
 	for i, s := range bind.ParamShapes {
 		if s.kind == shapeObjCDelegate {

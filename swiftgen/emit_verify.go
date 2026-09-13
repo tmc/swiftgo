@@ -287,7 +287,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 						swiftExpr = staticSwiftExpr(bind, swiftArgs)
 					}
 					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return swiftVerify%s%s(%s) } },\n",
-						bind.SwiftName+"."+property.Name, swiftExpr+"."+property.Name, bind.GoName, property.GoName, goArgs)
+						bind.SwiftName+"."+property.Name, ownedFunctionWitnessExpr(bind, swiftExpr, property), bind.GoName, property.GoName, goArgs)
 				}
 			}
 			continue
@@ -835,6 +835,9 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 		fmt.Fprintf(b, "a%d", i)
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	if bind.OptionalValue {
+		b.WriteString("\tif v == nil { return \"nil\" }\n")
+	}
 	fmt.Fprintf(b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
 	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(property.Type))
@@ -968,4 +971,11 @@ func emitCloseValueArgs(b *bytes.Buffer, receiver ReceiverBinding, params []stri
 		}
 		fmt.Fprintf(b, "\tif %s%d != nil { if err := %s%d.Close(); err != nil { panic(err) } }\n", prefix, i, prefix, i)
 	}
+}
+
+func ownedFunctionWitnessExpr(bind Binding, expr string, property PropertyBinding) string {
+	if bind.OptionalValue {
+		return "({ () -> String in guard let v = " + expr + " else { return \"nil\" }; return String(describing: v." + property.Name + ") })()"
+	}
+	return expr + "." + property.Name
 }

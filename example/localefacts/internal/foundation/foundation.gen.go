@@ -453,6 +453,7 @@ type Handle struct {
 	symTimeZoneAutoupdatingCurrent                                                                                                  uintptr
 	symURLCurrentDirectory                                                                                                          uintptr
 	symURLHomeDirectory                                                                                                             uintptr
+	symURLHomeDirectoryForUser                                                                                                      uintptr
 	symURLTemporaryDirectory                                                                                                        uintptr
 	symURLCachesDirectory                                                                                                           uintptr
 	symURLApplicationDirectory                                                                                                      uintptr
@@ -1342,6 +1343,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8TimeZoneV19autoupdatingCurrentACvgZ", &lib.symTimeZoneAutoupdatingCurrent},
 		{"$s10Foundation3URLV16currentDirectoryACyFZ", &lib.symURLCurrentDirectory},
 		{"$s10Foundation3URLV13homeDirectoryACvgZ", &lib.symURLHomeDirectory},
+		{"$s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ", &lib.symURLHomeDirectoryForUser},
 		{"$s10Foundation3URLV18temporaryDirectoryACvgZ", &lib.symURLTemporaryDirectory},
 		{"$s10Foundation3URLV15cachesDirectoryACvgZ", &lib.symURLCachesDirectory},
 		{"$s10Foundation3URLV20applicationDirectoryACvgZ", &lib.symURLApplicationDirectory},
@@ -3874,6 +3876,16 @@ var planURLHomeDirectory = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLHomeDirectoryForUser = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLTemporaryDirectory = swiftcall.Plan{
@@ -17079,6 +17091,95 @@ func (lib *Handle) URLHomeDirectory() (*URL, error) {
 		return nil, err
 	}
 	value.SetInitialized()
+	return &URL{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLHomeDirectoryForUser calls the static method Foundation.URL.homeDirectory.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ
+func (lib *Handle) URLHomeDirectoryForUser(a string) (*URL, error) {
+	if err := lib.check(); err != nil {
+		var zero *URL
+		return zero, err
+	}
+	swiftString0, err := swiftstring.FromUTF8(a)
+	if err != nil {
+		var zero *URL
+		return zero, fmt.Errorf("foundation: URLHomeDirectoryForUser: parameter 0: %w", err)
+	}
+	defer func() { _ = swiftString0.Release() }()
+	m0, err := planMetadataFoundationURL.Execute(lib.symMetadataFoundationURL, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLHomeDirectoryForUser: metadata for Foundation.URL: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	meta, err := planOwnedMetadataURL.Execute(lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLHomeDirectoryForUser.Execute(lib.symURLHomeDirectoryForUser, m0.R1, uintptr(optVal.Pointer()), args)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
 }
 
@@ -35646,7 +35747,6 @@ func (v *UUID) Close() error {
 //	hidesScaleName: unsupported-shape: member of extension Foundation.Measurement.FormatStyle; extension has where clause
 //	hindi: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hiragana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	homeDirectory: result type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	honduras: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hongKong: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	host: property accessor is unresolved or unsupported

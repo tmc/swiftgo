@@ -408,6 +408,15 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		fmt.Fprintf(b, "\tmeta, err := %s.Execute(lib.%s, 0, 0, nil)\n", planVar("OwnedMetadata"+out), symbolVar("OwnedMetadata"+out))
 		b.WriteString("\tif err != nil { return nil, err }\n")
 		b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+		if bind.OptionalValue {
+			b.WriteString("\toptType, err := lib.runtime.OptionalType(typ)\n\tif err != nil { return nil, err }\n")
+			b.WriteString("\toptVal, err := swiftruntime.NewManagedValue(optType)\n\tif err != nil { return nil, err }\n")
+			fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, %s, uintptr(optVal.Pointer()), args)\n", planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind))
+			b.WriteString("\tif err != nil { optVal.Discard(); return nil, err }\n\toptVal.SetInitialized()\n")
+			emitOptionalOwnedResultTail(b, out, "lib")
+			b.WriteString("}\n\n")
+			return
+		}
 		b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
 		fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, %s, uintptr(value.Pointer()), args)\n", planVar(bind.GoName), symbolVar(bind.GoName), selfExpr(bind))
 		b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
@@ -2222,6 +2231,10 @@ func emitStringBalance(b *bytes.Buffer, bound []Binding) {
 		// builds is heap-backed and every release it owes is one the
 		// block count can see.
 		_, goArgs := sampleArgs(bind, sampleRows-1)
+		if bind.ValueResult != "" {
+			fmt.Fprintf(b, "\t\t\t{ v, err := lib.%s(%s); if err != nil { t.Fatal(err) }; if v != nil { if err := v.Close(); err != nil { t.Fatal(err) } } }\n", bind.GoName, goArgs)
+			continue
+		}
 		fmt.Fprintf(b, "\t\t\t_ = %s\n", goClosure(bind, goArgs))
 	}
 	b.WriteString("\t\t}\n\t}, func(n int) {\n")

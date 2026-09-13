@@ -227,7 +227,12 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 			// generic parameter rather than this.
 			shapeFn = g.opaqueResultShape
 		}
-		s, reason := shapeFn(result)
+		optionalOwned := g.optionalOwnedFunctionResult(d)
+		shapeResult := result
+		if optionalOwned {
+			shapeResult, _ = optionalPayload(result)
+		}
+		s, reason := shapeFn(shapeResult)
 		if reason != "" {
 			return Binding{}, fmt.Sprintf("result type %q: %s", result, reason)
 		}
@@ -243,7 +248,7 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		}
 		if s.kind == shapeStruct && !s.frozen {
 			var ok bool
-			ownedResult, ok = g.ownedValueFor(result)
+			ownedResult, ok = g.ownedValueFor(shapeResult)
 			if !ok {
 				return Binding{}, fmt.Sprintf("result type %s is resilient but its metadata accessor is unavailable", s.structName)
 			}
@@ -392,9 +397,13 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 	if resultShape.kind == shapeStruct && !resultShape.frozen {
 		binding.ValueResult = binding.OwnedValue.TypeName
 		binding.ValueResultGo = binding.OwnedValue.GoName
+		binding.OptionalValue = g.optionalOwnedFunctionResult(d)
 	}
 	if static != nil {
 		binding.GoName = receiverGoName(static.nominal) + exportedName(d.Name)
+		if binding.OptionalValue {
+			binding.GoName += overloadSuffix(d.Params)
+		}
 		binding.SwiftReceiver = static.nominalModule + "." + static.nominal
 		binding.SelfMetatype = true
 		binding.StaticMethod = true
@@ -608,4 +617,18 @@ func (g *Generator) receiverBound(name string) bool {
 		}
 	}
 	return false
+}
+
+// optionalOwnedFunctionResult admits the static URL lookup whose optional
+// indirect result has a native some/none ownership witness. Other methods,
+// free functions and throwing results retain their existing refusals.
+func (g *Generator) optionalOwnedFunctionResult(d *swiftinterface.Decl) bool {
+	return g.Module == "Foundation" && g.manglingModuleOf(d) == "Foundation" &&
+		d.Kind == swiftinterface.KindFunc &&
+		d.IsStatic && !d.IsThrows && !d.IsAsync &&
+		strings.TrimPrefix(d.ParentType, "Foundation.") == "URL" &&
+		d.Name == "homeDirectory" && len(d.Params) == 1 &&
+		d.Params[0].Label == "forUser" && d.Params[0].Type == "Swift.String" &&
+		!d.Params[0].InOut && paramOwnershipReason(0, d.Params[0]) == "" &&
+		len(d.Results) == 1 && d.Results[0] == "Foundation.URL?"
 }

@@ -481,6 +481,8 @@ type Binding struct {
 	// supplies the metadata used to size and destroy its storage at run time.
 	ValueResult   string
 	ValueResultGo string
+	// OptionalValue uses metadata-backed Optional storage for an owned result.
+	OptionalValue bool
 	OwnedValue    OwnedValue
 	// Plan is the call plan the generated function executes: where every
 	// argument goes, where the result comes back, and how self is assigned.
