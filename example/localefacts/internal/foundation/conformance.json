@@ -3008,6 +3008,13 @@
       ]
     },
     {
+      "index": 4969,
+      "identity": "Foundation.URL.init?(string: Swift.String)",
+      "symbols": [
+        "$s10Foundation3URLV6stringACSgSSh_tcfC"
+      ]
+    },
+    {
       "index": 4972,
       "identity": "Foundation.URL.init(fileURLWithPath: Swift.String, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)",
       "symbols": [
@@ -47419,16 +47426,6 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 4969,
-      "identity": "Foundation.URL.init?(string: Swift.String)",
-      "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
-      "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
-        "receiver parent has inheritance or conformance"
       ]
     },
     {
