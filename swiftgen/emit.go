@@ -51,7 +51,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\"runtime\"\n")
 	}
 	b.WriteString("\t\"sync/atomic\"\n")
-	if packageUsesUnsafe(res) {
+	if packageUsesUnsafe(res) || packageUsesImportedRaw(res) {
 		b.WriteString("\t\"unsafe\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
@@ -319,6 +319,10 @@ type handleSymbol struct{ name, field string }
 // apart.
 func handleSymbols(res *Result) []handleSymbol {
 	var out []handleSymbol
+
+	if packageUsesImportedRaw(res) {
+		out = append(out, handleSymbol{importedStringRawBridge, symbolVar("ImportedStringRawBridge")})
+	}
 	if packageUsesHashInto(res) {
 		// libswiftCore's, not the image's: Open resolves a $ss symbol
 		// through the runtime.

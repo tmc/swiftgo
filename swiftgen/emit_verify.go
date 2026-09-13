@@ -534,7 +534,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			isFailable := len(receiver.initializers()) > 0 && receiver.initializers()[0].Failable
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				args := g.receiverPropertyGoArgs(receiver, row)
-				swiftExpr := g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)) + "." + property.Name
+				swiftExpr := propertySwiftAccess(g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)), property)
 				if receiver.InitThrows {
 					swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
 				} else if isFailable {
@@ -949,9 +949,9 @@ func ownedPropertySwiftExpr(receiver ReceiverBinding, property, witness Property
 	if failable {
 		chain = "v"
 	}
-	read := chain + "." + property.Name + "." + witness.Name
+	read := propertySwiftAccess(chain+"."+property.Name, witness)
 	if property.OptionalValue {
-		read = "p." + witness.Name
+		read = propertySwiftAccess("p", witness)
 	}
 	body := "return \"\\(" + read + ")\""
 	switch {
@@ -981,7 +981,15 @@ func emitCloseValueArgs(b *bytes.Buffer, receiver ReceiverBinding, params []stri
 
 func ownedFunctionWitnessExpr(bind Binding, expr string, property PropertyBinding) string {
 	if bind.OptionalValue {
-		return "({ () -> String in guard let v = " + expr + " else { return \"nil\" }; return String(describing: v." + property.Name + ") })()"
+		return "({ () -> String in guard let v = " + expr + " else { return \"nil\" }; return String(describing: " + propertySwiftAccess("v", property) + ") })()"
 	}
-	return expr + "." + property.Name
+	return propertySwiftAccess(expr, property)
+}
+
+func propertySwiftAccess(base string, property PropertyBinding) string {
+	read := base + "." + property.Name
+	if property.ImportedRawType != "" {
+		read += "?.rawValue"
+	}
+	return read
 }

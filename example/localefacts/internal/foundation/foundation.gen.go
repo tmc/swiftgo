@@ -129,6 +129,7 @@ type Handle struct {
 	image                                                                                                                           *swiftcall.Image
 	runtime                                                                                                                         *swiftruntime.Runtime
 	gen                                                                                                                             uint64
+	symImportedStringRawBridge                                                                                                      uintptr
 	symHasherInit                                                                                                                   uintptr
 	symHasherFinalize                                                                                                               uintptr
 	symMetadataFoundationTermOfAddress                                                                                              uintptr
@@ -948,6 +949,7 @@ type Handle struct {
 	symURLResourceValuesIsPurgeableGetter                                                                                           uintptr
 	symURLResourceValuesIsSparseGetter                                                                                              uintptr
 	symURLResourceValuesMayShareFileContentGetter                                                                                   uintptr
+	symURLResourceValuesFileResourceTypeGetter                                                                                      uintptr
 	symURLResourceValuesDirectoryEntryCountGetter                                                                                   uintptr
 	symURLResourceValuesVolumeLocalizedFormatDescriptionGetter                                                                      uintptr
 	symURLResourceValuesVolumeTotalCapacityGetter                                                                                   uintptr
@@ -1006,6 +1008,7 @@ type Handle struct {
 	symURLResourceValuesUbiquitousItemIsSharedGetter                                                                                uintptr
 	symURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter                                                               uintptr
 	symURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter                                                    uintptr
+	symURLResourceValuesFileProtectionGetter                                                                                        uintptr
 	symURLResourceValuesFileSizeGetter                                                                                              uintptr
 	symURLResourceValuesFileAllocatedSizeGetter                                                                                     uintptr
 	symURLResourceValuesTotalFileSizeGetter                                                                                         uintptr
@@ -1069,6 +1072,7 @@ func Open(path string) (*Handle, error) {
 		name string
 		addr *uintptr
 	}{
+		{"$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ", &lib.symImportedStringRawBridge},
 		{"$ss6HasherVABycfC", &lib.symHasherInit},
 		{"$ss6HasherV8finalizeSiyF", &lib.symHasherFinalize},
 		{"$s10Foundation13TermOfAddressVMa", &lib.symMetadataFoundationTermOfAddress},
@@ -1888,6 +1892,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV11isPurgeableSbSgvg", &lib.symURLResourceValuesIsPurgeableGetter},
 		{"$s10Foundation17URLResourceValuesV8isSparseSbSgvg", &lib.symURLResourceValuesIsSparseGetter},
 		{"$s10Foundation17URLResourceValuesV19mayShareFileContentSbSgvg", &lib.symURLResourceValuesMayShareFileContentGetter},
+		{"$s10Foundation17URLResourceValuesV16fileResourceTypeSo09NSURLFileeF0aSgvg", &lib.symURLResourceValuesFileResourceTypeGetter},
 		{"$s10Foundation17URLResourceValuesV19directoryEntryCountSiSgvg", &lib.symURLResourceValuesDirectoryEntryCountGetter},
 		{"$s10Foundation17URLResourceValuesV32volumeLocalizedFormatDescriptionSSSgvg", &lib.symURLResourceValuesVolumeLocalizedFormatDescriptionGetter},
 		{"$s10Foundation17URLResourceValuesV19volumeTotalCapacitySiSgvg", &lib.symURLResourceValuesVolumeTotalCapacityGetter},
@@ -1946,6 +1951,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsSharedGetter},
 		{"$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg", &lib.symURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter},
 		{"$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg", &lib.symURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter},
+		{"$s10Foundation17URLResourceValuesV14fileProtectionSo09NSURLFileE4TypeaSgvg", &lib.symURLResourceValuesFileProtectionGetter},
 		{"$s10Foundation17URLResourceValuesV8fileSizeSiSgvg", &lib.symURLResourceValuesFileSizeGetter},
 		{"$s10Foundation17URLResourceValuesV17fileAllocatedSizeSiSgvg", &lib.symURLResourceValuesFileAllocatedSizeGetter},
 		{"$s10Foundation17URLResourceValuesV13totalFileSizeSiSgvg", &lib.symURLResourceValuesTotalFileSizeGetter},
@@ -7449,6 +7455,12 @@ var planURLResourceValuesMayShareFileContentGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLResourceValuesFileResourceTypeGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV16fileResourceTypeSo09NSURLFileeF0aSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planURLResourceValuesDirectoryEntryCountGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV19directoryEntryCountSiSgvg",
 	Self:   swiftcall.SelfPointer,
@@ -7805,6 +7817,12 @@ var planURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGette
 	Self:           swiftcall.SelfPointer,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesFileProtectionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV14fileProtectionSo09NSURLFileE4TypeaSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planURLResourceValuesFileSizeGetter = swiftcall.Plan{
@@ -31854,6 +31872,43 @@ func (v *URLResourceValues) MayShareFileContent() (OptionalBool, error) {
 	return OptionalBoolFromSpare(result.R1), nil
 }
 
+// FileResourceType reads URLResourceValues.fileResourceType?.rawValue as an optional Go string.
+func (v *URLResourceValues) FileResourceType() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	typ, err := v.lib.runtime.TypeByMangledName("So21NSURLFileResourceTypea")
+	if err != nil {
+		return OptionalString{}, err
+	}
+	layout := typ.Layout()
+	if layout.Size != 8 || layout.Stride != 8 || layout.Alignment > 8 || layout.Trivial || layout.ExtraInhabitants == 0 {
+		return OptionalString{}, fmt.Errorf("unmeasured imported string layout: %v", layout)
+	}
+	result, err := planURLResourceValuesFileResourceTypeGetter.Execute(v.lib.symURLResourceValuesFileResourceTypeGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	word := result.R1
+	if word == 0 {
+		return OptionalString{}, nil
+	}
+	defer typ.Destroy(unsafe.Pointer(&word))
+	bridge := swiftcall.Plan{Symbol: "$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ", Args: []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}}, Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}}
+	text, err := bridge.Execute(v.lib.symImportedStringRawBridge, 0, 0, []swiftcall.Arg{swiftcall.Int(word)})
+	if err != nil {
+		return OptionalString{}, err
+	}
+	s := swiftstring.String{CountAndFlags: uint64(text.R1), Object: text.R2}
+	defer s.Release()
+	value, err := s.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: value, Some: true}, nil
+}
+
 func (v *URLResourceValues) DirectoryEntryCount() (OptionalInt, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalInt{}, err
@@ -32892,6 +32947,43 @@ func (v *URLResourceValues) UbiquitousSharedItemMostRecentEditorNameComponents()
 		return nil, err
 	}
 	return &PersonNameComponents{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// FileProtection reads URLResourceValues.fileProtection?.rawValue as an optional Go string.
+func (v *URLResourceValues) FileProtection() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	typ, err := v.lib.runtime.TypeByMangledName("So23NSURLFileProtectionTypea")
+	if err != nil {
+		return OptionalString{}, err
+	}
+	layout := typ.Layout()
+	if layout.Size != 8 || layout.Stride != 8 || layout.Alignment > 8 || layout.Trivial || layout.ExtraInhabitants == 0 {
+		return OptionalString{}, fmt.Errorf("unmeasured imported string layout: %v", layout)
+	}
+	result, err := planURLResourceValuesFileProtectionGetter.Execute(v.lib.symURLResourceValuesFileProtectionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	word := result.R1
+	if word == 0 {
+		return OptionalString{}, nil
+	}
+	defer typ.Destroy(unsafe.Pointer(&word))
+	bridge := swiftcall.Plan{Symbol: "$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ", Args: []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}}, Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}}
+	text, err := bridge.Execute(v.lib.symImportedStringRawBridge, 0, 0, []swiftcall.Arg{swiftcall.Int(word)})
+	if err != nil {
+		return OptionalString{}, err
+	}
+	s := swiftstring.String{CountAndFlags: uint64(text.R1), Object: text.R2}
+	defer s.Release()
+	value, err := s.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: value, Some: true}, nil
 }
 
 func (v *URLResourceValues) FileSize() (OptionalInt, error) {
@@ -36712,7 +36804,6 @@ func (v *UUID) Close() error {
 //	fileNoSuchFile: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileNoSuchFileError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	filePath: unmeasured: property; no accessor symbol is mangled or called
-//	fileProtection: unsupported property type
 //	fileReadCorruptFile: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileReadCorruptFileError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileReadInapplicableStringEncoding: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
@@ -36732,7 +36823,6 @@ func (v *UUID) Close() error {
 //	fileReadUnsupportedScheme: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileReadUnsupportedSchemeError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileResourceIdentifier: unsupported property type
-//	fileResourceType: unsupported property type
 //	fileSecurity: unsupported property type
 //	fileTotalCount: unsupported-shape: member of extension Foundation.Progress; extension target is missing or ambiguous
 //	fileWriteFileExists: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous

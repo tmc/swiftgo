@@ -249,6 +249,11 @@ func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nom
 // reason, because "the getter did not bind" named nothing a reader could
 // act on.
 func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, string) {
+	if !isClass {
+		if p, ok := g.urlResourceNominalProperty(d); ok {
+			return p, ""
+		}
+	}
 	if d.Name == "" || d.IsStatic || len(d.Results) != 1 {
 		return PropertyBinding{}, "not an instance property with one result"
 	}

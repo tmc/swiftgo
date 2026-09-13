@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 702,
-		"refused": 6034
+		"accepted": 704,
+		"refused": 6032
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "a6719633351f9b5c5a2cd5b90440486a29f5409a6b8f699e5a88cf1c5f9eedc6"
+			"sha256": "72d42d52c1e5b9f9462f271a9dbefd2b385f6aefb3d8523633d27a0a32a5f203"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "299804d5fa73252f3f88b51cc065f2f2abfc29be3e35f3e4ebfe742d7f182765"
+			"sha256": "78020c588c964526d4c59e948145d88b01181180d727bf22539de0a1e235b979"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "2c0de1171c59d6b56267143bed9d73a4a2b18fd869c35adb811e845d84116033"
+			"sha256": "58e00f3c41ff3ff6967bde19b49253d9c130c8f3a449453d556425eb31e02a42"
 		}
 	],
 	"routes": [
@@ -507,6 +507,7 @@
 				"$s10Foundation17URLResourceValuesV13volumeIsLocalSbSgvg",
 				"$s10Foundation17URLResourceValuesV13volumeSubtypeSiSgvg",
 				"$s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg",
+				"$s10Foundation17URLResourceValuesV14fileProtectionSo09NSURLFileE4TypeaSgvg",
 				"$s10Foundation17URLResourceValuesV14isMountTriggerSbSgvg",
 				"$s10Foundation17URLResourceValuesV14isSymbolicLinkSbSgvg",
 				"$s10Foundation17URLResourceValuesV14localizedLabelSSSgvg",
@@ -515,6 +516,7 @@
 				"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvg",
 				"$s10Foundation17URLResourceValuesV15isUserImmutableSbSgvs",
 				"$s10Foundation17URLResourceValuesV15parentDirectoryAA3URLVSgvg",
+				"$s10Foundation17URLResourceValuesV16fileResourceTypeSo09NSURLFileeF0aSgvg",
 				"$s10Foundation17URLResourceValuesV16isUbiquitousItemSbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeIsInternalSbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeIsReadOnlySbSgvg",

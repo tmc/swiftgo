@@ -951,6 +951,7 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestFoundationURLQueryItem":                   "one native Foundation consumer with constructor, setter, array-copy and ownership controls; semantic mutations are tagged",
 	"TestFoundationURLQueryItemParameterType":      "one native constructor plus name-only property fixture verifies parameter OptionalString declarations",
 	"TestFoundationURLQueryItemHashes":             "two native hash seed regimes verify deterministic agreement and independent-seed disagreement",
+	"TestFoundationURLResourceNominalGetters":      "one native filesystem fixture for two imported raw-string getters, including ownership and three semantic mutations",
 	"TestFoundationURLResourceKeyLookup":           "one small Foundation consumer: 21 native cases, allocator controls and three semantic/ownership mutations; measured 9.192s including the admission bookkeeping gate",
 	"TestFoundationURLTextSetters":                 "one unmutated Foundation consumer with 110 setter comparisons, 18 closed guards and calibrated ownership loops; measured 34.485s under parallel load",
 	"TestFoundationURLEquality":                    "one small URL consumer: native two-operand semantic oracle, handle guards, differential and one semantic mutation; measured 51s under parallel host load",

@@ -784,6 +784,8 @@ type MethodBinding struct {
 }
 
 type PropertyBinding struct {
+	// ImportedRawType is the measured NSString-backed imported payload.
+	ImportedRawType string
 	// Identity is the declaration identity recorded in conformance output.
 	// It lets an explicit verification policy name one property without
 	// applying to every property of the same receiver.

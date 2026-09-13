@@ -2512,6 +2512,13 @@
       ]
     },
     {
+      "index": 4900,
+      "identity": "Foundation.URLResourceValues.fileResourceType.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV16fileResourceTypeSo09NSURLFileeF0aSgvg"
+      ]
+    },
+    {
       "index": 4901,
       "identity": "Foundation.URLResourceValues.directoryEntryCount.getter",
       "symbols": [
@@ -2903,6 +2910,13 @@
       "identity": "Foundation.URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg"
+      ]
+    },
+    {
+      "index": 4962,
+      "identity": "Foundation.URLResourceValues.fileProtection.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV14fileProtectionSo09NSURLFileE4TypeaSgvg"
       ]
     },
     {
@@ -47299,15 +47313,6 @@
       ]
     },
     {
-      "index": 4900,
-      "identity": "Foundation.URLResourceValues.fileResourceType.getter",
-      "name": "fileResourceType",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
       "index": 4951,
       "identity": "Foundation.URLResourceValues.ubiquitousItemDownloadingStatus.getter",
       "name": "ubiquitousItemDownloadingStatus",
@@ -47347,15 +47352,6 @@
       "index": 4959,
       "identity": "Foundation.URLResourceValues.ubiquitousSharedItemCurrentUserPermissions.getter",
       "name": "ubiquitousSharedItemCurrentUserPermissions",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4962,
-      "identity": "Foundation.URLResourceValues.fileProtection.getter",
-      "name": "fileProtection",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"

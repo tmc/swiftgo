@@ -6753,6 +6753,21 @@ func swiftVerifyURLResourceValuesMayShareFileContent() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLResourceValuesFileResourceType() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.FileResourceType()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesDirectoryEntryCount() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -8281,6 +8296,21 @@ func swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEdit
 		panic(err)
 	}
 	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesFileProtection() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.FileProtection()
+	if err != nil {
 		panic(err)
 	}
 	if err := v.Close(); err != nil {
@@ -12581,6 +12611,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.mayShareFileContent", Swift: "URLResourceValues().mayShareFileContent", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayShareFileContent()) }},
 		{Name: "URLResourceValues.mayShareFileContent", Swift: "URLResourceValues().mayShareFileContent", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayShareFileContent()) }},
 		{Name: "URLResourceValues.mayShareFileContent", Swift: "URLResourceValues().mayShareFileContent", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesMayShareFileContent()) }},
+		{Name: "URLResourceValues.fileResourceType", Swift: "URLResourceValues().fileResourceType?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileResourceType()) }},
+		{Name: "URLResourceValues.fileResourceType", Swift: "URLResourceValues().fileResourceType?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileResourceType()) }},
+		{Name: "URLResourceValues.fileResourceType", Swift: "URLResourceValues().fileResourceType?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileResourceType()) }},
+		{Name: "URLResourceValues.fileResourceType", Swift: "URLResourceValues().fileResourceType?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileResourceType()) }},
+		{Name: "URLResourceValues.fileResourceType", Swift: "URLResourceValues().fileResourceType?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileResourceType()) }},
+		{Name: "URLResourceValues.fileResourceType", Swift: "URLResourceValues().fileResourceType?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileResourceType()) }},
 		{Name: "URLResourceValues.directoryEntryCount", Swift: "URLResourceValues().directoryEntryCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesDirectoryEntryCount()) }},
 		{Name: "URLResourceValues.directoryEntryCount", Swift: "URLResourceValues().directoryEntryCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesDirectoryEntryCount()) }},
 		{Name: "URLResourceValues.directoryEntryCount", Swift: "URLResourceValues().directoryEntryCount", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesDirectoryEntryCount()) }},
@@ -13199,6 +13235,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.ubiquitousSharedItemMostRecentEditorNameComponents.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemMostRecentEditorNameComponents { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsDebugDescription()
 		}},
+		{Name: "URLResourceValues.fileProtection", Swift: "URLResourceValues().fileProtection?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileProtection()) }},
+		{Name: "URLResourceValues.fileProtection", Swift: "URLResourceValues().fileProtection?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileProtection()) }},
+		{Name: "URLResourceValues.fileProtection", Swift: "URLResourceValues().fileProtection?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileProtection()) }},
+		{Name: "URLResourceValues.fileProtection", Swift: "URLResourceValues().fileProtection?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileProtection()) }},
+		{Name: "URLResourceValues.fileProtection", Swift: "URLResourceValues().fileProtection?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileProtection()) }},
+		{Name: "URLResourceValues.fileProtection", Swift: "URLResourceValues().fileProtection?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileProtection()) }},
 		{Name: "URLResourceValues.fileSize", Swift: "URLResourceValues().fileSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileSize()) }},
 		{Name: "URLResourceValues.fileSize", Swift: "URLResourceValues().fileSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileSize()) }},
 		{Name: "URLResourceValues.fileSize", Swift: "URLResourceValues().fileSize", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesFileSize()) }},

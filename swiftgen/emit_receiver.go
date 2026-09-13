@@ -197,6 +197,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		b.WriteString(receiverResultExpr(method.Result))
 	}
 	for _, property := range receiver.Properties {
+		if property.ImportedRawType != "" {
+			emitImportedRawProperty(b, receiver, property, self)
+			continue
+		}
 		if property.ValueResult != "" {
 			g.emitOwnedValueProperty(b, pkg, receiver, property, self)
 			continue

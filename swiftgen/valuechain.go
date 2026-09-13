@@ -761,6 +761,10 @@ func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
 // the value's own storage address in the self register, no arguments, and
 // the answer read out of the result registers by receiverResultExpr.
 func (g *Generator) emitOwnedValueGetter(b *bytes.Buffer, v OwnedValue, property PropertyBinding) {
+	if property.ImportedRawType != "" {
+		emitImportedRawProperty(b, ReceiverBinding{TypeName: v.TypeName, GoName: v.GoName}, property, "uintptr(v.value.Pointer())")
+		return
+	}
 	name := v.GoName
 	typ := property.Type
 	zero := zeroValue(typ)
