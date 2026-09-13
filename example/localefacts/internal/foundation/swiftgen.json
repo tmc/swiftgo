@@ -10,7 +10,8 @@
 		"sdk_product_build": "25F70"
 	},
 	"failableinits": [
-		"Foundation.URL.init?(string: Swift.String)"
+		"Foundation.URL.init?(string: Swift.String)",
+		"Foundation.URL.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)"
 	],
 	"compatibility": {
 		"generator": "swiftgen",
@@ -20,13 +21,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 721,
-		"refused": 6015
+		"accepted": 722,
+		"refused": 6014
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "bda5c4fea593aeee5c6409df6eef157ced87e67951f78f4e2751f2203235af04"
+			"sha256": "775ebdd13c3f3439f055537b24e9427f2dd6776f0f51124e9f5b4761ce6883bc"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -38,7 +39,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "8d49ad14ef5d8ae76fa55f52b23c9202e01cb5b51ba16e060952f83e01fb23a0"
+			"sha256": "7227af6ad31480fef0ba15fa61ca58b1f45bb24de87673adbc2a6359af97f5f0"
 		},
 		{
 			"name": "foundation.gen_test.go",

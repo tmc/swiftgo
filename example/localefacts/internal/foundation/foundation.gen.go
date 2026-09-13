@@ -807,6 +807,7 @@ type Handle struct {
 	symNewURLWithFileURLWithPathIsDirectoryRelativeTo                                                                               uintptr
 	symNewURLWithFileURLWithPathRelativeTo                                                                                          uintptr
 	symNewURLWithString                                                                                                             uintptr
+	symNewURLWithStringEncodingInvalidCharacters                                                                                    uintptr
 	symURLAppend                                                                                                                    uintptr
 	symURLAppendPathComponentArg0                                                                                                   uintptr
 	symURLAppendPathComponentArg0IsDirectory                                                                                        uintptr
@@ -1781,6 +1782,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectory10relativeToACSSh_SbACSghtcfC", &lib.symNewURLWithFileURLWithPathIsDirectoryRelativeTo},
 		{"$s10Foundation3URLV15fileURLWithPath10relativeToACSSh_ACSghtcfC", &lib.symNewURLWithFileURLWithPathRelativeTo},
 		{"$s10Foundation3URLV6stringACSgSSh_tcfC", &lib.symNewURLWithString},
+		{"$s10Foundation3URLV6string25encodingInvalidCharactersACSgSSh_SbtcfC", &lib.symNewURLWithStringEncodingInvalidCharacters},
 		{"$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF", &lib.symURLAppend},
 		{"$s10Foundation3URLV19appendPathComponentyySSF", &lib.symURLAppendPathComponentArg0},
 		{"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF", &lib.symURLAppendPathComponentArg0IsDirectory},
@@ -6504,6 +6506,16 @@ var planNewURLWithString = swiftcall.Plan{
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewURLWithStringEncodingInvalidCharacters = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV6string25encodingInvalidCharactersACSgSSh_SbtcfC",
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -28914,6 +28926,87 @@ func (lib *Handle) NewURLWithString(a0 string) (*URL, error) {
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+func (lib *Handle) NewURLWithStringEncodingInvalidCharacters(a0 string, a1 bool) (*URL, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLMetadata.Execute(lib.symURLMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	if a1 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewURLWithStringEncodingInvalidCharacters.Execute(lib.symNewURLWithStringEncodingInvalidCharacters, 0, uintptr(optVal.Pointer()), args)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URL{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 // Append calls URL.append(queryItems:).
 // It is a MUTATING method: the self register carries the address of
 // this value's own storage and the callee writes through it, so the
@@ -34678,7 +34771,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured

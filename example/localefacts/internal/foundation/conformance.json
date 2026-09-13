@@ -3015,6 +3015,13 @@
       ]
     },
     {
+      "index": 4971,
+      "identity": "Foundation.URL.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)",
+      "symbols": [
+        "$s10Foundation3URLV6string25encodingInvalidCharactersACSgSSh_SbtcfC"
+      ]
+    },
+    {
       "index": 4972,
       "identity": "Foundation.URL.init(fileURLWithPath: Swift.String, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)",
       "symbols": [
@@ -47431,16 +47438,6 @@
     {
       "index": 4970,
       "identity": "Foundation.URL.init?(string: Swift.String, relativeTo: Foundation.URL?)",
-      "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
-      "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4971,
-      "identity": "Foundation.URL.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)",
       "name": "(unnamed init)",
       "reason": "failable-initializer: failable initializer; return representation is unmeasured",
       "receiver_reasons": [
