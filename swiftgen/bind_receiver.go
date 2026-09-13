@@ -817,7 +817,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 	if len(d.Results) == 1 {
 		swiftResult = d.Results[0]
 		result, ok = goType(swiftResult)
-		if urlEncodedStringMethod(d) {
+		if urlEncodedStringMethod(d) || g.urlFormattedStringMethod(d) {
 			result, ok = propertyGoType(swiftResult)
 		}
 		if !ok {

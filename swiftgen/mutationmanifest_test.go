@@ -949,6 +949,7 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestScalarInOutThrowWriteback":                "one compiled scalar fixture checks successful and throwing writeback; part of the bounded Bool inout gate",
 	"TestBoolInOutCopyback":                        "one compiled Bool fixture checks byte storage, native writeback and three semantic mutations; measured 59.464s with scalar and classifier controls",
 	"TestFoundationURLQueryMethods":                "one native consumer checks two borrowed query-array methods, independent lifetime and all-zone balance; mutations tagged",
+	"TestURLFormatted":                             "bounded native formatted consumer with two semantic and release controls and matched native retention baseline",
 	"TestFoundationURLResourceDates":               "one native optional-Date fixture checks timestamps, independent lifetimes, guards, all-zone balance and filesystem modification; mutations tagged",
 	"TestFoundationURLQueryArray":                  "one native consumer verifies two array properties, element lifetime, six invalid-wrapper guards and calibrated ownership; mutations tagged",
 	"TestFoundationURLQueryItem":                   "one native Foundation consumer with constructor, setter, array-copy and ownership controls; semantic mutations are tagged",

@@ -820,6 +820,7 @@ type Handle struct {
 	symURLDeletePathExtension                                                                                                       uintptr
 	symURLDeletingLastPathComponent                                                                                                 uintptr
 	symURLDeletingPathExtension                                                                                                     uintptr
+	symURLFormatted                                                                                                                 uintptr
 	symURLFragmentPercentEncoded                                                                                                    uintptr
 	symURLHash                                                                                                                      uintptr
 	symURLHostPercentEncoded                                                                                                        uintptr
@@ -1786,6 +1787,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV19deletePathExtensionyyF", &lib.symURLDeletePathExtension},
 		{"$s10Foundation3URLV25deletingLastPathComponentACyF", &lib.symURLDeletingLastPathComponent},
 		{"$s10Foundation3URLV21deletingPathExtensionACyF", &lib.symURLDeletingPathExtension},
+		{"$s10Foundation3URLV9formattedSSyF", &lib.symURLFormatted},
 		{"$s10Foundation3URLV8fragment14percentEncodedSSSgSb_tF", &lib.symURLFragmentPercentEncoded},
 		{"$s10Foundation3URLV4hash4intoys6HasherVz_tF", &lib.symURLHash},
 		{"$s10Foundation3URLV4host14percentEncodedSSSgSb_tF", &lib.symURLHostPercentEncoded},
@@ -6599,6 +6601,12 @@ var planURLDeletingPathExtension = swiftcall.Plan{
 	Self:           swiftcall.SelfPointer,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatted = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV9formattedSSyF",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planURLFragmentPercentEncoded = swiftcall.Plan{
@@ -29154,6 +29162,41 @@ func (v *URL) DeletingPathExtension() (*URL, error) {
 	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
+// Formatted calls URL.formatted().
+// It is declared in an extension of URL.
+// Its symbol is mangled in module Foundation.
+// The call runs in an autorelease pool.
+func (v *URL) Formatted() (string, error) {
+	var text string
+	err := swiftruntime.WithAutoreleasePool(func() error {
+		var err error
+		text, err = v.swiftFormatted()
+		return err
+	})
+	return text, err
+}
+
+func (v *URL) swiftFormatted() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planURLFormatted.Execute(v.lib.symURLFormatted, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // FragmentPercentEncoded calls URL.fragment(percentEncoded:).
 // Its symbol is mangled in module Foundation.
 func (v *URL) FragmentPercentEncoded(a0 bool) (OptionalString, error) {
@@ -37786,7 +37829,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	formatted: method of extension Date is ambiguous or unsupported
 //	formatted: method of extension Date is ambiguous or unsupported
 //	formatted: method of extension PersonNameComponents is ambiguous or unsupported
-//	formatted: method of extension URL is ambiguous or unsupported
 //	formatted: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	formatted: unsupported-shape: member of extension Foundation.Measurement; extension has conformance
 //	formatted: unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module

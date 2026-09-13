@@ -162,7 +162,14 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "// It is declared in an extension of %s.\n", receiver.TypeName)
 		}
 		fmt.Fprintf(b, "// Its symbol is mangled in module %s.\n", method.ManglingModule)
-		fmt.Fprintf(b, "func (v *%s) %s(", typeName, method.GoName)
+		methodName := method.GoName
+		if method.Symbol == "$s10Foundation3URLV9formattedSSyF" && receiver.TypeName == "URL" {
+			b.WriteString("// The call runs in an autorelease pool.\n")
+			fmt.Fprintf(b, "func (v *%s) %s() (string, error) {\n", typeName, method.GoName)
+			b.WriteString("\tvar text string\n\terr := swiftruntime.WithAutoreleasePool(func() error {\n\t\tvar err error\n\t\ttext, err = v.swiftFormatted()\n\t\treturn err\n\t})\n\treturn text, err\n}\n\n")
+			methodName = "swiftFormatted"
+		}
+		fmt.Fprintf(b, "func (v *%s) %s(", typeName, methodName)
 		for i, typ := range method.Params {
 			if i > 0 {
 				b.WriteString(", ")

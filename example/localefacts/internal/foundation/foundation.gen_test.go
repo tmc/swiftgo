@@ -11080,6 +11080,36 @@ func TestDifferential(t *testing.T) {
 			Go:    func() string { return verifyURLCheckResourceIsReachable("/usr/share/a long component name/file.txt") },
 		},
 		{
+			Name:  "URL.formatted()/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").formatted()",
+			Go:    func() string { return verifyURLFormatted("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL.formatted()/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").formatted()",
+			Go:    func() string { return verifyURLFormatted("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "URL.formatted()/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").formatted()",
+			Go:    func() string { return verifyURLFormatted("/private/var/tmp") },
+		},
+		{
+			Name:  "URL.formatted()/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").formatted()",
+			Go:    func() string { return verifyURLFormatted("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "URL.formatted()/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").formatted()",
+			Go:    func() string { return verifyURLFormatted("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL.formatted()/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").formatted()",
+			Go:    func() string { return verifyURLFormatted("/usr/share/a long component name/file.txt") },
+		},
+		{
 			Name:  "URL.fragment(percentEncoded:)/0",
 			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment(percentEncoded: false)",
 			Go:    func() string { return verifyURLFragmentPercentEncoded("/tmp/swiftgo-v1", false) },
@@ -24870,6 +24900,21 @@ func verifyURLCheckResourceIsReachable(init0 string) string {
 		panic(err)
 	}
 	return "ok:" + fmt.Sprint(got)
+}
+
+func verifyURLFormatted(init0 string) string {
+	v, err := lib.NewURLWithFileURLWithPath(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Formatted()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
 }
 
 func verifyURLFragmentPercentEncoded(init0 string, method0 bool) string {

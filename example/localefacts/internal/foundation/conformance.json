@@ -4063,6 +4063,13 @@
       ]
     },
     {
+      "index": 5584,
+      "identity": "Foundation.ext:URL.formatted-\u003eSwift.String",
+      "symbols": [
+        "$s10Foundation3URLV9formattedSSyF"
+      ]
+    },
+    {
       "index": 5727,
       "identity": "Foundation.AffineTransform.init()",
       "symbols": [
@@ -51783,15 +51790,6 @@
       "reason": "generic-runtime: conformance requirement F : Foundation.FormatStyle; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement F : Foundation.FormatStyle; no witness table is acquired"
-      ]
-    },
-    {
-      "index": 5584,
-      "identity": "Foundation.ext:URL.formatted-\u003eSwift.String",
-      "name": "formatted",
-      "reason": "method of extension URL is ambiguous or unsupported",
-      "receiver_reasons": [
-        "method of extension URL is ambiguous or unsupported"
       ]
     },
     {

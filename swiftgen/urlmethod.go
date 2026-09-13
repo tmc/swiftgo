@@ -28,3 +28,16 @@ func urlEncodedStringMethod(d *swiftinterface.Decl) bool {
 	}
 	return false
 }
+
+// urlFormattedStringMethod admits the measured no-argument Foundation extension.
+// It borrows URL in x20 and returns an owned String in x0/x1.
+func (g *Generator) urlFormattedStringMethod(d *swiftinterface.Decl) bool {
+	return g.Module == "Foundation" && d.Module == "Foundation" &&
+		d.Scope == swiftinterface.ScopeExtension && d.ExtensionResolved &&
+		d.ExtensionModule == "Foundation" && d.ExtensionNominal == "URL" &&
+		g.extensionManglingModuleOf(d) == "Foundation" &&
+		!d.ExtensionConformance && !d.ExtensionWhere && !d.ExtensionGeneric &&
+		!d.ParentFrozen && !d.ParentGeneric && !d.IsStatic && !d.IsMutating &&
+		!d.IsThrows && !d.IsAsync && len(d.GenericParams) == 0 &&
+		declIdentity(d) == "Foundation.ext:URL.formatted->Swift.String"
+}

@@ -17,13 +17,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 714,
-		"refused": 6022
+		"accepted": 715,
+		"refused": 6021
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "794c0fbbc03501820e8e95cee34885e57702c9f1538b0bac4cc7e2b54673106f"
+			"sha256": "176233e1a00dd23a755785de6b3b9f810d14eaeb3b94cc577314d27cd4434ed9"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -35,11 +35,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "9fcfac4223133c80d87eaa314137a20ae026dcdc3c2eb4e4c6d9bdae77aa6e97"
+			"sha256": "703df44087b9500d956776049ffdcca3dda19b1a058a0c87a1b7602c05963c50"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "53734830cf6f5ffae7cd17c8446b9a75b828b0cc13c0b0a27c42194f089b6d09"
+			"sha256": "7ac9cc0a5d60322633aaa818282f09d3c3ab2ee0e24d2d87a050e2ee5654a8e1"
 		}
 	],
 	"routes": [
@@ -711,6 +711,7 @@
 				"$s10Foundation3URLV8password14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV8passwordSSSgvg",
 				"$s10Foundation3URLV9appending10queryItemsACSayAA12URLQueryItemVG_tF",
+				"$s10Foundation3URLV9formattedSSyF",
 				"$s10Foundation3URLV9hashValueSivg",
 				"$s10Foundation3URLVMa",
 				"$s10Foundation4DataV5countACSi_tcfC",
