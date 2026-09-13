@@ -18,12 +18,13 @@ go run ./cmd/swiftgo gen -macos 26.0 -arch arm64e "$(xcrun --show-sdk-path)/Syst
 
 The eight-property URL gate now requires the entire expected set and rejects missing, duplicate, unexpected, and incorrectly typed properties. The resource mutation gate requires semantic failures for six mutations and separates three diagnostic failures from its passing control. Optional getter and initializer gates compare with compiled Swift and retain separate fault and symbol-resolution controls.
 
-`URL.init?(string:)`, its encoding-invalid-characters overload, and the
-directory-relative initializer are qualified with native some/none, ownership,
-closed/foreign-base, and mutation controls. The URLComponents failable
-initializers remain refused: their generic Optional copy/destroy path leaves
-retained results after close. The directory-relative initializer has 12
-path/directory/base comparisons and three invalid-wrapper guards.
+`URL.init?(string:)`, its encoding-invalid-characters overload, and
+`URL.init?(string:relativeTo:)` are qualified with native some/none,
+ownership, closed/foreign-base, and mutation controls. The URLComponents
+failable initializers remain refused: their generic Optional copy/destroy path
+leaves retained results after close. The separate non-failable
+`fileURLWithPath` initializers retain their 12 path/directory/base comparisons
+and three invalid-wrapper guards.
 
 ## Remaining boundaries
 
