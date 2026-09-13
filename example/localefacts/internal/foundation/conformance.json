@@ -2246,6 +2246,14 @@
       ]
     },
     {
+      "index": 4854,
+      "identity": "Foundation.URLResourceValues.name.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV4nameSSSgvg",
+        "$s10Foundation17URLResourceValuesV4nameSSSgvs"
+      ]
+    },
+    {
       "index": 4855,
       "identity": "Foundation.URLResourceValues.localizedName.getter",
       "symbols": [
@@ -2373,6 +2381,14 @@
       "identity": "Foundation.URLResourceValues.localizedTypeDescription.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV24localizedTypeDescriptionSSSgvg"
+      ]
+    },
+    {
+      "index": 4876,
+      "identity": "Foundation.URLResourceValues.labelNumber.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV11labelNumberSiSgvg",
+        "$s10Foundation17URLResourceValuesV11labelNumberSiSgvs"
       ]
     },
     {
@@ -2717,6 +2733,14 @@
       "identity": "Foundation.URLResourceValues.volumeUUIDString.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV16volumeUUIDStringSSSgvg"
+      ]
+    },
+    {
+      "index": 4933,
+      "identity": "Foundation.URLResourceValues.volumeName.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV10volumeNameSSSgvg",
+        "$s10Foundation17URLResourceValuesV10volumeNameSSSgvs"
       ]
     },
     {
@@ -3434,6 +3458,126 @@
       "identity": "Foundation.URLComponents.string.getter",
       "symbols": [
         "$s10Foundation13URLComponentsV6stringSSSgvg"
+      ]
+    },
+    {
+      "index": 5089,
+      "identity": "Foundation.URLComponents.scheme.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV6schemeSSSgvg",
+        "$s10Foundation13URLComponentsV6schemeSSSgvs"
+      ]
+    },
+    {
+      "index": 5090,
+      "identity": "Foundation.URLComponents.user.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV4userSSSgvg",
+        "$s10Foundation13URLComponentsV4userSSSgvs"
+      ]
+    },
+    {
+      "index": 5091,
+      "identity": "Foundation.URLComponents.password.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV8passwordSSSgvg",
+        "$s10Foundation13URLComponentsV8passwordSSSgvs"
+      ]
+    },
+    {
+      "index": 5092,
+      "identity": "Foundation.URLComponents.host.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV4hostSSSgvg",
+        "$s10Foundation13URLComponentsV4hostSSSgvs"
+      ]
+    },
+    {
+      "index": 5093,
+      "identity": "Foundation.URLComponents.port.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV4portSiSgvg",
+        "$s10Foundation13URLComponentsV4portSiSgvs"
+      ]
+    },
+    {
+      "index": 5094,
+      "identity": "Foundation.URLComponents.path.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV4pathSSvg",
+        "$s10Foundation13URLComponentsV4pathSSvs"
+      ]
+    },
+    {
+      "index": 5095,
+      "identity": "Foundation.URLComponents.query.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV5querySSSgvg",
+        "$s10Foundation13URLComponentsV5querySSSgvs"
+      ]
+    },
+    {
+      "index": 5096,
+      "identity": "Foundation.URLComponents.fragment.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV8fragmentSSSgvg",
+        "$s10Foundation13URLComponentsV8fragmentSSSgvs"
+      ]
+    },
+    {
+      "index": 5097,
+      "identity": "Foundation.URLComponents.percentEncodedUser.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV18percentEncodedUserSSSgvg",
+        "$s10Foundation13URLComponentsV18percentEncodedUserSSSgvs"
+      ]
+    },
+    {
+      "index": 5098,
+      "identity": "Foundation.URLComponents.percentEncodedPassword.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvg",
+        "$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvs"
+      ]
+    },
+    {
+      "index": 5099,
+      "identity": "Foundation.URLComponents.percentEncodedHost.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV18percentEncodedHostSSSgvg",
+        "$s10Foundation13URLComponentsV18percentEncodedHostSSSgvs"
+      ]
+    },
+    {
+      "index": 5100,
+      "identity": "Foundation.URLComponents.encodedHost.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV11encodedHostSSSgvg",
+        "$s10Foundation13URLComponentsV11encodedHostSSSgvs"
+      ]
+    },
+    {
+      "index": 5101,
+      "identity": "Foundation.URLComponents.percentEncodedPath.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV18percentEncodedPathSSvg",
+        "$s10Foundation13URLComponentsV18percentEncodedPathSSvs"
+      ]
+    },
+    {
+      "index": 5102,
+      "identity": "Foundation.URLComponents.percentEncodedQuery.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvg",
+        "$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvs"
+      ]
+    },
+    {
+      "index": 5103,
+      "identity": "Foundation.URLComponents.percentEncodedFragment.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvg",
+        "$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvs"
       ]
     },
     {
@@ -47007,15 +47151,6 @@
       ]
     },
     {
-      "index": 4854,
-      "identity": "Foundation.URLResourceValues.name.getter,setter",
-      "name": "name",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
-      ]
-    },
-    {
       "index": 4867,
       "identity": "Foundation.URLResourceValues.creationDate.getter,setter",
       "name": "creationDate",
@@ -47040,15 +47175,6 @@
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"
-      ]
-    },
-    {
-      "index": 4876,
-      "identity": "Foundation.URLResourceValues.labelNumber.getter,setter",
-      "name": "labelNumber",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -47112,15 +47238,6 @@
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"
-      ]
-    },
-    {
-      "index": 4933,
-      "identity": "Foundation.URLResourceValues.volumeName.getter,setter",
-      "name": "volumeName",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported"
       ]
     },
     {
@@ -47626,156 +47743,6 @@
       "reason": "Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it",
       "receiver_reasons": [
         "Go name Url is already declared on receiver URLComponents; the method cannot be named without shadowing it",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5089,
-      "identity": "Foundation.URLComponents.scheme.getter,setter",
-      "name": "scheme",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5090,
-      "identity": "Foundation.URLComponents.user.getter,setter",
-      "name": "user",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5091,
-      "identity": "Foundation.URLComponents.password.getter,setter",
-      "name": "password",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5092,
-      "identity": "Foundation.URLComponents.host.getter,setter",
-      "name": "host",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5093,
-      "identity": "Foundation.URLComponents.port.getter,setter",
-      "name": "port",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5094,
-      "identity": "Foundation.URLComponents.path.getter,setter",
-      "name": "path",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5095,
-      "identity": "Foundation.URLComponents.query.getter,setter",
-      "name": "query",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5096,
-      "identity": "Foundation.URLComponents.fragment.getter,setter",
-      "name": "fragment",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5097,
-      "identity": "Foundation.URLComponents.percentEncodedUser.getter,setter",
-      "name": "percentEncodedUser",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5098,
-      "identity": "Foundation.URLComponents.percentEncodedPassword.getter,setter",
-      "name": "percentEncodedPassword",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5099,
-      "identity": "Foundation.URLComponents.percentEncodedHost.getter,setter",
-      "name": "percentEncodedHost",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5100,
-      "identity": "Foundation.URLComponents.encodedHost.getter,setter",
-      "name": "encodedHost",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5101,
-      "identity": "Foundation.URLComponents.percentEncodedPath.getter,setter",
-      "name": "percentEncodedPath",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5102,
-      "identity": "Foundation.URLComponents.percentEncodedQuery.getter,setter",
-      "name": "percentEncodedQuery",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5103,
-      "identity": "Foundation.URLComponents.percentEncodedFragment.getter,setter",
-      "name": "percentEncodedFragment",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },

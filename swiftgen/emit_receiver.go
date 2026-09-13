@@ -231,7 +231,17 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			fmt.Fprintf(b, "func (v *%s) Set%s(x %s) error {\n", typeName, property.GoName, setterParamType(typ))
 			b.WriteString("\tif err := v.check(nil); err != nil { return err }\n")
 			b.WriteString(setterArgPrelude(typ))
-			fmt.Fprintf(b, "\t_, err := %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{%s})\n\truntime.KeepAlive(v)\n\treturn err\n}\n\n", planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self, setterArgExpr(typ))
+			assign := ":="
+			if typ == "string" {
+				assign = "="
+			}
+			fmt.Fprintf(b, "\t_, err %s %s.Execute(v.lib.%s, %s, 0, []swiftcall.Arg{%s})\n\truntime.KeepAlive(v)\n", assign, planVar(typeName+property.GoName+"Setter"), symbolVar(typeName+property.GoName+"Setter"), self, setterArgExpr(typ))
+			if typ == "string" || typ == "OptionalString" {
+				// Execute errors precede the call. On success the setter consumed
+				// the fresh +1 String; releasing it here would free its storage.
+				b.WriteString("\tif err != nil { return errors.Join(err, text.Release()) }\n")
+			}
+			b.WriteString("\treturn err\n}\n\n")
 		}
 	}
 	for _, subscript := range receiver.Subscripts {
@@ -391,46 +401,42 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 	}
 }
 
-// setterParamType is the Go parameter type of a property setter. A Float
-// setter takes a float32, a Bool? setter takes the same OptionalBool its
-// getter answers, and every other admitted setter takes the Int the setter
-// suite writes.
-//
-// The Bool? case must not fall through to int. A Set method taking a bare
-// word would let a caller hand the callee a byte no Optional<Bool> can hold,
-// and the register it lands in is the one the callee reads its tag out of.
+// setterParamType preserves each measured setter's public argument type.
+// Optional values must retain their Some bit rather than accept raw tag words.
 func setterParamType(goType string) string {
 	switch goType {
-	case "float32", "float64", "OptionalBool":
+	case "float32", "float64", "OptionalBool", "string", "OptionalString", "OptionalInt":
 		return goType
 	}
 	return "int"
 }
 
-// setterArgPrelude renders the statements a setter needs before it can name
-// its one argument word, and "" for a setter whose argument is the parameter
-// itself.
-//
-// Only Optional<Bool> has one. It is the inverse of OptionalBoolFromSpare:
-// one word, 1 for true, 0 for false and 2 for .none, 2 being the first byte
-// value a Bool cannot take. Measured caller-side on the shipped Foundation
-// against three constant callers of URLResourceValues.isHidden; see the strip
-// list in propertyBindingRefusal.
+// setterArgPrelude builds an owned String or the measured optional tag.
+// String storage is transferred to a consuming setter only after Execute
+// accepts the call. Optional<String>.none is two zero words; Int?.none has
+// tag one; Bool?.none uses the spare byte value two.
 func setterArgPrelude(goType string) string {
-	if goType != "OptionalBool" {
-		return ""
+	switch goType {
+	case "string":
+		return "\ttext, err := swiftstring.FromUTF8(x)\n\tif err != nil { return err }\n"
+	case "OptionalString":
+		return "\tvar text swiftstring.String\n\tif x.Some {\n\t\tvar err error\n\t\ttext, err = swiftstring.FromUTF8(x.Value)\n\t\tif err != nil { return err }\n\t}\n"
+	case "OptionalInt":
+		return "\ttag := uintptr(1)\n\tif x.Some { tag = 0 }\n"
+	case "OptionalBool":
+		return "\tword := uintptr(2)\n\tif x.Some {\n\t\tword = 0\n\t\tif x.Value {\n\t\t\tword = 1\n\t\t}\n\t}\n"
 	}
-	return "\tword := uintptr(2)\n\tif x.Some {\n\t\tword = 0\n\t\tif x.Value {\n\t\t\tword = 1\n\t\t}\n\t}\n"
+	return ""
 }
 
-// setterArgExpr renders the one swiftcall.Arg a property setter passes: the
-// bits of a Float in the low 32 of a v register, the bits of a Double in d0,
-// or an Int in x0. The setter's plan names the register class, and the
-// wrapper has to agree with it; before the symbol-resolution slice no
-// settable Double property reached the emitter, so the plan said KindFloat
-// while the wrapper took an int, and nothing ran either.
+// setterArgExpr renders one logical argument, which may occupy two words.
+// Its register class and word count must agree with the setter plan.
 func setterArgExpr(goType string) string {
 	switch goType {
+	case "string", "OptionalString":
+		return "swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}"
+	case "OptionalInt":
+		return "swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(x.Value), Hi: tag}"
 	case "float32":
 		return "swiftcall.Float(uint64(math.Float32bits(x)))"
 	case "float64":

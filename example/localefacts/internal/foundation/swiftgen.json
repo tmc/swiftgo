@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 675,
-		"refused": 6061
+		"accepted": 693,
+		"refused": 6043
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "3308baf6eb8b2577f473e1d4cb1cfa7dc81327e57546d589ce8c4634e5ad6212"
+			"sha256": "b0f8223397b586e9c10126c511ee80e2ca840f273a89d92420527b2692427d45"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "93af4e1ce3f912ed30d8f9e253ed25d411987fa882ee6a52bca3a63a2b33b8bb"
+			"sha256": "1eb6e27b18b5328a1a6b13825c864bff7b15b05a15b3474819b8fbc1501ac49d"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "3106c675075e1e4029083b56b8dddf13c5312392f6b68f0a445c8181ec8ad07e"
+			"sha256": "bd64c8045f0877f3e664d482195fbdb656a1eaa951b95e6dd8f6260c8a5695b9"
 		}
 	],
 	"routes": [
@@ -409,10 +409,40 @@
 				"$s10Foundation12DateIntervalVMa",
 				"$s10Foundation13TermOfAddressVMa",
 				"$s10Foundation13URLComponentsV11descriptionSSvg",
+				"$s10Foundation13URLComponentsV11encodedHostSSSgvg",
+				"$s10Foundation13URLComponentsV11encodedHostSSSgvs",
 				"$s10Foundation13URLComponentsV16debugDescriptionSSvg",
+				"$s10Foundation13URLComponentsV18percentEncodedHostSSSgvg",
+				"$s10Foundation13URLComponentsV18percentEncodedHostSSSgvs",
+				"$s10Foundation13URLComponentsV18percentEncodedPathSSvg",
+				"$s10Foundation13URLComponentsV18percentEncodedPathSSvs",
+				"$s10Foundation13URLComponentsV18percentEncodedUserSSSgvg",
+				"$s10Foundation13URLComponentsV18percentEncodedUserSSSgvs",
+				"$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvg",
+				"$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvs",
+				"$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvg",
+				"$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvs",
+				"$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvg",
+				"$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvs",
 				"$s10Foundation13URLComponentsV3urlAA3URLVSgvg",
 				"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF",
+				"$s10Foundation13URLComponentsV4hostSSSgvg",
+				"$s10Foundation13URLComponentsV4hostSSSgvs",
+				"$s10Foundation13URLComponentsV4pathSSvg",
+				"$s10Foundation13URLComponentsV4pathSSvs",
+				"$s10Foundation13URLComponentsV4portSiSgvg",
+				"$s10Foundation13URLComponentsV4portSiSgvs",
+				"$s10Foundation13URLComponentsV4userSSSgvg",
+				"$s10Foundation13URLComponentsV4userSSSgvs",
+				"$s10Foundation13URLComponentsV5querySSSgvg",
+				"$s10Foundation13URLComponentsV5querySSSgvs",
+				"$s10Foundation13URLComponentsV6schemeSSSgvg",
+				"$s10Foundation13URLComponentsV6schemeSSSgvs",
 				"$s10Foundation13URLComponentsV6stringSSSgvg",
+				"$s10Foundation13URLComponentsV8fragmentSSSgvg",
+				"$s10Foundation13URLComponentsV8fragmentSSSgvs",
+				"$s10Foundation13URLComponentsV8passwordSSSgvg",
+				"$s10Foundation13URLComponentsV8passwordSSSgvs",
 				"$s10Foundation13URLComponentsV9hashValueSivg",
 				"$s10Foundation13URLComponentsVACycfC",
 				"$s10Foundation13URLComponentsVMa",
@@ -447,9 +477,13 @@
 				"$s10Foundation16ErrorUserInfoKeyVMa",
 				"$s10Foundation17URLResourceValuesV10isReadableSbSgvg",
 				"$s10Foundation17URLResourceValuesV10isWritableSbSgvg",
+				"$s10Foundation17URLResourceValuesV10volumeNameSSSgvg",
+				"$s10Foundation17URLResourceValuesV10volumeNameSSSgvs",
 				"$s10Foundation17URLResourceValuesV11isAliasFileSbSgvg",
 				"$s10Foundation17URLResourceValuesV11isDirectorySbSgvg",
 				"$s10Foundation17URLResourceValuesV11isPurgeableSbSgvg",
+				"$s10Foundation17URLResourceValuesV11labelNumberSiSgvg",
+				"$s10Foundation17URLResourceValuesV11labelNumberSiSgvs",
 				"$s10Foundation17URLResourceValuesV12isExecutableSbSgvg",
 				"$s10Foundation17URLResourceValuesV13canonicalPathSSSgvg",
 				"$s10Foundation17URLResourceValuesV13isApplicationSbSgvg",
@@ -535,6 +569,8 @@
 				"$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg",
 				"$s10Foundation17URLResourceValuesV40volumeAvailableCapacityForImportantUsages5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg",
+				"$s10Foundation17URLResourceValuesV4nameSSSgvg",
+				"$s10Foundation17URLResourceValuesV4nameSSSgvs",
 				"$s10Foundation17URLResourceValuesV4pathSSSgvg",
 				"$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg",
 				"$s10Foundation17URLResourceValuesV6volumeAA3URLVSgvg",

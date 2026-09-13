@@ -30,7 +30,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesAsync(res) {
 		b.WriteString("\t\"context\"\n")
 	}
-	if packageUsesCallbackValue(res) || packageUsesFailable(res) || packageUsesOptionalOwnedResult(res) {
+	if packageUsesCallbackValue(res) || packageUsesFailable(res) || packageUsesOptionalOwnedResult(res) || packageUsesStringSetter(res) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")
@@ -706,4 +706,16 @@ func resultKindName(k swiftcall.ResultKind) string {
 	default:
 		return "ResultInt"
 	}
+}
+
+// packageUsesStringSetter reports whether a setter transfers an owned String.
+func packageUsesStringSetter(res *Result) bool {
+	for _, r := range res.Receivers {
+		for _, p := range r.Properties {
+			if p.HasSetter && (p.Type == "string" || p.Type == "OptionalString") {
+				return true
+			}
+		}
+	}
+	return false
 }

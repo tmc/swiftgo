@@ -4610,6 +4610,231 @@ func swiftVerifyURLComponentsString() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLComponentsScheme() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsUser() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPassword() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsHost() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPort() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPath() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsQuery() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsFragment() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPercentEncodedUser() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PercentEncodedUser()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPercentEncodedPassword() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PercentEncodedPassword()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPercentEncodedHost() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PercentEncodedHost()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsEncodedHost() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.EncodedHost()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPercentEncodedPath() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PercentEncodedPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPercentEncodedQuery() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PercentEncodedQuery()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLComponentsPercentEncodedFragment() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PercentEncodedFragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLComponentsHashValue() string {
 	v, err := lib.NewURLComponents()
 	if err != nil {
@@ -4661,6 +4886,21 @@ func swiftVerifyURLErrorCodeRawValue(a0 int) string {
 		panic(err)
 	}
 	got, err := v.RawValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesName() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Name()
 	if err != nil {
 		panic(err)
 	}
@@ -6034,6 +6274,21 @@ func swiftVerifyURLResourceValuesLocalizedTypeDescription() string {
 		panic(err)
 	}
 	got, err := v.LocalizedTypeDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesLabelNumber() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.LabelNumber()
 	if err != nil {
 		panic(err)
 	}
@@ -7508,6 +7763,21 @@ func swiftVerifyURLResourceValuesVolumeUUIDString() string {
 		panic(err)
 	}
 	got, err := v.VolumeUUIDString()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesVolumeName() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.VolumeName()
 	if err != nil {
 		panic(err)
 	}
@@ -11472,6 +11742,96 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
 		{Name: "URLComponents.string", Swift: "URLComponents().string", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsString()) }},
+		{Name: "URLComponents.scheme", Swift: "URLComponents().scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsScheme()) }},
+		{Name: "URLComponents.scheme", Swift: "URLComponents().scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsScheme()) }},
+		{Name: "URLComponents.scheme", Swift: "URLComponents().scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsScheme()) }},
+		{Name: "URLComponents.scheme", Swift: "URLComponents().scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsScheme()) }},
+		{Name: "URLComponents.scheme", Swift: "URLComponents().scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsScheme()) }},
+		{Name: "URLComponents.scheme", Swift: "URLComponents().scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsScheme()) }},
+		{Name: "URLComponents.user", Swift: "URLComponents().user", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsUser()) }},
+		{Name: "URLComponents.user", Swift: "URLComponents().user", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsUser()) }},
+		{Name: "URLComponents.user", Swift: "URLComponents().user", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsUser()) }},
+		{Name: "URLComponents.user", Swift: "URLComponents().user", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsUser()) }},
+		{Name: "URLComponents.user", Swift: "URLComponents().user", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsUser()) }},
+		{Name: "URLComponents.user", Swift: "URLComponents().user", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsUser()) }},
+		{Name: "URLComponents.password", Swift: "URLComponents().password", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPassword()) }},
+		{Name: "URLComponents.password", Swift: "URLComponents().password", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPassword()) }},
+		{Name: "URLComponents.password", Swift: "URLComponents().password", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPassword()) }},
+		{Name: "URLComponents.password", Swift: "URLComponents().password", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPassword()) }},
+		{Name: "URLComponents.password", Swift: "URLComponents().password", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPassword()) }},
+		{Name: "URLComponents.password", Swift: "URLComponents().password", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPassword()) }},
+		{Name: "URLComponents.host", Swift: "URLComponents().host", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHost()) }},
+		{Name: "URLComponents.host", Swift: "URLComponents().host", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHost()) }},
+		{Name: "URLComponents.host", Swift: "URLComponents().host", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHost()) }},
+		{Name: "URLComponents.host", Swift: "URLComponents().host", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHost()) }},
+		{Name: "URLComponents.host", Swift: "URLComponents().host", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHost()) }},
+		{Name: "URLComponents.host", Swift: "URLComponents().host", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHost()) }},
+		{Name: "URLComponents.port", Swift: "URLComponents().port", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPort()) }},
+		{Name: "URLComponents.port", Swift: "URLComponents().port", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPort()) }},
+		{Name: "URLComponents.port", Swift: "URLComponents().port", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPort()) }},
+		{Name: "URLComponents.port", Swift: "URLComponents().port", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPort()) }},
+		{Name: "URLComponents.port", Swift: "URLComponents().port", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPort()) }},
+		{Name: "URLComponents.port", Swift: "URLComponents().port", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPort()) }},
+		{Name: "URLComponents.path", Swift: "URLComponents().path", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPath()) }},
+		{Name: "URLComponents.path", Swift: "URLComponents().path", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPath()) }},
+		{Name: "URLComponents.path", Swift: "URLComponents().path", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPath()) }},
+		{Name: "URLComponents.path", Swift: "URLComponents().path", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPath()) }},
+		{Name: "URLComponents.path", Swift: "URLComponents().path", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPath()) }},
+		{Name: "URLComponents.path", Swift: "URLComponents().path", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPath()) }},
+		{Name: "URLComponents.query", Swift: "URLComponents().query", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsQuery()) }},
+		{Name: "URLComponents.query", Swift: "URLComponents().query", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsQuery()) }},
+		{Name: "URLComponents.query", Swift: "URLComponents().query", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsQuery()) }},
+		{Name: "URLComponents.query", Swift: "URLComponents().query", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsQuery()) }},
+		{Name: "URLComponents.query", Swift: "URLComponents().query", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsQuery()) }},
+		{Name: "URLComponents.query", Swift: "URLComponents().query", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsQuery()) }},
+		{Name: "URLComponents.fragment", Swift: "URLComponents().fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsFragment()) }},
+		{Name: "URLComponents.fragment", Swift: "URLComponents().fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsFragment()) }},
+		{Name: "URLComponents.fragment", Swift: "URLComponents().fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsFragment()) }},
+		{Name: "URLComponents.fragment", Swift: "URLComponents().fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsFragment()) }},
+		{Name: "URLComponents.fragment", Swift: "URLComponents().fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsFragment()) }},
+		{Name: "URLComponents.fragment", Swift: "URLComponents().fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsFragment()) }},
+		{Name: "URLComponents.percentEncodedUser", Swift: "URLComponents().percentEncodedUser", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedUser()) }},
+		{Name: "URLComponents.percentEncodedUser", Swift: "URLComponents().percentEncodedUser", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedUser()) }},
+		{Name: "URLComponents.percentEncodedUser", Swift: "URLComponents().percentEncodedUser", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedUser()) }},
+		{Name: "URLComponents.percentEncodedUser", Swift: "URLComponents().percentEncodedUser", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedUser()) }},
+		{Name: "URLComponents.percentEncodedUser", Swift: "URLComponents().percentEncodedUser", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedUser()) }},
+		{Name: "URLComponents.percentEncodedUser", Swift: "URLComponents().percentEncodedUser", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedUser()) }},
+		{Name: "URLComponents.percentEncodedPassword", Swift: "URLComponents().percentEncodedPassword", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPassword()) }},
+		{Name: "URLComponents.percentEncodedPassword", Swift: "URLComponents().percentEncodedPassword", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPassword()) }},
+		{Name: "URLComponents.percentEncodedPassword", Swift: "URLComponents().percentEncodedPassword", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPassword()) }},
+		{Name: "URLComponents.percentEncodedPassword", Swift: "URLComponents().percentEncodedPassword", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPassword()) }},
+		{Name: "URLComponents.percentEncodedPassword", Swift: "URLComponents().percentEncodedPassword", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPassword()) }},
+		{Name: "URLComponents.percentEncodedPassword", Swift: "URLComponents().percentEncodedPassword", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPassword()) }},
+		{Name: "URLComponents.percentEncodedHost", Swift: "URLComponents().percentEncodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedHost()) }},
+		{Name: "URLComponents.percentEncodedHost", Swift: "URLComponents().percentEncodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedHost()) }},
+		{Name: "URLComponents.percentEncodedHost", Swift: "URLComponents().percentEncodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedHost()) }},
+		{Name: "URLComponents.percentEncodedHost", Swift: "URLComponents().percentEncodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedHost()) }},
+		{Name: "URLComponents.percentEncodedHost", Swift: "URLComponents().percentEncodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedHost()) }},
+		{Name: "URLComponents.percentEncodedHost", Swift: "URLComponents().percentEncodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedHost()) }},
+		{Name: "URLComponents.encodedHost", Swift: "URLComponents().encodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsEncodedHost()) }},
+		{Name: "URLComponents.encodedHost", Swift: "URLComponents().encodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsEncodedHost()) }},
+		{Name: "URLComponents.encodedHost", Swift: "URLComponents().encodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsEncodedHost()) }},
+		{Name: "URLComponents.encodedHost", Swift: "URLComponents().encodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsEncodedHost()) }},
+		{Name: "URLComponents.encodedHost", Swift: "URLComponents().encodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsEncodedHost()) }},
+		{Name: "URLComponents.encodedHost", Swift: "URLComponents().encodedHost", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsEncodedHost()) }},
+		{Name: "URLComponents.percentEncodedPath", Swift: "URLComponents().percentEncodedPath", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPath()) }},
+		{Name: "URLComponents.percentEncodedPath", Swift: "URLComponents().percentEncodedPath", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPath()) }},
+		{Name: "URLComponents.percentEncodedPath", Swift: "URLComponents().percentEncodedPath", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPath()) }},
+		{Name: "URLComponents.percentEncodedPath", Swift: "URLComponents().percentEncodedPath", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPath()) }},
+		{Name: "URLComponents.percentEncodedPath", Swift: "URLComponents().percentEncodedPath", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPath()) }},
+		{Name: "URLComponents.percentEncodedPath", Swift: "URLComponents().percentEncodedPath", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedPath()) }},
+		{Name: "URLComponents.percentEncodedQuery", Swift: "URLComponents().percentEncodedQuery", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedQuery()) }},
+		{Name: "URLComponents.percentEncodedQuery", Swift: "URLComponents().percentEncodedQuery", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedQuery()) }},
+		{Name: "URLComponents.percentEncodedQuery", Swift: "URLComponents().percentEncodedQuery", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedQuery()) }},
+		{Name: "URLComponents.percentEncodedQuery", Swift: "URLComponents().percentEncodedQuery", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedQuery()) }},
+		{Name: "URLComponents.percentEncodedQuery", Swift: "URLComponents().percentEncodedQuery", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedQuery()) }},
+		{Name: "URLComponents.percentEncodedQuery", Swift: "URLComponents().percentEncodedQuery", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedQuery()) }},
+		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
+		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
+		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
+		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
+		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
+		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
 		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
 		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
 		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
@@ -11490,6 +11850,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
+		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
+		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
+		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
+		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
+		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
+		{Name: "URLResourceValues.name", Swift: "URLResourceValues().name", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesName()) }},
 		{Name: "URLResourceValues.localizedName", Swift: "URLResourceValues().localizedName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedName()) }},
 		{Name: "URLResourceValues.localizedName", Swift: "URLResourceValues().localizedName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedName()) }},
 		{Name: "URLResourceValues.localizedName", Swift: "URLResourceValues().localizedName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedName()) }},
@@ -11874,6 +12240,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.localizedTypeDescription", Swift: "URLResourceValues().localizedTypeDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedTypeDescription()) }},
 		{Name: "URLResourceValues.localizedTypeDescription", Swift: "URLResourceValues().localizedTypeDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedTypeDescription()) }},
 		{Name: "URLResourceValues.localizedTypeDescription", Swift: "URLResourceValues().localizedTypeDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedTypeDescription()) }},
+		{Name: "URLResourceValues.labelNumber", Swift: "URLResourceValues().labelNumber", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLabelNumber()) }},
+		{Name: "URLResourceValues.labelNumber", Swift: "URLResourceValues().labelNumber", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLabelNumber()) }},
+		{Name: "URLResourceValues.labelNumber", Swift: "URLResourceValues().labelNumber", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLabelNumber()) }},
+		{Name: "URLResourceValues.labelNumber", Swift: "URLResourceValues().labelNumber", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLabelNumber()) }},
+		{Name: "URLResourceValues.labelNumber", Swift: "URLResourceValues().labelNumber", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLabelNumber()) }},
+		{Name: "URLResourceValues.labelNumber", Swift: "URLResourceValues().labelNumber", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLabelNumber()) }},
 		{Name: "URLResourceValues.localizedLabel", Swift: "URLResourceValues().localizedLabel", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedLabel()) }},
 		{Name: "URLResourceValues.localizedLabel", Swift: "URLResourceValues().localizedLabel", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedLabel()) }},
 		{Name: "URLResourceValues.localizedLabel", Swift: "URLResourceValues().localizedLabel", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesLocalizedLabel()) }},
@@ -12450,6 +12822,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
 		{Name: "URLResourceValues.volumeUUIDString", Swift: "URLResourceValues().volumeUUIDString", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeUUIDString()) }},
+		{Name: "URLResourceValues.volumeName", Swift: "URLResourceValues().volumeName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeName()) }},
+		{Name: "URLResourceValues.volumeName", Swift: "URLResourceValues().volumeName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeName()) }},
+		{Name: "URLResourceValues.volumeName", Swift: "URLResourceValues().volumeName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeName()) }},
+		{Name: "URLResourceValues.volumeName", Swift: "URLResourceValues().volumeName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeName()) }},
+		{Name: "URLResourceValues.volumeName", Swift: "URLResourceValues().volumeName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeName()) }},
+		{Name: "URLResourceValues.volumeName", Swift: "URLResourceValues().volumeName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeName()) }},
 		{Name: "URLResourceValues.volumeLocalizedName", Swift: "URLResourceValues().volumeLocalizedName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeLocalizedName()) }},
 		{Name: "URLResourceValues.volumeLocalizedName", Swift: "URLResourceValues().volumeLocalizedName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeLocalizedName()) }},
 		{Name: "URLResourceValues.volumeLocalizedName", Swift: "URLResourceValues().volumeLocalizedName", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesVolumeLocalizedName()) }},

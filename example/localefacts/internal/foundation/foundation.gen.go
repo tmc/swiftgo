@@ -852,6 +852,36 @@ type Handle struct {
 	symURLComponentsHash                                                                                                            uintptr
 	symURLComponentsUrlGetter                                                                                                       uintptr
 	symURLComponentsStringGetter                                                                                                    uintptr
+	symURLComponentsSchemeGetter                                                                                                    uintptr
+	symURLComponentsSchemeSetter                                                                                                    uintptr
+	symURLComponentsUserGetter                                                                                                      uintptr
+	symURLComponentsUserSetter                                                                                                      uintptr
+	symURLComponentsPasswordGetter                                                                                                  uintptr
+	symURLComponentsPasswordSetter                                                                                                  uintptr
+	symURLComponentsHostGetter                                                                                                      uintptr
+	symURLComponentsHostSetter                                                                                                      uintptr
+	symURLComponentsPortGetter                                                                                                      uintptr
+	symURLComponentsPortSetter                                                                                                      uintptr
+	symURLComponentsPathGetter                                                                                                      uintptr
+	symURLComponentsPathSetter                                                                                                      uintptr
+	symURLComponentsQueryGetter                                                                                                     uintptr
+	symURLComponentsQuerySetter                                                                                                     uintptr
+	symURLComponentsFragmentGetter                                                                                                  uintptr
+	symURLComponentsFragmentSetter                                                                                                  uintptr
+	symURLComponentsPercentEncodedUserGetter                                                                                        uintptr
+	symURLComponentsPercentEncodedUserSetter                                                                                        uintptr
+	symURLComponentsPercentEncodedPasswordGetter                                                                                    uintptr
+	symURLComponentsPercentEncodedPasswordSetter                                                                                    uintptr
+	symURLComponentsPercentEncodedHostGetter                                                                                        uintptr
+	symURLComponentsPercentEncodedHostSetter                                                                                        uintptr
+	symURLComponentsEncodedHostGetter                                                                                               uintptr
+	symURLComponentsEncodedHostSetter                                                                                               uintptr
+	symURLComponentsPercentEncodedPathGetter                                                                                        uintptr
+	symURLComponentsPercentEncodedPathSetter                                                                                        uintptr
+	symURLComponentsPercentEncodedQueryGetter                                                                                       uintptr
+	symURLComponentsPercentEncodedQuerySetter                                                                                       uintptr
+	symURLComponentsPercentEncodedFragmentGetter                                                                                    uintptr
+	symURLComponentsPercentEncodedFragmentSetter                                                                                    uintptr
 	symURLComponentsHashValueGetter                                                                                                 uintptr
 	symURLComponentsDescriptionGetter                                                                                               uintptr
 	symURLComponentsDebugDescriptionGetter                                                                                          uintptr
@@ -860,6 +890,8 @@ type Handle struct {
 	symURLErrorCodeRawValueGetter                                                                                                   uintptr
 	symURLResourceValuesMetadata                                                                                                    uintptr
 	symURLResourceValuesInit                                                                                                        uintptr
+	symURLResourceValuesNameGetter                                                                                                  uintptr
+	symURLResourceValuesNameSetter                                                                                                  uintptr
 	symURLResourceValuesLocalizedNameGetter                                                                                         uintptr
 	symURLResourceValuesIsRegularFileGetter                                                                                         uintptr
 	symURLResourceValuesIsDirectoryGetter                                                                                           uintptr
@@ -882,6 +914,8 @@ type Handle struct {
 	symURLResourceValuesVolumeGetter                                                                                                uintptr
 	symURLResourceValuesTypeIdentifierGetter                                                                                        uintptr
 	symURLResourceValuesLocalizedTypeDescriptionGetter                                                                              uintptr
+	symURLResourceValuesLabelNumberGetter                                                                                           uintptr
+	symURLResourceValuesLabelNumberSetter                                                                                           uintptr
 	symURLResourceValuesLocalizedLabelGetter                                                                                        uintptr
 	symURLResourceValuesFileIdentifierGetter                                                                                        uintptr
 	symURLResourceValuesFileContentIdentifierGetter                                                                                 uintptr
@@ -932,6 +966,8 @@ type Handle struct {
 	symURLResourceValuesVolumeCreationDateGetter                                                                                    uintptr
 	symURLResourceValuesVolumeURLForRemountingGetter                                                                                uintptr
 	symURLResourceValuesVolumeUUIDStringGetter                                                                                      uintptr
+	symURLResourceValuesVolumeNameGetter                                                                                            uintptr
+	symURLResourceValuesVolumeNameSetter                                                                                            uintptr
 	symURLResourceValuesVolumeLocalizedNameGetter                                                                                   uintptr
 	symURLResourceValuesVolumeIsEncryptedGetter                                                                                     uintptr
 	symURLResourceValuesVolumeIsRootFileSystemGetter                                                                                uintptr
@@ -1743,6 +1779,36 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF", &lib.symURLComponentsHash},
 		{"$s10Foundation13URLComponentsV3urlAA3URLVSgvg", &lib.symURLComponentsUrlGetter},
 		{"$s10Foundation13URLComponentsV6stringSSSgvg", &lib.symURLComponentsStringGetter},
+		{"$s10Foundation13URLComponentsV6schemeSSSgvg", &lib.symURLComponentsSchemeGetter},
+		{"$s10Foundation13URLComponentsV6schemeSSSgvs", &lib.symURLComponentsSchemeSetter},
+		{"$s10Foundation13URLComponentsV4userSSSgvg", &lib.symURLComponentsUserGetter},
+		{"$s10Foundation13URLComponentsV4userSSSgvs", &lib.symURLComponentsUserSetter},
+		{"$s10Foundation13URLComponentsV8passwordSSSgvg", &lib.symURLComponentsPasswordGetter},
+		{"$s10Foundation13URLComponentsV8passwordSSSgvs", &lib.symURLComponentsPasswordSetter},
+		{"$s10Foundation13URLComponentsV4hostSSSgvg", &lib.symURLComponentsHostGetter},
+		{"$s10Foundation13URLComponentsV4hostSSSgvs", &lib.symURLComponentsHostSetter},
+		{"$s10Foundation13URLComponentsV4portSiSgvg", &lib.symURLComponentsPortGetter},
+		{"$s10Foundation13URLComponentsV4portSiSgvs", &lib.symURLComponentsPortSetter},
+		{"$s10Foundation13URLComponentsV4pathSSvg", &lib.symURLComponentsPathGetter},
+		{"$s10Foundation13URLComponentsV4pathSSvs", &lib.symURLComponentsPathSetter},
+		{"$s10Foundation13URLComponentsV5querySSSgvg", &lib.symURLComponentsQueryGetter},
+		{"$s10Foundation13URLComponentsV5querySSSgvs", &lib.symURLComponentsQuerySetter},
+		{"$s10Foundation13URLComponentsV8fragmentSSSgvg", &lib.symURLComponentsFragmentGetter},
+		{"$s10Foundation13URLComponentsV8fragmentSSSgvs", &lib.symURLComponentsFragmentSetter},
+		{"$s10Foundation13URLComponentsV18percentEncodedUserSSSgvg", &lib.symURLComponentsPercentEncodedUserGetter},
+		{"$s10Foundation13URLComponentsV18percentEncodedUserSSSgvs", &lib.symURLComponentsPercentEncodedUserSetter},
+		{"$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvg", &lib.symURLComponentsPercentEncodedPasswordGetter},
+		{"$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvs", &lib.symURLComponentsPercentEncodedPasswordSetter},
+		{"$s10Foundation13URLComponentsV18percentEncodedHostSSSgvg", &lib.symURLComponentsPercentEncodedHostGetter},
+		{"$s10Foundation13URLComponentsV18percentEncodedHostSSSgvs", &lib.symURLComponentsPercentEncodedHostSetter},
+		{"$s10Foundation13URLComponentsV11encodedHostSSSgvg", &lib.symURLComponentsEncodedHostGetter},
+		{"$s10Foundation13URLComponentsV11encodedHostSSSgvs", &lib.symURLComponentsEncodedHostSetter},
+		{"$s10Foundation13URLComponentsV18percentEncodedPathSSvg", &lib.symURLComponentsPercentEncodedPathGetter},
+		{"$s10Foundation13URLComponentsV18percentEncodedPathSSvs", &lib.symURLComponentsPercentEncodedPathSetter},
+		{"$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvg", &lib.symURLComponentsPercentEncodedQueryGetter},
+		{"$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvs", &lib.symURLComponentsPercentEncodedQuerySetter},
+		{"$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvg", &lib.symURLComponentsPercentEncodedFragmentGetter},
+		{"$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvs", &lib.symURLComponentsPercentEncodedFragmentSetter},
 		{"$s10Foundation13URLComponentsV9hashValueSivg", &lib.symURLComponentsHashValueGetter},
 		{"$s10Foundation13URLComponentsV11descriptionSSvg", &lib.symURLComponentsDescriptionGetter},
 		{"$s10Foundation13URLComponentsV16debugDescriptionSSvg", &lib.symURLComponentsDebugDescriptionGetter},
@@ -1751,6 +1817,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8URLErrorV4CodeV8rawValueSivg", &lib.symURLErrorCodeRawValueGetter},
 		{"$s10Foundation17URLResourceValuesVMa", &lib.symURLResourceValuesMetadata},
 		{"$s10Foundation17URLResourceValuesVACycfC", &lib.symURLResourceValuesInit},
+		{"$s10Foundation17URLResourceValuesV4nameSSSgvg", &lib.symURLResourceValuesNameGetter},
+		{"$s10Foundation17URLResourceValuesV4nameSSSgvs", &lib.symURLResourceValuesNameSetter},
 		{"$s10Foundation17URLResourceValuesV13localizedNameSSSgvg", &lib.symURLResourceValuesLocalizedNameGetter},
 		{"$s10Foundation17URLResourceValuesV13isRegularFileSbSgvg", &lib.symURLResourceValuesIsRegularFileGetter},
 		{"$s10Foundation17URLResourceValuesV11isDirectorySbSgvg", &lib.symURLResourceValuesIsDirectoryGetter},
@@ -1773,6 +1841,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV6volumeAA3URLVSgvg", &lib.symURLResourceValuesVolumeGetter},
 		{"$s10Foundation17URLResourceValuesV14typeIdentifierSSSgvg", &lib.symURLResourceValuesTypeIdentifierGetter},
 		{"$s10Foundation17URLResourceValuesV24localizedTypeDescriptionSSSgvg", &lib.symURLResourceValuesLocalizedTypeDescriptionGetter},
+		{"$s10Foundation17URLResourceValuesV11labelNumberSiSgvg", &lib.symURLResourceValuesLabelNumberGetter},
+		{"$s10Foundation17URLResourceValuesV11labelNumberSiSgvs", &lib.symURLResourceValuesLabelNumberSetter},
 		{"$s10Foundation17URLResourceValuesV14localizedLabelSSSgvg", &lib.symURLResourceValuesLocalizedLabelGetter},
 		{"$s10Foundation17URLResourceValuesV14fileIdentifiers6UInt64VSgvg", &lib.symURLResourceValuesFileIdentifierGetter},
 		{"$s10Foundation17URLResourceValuesV21fileContentIdentifiers5Int64VSgvg", &lib.symURLResourceValuesFileContentIdentifierGetter},
@@ -1823,6 +1893,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV18volumeCreationDateAA0F0VSgvg", &lib.symURLResourceValuesVolumeCreationDateGetter},
 		{"$s10Foundation17URLResourceValuesV22volumeURLForRemountingAA3URLVSgvg", &lib.symURLResourceValuesVolumeURLForRemountingGetter},
 		{"$s10Foundation17URLResourceValuesV16volumeUUIDStringSSSgvg", &lib.symURLResourceValuesVolumeUUIDStringGetter},
+		{"$s10Foundation17URLResourceValuesV10volumeNameSSSgvg", &lib.symURLResourceValuesVolumeNameGetter},
+		{"$s10Foundation17URLResourceValuesV10volumeNameSSSgvs", &lib.symURLResourceValuesVolumeNameSetter},
 		{"$s10Foundation17URLResourceValuesV19volumeLocalizedNameSSSgvg", &lib.symURLResourceValuesVolumeLocalizedNameGetter},
 		{"$s10Foundation17URLResourceValuesV17volumeIsEncryptedSbSgvg", &lib.symURLResourceValuesVolumeIsEncryptedGetter},
 		{"$s10Foundation17URLResourceValuesV22volumeIsRootFileSystemSbSgvg", &lib.symURLResourceValuesVolumeIsRootFileSystemGetter},
@@ -6687,6 +6759,231 @@ var planURLComponentsStringGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planURLComponentsSchemeGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV6schemeSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsSchemeSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV6schemeSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsUserGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4userSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsUserSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4userSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPasswordGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV8passwordSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPasswordSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV8passwordSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsHostGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4hostSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsHostSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4hostSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPortGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4portSiSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPortSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4portSiSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPathGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4pathSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPathSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV4pathSSvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsQueryGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV5querySSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsQuerySetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV5querySSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsFragmentGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV8fragmentSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsFragmentSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV8fragmentSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPercentEncodedUserGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV18percentEncodedUserSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPercentEncodedUserSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV18percentEncodedUserSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPercentEncodedPasswordGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPercentEncodedPasswordSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPercentEncodedHostGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV18percentEncodedHostSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPercentEncodedHostSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV18percentEncodedHostSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsEncodedHostGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV11encodedHostSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsEncodedHostSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV11encodedHostSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPercentEncodedPathGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV18percentEncodedPathSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPercentEncodedPathSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV18percentEncodedPathSSvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPercentEncodedQueryGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPercentEncodedQuerySetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPercentEncodedFragmentGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLComponentsPercentEncodedFragmentSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLComponentsHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation13URLComponentsV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
@@ -6736,6 +7033,21 @@ var planURLResourceValuesInit = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesNameGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV4nameSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesNameSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV4nameSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesLocalizedNameGetter = swiftcall.Plan{
@@ -6883,6 +7195,21 @@ var planURLResourceValuesLocalizedTypeDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV24localizedTypeDescriptionSSSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesLabelNumberGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV11labelNumberSiSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesLabelNumberSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV11labelNumberSiSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesLocalizedLabelGetter = swiftcall.Plan{
@@ -7189,6 +7516,21 @@ var planURLResourceValuesVolumeUUIDStringGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV16volumeUUIDStringSSSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesVolumeNameGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV10volumeNameSSSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLResourceValuesVolumeNameSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV10volumeNameSSSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLResourceValuesVolumeLocalizedNameGetter = swiftcall.Plan{
@@ -29373,6 +29715,619 @@ func (v *URLComponents) String() (OptionalString, error) {
 	return OptionalString{Value: text, Some: true}, nil
 }
 
+func (v *URLComponents) Scheme() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsSchemeGetter.Execute(v.lib.symURLComponentsSchemeGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetScheme(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsSchemeSetter.Execute(v.lib.symURLComponentsSchemeSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) User() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsUserGetter.Execute(v.lib.symURLComponentsUserGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetUser(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsUserSetter.Execute(v.lib.symURLComponentsUserSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) Password() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsPasswordGetter.Execute(v.lib.symURLComponentsPasswordGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetPassword(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsPasswordSetter.Execute(v.lib.symURLComponentsPasswordSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) Host() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsHostGetter.Execute(v.lib.symURLComponentsHostGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetHost(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsHostSetter.Execute(v.lib.symURLComponentsHostSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) Port() (OptionalInt, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalInt{}, err
+	}
+	result, err := planURLComponentsPortGetter.Execute(v.lib.symURLComponentsPortGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalInt{}, err
+	}
+	return OptionalIntFromTag(result.R1, result.R2), nil
+}
+
+func (v *URLComponents) SetPort(x OptionalInt) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	tag := uintptr(1)
+	if x.Some {
+		tag = 0
+	}
+	_, err := planURLComponentsPortSetter.Execute(v.lib.symURLComponentsPortSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(x.Value), Hi: tag}})
+	runtime.KeepAlive(v)
+	return err
+}
+
+func (v *URLComponents) Path() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLComponentsPathGetter.Execute(v.lib.symURLComponentsPathGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *URLComponents) SetPath(x string) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	text, err := swiftstring.FromUTF8(x)
+	if err != nil {
+		return err
+	}
+	_, err = planURLComponentsPathSetter.Execute(v.lib.symURLComponentsPathSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) Query() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsQueryGetter.Execute(v.lib.symURLComponentsQueryGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetQuery(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsQuerySetter.Execute(v.lib.symURLComponentsQuerySetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) Fragment() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsFragmentGetter.Execute(v.lib.symURLComponentsFragmentGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetFragment(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsFragmentSetter.Execute(v.lib.symURLComponentsFragmentSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) PercentEncodedUser() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsPercentEncodedUserGetter.Execute(v.lib.symURLComponentsPercentEncodedUserGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetPercentEncodedUser(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsPercentEncodedUserSetter.Execute(v.lib.symURLComponentsPercentEncodedUserSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) PercentEncodedPassword() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsPercentEncodedPasswordGetter.Execute(v.lib.symURLComponentsPercentEncodedPasswordGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetPercentEncodedPassword(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsPercentEncodedPasswordSetter.Execute(v.lib.symURLComponentsPercentEncodedPasswordSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) PercentEncodedHost() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsPercentEncodedHostGetter.Execute(v.lib.symURLComponentsPercentEncodedHostGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetPercentEncodedHost(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsPercentEncodedHostSetter.Execute(v.lib.symURLComponentsPercentEncodedHostSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) EncodedHost() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsEncodedHostGetter.Execute(v.lib.symURLComponentsEncodedHostGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetEncodedHost(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsEncodedHostSetter.Execute(v.lib.symURLComponentsEncodedHostSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) PercentEncodedPath() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLComponentsPercentEncodedPathGetter.Execute(v.lib.symURLComponentsPercentEncodedPathGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+func (v *URLComponents) SetPercentEncodedPath(x string) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	text, err := swiftstring.FromUTF8(x)
+	if err != nil {
+		return err
+	}
+	_, err = planURLComponentsPercentEncodedPathSetter.Execute(v.lib.symURLComponentsPercentEncodedPathSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) PercentEncodedQuery() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsPercentEncodedQueryGetter.Execute(v.lib.symURLComponentsPercentEncodedQueryGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetPercentEncodedQuery(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsPercentEncodedQuerySetter.Execute(v.lib.symURLComponentsPercentEncodedQuerySetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
+func (v *URLComponents) PercentEncodedFragment() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLComponentsPercentEncodedFragmentGetter.Execute(v.lib.symURLComponentsPercentEncodedFragmentGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLComponents) SetPercentEncodedFragment(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLComponentsPercentEncodedFragmentSetter.Execute(v.lib.symURLComponentsPercentEncodedFragmentSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
+}
+
 func (v *URLComponents) HashValue() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
@@ -29570,6 +30525,49 @@ func (lib *Handle) NewURLResourceValues() (*URLResourceValues, error) {
 	}
 	value.SetInitialized()
 	return &URLResourceValues{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (v *URLResourceValues) Name() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLResourceValuesNameGetter.Execute(v.lib.symURLResourceValuesNameGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLResourceValues) SetName(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLResourceValuesNameSetter.Execute(v.lib.symURLResourceValuesNameSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
 }
 
 func (v *URLResourceValues) LocalizedName() (OptionalString, error) {
@@ -30073,6 +31071,31 @@ func (v *URLResourceValues) LocalizedTypeDescription() (OptionalString, error) {
 		return OptionalString{}, err
 	}
 	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLResourceValues) LabelNumber() (OptionalInt, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalInt{}, err
+	}
+	result, err := planURLResourceValuesLabelNumberGetter.Execute(v.lib.symURLResourceValuesLabelNumberGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalInt{}, err
+	}
+	return OptionalIntFromTag(result.R1, result.R2), nil
+}
+
+func (v *URLResourceValues) SetLabelNumber(x OptionalInt) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	tag := uintptr(1)
+	if x.Some {
+		tag = 0
+	}
+	_, err := planURLResourceValuesLabelNumberSetter.Execute(v.lib.symURLResourceValuesLabelNumberSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(x.Value), Hi: tag}})
+	runtime.KeepAlive(v)
+	return err
 }
 
 func (v *URLResourceValues) LocalizedLabel() (OptionalString, error) {
@@ -30922,6 +31945,49 @@ func (v *URLResourceValues) VolumeUUIDString() (OptionalString, error) {
 		return OptionalString{}, err
 	}
 	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLResourceValues) VolumeName() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	result, err := planURLResourceValuesVolumeNameGetter.Execute(v.lib.symURLResourceValuesVolumeNameGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+func (v *URLResourceValues) SetVolumeName(x OptionalString) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var text swiftstring.String
+	if x.Some {
+		var err error
+		text, err = swiftstring.FromUTF8(x.Value)
+		if err != nil {
+			return err
+		}
+	}
+	_, err := planURLResourceValuesVolumeNameSetter.Execute(v.lib.symURLResourceValuesVolumeNameSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Arg{Kind: swiftcall.KindInt, Lo: uintptr(text.CountAndFlags), Hi: text.Object}})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, text.Release())
+	}
+	return err
 }
 
 func (v *URLResourceValues) VolumeLocalizedName() (OptionalString, error) {
@@ -35042,7 +36108,6 @@ func (v *UUID) Close() error {
 //	encodePredicateExpressionIfPresent: generic-runtime: conformance requirement T : Foundation.PredicateExpression; no witness table is acquired
 //	encodePredicateExpressionIfPresent: generic-runtime: conformance requirement T : Foundation.PredicateExpression; no witness table is acquired
 //	encodePredicateExpressionIfPresent: generic-runtime: conformance requirement T : Foundation.PredicateExpression; no witness table is acquired
-//	encodedHost: property accessor is unresolved or unsupported
 //	encodingConfiguration: metatype-self: static property of protocol AttributeScope; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them
 //	encodingConfiguration: metatype-self: static property of protocol EncodingConfigurationProviding; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them
 //	encodingConfiguration: unsupported-shape: member of extension Foundation.AttributeScope; extension target is a protocol; witness and conforming-self dispatch are unmeasured
@@ -35359,7 +36424,6 @@ func (v *UUID) Close() error {
 //	fractionLength: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	fractional: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.SecondFraction; extension target is missing or ambiguous
 //	fractionalPartDisplay: unsupported-shape: member of extension Swift.Duration; nested extension
-//	fragment: property accessor is unresolved or unsupported
 //	fragment: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	fragment: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	france: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -35791,7 +36855,6 @@ func (v *UUID) Close() error {
 //	hiragana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	honduras: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hongKong: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	host: property accessor is unresolved or unsupported
 //	host: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	host: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	hour: property accessor is unresolved or unsupported
@@ -36125,7 +37188,6 @@ func (v *UUID) Close() error {
 //	kuwait: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	kyrgyz: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	kyrgyzstan: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	labelNumber: property accessor is unresolved or unsupported
 //	language: unsupported property type
 //	languageCode: property accessor is unresolved or unsupported
 //	languageCode: unsupported property type
@@ -36499,7 +37561,6 @@ func (v *UUID) Close() error {
 //	name: metatype-self: static property of protocol AttributedStringKey; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them
 //	name: property accessor is unresolved or unsupported
 //	name: property accessor is unresolved or unsupported
-//	name: property accessor is unresolved or unsupported
 //	name: result type "Foundation.Notification.Name": type "Foundation.Notification.Name" has no measured Go lowering
 //	name: result type "Foundation.Notification.Name": type "Foundation.Notification.Name" has no measured Go lowering
 //	name: result type "Foundation.Notification.Name": type "Foundation.Notification.Name" has no measured Go lowering
@@ -36773,11 +37834,9 @@ func (v *UUID) Close() error {
 //	parseStrategy: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance
 //	partOfSpeech: unsupported property type
 //	pashto: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	password: property accessor is unresolved or unsupported
 //	password: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	password: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	path: Go name Path is already declared on receiver URL; the method cannot be named without shadowing it
-//	path: property accessor is unresolved or unsupported
 //	path: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	path: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	pattern: unsupported-shape: member of extension Swift.Duration; nested extension
@@ -36796,13 +37855,7 @@ func (v *UUID) Close() error {
 //	percent: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	percent: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
 //	percent: unsupported-shape: member of extension Foundation.ParseableFormatStyle; extension has where clause
-//	percentEncodedFragment: property accessor is unresolved or unsupported
-//	percentEncodedHost: property accessor is unresolved or unsupported
-//	percentEncodedPassword: property accessor is unresolved or unsupported
-//	percentEncodedPath: property accessor is unresolved or unsupported
-//	percentEncodedQuery: property accessor is unresolved or unsupported
 //	percentEncodedQueryItems: unsupported property type
-//	percentEncodedUser: property accessor is unresolved or unsupported
 //	performAsCurrent: generic: generic signature
 //	persian: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	person: generic: generic signature
@@ -36821,7 +37874,6 @@ func (v *UUID) Close() error {
 //	policyLimit: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	policyStatic: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	polish: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	port: property accessor is unresolved or unsupported
 //	port: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	port: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	portugal: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -36887,7 +37939,6 @@ func (v *UUID) Close() error {
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
 //	quarterSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	query: property accessor is unresolved or unsupported
 //	query: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	query: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	queryItems: unsupported property type
@@ -37177,7 +38228,6 @@ func (v *UUID) Close() error {
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
-//	scheme: property accessor is unresolved or unsupported
 //	scheme: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	scheme: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	script: unsupported property type
@@ -37578,7 +38628,6 @@ func (v *UUID) Close() error {
 //	url: unsupported-shape: member of extension _StringProcessing.RegexComponent; extension target is foreign module
 //	uruguay: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	usage: generic: generic signature
-//	user: property accessor is unresolved or unsupported
 //	user: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	user: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	userActivityConnectionUnavailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
@@ -37652,7 +38701,6 @@ func (v *UUID) Close() error {
 //	visibility: generic: generic signature
 //	vmOpsThreshold: unsupported-shape: parent type __DataStorage is not client-visible
 //	volumeIdentifier: unsupported property type
-//	volumeName: property accessor is unresolved or unsupported
 //	wallisFutuna: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	weather: generic: generic signature
 //	week: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous

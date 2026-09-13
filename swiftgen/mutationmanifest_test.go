@@ -946,6 +946,7 @@ var mutationManifest = []manifestEntry{
 // ordinary command's budget is the ten-minute default, and a regenerate-and-
 // child-test case costs seconds to tens of seconds each.
 var untaggedTeethAllowlist = map[string]string{
+	"TestFoundationURLTextSetters":                 "one unmutated Foundation consumer with 110 setter comparisons, 18 closed guards and calibrated ownership loops; measured 34.485s under parallel load",
 	"TestFoundationURLEquality":                    "one small URL consumer: native two-operand semantic oracle, handle guards, differential and one semantic mutation; measured 51s under parallel host load",
 	"TestURLPercentEncodedMethods":                 "one small Foundation consumer: native differential plus two semantic controls; 6.58s before parallel host load, 60.33s under load",
 	"TestFoundationURLHomeDirectoryOptionalResult": "one small Foundation consumer: some/none differential, allocator balance and one safe semantic control; 34.37s under parallel host load",
@@ -1456,6 +1457,7 @@ type blindTest struct {
 // adding a blind arm is red, removing one is red, and a new blind test is red
 // -- and each entry is a worklist item that says what shape has to be read.
 var blindTests = map[string]blindTest{
+	"TestFoundationURLTextSetterMutationTeeth":         {4, "positional table: three semantic setter mutations and one null control, each completes 110 comparisons and 18 guards"},
 	"TestV1FoundationURLDirectoryRelativeTo":           {2, "positional table: invert isDirectory or omit the base; both must cause a value mismatch after 12 comparisons and three guards"},
 	"TestFoundationURLSetResourceValues":               {10, "positional arms mutate the generated resource-values caller: six semantic controls, three unscreened controls, and one null control"},
 	"TestAexThrowingInitTeeth":                         {7, "positional []struct{name, mutated}: seven rewrites of the throwing-initializer thunk, struct and class"},

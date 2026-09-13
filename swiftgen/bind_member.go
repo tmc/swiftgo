@@ -207,6 +207,16 @@ func settableGoType(goResult string) bool {
 	return false
 }
 
+// urlSetter reports the two-word setter shapes measured against Foundation.
+// String setters consume their argument; scalar optionals carry a separate tag.
+// Keep admission within the URL family until other receivers have witnesses.
+func urlSetter(module, nominal, typ string) bool {
+	if module != "Foundation" || (nominal != "URLComponents" && nominal != "URLResourceValues") {
+		return false
+	}
+	return typ == "string" || typ == "OptionalString" || typ == "OptionalInt"
+}
+
 // propertyGoTypeSupported reports whether the property result has a lowering.
 func propertyGoTypeSupported(goResult string) bool {
 	switch goResult {
@@ -290,9 +300,10 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	// one getter result. A mutable Int64 property would also need its setter
 	// parameter rendered as int64; keep that distinct shape refused. A
 	// Float setter is measured (TestTypeLowerProperties) and admitted, and
-	// so is a Bool? setter: see the strip list below for why that one
-	// optional and no other.
-	if !settableGoType(goResult) && hasSetter {
+	// so is a Bool? setter. URL-family String and Int? setters have
+	// separate ownership and two-word placement witnesses.
+	measuredURLSetter := urlSetter(module, nominal, goResult) && !isClass && !isEnum
+	if !settableGoType(goResult) && !measuredURLSetter && hasSetter {
 		return PropertyBinding{}, "a setter on a " + goResult + " property is unmeasured"
 	}
 	if !hasGetter {
@@ -352,36 +363,15 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 	if s, ok := g.propertyArrayShape(d.Results[0]); ok {
 		pb.arrayShape = s
 	}
-	if isEnum || goResult == "string" || goResult == "int64" || goResult == "int32" || goResult == "int16" || goResult == "int8" || goResult == "uint" || goResult == "uint64" || goResult == "uint32" || goResult == "uint16" || goResult == "uint8" || goResult == "OptionalInt" || goResult == "OptionalInt64" || goResult == "OptionalUint64" || goResult == "OptionalString" || goResult == "OptionalFloat64" || goResult == "OptionalFloat32" {
-		// Setters for unmeasured scalar widths stay unmeasured, and so
-		// does a setter taking an optional whose payload fills its own
-		// word: what the getter answers in two result registers the
-		// setter takes in x0 and x1, and that half has not been
-		// measured. An enum setter takes the case index in x0, which is
-		// not measured either.
-		//
-		// Swift.Bool? is off this list, and it is off it because it is
-		// not that shape. Its getter answers ONE word, decoded by
-		// OptionalBoolFromSpare, and its setter takes ONE word.
-		// Measured caller-side on the shipped Foundation: three
-		// constant callers of Foundation.URLResourceValues.isHidden
-		// compile to `mov x20, x0 ; mov w0, #1` for true, `#0` for
-		// false and `#2` for nil, with nothing in x1 and no retain of
-		// the argument. That is the same spare-byte encoding
-		// OptionalBoolFromSpare reads, taken in the other direction.
-		//
-		// Swift.String? deliberately stays refused even though it is
-		// also two-word-free on the setter side, because its ownership
-		// differs: the caller of the name setter calls
-		// swift_bridgeObjectRetain on the object word before the
-		// branch, so that setter takes its argument at +1 while a
-		// method argument is +0. Admitting it here with the +0 emitter
-		// would leak or double-free.
+	if !settableGoType(goResult) && !measuredURLSetter {
 		pb.HasSetter, pb.Setter, hasSetter = false, "", false
 	}
+
 	if hasSetter {
 		setterArg := swiftcall.ArgSpec{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}
 		switch goResult {
+		case "string", "OptionalString", "OptionalInt":
+			setterArg.Count = 2
 		case "float64":
 			setterArg.Kind = swiftcall.KindFloat
 		case "float32":
