@@ -6,6 +6,18 @@ The remaining hash-value identity is:
 Foundation.URL.ParseStrategy.hashValue.getter
 ```
 
+There is a second census identity for the same Swift accessor:
+
+```text
+Foundation.ext:URL.ParseStrategy.hashValue.getter
+```
+
+It is refused separately as `unsupported-shape: member of extension
+Foundation.URL.ParseStrategy; nested extension`. The first row is the
+type-scope declaration and the second is the extension-scope declaration;
+neither is a second ABI or a second hash algorithm. The direct symbol and
+convention below apply to the shared accessor.
+
 The census reason is `property accessor is unresolved or unsupported`. The
 direct symbol is
 `$s10Foundation3URLV13ParseStrategyV9hashValueSivg`, with SIL convention:
@@ -28,4 +40,3 @@ requires a ParseStrategy witness. A future wrapper needs a qualified strategy
 constructor, owned resilient storage, same-library/closed controls, in-process
 hash/equality controls, and a negative symbol-target mutant. No implementation
 is landed here.
-
