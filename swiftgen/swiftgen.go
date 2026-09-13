@@ -701,6 +701,8 @@ func (r ReceiverBinding) primaryConstructor() string {
 
 // A MethodBinding is one method emitted on a receiver wrapper.
 type MethodBinding struct {
+	// URLResourceKeys selects the qualified Foundation Set argument route.
+	URLResourceKeys bool
 	// GoName is the Go method name. It is unique within the receiver, which
 	// SwiftName is not: an overload set is one Swift name and several
 	// signatures, and Go has no overloading to spend on it. See

@@ -948,6 +948,9 @@ func closureCallArgs(bind Binding, k int, fn string) string {
 // taken across the rows; a differential that only ever saw the success
 // branch would agree with a binding that never read x21.
 func receiverMethodSampleSwift(receiver ReceiverBinding, method MethodBinding, row, i int) string {
+	if method.URLResourceKeys {
+		return "[.isDirectoryKey]"
+	}
 	typ := method.Params[i]
 	if method.Throws && (typ == "int" || typ == "int64") {
 		return strconv.Itoa(throwSampleInt(row, i))
@@ -956,6 +959,9 @@ func receiverMethodSampleSwift(receiver ReceiverBinding, method MethodBinding, r
 }
 
 func receiverMethodSampleGo(receiver ReceiverBinding, method MethodBinding, row, i int) string {
+	if method.URLResourceKeys {
+		return "[]string{\"NSURLIsDirectoryKey\"}"
+	}
 	typ := method.Params[i]
 	if method.Throws && (typ == "int" || typ == "int64") {
 		return strconv.Itoa(throwSampleInt(row, i))

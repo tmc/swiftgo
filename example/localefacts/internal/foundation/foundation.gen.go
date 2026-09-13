@@ -20,6 +20,7 @@ import (
 
 	"github.com/tmc/swiftgo/swiftarray"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swifthashed"
 	"github.com/tmc/swiftgo/swiftruntime"
 	"github.com/tmc/swiftgo/swiftstring"
 )
@@ -262,6 +263,7 @@ type Handle struct {
 	symOwnedMetadataURLErrorCode                                                                                                    uintptr
 	symOwnedMetadataURLFormatStyleComponentDisplayOption                                                                            uintptr
 	symOwnedMetadataURLFormatStyleHostDisplayOption                                                                                 uintptr
+	symOwnedMetadataURLResourceValues                                                                                               uintptr
 	symTermOfAddressNeutral                                                                                                         uintptr
 	symTermOfAddressFeminine                                                                                                        uintptr
 	symTermOfAddressMasculine                                                                                                       uintptr
@@ -819,6 +821,7 @@ type Handle struct {
 	symURLRemoveAllCachedResourceValues                                                                                             uintptr
 	symURLResolveSymlinksInPath                                                                                                     uintptr
 	symURLResolvingSymlinksInPath                                                                                                   uintptr
+	symURLResourceValues                                                                                                            uintptr
 	symURLSetResourceValues                                                                                                         uintptr
 	symURLStandardize                                                                                                               uintptr
 	symURLStartAccessingSecurityScopedResource                                                                                      uintptr
@@ -1190,6 +1193,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symOwnedMetadataURLErrorCode},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleComponentDisplayOption},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleHostDisplayOption},
+		{"$s10Foundation17URLResourceValuesVMa", &lib.symOwnedMetadataURLResourceValues},
 		{"$s10Foundation13TermOfAddressV7neutralACvgZ", &lib.symTermOfAddressNeutral},
 		{"$s10Foundation13TermOfAddressV8feminineACvgZ", &lib.symTermOfAddressFeminine},
 		{"$s10Foundation13TermOfAddressV9masculineACvgZ", &lib.symTermOfAddressMasculine},
@@ -1747,6 +1751,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV29removeAllCachedResourceValuesyyF", &lib.symURLRemoveAllCachedResourceValues},
 		{"$s10Foundation3URLV21resolveSymlinksInPathyyF", &lib.symURLResolveSymlinksInPath},
 		{"$s10Foundation3URLV23resolvingSymlinksInPathACyF", &lib.symURLResolvingSymlinksInPath},
+		{"$s10Foundation3URLV14resourceValues7forKeysAA011URLResourceD0VShySo16NSURLResourceKeyaG_tKF", &lib.symURLResourceValues},
 		{"$s10Foundation3URLV17setResourceValuesyyAA011URLResourceE0VKF", &lib.symURLSetResourceValues},
 		{"$s10Foundation3URLV11standardizeyyF", &lib.symURLStandardize},
 		{"$s10Foundation3URLV36startAccessingSecurityScopedResourceSbyF", &lib.symURLStartAccessingSecurityScopedResource},
@@ -2646,6 +2651,11 @@ var planOwnedMetadataURLFormatStyleComponentDisplayOption = swiftcall.Plan{
 
 var planOwnedMetadataURLFormatStyleHostDisplayOption = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataURLResourceValues = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -6549,6 +6559,17 @@ var planURLResolvingSymlinksInPath = swiftcall.Plan{
 	Self:           swiftcall.SelfPointer,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValues = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV14resourceValues7forKeysAA011URLResourceD0VShySo16NSURLResourceKeyaG_tKF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planURLSetResourceValues = swiftcall.Plan{
@@ -28892,6 +28913,50 @@ func (v *URL) ResolvingSymlinksInPath() (*URL, error) {
 	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
+// ResourceValues reads raw resource keys. The caller owns the result and must Close it.
+// Unknown keys are passed through to Foundation.
+func (v *URL) ResourceValues(keys []string) (*URLResourceValues, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	var out *URLResourceValues
+	err := swiftruntime.WithAutoreleasePool(func() error {
+		set, err := swifthashed.NewURLResourceKeySet(keys)
+		if err != nil {
+			return err
+		}
+		defer set.Close()
+		meta, err := planOwnedMetadataURLResourceValues.Execute(v.lib.symOwnedMetadataURLResourceValues, 0, 0, nil)
+		if err != nil {
+			return err
+		}
+		typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+		if err != nil {
+			return err
+		}
+		value, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			return err
+		}
+		result, err := planURLResourceValues.Execute(v.lib.symURLResourceValues, uintptr(v.value.Pointer()), uintptr(value.Pointer()), []swiftcall.Arg{swiftcall.Int(set.Word())})
+		runtime.KeepAlive(v)
+		if err != nil {
+			value.Discard()
+			return err
+		}
+		if result.Err != 0 {
+			value.Discard()
+			thrown := swiftruntime.ExtractError(result.Err)
+			v.lib.runtime.ErrorRelease(result.Err)
+			return thrown
+		}
+		value.SetInitialized()
+		out = &URLResourceValues{lib: v.lib, gen: v.lib.gen, value: value}
+		return nil
+	})
+	return out, err
+}
+
 // SetResourceValues calls URL.setResourceValues(_:).
 // It is a MUTATING method: the self register carries the address of
 // this value's own storage and the callee writes through it, so the
@@ -38176,7 +38241,6 @@ func (v *UUID) Close() error {
 //	resourceShortage: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	resourceUnavailable: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	resourceValues: parameter 0 has type "Swift.Set<Foundation.URLResourceKey>": set element Foundation.URLResourceKey: type "Foundation.URLResourceKey" is not one swifthashed can build
-//	resourceValues: receiver method is ambiguous or unsupported
 //	rhs: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	rhs: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	rhs: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension

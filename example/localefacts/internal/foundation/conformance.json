@@ -3270,6 +3270,13 @@
       ]
     },
     {
+      "index": 5025,
+      "identity": "Foundation.URL.resourceValues:forKeys=Swift.Set\u003cFoundation.URLResourceKey\u003e#false-\u003eFoundation.URLResourceValues",
+      "symbols": [
+        "$s10Foundation3URLV14resourceValues7forKeysAA011URLResourceD0VShySo16NSURLResourceKeyaG_tKF"
+      ]
+    },
+    {
       "index": 5027,
       "identity": "Foundation.URL.removeAllCachedResourceValues",
       "symbols": [
@@ -47397,16 +47404,6 @@
       "reason": "generic: generic signature",
       "receiver_reasons": [
         "generic: generic signature",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5025,
-      "identity": "Foundation.URL.resourceValues:forKeys=Swift.Set\u003cFoundation.URLResourceKey\u003e#false-\u003eFoundation.URLResourceValues",
-      "name": "resourceValues",
-      "reason": "receiver method is ambiguous or unsupported",
-      "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },

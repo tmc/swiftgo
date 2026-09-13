@@ -17,17 +17,17 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 694,
-		"refused": 6042
+		"accepted": 695,
+		"refused": 6041
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "d5e6a7846e8521edc60480026342713d8d1cb983c02b1390373ae9701d7df307"
+			"sha256": "d677208713f5e2067db5aa82742debf8db7914377ff32bd3f547f0b49d0d7586"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "40b04e0aef0e0a2e9f289267a43aaaa4356e52999c948f2608e7525493ce07a6"
+			"sha256": "5103312aa908ac7feda1151d99fe0cd95ae141f4ebd7de83d91b112505eb4c19"
 		},
 		{
 			"name": "foundation.gen_test.go",
@@ -380,6 +380,10 @@
 			]
 		},
 		{
+			"capability": "hashed",
+			"runtime": "github.com/tmc/swiftgo/swifthashed"
+		},
+		{
 			"capability": "receiver",
 			"runtime": "github.com/tmc/swiftgo/swiftruntime",
 			"symbols": [
@@ -630,6 +634,7 @@
 				"$s10Foundation3URLV14absoluteStringSSvg",
 				"$s10Foundation3URLV14pathComponentsSaySSGvg",
 				"$s10Foundation3URLV14relativeStringSSvg",
+				"$s10Foundation3URLV14resourceValues7forKeysAA011URLResourceD0VShySo16NSURLResourceKeyaG_tKF",
 				"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 				"$s10Foundation3URLV16debugDescriptionSSvg",
 				"$s10Foundation3URLV16hasDirectoryPathSbvg",

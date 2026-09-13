@@ -666,6 +666,9 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string, 
 		// it recurred here when Int? was admitted through
 		// receiverParams while this still asked receiverGoType.
 		t, ok := valueChainParamType(p.Type)
+		if !ok && module == "Foundation" && p.Type == urlResourceKeySet && types[i] == "[]string" {
+			t, ok = "[]string", true
+		}
 		if !ok {
 			t, ok = receiverParamType(p.Type)
 		}

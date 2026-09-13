@@ -1914,6 +1914,13 @@ func bindingUsesHashed(bind Binding) bool {
 // packageUsesHashed reports whether any binding moves a Dictionary or a Set,
 // and so needs the swifthashed import.
 func packageUsesHashed(res *Result) bool {
+	for _, r := range res.Receivers {
+		for _, m := range r.Methods {
+			if m.URLResourceKeys {
+				return true
+			}
+		}
+	}
 	for _, bind := range res.Bound {
 		if bindingUsesHashed(bind) {
 			return true

@@ -258,6 +258,9 @@ func valueChainPlacements(params []string) []swiftcall.ArgSpec {
 // nor a resilient struct of this module, and any declaration whose symbol does
 // not resolve.
 func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
+	if m, ok := g.urlResourceValuesMethodBinding(d, gr, goName); ok {
+		return m, true
+	}
 	params, labels, ok := g.valueChainParams(d.Params)
 	if !ok {
 		return MethodBinding{}, false
@@ -805,6 +808,10 @@ func ownedPropertiesUse(res *Result, types ...string) bool {
 // error. A buffer of zeroes is not a value, and destroying one hands the
 // witness a null reference.
 func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver ReceiverBinding, method MethodBinding, self string) {
+	if method.URLResourceKeys {
+		g.emitURLResourceValuesMethod(b, receiver, method, self)
+		return
+	}
 	typeName := receiver.GoName
 	fmt.Fprintf(b, "// %s calls %s.%s(%s).\n", method.GoName, receiver.TypeName, method.SwiftName, swiftSelector(method.Labels))
 	if method.Mutating {
