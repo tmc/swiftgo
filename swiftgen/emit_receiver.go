@@ -585,7 +585,7 @@ func generatedTestUsesErrors(bound []Binding, receivers []ReceiverBinding) bool 
 // It returns the binding and the Go argument list for sample row 0.
 func plainBinding(bound []Binding) (Binding, string, bool) {
 	for _, bind := range bound {
-		if bind.Result == "" || bindingHasResilientParam(bind) {
+		if bind.Result == "" || bind.bookmarkRead || bindingHasResilientParam(bind) {
 			continue
 		}
 		_, goArgs := sampleArgs(bind, 0)

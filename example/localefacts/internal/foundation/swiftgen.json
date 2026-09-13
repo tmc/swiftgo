@@ -17,13 +17,17 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 708,
-		"refused": 6028
+		"accepted": 709,
+		"refused": 6027
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "ce04ae6a372969f10cf6918ba89e0b57ef4422fdce81e59ca5d92c78f149ac79"
+			"sha256": "703fac9cd75be37b3dae0c45a8a5f948ea572d1fdedbb0a98c79c893856fabc0"
+		},
+		{
+			"name": "foundation.bookmark_read_test.go",
+			"sha256": "41ae562956c63be67ad73a9c088a4310d4fe12118fe4117c6b7987f37f57a2a4"
 		},
 		{
 			"name": "foundation.bookmark_test.go",
@@ -31,7 +35,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "4c9f53cc27881cd875a18a3363e34c6aa48e85bc187c596cc7b8eb736f140bc7"
+			"sha256": "c20c4f209492d406b8628074313996ef328581c3b66a945c474dd6e06fd438f6"
 		},
 		{
 			"name": "foundation.gen_test.go",
@@ -264,6 +268,7 @@
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV16omitIfHTTPFamilyAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV5neverAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV6alwaysAGvgZ",
+				"$s10Foundation3URLV12bookmarkData14withContentsOfAA0D0VAC_tKFZ",
 				"$s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ",
 				"$s10Foundation3URLV13homeDirectoryACvgZ",
 				"$s10Foundation3URLV13userDirectoryACvgZ",

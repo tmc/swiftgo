@@ -170,6 +170,10 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		emitBookmarkWrite(b)
 		return
 	}
+	if bind.bookmarkRead {
+		emitBookmarkRead(b)
+		return
+	}
 	names := paramNames(len(bind.Params))
 
 	if len(bind.Substitution) > 0 {

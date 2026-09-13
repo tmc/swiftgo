@@ -3305,6 +3305,13 @@
       ]
     },
     {
+      "index": 5033,
+      "identity": "Foundation.URL.bookmarkData:withContentsOf=Foundation.URL#false-\u003eFoundation.Data",
+      "symbols": [
+        "$s10Foundation3URLV12bookmarkData14withContentsOfAA0D0VAC_tKFZ"
+      ]
+    },
+    {
       "index": 5034,
       "identity": "Foundation.URL.startAccessingSecurityScopedResource-\u003eSwift.Bool",
       "symbols": [
@@ -47533,17 +47540,6 @@
       "reason": "parameter 0 has type \"Swift.Set\u003cFoundation.URLResourceKey\u003e\": set element Foundation.URLResourceKey: type \"Foundation.URLResourceKey\" is not one swifthashed can build",
       "receiver_reasons": [
         "parameter 0 has type \"Swift.Set\u003cFoundation.URLResourceKey\u003e\": set element Foundation.URLResourceKey: type \"Foundation.URLResourceKey\" is not one swifthashed can build",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
-      ]
-    },
-    {
-      "index": 5033,
-      "identity": "Foundation.URL.bookmarkData:withContentsOf=Foundation.URL#false-\u003eFoundation.Data",
-      "name": "bookmarkData",
-      "reason": "parameter 0 type URL: initializer parameter \"fileURLWithPath\" has no matching readable integer property",
-      "receiver_reasons": [
-        "parameter 0 type URL: initializer parameter \"fileURLWithPath\" has no matching readable integer property",
         "receiver parent has inheritance or conformance",
         "metatype-self: static method; self is type metadata, which is not obtained"
       ]

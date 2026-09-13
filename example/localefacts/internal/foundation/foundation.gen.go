@@ -457,6 +457,7 @@ type Handle struct {
 	symTimeZoneCurrent                                                                                                              uintptr
 	symTimeZoneAutoupdatingCurrent                                                                                                  uintptr
 	symURLWriteBookmarkData                                                                                                         uintptr
+	symURLBookmarkDataWithContentsOf                                                                                                uintptr
 	symURLEquals                                                                                                                    uintptr
 	symURLCurrentDirectory                                                                                                          uintptr
 	symURLHomeDirectory                                                                                                             uintptr
@@ -1414,6 +1415,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8TimeZoneV7currentACvgZ", &lib.symTimeZoneCurrent},
 		{"$s10Foundation8TimeZoneV19autoupdatingCurrentACvgZ", &lib.symTimeZoneAutoupdatingCurrent},
 		{"$s10Foundation3URLV17writeBookmarkData_2toyAA0E0V_ACtKFZ", &lib.symURLWriteBookmarkData},
+		{"$s10Foundation3URLV12bookmarkData14withContentsOfAA0D0VAC_tKFZ", &lib.symURLBookmarkDataWithContentsOf},
 		{"$s10Foundation3URLV2eeoiySbAC_ACtFZ", &lib.symURLEquals},
 		{"$s10Foundation3URLV16currentDirectoryACyFZ", &lib.symURLCurrentDirectory},
 		{"$s10Foundation3URLV13homeDirectoryACvgZ", &lib.symURLHomeDirectory},
@@ -4005,6 +4007,15 @@ var planURLWriteBookmarkData = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
+}
+
+var planURLBookmarkDataWithContentsOf = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV12bookmarkData14withContentsOfAA0D0VAC_tKFZ",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 	Throws: true,
 }
 
@@ -17645,6 +17656,58 @@ func (lib *Handle) dataArgument(data *Data) (*swiftruntime.ManagedValue, swiftca
 	copy.SetInitialized()
 	words := *(*[2]uintptr)(copy.Pointer())
 	return copy, swiftcall.Arg{Lo: words[0], Hi: words[1], Kind: swiftcall.KindInt}, nil
+}
+
+// URLBookmarkDataWithContentsOf reads the bookmark data stored at url.
+// The caller owns the returned Data and must Close it.
+func (lib *Handle) URLBookmarkDataWithContentsOf(url *URL) (*Data, error) {
+	var data *Data
+	err := swiftruntime.WithAutoreleasePool(func() error {
+		var err error
+		data, err = lib.readBookmarkData(url)
+		return err
+	})
+	return data, err
+}
+
+func (lib *Handle) readBookmarkData(url *URL) (*Data, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	if err := url.check(lib); err != nil {
+		return nil, err
+	}
+	meta, err := planDataMetadata.Execute(lib.symDataMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	if layout := typ.Layout(); layout.Size != 16 || layout.Alignment > 8 {
+		return nil, fmt.Errorf("bookmark data result: unexpected layout %v", layout)
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(url.value.Pointer()))}
+	result, err := planURLBookmarkDataWithContentsOf.Execute(lib.symURLBookmarkDataWithContentsOf, 0, 0, args)
+	runtime.KeepAlive(url)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	if result.Err != 0 {
+		value.Discard()
+		thrown := swiftruntime.ExtractError(result.Err)
+		lib.runtime.ErrorRelease(result.Err)
+		return nil, fmt.Errorf("read bookmark data: %w", thrown)
+	}
+	*(*[2]uintptr)(value.Pointer()) = [2]uintptr{result.R1, result.R2}
+	value.SetInitialized()
+	return &Data{lib: lib, gen: lib.gen, value: value}, nil
 }
 
 // URLEquals calls the static method Foundation.URL.==.
@@ -36054,7 +36117,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	binding: generic: generic signature
 //	bodo: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	bolivia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	bookmarkData: parameter 0 type URL: initializer parameter "fileURLWithPath" has no matching readable integer property
 //	bookmarkData: receiver method is ambiguous or unsupported
 //	bosniaHerzegovina: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	botswana: emit-into-client: body is emitted into the client; no ABI symbol exists to call

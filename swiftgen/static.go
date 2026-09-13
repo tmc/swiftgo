@@ -105,6 +105,9 @@ func (g *Generator) bindStaticMethod(d *swiftinterface.Decl) (Binding, string) {
 	if binding, why, ok := g.bindBookmarkWrite(d, context); ok {
 		return binding, why
 	}
+	if binding, why, ok := g.bindBookmarkRead(d, context); ok {
+		return binding, why
+	}
 	return g.bindFunction(d, context)
 }
 
