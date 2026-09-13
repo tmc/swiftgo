@@ -9,7 +9,7 @@ Foundation.URL.FormatStyle.HostDisplayOption.encode:to=any Swift.Encoder#false
 Foundation.URL.FormatStyle.HostDisplayOption.init(from: any Swift.Decoder)
 ```
 
-The census reason for each is `receiver method is ambiguous or unsupported`.
+The two `encode(to:)` rows are refused as `receiver method is ambiguous or unsupported`. The two `init(from:)` rows are refused as `initializer is ambiguous or unsupported`.
 The exact SIL conventions separate the existential and result directions:
 
 ```text
