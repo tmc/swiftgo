@@ -29,7 +29,7 @@ without them.
 | | |
 |---|---|
 | Priority | **P3** — low value as a feature, high value as plumbing |
-| Status | TODO |
+| Status | DONE — bounded Foundation URL and URLComponents operators are implemented and qualified; the general resilient-struct parameter expansion remains intentionally out of scope. |
 | Effort | M |
 | Risk | Low-to-moderate. Two refusal strings move (five pinned consumers). |
 | Depends on | `7a55cfa` (the `@in_guaranteed` argument word), landed |
@@ -38,7 +38,7 @@ without them.
 
 The feature is small: `URL == URL` in Go. The *plumbing* is the point.
 
-At `b379dee` two things block it, and neither is about equality:
+At the original baseline two things blocked it, and neither was about equality:
 
 1. **Operator names have no Go spelling.** `goIdentifier`
    (`swiftgen/plan.go:144`) rejects any name with a non-letter rune, so `==`
@@ -227,7 +227,7 @@ where `rel = URL(string: "b", relativeTo: URL(string: "http://a/")!)` and
 This pair is the differential oracle. An implementation that compares
 `absoluteString` — the obvious wrong shortcut — passes every naive test and
 fails exactly here. `hashValue` is already bound and already distinguishes the
-pair, so today swiftgo has a correct **inequality** test and no equality test.
+pair, and the landed URL/URLComponents equality gates now exercise that distinction.
 
 ## Commands you will need
 
