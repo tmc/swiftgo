@@ -262,6 +262,10 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		return m, true
 	}
 	params, labels, ok := g.valueChainParams(d.Params)
+	queryItems := g.urlQueryMethod(d)
+	if queryItems {
+		params, labels, ok = []string{"[]*URLQueryItem"}, []string{"queryItems"}, true
+	}
 	if !ok {
 		return MethodBinding{}, false
 	}
@@ -280,7 +284,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 			return MethodBinding{}, false
 		}
 	}
-	if d.IsAsync || d.IsStatic || d.Scope != swiftinterface.ScopeType {
+	if d.IsAsync || d.IsStatic || (d.Scope != swiftinterface.ScopeType && !queryItems) {
 		return MethodBinding{}, false
 	}
 	// Throwing is admitted on the Void path ONLY. A throwing call that also
@@ -355,6 +359,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		Params: params, Labels: labels, Result: goResult,
 		ManglingModule: module,
 		Mutating:       d.IsMutating,
+		FromExtension:  d.Scope == swiftinterface.ScopeExtension,
 		Throws:         d.IsThrows,
 		Plan: swiftcall.Plan{
 			Symbol: symbol,
@@ -829,6 +834,11 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 		fmt.Fprintf(b, "// into storage sized from that type's own value witness table. The\n")
 		fmt.Fprintf(b, "// caller owns the answer and must Close it.\n")
 	}
+	for _, param := range method.Params {
+		if param == "[]*URLQueryItem" {
+			b.WriteString("// It copies and borrows the query-item array for the call. The caller keeps\n// ownership of every input item. A nil slice is an empty array.\n")
+		}
+	}
 	fmt.Fprintf(b, "// Its symbol is mangled in module %s.\n", method.ManglingModule)
 
 	fmt.Fprintf(b, "func (v *%s) %s(", typeName, method.GoName)
@@ -854,6 +864,8 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 	for i, typ := range method.Params {
 		name := fmt.Sprintf("a%d", i)
 		switch typ {
+		case "[]*URLQueryItem":
+			fmt.Fprintf(b, "\tqueryArray, err := v.lib.makeQueryItems(%s)\n\tif err != nil {%serr}\n\tdefer func(){_ = queryArray.Release()}()\n\targs=append(args,swiftcall.Int(queryArray.Word()))\n", name, fail)
 		case "[]byte":
 			emitRawBufferArg(b, name)
 		case "string":
@@ -892,7 +904,7 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 		// only a blank on its left declares nothing.
 		assign := ":="
 		for _, t := range method.Params {
-			if t == "string" {
+			if t == "string" || t == "[]*URLQueryItem" {
 				assign = "="
 				break
 			}

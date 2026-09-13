@@ -219,7 +219,7 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		// holds, and the throw branch hands back a box the binding
 		// releases. A non-final class's throwing method stays refused
 		// with the rest of nonFinalClassThunkMember's exclusions.
-		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || urlEncodedStringMethod(d) || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
+		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || g.urlQueryMethod(d) || urlEncodedStringMethod(d) || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
 			(!nonFinalClassThrowingMethod(d) || g.nonFinalThrowingMethodAdmitted(d)) && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}

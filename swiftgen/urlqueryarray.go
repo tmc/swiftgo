@@ -24,35 +24,12 @@ func (g *Generator) queryItemsProperty(d *swiftinterface.Decl) (PropertyBinding,
 	if labels, ok := g.ReceiverInitializers["URLComponents"]; ok && len(labels) != 0 {
 		return PropertyBinding{}, false
 	}
-	constructor, components, nominal := false, false, false
-	queryGroup := receiverGroup{kind: swiftmangle.Struct, name: "URLQueryItem", manglingModule: "Foundation"}
+	components := false
 	for i := range g.Decls {
 		q := &g.Decls[i]
-		if g.urlQueryItemInitializer(q) {
-			constructor = true
-			queryGroup.inits = append(queryGroup.inits, q)
-		}
-		nominal = nominal || q.Kind == swiftinterface.KindStruct && q.Name == "URLQueryItem" && q.IsPublic && g.manglingModuleOf(q) == "Foundation"
 		components = components || q.ParentType == "URLComponents" && q.Scope == swiftinterface.ScopeType && q.Kind == swiftinterface.KindInit && len(q.Params) == 0 && !q.IsThrows && !q.IsAsync && q.InitFailability == swiftinterface.FailableNone && q.Verdict == swiftinterface.VerdictDirect
-		if q.ParentType == "URLQueryItem" && q.Scope == swiftinterface.ScopeType && q.Kind == swiftinterface.KindVar && len(q.Results) == 1 {
-			if g.manglingModuleOf(q) == "Foundation" && (q.Name == "name" && q.Results[0] == "Swift.String" || q.Name == "value" && q.Results[0] == "Swift.String?") {
-				queryGroup.properties = append(queryGroup.properties, q)
-			}
-		}
 	}
-	if !constructor || !components || !nominal {
-		return PropertyBinding{}, false
-	}
-	query, _, ok := g.buildReceiverBinding(&queryGroup)
-	if !ok {
-		return PropertyBinding{}, false
-	}
-	name, value := false, false
-	for _, p := range query.Properties {
-		name = name || p.Name == "name"
-		value = value || p.Name == "value"
-	}
-	if !name || !value {
+	if !components || !g.queryItemBindingAvailable() {
 		return PropertyBinding{}, false
 	}
 	property := swiftmangle.Property{Module: "Foundation", Nominal: "URLComponents", NominalKind: swiftmangle.Struct, Name: d.Name, Type: d.Results[0], TypeKinds: g.manglingTypeKinds("Foundation", "URLComponents", d.Results)}
@@ -74,6 +51,13 @@ func (g *Generator) queryItemsProperty(d *swiftinterface.Decl) (PropertyBinding,
 
 func packageUsesQueryItems(res *Result) bool {
 	for _, r := range res.Receivers {
+		for _, m := range r.Methods {
+			for _, p := range m.Params {
+				if p == "[]*URLQueryItem" {
+					return true
+				}
+			}
+		}
 		for _, p := range r.Properties {
 			if p.queryItems {
 				return true
@@ -135,4 +119,35 @@ func(lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem,err error)
 
 func emitQueryItemsVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, p PropertyBinding) {
 	fmt.Fprintf(b, "func swiftVerify%s%s() string {\n v,err:=lib.%s();if err!=nil {panic(err)}\n items,err:=v.%s();if err!=nil {panic(err)}\n if err:=v.Close();err!=nil {panic(err)}\n if items==nil {return \"nil\"}\n for _,item:=range items {if err:=item.Close();err!=nil {panic(err)}}\n return fmt.Sprint(len(items))\n}\n", receiver.GoName, p.GoName, receiver.primaryConstructor(), p.GoName)
+}
+
+func (g *Generator) queryItemBindingAvailable() bool {
+	constructor, nominal := false, false
+	queryGroup := receiverGroup{kind: swiftmangle.Struct, name: "URLQueryItem", manglingModule: "Foundation"}
+	for i := range g.Decls {
+		q := &g.Decls[i]
+		if g.urlQueryItemInitializer(q) {
+			constructor = true
+			queryGroup.inits = append(queryGroup.inits, q)
+		}
+		nominal = nominal || q.Kind == swiftinterface.KindStruct && q.Name == "URLQueryItem" && q.IsPublic && g.manglingModuleOf(q) == "Foundation"
+		if q.ParentType == "URLQueryItem" && q.Scope == swiftinterface.ScopeType && q.Kind == swiftinterface.KindVar && len(q.Results) == 1 {
+			if g.manglingModuleOf(q) == "Foundation" && (q.Name == "name" && q.Results[0] == "Swift.String" || q.Name == "value" && q.Results[0] == "Swift.String?") {
+				queryGroup.properties = append(queryGroup.properties, q)
+			}
+		}
+	}
+	if !constructor || !nominal {
+		return false
+	}
+	query, _, ok := g.buildReceiverBinding(&queryGroup)
+	if !ok {
+		return false
+	}
+	name, value := false, false
+	for _, p := range query.Properties {
+		name = name || p.Name == "name"
+		value = value || p.Name == "value"
+	}
+	return name && value
 }

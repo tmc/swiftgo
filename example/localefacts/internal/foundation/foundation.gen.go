@@ -806,9 +806,11 @@ type Handle struct {
 	symNewURLWithFileURLWithPathIsDirectory                                                                                         uintptr
 	symNewURLWithFileURLWithPathIsDirectoryRelativeTo                                                                               uintptr
 	symNewURLWithFileURLWithPathRelativeTo                                                                                          uintptr
+	symURLAppend                                                                                                                    uintptr
 	symURLAppendPathComponentArg0                                                                                                   uintptr
 	symURLAppendPathComponentArg0IsDirectory                                                                                        uintptr
 	symURLAppendPathExtension                                                                                                       uintptr
+	symURLAppending                                                                                                                 uintptr
 	symURLAppendingPathComponentArg0                                                                                                uintptr
 	symURLAppendingPathComponentArg0IsDirectory                                                                                     uintptr
 	symURLAppendingPathExtension                                                                                                    uintptr
@@ -1764,9 +1766,11 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectoryACSSh_SbtcfC", &lib.symNewURLWithFileURLWithPathIsDirectory},
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectory10relativeToACSSh_SbACSghtcfC", &lib.symNewURLWithFileURLWithPathIsDirectoryRelativeTo},
 		{"$s10Foundation3URLV15fileURLWithPath10relativeToACSSh_ACSghtcfC", &lib.symNewURLWithFileURLWithPathRelativeTo},
+		{"$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF", &lib.symURLAppend},
 		{"$s10Foundation3URLV19appendPathComponentyySSF", &lib.symURLAppendPathComponentArg0},
 		{"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF", &lib.symURLAppendPathComponentArg0IsDirectory},
 		{"$s10Foundation3URLV19appendPathExtensionyySSF", &lib.symURLAppendPathExtension},
+		{"$s10Foundation3URLV9appending10queryItemsACSayAA12URLQueryItemVG_tF", &lib.symURLAppending},
 		{"$s10Foundation3URLV22appendingPathComponentyACSSF", &lib.symURLAppendingPathComponentArg0},
 		{"$s10Foundation3URLV22appendingPathComponent_11isDirectoryACSS_SbtF", &lib.symURLAppendingPathComponentArg0IsDirectory},
 		{"$s10Foundation3URLV22appendingPathExtensionyACSSF", &lib.symURLAppendingPathExtension},
@@ -6467,6 +6471,15 @@ var planNewURLWithFileURLWithPathRelativeTo = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planURLAppend = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLAppendPathComponentArg0 = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV19appendPathComponentyySSF",
 	Self:   swiftcall.SelfPointer,
@@ -6491,6 +6504,16 @@ var planURLAppendPathExtension = swiftcall.Plan{
 	Self:   swiftcall.SelfPointer,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLAppending = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV9appending10queryItemsACSayAA12URLQueryItemVG_tF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -28681,6 +28704,30 @@ func (lib *Handle) NewURLWithFileURLWithPathRelativeTo(a0 string, a1 *URL) (*URL
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Append calls URL.append(queryItems:).
+// It is a MUTATING method: the self register carries the address of
+// this value's own storage and the callee writes through it, so the
+// effect of the call is on this value and there is nothing to read
+// back. Two calls accumulate; the second sees the first.
+// It copies and borrows the query-item array for the call. The caller keeps
+// ownership of every input item. A nil slice is an empty array.
+// Its symbol is mangled in module Foundation.
+func (v *URL) Append(a0 []*URLQueryItem) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	queryArray, err := v.lib.makeQueryItems(a0)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = queryArray.Release() }()
+	args = append(args, swiftcall.Int(queryArray.Word()))
+	_, err = planURLAppend.Execute(v.lib.symURLAppend, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	return err
+}
+
 // AppendPathComponentArg0 calls URL.appendPathComponent(_:).
 // It is a MUTATING method: the self register carries the address of
 // this value's own storage and the callee writes through it, so the
@@ -28750,6 +28797,46 @@ func (v *URL) AppendPathExtension(a0 string) error {
 	_, err = planURLAppendPathExtension.Execute(v.lib.symURLAppendPathExtension, uintptr(v.value.Pointer()), 0, args)
 	runtime.KeepAlive(v)
 	return err
+}
+
+// Appending calls URL.appending(queryItems:).
+// It answers a Foundation.URL by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// It copies and borrows the query-item array for the call. The caller keeps
+// ownership of every input item. A nil slice is an empty array.
+// Its symbol is mangled in module Foundation.
+func (v *URL) Appending(a0 []*URLQueryItem) (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	queryArray, err := v.lib.makeQueryItems(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = queryArray.Release() }()
+	args = append(args, swiftcall.Int(queryArray.Word()))
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLAppending.Execute(v.lib.symURLAppending, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
 // AppendingPathComponentArg0 calls URL.appendingPathComponent(_:).
@@ -35979,7 +36066,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	append: generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
 //	append: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	append: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	append: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	append: receiver parent has inheritance or conformance
 //	append: receiver parent is not a resilient struct
 //	append: receiver parent is not a resilient struct
@@ -36026,7 +36112,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	appending: generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
 //	appending: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	appending: unmeasured: Array parameter
-//	appending: unmeasured: array of the nominal Foundation.URLQueryItem: its element stride is not part of its ABI
 //	appendingFormat: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
 //	appendingFormat: unsupported-shape: member of extension Foundation.NSString; extension target is missing or ambiguous
 //	appliesSourcePositionAttributes: property accessor is unresolved or unsupported

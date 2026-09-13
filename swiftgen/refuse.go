@@ -678,6 +678,9 @@ func receiverParamsMatch(params []swiftinterface.Param, types, labels []string, 
 		if !ok && module == "Foundation" && p.Type == urlResourceKeySet && types[i] == "[]string" {
 			t, ok = "[]string", true
 		}
+		if !ok && module == "Foundation" && types[i] == "[]*URLQueryItem" && p.Type == "[Foundation.URLQueryItem]" && p.Ownership == "" {
+			t, ok = "[]*URLQueryItem", true
+		}
 		if !ok && urlQueryItemOptionalString(module, selfOptional, p.Type) {
 			t, ok = "OptionalString", true
 		}

@@ -3349,6 +3349,20 @@
       ]
     },
     {
+      "index": 5044,
+      "identity": "Foundation.ext:URL.appending:queryItems=[Foundation.URLQueryItem]#false-\u003eFoundation.URL",
+      "symbols": [
+        "$s10Foundation3URLV9appending10queryItemsACSayAA12URLQueryItemVG_tF"
+      ]
+    },
+    {
+      "index": 5045,
+      "identity": "Foundation.ext:URL.append:queryItems=[Foundation.URLQueryItem]#false",
+      "symbols": [
+        "$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF"
+      ]
+    },
+    {
       "index": 5048,
       "identity": "Foundation.ext:URL.currentDirectory-\u003eFoundation.URL",
       "symbols": [
@@ -47587,24 +47601,6 @@
       "reason": "generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired",
       "receiver_reasons": [
         "generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired"
-      ]
-    },
-    {
-      "index": 5044,
-      "identity": "Foundation.ext:URL.appending:queryItems=[Foundation.URLQueryItem]#false-\u003eFoundation.URL",
-      "name": "appending",
-      "reason": "unmeasured: array of the nominal Foundation.URLQueryItem: its element stride is not part of its ABI",
-      "receiver_reasons": [
-        "unmeasured: array of the nominal Foundation.URLQueryItem: its element stride is not part of its ABI"
-      ]
-    },
-    {
-      "index": 5045,
-      "identity": "Foundation.ext:URL.append:queryItems=[Foundation.URLQueryItem]#false",
-      "name": "append",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured",
-      "receiver_reasons": [
-        "mutating-self: mutating method; self is inout and its storage is unmeasured"
       ]
     },
     {
