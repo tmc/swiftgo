@@ -1,15 +1,17 @@
 # URL.Template description boundary
 
-The exact census row is:
+Three description getters are refused under the same extension-target reason:
 
 ```text
 Foundation.ext:URL.Template.description.getter
+Foundation.ext:URL.Template.Value.description.getter
+Foundation.ext:URL.Template.VariableName.description.getter
 ```
 
-Its refusal is `unsupported-shape: member of extension Foundation.URL.Template;
-extension target is missing or ambiguous`. This is an extension-target
-resolution/mangling boundary, not a refusal of the returned String. The
-installed SDK exposes the direct getter symbol
+Their refusal is `unsupported-shape: member of extension Foundation.URL.Template;
+extension target is missing or ambiguous` (with the corresponding receiver
+name). These are extension-target resolution/mangling boundaries, not refusals
+of the returned String. The installed SDK exposes the direct Template getter symbol
 `$s10Foundation3URLV8TemplateV11descriptionSSvg` with SIL convention:
 
 ```text
@@ -36,3 +38,7 @@ symbol-target control. Until the extension target is resolved and the
 constructor's optional result is qualified, the direct getter remains refused
 despite its measurable String result ABI.
 
+`URL.Template.VariableName` is a narrower follow-up candidate: its
+`init(_: Swift.String)` and `hashValue` identities are already accepted, so
+only extension-target resolution is missing for its description getter. The
+`Value` and `Template` receivers still need their own construction paths.
