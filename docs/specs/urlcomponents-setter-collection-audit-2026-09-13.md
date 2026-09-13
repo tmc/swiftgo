@@ -50,3 +50,7 @@ requires a String.Index-aware result adapter, optional resilient-value-result
 support, or separate conformance mechanisms respectively. No additional
 scalar or collection setter should be claimed from this audit.
 
+Coordination note: this closes duplicate setter implementation work, not
+symbol-level reconciliation. Per-type bridge identities, exact census reasons,
+and ABI evidence may still extend an existing boundary spec. A HOLD on a
+duplicate route must not be read as a ban on that refinement work.
