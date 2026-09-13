@@ -3001,6 +3001,13 @@
       ]
     },
     {
+      "index": 4989,
+      "identity": "Foundation.URL.host:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
+      "symbols": [
+        "$s10Foundation3URLV4host14percentEncodedSSSgSb_tF"
+      ]
+    },
+    {
       "index": 4990,
       "identity": "Foundation.URL.port.getter",
       "symbols": [
@@ -3015,10 +3022,24 @@
       ]
     },
     {
+      "index": 4992,
+      "identity": "Foundation.URL.user:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
+      "symbols": [
+        "$s10Foundation3URLV4user14percentEncodedSSSgSb_tF"
+      ]
+    },
+    {
       "index": 4993,
       "identity": "Foundation.URL.password.getter",
       "symbols": [
         "$s10Foundation3URLV8passwordSSSgvg"
+      ]
+    },
+    {
+      "index": 4994,
+      "identity": "Foundation.URL.password:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
+      "symbols": [
+        "$s10Foundation3URLV8password14percentEncodedSSSgSb_tF"
       ]
     },
     {
@@ -3043,10 +3064,24 @@
       ]
     },
     {
+      "index": 4999,
+      "identity": "Foundation.URL.query:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
+      "symbols": [
+        "$s10Foundation3URLV5query14percentEncodedSSSgSb_tF"
+      ]
+    },
+    {
       "index": 5000,
       "identity": "Foundation.URL.fragment.getter",
       "symbols": [
         "$s10Foundation3URLV8fragmentSSSgvg"
+      ]
+    },
+    {
+      "index": 5001,
+      "identity": "Foundation.URL.fragment:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
+      "symbols": [
+        "$s10Foundation3URLV8fragment14percentEncodedSSSgSb_tF"
       ]
     },
     {
@@ -47218,62 +47253,12 @@
       ]
     },
     {
-      "index": 4989,
-      "identity": "Foundation.URL.host:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
-      "name": "host",
-      "reason": "unmeasured: String parameter result",
-      "receiver_reasons": [
-        "unmeasured: String parameter result",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4992,
-      "identity": "Foundation.URL.user:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
-      "name": "user",
-      "reason": "unmeasured: String parameter result",
-      "receiver_reasons": [
-        "unmeasured: String parameter result",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4994,
-      "identity": "Foundation.URL.password:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
-      "name": "password",
-      "reason": "unmeasured: String parameter result",
-      "receiver_reasons": [
-        "unmeasured: String parameter result",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 4996,
       "identity": "Foundation.URL.path:percentEncoded=Swift.Bool#false-\u003eSwift.String",
       "name": "path",
       "reason": "Go name Path is already declared on receiver URL; the method cannot be named without shadowing it",
       "receiver_reasons": [
         "Go name Path is already declared on receiver URL; the method cannot be named without shadowing it",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4999,
-      "identity": "Foundation.URL.query:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
-      "name": "query",
-      "reason": "unmeasured: String parameter result",
-      "receiver_reasons": [
-        "unmeasured: String parameter result",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5001,
-      "identity": "Foundation.URL.fragment:percentEncoded=Swift.Bool#false-\u003eSwift.String?",
-      "name": "fragment",
-      "reason": "unmeasured: String parameter result",
-      "receiver_reasons": [
-        "unmeasured: String parameter result",
         "receiver parent has inheritance or conformance"
       ]
     },

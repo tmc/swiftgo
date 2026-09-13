@@ -422,6 +422,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					fmt.Fprintf(&b, "\t\t},\n")
 					continue
 				}
+				if ins := receiver.initializers(); len(ins) > 0 && ins[0].Failable && !method.Async && !method.Throws {
+					call := "v." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
+					swiftExpr = "{ () -> String in if let v = " + g.receiverSwiftExpr(receiver, swiftArgs) + " { return \"\\(" + call + ")\" } else { return \"nil\" } }()"
+				}
 				if method.Async {
 					// An async member is awaited, and Swift's
 					// own awaited answer is still the
@@ -629,6 +633,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				b.WriteString(")\n\tif err != nil { panic(err) }\n")
 			}
 			emitCloseValueArgs(&b, receiver, receiver.InitParams, "init")
+			if ins := receiver.initializers(); len(ins) > 0 && ins[0].Failable {
+				b.WriteString("\tif v == nil { return \"nil\" }\n")
+			}
 			if voidMethod(method) {
 				emitVoidVerifyTail(&b, g.voidWitnesses(receiver.Properties), method, receiver.InitThrows)
 				continue

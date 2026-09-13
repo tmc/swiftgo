@@ -1471,6 +1471,12 @@ func (g *Generator) emitValueTypes(b *bytes.Buffer, res *Result) {
 				g.emitValueType(b, s, seen)
 			}
 		}
+		for _, m := range r.Methods {
+			if m.Result == "OptionalString" && !seen[m.Result] {
+				seen[m.Result] = true
+				emitOptionalStringType(b)
+			}
+		}
 		for _, p := range r.Properties {
 			if s, ok := propertyValueShape(g, p.Type, p.SwiftType); ok {
 				g.emitValueType(b, s, seen)
@@ -1774,7 +1780,7 @@ func packageUsesString(res *Result) bool {
 			}
 		}
 		for _, m := range r.Methods {
-			if m.Result == "string" {
+			if m.Result == "string" || m.Result == "OptionalString" {
 				return true
 			}
 			for _, t := range m.Params {

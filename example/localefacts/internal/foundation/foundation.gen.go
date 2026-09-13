@@ -808,7 +808,11 @@ type Handle struct {
 	symURLDeletePathExtension                                                                                                       uintptr
 	symURLDeletingLastPathComponent                                                                                                 uintptr
 	symURLDeletingPathExtension                                                                                                     uintptr
+	symURLFragmentPercentEncoded                                                                                                    uintptr
 	symURLHash                                                                                                                      uintptr
+	symURLHostPercentEncoded                                                                                                        uintptr
+	symURLPasswordPercentEncoded                                                                                                    uintptr
+	symURLQueryPercentEncoded                                                                                                       uintptr
 	symURLRemoveAllCachedResourceValues                                                                                             uintptr
 	symURLResolveSymlinksInPath                                                                                                     uintptr
 	symURLResolvingSymlinksInPath                                                                                                   uintptr
@@ -816,6 +820,7 @@ type Handle struct {
 	symURLStandardize                                                                                                               uintptr
 	symURLStartAccessingSecurityScopedResource                                                                                      uintptr
 	symURLStopAccessingSecurityScopedResource                                                                                       uintptr
+	symURLUserPercentEncoded                                                                                                        uintptr
 	symURLDataRepresentationGetter                                                                                                  uintptr
 	symURLAbsoluteStringGetter                                                                                                      uintptr
 	symURLRelativeStringGetter                                                                                                      uintptr
@@ -1692,7 +1697,11 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV19deletePathExtensionyyF", &lib.symURLDeletePathExtension},
 		{"$s10Foundation3URLV25deletingLastPathComponentACyF", &lib.symURLDeletingLastPathComponent},
 		{"$s10Foundation3URLV21deletingPathExtensionACyF", &lib.symURLDeletingPathExtension},
+		{"$s10Foundation3URLV8fragment14percentEncodedSSSgSb_tF", &lib.symURLFragmentPercentEncoded},
 		{"$s10Foundation3URLV4hash4intoys6HasherVz_tF", &lib.symURLHash},
+		{"$s10Foundation3URLV4host14percentEncodedSSSgSb_tF", &lib.symURLHostPercentEncoded},
+		{"$s10Foundation3URLV8password14percentEncodedSSSgSb_tF", &lib.symURLPasswordPercentEncoded},
+		{"$s10Foundation3URLV5query14percentEncodedSSSgSb_tF", &lib.symURLQueryPercentEncoded},
 		{"$s10Foundation3URLV29removeAllCachedResourceValuesyyF", &lib.symURLRemoveAllCachedResourceValues},
 		{"$s10Foundation3URLV21resolveSymlinksInPathyyF", &lib.symURLResolveSymlinksInPath},
 		{"$s10Foundation3URLV23resolvingSymlinksInPathACyF", &lib.symURLResolvingSymlinksInPath},
@@ -1700,6 +1709,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11standardizeyyF", &lib.symURLStandardize},
 		{"$s10Foundation3URLV36startAccessingSecurityScopedResourceSbyF", &lib.symURLStartAccessingSecurityScopedResource},
 		{"$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF", &lib.symURLStopAccessingSecurityScopedResource},
+		{"$s10Foundation3URLV4user14percentEncodedSSSgSb_tF", &lib.symURLUserPercentEncoded},
 		{"$s10Foundation3URLV18dataRepresentationAA4DataVvg", &lib.symURLDataRepresentationGetter},
 		{"$s10Foundation3URLV14absoluteStringSSvg", &lib.symURLAbsoluteStringGetter},
 		{"$s10Foundation3URLV14relativeStringSSvg", &lib.symURLRelativeStringGetter},
@@ -6371,6 +6381,15 @@ var planURLDeletingPathExtension = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planURLFragmentPercentEncoded = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8fragment14percentEncodedSSSgSb_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planURLHash = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV4hash4intoys6HasherVz_tF",
 	Self:   swiftcall.SelfPointer,
@@ -6378,6 +6397,33 @@ var planURLHash = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLHostPercentEncoded = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV4host14percentEncodedSSSgSb_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLPasswordPercentEncoded = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8password14percentEncodedSSSgSb_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLQueryPercentEncoded = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV5query14percentEncodedSSSgSb_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planURLRemoveAllCachedResourceValues = swiftcall.Plan{
@@ -6425,6 +6471,15 @@ var planURLStopAccessingSecurityScopedResource = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLUserPercentEncoded = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV4user14percentEncodedSSSgSb_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planURLDataRepresentationGetter = swiftcall.Plan{
@@ -28095,6 +28150,37 @@ func (v *URL) DeletingPathExtension() (*URL, error) {
 	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
+// FragmentPercentEncoded calls URL.fragment(percentEncoded:).
+// Its symbol is mangled in module Foundation.
+func (v *URL) FragmentPercentEncoded(a0 bool) (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if a0 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	result, err := planURLFragmentPercentEncoded.Execute(v.lib.symURLFragmentPercentEncoded, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
 // Hash calls URL.hash(into:) with a Hasher this method owns and answers
 // Hasher.finalize(): the same Int Swift's own hashValue reads for this value
 // in this process. The seed is per process; two processes agree only when
@@ -28122,6 +28208,99 @@ func (v *URL) Hash() (int, error) {
 		return 0, err
 	}
 	return int(result.R1), nil
+}
+
+// HostPercentEncoded calls URL.host(percentEncoded:).
+// Its symbol is mangled in module Foundation.
+func (v *URL) HostPercentEncoded(a0 bool) (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if a0 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	result, err := planURLHostPercentEncoded.Execute(v.lib.symURLHostPercentEncoded, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+// PasswordPercentEncoded calls URL.password(percentEncoded:).
+// Its symbol is mangled in module Foundation.
+func (v *URL) PasswordPercentEncoded(a0 bool) (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if a0 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	result, err := planURLPasswordPercentEncoded.Execute(v.lib.symURLPasswordPercentEncoded, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
+}
+
+// QueryPercentEncoded calls URL.query(percentEncoded:).
+// Its symbol is mangled in module Foundation.
+func (v *URL) QueryPercentEncoded(a0 bool) (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if a0 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	result, err := planURLQueryPercentEncoded.Execute(v.lib.symURLQueryPercentEncoded, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
 }
 
 // RemoveAllCachedResourceValues calls URL.removeAllCachedResourceValues().
@@ -28259,6 +28438,37 @@ func (v *URL) StopAccessingSecurityScopedResource() error {
 	_, err := planURLStopAccessingSecurityScopedResource.Execute(v.lib.symURLStopAccessingSecurityScopedResource, uintptr(v.value.Pointer()), 0, args)
 	runtime.KeepAlive(v)
 	return err
+}
+
+// UserPercentEncoded calls URL.user(percentEncoded:).
+// Its symbol is mangled in module Foundation.
+func (v *URL) UserPercentEncoded(a0 bool) (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if a0 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	result, err := planURLUserPercentEncoded.Execute(v.lib.symURLUserPercentEncoded, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if result.R2 == 0 {
+		return OptionalString{}, nil
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	if err := ret.Release(); err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: text, Some: true}, nil
 }
 
 // DataRepresentation reads URL.dataRepresentation. It answers a
@@ -35007,7 +35217,6 @@ func (v *UUID) Close() error {
 //	fractional: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.SecondFraction; extension target is missing or ambiguous
 //	fractionalPartDisplay: unsupported-shape: member of extension Swift.Duration; nested extension
 //	fragment: property accessor is unresolved or unsupported
-//	fragment: unmeasured: String parameter result
 //	fragment: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	fragment: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	france: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -35441,7 +35650,6 @@ func (v *UUID) Close() error {
 //	honduras: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hongKong: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	host: property accessor is unresolved or unsupported
-//	host: unmeasured: String parameter result
 //	host: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	host: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	hour: property accessor is unresolved or unsupported
@@ -36424,7 +36632,6 @@ func (v *UUID) Close() error {
 //	partOfSpeech: unsupported property type
 //	pashto: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	password: property accessor is unresolved or unsupported
-//	password: unmeasured: String parameter result
 //	password: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	password: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	path: Go name Path is already declared on receiver URL; the method cannot be named without shadowing it
@@ -36539,7 +36746,6 @@ func (v *UUID) Close() error {
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
 //	quarterSymbols: unmeasured: property; no accessor symbol is mangled or called
 //	query: property accessor is unresolved or unsupported
-//	query: unmeasured: String parameter result
 //	query: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	query: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	queryItems: unsupported property type
@@ -37231,7 +37437,6 @@ func (v *UUID) Close() error {
 //	uruguay: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	usage: generic: generic signature
 //	user: property accessor is unresolved or unsupported
-//	user: unmeasured: String parameter result
 //	user: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	user: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	userActivityConnectionUnavailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous

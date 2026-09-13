@@ -219,7 +219,7 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		// holds, and the throw branch hands back a box the binding
 		// releases. A non-final class's throwing method stays refused
 		// with the rest of nonFinalClassThunkMember's exclusions.
-		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
+		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || urlEncodedStringMethod(d) || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
 			(!nonFinalClassThrowingMethod(d) || g.nonFinalThrowingMethodAdmitted(d)) && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}
@@ -452,7 +452,7 @@ func receiverMethodGoNames(methods []*swiftinterface.Decl, properties []Property
 	order := make([]string, 0, len(methods))
 	for _, d := range methods {
 		name := exportedName(d.Name)
-		if byBaseName[d.Name] > 1 {
+		if byBaseName[d.Name] > 1 || (taken[name] && urlEncodedStringMethod(d)) {
 			name += overloadSuffix(d.Params)
 		}
 		if _, ok := proposed[name]; !ok {
@@ -817,6 +817,9 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 	if len(d.Results) == 1 {
 		swiftResult = d.Results[0]
 		result, ok = goType(swiftResult)
+		if urlEncodedStringMethod(d) {
+			result, ok = "OptionalString", true
+		}
 		if !ok {
 			return MethodBinding{}, false
 		}
@@ -894,6 +897,9 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 // method, whose plan reads nothing back and whose effect is read through the
 // receiver's own properties afterwards.
 func methodPlanResult(goResult string) swiftcall.ResultSpec {
+	if goResult == "OptionalString" {
+		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}
+	}
 	if goResult == "" {
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
 	}

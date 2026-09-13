@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 668,
-		"refused": 6068
+		"accepted": 673,
+		"refused": 6063
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "1474b877ab050527c3e76543979d27102e6931c3a0b297625d6969c68775dd67"
+			"sha256": "e2600360ae195b3df006c64250fd091bdfd62ad75069510497b1ae3967880e40"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "11cf488b9a447759ac2edf6bd49741e62ede85af2d78f6dfc6678d3219e96d9c"
+			"sha256": "d4239a29affb23635a1395e91ffebe67c1be1b177095a85e928a12d33f051744"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "7366d0bcaddbce6130a9c1b565f7a1541c851aeb59f7be919199e24020f58b63"
+			"sha256": "79469132945a90bfb404ece29f52960ba892e05e119f82d82a2b545b842505a1"
 		}
 	],
 	"routes": [
@@ -616,16 +616,21 @@
 				"$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF",
 				"$s10Foundation3URLV36startAccessingSecurityScopedResourceSbyF",
 				"$s10Foundation3URLV4hash4intoys6HasherVz_tF",
+				"$s10Foundation3URLV4host14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV4hostSSSgvg",
 				"$s10Foundation3URLV4pathSSvg",
 				"$s10Foundation3URLV4portSiSgvg",
+				"$s10Foundation3URLV4user14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV4userSSSgvg",
+				"$s10Foundation3URLV5query14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV5querySSSgvg",
 				"$s10Foundation3URLV6schemeSSSgvg",
 				"$s10Foundation3URLV8TemplateV12VariableNameV9hashValueSivg",
 				"$s10Foundation3URLV8TemplateV12VariableNameVMa",
 				"$s10Foundation3URLV8TemplateV12VariableNameVyAGSScfC",
+				"$s10Foundation3URLV8fragment14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV8fragmentSSSgvg",
+				"$s10Foundation3URLV8password14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV8passwordSSSgvg",
 				"$s10Foundation3URLV9hashValueSivg",
 				"$s10Foundation3URLVMa",

@@ -10009,6 +10009,134 @@ func TestDifferential(t *testing.T) {
 			Go:    func() string { return verifyURLCheckResourceIsReachable("/usr/share/a long component name/file.txt") },
 		},
 		{
+			Name:  "URL.fragment(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment(percentEncoded: false)",
+			Go:    func() string { return verifyURLFragmentPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.fragment(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLFragmentPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL.fragment(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").fragment(percentEncoded: false)",
+			Go:    func() string { return verifyURLFragmentPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL.fragment(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").fragment(percentEncoded: true)",
+			Go:    func() string { return verifyURLFragmentPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL.fragment(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment(percentEncoded: false)",
+			Go:    func() string { return verifyURLFragmentPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.fragment(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLFragmentPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL.host(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host(percentEncoded: false)",
+			Go:    func() string { return verifyURLHostPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.host(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host(percentEncoded: true)",
+			Go:    func() string { return verifyURLHostPercentEncoded("/usr/share/a long component name/file.txt", true) },
+		},
+		{
+			Name:  "URL.host(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").host(percentEncoded: false)",
+			Go:    func() string { return verifyURLHostPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL.host(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").host(percentEncoded: true)",
+			Go:    func() string { return verifyURLHostPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL.host(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host(percentEncoded: false)",
+			Go:    func() string { return verifyURLHostPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.host(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host(percentEncoded: true)",
+			Go:    func() string { return verifyURLHostPercentEncoded("/usr/share/a long component name/file.txt", true) },
+		},
+		{
+			Name:  "URL.password(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password(percentEncoded: false)",
+			Go:    func() string { return verifyURLPasswordPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.password(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLPasswordPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL.password(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").password(percentEncoded: false)",
+			Go:    func() string { return verifyURLPasswordPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL.password(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").password(percentEncoded: true)",
+			Go:    func() string { return verifyURLPasswordPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL.password(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password(percentEncoded: false)",
+			Go:    func() string { return verifyURLPasswordPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.password(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLPasswordPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL.query(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query(percentEncoded: false)",
+			Go:    func() string { return verifyURLQueryPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.query(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query(percentEncoded: true)",
+			Go:    func() string { return verifyURLQueryPercentEncoded("/usr/share/a long component name/file.txt", true) },
+		},
+		{
+			Name:  "URL.query(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").query(percentEncoded: false)",
+			Go:    func() string { return verifyURLQueryPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL.query(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").query(percentEncoded: true)",
+			Go:    func() string { return verifyURLQueryPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL.query(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query(percentEncoded: false)",
+			Go:    func() string { return verifyURLQueryPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.query(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query(percentEncoded: true)",
+			Go:    func() string { return verifyURLQueryPercentEncoded("/usr/share/a long component name/file.txt", true) },
+		},
+		{
 			Name:  "URL.startAccessingSecurityScopedResource()/0",
 			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").startAccessingSecurityScopedResource()",
 			Go:    func() string { return verifyURLStartAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
@@ -10075,6 +10203,36 @@ func TestDifferential(t *testing.T) {
 			Go: func() string {
 				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
 			},
+		},
+		{
+			Name:  "URL.user(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user(percentEncoded: false)",
+			Go:    func() string { return verifyURLUserPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.user(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user(percentEncoded: true)",
+			Go:    func() string { return verifyURLUserPercentEncoded("/usr/share/a long component name/file.txt", true) },
+		},
+		{
+			Name:  "URL.user(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").user(percentEncoded: false)",
+			Go:    func() string { return verifyURLUserPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL.user(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").user(percentEncoded: true)",
+			Go:    func() string { return verifyURLUserPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL.user(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user(percentEncoded: false)",
+			Go:    func() string { return verifyURLUserPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.user(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user(percentEncoded: true)",
+			Go:    func() string { return verifyURLUserPercentEncoded("/usr/share/a long component name/file.txt", true) },
 		},
 		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/tmp/swiftgo-v1") }},
 		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").dataRepresentation.count", Go: func() string {
@@ -22776,12 +22934,72 @@ func verifyURLCheckResourceIsReachable(init0 string) string {
 	return "ok:" + fmt.Sprint(got)
 }
 
+func verifyURLFragmentPercentEncoded(init0 string, method0 bool) string {
+	v, err := lib.NewURLWithFileURLWithPath(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.FragmentPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func verifyURLHash(init0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
 	}
 	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLHostPercentEncoded(init0 string, method0 bool) string {
+	v, err := lib.NewURLWithFileURLWithPath(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HostPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLPasswordPercentEncoded(init0 string, method0 bool) string {
+	v, err := lib.NewURLWithFileURLWithPath(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PasswordPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLQueryPercentEncoded(init0 string, method0 bool) string {
+	v, err := lib.NewURLWithFileURLWithPath(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.QueryPercentEncoded(method0)
 	if err != nil {
 		panic(err)
 	}
@@ -22890,6 +23108,21 @@ func verifyURLStopAccessingSecurityScopedResource(init0 string) string {
 		panic(err)
 	}
 	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + swiftArrayString(w13) + "|" + fmt.Sprint(w14) + "|" + fmt.Sprint(w15) + "|" + fmt.Sprint(w16) + "|" + fmt.Sprint(w17)
+}
+
+func verifyURLUserPercentEncoded(init0 string, method0 bool) string {
+	v, err := lib.NewURLWithFileURLWithPath(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.UserPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
 }
 
 func verifyURLComponentsHash() string {
