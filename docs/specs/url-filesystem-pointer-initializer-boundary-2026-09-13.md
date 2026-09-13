@@ -28,6 +28,12 @@ and the result is an owned resilient URL in indirect result storage. The
 current generator has no measured `UnsafePointer<Int8>` argument contract and
 cannot combine it with this foreign optional URL argument.
 
+The original census classified this declaration as `generic: generic
+signature`, which was a parser defect caused by treating the concrete
+`UnsafePointer<Int8>` parameter spelling as a generic declaration. After the
+classifier fix and regeneration, the row is refused as `initializer is
+ambiguous or unsupported`; the ABI boundary and refusal remain unchanged.
+
 A native control using `withCString` over `/etc/hosts` returns `/etc/hosts`
 for both `isDirectory` values and for nil or `/tmp/` bases; the directory bit
 changes `hasDirectoryPath` from false to true. The base does not affect an
