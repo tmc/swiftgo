@@ -128,6 +128,8 @@ func swiftStringQuoted(v string) string {
 type Handle struct {
 	image                                                                                                                           *swiftcall.Image
 	runtime                                                                                                                         *swiftruntime.Runtime
+	queryItemsBuilder                                                                                                               *swiftarray.Builder
+	queryItemType                                                                                                                   swiftruntime.Type
 	gen                                                                                                                             uint64
 	symImportedStringRawBridge                                                                                                      uintptr
 	symHasherInit                                                                                                                   uintptr
@@ -888,6 +890,10 @@ type Handle struct {
 	symURLComponentsPercentEncodedQuerySetter                                                                                       uintptr
 	symURLComponentsPercentEncodedFragmentGetter                                                                                    uintptr
 	symURLComponentsPercentEncodedFragmentSetter                                                                                    uintptr
+	symURLComponentsQueryItemsGetter                                                                                                uintptr
+	symURLComponentsQueryItemsSetter                                                                                                uintptr
+	symURLComponentsPercentEncodedQueryItemsGetter                                                                                  uintptr
+	symURLComponentsPercentEncodedQueryItemsSetter                                                                                  uintptr
 	symURLComponentsHashValueGetter                                                                                                 uintptr
 	symURLComponentsDescriptionGetter                                                                                               uintptr
 	symURLComponentsDebugDescriptionGetter                                                                                          uintptr
@@ -1068,6 +1074,14 @@ func Open(path string) (*Handle, error) {
 	lib.arrayBuilderString, err = swiftarray.NewBuilder("SS")
 	if err != nil {
 		return nil, fmt.Errorf("foundation: Array element metadata: %w", err)
+	}
+	lib.queryItemsBuilder, err = swiftarray.NewBuilder("10Foundation12URLQueryItemV")
+	if err != nil {
+		return nil, err
+	}
+	lib.queryItemType, err = lib.runtime.TypeByMangledName("10Foundation12URLQueryItemV")
+	if err != nil {
+		return nil, err
 	}
 	for _, s := range []struct {
 		name string
@@ -1832,6 +1846,10 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation13URLComponentsV19percentEncodedQuerySSSgvs", &lib.symURLComponentsPercentEncodedQuerySetter},
 		{"$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvg", &lib.symURLComponentsPercentEncodedFragmentGetter},
 		{"$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvs", &lib.symURLComponentsPercentEncodedFragmentSetter},
+		{"$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvg", &lib.symURLComponentsQueryItemsGetter},
+		{"$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvs", &lib.symURLComponentsQueryItemsSetter},
+		{"$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvg", &lib.symURLComponentsPercentEncodedQueryItemsGetter},
+		{"$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvs", &lib.symURLComponentsPercentEncodedQueryItemsSetter},
 		{"$s10Foundation13URLComponentsV9hashValueSivg", &lib.symURLComponentsHashValueGetter},
 		{"$s10Foundation13URLComponentsV11descriptionSSvg", &lib.symURLComponentsDescriptionGetter},
 		{"$s10Foundation13URLComponentsV16debugDescriptionSSvg", &lib.symURLComponentsDebugDescriptionGetter},
@@ -7049,6 +7067,36 @@ var planURLComponentsPercentEncodedFragmentSetter = swiftcall.Plan{
 	Self:   swiftcall.SelfPointer,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsQueryItemsGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLComponentsQueryItemsSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLComponentsPercentEncodedQueryItemsGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLComponentsPercentEncodedQueryItemsSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -30586,6 +30634,77 @@ func (v *URLComponents) SetPercentEncodedFragment(x OptionalString) error {
 	return err
 }
 
+// QueryItems returns owned query items. A nil slice means no query; a nonnil
+// empty slice means an empty query. Close every returned item.
+func (v *URLComponents) QueryItems() ([]*URLQueryItem, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	result, err := planURLComponentsQueryItemsGetter.Execute(v.lib.symURLComponentsQueryItemsGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return nil, err
+	}
+	return v.lib.readQueryItems(result.R1)
+}
+
+// SetQueryItems copies its items. The caller keeps ownership of them.
+// A nil slice removes the query; a nonnil empty slice sets an empty query.
+func (v *URLComponents) SetQueryItems(items []*URLQueryItem) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var array swiftarray.Value
+	var err error
+	if items != nil {
+		array, err = v.lib.makeQueryItems(items)
+		if err != nil {
+			return err
+		}
+	}
+	_, err = planURLComponentsQueryItemsSetter.Execute(v.lib.symURLComponentsQueryItemsSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(array.Word())})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, array.Release())
+	}
+	return nil
+}
+
+// PercentEncodedQueryItems returns owned query items. A nil slice means no query; a nonnil
+// empty slice means an empty query. Close every returned item.
+func (v *URLComponents) PercentEncodedQueryItems() ([]*URLQueryItem, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	result, err := planURLComponentsPercentEncodedQueryItemsGetter.Execute(v.lib.symURLComponentsPercentEncodedQueryItemsGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return nil, err
+	}
+	return v.lib.readQueryItems(result.R1)
+}
+
+// SetPercentEncodedQueryItems copies its items. The caller keeps ownership of them.
+// A nil slice removes the query; a nonnil empty slice sets an empty query.
+func (v *URLComponents) SetPercentEncodedQueryItems(items []*URLQueryItem) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var array swiftarray.Value
+	var err error
+	if items != nil {
+		array, err = v.lib.makeQueryItems(items)
+		if err != nil {
+			return err
+		}
+	}
+	_, err = planURLComponentsPercentEncodedQueryItemsSetter.Execute(v.lib.symURLComponentsPercentEncodedQueryItemsSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(array.Word())})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, array.Release())
+	}
+	return nil
+}
 func (v *URLComponents) HashValue() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
@@ -33355,6 +33474,72 @@ func (v *UUID) Close() error {
 	err := v.value.Destroy()
 	v.value = nil
 	return err
+}
+
+// makeQueryItems initializes every native element with its copy witness.
+// Validate the call and all sources before allocating uninitialized storage.
+func (lib *Handle) makeQueryItems(items []*URLQueryItem) (swiftarray.Value, error) {
+	if err := lib.check(); err != nil {
+		return swiftarray.Value{}, err
+	}
+	for _, item := range items {
+		if err := item.check(lib); err != nil {
+			return swiftarray.Value{}, err
+		}
+		if item.value.Type().Pointer() != lib.queryItemType.Pointer() {
+			return swiftarray.Value{}, fmt.Errorf("query item metadata mismatch")
+		}
+	}
+	witness, ok := lib.queryItemType.VWT()
+	if !ok || witness.InitializeWithCopy == 0 {
+		return swiftarray.Value{}, fmt.Errorf("query item copy witness unavailable")
+	}
+	array, err := lib.queryItemsBuilder.Build(len(items), func(p unsafe.Pointer) {
+		for i, item := range items {
+			// Type.Copy can refuse only a missing VWT or copy entry, checked above.
+			// Its native copy witness is nonthrowing and initializes one element.
+			_ = lib.queryItemType.Copy(swiftarray.ElementPointer(p, i, lib.queryItemsBuilder.Stride()), item.value.Pointer())
+		}
+	})
+	runtime.KeepAlive(items)
+	return array, err
+}
+
+func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err error) {
+	if word == 0 {
+		return nil, nil
+	}
+	array := lib.queryItemsBuilder.Wrap(word)
+	defer func() {
+		err = errors.Join(err, array.Release())
+		if err != nil {
+			for _, item := range items {
+				err = errors.Join(err, item.Close())
+			}
+			items = nil
+		}
+	}()
+	count, err := array.Count()
+	if err != nil {
+		return nil, err
+	}
+	items = make([]*URLQueryItem, 0, count)
+	for i := 0; i < count; i++ {
+		p, e := array.Element(i)
+		if e != nil {
+			return items, e
+		}
+		value, e := swiftruntime.NewManagedValue(lib.queryItemType)
+		if e != nil {
+			return items, e
+		}
+		if e := value.InitializeCopy(p); e != nil {
+			value.Discard()
+			return items, e
+		}
+		items = append(items, &URLQueryItem{lib: lib, gen: lib.gen, value: value})
+	}
+	return items, nil
 }
 
 // Declarations this package does not bind, and why. Each is a
@@ -38420,7 +38605,6 @@ func (v *UUID) Close() error {
 //	percent: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	percent: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
 //	percent: unsupported-shape: member of extension Foundation.ParseableFormatStyle; extension has where clause
-//	percentEncodedQueryItems: unsupported property type
 //	performAsCurrent: generic: generic signature
 //	persian: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	person: generic: generic signature
@@ -38506,7 +38690,6 @@ func (v *UUID) Close() error {
 //	quarterSymbols: unmeasured: property; no accessor symbol is mangled or called
 //	query: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	query: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
-//	queryItems: unsupported property type
 //	quietNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	radix: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	rainfall: generic: generic signature

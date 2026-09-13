@@ -929,7 +929,7 @@ func voidMethod(m MethodBinding) bool {
 func (g *Generator) voidWitnesses(properties []PropertyBinding) []PropertyBinding {
 	var out []PropertyBinding
 	for _, p := range properties {
-		if p.Name == "hashValue" || p.ValueResult != "" || g.hasExternalPropertyOracle(p) {
+		if p.queryItems || p.Name == "hashValue" || p.ValueResult != "" || g.hasExternalPropertyOracle(p) {
 			continue
 		}
 		out = append(out, p)

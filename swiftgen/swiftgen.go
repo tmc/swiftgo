@@ -786,6 +786,8 @@ type MethodBinding struct {
 type PropertyBinding struct {
 	// ImportedRawType is the measured NSString-backed imported payload.
 	ImportedRawType string
+	// queryItems is the qualified Foundation Optional<Array<URLQueryItem>> route.
+	queryItems bool
 	// Identity is the declaration identity recorded in conformance output.
 	// It lets an explicit verification policy name one property without
 	// applying to every property of the same receiver.

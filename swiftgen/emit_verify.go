@@ -138,6 +138,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				continue
 			}
+			if property.queryItems {
+				emitQueryItemsVerifyHelper(&b, receiver, property)
+				continue
+			}
 			primaryConstructor := receiver.primaryConstructor()
 			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
 			for i, typ := range receiver.InitParams {
@@ -460,6 +464,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		}
 		for _, property := range receiver.Properties {
 			if g.hasExternalPropertyOracle(property) {
+				continue
+			}
+			if property.queryItems {
+				fmt.Fprintf(&b, "\t\t{Name: %q, Swift: %q, Go: func() string {return swiftVerify%s%s()}},\n", receiver.TypeName+"."+property.Name+".count", receiver.TypeName+"()."+property.Name+".map { String($0.count) } ?? \"nil\"", receiver.GoName, property.GoName)
 				continue
 			}
 			if property.Name == "hashValue" {

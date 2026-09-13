@@ -30,7 +30,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesAsync(res) {
 		b.WriteString("\t\"context\"\n")
 	}
-	if packageUsesCallbackValue(res) || packageUsesFailable(res) || packageUsesOptionalOwnedResult(res) || packageUsesStringSetter(res) {
+	if packageUsesCallbackValue(res) || packageUsesFailable(res) || packageUsesOptionalOwnedResult(res) || packageUsesStringSetter(res) || packageUsesQueryItems(res) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")
@@ -276,6 +276,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	for _, receiver := range res.Receivers {
 		g.emitReceiver(&b, pkg, receiver)
 	}
+	if packageUsesQueryItems(res) {
+		emitQueryItemsHelpers(&b)
+	}
 	g.emitIterators(&b, pkg, res)
 	for _, ob := range res.ObjC {
 		g.emitObjCFunc(&b, pkg, ob)
@@ -421,6 +424,9 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	for _, w := range res.Witnesses {
 		fmt.Fprintf(b, "\t%s swiftruntime.Protocol\n", protocolVar(w.GoName))
 	}
+	if packageUsesQueryItems(res) {
+		b.WriteString("\tqueryItemsBuilder *swiftarray.Builder\n\tqueryItemType swiftruntime.Type\n")
+	}
 	b.WriteString("\tgen uint64\n")
 	if packageUsesCallbackValue(res) {
 		b.WriteString("\t// callbacks are the callback values this handle issued: escaping\n")
@@ -519,6 +525,9 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 		b.WriteString("\tif err != nil {\n")
 		fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%q, err)\n", pkg+": Array element metadata: %w")
 		b.WriteString("\t}\n")
+	}
+	if packageUsesQueryItems(res) {
+		b.WriteString("\tlib.queryItemsBuilder, err = swiftarray.NewBuilder(\"10Foundation12URLQueryItemV\")\n\tif err != nil {return nil, err}\n\tlib.queryItemType, err = lib.runtime.TypeByMangledName(\"10Foundation12URLQueryItemV\")\n\tif err != nil {return nil, err}\n")
 	}
 	// The existential type's own metadata, resolved once per protocol. The
 	// builder checks the container's shape against the forty-byte opaque

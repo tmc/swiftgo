@@ -948,6 +948,7 @@ var mutationManifest = []manifestEntry{
 var untaggedTeethAllowlist = map[string]string{
 	"TestScalarInOutThrowWriteback":                "one compiled scalar fixture checks successful and throwing writeback; part of the bounded Bool inout gate",
 	"TestBoolInOutCopyback":                        "one compiled Bool fixture checks byte storage, native writeback and three semantic mutations; measured 59.464s with scalar and classifier controls",
+	"TestFoundationURLQueryArray":                  "one native consumer verifies two array properties, element lifetime, six invalid-wrapper guards and calibrated ownership; mutations tagged",
 	"TestFoundationURLQueryItem":                   "one native Foundation consumer with constructor, setter, array-copy and ownership controls; semantic mutations are tagged",
 	"TestFoundationURLQueryItemParameterType":      "one native constructor plus name-only property fixture verifies parameter OptionalString declarations",
 	"TestFoundationURLQueryItemHashes":             "two native hash seed regimes verify deterministic agreement and independent-seed disagreement",
@@ -1465,6 +1466,7 @@ type blindTest struct {
 // adding a blind arm is red, removing one is red, and a new blind test is red
 // -- and each entry is a worklist item that says what shape has to be read.
 var blindTests = map[string]blindTest{
+	"TestFoundationURLQueryArrayMutationTeeth":         {6, "positional table: five semantic optional-array, order and ownership mutations plus one null control"},
 	"TestFoundationURLQueryItemMutationTeeth":          {5, "positional table: four semantic constructor, ownership and array-copy mutations and one null control"},
 	"TestFoundationURLTextSetterMutationTeeth":         {4, "positional table: three semantic setter mutations and one null control, each completes 110 comparisons and 18 guards"},
 	"TestV1FoundationURLDirectoryRelativeTo":           {2, "positional table: invert isDirectory or omit the base; both must cause a value mismatch after 12 comparisons and three guards"},

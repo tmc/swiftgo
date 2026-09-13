@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 705,
-		"refused": 6031
+		"accepted": 707,
+		"refused": 6029
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "7c4cfad80c45d71f2e00e0dd367308503ec55243bb7db757dda4206644788c50"
+			"sha256": "b03e64897dd7d578c3d0917441016ba7fd43d763c648f851f57d6e35a37aa20d"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "1a15deabc772fc1819144c0c4abad2530e1ecd650f13274c3fb6fdf77f3ffa03"
+			"sha256": "8373496d813785896dfa6bdac797819f87ef70e634112d88a9a4c0e94b56a1ba"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "03790548e19abcc8b751ff02ffaad18567bf0b56b9801a37a3fed871f3221712"
+			"sha256": "59d83c8eee7aaaedf11ddaac0d3563512019caa11b4b47395767b31d0c67e1ab"
 		}
 	],
 	"routes": [
@@ -423,6 +423,8 @@
 				"$s10Foundation12URLQueryItemV9hashValueSivg",
 				"$s10Foundation12URLQueryItemVMa",
 				"$s10Foundation13TermOfAddressVMa",
+				"$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvg",
+				"$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvs",
 				"$s10Foundation13URLComponentsV11descriptionSSvg",
 				"$s10Foundation13URLComponentsV11encodedHostSSSgvg",
 				"$s10Foundation13URLComponentsV11encodedHostSSSgvs",
@@ -439,6 +441,8 @@
 				"$s10Foundation13URLComponentsV22percentEncodedFragmentSSSgvs",
 				"$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvg",
 				"$s10Foundation13URLComponentsV22percentEncodedPasswordSSSgvs",
+				"$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvg",
+				"$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvs",
 				"$s10Foundation13URLComponentsV3urlAA3URLVSgvg",
 				"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF",
 				"$s10Foundation13URLComponentsV4hostSSSgvg",

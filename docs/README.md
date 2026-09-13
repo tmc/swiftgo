@@ -22,7 +22,7 @@ about what they cover:
 
 ```text
 go test -tags swiftuioracle ./...      # 77 test files: SwiftUI differential oracle
-go test -tags swiftgenmutation ./...   # 87 test files: generator mutation teeth
+go test -tags swiftgenmutation ./...   # 88 test files: generator mutation teeth
 go test -tags ownershipprobe ./...     # 1 test file
 go test -tags d2b3probe ./...          # 1 test file
 go test -tags swiftstringprobe ./...   # 2 test files: escaping String closure

@@ -3609,6 +3609,22 @@
       ]
     },
     {
+      "index": 5112,
+      "identity": "Foundation.URLComponents.queryItems.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvg",
+        "$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvs"
+      ]
+    },
+    {
+      "index": 5113,
+      "identity": "Foundation.URLComponents.percentEncodedQueryItems.getter,setter",
+      "symbols": [
+        "$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvg",
+        "$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvs"
+      ]
+    },
+    {
       "index": 5114,
       "identity": "Foundation.URLComponents.hash:into=Swift.Hasher#true",
       "symbols": [
@@ -47870,26 +47886,6 @@
       "index": 5111,
       "identity": "Foundation.URLComponents.rangeOfFragment.getter",
       "name": "rangeOfFragment",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5112,
-      "identity": "Foundation.URLComponents.queryItems.getter,setter",
-      "name": "queryItems",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5113,
-      "identity": "Foundation.URLComponents.percentEncodedQueryItems.getter,setter",
-      "name": "percentEncodedQueryItems",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type",

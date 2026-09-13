@@ -4835,6 +4835,50 @@ func swiftVerifyURLComponentsPercentEncodedFragment() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLComponentsQueryItems() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	items, err := v.QueryItems()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	if items == nil {
+		return "nil"
+	}
+	for _, item := range items {
+		if err := item.Close(); err != nil {
+			panic(err)
+		}
+	}
+	return fmt.Sprint(len(items))
+}
+func swiftVerifyURLComponentsPercentEncodedQueryItems() string {
+	v, err := lib.NewURLComponents()
+	if err != nil {
+		panic(err)
+	}
+	items, err := v.PercentEncodedQueryItems()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	if items == nil {
+		return "nil"
+	}
+	for _, item := range items {
+		if err := item.Close(); err != nil {
+			panic(err)
+		}
+	}
+	return fmt.Sprint(len(items))
+}
 func swiftVerifyURLComponentsHashValue() string {
 	v, err := lib.NewURLComponents()
 	if err != nil {
@@ -11973,6 +12017,8 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
 		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
 		{Name: "URLComponents.percentEncodedFragment", Swift: "URLComponents().percentEncodedFragment", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsPercentEncodedFragment()) }},
+		{Name: "URLComponents.queryItems.count", Swift: "URLComponents().queryItems.map { String($0.count) } ?? \"nil\"", Go: func() string { return swiftVerifyURLComponentsQueryItems() }},
+		{Name: "URLComponents.percentEncodedQueryItems.count", Swift: "URLComponents().percentEncodedQueryItems.map { String($0.count) } ?? \"nil\"", Go: func() string { return swiftVerifyURLComponentsPercentEncodedQueryItems() }},
 		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
 		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},
 		{Name: "URLComponents.description", Swift: "URLComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsDescription()) }},

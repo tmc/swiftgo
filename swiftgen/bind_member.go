@@ -254,6 +254,9 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 			return p, ""
 		}
 	}
+	if p, ok := g.queryItemsProperty(d); ok {
+		return p, ""
+	}
 	if d.Name == "" || d.IsStatic || len(d.Results) != 1 {
 		return PropertyBinding{}, "not an instance property with one result"
 	}
