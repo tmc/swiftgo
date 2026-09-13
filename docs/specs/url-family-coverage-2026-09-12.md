@@ -28,7 +28,7 @@ and three invalid-wrapper guards.
 
 ## Remaining boundaries
 
-URLComponents still has 15 String, optional String, and optional integer setter properties outside the measured setter path. Its range and query-item results need distinct lowering. Eight conformance-extension members still require Mirror, Objective-C bridging, or Codable support.
+URLComponents still has 15 String, optional String, and optional integer setter properties outside the measured setter path. Its eight range results need distinct lowering, eight bridge/conformance members remain refused, and three failable initializers remain refused because their optional result copy/destroy path retains storage after close. URLQueryItem has one additional refused equality identity whose name is not spellable as a Go identifier; its name, value, description, and debugDescription rows are accepted.
 
 URL still has additional optional owned method/free-function results, resource-key sets, nominal query-item arrays, generic formatting/parsing, additional initializer shapes, and ownership/mutation cases outside the admitted paths. URLResourceValues retains unsupported nominal, collection, Objective-C imported optional, and setter shapes.
 
