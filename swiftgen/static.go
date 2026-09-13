@@ -42,6 +42,13 @@ func (g *Generator) staticMethodOwned(d *swiftinterface.Decl) bool {
 		d.Verdict != swiftinterface.VerdictMetatypeSelf || receiverMemberOf(d) == "" {
 		return false
 	}
+	// Bool inout storage is measured on the synchronous top-level Void
+	// route. A static method has not acquired its own copyback witness.
+	for _, p := range d.Params {
+		if p.InOut && g.resolveAlias(p.Type) == "Swift.Bool" {
+			return false
+		}
+	}
 	if d.ParentFrozen || d.ParentGeneric {
 		return false
 	}

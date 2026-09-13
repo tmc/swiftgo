@@ -2432,12 +2432,12 @@ func headerFrame(line string) scopeFrame {
 }
 
 // measuredInOutPointee are the inout pointee types whose caller-side storage
-// B4 measured end to end: exactly one machine word, integer, written whole by
-// the callee. Int and Int64 are the same 64-bit layout on this target and both
+// B4 measured end to end: one integer word written by the callee.
+// Int and Int64 are the same 64-bit layout on this target and both
 // spellings appear in interfaces; the unsigned pair is the same word read with
 // a different sign.
 //
-// Everything absent from this map is refused by name rather than by silence.
+// The Bool exception below is scoped to the measured Void function route.
 // A narrower integer is absent because the callee writes only its own bytes; a
 // Double is absent because no fixture has been run through the float path; a
 // struct is absent because assigning through the address destroys the old
@@ -3231,8 +3231,8 @@ func Classify(d *Decl, handle uintptr) {
 		// declaration order, whatever the pointee's size.
 		//
 		// What is admitted here is the pointee whose storage Go can lay
-		// out and read back without a second measurement: one whole
-		// machine word of integer. A narrower scalar raises a question
+		// out and read back after measurement: one whole integer word
+		// or one Bool byte. Another narrow scalar raises a question
 		// this has not answered — the callee writes only its own bytes,
 		// so the rest of the word is whatever the caller left there —
 		// and a non-trivial pointee raises the copy-in/copy-out
@@ -3249,7 +3249,11 @@ func Classify(d *Decl, handle uintptr) {
 		// leaves one initialized value the handle's Close destroys
 		// exactly once.
 		pointee := strings.TrimSpace(p.Type)
-		if p.InOut && !measuredInOutPointee[pointee] && pointee != HasherInOutPointee && !strings.HasPrefix(pointee, d.Module+".") {
+		// Bool copyback is qualified for synchronous top-level Void calls.
+		// Owned, opaque and existential result emitters return through
+		// separate paths, so they do not inherit this admission.
+		boolInOut := pointee == "Swift.Bool" && d.Kind == KindFunc && d.Scope == ScopeTopLevel && len(d.Results) == 0
+		if p.InOut && !boolInOut && !measuredInOutPointee[pointee] && pointee != HasherInOutPointee && !strings.HasPrefix(pointee, d.Module+".") {
 			d.Verdict = VerdictUnsupportedShape
 			d.Reason = "inout parameter of type " + pointee +
 				"; only a whole-word integer pointee's storage is measured"

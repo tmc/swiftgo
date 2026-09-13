@@ -577,3 +577,40 @@ internal struct InternalStruct {
 		}
 	}
 }
+
+func TestBoolInOutClassification(t *testing.T) {
+	for _, tt := range []struct {
+		typ  string
+		want Verdict
+	}{
+		{"Swift.Bool", VerdictDirect},
+		{"Swift.Int", VerdictDirect},
+		{"Swift.Int8", VerdictUnsupportedShape},
+		{"Swift.Double", VerdictUnsupportedShape},
+		{"Swift.Bool?", VerdictUnsupportedShape},
+	} {
+		t.Run(tt.typ, func(t *testing.T) {
+			parsed, err := Parse(strings.NewReader("public func edit(_ value: inout "+tt.typ+")"), "Fixture")
+			if err != nil || len(parsed.Decls) != 1 {
+				t.Fatalf("parse: %v, %#v", err, parsed)
+			}
+			d := parsed.Decls[0]
+			Classify(&d, 0)
+			if d.Verdict != tt.want {
+				t.Fatalf("%s: %s (%s), want %s", tt.typ, d.Verdict, d.Reason, tt.want)
+			}
+		})
+	}
+}
+
+func TestBoolInOutResultRemainsRefused(t *testing.T) {
+	parsed, err := Parse(strings.NewReader("public func answer(_ value: inout Swift.Bool) -> Swift.Int"), "Fixture")
+	if err != nil || len(parsed.Decls) != 1 {
+		t.Fatalf("parse: %v", err)
+	}
+	d := parsed.Decls[0]
+	Classify(&d, 0)
+	if d.Verdict != VerdictUnsupportedShape {
+		t.Fatalf("unqualified Bool result composition admitted: %s (%s)", d.Verdict, d.Reason)
+	}
+}

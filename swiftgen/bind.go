@@ -146,6 +146,9 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		paramShapes[i] = s
 		goParams[i] = s.goType
 		if p.InOut {
+			if s.goType == "bool" && (static != nil || d.Scope != swiftinterface.ScopeTopLevel || len(d.Results) != 0) {
+				return Binding{}, "Bool inout requires a synchronous top-level Void function"
+			}
 			// swiftinterface admits a whole-word integer pointee and
 			// any nominal type of this module, so this is the second
 			// guard rather than the first; it stands because the two
@@ -157,7 +160,8 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 			// owned differently.
 			switch {
 			case s.kind == shapeScalar && s.words == 1 && s.file == swiftcall.KindInt && s.width == 8:
-				// A word this frame copies in and back out. The
+				// A scalar this frame copies in and back out. Bool
+				// uses one byte of pointee storage; an integer uses a word. The
 				// value owns nothing, so duplicating its bits
 				// owes no destroy.
 				goParams[i] = "*" + s.goType

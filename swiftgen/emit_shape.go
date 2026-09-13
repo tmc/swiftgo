@@ -60,20 +60,24 @@ func emitBindingFail(b *bytes.Buffer, indent string, bind Binding, errExpr strin
 func inOutVar(pos int) string { return "p" + strconv.Itoa(pos) + "io" }
 
 // emitInOutCopyIn writes the copy-in half of an inout parameter: the caller's
-// value into a word this frame owns and pins.
+// value into byte or word storage this frame owns and pins.
 //
 // The buffer is this frame's rather than the caller's variable because the
-// caller's variable is a *int of unknown provenance — it may address a field
+// caller's variable has unknown provenance — it may address a field
 // of a larger object, a slice element, or Go memory the collector may move —
-// and the pin has to cover exactly the word Swift writes. Measured: pinning is
+// and the pin has to cover exactly the storage Swift writes. Measured: pinning is
 // required and runtime.KeepAlive alone is unsound for this exact call.
-func emitInOutCopyIn(b *bytes.Buffer, name string, pos int) {
+func emitInOutCopyIn(b *bytes.Buffer, name string, pos int, s shape) {
 	buf := inOutVar(pos)
-	fmt.Fprintf(b, "\t%s := [1]uintptr{uintptr(*%s)}\n", buf, name)
+	if s.goType == "bool" {
+		fmt.Fprintf(b, "\tvar %s [1]byte\n\tif *%s { %s[0] = 1 }\n", buf, name, buf)
+	} else {
+		fmt.Fprintf(b, "\t%s := [1]uintptr{uintptr(*%s)}\n", buf, name)
+	}
 	fmt.Fprintf(b, "\tpinner.Pin(&%s)\n", buf)
 }
 
-// emitInOutWriteback writes the copy-out half: the word the callee wrote, back
+// emitInOutWriteback writes the copy-out half: the value the callee wrote, back
 // into the caller's storage, once.
 //
 // Once, and after the call has been established to have happened. The callee
@@ -82,6 +86,10 @@ func emitInOutCopyIn(b *bytes.Buffer, name string, pos int) {
 // omitted it would return a caller's variable the callee had already been told
 // to change, which is the failure the differential against Swift catches.
 func emitInOutWriteback(b *bytes.Buffer, name string, pos int, s shape) {
+	if s.goType == "bool" {
+		fmt.Fprintf(b, "\t*%s = %s[0]&1 != 0\n", name, inOutVar(pos))
+		return
+	}
 	fmt.Fprintf(b, "\t*%s = %s(%s[0])\n", name, s.goType, inOutVar(pos))
 }
 
@@ -93,7 +101,7 @@ func bindingInOut(bind Binding, i int) bool {
 // bindingInOutCopied reports whether parameter i is an inout the caller copies
 // into a buffer of its own and copies back out.
 //
-// Only the whole-word integer pointee is copied. A resilient struct is handed
+// A whole-word integer or one-byte Bool pointee is copied. A resilient struct is handed
 // over in place: the Go value is already a handle over storage Swift
 // initialized, so there is nothing to copy in, nothing to write back, and no
 // pin to take here -- the handle pinned its own buffer when it allocated it,
@@ -251,7 +259,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		emitBindingFail(b, "\t\t", bind, fmt.Sprintf("fmt.Errorf(%q)",
 			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": nil inout storage"))
 		b.WriteString("\t}\n")
-		emitInOutCopyIn(b, names[i], i)
+		emitInOutCopyIn(b, names[i], i, bind.ParamShapes[i])
 	}
 	// A String argument is built before the argument list, because building
 	// it can fail — a Go string is bytes and need not be well-formed UTF-8
@@ -465,6 +473,17 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 	fmt.Fprintf(b, "\t\tpanic(fmt.Sprintf(%q, err))\n", pkg+": "+bind.GoName+": %v")
 	b.WriteString("\t}\n")
 
+	// inout storage remains initialized even when Swift throws. A callee
+	// can mutate the pointee and then throw; the caller observes both the
+	// mutation and the error. Copy back after Execute confirms the call,
+	// before Swift-error handling can return from this Go binding.
+	for i, s := range bind.ParamShapes {
+		if !bindingInOutCopied(bind, i) {
+			continue
+		}
+		emitInOutWriteback(b, names[i], i, s)
+	}
+
 	// The error box is read and released before anything else can return.
 	// It arrives at +1 and this frame owns it, so an earlier return that
 	// left it unread would leak it on exactly the path that has one.
@@ -481,18 +500,7 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 			pkg+": "+bind.GoName+": parameter "+strconv.Itoa(i)+": closure invoked after its handle was closed: %w"))
 		b.WriteString("\t}\n")
 	}
-	// The writeback is after the throw check on purpose. Measured: on the
-	// thrown path the callee leaves the caller's indirect result buffer
-	// untouched, and the same reasoning applies to the storage an inout
-	// argument addresses — there is no promise that a callee which threw
-	// finished writing. A binding that copied back regardless would hand
-	// the caller a value it has no evidence for, alongside an error.
-	for i, s := range bind.ParamShapes {
-		if !bindingInOutCopied(bind, i) {
-			continue
-		}
-		emitInOutWriteback(b, names[i], i, s)
-	}
+
 	for i, s := range bind.ParamShapes {
 		if s.kind == shapeStruct && !s.frozen || s.kind == shapeExistential {
 			// The wrapper owns the storage the callee read through; it
