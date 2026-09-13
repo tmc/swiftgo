@@ -9,6 +9,9 @@
 		"macos_product_build": "25G83",
 		"sdk_product_build": "25F70"
 	},
+	"failableinits": [
+		"Foundation.URL.init?(string: Swift.String)"
+	],
 	"compatibility": {
 		"generator": "swiftgen",
 		"target": "arm64e-apple-macos26.5",
@@ -17,13 +20,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 717,
-		"refused": 6019
+		"accepted": 718,
+		"refused": 6018
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "5145c481faeec78c5441ab86b49948ef1805ff2b0b40d2f28b74ed8feb0cb77f"
+			"sha256": "b651697a479af8a9ac7452ee49f7cb075ccde87288b66b08e64ba7837135d0b5"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -35,7 +38,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "052045531d4229dc95735f9e475fd9f0f15fe0e3bc8adfe314b8d89909d89b96"
+			"sha256": "090b7446ab69c8c889329b5ca64beaa6d71e10de11565068aa880ff62951b38a"
 		},
 		{
 			"name": "foundation.gen_test.go",
