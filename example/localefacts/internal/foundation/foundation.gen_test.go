@@ -226,8 +226,8 @@ func swiftVerifyCalendarRecurrenceRuleMonthIsLeap(a0 int, a1 bool) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount(a0 string) string {
-	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+func swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount() string {
+	v, err := lib.NewCharacterSet()
 	if err != nil {
 		panic(err)
 	}
@@ -248,8 +248,8 @@ func swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount(a0 string) st
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyCharacterSetInvertedDescription(a0 string) string {
-	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+func swiftVerifyOwnedPropertyCharacterSetInvertedDescription() string {
+	v, err := lib.NewCharacterSet()
 	if err != nil {
 		panic(err)
 	}
@@ -270,8 +270,8 @@ func swiftVerifyOwnedPropertyCharacterSetInvertedDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription(a0 string) string {
-	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+func swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription() string {
+	v, err := lib.NewCharacterSet()
 	if err != nil {
 		panic(err)
 	}
@@ -292,8 +292,8 @@ func swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription(a0 string) str
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyCharacterSetHashValue(a0 string) string {
-	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+func swiftVerifyCharacterSetHashValue() string {
+	v, err := lib.NewCharacterSet()
 	if err != nil {
 		panic(err)
 	}
@@ -307,8 +307,8 @@ func swiftVerifyCharacterSetHashValue(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyCharacterSetDescription(a0 string) string {
-	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+func swiftVerifyCharacterSetDescription() string {
+	v, err := lib.NewCharacterSet()
 	if err != nil {
 		panic(err)
 	}
@@ -322,8 +322,8 @@ func swiftVerifyCharacterSetDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyCharacterSetDebugDescription(a0 string) string {
-	v, err := lib.NewCharacterSetWithCharactersIn(a0)
+func swiftVerifyCharacterSetDebugDescription() string {
+	v, err := lib.NewCharacterSet()
 	if err != nil {
 		panic(err)
 	}
@@ -832,7 +832,7 @@ func TestDataInputGuards(t *testing.T) {
 }
 
 func swiftVerifyDateTimeIntervalSinceReferenceDate() string {
-	v, err := lib.NewDateWithDefault()
+	v, err := lib.NewDate()
 	if err != nil {
 		panic(err)
 	}
@@ -847,7 +847,7 @@ func swiftVerifyDateTimeIntervalSinceReferenceDate() string {
 }
 
 func swiftVerifyDateTimeIntervalSinceNow() string {
-	v, err := lib.NewDateWithDefault()
+	v, err := lib.NewDate()
 	if err != nil {
 		panic(err)
 	}
@@ -862,7 +862,7 @@ func swiftVerifyDateTimeIntervalSinceNow() string {
 }
 
 func swiftVerifyDateTimeIntervalSince1970() string {
-	v, err := lib.NewDateWithDefault()
+	v, err := lib.NewDate()
 	if err != nil {
 		panic(err)
 	}
@@ -877,7 +877,7 @@ func swiftVerifyDateTimeIntervalSince1970() string {
 }
 
 func swiftVerifyDateHashValue() string {
-	v, err := lib.NewDateWithDefault()
+	v, err := lib.NewDate()
 	if err != nil {
 		panic(err)
 	}
@@ -892,7 +892,7 @@ func swiftVerifyDateHashValue() string {
 }
 
 func swiftVerifyDateDebugDescription() string {
-	v, err := lib.NewDateWithDefault()
+	v, err := lib.NewDate()
 	if err != nil {
 		panic(err)
 	}
@@ -907,7 +907,7 @@ func swiftVerifyDateDebugDescription() string {
 }
 
 func swiftVerifyDateDescription() string {
-	v, err := lib.NewDateWithDefault()
+	v, err := lib.NewDate()
 	if err != nil {
 		panic(err)
 	}
@@ -2024,14 +2024,25 @@ func swiftVerifyMorphologyCustomPronounHashValue() string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyPersonNameComponentsDescription(a0 string) string {
-	v, err := lib.NewPersonNameComponentsWithArg0(a0)
+func swiftVerifyPersonNameComponentsHashValue() string {
+	v, err := lib.NewPersonNameComponents()
 	if err != nil {
-		var thrown *swiftruntime.SwiftError
-		if !errors.As(err, &thrown) {
-			panic(err)
-		}
-		return "threw"
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyPersonNameComponentsDescription() string {
+	v, err := lib.NewPersonNameComponents()
+	if err != nil {
+		panic(err)
 	}
 	got, err := v.Description()
 	if err != nil {
@@ -2040,17 +2051,13 @@ func swiftVerifyPersonNameComponentsDescription(a0 string) string {
 	if err := v.Close(); err != nil {
 		panic(err)
 	}
-	return "ok:" + fmt.Sprint(got)
+	return fmt.Sprint(got)
 }
 
-func swiftVerifyPersonNameComponentsDebugDescription(a0 string) string {
-	v, err := lib.NewPersonNameComponentsWithArg0(a0)
+func swiftVerifyPersonNameComponentsDebugDescription() string {
+	v, err := lib.NewPersonNameComponents()
 	if err != nil {
-		var thrown *swiftruntime.SwiftError
-		if !errors.As(err, &thrown) {
-			panic(err)
-		}
-		return "threw"
+		panic(err)
 	}
 	got, err := v.DebugDescription()
 	if err != nil {
@@ -2059,7 +2066,7 @@ func swiftVerifyPersonNameComponentsDebugDescription(a0 string) string {
 	if err := v.Close(); err != nil {
 		panic(err)
 	}
-	return "ok:" + fmt.Sprint(got)
+	return fmt.Sprint(got)
 }
 
 func swiftVerifyPersonNameComponentsParseStrategyHashValue() string {
@@ -6957,6 +6964,21 @@ func swiftVerifyURLResourceValuesIsExcludedFromBackup() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLResourceValuesTagNames() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.TagNames()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyURLResourceValuesPath() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -10310,58 +10332,36 @@ func TestDifferential(t *testing.T) {
 		{Name: "Calendar.RecurrenceRule.Month.isLeap", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: true).isLeap", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIsLeap(3, true)) }},
 		{Name: "Calendar.RecurrenceRule.Month.isLeap", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: false).isLeap", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIsLeap(3, false)) }},
 		{Name: "Calendar.RecurrenceRule.Month.isLeap", Swift: "Calendar.RecurrenceRule.Month(3, isLeap: true).isLeap", Go: func() string { return fmt.Sprint(swiftVerifyCalendarRecurrenceRuleMonthIsLeap(3, true)) }},
-		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/tmp/swiftgo-v1") }},
-		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").bitmapRepresentation.count", Go: func() string {
-			return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").bitmapRepresentation.count", Go: func() string {
-			return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/private/var/tmp")
-		}},
-		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/tmp/3/leaf.dat") }},
-		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/tmp/swiftgo-v1") }},
-		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").bitmapRepresentation.count", Go: func() string {
-			return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/tmp/swiftgo-v1") }},
-		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.description", Go: func() string {
-			return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/private/var/tmp") }},
-		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/tmp/3/leaf.dat") }},
-		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/tmp/swiftgo-v1") }},
-		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.description", Go: func() string {
-			return swiftVerifyOwnedPropertyCharacterSetInvertedDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/private/var/tmp") }},
-		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/tmp/3/leaf.dat") }},
-		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").inverted.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/tmp/swiftgo-v1")) }},
-		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
-			return fmt.Sprint(swiftVerifyCharacterSetDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/private/var/tmp")) }},
-		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/tmp/3/leaf.dat")) }},
-		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription("/tmp/swiftgo-v1")) }},
-		{Name: "CharacterSet.description", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
-			return fmt.Sprint(swiftVerifyCharacterSetDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/tmp/swiftgo-v1")) }},
-		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
-			return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/private/var/tmp")) }},
-		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/tmp/3/leaf.dat")) }},
-		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/tmp/swiftgo-v1")) }},
-		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
-			return fmt.Sprint(swiftVerifyCharacterSetDebugDescription("/usr/share/a long component name/file.txt"))
-		}},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet().bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount() }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet().bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount() }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet().bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount() }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet().bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount() }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet().bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount() }},
+		{Name: "CharacterSet.bitmapRepresentation.count", Swift: "CharacterSet().bitmapRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetBitmapRepresentationCount() }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet().inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription() }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet().inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription() }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet().inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription() }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet().inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription() }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet().inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription() }},
+		{Name: "CharacterSet.inverted.description", Swift: "CharacterSet().inverted.description", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDescription() }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet().inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription() }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet().inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription() }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet().inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription() }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet().inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription() }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet().inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription() }},
+		{Name: "CharacterSet.inverted.debugDescription", Swift: "CharacterSet().inverted.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyCharacterSetInvertedDebugDescription() }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet().description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription()) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet().description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription()) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet().description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription()) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet().description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription()) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet().description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription()) }},
+		{Name: "CharacterSet.description", Swift: "CharacterSet().description", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDescription()) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription()) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription()) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription()) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription()) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription()) }},
+		{Name: "CharacterSet.debugDescription", Swift: "CharacterSet().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetDebugDescription()) }},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(3)) }},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: -3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(-3)) }},
 		{Name: "CocoaError.Code.rawValue", Swift: "CocoaError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyCocoaErrorCodeRawValue(3)) }},
@@ -10989,26 +10989,18 @@ func TestDifferential(t *testing.T) {
 		{Name: "LocalizedStringResource.localizedStringResource.table", Swift: "LocalizedStringResource(stringLiteral: \"/usr/share/a long component name/file.txt\").localizedStringResource.table", Go: func() string {
 			return swiftVerifyOwnedPropertyLocalizedStringResourceLocalizedStringResourceTable("/usr/share/a long component name/file.txt")
 		}},
-		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/tmp/swiftgo-v1")) }},
-		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
-			return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/private/var/tmp\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/private/var/tmp")) }},
-		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/3/leaf.dat\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/tmp/3/leaf.dat")) }},
-		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/tmp/swiftgo-v1")) }},
-		{Name: "PersonNameComponents.description", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").description; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
-			return fmt.Sprint(swiftVerifyPersonNameComponentsDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/tmp/swiftgo-v1")) }},
-		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
-			return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/private/var/tmp\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/private/var/tmp")) }},
-		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/3/leaf.dat\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/tmp/3/leaf.dat")) }},
-		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/tmp/swiftgo-v1\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/tmp/swiftgo-v1")) }},
-		{Name: "PersonNameComponents.debugDescription", Swift: "{ () -> String in do { let r = try PersonNameComponents(\"/usr/share/a long component name/file.txt\").debugDescription; return \"ok:\\(r)\" } catch { return \"threw\" } }()", Go: func() string {
-			return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription("/usr/share/a long component name/file.txt"))
-		}},
+		{Name: "PersonNameComponents.description", Swift: "PersonNameComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription()) }},
+		{Name: "PersonNameComponents.description", Swift: "PersonNameComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription()) }},
+		{Name: "PersonNameComponents.description", Swift: "PersonNameComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription()) }},
+		{Name: "PersonNameComponents.description", Swift: "PersonNameComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription()) }},
+		{Name: "PersonNameComponents.description", Swift: "PersonNameComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription()) }},
+		{Name: "PersonNameComponents.description", Swift: "PersonNameComponents().description", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDescription()) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "PersonNameComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription()) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "PersonNameComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription()) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "PersonNameComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription()) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "PersonNameComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription()) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "PersonNameComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription()) }},
+		{Name: "PersonNameComponents.debugDescription", Swift: "PersonNameComponents().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsDebugDescription()) }},
 		{Name: "PredicateCodableConfiguration.debugDescription", Swift: "PredicateCodableConfiguration().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPredicateCodableConfigurationDebugDescription()) }},
 		{Name: "PredicateCodableConfiguration.debugDescription", Swift: "PredicateCodableConfiguration().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPredicateCodableConfigurationDebugDescription()) }},
 		{Name: "PredicateCodableConfiguration.debugDescription", Swift: "PredicateCodableConfiguration().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPredicateCodableConfigurationDebugDescription()) }},
@@ -13173,6 +13165,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
 		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
 		{Name: "URLResourceValues.isExcludedFromBackup", Swift: "URLResourceValues().isExcludedFromBackup", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsExcludedFromBackup()) }},
+		{Name: "URLResourceValues.tagNames", Swift: "URLResourceValues().tagNames", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTagNames()) }},
+		{Name: "URLResourceValues.tagNames", Swift: "URLResourceValues().tagNames", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTagNames()) }},
+		{Name: "URLResourceValues.tagNames", Swift: "URLResourceValues().tagNames", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTagNames()) }},
+		{Name: "URLResourceValues.tagNames", Swift: "URLResourceValues().tagNames", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTagNames()) }},
+		{Name: "URLResourceValues.tagNames", Swift: "URLResourceValues().tagNames", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTagNames()) }},
+		{Name: "URLResourceValues.tagNames", Swift: "URLResourceValues().tagNames", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesTagNames()) }},
 		{Name: "URLResourceValues.path", Swift: "URLResourceValues().path", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPath()) }},
 		{Name: "URLResourceValues.path", Swift: "URLResourceValues().path", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPath()) }},
 		{Name: "URLResourceValues.path", Swift: "URLResourceValues().path", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesPath()) }},
@@ -14151,44 +14149,40 @@ func TestHashIntoDifferential(t *testing.T) {
 		}},
 		{
 			Name:  "CharacterSet.hash(into:)/0",
-			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyCharacterSetHash("/tmp/swiftgo-v1") },
+			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyCharacterSetHash() },
 		},
 		{
 			Name:  "CharacterSet.hash(into:)/1",
-			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyCharacterSetHash("/usr/share/a long component name/file.txt") },
+			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyCharacterSetHash() },
 		},
 		{
 			Name:  "CharacterSet.hash(into:)/2",
-			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet(charactersIn: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyCharacterSetHash("/private/var/tmp") },
+			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyCharacterSetHash() },
 		},
 		{
 			Name:  "CharacterSet.hash(into:)/3",
-			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyCharacterSetHash("/tmp/3/leaf.dat") },
+			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyCharacterSetHash() },
 		},
 		{
 			Name:  "CharacterSet.hash(into:)/4",
-			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyCharacterSetHash("/tmp/swiftgo-v1") },
+			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyCharacterSetHash() },
 		},
 		{
 			Name:  "CharacterSet.hash(into:)/5",
-			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyCharacterSetHash("/usr/share/a long component name/file.txt") },
+			Swift: "{ () -> Int in var hasher = Hasher(); CharacterSet().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyCharacterSetHash() },
 		},
-		{Name: "CharacterSet.hashValue/0", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue("/tmp/swiftgo-v1")) }},
-		{Name: "CharacterSet.hashValue/1", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
-			return fmt.Sprint(swiftVerifyCharacterSetHashValue("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "CharacterSet.hashValue/2", Swift: "CharacterSet(charactersIn: \"/private/var/tmp\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue("/private/var/tmp")) }},
-		{Name: "CharacterSet.hashValue/3", Swift: "CharacterSet(charactersIn: \"/tmp/3/leaf.dat\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue("/tmp/3/leaf.dat")) }},
-		{Name: "CharacterSet.hashValue/4", Swift: "CharacterSet(charactersIn: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue("/tmp/swiftgo-v1")) }},
-		{Name: "CharacterSet.hashValue/5", Swift: "CharacterSet(charactersIn: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
-			return fmt.Sprint(swiftVerifyCharacterSetHashValue("/usr/share/a long component name/file.txt"))
-		}},
+		{Name: "CharacterSet.hashValue/0", Swift: "CharacterSet().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue()) }},
+		{Name: "CharacterSet.hashValue/1", Swift: "CharacterSet().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue()) }},
+		{Name: "CharacterSet.hashValue/2", Swift: "CharacterSet().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue()) }},
+		{Name: "CharacterSet.hashValue/3", Swift: "CharacterSet().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue()) }},
+		{Name: "CharacterSet.hashValue/4", Swift: "CharacterSet().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue()) }},
+		{Name: "CharacterSet.hashValue/5", Swift: "CharacterSet().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyCharacterSetHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/0", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/1", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/2", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
@@ -14411,34 +14405,40 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Morphology.CustomPronoun.hashValue/5", Swift: "Morphology.CustomPronoun().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyMorphologyCustomPronounHashValue()) }},
 		{
 			Name:  "PersonNameComponents.hash(into:)/0",
-			Swift: "{ () -> String in do { var hasher = Hasher(); let v = try PersonNameComponents(\"/tmp/swiftgo-v1\"); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyPersonNameComponentsHash("/tmp/swiftgo-v1") },
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsHash() },
 		},
 		{
 			Name:  "PersonNameComponents.hash(into:)/1",
-			Swift: "{ () -> String in do { var hasher = Hasher(); let v = try PersonNameComponents(\"/usr/share/a long component name/file.txt\"); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyPersonNameComponentsHash("/usr/share/a long component name/file.txt") },
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsHash() },
 		},
 		{
 			Name:  "PersonNameComponents.hash(into:)/2",
-			Swift: "{ () -> String in do { var hasher = Hasher(); let v = try PersonNameComponents(\"/private/var/tmp\"); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyPersonNameComponentsHash("/private/var/tmp") },
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsHash() },
 		},
 		{
 			Name:  "PersonNameComponents.hash(into:)/3",
-			Swift: "{ () -> String in do { var hasher = Hasher(); let v = try PersonNameComponents(\"/tmp/3/leaf.dat\"); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyPersonNameComponentsHash("/tmp/3/leaf.dat") },
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsHash() },
 		},
 		{
 			Name:  "PersonNameComponents.hash(into:)/4",
-			Swift: "{ () -> String in do { var hasher = Hasher(); let v = try PersonNameComponents(\"/tmp/swiftgo-v1\"); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyPersonNameComponentsHash("/tmp/swiftgo-v1") },
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsHash() },
 		},
 		{
 			Name:  "PersonNameComponents.hash(into:)/5",
-			Swift: "{ () -> String in do { var hasher = Hasher(); let v = try PersonNameComponents(\"/usr/share/a long component name/file.txt\"); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyPersonNameComponentsHash("/usr/share/a long component name/file.txt") },
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsHash() },
 		},
+		{Name: "PersonNameComponents.hashValue/0", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
+		{Name: "PersonNameComponents.hashValue/1", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
+		{Name: "PersonNameComponents.hashValue/2", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
+		{Name: "PersonNameComponents.hashValue/3", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
+		{Name: "PersonNameComponents.hashValue/4", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
+		{Name: "PersonNameComponents.hashValue/5", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
 		{Name: "PersonNameComponents.ParseStrategy.hashValue/0", Swift: "PersonNameComponents.ParseStrategy().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsParseStrategyHashValue()) }},
 		{Name: "PersonNameComponents.ParseStrategy.hashValue/1", Swift: "PersonNameComponents.ParseStrategy().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsParseStrategyHashValue()) }},
 		{Name: "PersonNameComponents.ParseStrategy.hashValue/2", Swift: "PersonNameComponents.ParseStrategy().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsParseStrategyHashValue()) }},
@@ -24742,8 +24742,8 @@ func verifyAffineTransformHash() string {
 	return fmt.Sprint(got)
 }
 
-func verifyCharacterSetHash(init0 string) string {
-	v, err := lib.NewCharacterSetWithCharactersIn(init0)
+func verifyCharacterSetHash() string {
+	v, err := lib.NewCharacterSet()
 	if err != nil {
 		panic(err)
 	}
@@ -24758,7 +24758,7 @@ func verifyCharacterSetHash(init0 string) string {
 }
 
 func verifyDateHash() string {
-	v, err := lib.NewDateWithDefault()
+	v, err := lib.NewDate()
 	if err != nil {
 		panic(err)
 	}
@@ -24832,30 +24832,19 @@ func verifyLocaleHash(init0 string) string {
 	return fmt.Sprint(got)
 }
 
-func verifyPersonNameComponentsHash(init0 string) string {
-	v, err := lib.NewPersonNameComponentsWithArg0(init0)
+func verifyPersonNameComponentsHash() string {
+	v, err := lib.NewPersonNameComponents()
 	if err != nil {
-		var thrown *swiftruntime.SwiftError
-		if !errors.As(err, &thrown) {
-			panic(err)
-		}
-		return "threw"
+		panic(err)
 	}
 	got, err := v.Hash()
 	if err != nil {
-		var thrown *swiftruntime.SwiftError
-		if !errors.As(err, &thrown) {
-			panic(err)
-		}
-		if err := v.Close(); err != nil {
-			panic(err)
-		}
-		return "threw"
+		panic(err)
 	}
 	if err := v.Close(); err != nil {
 		panic(err)
 	}
-	return "ok:" + fmt.Sprint(got)
+	return fmt.Sprint(got)
 }
 
 func verifyURLCheckPromisedItemIsReachable(init0 string) string {

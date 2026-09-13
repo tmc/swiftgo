@@ -2473,6 +2473,14 @@
       ]
     },
     {
+      "index": 4888,
+      "identity": "Foundation.URLResourceValues.tagNames.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvg",
+        "$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvs"
+      ]
+    },
+    {
       "index": 4889,
       "identity": "Foundation.URLResourceValues.path.getter",
       "symbols": [
@@ -47342,15 +47350,6 @@
       "index": 4886,
       "identity": "Foundation.URLResourceValues.fileSecurity.getter,setter",
       "name": "fileSecurity",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4888,
-      "identity": "Foundation.URLResourceValues.tagNames.getter,setter",
-      "name": "tagNames",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"

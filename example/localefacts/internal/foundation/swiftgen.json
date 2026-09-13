@@ -17,13 +17,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 716,
-		"refused": 6020
+		"accepted": 717,
+		"refused": 6019
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "3ef486c01cd8956cb5658d306ea4abea34afe599b43acd72e3b5eb51b266be57"
+			"sha256": "5145c481faeec78c5441ab86b49948ef1805ff2b0b40d2f28b74ed8feb0cb77f"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -35,11 +35,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "33721518e024fd0e221370747e13f78aeeee03bf401f9c60c37e59e3b58ffc94"
+			"sha256": "052045531d4229dc95735f9e475fd9f0f15fe0e3bc8adfe314b8d89909d89b96"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "7ac9cc0a5d60322633aaa818282f09d3c3ab2ee0e24d2d87a050e2ee5654a8e1"
+			"sha256": "8c64737f4c619525d365fa2b94099f3344a2b0400807bfe3fd0c76d4e9092b10"
 		}
 	],
 	"routes": [
@@ -406,13 +406,13 @@
 				"$s10Foundation10MorphologyV13CustomPronounVMa",
 				"$s10Foundation10MorphologyVMa",
 				"$s10Foundation12CharacterSetV11descriptionSSvg",
-				"$s10Foundation12CharacterSetV12charactersInACSSh_tcfC",
 				"$s10Foundation12CharacterSetV16debugDescriptionSSvg",
 				"$s10Foundation12CharacterSetV20bitmapRepresentationAA4DataVvg",
 				"$s10Foundation12CharacterSetV4hash4intoys6HasherVz_tF",
 				"$s10Foundation12CharacterSetV6invertyyF",
 				"$s10Foundation12CharacterSetV8invertedACvg",
 				"$s10Foundation12CharacterSetV9hashValueSivg",
+				"$s10Foundation12CharacterSetVACycfC",
 				"$s10Foundation12CharacterSetVMa",
 				"$s10Foundation12DateIntervalV11descriptionSSvg",
 				"$s10Foundation12DateIntervalV16debugDescriptionSSvg",
@@ -617,6 +617,8 @@
 				"$s10Foundation17URLResourceValuesV8isHiddenSbSgvs",
 				"$s10Foundation17URLResourceValuesV8isSparseSbSgvg",
 				"$s10Foundation17URLResourceValuesV8isVolumeSbSgvg",
+				"$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvg",
+				"$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvs",
 				"$s10Foundation17URLResourceValuesV9isPackageSbSgvg",
 				"$s10Foundation17URLResourceValuesV9isPackageSbSgvs",
 				"$s10Foundation17URLResourceValuesV9linkCountSiSgvg",
@@ -636,8 +638,8 @@
 				"$s10Foundation20PersonNameComponentsV16debugDescriptionSSvg",
 				"$s10Foundation20PersonNameComponentsV4hash4intoys6HasherVz_tF",
 				"$s10Foundation20PersonNameComponentsV9hashValueSivg",
+				"$s10Foundation20PersonNameComponentsVACycfC",
 				"$s10Foundation20PersonNameComponentsVMa",
-				"$s10Foundation20PersonNameComponentsVyACSSKcfC",
 				"$s10Foundation23LocalizedStringResourceV09localizedcD0ACvg",
 				"$s10Foundation23LocalizedStringResourceV13stringLiteralACSS_tcfC",
 				"$s10Foundation23LocalizedStringResourceV3keySSvg",

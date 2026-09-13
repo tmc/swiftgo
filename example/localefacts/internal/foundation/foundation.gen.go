@@ -638,8 +638,8 @@ type Handle struct {
 	symCalendarRecurrenceRuleMonthIsLeapGetter                                                                                      uintptr
 	symCalendarRecurrenceRuleMonthIsLeapSetter                                                                                      uintptr
 	symCharacterSetMetadata                                                                                                         uintptr
+	symNewCharacterSet                                                                                                              uintptr
 	symNewCharacterSetWithCharactersIn                                                                                              uintptr
-	symNewCharacterSetWithDefault                                                                                                   uintptr
 	symCharacterSetHash                                                                                                             uintptr
 	symCharacterSetInvert                                                                                                           uintptr
 	symCharacterSetBitmapRepresentationGetter                                                                                       uintptr
@@ -657,7 +657,7 @@ type Handle struct {
 	symDataCountGetter                                                                                                              uintptr
 	symDataAtGetter                                                                                                                 uintptr
 	symDateMetadata                                                                                                                 uintptr
-	symNewDateWithDefault                                                                                                           uintptr
+	symNewDate                                                                                                                      uintptr
 	symNewDateWithTimeIntervalSince1970                                                                                             uintptr
 	symNewDateWithTimeIntervalSinceNow                                                                                              uintptr
 	symNewDateWithTimeIntervalSinceReferenceDate                                                                                    uintptr
@@ -789,8 +789,8 @@ type Handle struct {
 	symMorphologyCustomPronounInit                                                                                                  uintptr
 	symMorphologyCustomPronounHashValueGetter                                                                                       uintptr
 	symPersonNameComponentsMetadata                                                                                                 uintptr
+	symNewPersonNameComponents                                                                                                      uintptr
 	symNewPersonNameComponentsWithArg0                                                                                              uintptr
-	symNewPersonNameComponentsWithDefault                                                                                           uintptr
 	symPersonNameComponentsHash                                                                                                     uintptr
 	symPersonNameComponentsHashValueGetter                                                                                          uintptr
 	symPersonNameComponentsDescriptionGetter                                                                                        uintptr
@@ -959,6 +959,8 @@ type Handle struct {
 	symURLResourceValuesIsExecutableGetter                                                                                          uintptr
 	symURLResourceValuesIsExcludedFromBackupGetter                                                                                  uintptr
 	symURLResourceValuesIsExcludedFromBackupSetter                                                                                  uintptr
+	symURLResourceValuesTagNamesGetter                                                                                              uintptr
+	symURLResourceValuesTagNamesSetter                                                                                              uintptr
 	symURLResourceValuesPathGetter                                                                                                  uintptr
 	symURLResourceValuesCanonicalPathGetter                                                                                         uintptr
 	symURLResourceValuesIsMountTriggerGetter                                                                                        uintptr
@@ -1606,8 +1608,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8CalendarV14RecurrenceRuleV5MonthV6isLeapSbvg", &lib.symCalendarRecurrenceRuleMonthIsLeapGetter},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV5MonthV6isLeapSbvs", &lib.symCalendarRecurrenceRuleMonthIsLeapSetter},
 		{"$s10Foundation12CharacterSetVMa", &lib.symCharacterSetMetadata},
+		{"$s10Foundation12CharacterSetVACycfC", &lib.symNewCharacterSet},
 		{"$s10Foundation12CharacterSetV12charactersInACSSh_tcfC", &lib.symNewCharacterSetWithCharactersIn},
-		{"$s10Foundation12CharacterSetVACycfC", &lib.symNewCharacterSetWithDefault},
 		{"$s10Foundation12CharacterSetV4hash4intoys6HasherVz_tF", &lib.symCharacterSetHash},
 		{"$s10Foundation12CharacterSetV6invertyyF", &lib.symCharacterSetInvert},
 		{"$s10Foundation12CharacterSetV20bitmapRepresentationAA4DataVvg", &lib.symCharacterSetBitmapRepresentationGetter},
@@ -1625,7 +1627,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation4DataV5countSivg", &lib.symDataCountGetter},
 		{"$s10Foundation4DataVys5UInt8VSicig", &lib.symDataAtGetter},
 		{"$s10Foundation4DateVMa", &lib.symDateMetadata},
-		{"$s10Foundation4DateVACycfC", &lib.symNewDateWithDefault},
+		{"$s10Foundation4DateVACycfC", &lib.symNewDate},
 		{"$s10Foundation4DateV21timeIntervalSince1970ACSd_tcfC", &lib.symNewDateWithTimeIntervalSince1970},
 		{"$s10Foundation4DateV20timeIntervalSinceNowACSd_tcfC", &lib.symNewDateWithTimeIntervalSinceNow},
 		{"$s10Foundation4DateV026timeIntervalSinceReferenceB0ACSd_tcfC", &lib.symNewDateWithTimeIntervalSinceReferenceDate},
@@ -1757,8 +1759,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation10MorphologyV13CustomPronounVAEycfC", &lib.symMorphologyCustomPronounInit},
 		{"$s10Foundation10MorphologyV13CustomPronounV9hashValueSivg", &lib.symMorphologyCustomPronounHashValueGetter},
 		{"$s10Foundation20PersonNameComponentsVMa", &lib.symPersonNameComponentsMetadata},
+		{"$s10Foundation20PersonNameComponentsVACycfC", &lib.symNewPersonNameComponents},
 		{"$s10Foundation20PersonNameComponentsVyACSSKcfC", &lib.symNewPersonNameComponentsWithArg0},
-		{"$s10Foundation20PersonNameComponentsVACycfC", &lib.symNewPersonNameComponentsWithDefault},
 		{"$s10Foundation20PersonNameComponentsV4hash4intoys6HasherVz_tF", &lib.symPersonNameComponentsHash},
 		{"$s10Foundation20PersonNameComponentsV9hashValueSivg", &lib.symPersonNameComponentsHashValueGetter},
 		{"$s10Foundation20PersonNameComponentsV11descriptionSSvg", &lib.symPersonNameComponentsDescriptionGetter},
@@ -1927,6 +1929,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV12isExecutableSbSgvg", &lib.symURLResourceValuesIsExecutableGetter},
 		{"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvg", &lib.symURLResourceValuesIsExcludedFromBackupGetter},
 		{"$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvs", &lib.symURLResourceValuesIsExcludedFromBackupSetter},
+		{"$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvg", &lib.symURLResourceValuesTagNamesGetter},
+		{"$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvs", &lib.symURLResourceValuesTagNamesSetter},
 		{"$s10Foundation17URLResourceValuesV4pathSSSgvg", &lib.symURLResourceValuesPathGetter},
 		{"$s10Foundation17URLResourceValuesV13canonicalPathSSSgvg", &lib.symURLResourceValuesCanonicalPathGetter},
 		{"$s10Foundation17URLResourceValuesV14isMountTriggerSbSgvg", &lib.symURLResourceValuesIsMountTriggerGetter},
@@ -5310,6 +5314,13 @@ var planCharacterSetMetadata = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planNewCharacterSet = swiftcall.Plan{
+	Symbol:         "$s10Foundation12CharacterSetVACycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planNewCharacterSetWithCharactersIn = swiftcall.Plan{
 	Symbol:         "$s10Foundation12CharacterSetV12charactersInACSSh_tcfC",
 	Self:           swiftcall.SelfMetatype,
@@ -5318,13 +5329,6 @@ var planNewCharacterSetWithCharactersIn = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planNewCharacterSetWithDefault = swiftcall.Plan{
-	Symbol:         "$s10Foundation12CharacterSetVACycfC",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planCharacterSetHash = swiftcall.Plan{
@@ -5450,7 +5454,7 @@ var planDateMetadata = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planNewDateWithDefault = swiftcall.Plan{
+var planNewDate = swiftcall.Plan{
 	Symbol:         "$s10Foundation4DateVACycfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
@@ -6357,6 +6361,13 @@ var planPersonNameComponentsMetadata = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planNewPersonNameComponents = swiftcall.Plan{
+	Symbol:         "$s10Foundation20PersonNameComponentsVACycfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planNewPersonNameComponentsWithArg0 = swiftcall.Plan{
 	Symbol:         "$s10Foundation20PersonNameComponentsVyACSSKcfC",
 	Self:           swiftcall.SelfMetatype,
@@ -6366,13 +6377,6 @@ var planNewPersonNameComponentsWithArg0 = swiftcall.Plan{
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 	Throws: true,
-}
-
-var planNewPersonNameComponentsWithDefault = swiftcall.Plan{
-	Symbol:         "$s10Foundation20PersonNameComponentsVACycfC",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planPersonNameComponentsHash = swiftcall.Plan{
@@ -7578,6 +7582,21 @@ var planURLResourceValuesIsExcludedFromBackupGetter = swiftcall.Plan{
 
 var planURLResourceValuesIsExcludedFromBackupSetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV20isExcludedFromBackupSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesTagNamesGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesTagNamesSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV8tagNamesSaySSGSgvs",
 	Self:   swiftcall.SelfPointer,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
@@ -24125,6 +24144,32 @@ func (v *CharacterSet) check(lib *Handle) error {
 	return nil
 }
 
+func (lib *Handle) NewCharacterSet() (*CharacterSet, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planCharacterSetMetadata.Execute(lib.symCharacterSetMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewCharacterSet.Execute(lib.symNewCharacterSet, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &CharacterSet{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 func (lib *Handle) NewCharacterSetWithCharactersIn(a0 string) (*CharacterSet, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
@@ -24149,32 +24194,6 @@ func (lib *Handle) NewCharacterSetWithCharactersIn(a0 string) (*CharacterSet, er
 		return nil, err
 	}
 	_, err = planNewCharacterSetWithCharactersIn.Execute(lib.symNewCharacterSetWithCharactersIn, meta.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &CharacterSet{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-func (lib *Handle) NewCharacterSetWithDefault() (*CharacterSet, error) {
-	if err := lib.check(); err != nil {
-		return nil, err
-	}
-	meta, err := planCharacterSetMetadata.Execute(lib.symCharacterSetMetadata, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	args := make([]swiftcall.Arg, 0, 0)
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNewCharacterSetWithDefault.Execute(lib.symNewCharacterSetWithDefault, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
@@ -24648,7 +24667,7 @@ func (v *Date) check(lib *Handle) error {
 	return nil
 }
 
-func (lib *Handle) NewDateWithDefault() (*Date, error) {
+func (lib *Handle) NewDate() (*Date, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
 	}
@@ -24665,7 +24684,7 @@ func (lib *Handle) NewDateWithDefault() (*Date, error) {
 	if err != nil {
 		return nil, err
 	}
-	_, err = planNewDateWithDefault.Execute(lib.symNewDateWithDefault, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewDate.Execute(lib.symNewDate, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
@@ -28257,6 +28276,32 @@ func (v *PersonNameComponents) check(lib *Handle) error {
 	return nil
 }
 
+func (lib *Handle) NewPersonNameComponents() (*PersonNameComponents, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planPersonNameComponentsMetadata.Execute(lib.symPersonNameComponentsMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewPersonNameComponents.Execute(lib.symNewPersonNameComponents, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &PersonNameComponents{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 func (lib *Handle) NewPersonNameComponentsWithArg0(a0 string) (*PersonNameComponents, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
@@ -28289,32 +28334,6 @@ func (lib *Handle) NewPersonNameComponentsWithArg0(a0 string) (*PersonNameCompon
 		thrown := swiftruntime.ExtractError(result.Err)
 		lib.runtime.ErrorRelease(result.Err)
 		return nil, fmt.Errorf("foundation: NewPersonNameComponentsWithArg0: %w", thrown)
-	}
-	value.SetInitialized()
-	return &PersonNameComponents{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-func (lib *Handle) NewPersonNameComponentsWithDefault() (*PersonNameComponents, error) {
-	if err := lib.check(); err != nil {
-		return nil, err
-	}
-	meta, err := planPersonNameComponentsMetadata.Execute(lib.symPersonNameComponentsMetadata, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	args := make([]swiftcall.Arg, 0, 0)
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNewPersonNameComponentsWithDefault.Execute(lib.symNewPersonNameComponentsWithDefault, meta.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
 	}
 	value.SetInitialized()
 	return &PersonNameComponents{lib: lib, gen: lib.gen, value: value}, nil
@@ -32618,6 +32637,40 @@ func (v *URLResourceValues) SetIsExcludedFromBackup(x OptionalBool) error {
 	return err
 }
 
+// TagNames reads URLResourceValues.tagNames. A nil slice means Swift .none; an empty nonnil slice means .some([]).
+func (v *URLResourceValues) TagNames() ([]string, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	result, err := planURLResourceValuesTagNamesGetter.Execute(v.lib.symURLResourceValuesTagNamesGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return nil, err
+	}
+	return v.lib.readURLResourceTagNames(result.R1)
+}
+
+// SetTagNames copies values into Swift. A nil slice stores .none.
+func (v *URLResourceValues) SetTagNames(values []string) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	var array swiftarray.Value
+	var err error
+	if values != nil {
+		array, err = v.lib.makeURLResourceTagNames(values)
+		if err != nil {
+			return err
+		}
+	}
+	_, err = planURLResourceValuesTagNamesSetter.Execute(v.lib.symURLResourceValuesTagNamesSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(array.Word())})
+	runtime.KeepAlive(v)
+	if err != nil {
+		return errors.Join(err, array.Release())
+	}
+	return nil
+}
+
 func (v *URLResourceValues) Path() (OptionalString, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalString{}, err
@@ -34317,6 +34370,50 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 		items = append(items, &URLQueryItem{lib: lib, gen: lib.gen, value: value})
 	}
 	return items, nil
+}
+
+func (lib *Handle) makeURLResourceTagNames(values []string) (swiftarray.Value, error) {
+	if err := lib.check(); err != nil {
+		return swiftarray.Value{}, err
+	}
+	owned := make([]swiftstring.String, len(values))
+	defer func() {
+		for i := range owned {
+			_ = owned[i].Release()
+		}
+	}()
+	for i, value := range values {
+		text, err := swiftstring.FromUTF8(value)
+		if err != nil {
+			return swiftarray.Value{}, err
+		}
+		owned[i] = text
+	}
+	array, err := lib.arrayBuilderString.Build(len(owned), func(p unsafe.Pointer) {
+		for i, value := range owned {
+			*(*swiftstring.String)(swiftarray.ElementPointer(p, i, lib.arrayBuilderString.Stride())) = value
+		}
+	})
+	if err != nil {
+		return swiftarray.Value{}, err
+	}
+	owned = nil
+	return array, nil
+}
+
+func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
+	if word == 0 {
+		return nil, nil
+	}
+	array := lib.arrayBuilderString.Wrap(word)
+	out, err := arrayReadString(array)
+	if err != nil {
+		return nil, errors.Join(err, array.Release())
+	}
+	if err := array.Release(); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // Declarations this package does not bind, and why. Each is a
@@ -39954,7 +40051,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	systemLanguages: unmeasured: Array parameter result
 //	systemTimeZoneDidChange: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	sãoToméPríncipe: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	tagNames: unsupported property type
 //	tagalog: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	taiwan: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	tajik: emit-into-client: body is emitted into the client; no ABI symbol exists to call
