@@ -553,8 +553,24 @@ func receiverConstructorGoNames(typeName string, inits []*swiftinterface.Decl) (
 	}
 
 	taken := make(map[string]bool, len(inits))
+	// Keep a receiver's zero-argument initializer at the historical
+	// NewType name when overloads are admitted. Adding a labelled overload
+	// must not rename the constructor callers already use.
+	for _, d := range inits {
+		if len(d.Params) == 0 {
+			name := "New" + receiverGoName(typeName)
+			names[d] = name
+			taken[name] = true
+			break
+		}
+	}
 	for _, name := range order {
 		set := proposed[name]
+		if len(set) == 1 {
+			if _, alreadyNamed := names[set[0]]; alreadyNamed {
+				continue
+			}
+		}
 		if len(set) == 1 {
 			names[set[0]] = name
 			taken[name] = true
