@@ -18,3 +18,10 @@ compare native semantics, and exercise negative controls for missing metadata,
 wrong witness, closed storage, cancellation, or use-after-scope. A generic
 signature, wrapper source file, or parser classification is not runtime
 qualification.
+
+The Codable identities are currently recorded as extension members before the
+existential mechanism is reached. For example, `URL.ParseStrategy.init(from:)`
+is reported with the nested-extension refusal string, while its underlying
+boundary is the throwing `any Decoder` argument. The table names that
+underlying mechanism; it does not rewrite the census reason or claim that
+extension membership has already been lifted.
