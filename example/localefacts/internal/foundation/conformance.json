@@ -2902,6 +2902,13 @@
       ]
     },
     {
+      "index": 4951,
+      "identity": "Foundation.URLResourceValues.ubiquitousItemDownloadingStatus.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadingStatusSo015NSURLUbiquitousefG0aSgvg"
+      ]
+    },
+    {
       "index": 4954,
       "identity": "Foundation.URLResourceValues.ubiquitousItemDownloadRequested.getter",
       "symbols": [
@@ -2928,6 +2935,20 @@
       "identity": "Foundation.URLResourceValues.ubiquitousItemIsShared.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg"
+      ]
+    },
+    {
+      "index": 4958,
+      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemCurrentUserRole.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV35ubiquitousSharedItemCurrentUserRoleSo015NSURLUbiquitousefI0aSgvg"
+      ]
+    },
+    {
+      "index": 4959,
+      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemCurrentUserPermissions.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV42ubiquitousSharedItemCurrentUserPermissionsSo015NSURLUbiquitousefI0aSgvg"
       ]
     },
     {
@@ -2984,13 +3005,6 @@
       "identity": "Foundation.URLResourceValues.isAliasFile.getter",
       "symbols": [
         "$s10Foundation17URLResourceValuesV11isAliasFileSbSgvg"
-      ]
-    },
-    {
-      "index": 4969,
-      "identity": "Foundation.URL.init?(string: Swift.String)",
-      "symbols": [
-        "$s10Foundation3URLV6stringACSgSSh_tcfC"
       ]
     },
     {
@@ -47381,15 +47395,6 @@
       ]
     },
     {
-      "index": 4951,
-      "identity": "Foundation.URLResourceValues.ubiquitousItemDownloadingStatus.getter",
-      "name": "ubiquitousItemDownloadingStatus",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
       "index": 4952,
       "identity": "Foundation.URLResourceValues.ubiquitousItemDownloadingError.getter",
       "name": "ubiquitousItemDownloadingError",
@@ -47408,30 +47413,22 @@
       ]
     },
     {
-      "index": 4958,
-      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemCurrentUserRole.getter",
-      "name": "ubiquitousSharedItemCurrentUserRole",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4959,
-      "identity": "Foundation.URLResourceValues.ubiquitousSharedItemCurrentUserPermissions.getter",
-      "name": "ubiquitousSharedItemCurrentUserPermissions",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
       "index": 4968,
       "identity": "Foundation..URL",
       "name": "URL",
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 4969,
+      "identity": "Foundation.URL.init?(string: Swift.String)",
+      "name": "(unnamed init)",
+      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "receiver_reasons": [
+        "failable-initializer: failable initializer; return representation is unmeasured",
+        "receiver parent has inheritance or conformance"
       ]
     },
     {

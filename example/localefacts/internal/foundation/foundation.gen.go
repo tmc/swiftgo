@@ -806,7 +806,6 @@ type Handle struct {
 	symNewURLWithFileURLWithPathIsDirectory                                                                                         uintptr
 	symNewURLWithFileURLWithPathIsDirectoryRelativeTo                                                                               uintptr
 	symNewURLWithFileURLWithPathRelativeTo                                                                                          uintptr
-	symNewURLWithString                                                                                                             uintptr
 	symURLAppend                                                                                                                    uintptr
 	symURLAppendPathComponentArg0                                                                                                   uintptr
 	symURLAppendPathComponentArg0IsDirectory                                                                                        uintptr
@@ -1023,11 +1022,14 @@ type Handle struct {
 	symURLResourceValuesUbiquitousItemIsDownloadingGetter                                                                           uintptr
 	symURLResourceValuesUbiquitousItemIsUploadedGetter                                                                              uintptr
 	symURLResourceValuesUbiquitousItemIsUploadingGetter                                                                             uintptr
+	symURLResourceValuesUbiquitousItemDownloadingStatusGetter                                                                       uintptr
 	symURLResourceValuesUbiquitousItemDownloadRequestedGetter                                                                       uintptr
 	symURLResourceValuesUbiquitousItemContainerDisplayNameGetter                                                                    uintptr
 	symURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter                                                                      uintptr
 	symURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter                                                                      uintptr
 	symURLResourceValuesUbiquitousItemIsSharedGetter                                                                                uintptr
+	symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter                                                                   uintptr
+	symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter                                                            uintptr
 	symURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter                                                               uintptr
 	symURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter                                                    uintptr
 	symURLResourceValuesFileProtectionGetter                                                                                        uintptr
@@ -1777,7 +1779,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectoryACSSh_SbtcfC", &lib.symNewURLWithFileURLWithPathIsDirectory},
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectory10relativeToACSSh_SbACSghtcfC", &lib.symNewURLWithFileURLWithPathIsDirectoryRelativeTo},
 		{"$s10Foundation3URLV15fileURLWithPath10relativeToACSSh_ACSghtcfC", &lib.symNewURLWithFileURLWithPathRelativeTo},
-		{"$s10Foundation3URLV6stringACSgSSh_tcfC", &lib.symNewURLWithString},
 		{"$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF", &lib.symURLAppend},
 		{"$s10Foundation3URLV19appendPathComponentyySSF", &lib.symURLAppendPathComponentArg0},
 		{"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF", &lib.symURLAppendPathComponentArg0IsDirectory},
@@ -1994,11 +1995,14 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV27ubiquitousItemIsDownloadingSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsDownloadingGetter},
 		{"$s10Foundation17URLResourceValuesV24ubiquitousItemIsUploadedSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsUploadedGetter},
 		{"$s10Foundation17URLResourceValuesV25ubiquitousItemIsUploadingSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsUploadingGetter},
+		{"$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadingStatusSo015NSURLUbiquitousefG0aSgvg", &lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter},
 		{"$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadRequestedSbSgvg", &lib.symURLResourceValuesUbiquitousItemDownloadRequestedGetter},
 		{"$s10Foundation17URLResourceValuesV34ubiquitousItemContainerDisplayNameSSSgvg", &lib.symURLResourceValuesUbiquitousItemContainerDisplayNameGetter},
 		{"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncGetter},
 		{"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvs", &lib.symURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter},
 		{"$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsSharedGetter},
+		{"$s10Foundation17URLResourceValuesV35ubiquitousSharedItemCurrentUserRoleSo015NSURLUbiquitousefI0aSgvg", &lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter},
+		{"$s10Foundation17URLResourceValuesV42ubiquitousSharedItemCurrentUserPermissionsSo015NSURLUbiquitousefI0aSgvg", &lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter},
 		{"$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg", &lib.symURLResourceValuesUbiquitousSharedItemOwnerNameComponentsGetter},
 		{"$s10Foundation17URLResourceValuesV50ubiquitousSharedItemMostRecentEditorNameComponentsAA06PersonjK0VSgvg", &lib.symURLResourceValuesUbiquitousSharedItemMostRecentEditorNameComponentsGetter},
 		{"$s10Foundation17URLResourceValuesV14fileProtectionSo09NSURLFileE4TypeaSgvg", &lib.symURLResourceValuesFileProtectionGetter},
@@ -6493,15 +6497,6 @@ var planNewURLWithFileURLWithPathRelativeTo = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
-var planNewURLWithString = swiftcall.Plan{
-	Symbol:         "$s10Foundation3URLV6stringACSgSSh_tcfC",
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
 var planURLAppend = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF",
 	Self:   swiftcall.SelfPointer,
@@ -7987,6 +7982,12 @@ var planURLResourceValuesUbiquitousItemIsUploadingGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLResourceValuesUbiquitousItemDownloadingStatusGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadingStatusSo015NSURLUbiquitousefG0aSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planURLResourceValuesUbiquitousItemDownloadRequestedGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadRequestedSbSgvg",
 	Self:   swiftcall.SelfPointer,
@@ -8016,6 +8017,18 @@ var planURLResourceValuesUbiquitousItemIsExcludedFromSyncSetter = swiftcall.Plan
 
 var planURLResourceValuesUbiquitousItemIsSharedGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV22ubiquitousItemIsSharedSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV35ubiquitousSharedItemCurrentUserRoleSo015NSURLUbiquitousefI0aSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV42ubiquitousSharedItemCurrentUserPermissionsSo015NSURLUbiquitousefI0aSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
@@ -28814,82 +28827,6 @@ func (lib *Handle) NewURLWithFileURLWithPathRelativeTo(a0 string, a1 *URL) (*URL
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-func (lib *Handle) NewURLWithString(a0 string) (*URL, error) {
-	if err := lib.check(); err != nil {
-		return nil, err
-	}
-	meta, err := planURLMetadata.Execute(lib.symURLMetadata, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	swiftString0, err := swiftstring.FromUTF8(a0)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = swiftString0.Release() }()
-	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	optType, err := lib.runtime.OptionalType(typ)
-	if err != nil {
-		return nil, err
-	}
-	optVal, err := swiftruntime.NewManagedValue(optType)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNewURLWithString.Execute(lib.symNewURLWithString, 0, uintptr(optVal.Pointer()), args)
-	if err != nil {
-		optVal.Discard()
-		return nil, err
-	}
-	optVal.SetInitialized()
-	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
-	if err != nil {
-		if dErr := optVal.Destroy(); dErr != nil {
-			err = errors.Join(err, dErr)
-		}
-		return nil, err
-	}
-	if tag > 1 {
-		err := fmt.Errorf("invalid optional tag %d", tag)
-		if dErr := optVal.Destroy(); dErr != nil {
-			err = errors.Join(err, dErr)
-		}
-		return nil, err
-	}
-	if tag == 1 {
-		if err := optVal.Destroy(); err != nil {
-			return nil, err
-		}
-		return nil, nil
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		if dErr := optVal.Destroy(); dErr != nil {
-			err = errors.Join(err, dErr)
-		}
-		return nil, err
-	}
-	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
-		value.Discard()
-		if dErr := optVal.Destroy(); dErr != nil {
-			err = errors.Join(err, dErr)
-		}
-		return nil, err
-	}
-	if err := optVal.Destroy(); err != nil {
-		if dErr := value.Destroy(); dErr != nil {
-			err = errors.Join(err, dErr)
-		}
-		return nil, err
-	}
-	return &URL{lib: lib, gen: lib.gen, value: value}, nil
-}
-
 // Append calls URL.append(queryItems:).
 // It is a MUTATING method: the self register carries the address of
 // this value's own storage and the callee writes through it, so the
@@ -33801,6 +33738,43 @@ func (v *URLResourceValues) UbiquitousItemIsUploading() (OptionalBool, error) {
 	return OptionalBoolFromSpare(result.R1), nil
 }
 
+// UbiquitousItemDownloadingStatus reads URLResourceValues.ubiquitousItemDownloadingStatus?.rawValue as an optional Go string.
+func (v *URLResourceValues) UbiquitousItemDownloadingStatus() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	typ, err := v.lib.runtime.TypeByMangledName("So36NSURLUbiquitousItemDownloadingStatusa")
+	if err != nil {
+		return OptionalString{}, err
+	}
+	layout := typ.Layout()
+	if layout.Size != 8 || layout.Stride != 8 || layout.Alignment > 8 || layout.Trivial || layout.ExtraInhabitants == 0 {
+		return OptionalString{}, fmt.Errorf("unmeasured imported string layout: %v", layout)
+	}
+	result, err := planURLResourceValuesUbiquitousItemDownloadingStatusGetter.Execute(v.lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	word := result.R1
+	if word == 0 {
+		return OptionalString{}, nil
+	}
+	defer typ.Destroy(unsafe.Pointer(&word))
+	bridge := swiftcall.Plan{Symbol: "$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ", Args: []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}}, Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}}
+	text, err := bridge.Execute(v.lib.symImportedStringRawBridge, 0, 0, []swiftcall.Arg{swiftcall.Int(word)})
+	if err != nil {
+		return OptionalString{}, err
+	}
+	s := swiftstring.String{CountAndFlags: uint64(text.R1), Object: text.R2}
+	defer s.Release()
+	value, err := s.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: value, Some: true}, nil
+}
+
 func (v *URLResourceValues) UbiquitousItemDownloadRequested() (OptionalBool, error) {
 	if err := v.check(nil); err != nil {
 		return OptionalBool{}, err
@@ -33874,6 +33848,80 @@ func (v *URLResourceValues) UbiquitousItemIsShared() (OptionalBool, error) {
 		return OptionalBool{}, err
 	}
 	return OptionalBoolFromSpare(result.R1), nil
+}
+
+// UbiquitousSharedItemCurrentUserRole reads URLResourceValues.ubiquitousSharedItemCurrentUserRole?.rawValue as an optional Go string.
+func (v *URLResourceValues) UbiquitousSharedItemCurrentUserRole() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	typ, err := v.lib.runtime.TypeByMangledName("So29NSURLUbiquitousSharedItemRolea")
+	if err != nil {
+		return OptionalString{}, err
+	}
+	layout := typ.Layout()
+	if layout.Size != 8 || layout.Stride != 8 || layout.Alignment > 8 || layout.Trivial || layout.ExtraInhabitants == 0 {
+		return OptionalString{}, fmt.Errorf("unmeasured imported string layout: %v", layout)
+	}
+	result, err := planURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter.Execute(v.lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	word := result.R1
+	if word == 0 {
+		return OptionalString{}, nil
+	}
+	defer typ.Destroy(unsafe.Pointer(&word))
+	bridge := swiftcall.Plan{Symbol: "$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ", Args: []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}}, Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}}
+	text, err := bridge.Execute(v.lib.symImportedStringRawBridge, 0, 0, []swiftcall.Arg{swiftcall.Int(word)})
+	if err != nil {
+		return OptionalString{}, err
+	}
+	s := swiftstring.String{CountAndFlags: uint64(text.R1), Object: text.R2}
+	defer s.Release()
+	value, err := s.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: value, Some: true}, nil
+}
+
+// UbiquitousSharedItemCurrentUserPermissions reads URLResourceValues.ubiquitousSharedItemCurrentUserPermissions?.rawValue as an optional Go string.
+func (v *URLResourceValues) UbiquitousSharedItemCurrentUserPermissions() (OptionalString, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalString{}, err
+	}
+	typ, err := v.lib.runtime.TypeByMangledName("So36NSURLUbiquitousSharedItemPermissionsa")
+	if err != nil {
+		return OptionalString{}, err
+	}
+	layout := typ.Layout()
+	if layout.Size != 8 || layout.Stride != 8 || layout.Alignment > 8 || layout.Trivial || layout.ExtraInhabitants == 0 {
+		return OptionalString{}, fmt.Errorf("unmeasured imported string layout: %v", layout)
+	}
+	result, err := planURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter.Execute(v.lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalString{}, err
+	}
+	word := result.R1
+	if word == 0 {
+		return OptionalString{}, nil
+	}
+	defer typ.Destroy(unsafe.Pointer(&word))
+	bridge := swiftcall.Plan{Symbol: "$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ", Args: []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}}, Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}}
+	text, err := bridge.Execute(v.lib.symImportedStringRawBridge, 0, 0, []swiftcall.Arg{swiftcall.Int(word)})
+	if err != nil {
+		return OptionalString{}, err
+	}
+	s := swiftstring.String{CountAndFlags: uint64(text.R1), Object: text.R2}
+	defer s.Release()
+	value, err := s.GoString()
+	if err != nil {
+		return OptionalString{}, err
+	}
+	return OptionalString{Value: value, Some: true}, nil
 }
 
 // UbiquitousSharedItemOwnerNameComponents reads
@@ -34543,6 +34591,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
@@ -40255,12 +40304,9 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	ubiquitousFileUnavailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousFileUnavailableError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousItemDownloadingError: unsupported property type
-//	ubiquitousItemDownloadingStatus: unsupported property type
 //	ubiquitousItemIsSyncPaused: unmeasured: property; no accessor symbol is mangled or called
 //	ubiquitousItemSupportedSyncControls: unmeasured: property; no accessor symbol is mangled or called
 //	ubiquitousItemUploadingError: unsupported property type
-//	ubiquitousSharedItemCurrentUserPermissions: unsupported property type
-//	ubiquitousSharedItemCurrentUserRole: unsupported property type
 //	ubiquityIdentityDidChange: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	uganda: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	ukraine: emit-into-client: body is emitted into the client; no ABI symbol exists to call

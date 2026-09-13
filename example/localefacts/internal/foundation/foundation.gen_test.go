@@ -8618,6 +8618,21 @@ func swiftVerifyURLResourceValuesUbiquitousItemIsUploading() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLResourceValuesUbiquitousItemDownloadingStatus() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.UbiquitousItemDownloadingStatus()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLResourceValuesUbiquitousItemDownloadRequested() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -8669,6 +8684,36 @@ func swiftVerifyURLResourceValuesUbiquitousItemIsShared() string {
 		panic(err)
 	}
 	got, err := v.UbiquitousItemIsShared()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserRole() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.UbiquitousSharedItemCurrentUserRole()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserPermissions() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.UbiquitousSharedItemCurrentUserPermissions()
 	if err != nil {
 		panic(err)
 	}
@@ -13813,6 +13858,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.ubiquitousItemIsUploading", Swift: "URLResourceValues().ubiquitousItemIsUploading", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsUploading()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsUploading", Swift: "URLResourceValues().ubiquitousItemIsUploading", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsUploading()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsUploading", Swift: "URLResourceValues().ubiquitousItemIsUploading", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsUploading()) }},
+		{Name: "URLResourceValues.ubiquitousItemDownloadingStatus", Swift: "URLResourceValues().ubiquitousItemDownloadingStatus?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadingStatus()) }},
+		{Name: "URLResourceValues.ubiquitousItemDownloadingStatus", Swift: "URLResourceValues().ubiquitousItemDownloadingStatus?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadingStatus()) }},
+		{Name: "URLResourceValues.ubiquitousItemDownloadingStatus", Swift: "URLResourceValues().ubiquitousItemDownloadingStatus?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadingStatus()) }},
+		{Name: "URLResourceValues.ubiquitousItemDownloadingStatus", Swift: "URLResourceValues().ubiquitousItemDownloadingStatus?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadingStatus()) }},
+		{Name: "URLResourceValues.ubiquitousItemDownloadingStatus", Swift: "URLResourceValues().ubiquitousItemDownloadingStatus?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadingStatus()) }},
+		{Name: "URLResourceValues.ubiquitousItemDownloadingStatus", Swift: "URLResourceValues().ubiquitousItemDownloadingStatus?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadingStatus()) }},
 		{Name: "URLResourceValues.ubiquitousItemDownloadRequested", Swift: "URLResourceValues().ubiquitousItemDownloadRequested", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadRequested()) }},
 		{Name: "URLResourceValues.ubiquitousItemDownloadRequested", Swift: "URLResourceValues().ubiquitousItemDownloadRequested", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadRequested()) }},
 		{Name: "URLResourceValues.ubiquitousItemDownloadRequested", Swift: "URLResourceValues().ubiquitousItemDownloadRequested", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemDownloadRequested()) }},
@@ -13837,6 +13888,30 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
 		{Name: "URLResourceValues.ubiquitousItemIsShared", Swift: "URLResourceValues().ubiquitousItemIsShared", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsShared()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserRole", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserRole?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserRole()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserRole", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserRole?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserRole()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserRole", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserRole?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserRole()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserRole", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserRole?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserRole()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserRole", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserRole?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserRole()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserRole", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserRole?.rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserRole()) }},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserPermissions", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserPermissions?.rawValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserPermissions())
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserPermissions", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserPermissions?.rawValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserPermissions())
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserPermissions", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserPermissions?.rawValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserPermissions())
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserPermissions", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserPermissions?.rawValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserPermissions())
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserPermissions", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserPermissions?.rawValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserPermissions())
+		}},
+		{Name: "URLResourceValues.ubiquitousSharedItemCurrentUserPermissions", Swift: "URLResourceValues().ubiquitousSharedItemCurrentUserPermissions?.rawValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousSharedItemCurrentUserPermissions())
+		}},
 		{Name: "URLResourceValues.ubiquitousSharedItemOwnerNameComponents.description", Swift: "{ () -> String in if let p = URLResourceValues().ubiquitousSharedItemOwnerNameComponents { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyURLResourceValuesUbiquitousSharedItemOwnerNameComponentsDescription()
 		}},

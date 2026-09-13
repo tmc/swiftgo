@@ -3,15 +3,12 @@
 	"module": "Foundation",
 	"package": "foundation",
 	"minimum_macos": "26.0",
-	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Versions/Current/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
+	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/Frameworks/Foundation.framework/Foundation",
 	"library_identity": {
 		"macos_product_build": "25G83",
 		"sdk_product_build": "25F70"
 	},
-	"failableinits": [
-		"Foundation.URL.init?(string: Swift.String)"
-	],
 	"compatibility": {
 		"generator": "swiftgen",
 		"target": "arm64e-apple-macos26.5",
@@ -20,13 +17,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 718,
-		"refused": 6018
+		"accepted": 720,
+		"refused": 6016
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "b651697a479af8a9ac7452ee49f7cb075ccde87288b66b08e64ba7837135d0b5"
+			"sha256": "be339d9af0bdbfaacbf5deac2c8e174cfe334c3bb681a225cca429ae358f42c7"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -38,11 +35,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "090b7446ab69c8c889329b5ca64beaa6d71e10de11565068aa880ff62951b38a"
+			"sha256": "cbfbdc16b50ddc3b44ee8497c19e18f318783fdb01924674ee60bcab927b6a56"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "8c64737f4c619525d365fa2b94099f3344a2b0400807bfe3fd0c76d4e9092b10"
+			"sha256": "36f301563dd5aeab8701bc26d62db11cb33b8df7a48f80f2bd22d0a4379cadad"
 		}
 	],
 	"routes": [
@@ -596,6 +593,7 @@
 				"$s10Foundation17URLResourceValuesV28volumeSupportsImmutableFilesSbSgvg",
 				"$s10Foundation17URLResourceValuesV30volumeSupportsExtendedSecuritySbSgvg",
 				"$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadRequestedSbSgvg",
+				"$s10Foundation17URLResourceValuesV31ubiquitousItemDownloadingStatusSo015NSURLUbiquitousefG0aSgvg",
 				"$s10Foundation17URLResourceValuesV31volumeSupportsAccessPermissionsSbSgvg",
 				"$s10Foundation17URLResourceValuesV31volumeSupportsExclusiveRenamingSbSgvg",
 				"$s10Foundation17URLResourceValuesV32ubiquitousItemIsExcludedFromSyncSbSgvg",
@@ -606,9 +604,11 @@
 				"$s10Foundation17URLResourceValuesV32volumeSupportsRootDirectoryDatesSbSgvg",
 				"$s10Foundation17URLResourceValuesV33volumeSupportsAdvisoryFileLockingSbSgvg",
 				"$s10Foundation17URLResourceValuesV34ubiquitousItemContainerDisplayNameSSSgvg",
+				"$s10Foundation17URLResourceValuesV35ubiquitousSharedItemCurrentUserRoleSo015NSURLUbiquitousefI0aSgvg",
 				"$s10Foundation17URLResourceValuesV36ubiquitousItemHasUnresolvedConflictsSbSgvg",
 				"$s10Foundation17URLResourceValuesV39ubiquitousSharedItemOwnerNameComponentsAA06PersonhI0VSgvg",
 				"$s10Foundation17URLResourceValuesV40volumeAvailableCapacityForImportantUsages5Int64VSgvg",
+				"$s10Foundation17URLResourceValuesV42ubiquitousSharedItemCurrentUserPermissionsSo015NSURLUbiquitousefI0aSgvg",
 				"$s10Foundation17URLResourceValuesV44volumeAvailableCapacityForOpportunisticUsages5Int64VSgvg",
 				"$s10Foundation17URLResourceValuesV4nameSSSgvg",
 				"$s10Foundation17URLResourceValuesV4nameSSSgvs",
