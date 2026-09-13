@@ -1328,7 +1328,15 @@ func parse(r io.Reader, module string, knownDecls []Decl) (*File, error) {
 				d.Attributes = append(d.Attributes, "generic_sig")
 				d.Name = strings.TrimSpace(d.Name[:i])
 			}
-		} else if strings.Contains(line, "<") && strings.Contains(line, ">") {
+		} else if kind == KindInit {
+			// An initializer's generic parameter list is the text between
+			// `init` and its argument list. Do not inspect the whole line:
+			// concrete parameter types such as UnsafePointer<Int8> are
+			// generic uses, not a generic declaration.
+			if strings.HasPrefix(strings.TrimSpace(declSpelling), "<") {
+				d.Attributes = append(d.Attributes, "generic_sig")
+			}
+		} else if kind != KindInit && strings.Contains(line, "<") && strings.Contains(line, ">") {
 			d.Attributes = append(d.Attributes, "generic_sig")
 		}
 

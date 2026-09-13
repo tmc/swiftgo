@@ -1,6 +1,6 @@
 # Foundation URL-family refusal ledger
 
-Generated from `conformance.json` at Foundation census 723 accepted / 6013 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and census reason; it does not imply that any row is runtime-qualified.
+Generated from `conformance.json` at Foundation census 723 accepted / 6013 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
 Tracked rows: 136
 
@@ -52,7 +52,7 @@ Tracked rows: 136
 | `Foundation.URL.ParseStrategy.hash:into=Swift.Hasher#true` | receiver method with an inout parameter; the receiver wrapper takes values, not caller storage |
 | `Foundation.URL.ParseStrategy.hashValue.getter` | property accessor is unresolved or unsupported |
 | `Foundation.URL.ParseStrategy.init(from: any Swift.Decoder)` | initializer is ambiguous or unsupported |
-| `Foundation.URL.ParseStrategy.init(scheme: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, user: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, password: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, host: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, port: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.Int>, path: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, query: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, fragment: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>)` | generic: generic signature |
+| `Foundation.URL.ParseStrategy.init(scheme: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, user: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, password: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, host: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, port: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.Int>, path: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, query: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>, fragment: Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>)` | unmeasured: String parameter |
 | `Foundation.URL.Template` | not a function; only functions are bound |
 | `Foundation.URL.Template.==:a=Foundation.URL.Template#false:b=Foundation.URL.Template#false->Swift.Bool` | name is not spellable as a Go identifier |
 | `Foundation.URL.Template.Value` | not a function; only functions are bound |
@@ -65,7 +65,7 @@ Tracked rows: 136
 | `Foundation.URL.Template.hash:into=Swift.Hasher#true` | receiver method with an inout parameter; the receiver wrapper takes values, not caller storage |
 | `Foundation.URL.Template.hashValue.getter` | property accessor is unresolved or unsupported |
 | `Foundation.URL.bookmarkData:options=Foundation.URL.BookmarkCreationOptions#false:includingResourceValuesForKeys=Swift.Set<Foundation.URLResourceKey>?#false:relativeTo=Foundation.URL?#false->Foundation.Data` | receiver method is ambiguous or unsupported |
-| `Foundation.URL.init(fileURLWithFileSystemRepresentation: Swift.UnsafePointer<Swift.Int8>, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)` | generic: generic signature |
+| `Foundation.URL.init(fileURLWithFileSystemRepresentation: Swift.UnsafePointer<Swift.Int8>, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)` | initializer is ambiguous or unsupported |
 | `Foundation.URL.init(resolvingAliasFileAt: Foundation.URL, options: Foundation.URL.BookmarkResolutionOptions)` | initializer is ambiguous or unsupported |
 | `Foundation.URL.init(resolvingBookmarkData: Foundation.Data, options: Foundation.URL.BookmarkResolutionOptions, relativeTo: Foundation.URL?, bookmarkDataIsStale: Swift.Bool)` | unsupported-shape: inout parameter of type Swift.Bool; only a whole-word integer pointee's storage is measured |
 | `Foundation.URL.init?(dataRepresentation: Foundation.Data, relativeTo: Foundation.URL?, isAbsolute: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |

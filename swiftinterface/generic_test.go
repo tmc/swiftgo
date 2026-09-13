@@ -440,6 +440,14 @@ func TestT1aGenericSignatureParse(t *testing.T) {
 	}
 }
 
+func TestConcreteGenericParameterTypeDoesNotMarkInitializerGeneric(t *testing.T) {
+	const src = `public init(fileURLWithFileSystemRepresentation path: Swift.UnsafePointer<Swift.Int8>, isDirectory: Swift.Bool, relativeTo base: Foundation.URL?)`
+	d := classifyOne(t, src, "Foundation", 1, 0)
+	if d.Verdict == VerdictGeneric || d.Reason == "generic signature" {
+		t.Fatalf("concrete UnsafePointer parameter misclassified as generic: verdict=%q reason=%q", d.Verdict, d.Reason)
+	}
+}
+
 // TestT1aEveryRequirementKindHasItsOwnRefusal is the refusal gate. Every
 // requirement kind must reach Classify with a string of its own: a kind
 // answered with another kind's message, or with the unconstrained

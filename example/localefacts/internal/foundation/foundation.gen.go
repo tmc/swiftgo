@@ -34894,6 +34894,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
@@ -35131,8 +35132,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): generic-runtime: same-type requirement Format == Foundation.IntegerFormatStyle<Value>.Currency; no substitution map is formed
 //	(unnamed init): generic-runtime: same-type requirement Format == Foundation.IntegerFormatStyle<Value>.Percent; no substitution map is formed
 //	(unnamed init): generic-runtime: same-type requirement Format == Foundation.IntegerFormatStyle<Value>; no substitution map is formed
-//	(unnamed init): generic-runtime: same-type requirement RHS.Output == Result?; no substitution map is formed
-//	(unnamed init): generic-runtime: same-type requirement Result == RHS.Output; no substitution map is formed
 //	(unnamed init): generic-runtime: same-type requirement Self == S.ParseOutput; no substitution map is formed
 //	(unnamed init): generic-runtime: same-type requirement Self == S.ParseOutput; no substitution map is formed
 //	(unnamed init): generic: generic signature
@@ -35140,50 +35139,13 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
-//	(unnamed init): generic: generic signature
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
+//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
@@ -35380,6 +35342,8 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): receiver parent is not a resilient struct
 //	(unnamed init): unmeasured: Array parameter
 //	(unnamed init): unmeasured: Array parameter
+//	(unnamed init): unmeasured: Array parameter
+//	(unnamed init): unmeasured: String parameter
 //	(unnamed init): unmeasured: String parameter
 //	(unnamed init): unmeasured: String parameter
 //	(unnamed init): unmeasured: String parameter
@@ -35412,6 +35376,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Foundation.Calendar.RepeatedTimePolicy; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Calendar; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.CharacterSet; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation.CodableConfiguration; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.ComparisonResult; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Data; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
@@ -35466,6 +35431,10 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Foundation.Decimal; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Dimension; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.Expression; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation.Expression; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation.FileHandle; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.FileHandle; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.FileHandle; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.FileHandle; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.FileManager; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.FloatingPointFormatStyle; nested extension
@@ -35489,8 +35458,12 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.Locale; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Measurement.AttributedStyle; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.Measurement.AttributedStyle; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.Measurement.FormatStyle; extension has where clause
+//	(unnamed init): unsupported-shape: member of extension Foundation.Measurement.FormatStyle; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Measurement.FormatStyle; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Measurement; extension has conformance
+//	(unnamed init): unsupported-shape: member of extension Foundation.Measurement; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Measurement; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Measurement; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Measurement; nested extension
@@ -35543,6 +35516,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Foundation.OperationQueue; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.PersonNameComponents; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Port; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.Predicate; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.Predicate; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension has conformance
@@ -35625,6 +35599,12 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.Process; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.ProcessInfo; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.ProcessInfo; nested extension
@@ -35656,6 +35636,13 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Foundation.UndoManager; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.UndoManager; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.UndoManager; nested extension
+//	(unnamed init): unsupported-shape: member of extension Foundation.UnitEnergy; extension target is missing or ambiguous
+//	(unnamed init): unsupported-shape: member of extension Foundation.UnitLength; extension target is missing or ambiguous
+//	(unnamed init): unsupported-shape: member of extension Foundation.UnitMass; extension target is missing or ambiguous
+//	(unnamed init): unsupported-shape: member of extension Foundation.UnitPressure; extension target is missing or ambiguous
+//	(unnamed init): unsupported-shape: member of extension Foundation.UnitSpeed; extension target is missing or ambiguous
+//	(unnamed init): unsupported-shape: member of extension Foundation.UnitTemperature; extension target is missing or ambiguous
+//	(unnamed init): unsupported-shape: member of extension Foundation.UnitVolume; extension target is missing or ambiguous
 //	(unnamed init): unsupported-shape: member of extension Foundation.UserDefaults; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation.UserDefaults; nested extension
 //	(unnamed init): unsupported-shape: member of extension Foundation._BridgedNSError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
@@ -35667,7 +35654,14 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
 //	(unnamed init): unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
+//	(unnamed init): unsupported-shape: member of extension ObjectiveC.NSObject; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.Array; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Bool; extension target is foreign module
@@ -35677,6 +35671,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Swift.Double; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.Duration.TimeFormatStyle; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.Duration.UnitsFormatStyle; nested extension
+//	(unnamed init): unsupported-shape: member of extension Swift.Duration; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.Duration; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.Duration; nested extension
 //	(unnamed init): unsupported-shape: member of extension Swift.Duration; nested extension
@@ -35709,6 +35704,11 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): unsupported-shape: member of extension Swift.RangeSet; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String.Encoding; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String.LocalizationValue; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
+//	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	(unnamed init): unsupported-shape: member of extension Swift.String; extension target is foreign module

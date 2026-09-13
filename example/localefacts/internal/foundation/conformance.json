@@ -5184,9 +5184,9 @@
       "index": 6,
       "identity": "Foundation.ext:NSObject.init(object: Subject, keyPath: Swift.KeyPath\u003cSubject, Value\u003e, options: Foundation.NSKeyValueObservingOptions)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension ObjectiveC.NSObject; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension ObjectiveC.NSObject; nested extension"
       ]
     },
     {
@@ -5562,63 +5562,63 @@
       "index": 52,
       "identity": "Foundation.ext:UnitTemperature.init(forLocale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cFoundation.UnitTemperature\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.UnitTemperature; extension target is missing or ambiguous",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.UnitTemperature; extension target is missing or ambiguous"
       ]
     },
     {
       "index": 53,
       "identity": "Foundation.ext:UnitLength.init(forLocale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cFoundation.UnitLength\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.UnitLength; extension target is missing or ambiguous",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.UnitLength; extension target is missing or ambiguous"
       ]
     },
     {
       "index": 54,
       "identity": "Foundation.ext:UnitEnergy.init(forLocale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cFoundation.UnitEnergy\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.UnitEnergy; extension target is missing or ambiguous",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.UnitEnergy; extension target is missing or ambiguous"
       ]
     },
     {
       "index": 55,
       "identity": "Foundation.ext:UnitMass.init(forLocale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cFoundation.UnitMass\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.UnitMass; extension target is missing or ambiguous",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.UnitMass; extension target is missing or ambiguous"
       ]
     },
     {
       "index": 56,
       "identity": "Foundation.ext:UnitPressure.init(forLocale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cFoundation.UnitPressure\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.UnitPressure; extension target is missing or ambiguous",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.UnitPressure; extension target is missing or ambiguous"
       ]
     },
     {
       "index": 57,
       "identity": "Foundation.ext:UnitSpeed.init(forLocale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cFoundation.UnitSpeed\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.UnitSpeed; extension target is missing or ambiguous",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.UnitSpeed; extension target is missing or ambiguous"
       ]
     },
     {
       "index": 58,
       "identity": "Foundation.ext:UnitVolume.init(forLocale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cFoundation.UnitVolume\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.UnitVolume; extension target is missing or ambiguous",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.UnitVolume; extension target is missing or ambiguous"
       ]
     },
     {
@@ -6192,9 +6192,9 @@
       "index": 122,
       "identity": "Foundation.URL.ParseStrategy.init(scheme: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e, user: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e, password: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e, host: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e, port: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.Int\u003e, path: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e, query: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e, fragment: Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unmeasured: String parameter",
       "receiver_reasons": [
-        "generic: generic signature",
+        "unmeasured: String parameter",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -6523,9 +6523,9 @@
       "index": 159,
       "identity": "Foundation.CharacterSet.init(charactersIn: Swift.Range\u003cSwift.Unicode.Scalar\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "generic: generic signature",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -6533,9 +6533,9 @@
       "index": 160,
       "identity": "Foundation.CharacterSet.init(charactersIn: Swift.ClosedRange\u003cSwift.Unicode.Scalar\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "generic: generic signature",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -8541,9 +8541,9 @@
       "index": 413,
       "identity": "Foundation.ext:Measurement.AttributedStyle.init(style: Foundation.Measurement\u003cUnitType\u003e.AttributedStyle.ByteCount.Style, allowedUnits: Foundation.Measurement\u003cUnitType\u003e.AttributedStyle.ByteCount.Units, spellsOutZero: Swift.Bool, includesActualByteCount: Swift.Bool, locale: Foundation.Locale)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.Measurement.AttributedStyle; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.Measurement.AttributedStyle; nested extension"
       ]
     },
     {
@@ -9787,9 +9787,9 @@
       "index": 550,
       "identity": "Foundation.IndexSet.init(integersIn: Swift.Range\u003cFoundation.IndexSet.Element\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "generic: generic signature",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -10327,9 +10327,9 @@
       "index": 616,
       "identity": "Foundation.ext:IndexSet.init?(integersIn: Swift.RangeSet\u003cSwift.Int\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
       "receiver_reasons": [
-        "generic: generic signature"
+        "failable-initializer: failable initializer; return representation is unmeasured"
       ]
     },
     {
@@ -12660,9 +12660,9 @@
       "index": 877,
       "identity": "Foundation.ext:CodableConfiguration.init(wrappedValue: T, from: Swift.KeyPath\u003cFoundation.AttributeScopes, ConfigurationProvider.Type\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.CodableConfiguration; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.CodableConfiguration; extension has conformance"
       ]
     },
     {
@@ -13235,9 +13235,9 @@
       "index": 941,
       "identity": "Foundation.ext:String.init(_: Swift.Slice\u003cFoundation.AttributedString.CharacterView\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.String; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.String; extension target is foreign module"
       ]
     },
     {
@@ -30568,9 +30568,9 @@
       "index": 2975,
       "identity": "Foundation.ext:Predicate.init(from: any Swift.Decoder, configuration: Foundation.Predicate\u003crepeat each Input\u003e.DecodingConfiguration)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.Predicate; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.Predicate; extension has conformance"
       ]
     },
     {
@@ -30586,9 +30586,9 @@
       "index": 2977,
       "identity": "Foundation.ext:Expression.init(from: any Swift.Decoder, configuration: Foundation.Expression\u003crepeat each Input, Output\u003e.DecodingConfiguration)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.Expression; extension has conformance",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.Expression; extension has conformance"
       ]
     },
     {
@@ -32274,9 +32274,9 @@
       "index": 3165,
       "identity": "Foundation.ext:PredicateExpressions.init(_: LHS, _: (Foundation.PredicateExpressions.Variable\u003cFoundation.PredicateExpressions.Filter\u003cLHS, RHS\u003e.Element\u003e) -\u003e RHS)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension"
       ]
     },
     {
@@ -32517,18 +32517,18 @@
       "index": 3192,
       "identity": "Foundation.ext:PredicateExpressions.init(_: LHS, _: (Foundation.PredicateExpressions.Variable\u003cWrapped\u003e) -\u003e RHS)",
       "name": "(unnamed init)",
-      "reason": "generic-runtime: same-type requirement Result == RHS.Output; no substitution map is formed",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension",
       "receiver_reasons": [
-        "generic-runtime: same-type requirement Result == RHS.Output; no substitution map is formed"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension"
       ]
     },
     {
       "index": 3193,
       "identity": "Foundation.ext:PredicateExpressions.init(_: LHS, _: (Foundation.PredicateExpressions.Variable\u003cWrapped\u003e) -\u003e RHS)",
       "name": "(unnamed init)",
-      "reason": "generic-runtime: same-type requirement RHS.Output == Result?; no substitution map is formed",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension",
       "receiver_reasons": [
-        "generic-runtime: same-type requirement RHS.Output == Result?; no substitution map is formed"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension"
       ]
     },
     {
@@ -33360,9 +33360,9 @@
       "index": 3285,
       "identity": "Foundation.ext:PredicateExpressions.init(_: LHS, builder: (Foundation.PredicateExpressions.Variable\u003cFoundation.PredicateExpressions.SequenceContainsWhere\u003cLHS, RHS\u003e.Element\u003e) -\u003e RHS)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension"
       ]
     },
     {
@@ -33414,9 +33414,9 @@
       "index": 3291,
       "identity": "Foundation.ext:PredicateExpressions.init(_: LHS, builder: (Foundation.PredicateExpressions.Variable\u003cFoundation.PredicateExpressions.SequenceAllSatisfy\u003cLHS, RHS\u003e.Element\u003e) -\u003e RHS)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension"
       ]
     },
     {
@@ -34358,9 +34358,9 @@
       "index": 3400,
       "identity": "Foundation.ext:PredicateExpressions.init(root: Root, keyPath: any Swift.KeyPath\u003cRoot.Output, Output\u003e \u0026 Swift.Sendable)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension"
       ]
     },
     {
@@ -34825,9 +34825,9 @@
       "index": 3451,
       "identity": "Foundation.Date.AnchoredRelativeFormatStyle.init(anchor: Foundation.Date, allowedFields: Swift.Set\u003cFoundation.Date.AnchoredRelativeFormatStyle.Field\u003e, presentation: Foundation.Date.AnchoredRelativeFormatStyle.Presentation, unitsStyle: Foundation.Date.AnchoredRelativeFormatStyle.UnitsStyle, locale: Foundation.Locale, calendar: Foundation.Calendar, capitalizationContext: Foundation.FormatStyleCapitalizationContext)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "generic: generic signature",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -35371,9 +35371,9 @@
       "index": 3513,
       "identity": "Foundation.Date.RelativeFormatStyle.init(allowedFields: Swift.Set\u003cFoundation.Date.RelativeFormatStyle.Field\u003e, presentation: Foundation.Date.RelativeFormatStyle.Presentation, unitsStyle: Foundation.Date.RelativeFormatStyle.UnitsStyle, locale: Foundation.Locale, calendar: Foundation.Calendar, capitalizationContext: Foundation.FormatStyleCapitalizationContext)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "generic: generic signature",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -39055,27 +39055,27 @@
       "index": 3918,
       "identity": "Foundation.ext:BinaryFloatingPoint.init(_: Swift.String, format: Foundation.FloatingPointFormatStyle\u003cSelf\u003e, lenient: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module"
       ]
     },
     {
       "index": 3919,
       "identity": "Foundation.ext:BinaryFloatingPoint.init(_: Swift.String, format: Foundation.FloatingPointFormatStyle\u003cSelf\u003e.Percent, lenient: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module"
       ]
     },
     {
       "index": 3920,
       "identity": "Foundation.ext:BinaryFloatingPoint.init(_: Swift.String, format: Foundation.FloatingPointFormatStyle\u003cSelf\u003e.Currency, lenient: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module"
       ]
     },
     {
@@ -39127,27 +39127,27 @@
       "index": 3926,
       "identity": "Foundation.ext:BinaryInteger.init(_: Swift.String, format: Foundation.IntegerFormatStyle\u003cSelf\u003e, lenient: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module"
       ]
     },
     {
       "index": 3927,
       "identity": "Foundation.ext:BinaryInteger.init(_: Swift.String, format: Foundation.IntegerFormatStyle\u003cSelf\u003e.Percent, lenient: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module"
       ]
     },
     {
       "index": 3928,
       "identity": "Foundation.ext:BinaryInteger.init(_: Swift.String, format: Foundation.IntegerFormatStyle\u003cSelf\u003e.Currency, lenient: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.BinaryInteger; extension target is foreign module"
       ]
     },
     {
@@ -43809,9 +43809,9 @@
       "index": 4463,
       "identity": "Foundation.ext:Duration.init(allowedUnits: Swift.Set\u003cSwift.Duration.UnitsFormatStyle.Unit\u003e, width: Swift.Duration.UnitsFormatStyle.UnitWidth, maximumUnitCount: Swift.Int?, zeroValueUnits: Swift.Duration.UnitsFormatStyle.ZeroValueUnitsDisplayStrategy, valueLength: Swift.Int?, fractionalPart: Swift.Duration.UnitsFormatStyle.FractionalPartDisplayStrategy)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.Duration; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.Duration; nested extension"
       ]
     },
     {
@@ -47486,9 +47486,9 @@
       "index": 4980,
       "identity": "Foundation.URL.init(fileURLWithFileSystemRepresentation: Swift.UnsafePointer\u003cSwift.Int8\u003e, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "generic: generic signature",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -49038,9 +49038,9 @@
       "index": 5273,
       "identity": "Foundation.IndexPath.init(indexes: Swift.Array\u003cFoundation.IndexPath.Element\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unmeasured: Array parameter",
       "receiver_reasons": [
-        "generic: generic signature",
+        "unmeasured: Array parameter",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -50612,9 +50612,9 @@
       "index": 5453,
       "identity": "Foundation.ext:FileHandle.init(fileHandleItem: Swift.Result\u003cFoundation.FileHandle, Foundation.POSIXError\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.FileHandle; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.FileHandle; nested extension"
       ]
     },
     {
@@ -50702,9 +50702,9 @@
       "index": 5463,
       "identity": "Foundation.ext:FileHandle.init(dataItem: Swift.Result\u003cFoundation.Data, Foundation.POSIXError\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.FileHandle; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.FileHandle; nested extension"
       ]
     },
     {
@@ -50756,9 +50756,9 @@
       "index": 5469,
       "identity": "Foundation.ext:FileHandle.init(dataItem: Swift.Result\u003cFoundation.Data, Foundation.POSIXError\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.FileHandle; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.FileHandle; nested extension"
       ]
     },
     {
@@ -52326,9 +52326,9 @@
       "index": 5646,
       "identity": "Foundation.ext:Measurement.init(width: Foundation.Measurement\u003cUnitType\u003e.FormatStyle.UnitWidth, locale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cUnitType\u003e, numberFormatStyle: Foundation.FloatingPointFormatStyle\u003cSwift.Double\u003e?)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.Measurement; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.Measurement; nested extension"
       ]
     },
     {
@@ -52407,9 +52407,9 @@
       "index": 5655,
       "identity": "Foundation.ext:Measurement.FormatStyle.init(width: Foundation.Measurement\u003cUnitType\u003e.FormatStyle.UnitWidth, locale: Foundation.Locale, usage: Foundation.MeasurementFormatUnitUsage\u003cUnitType\u003e, hidesScaleName: Swift.Bool, numberFormatStyle: Foundation.FloatingPointFormatStyle\u003cSwift.Double\u003e?)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.Measurement.FormatStyle; extension has where clause",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.Measurement.FormatStyle; extension has where clause"
       ]
     },
     {
@@ -52479,9 +52479,9 @@
       "index": 5663,
       "identity": "Foundation.ext:Measurement.FormatStyle.init(style: Foundation.Measurement\u003cUnitType\u003e.FormatStyle.ByteCount.Style, allowedUnits: Foundation.Measurement\u003cUnitType\u003e.FormatStyle.ByteCount.Units, spellsOutZero: Swift.Bool, includesActualByteCount: Swift.Bool, locale: Foundation.Locale)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Foundation.Measurement.FormatStyle; nested extension",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Foundation.Measurement.FormatStyle; nested extension"
       ]
     },
     {
@@ -57765,9 +57765,9 @@
       "index": 6352,
       "identity": "Foundation.ext:String.init?(utf8String: Swift.UnsafePointer\u003cSwift.CChar\u003e)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.String; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.String; extension target is foreign module"
       ]
     },
     {
@@ -57810,18 +57810,18 @@
       "index": 6357,
       "identity": "Foundation.ext:String.init(utf16CodeUnits: Swift.UnsafePointer\u003cFoundation.unichar\u003e, count: Swift.Int)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.String; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.String; extension target is foreign module"
       ]
     },
     {
       "index": 6358,
       "identity": "Foundation.ext:String.init(utf16CodeUnitsNoCopy: Swift.UnsafePointer\u003cFoundation.unichar\u003e, count: Swift.Int, freeWhenDone: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.String; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.String; extension target is foreign module"
       ]
     },
     {
@@ -57846,9 +57846,9 @@
       "index": 6361,
       "identity": "Foundation.ext:String.init?(cString: Swift.UnsafePointer\u003cSwift.CChar\u003e, encoding: Swift.String.Encoding)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "unsupported-shape: member of extension Swift.String; extension target is foreign module",
       "receiver_reasons": [
-        "generic: generic signature"
+        "unsupported-shape: member of extension Swift.String; extension target is foreign module"
       ]
     },
     {
@@ -60976,9 +60976,9 @@
       "index": 6721,
       "identity": "Foundation.Date.ComponentsFormatStyle.init(style: Foundation.Date.ComponentsFormatStyle.Style, locale: Foundation.Locale, calendar: Foundation.Calendar, fields: Swift.Set\u003cFoundation.Date.ComponentsFormatStyle.Field\u003e?)",
       "name": "(unnamed init)",
-      "reason": "generic: generic signature",
+      "reason": "initializer is ambiguous or unsupported",
       "receiver_reasons": [
-        "generic: generic signature",
+        "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
