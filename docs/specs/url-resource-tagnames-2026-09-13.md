@@ -20,7 +20,8 @@ the callee. The optional must preserve `.none` versus `.some([])`, and String
 elements must be copied through their value witnesses rather than treated as
 fixed-width bytes.
 
-This route remains unqualified. The exploratory emitter compiled a generated
-package, but it did not yet provide the required native positive, negative,
-nil/empty, lifetime, foreign-handle, and allocator-balance controls. The
-default census continues to refuse `Foundation.URLResourceValues.tagNames`.
+The route is now qualified in the generated package. A 1,000-cycle getter/setter
+ownership gate reports a malloc-zone delta of zero, and the child package covers
+ordered Unicode and embedded-NUL values, nil versus empty, closed handles, and nil
+receivers. Admission mutants for the module, parent, result, accessor shape, and
+name all refuse as expected.
