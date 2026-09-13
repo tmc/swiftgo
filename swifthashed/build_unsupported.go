@@ -18,3 +18,6 @@ func NewSet(elem ElemType, elements []any) (Value, error) { return Value{}, errU
 
 // NewURLResourceKeySet reports that construction is unsupported on this platform.
 func NewURLResourceKeySet(keys []string) (Value, error) { return Value{}, errUnsupported }
+
+// NewOptionalURLResourceKeySet reports that construction is unsupported on this platform.
+func NewOptionalURLResourceKeySet(keys []string) (Value, error) { return Value{}, errUnsupported }
