@@ -1,12 +1,12 @@
 # URL family capability coverage
 
-The current Foundation comparison snapshot accepts 209 of 285 tracked URL-family rows, leaving 76 refused. The generated Foundation package accepts 718 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
+The current Foundation comparison snapshot accepts 212 of 285 tracked URL-family rows, leaving 73 refused. The generated Foundation package accepts 720 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
 
 | Type | Total rows | Before | After |
 | --- | ---: | ---: | ---: |
 | URL | 122 | 79 | 43 |
 | URLComponents | 45 | 26 | 19 |
-| URLResourceValues | 118 | 105 | 13 |
+| URLResourceValues | 118 | 108 | 10 |
 
 The changes add Bool? setters and borrowed setResourceValues arguments, optional owned getters, optional base arguments for initializers, and concrete description getters. The generated Foundation package and its admission ledger are in `example/localefacts/internal/foundation/conformance.json`. Native tests qualify the named URL-family operations; admission of other declarations through shared lowering does not imply runtime qualification of every declaration.
 
