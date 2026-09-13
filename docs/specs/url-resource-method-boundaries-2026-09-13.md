@@ -27,11 +27,19 @@ changes the lookup from `world` to nil. The control was run from a compiled
 Swift program against the same SDK and filesystem.
 
 `removeAllCachedResourceValues` is not promoted to runtime qualification by
-that native-only control. A generated Go gate can call it and check receiver
-lifetime, but cannot currently install and inspect an arbitrary temporary key:
+that native-only control. The generated package has a call-and-survive test
+plus a closed-receiver check, but cannot currently install and inspect an
+arbitrary temporary key:
 the key newtype and the `Any`/`Sendable` value route are both outside the
 qualified bindings. A qualifying Go witness needs either a measured
 Objective-C key adapter plus a supported temporary-value domain, or a native
 fixture shim that performs set/read around the exact Go-owned URL storage.
 Until that observation path exists, the admission is retained as a direct ABI
 shape only and the two argument-bearing methods remain explicit refusals.
+
+The same census-versus-witness distinction applies to the accepted mutating
+URL methods `deletePathExtension` and `resolveSymlinksInPath`: they are
+generated from their direct `@inout URL` shapes, but no test in the main tree
+currently executes them. Their value-returning twins have separate witnesses;
+these mutating forms remain shape-only until a differential gate covers the
+updated URL value and closed-receiver behavior.
