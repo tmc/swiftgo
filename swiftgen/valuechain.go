@@ -1184,6 +1184,9 @@ func writeWrappedComment(b *bytes.Buffer, text string) {
 func (g *Generator) emitOwnedValueProperty(b *bytes.Buffer, pkg string, receiver ReceiverBinding, property PropertyBinding, self string) {
 	if property.OptionalValue {
 		g.emitOptionalOwnedValueProperty(b, receiver, property, self)
+		if property.resourceDateSetter {
+			emitResourceDateSetter(b, receiver, property)
+		}
 		return
 	}
 	typeName := receiver.GoName

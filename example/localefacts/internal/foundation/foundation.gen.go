@@ -934,6 +934,12 @@ type Handle struct {
 	symURLResourceValuesIsHiddenSetter                                                                                              uintptr
 	symURLResourceValuesHasHiddenExtensionGetter                                                                                    uintptr
 	symURLResourceValuesHasHiddenExtensionSetter                                                                                    uintptr
+	symURLResourceValuesCreationDateGetter                                                                                          uintptr
+	symURLResourceValuesCreationDateSetter                                                                                          uintptr
+	symURLResourceValuesContentAccessDateGetter                                                                                     uintptr
+	symURLResourceValuesContentAccessDateSetter                                                                                     uintptr
+	symURLResourceValuesContentModificationDateGetter                                                                               uintptr
+	symURLResourceValuesContentModificationDateSetter                                                                               uintptr
 	symURLResourceValuesAttributeModificationDateGetter                                                                             uintptr
 	symURLResourceValuesLinkCountGetter                                                                                             uintptr
 	symURLResourceValuesParentDirectoryGetter                                                                                       uintptr
@@ -1894,6 +1900,12 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV8isHiddenSbSgvs", &lib.symURLResourceValuesIsHiddenSetter},
 		{"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvg", &lib.symURLResourceValuesHasHiddenExtensionGetter},
 		{"$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs", &lib.symURLResourceValuesHasHiddenExtensionSetter},
+		{"$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvg", &lib.symURLResourceValuesCreationDateGetter},
+		{"$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvs", &lib.symURLResourceValuesCreationDateSetter},
+		{"$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvg", &lib.symURLResourceValuesContentAccessDateGetter},
+		{"$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvs", &lib.symURLResourceValuesContentAccessDateSetter},
+		{"$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvg", &lib.symURLResourceValuesContentModificationDateGetter},
+		{"$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvs", &lib.symURLResourceValuesContentModificationDateSetter},
 		{"$s10Foundation17URLResourceValuesV25attributeModificationDateAA0F0VSgvg", &lib.symURLResourceValuesAttributeModificationDateGetter},
 		{"$s10Foundation17URLResourceValuesV9linkCountSiSgvg", &lib.symURLResourceValuesLinkCountGetter},
 		{"$s10Foundation17URLResourceValuesV15parentDirectoryAA3URLVSgvg", &lib.symURLResourceValuesParentDirectoryGetter},
@@ -7387,6 +7399,54 @@ var planURLResourceValuesHasHiddenExtensionGetter = swiftcall.Plan{
 
 var planURLResourceValuesHasHiddenExtensionSetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV18hasHiddenExtensionSbSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesCreationDateGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesCreationDateSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesContentAccessDateGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesContentAccessDateSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvs",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesContentModificationDateGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLResourceValuesContentModificationDateSetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvs",
 	Self:   swiftcall.SelfPointer,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
@@ -31633,6 +31693,352 @@ func (v *URLResourceValues) SetHasHiddenExtension(x OptionalBool) error {
 	return err
 }
 
+// CreationDate reads URLResourceValues.creationDate. It answers an
+// Optional<Foundation.Date> through the indirect-result register and
+// reads the tag off it: a nil first result with a nil error is Swift's
+// .none and nothing else is. A non-nil answer is owned by the caller
+// and must be Closed.
+func (v *URLResourceValues) CreationDate() (*Date, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesCreationDateGetter.Execute(v.lib.symURLResourceValuesCreationDateGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &Date{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// SetCreationDate copies the optional Date. Nil clears it; the caller retains date.
+func (v *URLResourceValues) SetCreationDate(date *Date) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	if date != nil {
+		if err := date.check(v.lib); err != nil {
+			return err
+		}
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return err
+	}
+	if date != nil && date.value.Type().Pointer() != typ.Pointer() {
+		return fmt.Errorf("date metadata mismatch")
+	}
+	var optional *swiftruntime.ManagedValue
+	if date == nil {
+		optional, err = v.lib.runtime.NewOptionalNone(typ)
+	} else {
+		optional, err = v.lib.runtime.NewOptionalSome(date.value)
+	}
+	if err != nil {
+		return err
+	}
+	_, err = planURLResourceValuesCreationDateSetter.Execute(v.lib.symURLResourceValuesCreationDateSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(optional.Pointer()))})
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(date)
+	if err != nil {
+		return errors.Join(err, optional.Destroy())
+	}
+	optional.Discard()
+	return nil
+}
+
+// ContentAccessDate reads URLResourceValues.contentAccessDate. It
+// answers an Optional<Foundation.Date> through the indirect-result
+// register and reads the tag off it: a nil first result with a nil
+// error is Swift's .none and nothing else is. A non-nil answer is owned
+// by the caller and must be Closed.
+func (v *URLResourceValues) ContentAccessDate() (*Date, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesContentAccessDateGetter.Execute(v.lib.symURLResourceValuesContentAccessDateGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &Date{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// SetContentAccessDate copies the optional Date. Nil clears it; the caller retains date.
+func (v *URLResourceValues) SetContentAccessDate(date *Date) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	if date != nil {
+		if err := date.check(v.lib); err != nil {
+			return err
+		}
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return err
+	}
+	if date != nil && date.value.Type().Pointer() != typ.Pointer() {
+		return fmt.Errorf("date metadata mismatch")
+	}
+	var optional *swiftruntime.ManagedValue
+	if date == nil {
+		optional, err = v.lib.runtime.NewOptionalNone(typ)
+	} else {
+		optional, err = v.lib.runtime.NewOptionalSome(date.value)
+	}
+	if err != nil {
+		return err
+	}
+	_, err = planURLResourceValuesContentAccessDateSetter.Execute(v.lib.symURLResourceValuesContentAccessDateSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(optional.Pointer()))})
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(date)
+	if err != nil {
+		return errors.Join(err, optional.Destroy())
+	}
+	optional.Discard()
+	return nil
+}
+
+// ContentModificationDate reads
+// URLResourceValues.contentModificationDate. It answers an
+// Optional<Foundation.Date> through the indirect-result register and
+// reads the tag off it: a nil first result with a nil error is Swift's
+// .none and nothing else is. A non-nil answer is owned by the caller
+// and must be Closed.
+func (v *URLResourceValues) ContentModificationDate() (*Date, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := v.lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLResourceValuesContentModificationDateGetter.Execute(v.lib.symURLResourceValuesContentModificationDateGetter, uintptr(v.value.Pointer()), uintptr(optVal.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &Date{lib: v.lib, gen: v.lib.gen, value: value}, nil
+}
+
+// SetContentModificationDate copies the optional Date. Nil clears it; the caller retains date.
+func (v *URLResourceValues) SetContentModificationDate(date *Date) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	if date != nil {
+		if err := date.check(v.lib); err != nil {
+			return err
+		}
+	}
+	meta, err := planOwnedMetadataDate.Execute(v.lib.symOwnedMetadataDate, 0, 0, nil)
+	if err != nil {
+		return err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return err
+	}
+	if date != nil && date.value.Type().Pointer() != typ.Pointer() {
+		return fmt.Errorf("date metadata mismatch")
+	}
+	var optional *swiftruntime.ManagedValue
+	if date == nil {
+		optional, err = v.lib.runtime.NewOptionalNone(typ)
+	} else {
+		optional, err = v.lib.runtime.NewOptionalSome(date.value)
+	}
+	if err != nil {
+		return err
+	}
+	_, err = planURLResourceValuesContentModificationDateSetter.Execute(v.lib.symURLResourceValuesContentModificationDateSetter, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(uintptr(optional.Pointer()))})
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(date)
+	if err != nil {
+		return errors.Join(err, optional.Destroy())
+	}
+	optional.Discard()
+	return nil
+}
+
 // AttributeModificationDate reads
 // URLResourceValues.attributeModificationDate. It answers an
 // Optional<Foundation.Date> through the indirect-result register and
@@ -36428,8 +36834,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	contains: receiver method is ambiguous or unsupported
 //	contains: receiver method is ambiguous or unsupported
 //	contains: receiver method is ambiguous or unsupported
-//	contentAccessDate: unsupported property type
-//	contentModificationDate: unsupported property type
 //	continent: unsupported-shape: member of extension Foundation.Locale.Region; extension target is missing or ambiguous
 //	conversational: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.DayPeriod; extension target is missing or ambiguous
 //	conversationalDefaultDigits: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Hour; extension target is missing or ambiguous
@@ -36484,7 +36888,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	count: property accessor is unresolved or unsupported
 //	count: unsupported-shape: member of extension Foundation.AttributedString.UTF16View; extension has conformance
 //	count: unsupported-shape: member of extension Foundation.AttributedString.UTF8View; extension has conformance
-//	creationDate: unsupported property type
 //	croatia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	croatian: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	cuba: emit-into-client: body is emitted into the client; no ABI symbol exists to call

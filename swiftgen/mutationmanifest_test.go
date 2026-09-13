@@ -949,6 +949,7 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestScalarInOutThrowWriteback":                "one compiled scalar fixture checks successful and throwing writeback; part of the bounded Bool inout gate",
 	"TestBoolInOutCopyback":                        "one compiled Bool fixture checks byte storage, native writeback and three semantic mutations; measured 59.464s with scalar and classifier controls",
 	"TestFoundationURLQueryMethods":                "one native consumer checks two borrowed query-array methods, independent lifetime and all-zone balance; mutations tagged",
+	"TestFoundationURLResourceDates":               "one native optional-Date fixture checks timestamps, independent lifetimes, guards, all-zone balance and filesystem modification; mutations tagged",
 	"TestFoundationURLQueryArray":                  "one native consumer verifies two array properties, element lifetime, six invalid-wrapper guards and calibrated ownership; mutations tagged",
 	"TestFoundationURLQueryItem":                   "one native Foundation consumer with constructor, setter, array-copy and ownership controls; semantic mutations are tagged",
 	"TestFoundationURLQueryItemParameterType":      "one native constructor plus name-only property fixture verifies parameter OptionalString declarations",
@@ -1467,6 +1468,7 @@ type blindTest struct {
 // adding a blind arm is red, removing one is red, and a new blind test is red
 // -- and each entry is a worklist item that says what shape has to be read.
 var blindTests = map[string]blindTest{
+	"TestFoundationURLResourceDatesMutationTeeth":      {5, "positional table: four semantic property, payload and ownership mutations plus one null control"},
 	"TestFoundationURLQueryMethodsMutationTeeth":       {4, "positional table: three semantic argument, order and release mutations plus one null control"},
 	"TestFoundationBookmarkRead":                       {17, "positional tables: thirteen admission negatives and four semantic/lifetime mutations; native passing control runs first"},
 	"TestFoundationBookmarkWrite":                      {18, "positional tables: thirteen admission negatives and five semantic/lifetime mutations; native passing control runs before mutations"},

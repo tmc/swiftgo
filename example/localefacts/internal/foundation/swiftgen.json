@@ -17,13 +17,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 711,
-		"refused": 6025
+		"accepted": 714,
+		"refused": 6022
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "bfdc501c42695c35cc25cd71b6b67208b350626cfe39967bb4868cd2b341d0ee"
+			"sha256": "794c0fbbc03501820e8e95cee34885e57702c9f1538b0bac4cc7e2b54673106f"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -35,11 +35,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "ea3bc7548147ab233ee964406cc20098d6b35b782dcbc462f56df216a8e3249a"
+			"sha256": "9fcfac4223133c80d87eaa314137a20ae026dcdc3c2eb4e4c6d9bdae77aa6e97"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "59d83c8eee7aaaedf11ddaac0d3563512019caa11b4b47395767b31d0c67e1ab"
+			"sha256": "53734830cf6f5ffae7cd17c8446b9a75b828b0cc13c0b0a27c42194f089b6d09"
 		}
 	],
 	"routes": [
@@ -513,6 +513,8 @@
 				"$s10Foundation17URLResourceValuesV11isPurgeableSbSgvg",
 				"$s10Foundation17URLResourceValuesV11labelNumberSiSgvg",
 				"$s10Foundation17URLResourceValuesV11labelNumberSiSgvs",
+				"$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvg",
+				"$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvs",
 				"$s10Foundation17URLResourceValuesV12isExecutableSbSgvg",
 				"$s10Foundation17URLResourceValuesV13canonicalPathSSSgvg",
 				"$s10Foundation17URLResourceValuesV13isApplicationSbSgvg",
@@ -536,6 +538,8 @@
 				"$s10Foundation17URLResourceValuesV16volumeIsInternalSbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeIsReadOnlySbSgvg",
 				"$s10Foundation17URLResourceValuesV16volumeUUIDStringSSSgvg",
+				"$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvg",
+				"$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvs",
 				"$s10Foundation17URLResourceValuesV17fileAllocatedSizeSiSgvg",
 				"$s10Foundation17URLResourceValuesV17isSystemImmutableSbSgvg",
 				"$s10Foundation17URLResourceValuesV17volumeIsBrowsableSbSgvg",
@@ -566,6 +570,8 @@
 				"$s10Foundation17URLResourceValuesV22volumeSupportsZeroRunsSbSgvg",
 				"$s10Foundation17URLResourceValuesV22volumeURLForRemountingAA3URLVSgvg",
 				"$s10Foundation17URLResourceValuesV23applicationIsScriptableSbSgvg",
+				"$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvg",
+				"$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvs",
 				"$s10Foundation17URLResourceValuesV23volumeAvailableCapacitySiSgvg",
 				"$s10Foundation17URLResourceValuesV23volumeMountFromLocationSSSgvg",
 				"$s10Foundation17URLResourceValuesV23volumeSupportsHardLinksSbSgvg",

@@ -254,6 +254,9 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 			return p, ""
 		}
 	}
+	if p, ok := g.urlResourceDateProperty(d); ok {
+		return p, ""
+	}
 	if p, ok := g.queryItemsProperty(d); ok {
 		return p, ""
 	}

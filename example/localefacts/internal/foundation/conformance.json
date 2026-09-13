@@ -2342,6 +2342,30 @@
       ]
     },
     {
+      "index": 4867,
+      "identity": "Foundation.URLResourceValues.creationDate.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvg",
+        "$s10Foundation17URLResourceValuesV12creationDateAA0E0VSgvs"
+      ]
+    },
+    {
+      "index": 4868,
+      "identity": "Foundation.URLResourceValues.contentAccessDate.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvg",
+        "$s10Foundation17URLResourceValuesV17contentAccessDateAA0F0VSgvs"
+      ]
+    },
+    {
+      "index": 4869,
+      "identity": "Foundation.URLResourceValues.contentModificationDate.getter,setter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvg",
+        "$s10Foundation17URLResourceValuesV23contentModificationDateAA0F0VSgvs"
+      ]
+    },
+    {
       "index": 4870,
       "identity": "Foundation.URLResourceValues.attributeModificationDate.getter",
       "symbols": [
@@ -47277,33 +47301,6 @@
       "index": 4853,
       "identity": "Foundation.URLResourceValues.allValues.getter",
       "name": "allValues",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4867,
-      "identity": "Foundation.URLResourceValues.creationDate.getter,setter",
-      "name": "creationDate",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4868,
-      "identity": "Foundation.URLResourceValues.contentAccessDate.getter,setter",
-      "name": "contentAccessDate",
-      "reason": "unsupported property type",
-      "receiver_reasons": [
-        "unsupported property type"
-      ]
-    },
-    {
-      "index": 4869,
-      "identity": "Foundation.URLResourceValues.contentModificationDate.getter,setter",
-      "name": "contentModificationDate",
       "reason": "unsupported property type",
       "receiver_reasons": [
         "unsupported property type"

@@ -5209,6 +5209,426 @@ func swiftVerifyURLResourceValuesHasHiddenExtension() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceReferenceDate() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.CreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceReferenceDate()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceNow() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.CreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceNow()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSince1970() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.CreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSince1970()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesCreationDateDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.CreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesCreationDateDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.CreationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceReferenceDate() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentAccessDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceReferenceDate()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceNow() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentAccessDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceNow()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSince1970() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentAccessDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSince1970()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentAccessDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentAccessDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceReferenceDate() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceReferenceDate()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceNow() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSinceNow()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSince1970() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.TimeIntervalSince1970()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftFloat(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDebugDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDescription() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	p, err := v.ContentModificationDate()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate() string {
 	v, err := lib.NewURLResourceValues()
 	if err != nil {
@@ -12183,6 +12603,180 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
 		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
 		{Name: "URLResourceValues.hasHiddenExtension", Swift: "URLResourceValues().hasHiddenExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesHasHiddenExtension()) }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSince1970() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSince1970() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSince1970() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSince1970() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSince1970() }},
+		{Name: "URLResourceValues.creationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateTimeIntervalSince1970() }},
+		{Name: "URLResourceValues.creationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.creationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.creationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.creationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.creationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.creationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDebugDescription() }},
+		{Name: "URLResourceValues.creationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDescription() }},
+		{Name: "URLResourceValues.creationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDescription() }},
+		{Name: "URLResourceValues.creationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDescription() }},
+		{Name: "URLResourceValues.creationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDescription() }},
+		{Name: "URLResourceValues.creationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDescription() }},
+		{Name: "URLResourceValues.creationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().creationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesCreationDateDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSinceNow() }},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentAccessDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDebugDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDebugDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDebugDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDebugDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDebugDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDebugDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDescription() }},
+		{Name: "URLResourceValues.contentAccessDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentAccessDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentAccessDateDescription() }},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceReferenceDate()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSinceNow", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSinceNow)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSinceNow()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.timeIntervalSince1970", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.timeIntervalSince1970)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateTimeIntervalSince1970()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.debugDescription", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDebugDescription()
+		}},
+		{Name: "URLResourceValues.contentModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDescription() }},
+		{Name: "URLResourceValues.contentModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDescription() }},
+		{Name: "URLResourceValues.contentModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDescription() }},
+		{Name: "URLResourceValues.contentModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDescription() }},
+		{Name: "URLResourceValues.contentModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDescription() }},
+		{Name: "URLResourceValues.contentModificationDate.description", Swift: "{ () -> String in if let p = URLResourceValues().contentModificationDate { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLResourceValuesContentModificationDateDescription() }},
 		{Name: "URLResourceValues.attributeModificationDate.timeIntervalSinceReferenceDate", Swift: "{ () -> String in if let p = URLResourceValues().attributeModificationDate { return \"\\(p.timeIntervalSinceReferenceDate)\" } else { return \"nil\" } }()", Go: func() string {
 			return swiftVerifyOwnedPropertyURLResourceValuesAttributeModificationDateTimeIntervalSinceReferenceDate()
 		}},

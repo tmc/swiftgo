@@ -790,6 +790,8 @@ type PropertyBinding struct {
 	ImportedRawType string
 	// queryItems is the qualified Foundation Optional<Array<URLQueryItem>> route.
 	queryItems bool
+	// resourceDateSetter is the consuming Optional<Date> URLResourceValues route.
+	resourceDateSetter bool
 	// Identity is the declaration identity recorded in conformance output.
 	// It lets an explicit verification policy name one property without
 	// applying to every property of the same receiver.
