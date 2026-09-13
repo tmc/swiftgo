@@ -818,7 +818,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		swiftResult = d.Results[0]
 		result, ok = goType(swiftResult)
 		if urlEncodedStringMethod(d) {
-			result, ok = "OptionalString", true
+			result, ok = propertyGoType(swiftResult)
 		}
 		if !ok {
 			return MethodBinding{}, false
@@ -897,7 +897,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 // method, whose plan reads nothing back and whose effect is read through the
 // receiver's own properties afterwards.
 func methodPlanResult(goResult string) swiftcall.ResultSpec {
-	if goResult == "OptionalString" {
+	if goResult == "OptionalString" || goResult == "string" {
 		return swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2}
 	}
 	if goResult == "" {

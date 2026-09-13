@@ -10,6 +10,12 @@ func TestURLPercentEncodedAdmission(t *testing.T) {
 	if !urlEncodedStringMethod(&base) {
 		t.Fatal("control refused")
 	}
+	path := base
+	path.Name = "path"
+	path.Results = []string{"Swift.String"}
+	if !urlEncodedStringMethod(&path) {
+		t.Fatal("path control refused")
+	}
 	for _, tc := range []struct {
 		name   string
 		change func(*swiftinterface.Decl)

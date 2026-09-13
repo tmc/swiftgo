@@ -3074,6 +3074,13 @@
       ]
     },
     {
+      "index": 4996,
+      "identity": "Foundation.URL.path:percentEncoded=Swift.Bool#false-\u003eSwift.String",
+      "symbols": [
+        "$s10Foundation3URLV4path14percentEncodedSSSb_tF"
+      ]
+    },
+    {
       "index": 4997,
       "identity": "Foundation.URL.relativePath.getter",
       "symbols": [
@@ -47380,16 +47387,6 @@
       "reason": "generic: generic signature",
       "receiver_reasons": [
         "generic: generic signature",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 4996,
-      "identity": "Foundation.URL.path:percentEncoded=Swift.Bool#false-\u003eSwift.String",
-      "name": "path",
-      "reason": "Go name Path is already declared on receiver URL; the method cannot be named without shadowing it",
-      "receiver_reasons": [
-        "Go name Path is already declared on receiver URL; the method cannot be named without shadowing it",
         "receiver parent has inheritance or conformance"
       ]
     },

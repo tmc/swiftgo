@@ -814,6 +814,7 @@ type Handle struct {
 	symURLHash                                                                                                                      uintptr
 	symURLHostPercentEncoded                                                                                                        uintptr
 	symURLPasswordPercentEncoded                                                                                                    uintptr
+	symURLPathPercentEncoded                                                                                                        uintptr
 	symURLQueryPercentEncoded                                                                                                       uintptr
 	symURLRemoveAllCachedResourceValues                                                                                             uintptr
 	symURLResolveSymlinksInPath                                                                                                     uintptr
@@ -1741,6 +1742,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV4hash4intoys6HasherVz_tF", &lib.symURLHash},
 		{"$s10Foundation3URLV4host14percentEncodedSSSgSb_tF", &lib.symURLHostPercentEncoded},
 		{"$s10Foundation3URLV8password14percentEncodedSSSgSb_tF", &lib.symURLPasswordPercentEncoded},
+		{"$s10Foundation3URLV4path14percentEncodedSSSb_tF", &lib.symURLPathPercentEncoded},
 		{"$s10Foundation3URLV5query14percentEncodedSSSgSb_tF", &lib.symURLQueryPercentEncoded},
 		{"$s10Foundation3URLV29removeAllCachedResourceValuesyyF", &lib.symURLRemoveAllCachedResourceValues},
 		{"$s10Foundation3URLV21resolveSymlinksInPathyyF", &lib.symURLResolveSymlinksInPath},
@@ -6505,6 +6507,15 @@ var planURLHostPercentEncoded = swiftcall.Plan{
 
 var planURLPasswordPercentEncoded = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV8password14percentEncodedSSSgSb_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLPathPercentEncoded = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV4path14percentEncodedSSSb_tF",
 	Self:   swiftcall.SelfPointer,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
@@ -28758,6 +28769,34 @@ func (v *URL) PasswordPercentEncoded(a0 bool) (OptionalString, error) {
 	return OptionalString{Value: text, Some: true}, nil
 }
 
+// PathPercentEncoded calls URL.path(percentEncoded:).
+// Its symbol is mangled in module Foundation.
+func (v *URL) PathPercentEncoded(a0 bool) (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if a0 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	result, err := planURLPathPercentEncoded.Execute(v.lib.symURLPathPercentEncoded, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // QueryPercentEncoded calls URL.query(percentEncoded:).
 // Its symbol is mangled in module Foundation.
 func (v *URL) QueryPercentEncoded(a0 bool) (OptionalString, error) {
@@ -37836,7 +37875,6 @@ func (v *UUID) Close() error {
 //	pashto: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	password: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	password: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
-//	path: Go name Path is already declared on receiver URL; the method cannot be named without shadowing it
 //	path: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	path: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	pattern: unsupported-shape: member of extension Swift.Duration; nested extension

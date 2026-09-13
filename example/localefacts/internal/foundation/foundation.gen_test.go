@@ -10603,6 +10603,36 @@ func TestDifferential(t *testing.T) {
 			},
 		},
 		{
+			Name:  "URL.path(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path(percentEncoded: false)",
+			Go:    func() string { return verifyURLPathPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.path(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path(percentEncoded: true)",
+			Go:    func() string { return verifyURLPathPercentEncoded("/usr/share/a long component name/file.txt", true) },
+		},
+		{
+			Name:  "URL.path(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").path(percentEncoded: false)",
+			Go:    func() string { return verifyURLPathPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL.path(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").path(percentEncoded: true)",
+			Go:    func() string { return verifyURLPathPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL.path(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path(percentEncoded: false)",
+			Go:    func() string { return verifyURLPathPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL.path(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path(percentEncoded: true)",
+			Go:    func() string { return verifyURLPathPercentEncoded("/usr/share/a long component name/file.txt", true) },
+		},
+		{
 			Name:  "URL.query(percentEncoded:)/0",
 			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query(percentEncoded: false)",
 			Go:    func() string { return verifyURLQueryPercentEncoded("/tmp/swiftgo-v1", false) },
@@ -23979,6 +24009,21 @@ func verifyURLPasswordPercentEncoded(init0 string, method0 bool) string {
 		panic(err)
 	}
 	got, err := v.PasswordPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLPathPercentEncoded(init0 string, method0 bool) string {
+	v, err := lib.NewURLWithFileURLWithPath(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.PathPercentEncoded(method0)
 	if err != nil {
 		panic(err)
 	}

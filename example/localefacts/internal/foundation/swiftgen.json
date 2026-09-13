@@ -17,21 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 693,
-		"refused": 6043
+		"accepted": 694,
+		"refused": 6042
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "b0f8223397b586e9c10126c511ee80e2ca840f273a89d92420527b2692427d45"
+			"sha256": "d5e6a7846e8521edc60480026342713d8d1cb983c02b1390373ae9701d7df307"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "1eb6e27b18b5328a1a6b13825c864bff7b15b05a15b3474819b8fbc1501ac49d"
+			"sha256": "40b04e0aef0e0a2e9f289267a43aaaa4356e52999c948f2608e7525493ce07a6"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "bd64c8045f0877f3e664d482195fbdb656a1eaa951b95e6dd8f6260c8a5695b9"
+			"sha256": "41c0fbb48a7cee8b56637772b8a129c9fa0719b43eea46f8f5cae1575ac81160"
 		}
 	],
 	"routes": [
@@ -656,6 +656,7 @@
 				"$s10Foundation3URLV4hash4intoys6HasherVz_tF",
 				"$s10Foundation3URLV4host14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV4hostSSSgvg",
+				"$s10Foundation3URLV4path14percentEncodedSSSb_tF",
 				"$s10Foundation3URLV4pathSSvg",
 				"$s10Foundation3URLV4portSiSgvg",
 				"$s10Foundation3URLV4user14percentEncodedSSSgSb_tF",
