@@ -431,6 +431,7 @@ type MemberSelection struct {
 
 // A Binding is one declaration the generator emitted a call for.
 type Binding struct {
+	bookmarkWrite bool
 	// equalityReceiver supplies independent constructor samples for both operands.
 	equalityReceiver *ReceiverBinding
 	// GoName is the exported Go function name.

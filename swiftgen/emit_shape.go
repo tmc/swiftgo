@@ -166,6 +166,10 @@ func selfExpr(bind Binding) string {
 
 // emitFunc is the plan-driven binding for one top-level declaration.
 func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
+	if bind.bookmarkWrite {
+		emitBookmarkWrite(b)
+		return
+	}
 	names := paramNames(len(bind.Params))
 
 	if len(bind.Substitution) > 0 {

@@ -95,13 +95,17 @@ func (g *Generator) bindStaticMethod(d *swiftinterface.Decl) (Binding, string) {
 	if why != "" {
 		return Binding{}, why
 	}
-	return g.bindFunction(d, &staticContext{
+	context := &staticContext{
 		nominal:       nominal,
 		nominalModule: nominalModule,
 		kind:          kind,
 		module:        module,
 		metadata:      meta,
-	})
+	}
+	if binding, why, ok := g.bindBookmarkWrite(d, context); ok {
+		return binding, why
+	}
+	return g.bindFunction(d, context)
 }
 
 // A staticContext is what a static method's binding carries that a top-level

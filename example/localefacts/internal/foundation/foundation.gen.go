@@ -456,6 +456,7 @@ type Handle struct {
 	symTimeZoneTimeZoneDataVersion                                                                                                  uintptr
 	symTimeZoneCurrent                                                                                                              uintptr
 	symTimeZoneAutoupdatingCurrent                                                                                                  uintptr
+	symURLWriteBookmarkData                                                                                                         uintptr
 	symURLEquals                                                                                                                    uintptr
 	symURLCurrentDirectory                                                                                                          uintptr
 	symURLHomeDirectory                                                                                                             uintptr
@@ -1412,6 +1413,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8TimeZoneV04timeC11DataVersionSSvgZ", &lib.symTimeZoneTimeZoneDataVersion},
 		{"$s10Foundation8TimeZoneV7currentACvgZ", &lib.symTimeZoneCurrent},
 		{"$s10Foundation8TimeZoneV19autoupdatingCurrentACvgZ", &lib.symTimeZoneAutoupdatingCurrent},
+		{"$s10Foundation3URLV17writeBookmarkData_2toyAA0E0V_ACtKFZ", &lib.symURLWriteBookmarkData},
 		{"$s10Foundation3URLV2eeoiySbAC_ACtFZ", &lib.symURLEquals},
 		{"$s10Foundation3URLV16currentDirectoryACyFZ", &lib.symURLCurrentDirectory},
 		{"$s10Foundation3URLV13homeDirectoryACvgZ", &lib.symURLHomeDirectory},
@@ -3994,6 +3996,16 @@ var planTimeZoneAutoupdatingCurrent = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLWriteBookmarkData = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV17writeBookmarkData_2toyAA0E0V_ACtKFZ",
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planURLEquals = swiftcall.Plan{
@@ -17571,6 +17583,68 @@ func (lib *Handle) TimeZoneAutoupdatingCurrent() (*TimeZone, error) {
 	}
 	value.SetInitialized()
 	return &TimeZone{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLWriteBookmarkData writes data as a bookmark file at url.
+// Data is borrowed as two direct words; URL is borrowed by its storage address.
+// Symbol: $s10Foundation3URLV17writeBookmarkData_2toyAA0E0V_ACtKFZ
+func (lib *Handle) URLWriteBookmarkData(data *Data, url *URL) error {
+	if err := lib.check(); err != nil {
+		return err
+	}
+	if err := data.check(lib); err != nil {
+		return err
+	}
+	if err := url.check(lib); err != nil {
+		return err
+	}
+	copy, arg, err := lib.dataArgument(data)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = copy.Destroy() }()
+	args := []swiftcall.Arg{arg, swiftcall.Int(uintptr(url.value.Pointer()))}
+	return swiftruntime.WithAutoreleasePool(func() error {
+		result, err := planURLWriteBookmarkData.Execute(lib.symURLWriteBookmarkData, 0, 0, args)
+		runtime.KeepAlive(url)
+		if err != nil {
+			return err
+		}
+		if result.Err != 0 {
+			thrown := swiftruntime.ExtractError(result.Err)
+			lib.runtime.ErrorRelease(result.Err)
+			return fmt.Errorf("write bookmark data: %w", thrown)
+		}
+		return nil
+	})
+}
+
+// dataArgument makes an independent VWT copy before exposing the two words
+// this concrete Data convention passes. Metadata sizes the storage; the ABI
+// measurement, not its size, establishes the two-word register convention.
+func (lib *Handle) dataArgument(data *Data) (*swiftruntime.ManagedValue, swiftcall.Arg, error) {
+	if err := lib.check(); err != nil {
+		return nil, swiftcall.Arg{}, err
+	}
+	if err := data.check(lib); err != nil {
+		return nil, swiftcall.Arg{}, err
+	}
+	typ := data.value.Type()
+	if layout := typ.Layout(); layout.Size != 16 || layout.Alignment > 8 {
+		return nil, swiftcall.Arg{}, fmt.Errorf("data argument: unexpected layout %+v", layout)
+	}
+	copy, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, swiftcall.Arg{}, err
+	}
+	if err := typ.Copy(copy.Pointer(), data.value.Pointer()); err != nil {
+		copy.Discard()
+		return nil, swiftcall.Arg{}, err
+	}
+	runtime.KeepAlive(data)
+	copy.SetInitialized()
+	words := *(*[2]uintptr)(copy.Pointer())
+	return copy, swiftcall.Arg{Lo: words[0], Hi: words[1], Kind: swiftcall.KindInt}, nil
 }
 
 // URLEquals calls the static method Foundation.URL.==.
@@ -39553,7 +39627,6 @@ func (lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem, err erro
 //	write: generic-runtime: conformance requirement T : Foundation.DataProtocol; no witness table is acquired
 //	write: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
 //	write: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
-//	writeBookmarkData: parameter 0 has type "Foundation.Data": type "Foundation.Data" has no measured Go lowering
 //	writingDirection: unsupported property type
 //	xpcConnectionInterrupted: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	xpcConnectionInvalid: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous

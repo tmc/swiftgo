@@ -3298,6 +3298,13 @@
       ]
     },
     {
+      "index": 5032,
+      "identity": "Foundation.URL.writeBookmarkData:=Foundation.Data#false:to=Foundation.URL#false",
+      "symbols": [
+        "$s10Foundation3URLV17writeBookmarkData_2toyAA0E0V_ACtKFZ"
+      ]
+    },
+    {
       "index": 5034,
       "identity": "Foundation.URL.startAccessingSecurityScopedResource-\u003eSwift.Bool",
       "symbols": [
@@ -47526,17 +47533,6 @@
       "reason": "parameter 0 has type \"Swift.Set\u003cFoundation.URLResourceKey\u003e\": set element Foundation.URLResourceKey: type \"Foundation.URLResourceKey\" is not one swifthashed can build",
       "receiver_reasons": [
         "parameter 0 has type \"Swift.Set\u003cFoundation.URLResourceKey\u003e\": set element Foundation.URLResourceKey: type \"Foundation.URLResourceKey\" is not one swifthashed can build",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
-      ]
-    },
-    {
-      "index": 5032,
-      "identity": "Foundation.URL.writeBookmarkData:=Foundation.Data#false:to=Foundation.URL#false",
-      "name": "writeBookmarkData",
-      "reason": "parameter 0 has type \"Foundation.Data\": type \"Foundation.Data\" has no measured Go lowering",
-      "receiver_reasons": [
-        "parameter 0 has type \"Foundation.Data\": type \"Foundation.Data\" has no measured Go lowering",
         "receiver parent has inheritance or conformance",
         "metatype-self: static method; self is type metadata, which is not obtained"
       ]

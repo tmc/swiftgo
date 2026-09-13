@@ -223,10 +223,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	var ambientCases bytes.Buffer
 	owned := g.ownedValues(bound, receivers)
 	for _, bind := range bound {
-		// Managed generic values need construction and destruction around the
-		// call, which the ordinary literal-based differential cannot express.
-		// Their generated-consumer gate supplies that complete lifecycle.
-		if bind.GenericValue != "" {
+		// Managed generic values need a complete construction lifecycle, and
+		// bookmark writing needs filesystem effects and byte ownership checks.
+		// Their dedicated consumer gates supply these non-scalar observations.
+		if bind.GenericValue != "" || bind.bookmarkWrite {
 			continue
 		}
 		if bind.ValueResult != "" {
@@ -563,7 +563,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		emitAmbientThreadDifferential(&b, cfg.String(), ambientCases.String())
 	}
 	for _, bind := range bound {
-		if bind.GenericValue != "" {
+		if bind.GenericValue != "" || bind.bookmarkWrite {
 			continue
 		}
 		if bind.ValueResult != "" {

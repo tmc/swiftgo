@@ -1466,6 +1466,7 @@ type blindTest struct {
 // adding a blind arm is red, removing one is red, and a new blind test is red
 // -- and each entry is a worklist item that says what shape has to be read.
 var blindTests = map[string]blindTest{
+	"TestFoundationBookmarkWrite":                      {18, "positional tables: thirteen admission negatives and five semantic/lifetime mutations; native passing control runs before mutations"},
 	"TestFoundationURLQueryArrayMutationTeeth":         {6, "positional table: five semantic optional-array, order and ownership mutations plus one null control"},
 	"TestFoundationURLQueryItemMutationTeeth":          {5, "positional table: four semantic constructor, ownership and array-copy mutations and one null control"},
 	"TestFoundationURLTextSetterMutationTeeth":         {4, "positional table: three semantic setter mutations and one null control, each completes 110 comparisons and 18 guards"},

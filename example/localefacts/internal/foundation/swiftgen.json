@@ -17,17 +17,21 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 707,
-		"refused": 6029
+		"accepted": 708,
+		"refused": 6028
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "b03e64897dd7d578c3d0917441016ba7fd43d763c648f851f57d6e35a37aa20d"
+			"sha256": "ce04ae6a372969f10cf6918ba89e0b57ef4422fdce81e59ca5d92c78f149ac79"
+		},
+		{
+			"name": "foundation.bookmark_test.go",
+			"sha256": "0ef4873158ff7dd055add8e7c056d8412ec402364f98fdfb02b3d7f691a7ce4a"
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "8373496d813785896dfa6bdac797819f87ef70e634112d88a9a4c0e94b56a1ba"
+			"sha256": "4c9f53cc27881cd875a18a3363e34c6aa48e85bc187c596cc7b8eb736f140bc7"
 		},
 		{
 			"name": "foundation.gen_test.go",
@@ -271,6 +275,7 @@
 				"$s10Foundation3URLV16desktopDirectoryACvgZ",
 				"$s10Foundation3URLV16libraryDirectoryACvgZ",
 				"$s10Foundation3URLV17picturesDirectoryACvgZ",
+				"$s10Foundation3URLV17writeBookmarkData_2toyAA0E0V_ACtKFZ",
 				"$s10Foundation3URLV18documentsDirectoryACvgZ",
 				"$s10Foundation3URLV18downloadsDirectoryACvgZ",
 				"$s10Foundation3URLV18temporaryDirectoryACvgZ",
