@@ -27,8 +27,10 @@ caller observes the result in three integer registers: the two packed
 `String.Index` values followed by a one-byte optional tag (`1` for none).
 That is enough to call the accessor, but the packed indexes are not UTF-8
 offsets. Their representation depends on the String encoding and storage;
-turning them into useful offsets requires the original Swift String and its
-String.Index operations.
+in particular, a URLComponents value reached through a bridged NSString can
+carry UTF-16-backed storage even when native UTF-8 test strings happen to
+produce plausible byte-looking words. Turning them into useful offsets
+requires the original Swift String and its String.Index operations.
 
 A native control confirms the semantic rows independently. On the installed
 SDK, `https://example.com/p?q#f` produces byte ranges scheme `0..<5`, host
