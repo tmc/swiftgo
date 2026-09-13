@@ -11,7 +11,8 @@
 	},
 	"failableinits": [
 		"Foundation.URL.init?(string: Swift.String)",
-		"Foundation.URL.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)"
+		"Foundation.URL.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)",
+		"Foundation.URL.init?(string: Swift.String, relativeTo: Foundation.URL?)"
 	],
 	"compatibility": {
 		"generator": "swiftgen",
@@ -21,13 +22,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 722,
-		"refused": 6014
+		"accepted": 723,
+		"refused": 6013
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "775ebdd13c3f3439f055537b24e9427f2dd6776f0f51124e9f5b4761ce6883bc"
+			"sha256": "8f9ca9fb1a66fb8d84a661e9e75642d47c7d0f9c84938562cf2b919b88e7bba2"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -39,7 +40,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "7227af6ad31480fef0ba15fa61ca58b1f45bb24de87673adbc2a6359af97f5f0"
+			"sha256": "6e6f643bd7bc52acb0cf4fad224bb2534fe7b3a8ad2c49d93a1328c9bbc37020"
 		},
 		{
 			"name": "foundation.gen_test.go",
