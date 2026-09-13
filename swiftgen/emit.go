@@ -30,7 +30,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesAsync(res) {
 		b.WriteString("\t\"context\"\n")
 	}
-	if packageUsesCallbackValue(res) || packageUsesFailable(res) || packageUsesOptionalOwnedResult(res) || packageUsesStringSetter(res) || packageUsesQueryItems(res) {
+	if packageUsesCallbackValue(res) || packageUsesFailable(res) || packageUsesOptionalOwnedResult(res) || packageUsesStringSetter(res) || packageUsesQueryItems(res) || packageUsesResourceTagNames(res) {
 		b.WriteString("\t\"errors\"\n")
 	}
 	b.WriteString("\t\"fmt\"\n")
@@ -51,7 +51,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		b.WriteString("\t\"runtime\"\n")
 	}
 	b.WriteString("\t\"sync/atomic\"\n")
-	if packageUsesUnsafe(res) || packageUsesImportedRaw(res) {
+	if packageUsesUnsafe(res) || packageUsesImportedRaw(res) || packageUsesResourceTagNames(res) {
 		b.WriteString("\t\"unsafe\"\n")
 	}
 	b.WriteString("\n\t\"github.com/tmc/swiftgo/swiftcall\"\n")
@@ -278,6 +278,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	}
 	if packageUsesQueryItems(res) {
 		emitQueryItemsHelpers(&b)
+	}
+	if packageUsesResourceTagNames(res) {
+		emitURLResourceTagNamesHelpers(&b)
 	}
 	g.emitIterators(&b, pkg, res)
 	for _, ob := range res.ObjC {

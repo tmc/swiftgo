@@ -208,6 +208,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			emitImportedRawProperty(b, receiver, property, self)
 			continue
 		}
+		if property.resourceTagNames {
+			emitURLResourceTagNamesProperty(b, receiver, property, self)
+			continue
+		}
 		if property.queryItems {
 			emitQueryItemsProperty(b, receiver, property)
 			continue
