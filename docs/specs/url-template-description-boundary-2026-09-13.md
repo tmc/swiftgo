@@ -38,18 +38,36 @@ URL.Template.init(_:) : (@owned String, @thin URL.Template.Type)
 ```
 
 That constructor is refused as `unsupported-shape: member of extension
-Foundation.URL.Template; extension target is missing or ambiguous`. It is a
-required prerequisite for a Go caller to obtain a Template value; exposing a
-getter without one would leave no valid receiver construction path. The
-optional result is also a resilient nominal value whose representation has not
-been measured by the generator.
+Foundation.URL.Template; extension target is missing or ambiguous`. This is
+the first blocker in the current generator path: because the extension target
+does not resolve, `receiverMemberOf` returns no receiver and the declaration
+never reaches the receiver-group admission pass. Adding its identity to
+`FailableInitializers` alone therefore cannot admit it. If the qualified
+extension target is resolved later, `failableInitializerAdmitted` still has to
+accept the measured `(String)` parameter contract and the generated binding
+must allocate and inspect an `Optional<URL.Template>` result.
+
+It is a required prerequisite for a Go caller to obtain a Template value;
+exposing a getter without one would leave no valid receiver construction path.
+The optional result is an indirect, resilient nominal value whose metadata,
+value-witness operations, and spare/tag representation have not been measured
+for `URL.Template`. The existing URL and URLComponents failable routes do not
+transfer merely because their optional payloads are also resilient structs:
+they each have a measured metadata route, optional container, tag inspection,
+payload move, and destruction sequence. No such route exists for Template in
+the generated package.
 
 A future narrow adapter could admit the constructor and getter together. It
-would need nested accessor mangling, native valid/invalid template rows,
-String-result ownership and embedded-NUL/Unicode controls, optional-result
-handling, and a negative symbol-target control. Until those routes and the
-	constructor's optional result are qualified, the Template getter remains
-	unmeasured despite its measurable String result ABI.
+would need, in order, a qualified nested nominal path and metadata symbol,
+exact failable `(owned String, thin Template.Type) -> out Optional<Template>`
+mangling, native valid/invalid and normalization rows, optional tag and
+payload ownership controls, and a negative symbol-target control. The getter
+then needs String-result ownership and embedded-NUL/Unicode controls, closed
+and foreign receiver checks, and repeated construct/get/close lifetime cycles.
+The positive path must retain a nonnil result until its description has been
+read; a balanced loop alone would not qualify retained-result ownership. Until
+those routes and the constructor's optional result are qualified, the Template
+getter remains unmeasured despite its measurable String result ABI.
 
 `URL.Template.VariableName.description` is now accepted after the nested
 extension-target resolver was taught to use its qualified nominal path. Its
