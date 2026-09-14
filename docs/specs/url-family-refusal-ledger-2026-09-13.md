@@ -96,7 +96,6 @@ Tracked rows: 136
 | `Foundation.URLError._nsError.getter` | unsupported property type |
 | `Foundation.URLError.hashValue.getter` | property accessor is unresolved or unsupported |
 | `Foundation.URLError.init(_nsError: Foundation.NSError)` | initializer is ambiguous or unsupported |
-| `Foundation.URLQueryItem.==:lhs=Foundation.URLQueryItem#false:rhs=Foundation.URLQueryItem#false->Swift.Bool` | name is not spellable as a Go identifier |
 | `Foundation.URLRequest.==:lhs=Foundation.URLRequest#false:rhs=Foundation.URLRequest#false->Swift.Bool` | name is not spellable as a Go identifier |
 | `Foundation.URLRequest.addValue:=Swift.String#false:forHTTPHeaderField=Swift.String#false` | mutating-self: mutating method; self is inout and its storage is unmeasured |
 | `Foundation.URLRequest.allHTTPHeaderFields.getter,setter` | unsupported property type |
