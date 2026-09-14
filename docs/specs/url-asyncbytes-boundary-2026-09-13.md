@@ -1,11 +1,12 @@
 # URL.AsyncBytes direct-ABI boundary
 
 The installed arm64e Foundation interface exposes `URL.AsyncBytes` as a
-resilient `AsyncSequence` with a nested resilient `AsyncIterator`:
+resilient `AsyncSequence` with a nested **frozen** `AsyncIterator`. The
+iterator's fixed layout does not make its async mutating call safe to bind:
 
 ```swift
 public struct AsyncBytes: AsyncSequence, Sendable {
-  public struct AsyncIterator: AsyncIteratorProtocol, Sendable {
+  @frozen public struct AsyncIterator: AsyncIteratorProtocol, Sendable {
     public mutating func next() async throws -> UInt8?
   }
   public func makeAsyncIterator() -> AsyncIterator
@@ -41,6 +42,24 @@ $s10Foundation3URLV10AsyncBytesV04makeC8IteratorAE0cF0VyF
 $s10Foundation3URLV10AsyncBytesV0C8IteratorV4nexts5UInt8VSgyYaKF
 ```
 
+The current census records these seven URL identities as refused, with these
+exact first reasons:
+
+| Identity | Census reason |
+| --- | --- |
+| `Foundation.URL.AsyncBytes` | `not a function; only functions are bound` |
+| `Foundation.URL.AsyncBytes.AsyncIterator` | `not a function; only functions are bound` |
+| `Foundation.URL.AsyncBytes.AsyncIterator.buffer.getter` | `unsupported property type` |
+| `Foundation.URL.AsyncBytes.AsyncIterator.next->Swift.UInt8?` | `frozen receiver` |
+| `Foundation.URL.AsyncBytes.makeAsyncIterator->Foundation.URL.AsyncBytes.AsyncIterator` | `receiver method is ambiguous or unsupported` |
+| `Foundation.ext:URL.resourceBytes.getter` | `unmeasured: property; no accessor symbol is mangled or called` |
+| `Foundation.ext:URL.lines.getter` | `generic: generic signature` |
+
+The last two reasons describe the generator's current measured admission
+rules, not missing SDK symbols. The direct accessors are
+`$s10Foundation3URLV13resourceBytesAC05AsyncD0Vvg` and
+`$s10Foundation3URLV5linesAA17AsyncLineSequenceVyAC0D5BytesVGvg`.
+
 For the selected identity
 `Foundation.URL.AsyncBytes.AsyncIterator.next->Swift.UInt8?`, a wrapper
 compiled with `swiftc -emit-silgen` makes the writeback contract explicit:
@@ -56,12 +75,14 @@ sil @$s4main8callNextys5UInt8VSg10Foundation3URLV10AsyncBytesV0G8IteratorVzYaKF
 ```
 
 The direct method symbol is serialized by the SDK with the same convention.
-This is a caller-owned mutable iterator crossing a suspension point: the
+This is a caller-owned mutable frozen iterator crossing a suspension point: the
 binding must keep the iterator storage valid until either the value or error
 continuation performs writeback. `swiftcall.AsyncPlan` currently measures
 neither an `@inout` async argument nor an `Optional<UInt8>` result, and its
 completion path has no cancellation or continuation-lifetime hook. The census
 reason `frozen receiver` therefore does not establish a usable direct route;
+the frozen layout is only one part of the ABI, and the iterator's
+inheritance/conformance reason remains separate.
 the receiver's separate inheritance/conformance reason and this ABI boundary
 remain unresolved.
 
@@ -78,9 +99,11 @@ cancels the Swift task without destroying the iterator while its continuation
 is active.
 
 The existing async emitter handles async functions with measured scalar or
-owned-result shapes. It does not establish nested resilient async-sequence
-storage, mutating iterator writeback, cancellation, or an `Optional<UInt8>`
-result. The URL's ordinary value lifetime and the iterator's asynchronous
+owned-result shapes. It does not establish nested async-sequence storage,
+mutating iterator writeback, cancellation, or an `Optional<UInt8>` result. In
+particular, its admitted async member path is for final-class receivers;
+`AsyncIterator.next` is a mutating struct method, and `asyncResultOf` rejects
+optional results before an `AsyncPlan` can be built. The URL's ordinary value lifetime and the iterator's asynchronous
 lifetime must also be tested independently; closing the URL while a pending
 `next` is suspended is a required negative control.
 
