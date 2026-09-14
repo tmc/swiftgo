@@ -195,6 +195,7 @@ type Handle struct {
 	symMetadataFoundationLocaleRegionCategory                                                                                       uintptr
 	symMetadataFoundationTimeZone                                                                                                   uintptr
 	symMetadataFoundationURL                                                                                                        uintptr
+	symMetadataFoundationURLTemplateValue                                                                                           uintptr
 	symMetadataFoundationDate                                                                                                       uintptr
 	symMetadataFoundationURLFormatStyleComponentDisplayOption                                                                       uintptr
 	symMetadataFoundationURLFormatStyleHostDisplayOption                                                                            uintptr
@@ -268,6 +269,9 @@ type Handle struct {
 	symOwnedMetadataURLFormatStyleComponentDisplayOption                                                                            uintptr
 	symOwnedMetadataURLFormatStyleHostDisplayOption                                                                                 uintptr
 	symOwnedMetadataURLResourceValues                                                                                               uintptr
+	symOwnedMetadataURLTemplateValue                                                                                                uintptr
+	symURLTemplateValueDescriptionGetter                                                                                            uintptr
+	symURLTemplateValueHashValueGetter                                                                                              uintptr
 	symTermOfAddressNeutral                                                                                                         uintptr
 	symTermOfAddressFeminine                                                                                                        uintptr
 	symTermOfAddressMasculine                                                                                                       uintptr
@@ -479,6 +483,7 @@ type Handle struct {
 	symURLTrashDirectory                                                                                                            uintptr
 	symURLComponentsEquals                                                                                                          uintptr
 	symURLQueryItemEquals                                                                                                           uintptr
+	symURLTemplateValueText                                                                                                         uintptr
 	symURLTemplateVariableNameEquals                                                                                                uintptr
 	symDateTimeIntervalBetween1970AndReferenceDate                                                                                  uintptr
 	symDateDistantFuture                                                                                                            uintptr
@@ -1178,6 +1183,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV6RegionV8CategoryVMa", &lib.symMetadataFoundationLocaleRegionCategory},
 		{"$s10Foundation8TimeZoneVMa", &lib.symMetadataFoundationTimeZone},
 		{"$s10Foundation3URLVMa", &lib.symMetadataFoundationURL},
+		{"$s10Foundation3URLV8TemplateV5ValueVMa", &lib.symMetadataFoundationURLTemplateValue},
 		{"$s10Foundation4DateVMa", &lib.symMetadataFoundationDate},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionVMa", &lib.symMetadataFoundationURLFormatStyleComponentDisplayOption},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa", &lib.symMetadataFoundationURLFormatStyleHostDisplayOption},
@@ -1251,6 +1257,9 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleComponentDisplayOption},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleHostDisplayOption},
 		{"$s10Foundation17URLResourceValuesVMa", &lib.symOwnedMetadataURLResourceValues},
+		{"$s10Foundation3URLV8TemplateV5ValueVMa", &lib.symOwnedMetadataURLTemplateValue},
+		{"$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg", &lib.symURLTemplateValueDescriptionGetter},
+		{"$s10Foundation3URLV8TemplateV5ValueV04hashD0Sivg", &lib.symURLTemplateValueHashValueGetter},
 		{"$s10Foundation13TermOfAddressV7neutralACvgZ", &lib.symTermOfAddressNeutral},
 		{"$s10Foundation13TermOfAddressV8feminineACvgZ", &lib.symTermOfAddressFeminine},
 		{"$s10Foundation13TermOfAddressV9masculineACvgZ", &lib.symTermOfAddressMasculine},
@@ -1462,6 +1471,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV14trashDirectoryACvgZ", &lib.symURLTrashDirectory},
 		{"$s10Foundation13URLComponentsV2eeoiySbAC_ACtFZ", &lib.symURLComponentsEquals},
 		{"$s10Foundation12URLQueryItemV2eeoiySbAC_ACtFZ", &lib.symURLQueryItemEquals},
+		{"$s10Foundation3URLV8TemplateV5ValueV4textyAGSSFZ", &lib.symURLTemplateValueText},
 		{"$s10Foundation3URLV8TemplateV12VariableNameV2eeoiySbAG_AGtFZ", &lib.symURLTemplateVariableNameEquals},
 		{"$s10Foundation4DateV035timeIntervalBetween1970AndReferenceB0SdvgZ", &lib.symDateTimeIntervalBetween1970AndReferenceDate},
 		{"$s10Foundation4DateV13distantFutureACvgZ", &lib.symDateDistantFuture},
@@ -2389,6 +2399,11 @@ var planMetadataFoundationURL = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planMetadataFoundationURLTemplateValue = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8TemplateV5ValueVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planMetadataFoundationDate = swiftcall.Plan{
 	Symbol: "$s10Foundation4DateVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2762,6 +2777,23 @@ var planOwnedMetadataURLFormatStyleHostDisplayOption = swiftcall.Plan{
 
 var planOwnedMetadataURLResourceValues = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataURLTemplateValue = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8TemplateV5ValueVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLTemplateValueDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLTemplateValueHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8TemplateV5ValueV04hashD0Sivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -4222,6 +4254,16 @@ var planURLQueryItemEquals = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLTemplateValueText = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV8TemplateV5ValueV4textyAGSSFZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLTemplateVariableNameEquals = swiftcall.Plan{
@@ -10916,6 +10958,119 @@ func (v *URLFormatStyleHostDisplayOption) StorageBytes() ([]byte, error) {
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *URLFormatStyleHostDisplayOption) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// URLTemplateValue owns one Foundation.URL.Template.Value a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [URLTemplateValue.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type URLTemplateValue struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *URLTemplateValue) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLTemplateValue: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLTemplateValue: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLTemplateValue: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *URLTemplateValue) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. URL.Template.Value is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *URLTemplateValue) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("foundation: URLTemplateValue: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("foundation: URLTemplateValue: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Description reads URL.Template.Value.description from this value's own storage.
+func (v *URLTemplateValue) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLTemplateValueDescriptionGetter.Execute(v.lib.symURLTemplateValueDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads URL.Template.Value.hashValue from this value's own storage.
+func (v *URLTemplateValue) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planURLTemplateValueHashValueGetter.Execute(v.lib.symURLTemplateValueHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *URLTemplateValue) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -18777,6 +18932,51 @@ func (lib *Handle) URLQueryItemEquals(a *URLQueryItem, b *URLQueryItem) (bool, e
 	runtime.KeepAlive(a)
 	runtime.KeepAlive(b)
 	return result.R1&1 != 0, nil
+}
+
+// URLTemplateValueText calls the static method Foundation.URL.Template.Value.text.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation3URLV8TemplateV5ValueV4textyAGSSFZ
+func (lib *Handle) URLTemplateValueText(a string) (*URLTemplateValue, error) {
+	if err := lib.check(); err != nil {
+		var zero *URLTemplateValue
+		return zero, err
+	}
+	swiftString0, err := swiftstring.FromUTF8(a)
+	if err != nil {
+		var zero *URLTemplateValue
+		return zero, fmt.Errorf("foundation: URLTemplateValueText: parameter 0: %w", err)
+	}
+	defer func() { _ = swiftString0.Release() }()
+	m0, err := planMetadataFoundationURLTemplateValue.Execute(lib.symMetadataFoundationURLTemplateValue, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLTemplateValueText: metadata for Foundation.URL.Template.Value: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	meta, err := planOwnedMetadataURLTemplateValue.Execute(lib.symOwnedMetadataURLTemplateValue, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLTemplateValueText.Execute(lib.symURLTemplateValueText, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLTemplateValue{lib: lib, gen: lib.gen, value: value}, nil
 }
 
 // URLTemplateVariableNameEquals calls the static method Foundation.URL.Template.VariableName.==.
@@ -39181,7 +39381,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: unsupported-shape: member of extension Foundation.AttributeContainer; extension has conformance
 //	hashValue: unsupported-shape: member of extension Foundation.AttributedString; extension has conformance
 //	hashValue: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
@@ -40869,7 +41068,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	test: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	test: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	test: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
-//	text: unsupported-shape: member of extension Foundation.URL.Template.Value; extension target is missing or ambiguous
 //	thaana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	thai: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	thai: emit-into-client: body is emitted into the client; no ABI symbol exists to call

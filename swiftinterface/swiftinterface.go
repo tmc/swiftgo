@@ -1581,6 +1581,18 @@ func descriptionGetter(d *Decl) bool {
 		len(d.Accessors) == 1 && d.Accessors[0] == "get"
 }
 
+// nestedValueTextFactory is the one nested static factory whose indirect
+// resilient result and String argument have a measured generated route. Keep
+// this opt-in as narrow as descriptionGetter: resolving every nested
+// extension target would admit generic and literal/collection factories whose
+// metadata and witness conventions remain unmeasured.
+func nestedValueTextFactory(d *Decl) bool {
+	return d.Kind == KindFunc && d.IsStatic && !d.IsAsync && !d.IsThrows &&
+		d.Name == "text" && d.ExtensionNominal == "URL.Template.Value" &&
+		len(d.Params) == 1 && d.Params[0].Type == "Swift.String" &&
+		len(d.Results) == 1 && d.Results[0] == "Foundation.URL.Template.Value"
+}
+
 func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module string) {
 	type nominal struct {
 		kind                   DeclKind
@@ -1648,7 +1660,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 		// members keep the boundary until their own receiver and context
 		// contracts are measured; resolving them here would widen the
 		// census merely because a nominal happened to be declared.
-		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) {
+		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) {
 			d.ExtensionResolutionWhy = "extension target is missing or ambiguous"
 			continue
 		}

@@ -3845,6 +3845,20 @@
       ]
     },
     {
+      "index": 5154,
+      "identity": "Foundation.URL.Template.Value.hashValue.getter",
+      "symbols": [
+        "$s10Foundation3URLV8TemplateV5ValueV04hashD0Sivg"
+      ]
+    },
+    {
+      "index": 5155,
+      "identity": "Foundation.ext:URL.Template.Value.text:=Swift.String#false-\u003eFoundation.URL.Template.Value",
+      "symbols": [
+        "$s10Foundation3URLV8TemplateV5ValueV4textyAGSSFZ"
+      ]
+    },
+    {
       "index": 5163,
       "identity": "Foundation.URL.Template.VariableName.init(_: Swift.String)",
       "symbols": [
@@ -48135,25 +48149,6 @@
       "receiver_reasons": [
         "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5154,
-      "identity": "Foundation.URL.Template.Value.hashValue.getter",
-      "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5155,
-      "identity": "Foundation.ext:URL.Template.Value.text:=Swift.String#false-\u003eFoundation.URL.Template.Value",
-      "name": "text",
-      "reason": "unsupported-shape: member of extension Foundation.URL.Template.Value; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.Template.Value; extension target is missing or ambiguous"
       ]
     },
     {

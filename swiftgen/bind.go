@@ -338,7 +338,7 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		// context. The first qualified route is deliberately opt-in: a
 		// mangling fix must not admit the other census rows before they have
 		// their own symbol and semantic controls.
-		if static.module == "Foundation" && ((static.nominal == "URL.FormatStyle.HostDisplayOption" && d.Name == "omitSpecificSubdomains" && len(d.Params) == 2) || (static.nominal == "URL.Template.VariableName" && d.Name == "==" && len(d.Params) == 2)) {
+		if static.module == "Foundation" && ((static.nominal == "URL.FormatStyle.HostDisplayOption" && d.Name == "omitSpecificSubdomains" && len(d.Params) == 2) || (static.nominal == "URL.Template.VariableName" && d.Name == "==" && len(d.Params) == 2) || (static.nominal == "URL.Template.Value" && d.Name == "text" && len(d.Params) == 1)) {
 			fn.TypeKinds = g.manglingTypeKinds(static.nominalModule, static.nominal, append(append([]string{}, params...), d.Results...))
 		}
 	}

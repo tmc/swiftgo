@@ -10169,6 +10169,14 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLQueryItemEquals/5", Swift: "(URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\")) == (URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\"))", Go: func() string {
 			return swiftVerifyURLQueryItemEquals("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}, "/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
 		}},
+		{Name: "text.description", Swift: "Foundation.URL.Template.Value.text(\"\").description", Go: func() string { return swiftVerifyURLTemplateValueTextDescription("") }},
+		{Name: "text.description", Swift: "Foundation.URL.Template.Value.text(\"small-0-inlines\").description", Go: func() string { return swiftVerifyURLTemplateValueTextDescription("small-0-inlines") }},
+		{Name: "text.description", Swift: "Foundation.URL.Template.Value.text(\"large-0-heapishh\").description", Go: func() string { return swiftVerifyURLTemplateValueTextDescription("large-0-heapishh") }},
+		{Name: "text.description", Swift: "Foundation.URL.Template.Value.text(\"école-café0\").description", Go: func() string { return swiftVerifyURLTemplateValueTextDescription("école-café0") }},
+		{Name: "text.description", Swift: "Foundation.URL.Template.Value.text(\"😀𝄞0\").description", Go: func() string { return swiftVerifyURLTemplateValueTextDescription("😀𝄞0") }},
+		{Name: "text.description", Swift: "Foundation.URL.Template.Value.text(\"héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0\").description", Go: func() string {
+			return swiftVerifyURLTemplateValueTextDescription("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
+		}},
 		{Name: "URLTemplateVariableNameEquals/0", Swift: "(URL.Template.VariableName(\"/tmp/swiftgo-v1\")) == (URL.Template.VariableName(\"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLTemplateVariableNameEquals("/tmp/swiftgo-v1", "/tmp/swiftgo-v1") }},
 		{Name: "URLTemplateVariableNameEquals/1", Swift: "(URL.Template.VariableName(\"/usr/share/a long component name/file.txt\")) == (URL.Template.VariableName(\"/private/var/tmp\"))", Go: func() string {
 			return swiftVerifyURLTemplateVariableNameEquals("/usr/share/a long component name/file.txt", "/private/var/tmp")
@@ -14220,6 +14228,14 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "picturesDirectory.hashValue", Swift: "Foundation.URL.picturesDirectory.hashValue", Go: func() string { return swiftVerifyURLPicturesDirectoryHashValue() }},
 		{Name: "sharedPublicDirectory.hashValue", Swift: "Foundation.URL.sharedPublicDirectory.hashValue", Go: func() string { return swiftVerifyURLSharedPublicDirectoryHashValue() }},
 		{Name: "trashDirectory.hashValue", Swift: "Foundation.URL.trashDirectory.hashValue", Go: func() string { return swiftVerifyURLTrashDirectoryHashValue() }},
+		{Name: "text.hashValue", Swift: "Foundation.URL.Template.Value.text(\"\").hashValue", Go: func() string { return swiftVerifyURLTemplateValueTextHashValue("") }},
+		{Name: "text.hashValue", Swift: "Foundation.URL.Template.Value.text(\"small-0-inlines\").hashValue", Go: func() string { return swiftVerifyURLTemplateValueTextHashValue("small-0-inlines") }},
+		{Name: "text.hashValue", Swift: "Foundation.URL.Template.Value.text(\"large-0-heapishh\").hashValue", Go: func() string { return swiftVerifyURLTemplateValueTextHashValue("large-0-heapishh") }},
+		{Name: "text.hashValue", Swift: "Foundation.URL.Template.Value.text(\"école-café0\").hashValue", Go: func() string { return swiftVerifyURLTemplateValueTextHashValue("école-café0") }},
+		{Name: "text.hashValue", Swift: "Foundation.URL.Template.Value.text(\"😀𝄞0\").hashValue", Go: func() string { return swiftVerifyURLTemplateValueTextHashValue("😀𝄞0") }},
+		{Name: "text.hashValue", Swift: "Foundation.URL.Template.Value.text(\"héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0\").hashValue", Go: func() string {
+			return swiftVerifyURLTemplateValueTextHashValue("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
+		}},
 		{Name: "distantFuture.hashValue", Swift: "Foundation.Date.distantFuture.hashValue", Go: func() string { return swiftVerifyDateDistantFutureHashValue() }},
 		{Name: "distantPast.hashValue", Swift: "Foundation.Date.distantPast.hashValue", Go: func() string { return swiftVerifyDateDistantPastHashValue() }},
 		{Name: "identity.hashValue", Swift: "Foundation.AffineTransform.identity.hashValue", Go: func() string { return swiftVerifyAffineTransformIdentityHashValue() }},
@@ -23120,6 +23136,36 @@ func swiftVerifyURLQueryItemEquals(a0 string, a1 OptionalString, b0 string, b1 O
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLTemplateValueTextDescription(a0 string) string {
+	v, err := lib.URLTemplateValueText(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLTemplateValueTextHashValue(a0 string) string {
+	v, err := lib.URLTemplateValueText(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLTemplateVariableNameEquals(a0 string, b0 string) string {
 	a, err := lib.NewURLTemplateVariableName(a0)
 	if err != nil {
@@ -24912,6 +24958,17 @@ func TestStringOwnershipBalance(t *testing.T) {
 			_ = swiftVerifyTimeZoneTimeZoneDataVersion()
 			{
 				v, err := lib.URLHomeDirectoryForUser("swiftgo-user-that-does-not-exist-20260912")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if v != nil {
+					if err := v.Close(); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			{
+				v, err := lib.URLTemplateValueText("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
 				if err != nil {
 					t.Fatal(err)
 				}

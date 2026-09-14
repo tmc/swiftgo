@@ -72,14 +72,12 @@ controls, and a wrong-symbol mutant. No global operator rename is justified.
 
 `URL.Template.init?(String)` is an indirect optional resilient result and is
 refused as `unsupported-shape: member of extension Foundation.URL.Template;
-extension target is missing or ambiguous`. `URL.Template.Value` has
-`text`, `list`, and `associativeList` factories, but their extension target is
-also refused as `unsupported-shape: member of extension
-Foundation.URL.Template.Value; extension target is missing or ambiguous` (the
-literal factories additionally carry `extension has conformance`). `Template` therefore has no accepted Go
-constructor that can serve as a receiver path for its description, hash, or
-operator rows, and `Value` has no accepted constructor for its corresponding
-rows.
+extension target is missing or ambiguous`. `URL.Template.Value.text(String)`
+is now admitted as a narrow owned-value factory. Its `list` and
+`associativeList` siblings remain refused because they require Sequence
+metadata and witness tables; the literal factories remain on the extension
+conformance boundary. `Template` therefore has no accepted Go constructor
+that can serve as a receiver path for its description, hash, or operator rows.
 
 A native probe accepted the current Swift initializer for empty, plain, and
 placeholder strings and canonicalized a malformed opening brace to a percent
@@ -91,7 +89,10 @@ binding.
 
 The current refusal ledger and the existing per-identity Template, Value, and
 VariableName boundary specifications remain the source of truth for these
-rows. No generator or census change is made by this audit.
+rows. The Value text factory is now generated and runtime-gated. Its native gate
+uses the still-refused `description` getter as an oracle; that helper and the
+separate `hashValue` row must not be read as census admissions unless their
+identities say so.
 
 ## VariableName description: resolved by its qualified nested path
 
