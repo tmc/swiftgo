@@ -9,7 +9,8 @@ Foundation.ext:URL.Template.Value.associativeList:=some Sequence<(key: String, v
 
 Both are refused because the extension target
 `Foundation.URL.Template.Value` is missing or ambiguous. Their direct SIL
-symbols are measurable, but both are generic:
+symbols are measurable and show generic underlying parameters, even though the
+census generic flag is absent for these `some Sequence<...>` spellings:
 
 ```text
 list<A>: (@in_guaranteed A, @thin Value.Type) -> @out Value
