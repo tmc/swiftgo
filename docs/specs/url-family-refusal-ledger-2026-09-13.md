@@ -2,7 +2,7 @@
 
 Generated from `conformance.json` at Foundation census 738 accepted / 5998 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
-Tracked rows: 173
+Tracked rows: 172
 
 Async iterator audit (2026-09-14): the exact row
 `Foundation.URL.AsyncBytes.AsyncIterator.next->Swift.UInt8?` has a native
@@ -188,4 +188,3 @@ runtime-qualified async capability.
 | `Foundation.ext:URLRequest._getObjectiveCType->any Any.Type` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
 | `Foundation.ext:URLRequest._unconditionallyBridgeFromObjectiveC:=Foundation.NSURLRequest?#false->Foundation.URLRequest` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
 | `Foundation.ext:URLRequest.customMirror.getter` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
-| `Foundation.ext:URLResourceValues.ubiquitousItemSupportedSyncControls.getter` | unmeasured: property; no accessor symbol is mangled or called |

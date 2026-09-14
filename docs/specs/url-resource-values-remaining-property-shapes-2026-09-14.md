@@ -7,25 +7,35 @@ plain scalar getter in this group to admit with the existing valuechain
 lowerings: the integer, Boolean, string, date, and nominal-value properties
 already have separate measured routes.
 
+The census also contains the declaration-level identity
+`Foundation..URLResourceValues`, refused as `not a function; only functions
+are bound`. It is the struct declaration bookkeeping row, not a constructor,
+member, or property accessor, so it is excluded from the member refusal ledger
+and does not represent an additional URLResourceValues capability gap.
+
 The two newer macOS 26 accessors are separate census rows. A direct SILGen
-probe now measures their symbols and receiver/result shapes:
+probe measures their symbols and receiver/result shapes:
 
 ```text
-Foundation.URLResourceValues.ubiquitousItemIsSyncPaused.getter
+Foundation.ext:URLResourceValues.ubiquitousItemIsSyncPaused.getter
   $s10Foundation17URLResourceValuesV26ubiquitousItemIsSyncPausedSbSgvg
   (@in_guaranteed URLResourceValues) -> Optional<Bool>
-Foundation.URLResourceValues.ubiquitousItemSupportedSyncControls.getter
+Foundation.ext:URLResourceValues.ubiquitousItemSupportedSyncControls.getter
   $s10Foundation17URLResourceValuesV35ubiquitousItemSupportedSyncControlsSo013NSFileManagerfgH0VSgvg
   (@in_guaranteed URLResourceValues) -> Optional<NSFileManagerSupportedSyncControls>
 ```
 
 The first result is the same one-word optional-Bool representation already
-used by the measured `isDirectory` and `isRegularFile` routes. It is a
-plausible narrow implementation candidate, but it still needs a generated
-route and native some/none, closed/foreign, and repeated ownership controls.
+used by the measured `isDirectory` and `isRegularFile` routes. It is now
+admitted by the dedicated `urlResourceOptionalBoolProperty` route. The native
+gate covers 256 construct/get/close cycles, closed and foreign receivers, and
+a missing-symbol mutant; all local values return `none`. The gate qualifies
+the call and optional representation, but it does not claim that a local
+fixture can produce a populated iCloud sync state. The exact runtime controls
+are recorded in `docs/specs/urlresourcevalues-sync-paused-boundary-2026-09-14.md`.
+
 The second result is an optional Objective-C imported nominal and remains in
-the existential/ownership class below. Until the first route is qualified,
-the census ledger retains both exact identities as refused.
+the existential/ownership class below. It remains refused.
 
 The measurement came from this standalone probe compiled with the pinned
 arm64e SDK (`swiftc -emit-silgen -target arm64-apple-macosx26.0`):
@@ -41,8 +51,9 @@ arm64e SDK (`swiftc -emit-silgen -target arm64-apple-macosx26.0`):
 ```
 
 The generated SIL contains the two Foundation accessor references quoted
-above. This is symbol and convention measurement only; it is not runtime
-qualification and does not change the refusal ledger.
+above. The probe is symbol and convention measurement; the separate native
+gate qualifies the optional-Bool route. It does not qualify the imported
+`NSFileManagerSupportedSyncControls` result or change that refusal.
 
 A native runtime probe of `URLResourceValues()` and of
 `URL(fileURLWithPath: "/etc/hosts").resourceValues(forKeys: [.ubiquitousItemIsSyncPausedKey])`
