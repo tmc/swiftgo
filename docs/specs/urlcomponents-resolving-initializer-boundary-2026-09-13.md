@@ -61,7 +61,7 @@ not a runtime-qualified capability.
 
 ## Current generator boundary
 
-At the integrated Foundation census snapshot (`728 accepted / 6008 refused /
+At the integrated Foundation census snapshot (`738 accepted / 5998 refused /
 6736 total`), this exact identity remains refused as
 `failable-initializer: failable initializer; return representation is
 unmeasured`. The identity must first be named in
@@ -80,7 +80,7 @@ initializer by analogy. That method takes `Optional<URL>` and has a dedicated
 its own identity-level admission and controls rather than widening the existing
 optional-URL method or the string failable initializer.
 
-## Re-audit at `1f6ce85` (2026-09-14)
+## Re-audit at `5ba502fd` (2026-09-14)
 
 The current generated package remains `738 accepted / 5998 refused / 6736 total`.
 The exact identity remains refused with the same census reason:
@@ -106,7 +106,27 @@ closed/foreign rejection, both resolver Bool branches, an indirect optional
 result witness, and a retained-result/recovery control. The existing native
 SIL and differential evidence above remains diagnostic evidence only.
 
-## URLComponents failable-initializer inventory at `1f6ce85`
+The re-audit was reproduced against the installed arm64e interface rather than
+the package's generated output. A fresh SILGen probe with
+`@inline(never) func make(_ u: URL, _ b: Bool) -> URLComponents?` emits:
+
+```text
+@$s10Foundation13URLComponentsV3url23resolvingAgainstBaseURLACSgAA0G0Vh_SbtcfC
+  (@in_guaranteed URL, Bool, @thin URLComponents.Type)
+  -> @out Optional<URLComponents>
+```
+
+The package has no constructor or plan for this identity. Its existing
+`URLComponents.url(relativeTo:)` method is a different symbol and consumes an
+`Optional<URL>` buffer; its controls therefore do not qualify this plain
+`@in_guaranteed URL` parameter. The current generated `URLComponents` wrapper
+can construct the URL argument, but no admitted initializer route currently
+passes a non-optional nominal value by borrowed address. Implementing that
+route would require a separate generator admission and emitter, followed by
+the native and managed controls listed above; no source-only or symbol-only
+change is sufficient.
+
+## URLComponents failable-initializer inventory at `5ba502fd`
 
 The two String failable initializers are package-admitted by separate opt-ins
 and generated constructors:
