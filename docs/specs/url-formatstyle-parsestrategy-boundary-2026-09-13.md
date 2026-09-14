@@ -49,3 +49,50 @@ source-only symbol presence is insufficient. Until that adapter contract and
 its controls exist, the format-style and parse-strategy rows remain explicit
 generic/Codable boundaries.
 
+## ParseStrategy initializer re-audit at 8598e19
+
+The current census records the exact ParseStrategy initializer as refused with
+`unmeasured: String parameter` (the receiver detail also records
+`receiver parent has inheritance or conformance`). This is the row:
+
+```text
+Foundation.URL.ParseStrategy.init(
+  scheme: ComponentParseStrategy<String>,
+  user: ComponentParseStrategy<String>,
+  password: ComponentParseStrategy<String>,
+  host: ComponentParseStrategy<String>,
+  port: ComponentParseStrategy<Int>,
+  path: ComponentParseStrategy<String>,
+  query: ComponentParseStrategy<String>,
+  fragment: ComponentParseStrategy<String>)
+```
+
+That reason is not a claim that the initializer has an unconstrained generic
+parameter at this call site. The SDK declaration specializes the nested
+generic enum to `String` for seven arguments and `Int` for `port`; its parent
+`URL.ParseStrategy` is also declared in an extension with `Codable`, `Hashable`
+and `Sendable` conformances. The refusal is the measured String-value route
+boundary for the nested component payload, before any receiver construction
+is admitted.
+
+A fresh SILGen caller at the pinned arm64e SDK resolves the constructor as:
+
+```text
+$s10Foundation3URLV13ParseStrategyV6scheme4user8password4host4port4path5query8fragmentA2E09ComponentcD0Oy__SSG_A3pOy__SiGA3PtcfC
+(@in ComponentParseStrategy<String>, @in ComponentParseStrategy<String>,
+ @in ComponentParseStrategy<String>, @in ComponentParseStrategy<String>,
+ @in ComponentParseStrategy<Int>, @in ComponentParseStrategy<String>,
+ @in ComponentParseStrategy<String>, @in ComponentParseStrategy<String>,
+ @thin URL.ParseStrategy.Type) -> @out URL.ParseStrategy
+```
+
+The default argument factories return `@out ComponentParseStrategy<String>`
+or `@out ComponentParseStrategy<Int>`. There is no generic metadata or
+witness-table argument in this specialized constructor convention. The
+remaining work is therefore a concrete lowering for the two specialized
+`ComponentParseStrategy` payloads, an indirect resilient `ParseStrategy`
+result route, and a receiver path that admits the parent conformance. A
+future adapter must exercise required, optional and default-value cases for
+all eight fields, malformed input through `parse`, Unicode values, retained
+result recovery, and same-library/foreign/closed receiver controls. Symbol
+presence or lifting the failable/generic gates alone does not qualify it.
