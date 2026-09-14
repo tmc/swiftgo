@@ -92,6 +92,41 @@ getter cycles with held objects and recovery accounting. Until those controls
 exist, these two identities remain refused; the nil probe must not be counted as
 optional NSError coverage.
 
+### `fileSecurity`: concrete class, unqualified object route
+
+`fileSecurity` is narrower than the dictionary and existential rows, but it is
+not admitted by the current generator. The pinned interface declares
+`Foundation.NSFileSecurity?` at line 15941. The arm64e SILGen probe records
+the exact entry points and ownership conventions:
+
+```text
+Foundation.URLResourceValues.fileSecurity.getter
+  $s10Foundation17URLResourceValuesV12fileSecuritySo06NSFileE0CSgvg
+  (@in_guaranteed URLResourceValues) -> @owned Optional<NSFileSecurity>
+Foundation.URLResourceValues.fileSecurity.setter
+  $s10Foundation17URLResourceValuesV12fileSecuritySo06NSFileE0CSgvs
+  (@owned Optional<NSFileSecurity>, @inout URLResourceValues) -> ()
+```
+
+The Objective-C declaration in `Foundation/NSURL.h:690-692` exposes
+`NSFileSecurity` as an `NSObject` implementing `NSCopying` and
+`NSSecureCoding`, but only declares `initWithCoder:`. CoreFoundation also
+exposes `CFFileSecurityCreate`, and the header states that `NSFileSecurity`
+and `CFFileSecurity` are toll-free bridged. That factory is a possible native
+non-nil fixture; it does not supply a Go representation or prove that a
+managed value can cross this property setter safely.
+
+The current package has no `NSFileSecurity` or generic Objective-C object
+wrapper, no retain/release and close contract for this class, and no setter
+copyback route for an `@inout URLResourceValues` receiver carrying an owned
+optional object. A valid admission therefore still requires a managed
+`NSFileSecurity` wrapper (or a narrowly specified CF bridge), native
+some/none and getter/setter round trips using a controlled non-nil fixture,
+closed and foreign receiver rejection, a getter-symbol mutant, and repeated
+held-result lifetime/recovery checks. A nil value from an ordinary file or a
+synthetic `URLResourceValues()` instance establishes only the optional none
+arm and must not be counted as coverage.
+
 The exact refused identities are:
 
 * `Foundation.URLResourceValues.allValues.getter`
