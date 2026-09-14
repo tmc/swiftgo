@@ -20,11 +20,15 @@ that any one range is specially blocked by its component name. All eight
 share the exact result type `Swift.Range<Swift.String.Index>?` and the same
 ABI measured in `docs/specs/urlcomponents-range-boundary-2026-09-13.md`:
 `(@in_guaranteed URLComponents) -> Optional<Range<String.Index>>`.
+The eight symbols remain distinct; the boundary spec records each symbol and
+the direct SIL calls. A shared result shape does not imply one symbol or one
+safe lowering.
 
 The existing range boundary spec therefore covers every census identity. No
 range row is missing a separate scalar or collection adapter. A future
 adapter must convert Swift String.Index values while retaining the originating
 Swift String, then expose a documented Go range (for example UTF-8 offsets)
-with Unicode, encoding, nil/empty, and lifetime controls. Raw register values
-would be an unsupported representation claim.
+with native and bridged-NSString storage, Unicode and percent-encoding,
+mutation, nil/empty, and lifetime controls. Raw register values would be an
+unsupported representation claim.
 
