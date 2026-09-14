@@ -37,3 +37,13 @@ measured runtime Sequence witness path. It then needs copied-element lifetime,
 Unicode/NUL, ordering, result ownership, closed/foreign, and negative symbol
 controls. No implementation is landed here.
 
+The concrete `text(String)` route was probed separately after lifting only its
+extension-target guard. It still failed closed in the symbol mangler with
+`cannot be mangled: mangle func Foundation.text: receiver: type
+"Foundation.URL.Template" needs a nominal kind`. The nested `Value` target's
+kind is therefore insufficient: the mangler also needs the nominal kind of its
+enclosing `URL.Template` context. The probe was reverted and the census did not
+move. This is a narrower next implementation boundary than the two `some
+Sequence` factories, but it still requires nested-context kind measurement, an
+indirect resilient-Value owner, and the constructor/getter controls already
+listed in the Value description boundary.
