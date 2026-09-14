@@ -1,6 +1,6 @@
 # URL family capability coverage
 
-The current Foundation comparison snapshot accepts 214 of 285 tracked URL-family rows, leaving 71 refused. The generated Foundation package accepts 723 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
+The current Foundation comparison snapshot accepts 215 of 285 tracked URL-family rows, leaving 70 refused. The generated Foundation package accepts 724 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
 
 | Type | Total rows | Before | After |
 | --- | ---: | ---: | ---: |
@@ -28,7 +28,7 @@ and three invalid-wrapper guards.
 
 ## Remaining boundaries
 
-URLComponents still has 15 String, optional String, and optional integer setter properties outside the measured setter path. Its eight range results need distinct lowering, eight bridge/conformance members remain refused, and three failable initializers remain refused because their optional result copy/destroy path retains storage after close. URLQueryItem has one additional refused equality identity whose name is not spellable as a Go identifier; its name, value, description, and debugDescription rows are accepted.
+URLComponents still has 15 String, optional String, and optional integer setter properties outside the measured setter path. Its eight range results need distinct lowering, eight bridge/conformance members remain refused, and three failable initializers remain refused because their optional result copy/destroy path retains storage after close. URLQueryItem equality is now bound through a named Go helper; its name, value, description, debugDescription, and equality rows are accepted.
 
 URL still has additional optional owned method/free-function results, resource-key sets, nominal query-item arrays, generic formatting/parsing, additional initializer shapes, and ownership/mutation cases outside the admitted paths. URLResourceValues retains unsupported nominal, collection, Objective-C imported optional, and setter shapes.
 
