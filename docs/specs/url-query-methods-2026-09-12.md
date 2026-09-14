@@ -10,12 +10,13 @@ Emission uses the existing value-chain path. The qualified builder allocates nat
 
 The native test runs seven nil/empty/duplicate/Unicode/NUL/heap-backed rows against a separately compiled Swift oracle. For each row it compares the appended URL, the unchanged source, the first append, and a second accumulated append. It mutates and closes input item wrappers, observes the mutated URL again, closes that URL, and observes the independent appending result again. Each method rejects nil, closed and foreign elements before changing the receiver. Closed receivers reject nil array arguments. A method-only generator fixture also compiles and runs its ordinary generated differential; the query methods themselves retain the value-chain disclosure that their payload semantics are qualified by the dedicated native test.
 
-The ownership test warms and measures 3,000 cycles containing both methods and destroys each URL result/receiver. It separately executes 3,000 rejected calls to each method. A deliberate 3,000-array leak must remain visible in all-zone malloc statistics. Tagged controls substitute empty arrays, rotate copied elements, and omit the borrowed arrays' release. Each must complete and fail semantically; a null control must pass. Crashes, build failures, skips and incomplete runs do not count. Twenty-six declaration mutations, four ownership-accounting siblings, a selected recipe and an unprobeable prerequisite are rejected.
+The ownership test warms until two consecutive all-zone live-block readings settle within eight blocks, then compares two successive 3,000-cycle deltas. A retained result adds a positive derivative on every cycle; allocator arena growth decays after warm-up. It separately executes 3,000 rejected calls to each method. A deliberate 3,000-array leak must remain visible in all-zone malloc statistics. The derivative mutation arm retains every returned result and must produce equal positive deltas and a semantic failure; the clean arm reports zero deltas. Tagged controls substitute empty arrays, rotate copied elements, and omit the borrowed arrays' release. Each must complete and fail semantically; a null control must pass. Crashes, build failures, skips and incomplete runs do not count. Twenty-six declaration mutations, four ownership-accounting siblings, a selected recipe and an unprobeable prerequisite are rejected.
 
 Reproduce:
 
 ```sh
 TMPDIR="$HOME/tmp" go test ./swiftgen -run '^TestFoundationURLQueryMethods' -count=1 -v
+SWIFTGO_MUTATION=1 TMPDIR="$HOME/tmp" go test ./swiftgen -run '^TestFoundationURLQueryMethodsDerivativeMutation$' -count=1 -v
 TMPDIR="$HOME/tmp" go test -tags swiftgenmutation ./swiftgen -run '^TestFoundationURLQueryMethodsMutationTeeth$' -count=1 -v
 ```
 
