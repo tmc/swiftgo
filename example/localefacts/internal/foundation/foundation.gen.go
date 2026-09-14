@@ -138,7 +138,6 @@ type Handle struct {
 	symMetadataFoundationCharacterSet                                                                                               uintptr
 	symMetadataFoundationMachError                                                                                                  uintptr
 	symMetadataFoundationInflectionRule                                                                                             uintptr
-	symMetadataFoundationMorphologyCustomPronoun                                                                                    uintptr
 	symMetadataFoundationMorphology                                                                                                 uintptr
 	symMetadataFoundationAttributedStringAttributeInvalidationCondition                                                             uintptr
 	symMetadataFoundationAttributeScopesFoundationAttributesReferentConceptAttribute                                                uintptr
@@ -186,7 +185,6 @@ type Handle struct {
 	symMetadataFoundationDateRelativeFormatStylePresentation                                                                        uintptr
 	symMetadataFoundationFormatStyleCapitalizationContext                                                                           uintptr
 	symMetadataFoundationNumberFormatStyleConfigurationGrouping                                                                     uintptr
-	symMetadataFoundationNumberFormatStyleConfigurationPrecision                                                                    uintptr
 	symMetadataFoundationNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy                                              uintptr
 	symMetadataFoundationNumberFormatStyleConfigurationSignDisplayStrategy                                                          uintptr
 	symMetadataFoundationNumberFormatStyleConfigurationNotation                                                                     uintptr
@@ -203,7 +201,6 @@ type Handle struct {
 	symMetadataFoundationAffineTransform                                                                                            uintptr
 	symMetadataFoundationErrorUserInfoKey                                                                                           uintptr
 	symMetadataFoundationURLError                                                                                                   uintptr
-	symMetadataFoundationAttributedStringLocalizationOptions                                                                        uintptr
 	symMetadataFoundationAttributedStringFormattingOptions                                                                          uintptr
 	symMetadataFoundationAttributedStringInterpolationOptions                                                                       uintptr
 	symMetadataFoundationDateComponentsFormatStyleField                                                                             uintptr
@@ -214,7 +211,6 @@ type Handle struct {
 	symAttributedStringAttributeInvalidationConditionHashValueGetter                                                                uintptr
 	symOwnedMetadataAttributedStringFormattingOptions                                                                               uintptr
 	symOwnedMetadataAttributedStringInterpolationOptions                                                                            uintptr
-	symOwnedMetadataAttributedStringLocalizationOptions                                                                             uintptr
 	symOwnedMetadataByteCountFormatStyleUnits                                                                                       uintptr
 	symOwnedMetadataCalendar                                                                                                        uintptr
 	symOwnedMetadataCalendarRecurrenceRuleEnd                                                                                       uintptr
@@ -253,7 +249,6 @@ type Handle struct {
 	symOwnedMetadataNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy                                                   uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationGrouping                                                                          uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationNotation                                                                          uintptr
-	symOwnedMetadataNumberFormatStyleConfigurationPrecision                                                                         uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy                                                               uintptr
 	symOwnedMetadataPersonNameComponents                                                                                            uintptr
 	symOwnedMetadataPredicateCodableConfiguration                                                                                   uintptr
@@ -300,7 +295,6 @@ type Handle struct {
 	symMachErrorErrorDomain                                                                                                         uintptr
 	symInflectionRuleCanInflect                                                                                                     uintptr
 	symInflectionRuleCanInflectPreferredLocalization                                                                                uintptr
-	symMorphologyCustomPronounIsSupported                                                                                           uintptr
 	symMorphologyUser                                                                                                               uintptr
 	symAttributedStringAttributeInvalidationConditionTextChanged                                                                    uintptr
 	symAttributeScopesFoundationAttributesReferentConceptAttributeName                                                              uintptr
@@ -341,7 +335,6 @@ type Handle struct {
 	symAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName                        uintptr
 	symCalendarCurrent                                                                                                              uintptr
 	symCalendarAutoupdatingCurrent                                                                                                  uintptr
-	symCalendarRecurrenceRuleEndAfterOccurrences                                                                                    uintptr
 	symCalendarRecurrenceRuleEndNever                                                                                               uintptr
 	symCocoaErrorErrorDomain                                                                                                        uintptr
 	symCocoaErrorFileNoSuchFile                                                                                                     uintptr
@@ -427,23 +420,16 @@ type Handle struct {
 	symFormatStyleCapitalizationContextMiddleOfSentence                                                                             uintptr
 	symNumberFormatStyleConfigurationGroupingAutomatic                                                                              uintptr
 	symNumberFormatStyleConfigurationGroupingNever                                                                                  uintptr
-	symNumberFormatStyleConfigurationPrecisionSignificantDigits                                                                     uintptr
-	symNumberFormatStyleConfigurationPrecisionIntegerAndFractionLength                                                              uintptr
-	symNumberFormatStyleConfigurationPrecisionIntegerLength                                                                         uintptr
-	symNumberFormatStyleConfigurationPrecisionFractionLength                                                                        uintptr
 	symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic                                                       uintptr
 	symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlways                                                          uintptr
 	symNumberFormatStyleConfigurationSignDisplayStrategyAutomatic                                                                   uintptr
 	symNumberFormatStyleConfigurationSignDisplayStrategyNever                                                                       uintptr
-	symNumberFormatStyleConfigurationSignDisplayStrategyAlways                                                                      uintptr
 	symNumberFormatStyleConfigurationNotationScientific                                                                             uintptr
 	symNumberFormatStyleConfigurationNotationAutomatic                                                                              uintptr
 	symNumberFormatStyleConfigurationNotationCompactName                                                                            uintptr
 	symCurrencyFormatStyleConfigurationSignDisplayStrategyAutomatic                                                                 uintptr
 	symCurrencyFormatStyleConfigurationSignDisplayStrategyNever                                                                     uintptr
-	symCurrencyFormatStyleConfigurationSignDisplayStrategyAlways                                                                    uintptr
 	symCurrencyFormatStyleConfigurationSignDisplayStrategyAccounting                                                                uintptr
-	symCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways                                                          uintptr
 	symCurrencyFormatStyleConfigurationPresentationNarrow                                                                           uintptr
 	symCurrencyFormatStyleConfigurationPresentationStandard                                                                         uintptr
 	symCurrencyFormatStyleConfigurationPresentationIsoCode                                                                          uintptr
@@ -606,7 +592,6 @@ type Handle struct {
 	symURLErrorBackgroundSessionRequiresSharedContainer                                                                             uintptr
 	symURLErrorBackgroundSessionInUseByAnotherProcess                                                                               uintptr
 	symURLErrorBackgroundSessionWasDisconnected                                                                                     uintptr
-	symAttributedStringLocalizationOptionsLocalizedPhraseConcept                                                                    uintptr
 	symAttributedStringFormattingOptionsApplyReplacementIndexAttribute                                                              uintptr
 	symAttributedStringInterpolationOptionsInsertAttributesWithoutMerging                                                           uintptr
 	symDateComponentsFormatStyleFieldYear                                                                                           uintptr
@@ -1131,7 +1116,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation12CharacterSetVMa", &lib.symMetadataFoundationCharacterSet},
 		{"$s10Foundation9MachErrorVMa", &lib.symMetadataFoundationMachError},
 		{"$s10Foundation14InflectionRuleOMa", &lib.symMetadataFoundationInflectionRule},
-		{"$s10Foundation10MorphologyV13CustomPronounVMa", &lib.symMetadataFoundationMorphologyCustomPronoun},
 		{"$s10Foundation10MorphologyVMa", &lib.symMetadataFoundationMorphology},
 		{"$s10Foundation16AttributedStringV30AttributeInvalidationConditionVMa", &lib.symMetadataFoundationAttributedStringAttributeInvalidationCondition},
 		{"$s10Foundation15AttributeScopesO0A10AttributesV015ReferentConceptB0OMa", &lib.symMetadataFoundationAttributeScopesFoundationAttributesReferentConceptAttribute},
@@ -1179,7 +1163,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation4DateV19RelativeFormatStyleV12PresentationVMa", &lib.symMetadataFoundationDateRelativeFormatStylePresentation},
 		{"$s10Foundation32FormatStyleCapitalizationContextVMa", &lib.symMetadataFoundationFormatStyleCapitalizationContext},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingVMa", &lib.symMetadataFoundationNumberFormatStyleConfigurationGrouping},
-		{"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionVMa", &lib.symMetadataFoundationNumberFormatStyleConfigurationPrecision},
 		{"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyVMa", &lib.symMetadataFoundationNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy},
 		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyVMa", &lib.symMetadataFoundationNumberFormatStyleConfigurationSignDisplayStrategy},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationVMa", &lib.symMetadataFoundationNumberFormatStyleConfigurationNotation},
@@ -1196,7 +1179,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation15AffineTransformVMa", &lib.symMetadataFoundationAffineTransform},
 		{"$s10Foundation16ErrorUserInfoKeyVMa", &lib.symMetadataFoundationErrorUserInfoKey},
 		{"$s10Foundation8URLErrorVMa", &lib.symMetadataFoundationURLError},
-		{"$s10Foundation16AttributedStringV19LocalizationOptionsVMa", &lib.symMetadataFoundationAttributedStringLocalizationOptions},
 		{"$s10Foundation16AttributedStringV17FormattingOptionsVMa", &lib.symMetadataFoundationAttributedStringFormattingOptions},
 		{"$s10Foundation16AttributedStringV20InterpolationOptionsVMa", &lib.symMetadataFoundationAttributedStringInterpolationOptions},
 		{"$s10Foundation4DateV21ComponentsFormatStyleV5FieldVMa", &lib.symMetadataFoundationDateComponentsFormatStyleField},
@@ -1207,7 +1189,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation16AttributedStringV30AttributeInvalidationConditionV9hashValueSivg", &lib.symAttributedStringAttributeInvalidationConditionHashValueGetter},
 		{"$s10Foundation16AttributedStringV17FormattingOptionsVMa", &lib.symOwnedMetadataAttributedStringFormattingOptions},
 		{"$s10Foundation16AttributedStringV20InterpolationOptionsVMa", &lib.symOwnedMetadataAttributedStringInterpolationOptions},
-		{"$s10Foundation16AttributedStringV19LocalizationOptionsVMa", &lib.symOwnedMetadataAttributedStringLocalizationOptions},
 		{"$s10Foundation20ByteCountFormatStyleV5UnitsVMa", &lib.symOwnedMetadataByteCountFormatStyleUnits},
 		{"$s10Foundation8CalendarVMa", &lib.symOwnedMetadataCalendar},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndVMa", &lib.symOwnedMetadataCalendarRecurrenceRuleEnd},
@@ -1246,7 +1227,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationGrouping},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationNotation},
-		{"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationPrecision},
 		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy},
 		{"$s10Foundation20PersonNameComponentsVMa", &lib.symOwnedMetadataPersonNameComponents},
 		{"$s10Foundation29PredicateCodableConfigurationVMa", &lib.symOwnedMetadataPredicateCodableConfiguration},
@@ -1293,7 +1273,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation9MachErrorV11errorDomainSSvgZ", &lib.symMachErrorErrorDomain},
 		{"$s10Foundation14InflectionRuleO10canInflect8languageSbSS_tFZ", &lib.symInflectionRuleCanInflect},
 		{"$s10Foundation14InflectionRuleO31canInflectPreferredLocalizationSbvgZ", &lib.symInflectionRuleCanInflectPreferredLocalization},
-		{"$s10Foundation10MorphologyV13CustomPronounV11isSupported11forLanguageSbSS_tFZ", &lib.symMorphologyCustomPronounIsSupported},
 		{"$s10Foundation10MorphologyV4userACvgZ", &lib.symMorphologyUser},
 		{"$s10Foundation16AttributedStringV30AttributeInvalidationConditionV11textChangedAEvgZ", &lib.symAttributedStringAttributeInvalidationConditionTextChanged},
 		{"$s10Foundation15AttributeScopesO0A10AttributesV015ReferentConceptB0O4nameSSvgZ", &lib.symAttributeScopesFoundationAttributesReferentConceptAttributeName},
@@ -1334,7 +1313,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation15AttributeScopesO0A10AttributesV023LocalizedStringArgumentD0V0e11URLArgumentB0O4nameSSvgZ", &lib.symAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName},
 		{"$s10Foundation8CalendarV7currentACvgZ", &lib.symCalendarCurrent},
 		{"$s10Foundation8CalendarV19autoupdatingCurrentACvgZ", &lib.symCalendarAutoupdatingCurrent},
-		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndV16afterOccurrencesyAGSiFZ", &lib.symCalendarRecurrenceRuleEndAfterOccurrences},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndV5neverAGvgZ", &lib.symCalendarRecurrenceRuleEndNever},
 		{"$s10Foundation10CocoaErrorV11errorDomainSSvgZ", &lib.symCocoaErrorErrorDomain},
 		{"$s10Foundation10CocoaErrorV14fileNoSuchFileAC4CodeVvgZ", &lib.symCocoaErrorFileNoSuchFile},
@@ -1420,23 +1398,16 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation32FormatStyleCapitalizationContextV16middleOfSentenceACvgZ", &lib.symFormatStyleCapitalizationContextMiddleOfSentence},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingV9automaticAEvgZ", &lib.symNumberFormatStyleConfigurationGroupingAutomatic},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingV5neverAEvgZ", &lib.symNumberFormatStyleConfigurationGroupingNever},
-		{"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV17significantDigitsyAESiFZ", &lib.symNumberFormatStyleConfigurationPrecisionSignificantDigits},
-		{"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV24integerAndFractionLength0G08fractionAESi_SitFZ", &lib.symNumberFormatStyleConfigurationPrecisionIntegerAndFractionLength},
-		{"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV13integerLengthyAESiFZ", &lib.symNumberFormatStyleConfigurationPrecisionIntegerLength},
-		{"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV14fractionLengthyAESiFZ", &lib.symNumberFormatStyleConfigurationPrecisionFractionLength},
 		{"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV9automaticAEvgZ", &lib.symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic},
 		{"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV6alwaysAEvgZ", &lib.symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlways},
 		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV9automaticAEvgZ", &lib.symNumberFormatStyleConfigurationSignDisplayStrategyAutomatic},
 		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV5neverAEvgZ", &lib.symNumberFormatStyleConfigurationSignDisplayStrategyNever},
-		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV6always13includingZeroAESb_tFZ", &lib.symNumberFormatStyleConfigurationSignDisplayStrategyAlways},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationV10scientificAEvgZ", &lib.symNumberFormatStyleConfigurationNotationScientific},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationV9automaticAEvgZ", &lib.symNumberFormatStyleConfigurationNotationAutomatic},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationV11compactNameAEvgZ", &lib.symNumberFormatStyleConfigurationNotationCompactName},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV9automaticAEvgZ", &lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyAutomatic},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV5neverAEvgZ", &lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyNever},
-		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV6always8showZeroAESb_tFZ", &lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyAlways},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV10accountingAEvgZ", &lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyAccounting},
-		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV16accountingAlways8showZeroAESb_tFZ", &lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV6narrowAEvgZ", &lib.symCurrencyFormatStyleConfigurationPresentationNarrow},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV8standardAEvgZ", &lib.symCurrencyFormatStyleConfigurationPresentationStandard},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV7isoCodeAEvgZ", &lib.symCurrencyFormatStyleConfigurationPresentationIsoCode},
@@ -1599,7 +1570,6 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8URLErrorV40backgroundSessionRequiresSharedContainerAC4CodeVvgZ", &lib.symURLErrorBackgroundSessionRequiresSharedContainer},
 		{"$s10Foundation8URLErrorV38backgroundSessionInUseByAnotherProcessAC4CodeVvgZ", &lib.symURLErrorBackgroundSessionInUseByAnotherProcess},
 		{"$s10Foundation8URLErrorV32backgroundSessionWasDisconnectedAC4CodeVvgZ", &lib.symURLErrorBackgroundSessionWasDisconnected},
-		{"$s10Foundation16AttributedStringV19LocalizationOptionsV22localizedPhraseConceptyAESSFZ", &lib.symAttributedStringLocalizationOptionsLocalizedPhraseConcept},
 		{"$s10Foundation16AttributedStringV17FormattingOptionsV30applyReplacementIndexAttributeAEvgZ", &lib.symAttributedStringFormattingOptionsApplyReplacementIndexAttribute},
 		{"$s10Foundation16AttributedStringV20InterpolationOptionsV30insertAttributesWithoutMergingAEvgZ", &lib.symAttributedStringInterpolationOptionsInsertAttributesWithoutMerging},
 		{"$s10Foundation4DateV21ComponentsFormatStyleV5FieldV4yearAGvgZ", &lib.symDateComponentsFormatStyleFieldYear},
@@ -2124,11 +2094,6 @@ var planMetadataFoundationInflectionRule = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planMetadataFoundationMorphologyCustomPronoun = swiftcall.Plan{
-	Symbol: "$s10Foundation10MorphologyV13CustomPronounVMa",
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
-}
-
 var planMetadataFoundationMorphology = swiftcall.Plan{
 	Symbol: "$s10Foundation10MorphologyVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2364,11 +2329,6 @@ var planMetadataFoundationNumberFormatStyleConfigurationGrouping = swiftcall.Pla
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planMetadataFoundationNumberFormatStyleConfigurationPrecision = swiftcall.Plan{
-	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionVMa",
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
-}
-
 var planMetadataFoundationNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy = swiftcall.Plan{
 	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2449,11 +2409,6 @@ var planMetadataFoundationURLError = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planMetadataFoundationAttributedStringLocalizationOptions = swiftcall.Plan{
-	Symbol: "$s10Foundation16AttributedStringV19LocalizationOptionsVMa",
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
-}
-
 var planMetadataFoundationAttributedStringFormattingOptions = swiftcall.Plan{
 	Symbol: "$s10Foundation16AttributedStringV17FormattingOptionsVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2502,11 +2457,6 @@ var planOwnedMetadataAttributedStringFormattingOptions = swiftcall.Plan{
 
 var planOwnedMetadataAttributedStringInterpolationOptions = swiftcall.Plan{
 	Symbol: "$s10Foundation16AttributedStringV20InterpolationOptionsVMa",
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
-}
-
-var planOwnedMetadataAttributedStringLocalizationOptions = swiftcall.Plan{
-	Symbol: "$s10Foundation16AttributedStringV19LocalizationOptionsVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2699,11 +2649,6 @@ var planOwnedMetadataNumberFormatStyleConfigurationGrouping = swiftcall.Plan{
 
 var planOwnedMetadataNumberFormatStyleConfigurationNotation = swiftcall.Plan{
 	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO8NotationVMa",
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
-}
-
-var planOwnedMetadataNumberFormatStyleConfigurationPrecision = swiftcall.Plan{
-	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -3000,15 +2945,6 @@ var planInflectionRuleCanInflectPreferredLocalization = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planMorphologyCustomPronounIsSupported = swiftcall.Plan{
-	Symbol: "$s10Foundation10MorphologyV13CustomPronounV11isSupported11forLanguageSbSS_tFZ",
-	Self:   swiftcall.SelfMetatype,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
-}
-
 var planMorphologyUser = swiftcall.Plan{
 	Symbol:         "$s10Foundation10MorphologyV4userACvgZ",
 	Self:           swiftcall.SelfMetatype,
@@ -3252,16 +3188,6 @@ var planCalendarAutoupdatingCurrent = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planCalendarRecurrenceRuleEndAfterOccurrences = swiftcall.Plan{
-	Symbol:         "$s10Foundation8CalendarV14RecurrenceRuleV3EndV16afterOccurrencesyAGSiFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planCalendarRecurrenceRuleEndNever = swiftcall.Plan{
@@ -3861,47 +3787,6 @@ var planNumberFormatStyleConfigurationGroupingNever = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
-var planNumberFormatStyleConfigurationPrecisionSignificantDigits = swiftcall.Plan{
-	Symbol:         "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV17significantDigitsyAESiFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planNumberFormatStyleConfigurationPrecisionIntegerAndFractionLength = swiftcall.Plan{
-	Symbol:         "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV24integerAndFractionLength0G08fractionAESi_SitFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planNumberFormatStyleConfigurationPrecisionIntegerLength = swiftcall.Plan{
-	Symbol:         "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV13integerLengthyAESiFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planNumberFormatStyleConfigurationPrecisionFractionLength = swiftcall.Plan{
-	Symbol:         "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV14fractionLengthyAESiFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
 var planNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic = swiftcall.Plan{
 	Symbol:         "$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV9automaticAEvgZ",
 	Self:           swiftcall.SelfMetatype,
@@ -3928,16 +3813,6 @@ var planNumberFormatStyleConfigurationSignDisplayStrategyNever = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planNumberFormatStyleConfigurationSignDisplayStrategyAlways = swiftcall.Plan{
-	Symbol:         "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV6always13includingZeroAESb_tFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planNumberFormatStyleConfigurationNotationScientific = swiftcall.Plan{
@@ -3975,31 +3850,11 @@ var planCurrencyFormatStyleConfigurationSignDisplayStrategyNever = swiftcall.Pla
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
-var planCurrencyFormatStyleConfigurationSignDisplayStrategyAlways = swiftcall.Plan{
-	Symbol:         "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV6always8showZeroAESb_tFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
 var planCurrencyFormatStyleConfigurationSignDisplayStrategyAccounting = swiftcall.Plan{
 	Symbol:         "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV10accountingAEvgZ",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways = swiftcall.Plan{
-	Symbol:         "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV16accountingAlways8showZeroAESb_tFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planCurrencyFormatStyleConfigurationPresentationNarrow = swiftcall.Plan{
@@ -5151,16 +5006,6 @@ var planURLErrorBackgroundSessionWasDisconnected = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
-}
-
-var planAttributedStringLocalizationOptionsLocalizedPhraseConcept = swiftcall.Plan{
-	Symbol:         "$s10Foundation16AttributedStringV19LocalizationOptionsV22localizedPhraseConceptyAESSFZ",
-	Self:           swiftcall.SelfMetatype,
-	IndirectResult: true,
-	Args: []swiftcall.ArgSpec{
-		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
-	},
-	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planAttributedStringFormattingOptionsApplyReplacementIndexAttribute = swiftcall.Plan{
@@ -10411,85 +10256,6 @@ func (v *NumberFormatStyleConfigurationNotation) Close() error {
 	return err
 }
 
-// NumberFormatStyleConfigurationPrecision owns one Foundation.NumberFormatStyleConfiguration.Precision a call answered. Its storage is sized and
-// aligned from the type's own value witness table at run time, and
-// [NumberFormatStyleConfigurationPrecision.Close] destroys it through the same table.
-//
-// The type declares no initializer this package can call, so there is no
-// constructor for it: a value of this type exists only because a call
-// produced one.
-type NumberFormatStyleConfigurationPrecision struct {
-	lib   *Handle
-	gen   uint64
-	value *swiftruntime.ManagedValue
-}
-
-func (v *NumberFormatStyleConfigurationPrecision) check(lib *Handle) error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return fmt.Errorf("foundation: NumberFormatStyleConfigurationPrecision: %w", swiftcall.ErrClosed)
-	}
-	if lib != nil && v.lib != lib {
-		return fmt.Errorf("foundation: NumberFormatStyleConfigurationPrecision: %w", swiftcall.ErrForeignHandle)
-	}
-	if v.lib.gen == 0 || v.gen != v.lib.gen {
-		return fmt.Errorf("foundation: NumberFormatStyleConfigurationPrecision: %w", swiftcall.ErrClosed)
-	}
-	return nil
-}
-
-// Size reports the byte count the type's value witness table declares for
-// this value on this host, read at run time and never a constant.
-func (v *NumberFormatStyleConfigurationPrecision) Size() (int, error) {
-	if err := v.check(nil); err != nil {
-		return 0, err
-	}
-	return int(v.value.Type().Layout().Size), nil
-}
-
-// StorageBytes copies this value's own storage — the Size bytes at its
-// address — and returns the copy.
-//
-// IT IS NOT A LAYOUT GUARANTEE. NumberFormatStyleConfiguration.Precision is a resilient type in a module built
-// with library evolution, so the interface promises nothing about what is
-// at which offset inside those bytes, and a later build of the framework
-// may put something else there. What this method promises is exactly two
-// things: the byte count is the one the value witness table reports on
-// this host at this moment, and copying the storage is sound, which is
-// why it is refused for a non-trivial type — a value holding a reference
-// cannot be copied by reading its bytes.
-//
-// A caller that needs the value's MEANING must check these bytes against
-// something outside this package. The K2 gate does: it checks them
-// against a published NIST vector and against a Swift program run on the
-// same host.
-func (v *NumberFormatStyleConfigurationPrecision) StorageBytes() ([]byte, error) {
-	if err := v.check(nil); err != nil {
-		return nil, err
-	}
-	layout := v.value.Type().Layout()
-	if !layout.Trivial {
-		return nil, fmt.Errorf("foundation: NumberFormatStyleConfigurationPrecision: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
-	}
-	if layout.Size == 0 {
-		return nil, fmt.Errorf("foundation: NumberFormatStyleConfigurationPrecision: the value witness table reports size 0")
-	}
-	out := make([]byte, layout.Size)
-	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
-	runtime.KeepAlive(v)
-	return out, nil
-}
-
-// Close ends this value's life, exactly once, through the type's own
-// destroy witness. A value that holds nothing reports nothing.
-func (v *NumberFormatStyleConfigurationPrecision) Close() error {
-	if v == nil || v.lib == nil || v.value == nil {
-		return nil
-	}
-	err := v.value.Destroy()
-	v.value = nil
-	return err
-}
-
 // NumberFormatStyleConfigurationSignDisplayStrategy owns one Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy a call answered. Its storage is sized and
 // aligned from the type's own value witness table at run time, and
 // [NumberFormatStyleConfigurationSignDisplayStrategy.Close] destroys it through the same table.
@@ -12158,37 +11924,6 @@ func (lib *Handle) InflectionRuleCanInflectPreferredLocalization() (bool, error)
 	return result.R1&1 != 0, nil
 }
 
-// MorphologyCustomPronounIsSupported calls the static method Foundation.Morphology.CustomPronoun.isSupported.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation10MorphologyV13CustomPronounV11isSupported11forLanguageSbSS_tFZ
-func (lib *Handle) MorphologyCustomPronounIsSupported(a string) (bool, error) {
-	if err := lib.check(); err != nil {
-		var zero bool
-		return zero, err
-	}
-	swiftString0, err := swiftstring.FromUTF8(a)
-	if err != nil {
-		var zero bool
-		return zero, fmt.Errorf("foundation: MorphologyCustomPronounIsSupported: parameter 0: %w", err)
-	}
-	defer func() { _ = swiftString0.Release() }()
-	m0, err := planMetadataFoundationMorphologyCustomPronoun.Execute(lib.symMetadataFoundationMorphologyCustomPronoun, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: MorphologyCustomPronounIsSupported: metadata for Foundation.Morphology.CustomPronoun: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
-	result, err := planMorphologyCustomPronounIsSupported.Execute(lib.symMorphologyCustomPronounIsSupported, m0.R1, 0, args)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: MorphologyCustomPronounIsSupported: %v", err))
-	}
-	return result.R1&1 != 0, nil
-}
-
 // MorphologyUser reads the static property Foundation.Morphology.user.
 //
 // A static member takes no receiver value. Its self register carries
@@ -13489,45 +13224,6 @@ func (lib *Handle) CalendarAutoupdatingCurrent() (*Calendar, error) {
 	}
 	value.SetInitialized()
 	return &Calendar{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-// CalendarRecurrenceRuleEndAfterOccurrences calls the static method Foundation.Calendar.RecurrenceRule.End.afterOccurrences.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation8CalendarV14RecurrenceRuleV3EndV16afterOccurrencesyAGSiFZ
-func (lib *Handle) CalendarRecurrenceRuleEndAfterOccurrences(a int) (*CalendarRecurrenceRuleEnd, error) {
-	if err := lib.check(); err != nil {
-		var zero *CalendarRecurrenceRuleEnd
-		return zero, err
-	}
-	m0, err := planMetadataFoundationCalendarRecurrenceRuleEnd.Execute(lib.symMetadataFoundationCalendarRecurrenceRuleEnd, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: CalendarRecurrenceRuleEndAfterOccurrences: metadata for Foundation.Calendar.RecurrenceRule.End: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Int(uintptr(a)))
-	meta, err := planOwnedMetadataCalendarRecurrenceRuleEnd.Execute(lib.symOwnedMetadataCalendarRecurrenceRuleEnd, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planCalendarRecurrenceRuleEndAfterOccurrences.Execute(lib.symCalendarRecurrenceRuleEndAfterOccurrences, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &CalendarRecurrenceRuleEnd{lib: lib, gen: lib.gen, value: value}, nil
 }
 
 // CalendarRecurrenceRuleEndNever reads the static property Foundation.Calendar.RecurrenceRule.End.never.
@@ -16750,163 +16446,6 @@ func (lib *Handle) NumberFormatStyleConfigurationGroupingNever() (*NumberFormatS
 	return &NumberFormatStyleConfigurationGrouping{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// NumberFormatStyleConfigurationPrecisionSignificantDigits calls the static method Foundation.NumberFormatStyleConfiguration.Precision.significantDigits.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation30NumberFormatStyleConfigurationO9PrecisionV17significantDigitsyAESiFZ
-func (lib *Handle) NumberFormatStyleConfigurationPrecisionSignificantDigits(a int) (*NumberFormatStyleConfigurationPrecision, error) {
-	if err := lib.check(); err != nil {
-		var zero *NumberFormatStyleConfigurationPrecision
-		return zero, err
-	}
-	m0, err := planMetadataFoundationNumberFormatStyleConfigurationPrecision.Execute(lib.symMetadataFoundationNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: NumberFormatStyleConfigurationPrecisionSignificantDigits: metadata for Foundation.NumberFormatStyleConfiguration.Precision: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Int(uintptr(a)))
-	meta, err := planOwnedMetadataNumberFormatStyleConfigurationPrecision.Execute(lib.symOwnedMetadataNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNumberFormatStyleConfigurationPrecisionSignificantDigits.Execute(lib.symNumberFormatStyleConfigurationPrecisionSignificantDigits, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &NumberFormatStyleConfigurationPrecision{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-// NumberFormatStyleConfigurationPrecisionIntegerAndFractionLength calls the static method Foundation.NumberFormatStyleConfiguration.Precision.integerAndFractionLength.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation30NumberFormatStyleConfigurationO9PrecisionV24integerAndFractionLength0G08fractionAESi_SitFZ
-func (lib *Handle) NumberFormatStyleConfigurationPrecisionIntegerAndFractionLength(a int, b int) (*NumberFormatStyleConfigurationPrecision, error) {
-	if err := lib.check(); err != nil {
-		var zero *NumberFormatStyleConfigurationPrecision
-		return zero, err
-	}
-	m0, err := planMetadataFoundationNumberFormatStyleConfigurationPrecision.Execute(lib.symMetadataFoundationNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: NumberFormatStyleConfigurationPrecisionIntegerAndFractionLength: metadata for Foundation.NumberFormatStyleConfiguration.Precision: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 2)
-	args = append(args, swiftcall.Int(uintptr(a)))
-	args = append(args, swiftcall.Int(uintptr(b)))
-	meta, err := planOwnedMetadataNumberFormatStyleConfigurationPrecision.Execute(lib.symOwnedMetadataNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNumberFormatStyleConfigurationPrecisionIntegerAndFractionLength.Execute(lib.symNumberFormatStyleConfigurationPrecisionIntegerAndFractionLength, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &NumberFormatStyleConfigurationPrecision{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-// NumberFormatStyleConfigurationPrecisionIntegerLength calls the static method Foundation.NumberFormatStyleConfiguration.Precision.integerLength.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation30NumberFormatStyleConfigurationO9PrecisionV13integerLengthyAESiFZ
-func (lib *Handle) NumberFormatStyleConfigurationPrecisionIntegerLength(a int) (*NumberFormatStyleConfigurationPrecision, error) {
-	if err := lib.check(); err != nil {
-		var zero *NumberFormatStyleConfigurationPrecision
-		return zero, err
-	}
-	m0, err := planMetadataFoundationNumberFormatStyleConfigurationPrecision.Execute(lib.symMetadataFoundationNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: NumberFormatStyleConfigurationPrecisionIntegerLength: metadata for Foundation.NumberFormatStyleConfiguration.Precision: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Int(uintptr(a)))
-	meta, err := planOwnedMetadataNumberFormatStyleConfigurationPrecision.Execute(lib.symOwnedMetadataNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNumberFormatStyleConfigurationPrecisionIntegerLength.Execute(lib.symNumberFormatStyleConfigurationPrecisionIntegerLength, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &NumberFormatStyleConfigurationPrecision{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-// NumberFormatStyleConfigurationPrecisionFractionLength calls the static method Foundation.NumberFormatStyleConfiguration.Precision.fractionLength.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation30NumberFormatStyleConfigurationO9PrecisionV14fractionLengthyAESiFZ
-func (lib *Handle) NumberFormatStyleConfigurationPrecisionFractionLength(a int) (*NumberFormatStyleConfigurationPrecision, error) {
-	if err := lib.check(); err != nil {
-		var zero *NumberFormatStyleConfigurationPrecision
-		return zero, err
-	}
-	m0, err := planMetadataFoundationNumberFormatStyleConfigurationPrecision.Execute(lib.symMetadataFoundationNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: NumberFormatStyleConfigurationPrecisionFractionLength: metadata for Foundation.NumberFormatStyleConfiguration.Precision: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Int(uintptr(a)))
-	meta, err := planOwnedMetadataNumberFormatStyleConfigurationPrecision.Execute(lib.symOwnedMetadataNumberFormatStyleConfigurationPrecision, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNumberFormatStyleConfigurationPrecisionFractionLength.Execute(lib.symNumberFormatStyleConfigurationPrecisionFractionLength, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &NumberFormatStyleConfigurationPrecision{lib: lib, gen: lib.gen, value: value}, nil
-}
-
 // NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic reads the static property Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.automatic.
 //
 // A static member takes no receiver value. Its self register carries
@@ -17051,49 +16590,6 @@ func (lib *Handle) NumberFormatStyleConfigurationSignDisplayStrategyNever() (*Nu
 		return nil, err
 	}
 	_, err = planNumberFormatStyleConfigurationSignDisplayStrategyNever.Execute(lib.symNumberFormatStyleConfigurationSignDisplayStrategyNever, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &NumberFormatStyleConfigurationSignDisplayStrategy{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-// NumberFormatStyleConfigurationSignDisplayStrategyAlways calls the static method Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.always.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV6always13includingZeroAESb_tFZ
-func (lib *Handle) NumberFormatStyleConfigurationSignDisplayStrategyAlways(a bool) (*NumberFormatStyleConfigurationSignDisplayStrategy, error) {
-	if err := lib.check(); err != nil {
-		var zero *NumberFormatStyleConfigurationSignDisplayStrategy
-		return zero, err
-	}
-	m0, err := planMetadataFoundationNumberFormatStyleConfigurationSignDisplayStrategy.Execute(lib.symMetadataFoundationNumberFormatStyleConfigurationSignDisplayStrategy, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: NumberFormatStyleConfigurationSignDisplayStrategyAlways: metadata for Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	if a {
-		args = append(args, swiftcall.Int(1))
-	} else {
-		args = append(args, swiftcall.Int(0))
-	}
-	meta, err := planOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy.Execute(lib.symOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planNumberFormatStyleConfigurationSignDisplayStrategyAlways.Execute(lib.symNumberFormatStyleConfigurationSignDisplayStrategyAlways, m0.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
@@ -17292,49 +16788,6 @@ func (lib *Handle) CurrencyFormatStyleConfigurationSignDisplayStrategyNever() (*
 	return &CurrencyFormatStyleConfigurationSignDisplayStrategy{lib: lib, gen: lib.gen, value: value}, nil
 }
 
-// CurrencyFormatStyleConfigurationSignDisplayStrategyAlways calls the static method Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.always.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV6always8showZeroAESb_tFZ
-func (lib *Handle) CurrencyFormatStyleConfigurationSignDisplayStrategyAlways(a bool) (*CurrencyFormatStyleConfigurationSignDisplayStrategy, error) {
-	if err := lib.check(); err != nil {
-		var zero *CurrencyFormatStyleConfigurationSignDisplayStrategy
-		return zero, err
-	}
-	m0, err := planMetadataFoundationCurrencyFormatStyleConfigurationSignDisplayStrategy.Execute(lib.symMetadataFoundationCurrencyFormatStyleConfigurationSignDisplayStrategy, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: CurrencyFormatStyleConfigurationSignDisplayStrategyAlways: metadata for Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	if a {
-		args = append(args, swiftcall.Int(1))
-	} else {
-		args = append(args, swiftcall.Int(0))
-	}
-	meta, err := planOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy.Execute(lib.symOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planCurrencyFormatStyleConfigurationSignDisplayStrategyAlways.Execute(lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyAlways, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &CurrencyFormatStyleConfigurationSignDisplayStrategy{lib: lib, gen: lib.gen, value: value}, nil
-}
-
 // CurrencyFormatStyleConfigurationSignDisplayStrategyAccounting reads the static property Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.accounting.
 //
 // A static member takes no receiver value. Its self register carries
@@ -17365,49 +16818,6 @@ func (lib *Handle) CurrencyFormatStyleConfigurationSignDisplayStrategyAccounting
 		return nil, err
 	}
 	_, err = planCurrencyFormatStyleConfigurationSignDisplayStrategyAccounting.Execute(lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyAccounting, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &CurrencyFormatStyleConfigurationSignDisplayStrategy{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-// CurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways calls the static method Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.accountingAlways.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV16accountingAlways8showZeroAESb_tFZ
-func (lib *Handle) CurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways(a bool) (*CurrencyFormatStyleConfigurationSignDisplayStrategy, error) {
-	if err := lib.check(); err != nil {
-		var zero *CurrencyFormatStyleConfigurationSignDisplayStrategy
-		return zero, err
-	}
-	m0, err := planMetadataFoundationCurrencyFormatStyleConfigurationSignDisplayStrategy.Execute(lib.symMetadataFoundationCurrencyFormatStyleConfigurationSignDisplayStrategy, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: CurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways: metadata for Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	if a {
-		args = append(args, swiftcall.Int(1))
-	} else {
-		args = append(args, swiftcall.Int(0))
-	}
-	meta, err := planOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy.Execute(lib.symOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways.Execute(lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways, m0.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
@@ -23624,51 +23034,6 @@ func (lib *Handle) URLErrorBackgroundSessionWasDisconnected() (*URLErrorCode, er
 	}
 	value.SetInitialized()
 	return &URLErrorCode{lib: lib, gen: lib.gen, value: value}, nil
-}
-
-// AttributedStringLocalizationOptionsLocalizedPhraseConcept calls the static method Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept.
-//
-// A static method of a struct or an enum takes no receiver value and,
-// measured, no self register: its metatype is thin. The type's metadata
-// is placed in the register anyway, the way a static property's is.
-//
-// Symbol: $s10Foundation16AttributedStringV19LocalizationOptionsV22localizedPhraseConceptyAESSFZ
-func (lib *Handle) AttributedStringLocalizationOptionsLocalizedPhraseConcept(a string) (*AttributedStringLocalizationOptions, error) {
-	if err := lib.check(); err != nil {
-		var zero *AttributedStringLocalizationOptions
-		return zero, err
-	}
-	swiftString0, err := swiftstring.FromUTF8(a)
-	if err != nil {
-		var zero *AttributedStringLocalizationOptions
-		return zero, fmt.Errorf("foundation: AttributedStringLocalizationOptionsLocalizedPhraseConcept: parameter 0: %w", err)
-	}
-	defer func() { _ = swiftString0.Release() }()
-	m0, err := planMetadataFoundationAttributedStringLocalizationOptions.Execute(lib.symMetadataFoundationAttributedStringLocalizationOptions, 0, 0, nil)
-	if err != nil {
-		panic(fmt.Sprintf("foundation: AttributedStringLocalizationOptionsLocalizedPhraseConcept: metadata for Foundation.AttributedString.LocalizationOptions: %v", err))
-	}
-	args := make([]swiftcall.Arg, 0, 1)
-	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
-	meta, err := planOwnedMetadataAttributedStringLocalizationOptions.Execute(lib.symOwnedMetadataAttributedStringLocalizationOptions, 0, 0, nil)
-	if err != nil {
-		return nil, err
-	}
-	typ, err := lib.runtime.TypeFromPointer(meta.R1)
-	if err != nil {
-		return nil, err
-	}
-	value, err := swiftruntime.NewManagedValue(typ)
-	if err != nil {
-		return nil, err
-	}
-	_, err = planAttributedStringLocalizationOptionsLocalizedPhraseConcept.Execute(lib.symAttributedStringLocalizationOptionsLocalizedPhraseConcept, m0.R1, uintptr(value.Pointer()), args)
-	if err != nil {
-		value.Discard()
-		return nil, err
-	}
-	value.SetInitialized()
-	return &AttributedStringLocalizationOptions{lib: lib, gen: lib.gen, value: value}, nil
 }
 
 // AttributedStringFormattingOptionsApplyReplacementIndexAttribute reads the static property Foundation.AttributedString.FormattingOptions.applyReplacementIndexAttribute.
@@ -37776,6 +37141,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	abbreviation: unmeasured: String parameter result
 //	abbreviationDictionary: unmeasured: static property with accessors get set; only the getter of a get-only static property is called
 //	aborted: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
+//	accountingAlways: cannot be mangled: mangle func Foundation.accountingAlways: receiver: type "Foundation.CurrencyFormatStyleConfiguration" needs a nominal kind
 //	accumulator: property accessor is unresolved or unsupported
 //	activate: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	add: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
@@ -37804,6 +37170,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	advanced: unsupported-shape: member of extension Foundation.RunLoop; nested extension
 //	afghanistan: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	afterDate: parameter 0 type Date: bound initializer has no values for a differential
+//	afterOccurrences: cannot be mangled: mangle func Foundation.afterOccurrences: receiver: type "Foundation.Calendar.RecurrenceRule" needs a nominal kind
 //	agreementArgument: unsupported property type
 //	agreementConcept: unsupported property type
 //	ainu: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -37840,6 +37207,8 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	alreadyInSet: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	alreadyWaiting: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	alternateDescription: unsupported property type
+//	always: cannot be mangled: mangle func Foundation.always: receiver: type "Foundation.CurrencyFormatStyleConfiguration" needs a nominal kind
+//	always: cannot be mangled: mangle func Foundation.always: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	amSymbol: unmeasured: property; no accessor symbol is mangled or called
 //	americanSamoa: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	amharic: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -39200,6 +38569,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	formatting: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	formattingError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	foundation: unmeasured: property; no accessor symbol is mangled or called
+//	fractionLength: cannot be mangled: mangle func Foundation.fractionLength: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	fractionLength: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	fractional: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.SecondFraction; extension target is missing or ambiguous
 //	fractionalPartDisplay: unsupported-shape: member of extension Swift.Duration; nested extension
@@ -39471,8 +38841,8 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 3 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
@@ -39796,9 +39166,11 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	insert: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	insert: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	insert: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	integerAndFractionLength: cannot be mangled: mangle func Foundation.integerAndFractionLength: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	integerAndFractionLength: generic-runtime: conformance requirement R1 : Swift.RangeExpression; no witness table is acquired
 //	integerGreaterThan: receiver method is ambiguous or unsupported
 //	integerGreaterThanOrEqualTo: receiver method is ambiguous or unsupported
+//	integerLength: cannot be mangled: mangle func Foundation.integerLength: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	integerLength: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	integerLessThan: receiver method is ambiguous or unsupported
 //	integerLessThanOrEqualTo: receiver method is ambiguous or unsupported
@@ -39872,6 +39244,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	isSignalingNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isSubnormal: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isSuperset: receiver method is ambiguous or unsupported
+//	isSupported: cannot be mangled: mangle func Foundation.isSupported: receiver: type "Foundation.Morphology" needs a nominal kind
 //	isTotallyOrdered: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isUbiquitousFileError: unmeasured: property; no accessor symbol is mangled or called
 //	isUnspecified: unmeasured: property; no accessor symbol is mangled or called
@@ -40112,6 +39485,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	localizedName: unsupported-shape: member of extension Swift.String; extension target is foreign module
 //	localizedNumberFormat: unsupported property type
 //	localizedNumericArgument: unsupported property type
+//	localizedPhraseConcept: cannot be mangled: mangle func Foundation.localizedPhraseConcept: receiver: type "Foundation.AttributedString" needs a nominal kind
 //	localizedStandard: unsupported-shape: member of extension Foundation.SortComparator; extension has where clause
 //	localizedStandard: unsupported-shape: member of extension Swift.String; nested extension
 //	localizedStandardCompare: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
@@ -41070,6 +40444,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	sign: unsupported-shape: member of extension Foundation.IntegerFormatStyle; nested extension
 //	signalingNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	significand: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
+//	significantDigits: cannot be mangled: mangle func Foundation.significantDigits: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	significantDigits: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	sindhi: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	singapore: emit-into-client: body is emitted into the client; no ABI symbol exists to call

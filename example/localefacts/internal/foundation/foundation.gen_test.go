@@ -9096,38 +9096,6 @@ func TestDifferential(t *testing.T) {
 			Go:    func() string { return swiftVerifyInflectionRuleCanInflectPreferredLocalization() },
 		},
 		{
-			Name:  "isSupported/0",
-			Swift: "Foundation.Morphology.CustomPronoun.isSupported(forLanguage: \"\")",
-			Go:    func() string { return swiftVerifyMorphologyCustomPronounIsSupported("") },
-		},
-		{
-			Name:  "isSupported/1",
-			Swift: "Foundation.Morphology.CustomPronoun.isSupported(forLanguage: \"small-0-inlines\")",
-			Go:    func() string { return swiftVerifyMorphologyCustomPronounIsSupported("small-0-inlines") },
-		},
-		{
-			Name:  "isSupported/2",
-			Swift: "Foundation.Morphology.CustomPronoun.isSupported(forLanguage: \"large-0-heapishh\")",
-			Go:    func() string { return swiftVerifyMorphologyCustomPronounIsSupported("large-0-heapishh") },
-		},
-		{
-			Name:  "isSupported/3",
-			Swift: "Foundation.Morphology.CustomPronoun.isSupported(forLanguage: \"école-café0\")",
-			Go:    func() string { return swiftVerifyMorphologyCustomPronounIsSupported("école-café0") },
-		},
-		{
-			Name:  "isSupported/4",
-			Swift: "Foundation.Morphology.CustomPronoun.isSupported(forLanguage: \"😀𝄞0\")",
-			Go:    func() string { return swiftVerifyMorphologyCustomPronounIsSupported("😀𝄞0") },
-		},
-		{
-			Name:  "isSupported/5",
-			Swift: "Foundation.Morphology.CustomPronoun.isSupported(forLanguage: \"héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0\")",
-			Go: func() string {
-				return swiftVerifyMorphologyCustomPronounIsSupported("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
-			},
-		},
-		{
 			Name:  "name/0",
 			Swift: "Foundation.AttributeScopes.FoundationAttributes.ReferentConceptAttribute.name",
 			Go:    func() string { return swiftVerifyAttributeScopesFoundationAttributesReferentConceptAttributeName() },
@@ -9338,12 +9306,6 @@ func TestDifferential(t *testing.T) {
 				return swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName()
 			},
 		},
-		{Name: "afterOccurrences.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.afterOccurrences(3).occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(3) }},
-		{Name: "afterOccurrences.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.afterOccurrences(-3).occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(-3) }},
-		{Name: "afterOccurrences.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.afterOccurrences(3).occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(3) }},
-		{Name: "afterOccurrences.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.afterOccurrences(3).occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(3) }},
-		{Name: "afterOccurrences.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.afterOccurrences(3).occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(3) }},
-		{Name: "afterOccurrences.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.afterOccurrences(3).occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(3) }},
 		{Name: "never.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.never.occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndNeverOccurrences() }},
 		{
 			Name:  "errorDomain/0",
@@ -10302,40 +10264,6 @@ func TestDifferential(t *testing.T) {
 		{Name: "backgroundSessionRequiresSharedContainer.rawValue", Swift: "Foundation.URLError.backgroundSessionRequiresSharedContainer.rawValue", Go: func() string { return swiftVerifyURLErrorBackgroundSessionRequiresSharedContainerRawValue() }},
 		{Name: "backgroundSessionInUseByAnotherProcess.rawValue", Swift: "Foundation.URLError.backgroundSessionInUseByAnotherProcess.rawValue", Go: func() string { return swiftVerifyURLErrorBackgroundSessionInUseByAnotherProcessRawValue() }},
 		{Name: "backgroundSessionWasDisconnected.rawValue", Swift: "Foundation.URLError.backgroundSessionWasDisconnected.rawValue", Go: func() string { return swiftVerifyURLErrorBackgroundSessionWasDisconnectedRawValue() }},
-		{Name: "localizedPhraseConcept.inflect", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"\").inflect", Go: func() string { return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptInflect("") }},
-		{Name: "localizedPhraseConcept.inflect", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"small-0-inlines\").inflect", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptInflect("small-0-inlines")
-		}},
-		{Name: "localizedPhraseConcept.inflect", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"large-0-heapishh\").inflect", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptInflect("large-0-heapishh")
-		}},
-		{Name: "localizedPhraseConcept.inflect", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"école-café0\").inflect", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptInflect("école-café0")
-		}},
-		{Name: "localizedPhraseConcept.inflect", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"😀𝄞0\").inflect", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptInflect("😀𝄞0")
-		}},
-		{Name: "localizedPhraseConcept.inflect", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0\").inflect", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptInflect("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
-		}},
-		{Name: "localizedPhraseConcept.applyReplacementIndexAttribute", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"\").applyReplacementIndexAttribute", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyReplacementIndexAttribute("")
-		}},
-		{Name: "localizedPhraseConcept.applyReplacementIndexAttribute", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"small-0-inlines\").applyReplacementIndexAttribute", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyReplacementIndexAttribute("small-0-inlines")
-		}},
-		{Name: "localizedPhraseConcept.applyReplacementIndexAttribute", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"large-0-heapishh\").applyReplacementIndexAttribute", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyReplacementIndexAttribute("large-0-heapishh")
-		}},
-		{Name: "localizedPhraseConcept.applyReplacementIndexAttribute", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"école-café0\").applyReplacementIndexAttribute", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyReplacementIndexAttribute("école-café0")
-		}},
-		{Name: "localizedPhraseConcept.applyReplacementIndexAttribute", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"😀𝄞0\").applyReplacementIndexAttribute", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyReplacementIndexAttribute("😀𝄞0")
-		}},
-		{Name: "localizedPhraseConcept.applyReplacementIndexAttribute", Swift: "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept(\"héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0\").applyReplacementIndexAttribute", Go: func() string {
-			return swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyReplacementIndexAttribute("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
-		}},
 		{Name: "AffineTransform.description", Swift: "AffineTransform().description", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDescription()) }},
 		{Name: "AffineTransform.description", Swift: "AffineTransform().description", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDescription()) }},
 		{Name: "AffineTransform.description", Swift: "AffineTransform().description", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDescription()) }},
@@ -15901,14 +15829,6 @@ func swiftVerifyInflectionRuleCanInflectPreferredLocalization() string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyMorphologyCustomPronounIsSupported(a0 string) string {
-	got, err := lib.MorphologyCustomPronounIsSupported(a0)
-	if err != nil {
-		panic(err)
-	}
-	return fmt.Sprint(got)
-}
-
 func swiftVerifyMorphologyUser() string {
 	v, err := lib.MorphologyUser()
 	if err != nil {
@@ -16246,21 +16166,6 @@ func swiftVerifyCalendarAutoupdatingCurrent() string {
 		panic(err)
 	}
 	return "ok"
-}
-
-func swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(a0 int) string {
-	v, err := lib.CalendarRecurrenceRuleEndAfterOccurrences(a0)
-	if err != nil {
-		panic(err)
-	}
-	got, err := v.Occurrences()
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return fmt.Sprint(got)
 }
 
 func swiftVerifyCalendarRecurrenceRuleEndNeverOccurrences() string {
@@ -18238,50 +18143,6 @@ func swiftVerifyNumberFormatStyleConfigurationGroupingNever() string {
 	return "ok"
 }
 
-func swiftVerifyNumberFormatStyleConfigurationPrecisionSignificantDigits(a0 int) string {
-	v, err := lib.NumberFormatStyleConfigurationPrecisionSignificantDigits(a0)
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok"
-}
-
-func swiftVerifyNumberFormatStyleConfigurationPrecisionIntegerAndFractionLength(a0 int, a1 int) string {
-	v, err := lib.NumberFormatStyleConfigurationPrecisionIntegerAndFractionLength(a0, a1)
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok"
-}
-
-func swiftVerifyNumberFormatStyleConfigurationPrecisionIntegerLength(a0 int) string {
-	v, err := lib.NumberFormatStyleConfigurationPrecisionIntegerLength(a0)
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok"
-}
-
-func swiftVerifyNumberFormatStyleConfigurationPrecisionFractionLength(a0 int) string {
-	v, err := lib.NumberFormatStyleConfigurationPrecisionFractionLength(a0)
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok"
-}
-
 func swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic() string {
 	v, err := lib.NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic()
 	if err != nil {
@@ -18317,17 +18178,6 @@ func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAutomatic() str
 
 func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyNever() string {
 	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyNever()
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok"
-}
-
-func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAlways(a0 bool) string {
-	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyAlways(a0)
 	if err != nil {
 		panic(err)
 	}
@@ -18392,30 +18242,8 @@ func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyNever() strin
 	return "ok"
 }
 
-func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAlways(a0 bool) string {
-	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAlways(a0)
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok"
-}
-
 func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAccounting() string {
 	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAccounting()
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return "ok"
-}
-
-func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways(a0 bool) string {
-	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways(a0)
 	if err != nil {
 		panic(err)
 	}
@@ -25663,36 +25491,6 @@ func swiftVerifyURLErrorBackgroundSessionWasDisconnectedRawValue() string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptInflect(a0 string) string {
-	v, err := lib.AttributedStringLocalizationOptionsLocalizedPhraseConcept(a0)
-	if err != nil {
-		panic(err)
-	}
-	got, err := v.Inflect()
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return fmt.Sprint(got)
-}
-
-func swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyReplacementIndexAttribute(a0 string) string {
-	v, err := lib.AttributedStringLocalizationOptionsLocalizedPhraseConcept(a0)
-	if err != nil {
-		panic(err)
-	}
-	got, err := v.ApplyReplacementIndexAttribute()
-	if err != nil {
-		panic(err)
-	}
-	if err := v.Close(); err != nil {
-		panic(err)
-	}
-	return fmt.Sprint(got)
-}
-
 func swiftVerifyAttributedStringFormattingOptionsApplyReplacementIndexAttribute() string {
 	v, err := lib.AttributedStringFormattingOptionsApplyReplacementIndexAttribute()
 	if err != nil {
@@ -25865,7 +25663,6 @@ func TestStringOwnershipBalance(t *testing.T) {
 		for i := 0; i < n; i++ {
 			_ = swiftVerifyMachErrorErrorDomain()
 			_ = swiftVerifyInflectionRuleCanInflect("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
-			_ = swiftVerifyMorphologyCustomPronounIsSupported("")
 			_ = swiftVerifyAttributeScopesFoundationAttributesReferentConceptAttributeName()
 			_ = swiftVerifyAttributeScopesFoundationAttributesReferentConceptAttributeMarkdownName()
 			_ = swiftVerifyAttributeScopesFoundationAttributesAgreementConceptAttributeName()
@@ -25918,17 +25715,6 @@ func TestStringOwnershipBalance(t *testing.T) {
 				}
 			}
 			_ = swiftVerifyURLErrorErrorDomain()
-			{
-				v, err := lib.AttributedStringLocalizationOptionsLocalizedPhraseConcept("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
-				if err != nil {
-					t.Fatal(err)
-				}
-				if v != nil {
-					if err := v.Close(); err != nil {
-						t.Fatal(err)
-					}
-				}
-			}
 		}
 	}, func(n int) {
 		// The control: build the same storage and never release it.

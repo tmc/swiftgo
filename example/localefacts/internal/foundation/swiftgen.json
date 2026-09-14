@@ -22,13 +22,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 735,
-		"refused": 6001
+		"accepted": 725,
+		"refused": 6011
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "d5fcaa5b48ff74bc208f939cf1d0a5d1390f0cc4d1175456c5d20b633689212c"
+			"sha256": "4b272d63473b5c4d3b9ea3f993aae4a818caa2f00cc55be3baad811c37494459"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -40,11 +40,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "c7ba888989c2831f37116a30acb7e8eab51cc37e66201f607570eb5b0ed7c7a8"
+			"sha256": "9eb3efc89c4d668f3a6982b32127f4fdf337a7b142602e8c5d1c201faf3c0562"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "579cd2e9f19d9f45cab174e071f1de2b7fae54274ea2a957c20b6a8ac7d0b4b0"
+			"sha256": "026f3170630607072d64c9f36c623eb5a4e665a4f2c5ff84c41d4f9e68151ac1"
 		}
 	],
 	"routes": [
@@ -148,7 +148,6 @@
 				"$s10Foundation10CocoaErrorV35userActivityHandoffUserInfoTooLargeAC4CodeVvgZ",
 				"$s10Foundation10CocoaErrorV37userActivityRemoteApplicationTimedOutAC4CodeVvgZ",
 				"$s10Foundation10CocoaErrorV40ubiquitousFileUbiquityServerNotAvailableAC4CodeVvgZ",
-				"$s10Foundation10MorphologyV13CustomPronounV11isSupported11forLanguageSbSS_tFZ",
 				"$s10Foundation10MorphologyV4userACvgZ",
 				"$s10Foundation10POSIXErrorV11errorDomainSSvgZ",
 				"$s10Foundation12CharacterSetV11whitespacesACvgZ",
@@ -222,7 +221,6 @@
 				"$s10Foundation15AttributeScopesO0A10AttributesV09DateFieldB0O4nameSSvgZ",
 				"$s10Foundation15AttributeScopesO0A10AttributesV17ImageURLAttributeO4nameSSvgZ",
 				"$s10Foundation16AttributedStringV17FormattingOptionsV30applyReplacementIndexAttributeAEvgZ",
-				"$s10Foundation16AttributedStringV19LocalizationOptionsV22localizedPhraseConceptyAESSFZ",
 				"$s10Foundation16AttributedStringV20InterpolationOptionsV30insertAttributesWithoutMergingAEvgZ",
 				"$s10Foundation16AttributedStringV30AttributeInvalidationConditionV11textChangedAEvgZ",
 				"$s10Foundation16ErrorUserInfoKeyV010NSURLErrorE0ACvgZ",
@@ -248,7 +246,6 @@
 				"$s10Foundation20ByteCountFormatStyleV5UnitsV7defaultAEvgZ",
 				"$s10Foundation29PredicateCodableConfigurationV08standardD0ACvgZ",
 				"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV5neverAEvgZ",
-				"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV6always13includingZeroAESb_tFZ",
 				"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV9automaticAEvgZ",
 				"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV6alwaysAEvgZ",
 				"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV9automaticAEvgZ",
@@ -257,18 +254,12 @@
 				"$s10Foundation30NumberFormatStyleConfigurationO8NotationV10scientificAEvgZ",
 				"$s10Foundation30NumberFormatStyleConfigurationO8NotationV11compactNameAEvgZ",
 				"$s10Foundation30NumberFormatStyleConfigurationO8NotationV9automaticAEvgZ",
-				"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV13integerLengthyAESiFZ",
-				"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV14fractionLengthyAESiFZ",
-				"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV17significantDigitsyAESiFZ",
-				"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV24integerAndFractionLength0G08fractionAESi_SitFZ",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV6narrowAEvgZ",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV7isoCodeAEvgZ",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV8fullNameAEvgZ",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV8standardAEvgZ",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV10accountingAEvgZ",
-				"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV16accountingAlways8showZeroAESb_tFZ",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV5neverAEvgZ",
-				"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV6always8showZeroAESb_tFZ",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV9automaticAEvgZ",
 				"$s10Foundation32FormatStyleCapitalizationContextV10standaloneACvgZ",
 				"$s10Foundation32FormatStyleCapitalizationContextV16middleOfSentenceACvgZ",
@@ -348,7 +339,6 @@
 				"$s10Foundation6LocaleV7currentACvgZ",
 				"$s10Foundation6LocaleV9CollationV11searchRulesAEvgZ",
 				"$s10Foundation6LocaleV9CollationV8standardAEvgZ",
-				"$s10Foundation8CalendarV14RecurrenceRuleV3EndV16afterOccurrencesyAGSiFZ",
 				"$s10Foundation8CalendarV14RecurrenceRuleV3EndV5neverAGvgZ",
 				"$s10Foundation8CalendarV19autoupdatingCurrentACvgZ",
 				"$s10Foundation8CalendarV7currentACvgZ",
@@ -672,7 +662,6 @@
 				"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyVMa",
 				"$s10Foundation30NumberFormatStyleConfigurationO8GroupingVMa",
 				"$s10Foundation30NumberFormatStyleConfigurationO8NotationVMa",
-				"$s10Foundation30NumberFormatStyleConfigurationO9PrecisionVMa",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationVMa",
 				"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyVMa",
 				"$s10Foundation32FormatStyleCapitalizationContextVMa",

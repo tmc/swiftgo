@@ -315,13 +315,6 @@
       ]
     },
     {
-      "index": 492,
-      "identity": "Foundation.Morphology.CustomPronoun.isSupported:forLanguage=Swift.String#false-\u003eSwift.Bool",
-      "symbols": [
-        "$s10Foundation10MorphologyV13CustomPronounV11isSupported11forLanguageSbSS_tFZ"
-      ]
-    },
-    {
       "index": 503,
       "identity": "Foundation.Morphology.CustomPronoun.hashValue.getter",
       "symbols": [
@@ -727,13 +720,6 @@
       "identity": "Foundation.Calendar.autoupdatingCurrent.getter",
       "symbols": [
         "$s10Foundation8CalendarV19autoupdatingCurrentACvgZ"
-      ]
-    },
-    {
-      "index": 1300,
-      "identity": "Foundation.Calendar.RecurrenceRule.End.afterOccurrences:=Swift.Int#false-\u003eFoundation.Calendar.RecurrenceRule.End",
-      "symbols": [
-        "$s10Foundation8CalendarV14RecurrenceRuleV3EndV16afterOccurrencesyAGSiFZ"
       ]
     },
     {
@@ -1987,34 +1973,6 @@
       ]
     },
     {
-      "index": 4245,
-      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.significantDigits:=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
-      "symbols": [
-        "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV17significantDigitsyAESiFZ"
-      ]
-    },
-    {
-      "index": 4247,
-      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.integerAndFractionLength:integer=Swift.Int#false:fraction=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
-      "symbols": [
-        "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV24integerAndFractionLength0G08fractionAESi_SitFZ"
-      ]
-    },
-    {
-      "index": 4249,
-      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.integerLength:=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
-      "symbols": [
-        "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV13integerLengthyAESiFZ"
-      ]
-    },
-    {
-      "index": 4251,
-      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.fractionLength:=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
-      "symbols": [
-        "$s10Foundation30NumberFormatStyleConfigurationO9PrecisionV14fractionLengthyAESiFZ"
-      ]
-    },
-    {
       "index": 4258,
       "identity": "Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.automatic.getter",
       "symbols": [
@@ -2040,13 +1998,6 @@
       "identity": "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.never.getter",
       "symbols": [
         "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV5neverAEvgZ"
-      ]
-    },
-    {
-      "index": 4269,
-      "identity": "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.always:includingZero=Swift.Bool#false-\u003eFoundation.NumberFormatStyleConfiguration.SignDisplayStrategy",
-      "symbols": [
-        "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV6always13includingZeroAESb_tFZ"
       ]
     },
     {
@@ -2085,24 +2036,10 @@
       ]
     },
     {
-      "index": 4290,
-      "identity": "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.always:showZero=Swift.Bool#false-\u003eFoundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy",
-      "symbols": [
-        "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV6always8showZeroAESb_tFZ"
-      ]
-    },
-    {
       "index": 4291,
       "identity": "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.accounting.getter",
       "symbols": [
         "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV10accountingAEvgZ"
-      ]
-    },
-    {
-      "index": 4292,
-      "identity": "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.accountingAlways:showZero=Swift.Bool#false-\u003eFoundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy",
-      "symbols": [
-        "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV16accountingAlways8showZeroAESb_tFZ"
       ]
     },
     {
@@ -5003,13 +4940,6 @@
       "identity": "Foundation.AttributedString.LocalizationOptions.init()",
       "symbols": [
         "$s10Foundation16AttributedStringV19LocalizationOptionsVAEycfC"
-      ]
-    },
-    {
-      "index": 6263,
-      "identity": "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept:=Swift.String#false-\u003eFoundation.AttributedString.LocalizationOptions",
-      "symbols": [
-        "$s10Foundation16AttributedStringV19LocalizationOptionsV22localizedPhraseConceptyAESSFZ"
       ]
     },
     {
@@ -9337,6 +9267,17 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 492,
+      "identity": "Foundation.Morphology.CustomPronoun.isSupported:forLanguage=Swift.String#false-\u003eSwift.Bool",
+      "name": "isSupported",
+      "reason": "cannot be mangled: mangle func Foundation.isSupported: receiver: type \"Foundation.Morphology\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.isSupported: receiver: type \"Foundation.Morphology\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -16397,6 +16338,17 @@
       "receiver_reasons": [
         "not a function; only functions are bound",
         "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 1300,
+      "identity": "Foundation.Calendar.RecurrenceRule.End.afterOccurrences:=Swift.Int#false-\u003eFoundation.Calendar.RecurrenceRule.End",
+      "name": "afterOccurrences",
+      "reason": "cannot be mangled: mangle func Foundation.afterOccurrences: receiver: type \"Foundation.Calendar.RecurrenceRule\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.afterOccurrences: receiver: type \"Foundation.Calendar.RecurrenceRule\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -42052,6 +42004,17 @@
       ]
     },
     {
+      "index": 4245,
+      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.significantDigits:=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
+      "name": "significantDigits",
+      "reason": "cannot be mangled: mangle func Foundation.significantDigits: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.significantDigits: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
       "index": 4246,
       "identity": "Foundation.NumberFormatStyleConfiguration.Precision.integerAndFractionLength:integerLimits=R1#false:fractionLimits=R2#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
       "name": "integerAndFractionLength",
@@ -42059,6 +42022,17 @@
       "receiver_reasons": [
         "generic-runtime: conformance requirement R1 : Swift.RangeExpression; no witness table is acquired",
         "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 4247,
+      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.integerAndFractionLength:integer=Swift.Int#false:fraction=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
+      "name": "integerAndFractionLength",
+      "reason": "cannot be mangled: mangle func Foundation.integerAndFractionLength: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.integerAndFractionLength: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -42072,6 +42046,17 @@
       ]
     },
     {
+      "index": 4249,
+      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.integerLength:=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
+      "name": "integerLength",
+      "reason": "cannot be mangled: mangle func Foundation.integerLength: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.integerLength: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
       "index": 4250,
       "identity": "Foundation.NumberFormatStyleConfiguration.Precision.fractionLength:=R#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
       "name": "fractionLength",
@@ -42079,6 +42064,17 @@
       "receiver_reasons": [
         "generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired",
         "receiver parent has inheritance or conformance"
+      ]
+    },
+    {
+      "index": 4251,
+      "identity": "Foundation.NumberFormatStyleConfiguration.Precision.fractionLength:=Swift.Int#false-\u003eFoundation.NumberFormatStyleConfiguration.Precision",
+      "name": "fractionLength",
+      "reason": "cannot be mangled: mangle func Foundation.fractionLength: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.fractionLength: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -42116,7 +42112,7 @@
       "index": 4255,
       "identity": "Foundation.NumberFormatStyleConfiguration.Precision.hashValue.getter",
       "name": "hashValue",
-      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
+      "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
@@ -42209,6 +42205,17 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 4269,
+      "identity": "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.always:includingZero=Swift.Bool#false-\u003eFoundation.NumberFormatStyleConfiguration.SignDisplayStrategy",
+      "name": "always",
+      "reason": "cannot be mangled: mangle func Foundation.always: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.always: receiver: type \"Foundation.NumberFormatStyleConfiguration\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -42358,6 +42365,28 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
+      ]
+    },
+    {
+      "index": 4290,
+      "identity": "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.always:showZero=Swift.Bool#false-\u003eFoundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy",
+      "name": "always",
+      "reason": "cannot be mangled: mangle func Foundation.always: receiver: type \"Foundation.CurrencyFormatStyleConfiguration\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.always: receiver: type \"Foundation.CurrencyFormatStyleConfiguration\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
+      ]
+    },
+    {
+      "index": 4292,
+      "identity": "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.accountingAlways:showZero=Swift.Bool#false-\u003eFoundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy",
+      "name": "accountingAlways",
+      "reason": "cannot be mangled: mangle func Foundation.accountingAlways: receiver: type \"Foundation.CurrencyFormatStyleConfiguration\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.accountingAlways: receiver: type \"Foundation.CurrencyFormatStyleConfiguration\" needs a nominal kind",
+        "receiver parent has inheritance or conformance",
+        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -56953,6 +56982,15 @@
       "reason": "parameter 0 has type \"[Foundation.TermOfAddress]\": array of Foundation.TermOfAddress has no measured element layout; Int, Int64, Double and Float are what is measured",
       "receiver_reasons": [
         "parameter 0 has type \"[Foundation.TermOfAddress]\": array of Foundation.TermOfAddress has no measured element layout; Int, Int64, Double and Float are what is measured"
+      ]
+    },
+    {
+      "index": 6263,
+      "identity": "Foundation.AttributedString.LocalizationOptions.localizedPhraseConcept:=Swift.String#false-\u003eFoundation.AttributedString.LocalizationOptions",
+      "name": "localizedPhraseConcept",
+      "reason": "cannot be mangled: mangle func Foundation.localizedPhraseConcept: receiver: type \"Foundation.AttributedString\" needs a nominal kind",
+      "receiver_reasons": [
+        "cannot be mangled: mangle func Foundation.localizedPhraseConcept: receiver: type \"Foundation.AttributedString\" needs a nominal kind"
       ]
     },
     {
