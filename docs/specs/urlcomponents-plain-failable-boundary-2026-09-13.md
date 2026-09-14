@@ -35,7 +35,9 @@ greater than eight blocks. The
 focused gate passes on the pinned Foundation image.
 
 The default census still refuses this row because the package opt-in is
-intentional. The encoding-invalid-characters overload remains refused: its
-separate generic optional ownership measurement is not qualified by this
-route. Admission of the plain initializer does not imply admission of that
-overload or of the remaining URLComponents failable initializers.
+intentional. The separate `encodingInvalidCharacters:` overload is also
+package-admitted through its own opt-in and ownership gate; it is not implied
+by this route. The remaining URLComponents failable initializer,
+`init?(url:resolvingAgainstBaseURL:)`, remains refused because its borrowed
+non-optional `URL` parameter has no measured lowering. Package admission of
+either String overload does not imply admission of that URL-parameter route.

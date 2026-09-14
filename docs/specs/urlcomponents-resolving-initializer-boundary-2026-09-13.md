@@ -80,9 +80,9 @@ initializer by analogy. That method takes `Optional<URL>` and has a dedicated
 its own identity-level admission and controls rather than widening the existing
 optional-URL method or the string failable initializer.
 
-## Re-audit at `f0df9cb` (2026-09-14)
+## Re-audit at `1f6ce85` (2026-09-14)
 
-The current generated package is `738 accepted / 5998 refused / 6736 total`.
+The current generated package remains `738 accepted / 5998 refused / 6736 total`.
 The exact identity remains refused with the same census reason:
 
 ```text
@@ -105,3 +105,27 @@ slice remains a named borrowed-URL parameter route with a live-handle check,
 closed/foreign rejection, both resolver Bool branches, an indirect optional
 result witness, and a retained-result/recovery control. The existing native
 SIL and differential evidence above remains diagnostic evidence only.
+
+## URLComponents failable-initializer inventory at `1f6ce85`
+
+The two String failable initializers are package-admitted by separate opt-ins
+and generated constructors:
+
+```text
+Foundation.URLComponents.init?(string: Swift.String)
+Foundation.URLComponents.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)
+```
+
+Their symbols are present in `foundation.gen.go`, and the Foundation package
+fixture runs the plain and encoding ownership gates. The only URLComponents
+failable initializer still refused in the current package census is the
+borrowed-URL identity documented above:
+
+```text
+Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)
+failable-initializer: failable initializer; return representation is unmeasured
+```
+
+This inventory is intentionally package-scoped. The two String rows are not
+default census admissions merely because the package opts into them; the URL
+parameter row remains outside both the default and package generated routes.
