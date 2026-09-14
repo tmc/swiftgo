@@ -117,3 +117,49 @@ contract. A future admission must add native some/none differentials,
 nil/closed/foreign receiver controls, mutation controls for the setters, and
 1000-cycle lifetime tests. No such contract is present in the current
 generator, so this slice remains a boundary rather than an admission.
+
+## Dictionary and existential runtime measurements
+
+The dictionary pair was measured separately with SILGen. The exact
+accessors and conventions are:
+
+```text
+Foundation.URLResourceValues.allValues.getter
+  $s10Foundation17URLResourceValuesV03allC0SDySo16NSURLResourceKeyaypGvg
+  (@in_guaranteed URLResourceValues) -> @owned Dictionary<URLResourceKey, Any>
+Foundation.URLResourceValues.quarantineProperties.getter
+  $s10Foundation17URLResourceValuesV20quarantinePropertiesSDySSypGSgvg
+  (@in_guaranteed URLResourceValues) -> @owned Optional<Dictionary<String, Any>>
+Foundation.URLResourceValues.quarantineProperties.setter
+  $s10Foundation17URLResourceValuesV20quarantinePropertiesSDySSypGSgvs
+  (@owned Optional<Dictionary<String, Any>>, @inout URLResourceValues) -> ()
+```
+
+The setter is consuming even though a Swift caller taking a borrowed
+optional first emits a `copy_value`; the generated route must account for
+that distinction. Both getter results are owned dictionary values, and both
+dictionaries contain `Any` existential payloads rather than a Go map with a
+qualified element domain.
+
+A native executable using the pinned macOS 26 SDK measured the following
+controls. `URLResourceValues()` initially has `allValues.count == 0` and
+`quarantineProperties == nil`. After setting `name = "alpha"` and
+`quarantineProperties = ["agent": "swiftgo", "count": 3]`, `allValues`
+contains `NSURLNameKey` and `NSURLQuarantinePropertiesKey`, and the
+quarantine getter returns both entries with their original String and Int
+dynamic values. Assigning `nil` makes the getter nil again, while `allValues`
+retains the quarantine key with an `NSNull` value. Reading `name`,
+`isDirectory`, and `quarantineProperties` from `/etc/hosts` returns the
+native name and directory entries and a nil quarantine value. These controls
+establish dictionary mutation and the native `Any` contents; they do not
+qualify Go existential storage, copyback, closed/foreign receivers, or
+retained dictionary lifetime.
+
+The executable source and output are retained at
+`~/tmp/urlresource_existential_runtime.swift` and
+`~/tmp/urlresource_existential_runtime` for this measurement. A future
+admission needs a closed and foreign receiver mutant, explicit supported
+payload rules for `Any`, consuming Optional<Dictionary<String, Any>> setter
+ownership, getter result destruction, and repeated held-result recovery
+tests. Until those controls exist, these three identities remain refused
+despite the native dictionary behavior.
