@@ -9,6 +9,8 @@ The refused rows are equality operators on nested enums or nested values:
 
 ```text
 Foundation.URLQueryItem.==
+Foundation.URL.ParseStrategy.==
+Foundation.ext:URL.ParseStrategy.==
 Foundation.URL.DirectoryHint.==
 Foundation.URL.Template.==
 Foundation.URL.Template.Value.==
@@ -18,8 +20,13 @@ Foundation.URL.FormatStyle.ComponentDisplayOption.==
 Foundation.URL.FormatStyle.HostDisplayOption.==
 ```
 
-Their common census reason is `name is not spellable as a Go identifier`, with
-additional `metatype-self`, conformance, or non-resilient-parent reasons. The
+The ten nested/supporting rows above share the census reason `name is not
+spellable as a Go identifier` except for the extension-scope
+`Foundation.ext:URL.ParseStrategy.==`, which is refused as
+`unsupported-shape: member of extension Foundation.URL.ParseStrategy; nested
+extension`. `URLRequest.==` and `URLResource.==` are the two additional
+refused URL-family operators, but they are top-level types and are outside
+this nested/supporting boundary. The
 direct Swift symbols can be measured for individual rows, but symbol naming is
 not the limiting contract: each nested nominal needs a qualified Go value
 representation and independent constructors before equality can safely accept
