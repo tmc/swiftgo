@@ -43,3 +43,36 @@ exercise file and non-file URLs, closed and foreign handles, repeated calls,
 and a mutation that returns a pointer after the callback or replaces the
 callback result. Until a concrete specialization and those scoped-lifetime
 controls exist, the generic row remains refused.
+
+## Native probe receipt (2026-09-14)
+
+The probe source is retained at
+`~/tmp/swiftgo-url-pointer-probe-20260914/pointer.swift`; it was compiled with
+the installed macOS 26.5 SDK and Swift 6.3.3. The callback copied the pointer
+before returning and exercised file, non-file, and relative URLs, plus a
+throwing callback. Its output was:
+
+```text
+copy file:///etc/hosts nonnil=true value=/etc/hosts
+copy https://example.com/a nonnil=true value=/a
+copy relative nonnil=true value=relative
+throw caught=TestError
+```
+
+The closure is nonescaping, so these copied strings are valid controls while
+the pointer itself is not. The emitted SIL retains the generic symbol and
+shows the substituted callback returning an indirect `(out Result, error)`:
+
+```text
+@$s10Foundation3URLV34withUnsafeFileSystemRepresentationyxxSPys4Int8VGSgKXEKlF
+@convention(method) <τ_0_0>
+  (@guaranteed @noescape @callee_guaranteed @substituted
+    <τ_0_0> (Optional<UnsafePointer<Int8>>) -> (@out τ_0_0, @error any Error)
+    for <τ_0_0>, @in_guaranteed URL)
+  -> (@out τ_0_0, @error any Error)
+```
+
+This receipt strengthens the native semantics, but does not qualify an
+admission: a Go route still needs a fixed result specialization, thrown-error
+transport, nil/non-nil and post-callback lifetime controls, and closed/foreign
+receiver behavior.

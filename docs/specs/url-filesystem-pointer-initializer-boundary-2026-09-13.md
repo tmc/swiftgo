@@ -44,3 +44,25 @@ pin the bytes through the call, reject nil/closed/foreign bases, vary the
 directory flag and relative paths, and destroy 256 returned URLs under an
 all-zone recovery gate. Until that contract and native controls exist, the
 identity remains refused; source-level compatibility is not ABI qualification.
+
+## Native probe receipt (2026-09-14)
+
+The probe source is retained at
+`~/tmp/swiftgo-url-pointer-probe-20260914/pointer.swift`; it was compiled with
+the installed macOS 26.5 SDK and Swift 6.3.3. Its native output was:
+
+```text
+init abs=file:///etc/hosts
+init absDir=file:///etc/hosts/
+init rel=file:///hosts
+init nul=file:///etc/hosts
+```
+
+The absolute path is therefore NUL-terminated input, and the directory bit
+changes the resulting URL's trailing directory marker. The probe also covers
+an absolute path, a relative path, and a base URL; the relative case must be
+retained in any future differential because base/path composition is not the
+same as the absolute case. The generated SIL call is the symbol and
+convention above, with `UnsafePointer<Int8>`, `Bool`, borrowed optional `URL`,
+and indirect `URL` result in that order. This is native evidence only; it does
+not qualify a Go pointer-lifetime or resilient-result route.
