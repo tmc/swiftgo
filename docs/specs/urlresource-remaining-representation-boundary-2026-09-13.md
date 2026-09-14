@@ -10,6 +10,14 @@ type`:
 - `ubiquitousItemDownloadingError: NSError?`
 - `ubiquitousItemUploadingError: NSError?`
 
+The current generated Foundation census identifies `allValues` as row 4853
+and refuses it for the exact reason `unsupported property type`. The pinned
+arm64e interface declares it at line 15824. This is a nonoptional, owned
+dictionary result; it is a separate ABI route from
+`quarantineProperties`, whose getter returns an optional dictionary and whose
+setter consumes an optional dictionary. An adapter qualified for the latter
+must not be counted as coverage for `allValues`.
+
 The exact measured symbols are:
 
 ```
