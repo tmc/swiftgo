@@ -27,6 +27,16 @@ argument route used by the qualified relative initializers cannot be reused:
 this parameter is non-optional and the argument belongs to a different
 receiver value.
 
+The current census records this exact identity as
+`initializer is ambiguous or unsupported`; that reason is the generator's
+shape boundary, not evidence that the SDK declaration is unavailable. The
+declaration is present at line 16287 of the pinned arm64e interface, and the
+symbol resolves in the Foundation image. The generator has no binding hook
+for this initializer: `failableInitializerAdmitted` only addresses optional
+results, while the ordinary receiver-initializer route accepts no borrowed
+foreign resilient argument plus imported option-set value. Adding a name-only
+opt-in would therefore emit an unmeasured call plan.
+
 A native control on the installed SDK resolves `/etc/hosts` successfully for
 option raw values `0`, `256` (`withoutUI`), and `512` (`withoutMounting`),
 returning `/etc/hosts` in each case. This verifies that both the borrowed URL
