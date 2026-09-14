@@ -866,7 +866,8 @@ type Handle struct {
 	symURLDescriptionGetter                                                                                                         uintptr
 	symURLDebugDescriptionGetter                                                                                                    uintptr
 	symURLComponentsMetadata                                                                                                        uintptr
-	symURLComponentsInit                                                                                                            uintptr
+	symNewURLComponents                                                                                                             uintptr
+	symNewURLComponentsWithString                                                                                                   uintptr
 	symURLComponentsHash                                                                                                            uintptr
 	symURLComponentsUrlRelativeTo                                                                                                   uintptr
 	symURLComponentsUrlGetter                                                                                                       uintptr
@@ -1844,7 +1845,8 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11descriptionSSvg", &lib.symURLDescriptionGetter},
 		{"$s10Foundation3URLV16debugDescriptionSSvg", &lib.symURLDebugDescriptionGetter},
 		{"$s10Foundation13URLComponentsVMa", &lib.symURLComponentsMetadata},
-		{"$s10Foundation13URLComponentsVACycfC", &lib.symURLComponentsInit},
+		{"$s10Foundation13URLComponentsVACycfC", &lib.symNewURLComponents},
+		{"$s10Foundation13URLComponentsV6stringACSgSSh_tcfC", &lib.symNewURLComponentsWithString},
 		{"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF", &lib.symURLComponentsHash},
 		{"$s10Foundation13URLComponentsV3url10relativeToAA3URLVSgAH_tF", &lib.symURLComponentsUrlRelativeTo},
 		{"$s10Foundation13URLComponentsV3urlAA3URLVSgvg", &lib.symURLComponentsUrlGetter},
@@ -6954,11 +6956,20 @@ var planURLComponentsMetadata = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
-var planURLComponentsInit = swiftcall.Plan{
+var planNewURLComponents = swiftcall.Plan{
 	Symbol:         "$s10Foundation13URLComponentsVACycfC",
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewURLComponentsWithString = swiftcall.Plan{
+	Symbol:         "$s10Foundation13URLComponentsV6stringACSgSSh_tcfC",
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLComponentsHash = swiftcall.Plan{
@@ -30665,12 +30676,88 @@ func (lib *Handle) NewURLComponents() (*URLComponents, error) {
 	if err != nil {
 		return nil, err
 	}
-	_, err = planURLComponentsInit.Execute(lib.symURLComponentsInit, meta.R1, uintptr(value.Pointer()), args)
+	_, err = planNewURLComponents.Execute(lib.symNewURLComponents, meta.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
 	}
 	value.SetInitialized()
+	return &URLComponents{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+func (lib *Handle) NewURLComponentsWithString(a0 string) (*URLComponents, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLComponentsMetadata.Execute(lib.symURLComponentsMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewURLComponentsWithString.Execute(lib.symNewURLComponentsWithString, 0, uintptr(optVal.Pointer()), args)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
 	return &URLComponents{lib: lib, gen: lib.gen, value: value}, nil
 }
 
@@ -34988,7 +35075,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
