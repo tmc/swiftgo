@@ -6,8 +6,10 @@ The exact remaining identity is:
 Foundation.ext:URL.Template.Value.description.getter
 ```
 
-The census reason is `unsupported-shape: member of extension
-Foundation.URL.Template.Value; extension target is missing or ambiguous`.
+At the current census the reason is `unmeasured: property; no accessor symbol
+is mangled or called`. The nested extension-target resolver now recognizes
+`Foundation.URL.Template.Value`; this row has moved past target lookup, but
+the accessor measurement path still does not produce a callable symbol.
 The direct getter symbol is
 `$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg`, with SIL convention:
 
@@ -15,7 +17,7 @@ The direct getter symbol is
 (@in_guaranteed URL.Template.Value) -> @owned String
 ```
 
-The nearest construction identity is also refused under the same extension
+The nearest construction identity remains refused under the extension
 resolution boundary:
 
 ```text
@@ -34,9 +36,9 @@ UTF-8 sizes 3, 6, 3, and 220 bytes. These controls establish Foundation
 behavior only; no generated Go Value wrapper currently exists.
 
 The getter cannot be admitted alone because callers need a qualified Value
-constructor. A future narrow text-only adapter would need extension target
-resolution, a named constructor/getter pair, String-result ownership, closed
-and foreign-handle controls, and a negative symbol-target mutant. It must not
-silently imply support for list, associative-list, literal, equality, or hash
-routes. No implementation is landed in this slice.
-
+constructor, and its accessor symbol still has no measured generator route. A
+future narrow text-only adapter would need nested accessor mangling, a named
+constructor/getter pair, String-result ownership, closed and foreign-handle
+controls, and a negative symbol-target mutant. It must not silently imply
+support for list, associative-list, literal, equality, or hash routes. No
+implementation is landed in this slice.
