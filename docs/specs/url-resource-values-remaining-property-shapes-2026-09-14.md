@@ -119,7 +119,7 @@ Foundation.URLResourceValues.fileSecurity.setter
   (@owned Optional<NSFileSecurity>, @inout URLResourceValues) -> ()
 ```
 
-The Objective-C declaration in `Foundation/NSURL.h:690-692` exposes
+The pinned Objective-C Foundation declaration exposes
 `NSFileSecurity` as an `NSObject` implementing `NSCopying` and
 `NSSecureCoding`, but only declares `initWithCoder:`. CoreFoundation also
 exposes `CFFileSecurityCreate`, and the header states that `NSFileSecurity`
@@ -212,9 +212,7 @@ establish dictionary mutation and the native `Any` contents; they do not
 qualify Go existential storage, copyback, closed/foreign receivers, or
 retained dictionary lifetime.
 
-The executable source and output are retained at
-`~/tmp/urlresource_existential_runtime.swift` and
-`~/tmp/urlresource_existential_runtime` for this measurement. A future
+The executable source and output are retained outside the repository for this measurement. A future
 admission needs a closed and foreign receiver mutant, explicit supported
 payload rules for `Any`, consuming Optional<Dictionary<String, Any>> setter
 ownership, getter result destruction, and repeated held-result recovery
@@ -224,8 +222,7 @@ despite the native dictionary behavior.
 ## Smallest safe slice
 
 The eight rows form four ABI classes rather than eight independent scalar
-getters. A pinned SILGen probe (`~/tmp/urlresource_unsupported_probe.swift`,
-compiled with `swiftc -emit-silgen -target arm64-apple-macosx26.0`) records the
+getters. A pinned SILGen probe compiled with `swiftc -emit-silgen -target arm64-apple-macosx26.0`) records the
 following exact conventions:
 
 * `allValues` returns an owned `Dictionary<URLResourceKey, Any>`.
