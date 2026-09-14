@@ -52,3 +52,32 @@ current `enumShape` implementation searches only `ScopeTopLevel` declarations
 needs a generator route for a nested resilient enum; the existing enum shape
 route only resolves top-level module enums. Until those controls and the
 nested nominal route exist, these rows remain refused.
+
+## 2026-09-14 audit
+
+A fresh `swiftc -emit-silgen` probe confirms that the missing route is not just
+a parser spelling issue. The imported entry points have these conventions:
+
+```text
+Component.description       (@in_guaranteed Component) -> @owned String
+Component.rawValue          (@in_guaranteed Component) -> Int
+Component.init?(rawValue:) (Int, @thin Component.Type) -> @out Optional<Component>
+ComponentDisplayOption.displayWhen
+  (@in_guaranteed Component, @guaranteed Set<String>,
+   @thin ComponentDisplayOption.Type) -> @out ComponentDisplayOption
+```
+
+The interface declares `Component` as a resilient enum (`public enum
+Component : Swift.Int`), without `@frozen`. The parser records that nested
+nominal, but does not enumerate its cases in the extension block, so extending
+`enumShape` to look up the name would still have no case table with which to
+construct a checked Go value. Treating the native `MemoryLayout` result of
+1/1/1 as a byte tag would make the binding depend on a layout the SDK does not
+promise.
+
+The optional initializer also returns an indirect `Optional<Component>`, while
+the two accessors borrow the enum. A valid implementation therefore needs a
+managed representation with case validation, an indirect-result decoder, and
+borrowed storage for every dependent constructor. No generator change is
+justified by this audit; the five dependent rows remain blocked by the same
+unmeasured resilient-enum representation.
