@@ -1,6 +1,6 @@
 # Foundation URL-family refusal ledger
 
-Generated from `conformance.json` at Foundation census 725 accepted / 6011 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
+Generated from `conformance.json` at Foundation census 726 accepted / 6010 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
 Tracked rows: 134
 

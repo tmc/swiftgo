@@ -20,23 +20,19 @@ $s10Foundation13URLComponentsV6stringACSgSSh_tcfC
     -> @out Optional<URLComponents>
 ```
 
-The argument and indirect optional result are otherwise shapes already used
-by the qualified `Foundation.URL.init?(string:)` route. A focused experimental
-binding with exact identity admission, the symbol above, and a native Swift
-differential passes valid/invalid, Unicode, and long-string some/none rows.
-It also passes 256 balanced calls with no live-block growth and closed-value
-guards.
+The package now admits this identity through the exact `failableinits` opt-in.
+The generated route uses the same indirect optional-result ownership sequence as
+URL's qualified string initializer: inspect the optional tag, copy the payload
+into an owned value, destroy the optional, and close the returned value.
 
-The retained-value gate does not qualify it. Holding 256 returned
-`URLComponents` values grows the Darwin malloc-zone count by 256; closing all
-256 leaves the same 256 blocks live. The corresponding native Swift control
-holds and removes 256 `URLComponents(string:)` values and leaves only a
-small allocator/cache residue (+43 blocks). Close returns no error, so the
-residual is not a test-threshold artifact. The generic optional result
-copy/destroy route is therefore not yet proven for this Foundation value.
+`TestURLComponentsFailableStringOwnership` exercises 3,000 valid and invalid
+strings. Every valid result is non-nil and closed; invalid results are either
+nil or are also closed. The test records Darwin live-block counts before and
+after the loop and fails on growth greater than eight blocks. The focused gate
+passes on the pinned Foundation image.
 
-The identity remains refused. A qualifying implementation needs to explain
-the extra retained storage, then rerun the full differential, some/none,
-same-handle lifetime, withheld-close/recovery, and negative mutation controls.
-Admission based on the matching symbol or on the already qualified URL
-initializer would claim more than the current ownership evidence supports.
+The default census still refuses this row because the package opt-in is
+intentional. The encoding-invalid-characters overload remains refused: its
+separate generic optional ownership measurement is not qualified by this
+route. Admission of the plain initializer does not imply admission of that
+overload or of the remaining URLComponents failable initializers.
