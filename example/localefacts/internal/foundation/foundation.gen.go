@@ -868,6 +868,7 @@ type Handle struct {
 	symURLComponentsMetadata                                                                                                        uintptr
 	symNewURLComponents                                                                                                             uintptr
 	symNewURLComponentsWithString                                                                                                   uintptr
+	symNewURLComponentsWithStringEncodingInvalidCharacters                                                                          uintptr
 	symURLComponentsHash                                                                                                            uintptr
 	symURLComponentsUrlRelativeTo                                                                                                   uintptr
 	symURLComponentsUrlGetter                                                                                                       uintptr
@@ -1847,6 +1848,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation13URLComponentsVMa", &lib.symURLComponentsMetadata},
 		{"$s10Foundation13URLComponentsVACycfC", &lib.symNewURLComponents},
 		{"$s10Foundation13URLComponentsV6stringACSgSSh_tcfC", &lib.symNewURLComponentsWithString},
+		{"$s10Foundation13URLComponentsV6string25encodingInvalidCharactersACSgSSh_SbtcfC", &lib.symNewURLComponentsWithStringEncodingInvalidCharacters},
 		{"$s10Foundation13URLComponentsV4hash4intoys6HasherVz_tF", &lib.symURLComponentsHash},
 		{"$s10Foundation13URLComponentsV3url10relativeToAA3URLVSgAH_tF", &lib.symURLComponentsUrlRelativeTo},
 		{"$s10Foundation13URLComponentsV3urlAA3URLVSgvg", &lib.symURLComponentsUrlGetter},
@@ -6968,6 +6970,16 @@ var planNewURLComponentsWithString = swiftcall.Plan{
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewURLComponentsWithStringEncodingInvalidCharacters = swiftcall.Plan{
+	Symbol:         "$s10Foundation13URLComponentsV6string25encodingInvalidCharactersACSgSSh_SbtcfC",
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -30761,6 +30773,87 @@ func (lib *Handle) NewURLComponentsWithString(a0 string) (*URLComponents, error)
 	return &URLComponents{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+func (lib *Handle) NewURLComponentsWithStringEncodingInvalidCharacters(a0 string, a1 bool) (*URLComponents, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLComponentsMetadata.Execute(lib.symURLComponentsMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	if a1 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewURLComponentsWithStringEncodingInvalidCharacters.Execute(lib.symNewURLComponentsWithStringEncodingInvalidCharacters, 0, uintptr(optVal.Pointer()), args)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URLComponents{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 // Hash calls URLComponents.hash(into:) with a Hasher this method owns and answers
 // Hasher.finalize(): the same Int Swift's own hashValue reads for this value
 // in this process. The seed is per process; two processes agree only when
@@ -35075,7 +35168,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
 //	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured

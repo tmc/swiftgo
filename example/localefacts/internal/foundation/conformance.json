@@ -3584,6 +3584,13 @@
       ]
     },
     {
+      "index": 5085,
+      "identity": "Foundation.URLComponents.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)",
+      "symbols": [
+        "$s10Foundation13URLComponentsV6string25encodingInvalidCharactersACSgSSh_SbtcfC"
+      ]
+    },
+    {
       "index": 5086,
       "identity": "Foundation.URLComponents.url.getter",
       "symbols": [
@@ -47779,16 +47786,6 @@
     {
       "index": 5083,
       "identity": "Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
-      "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5085,
-      "identity": "Foundation.URLComponents.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)",
       "name": "(unnamed init)",
       "reason": "failable-initializer: failable initializer; return representation is unmeasured",
       "receiver_reasons": [
