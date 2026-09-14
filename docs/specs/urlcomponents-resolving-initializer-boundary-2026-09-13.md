@@ -51,3 +51,21 @@ compare native allocation recovery against a Swift control. A direct binding
 must also retain the existing optional-result tag and destroy path. Until
 those controls exist, this declaration is an explicit direct-ABI boundary,
 not a runtime-qualified capability.
+
+## Current generator boundary
+
+At the integrated Foundation census snapshot (`727 accepted / 6009 refused /
+6736 total`), this exact identity remains refused as
+`failable-initializer: failable initializer; return representation is
+unmeasured`. The refusal is produced before emission by
+`Generator.failableInitializerAdmitted`: its parameter contract accepts the
+value-chain scalar/string shapes and an optional of the receiver's own type,
+but rejects a plain resilient nominal parameter. The relevant implementation
+is `swiftgen/bind_receiver.go:321-369`.
+
+The existing `URLComponents.url(relativeTo:)` route does not qualify this
+initializer by analogy. That method takes `Optional<URL>` and has a dedicated
+`@in_guaranteed Optional<URL>` path; this initializer takes a non-optional
+`@in_guaranteed URL` and returns `Optional<URLComponents>`. It therefore needs
+its own identity-level admission and controls rather than widening the existing
+optional-URL method or the string failable initializer.
