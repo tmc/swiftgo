@@ -27,3 +27,43 @@ native differential controls for Unicode and empty strings, directory hints,
 variadic order, throwing parse failures, closed and foreign URL handles, and
 repeated ownership cycles. A name-only opt-in would create an unmeasured generic
 call plan, so all eight remain refused until those contracts are implemented.
+
+## Current ABI audit
+
+A current arm64e SILGen probe confirms that these are generic member entry
+points, not specialized `String` functions. The symbols are:
+
+| Identity family | Symbol | SILGen call shape |
+| --- | --- | --- |
+| `appending(path:)` | `$s10Foundation3URLV9appending4path13directoryHintACx_AC09DirectoryF0OtSyRzlF` | `(@in_guaranteed S, @in_guaranteed URL.DirectoryHint, @in_guaranteed URL) -> @out URL` |
+| `append(path:)` | `$s10Foundation3URLV6append4path13directoryHintyx_AC09DirectoryF0OtSyRzlF` | `(@in_guaranteed S, @in_guaranteed URL.DirectoryHint, @inout URL) -> ()` |
+| `appending(components:)` | `$s10Foundation3URLV9appending10components13directoryHintACxd_AC09DirectoryF0OtSyRzlF` | `(@guaranteed Array<S>, @in_guaranteed URL.DirectoryHint, @in_guaranteed URL) -> @out URL` |
+| `append(components:)` | `$s10Foundation3URLV6append10components13directoryHintyxd_AC09DirectoryF0OtSyRzlF` | `(@guaranteed Array<S>, @in_guaranteed URL.DirectoryHint, @inout URL) -> ()` |
+
+The caller assembly places the explicit `S` value (or the guaranteed
+`Array<S>`) in `x0`, the `DirectoryHint` address in `x1`, the substituted
+`S` metadata in `x2`, and the `StringProtocol` witness in `x3`; the URL
+receiver is the special `self` register `x20`, and an owned `URL` result is
+written through `x8`. The same ordering holds for both mutating and
+nonmutating forms. This establishes the missing call convention, but it does
+not qualify a Go binding.
+
+The current generic binder only admits top-level functions: `substitutionsFor`
+rejects declarations with `ParentType`, and its emitted plan has no receiver
+self placement. Its substituted-value path also refuses `Swift.String` as an
+indirect generic argument, while these members require an `@in_guaranteed S`
+value. A URL-specific adapter would therefore need a member generic plan,
+concrete String storage and keepalive rules, metadata and witness acquisition,
+and the distinct `x20` receiver convention. The `components` pair additionally
+needs a measured `Array<S>` parameter construction and destruction path; the
+existing array measurements cover returned arrays and URLQueryItem arrays, not
+an owned or guaranteed array of an unconstrained witness type.
+
+The four scalar path/component rows consequently remain a HOLD until those
+routes have positive controls for `String` and a second conformer such as
+`Substring`, Unicode and empty values, directory-hint branches, closed and
+foreign receivers, mutation copyback, independent returned URLs, and repeated
+lifetime cycles. The variadic pair requires those controls plus empty, one,
+multiple, and ordering-preserving array cases. A witness-table lookup alone
+would only move the first refusal and would leave the value and receiver ABI
+unmeasured.
