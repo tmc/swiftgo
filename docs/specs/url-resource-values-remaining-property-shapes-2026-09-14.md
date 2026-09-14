@@ -27,6 +27,23 @@ The second result is an optional Objective-C imported nominal and remains in
 the existential/ownership class below. Until the first route is qualified,
 the census ledger retains both exact identities as refused.
 
+The measurement came from this standalone probe compiled with the pinned
+arm64e SDK (`swiftc -emit-silgen -target arm64-apple-macosx26.0`):
+
+```swift
+@inline(never) func paused(_ v: URLResourceValues) -> Bool? {
+  v.ubiquitousItemIsSyncPaused
+}
+@inline(never) func controls(_ v: URLResourceValues)
+  -> NSFileManagerSupportedSyncControls? {
+  v.ubiquitousItemSupportedSyncControls
+}
+```
+
+The generated SIL contains the two Foundation accessor references quoted
+above. This is symbol and convention measurement only; it is not runtime
+qualification and does not change the refusal ledger.
+
 The exact refused identities are:
 
 * `Foundation.URLResourceValues.allValues.getter`
