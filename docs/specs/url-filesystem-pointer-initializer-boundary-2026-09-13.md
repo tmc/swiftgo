@@ -66,3 +66,24 @@ same as the absolute case. The generated SIL call is the symbol and
 convention above, with `UnsafePointer<Int8>`, `Bool`, borrowed optional `URL`,
 and indirect `URL` result in that order. This is native evidence only; it does
 not qualify a Go pointer-lifetime or resilient-result route.
+
+## Re-audit at 6b5d0b7
+
+The current refusal is not evidence that the declaration is generic. The
+classifier's initializer-specific check now ignores angle brackets in
+parameter type spellings (`swiftinterface/swiftinterface.go:1327-1348`), and
+the current detail row (index 4980) records `initializer is ambiguous or
+unsupported`. The row still does not enter the generator: no general
+`UnsafePointer<Int8>` argument lowering exists, and the ordinary initializer
+parameter contract does not admit a raw pointer.
+
+The ABI is sufficiently concrete for a future, explicitly scoped adapter: a
+Go `string` can provide a temporary NUL-terminated byte pointer for the call,
+provided the wrapper keeps that storage alive through the invocation and does
+not expose the pointer after return. That would be a new API-specific route,
+not a claim that arbitrary Swift unsafe pointers are supported. It must first
+be exercised against absolute and relative paths, embedded NUL rejection,
+both directory flags, nil and live bases, closed and foreign bases, missing
+symbol handling, and retained-result recovery. Until those controls and the
+borrowed optional-URL argument contract are implemented, keeping this row
+refused is the measured result.
