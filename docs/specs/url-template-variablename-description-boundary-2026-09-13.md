@@ -27,8 +27,10 @@ heap-backed text; `description` preserved each value and reported UTF-8 sizes
 6, 6, 3, and 220 bytes respectively. These controls establish String result
 and lifetime semantics independently of generated Go.
 
-The native controls above establish the String result semantics independently
-of the generated package. Runtime qualification remains a separate task: the
-generated gate still needs String-result ownership, closed and foreign handles,
-and a negative symbol-target mutant. The getter was admitted as one exact
-identity; this does not admit the remaining Template or Value extension rows.
+The generated gate now compares the same values through the Go wrapper,
+checks a closed value, and runs 256 create/description/close cycles. It also
+zeroes the generated getter symbol and requires the call to fail. A value from
+another handle is rejected when passed through the handle-owned equality route;
+the description accessor itself uses only the value's owning handle. The getter
+was admitted as one exact identity; this does not admit the remaining Template
+or Value extension rows.

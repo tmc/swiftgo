@@ -110,6 +110,19 @@ func TestURLTemplateVariableNameHashGate(t *testing.T) {
 	if err := foreignLib.Close(); err != nil {
 		t.Fatal(err)
 	}
+	for i := 0; i < 256; i++ {
+		v, err := lib.NewURLTemplateVariableName("lifetime")
+		if err != nil {
+			t.Fatalf("lifetime construct %d: %v", i, err)
+		}
+		got, err := v.Description()
+		if err != nil || got != "lifetime" {
+			t.Fatalf("lifetime description %d = %q, %v", i, got, err)
+		}
+		if err := v.Close(); err != nil {
+			t.Fatalf("lifetime close %d: %v", i, err)
+		}
+	}
 
 	savedHash := lib.symURLTemplateVariableNameHashValueGetter
 	lib.symURLTemplateVariableNameHashValueGetter = 0
@@ -117,6 +130,12 @@ func TestURLTemplateVariableNameHashGate(t *testing.T) {
 		t.Fatal("missing hash getter succeeded")
 	}
 	lib.symURLTemplateVariableNameHashValueGetter = savedHash
+	savedDescription := lib.symURLTemplateVariableNameDescriptionGetter
+	lib.symURLTemplateVariableNameDescriptionGetter = 0
+	if _, err := values[0].Description(); err == nil {
+		t.Fatal("missing description getter succeeded")
+	}
+	lib.symURLTemplateVariableNameDescriptionGetter = savedDescription
 
 	if err := lib.Close(); err != nil {
 		t.Fatal(err)
