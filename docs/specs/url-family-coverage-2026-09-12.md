@@ -1,10 +1,10 @@
 # URL family capability coverage
 
-The current Foundation comparison snapshot accepts 216 of 285 tracked URL-family rows, leaving 69 refused. The generated Foundation package accepts 725 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
+The current Foundation comparison snapshot accepts 215 of 285 tracked URL-family rows, leaving 70 refused. The generated Foundation package accepts 725 of 6736 declarations. Qualified and unqualified parent names are grouped together; declaration rows are counted separately from unique identity strings.
 
 | Type | Total rows | Before | After |
 | --- | ---: | ---: | ---: |
-| URL | 122 | 79 | 43 |
+| URL | 122 | 81 | 41 |
 | URLComponents | 45 | 26 | 19 |
 | URLResourceValues | 118 | 108 | 10 |
 
