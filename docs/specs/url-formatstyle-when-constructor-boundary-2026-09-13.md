@@ -1,6 +1,6 @@
 # FormatStyle displayWhen and omitWhen constructor boundary
 
-The four remaining identities are:
+The four remaining identities for the `displayWhen`/`omitWhen` constructor shape are:
 
 ```text
 ComponentDisplayOption.displayWhen(Component, matches: Set<String>)
