@@ -37,3 +37,10 @@ The remaining four-argument route needs component-policy controls, a closed
 option model for `Set<String>`, and a mutant that swaps the nested nominal
 symbol. The admitted two-argument route has its nominal-kind and Bool
 differential controls; the four-argument route remains refused.
+
+The native probe also exercised the constructor's set payload with
+`{"example.com", "世界"}` under both Boolean values. Foundation preserved both
+members and flipped `omitMultiLevelSubdomains` from false to true. Set ordering
+is semantic input data, not a numeric ABI contract; a future Go adapter must
+construct and deduplicate the Swift Set explicitly and compare membership
+rather than relying on iteration order.
