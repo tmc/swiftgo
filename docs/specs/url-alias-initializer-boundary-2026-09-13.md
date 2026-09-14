@@ -37,12 +37,31 @@ results, while the ordinary receiver-initializer route accepts no borrowed
 foreign resilient argument plus imported option-set value. Adding a name-only
 opt-in would therefore emit an unmeasured call plan.
 
+A fresh `swiftc -emit-silgen` probe using
+
+```swift
+@inline(never) func resolve(_ u: URL, _ o: URL.BookmarkResolutionOptions) throws -> URL {
+  try URL(resolvingAliasFileAt: u, options: o)
+}
+```
+
+emits the exact caller convention shown above and references
+`$s10Foundation3URLV20resolvingAliasFileAt7optionsA2Ch_So30NSURLBookmarkResolutionOptionsVtKcfC`.
+
 A native control on the installed SDK resolves `/etc/hosts` successfully for
 option raw values `0`, `256` (`withoutUI`), and `512` (`withoutMounting`),
 returning `/etc/hosts` in each case. This verifies that both the borrowed URL
 and options are semantically live; it does not qualify a Go call. A native
 throwing control must also use a non-alias input and require the Go adapter to
 return the Foundation error without retaining the input after the call.
+
+The observed native output was:
+
+```text
+success raw=0 path=/etc/hosts
+success raw=256 path=/etc/hosts
+success raw=512 path=/etc/hosts
+```
 
 Reaching this identity needs an adapter contract for the option-set raw value,
 same-handle URL validation, borrowed lifetime, throwing error transport, and
