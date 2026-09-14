@@ -40,11 +40,13 @@ An `swiftc -emit-silgen` caller measures the direct convention as:
 The result uses the same indirect optional storage already qualified for
 `URL.init?(string:)`. A native Swift probe compiled with `xcrun swiftc -target arm64-apple-macosx26.0` and run against the pinned SDK exercised absolute URLs, file URLs, relative URLs carrying a base URL, percent escapes, and both Bool values. For a relative `../b?x=2` URL, `false` preserved the relative component string and `true` resolved it to `https://example.com/b?x=2`; absolute and file URLs preserved their component strings. A 2,000-call native loop completed with checksum `34000`; this establishes native semantics and the symbol convention, not a Go ownership qualification.
 
-The remaining boundary is the first parameter: it is a
-borrowed, resilient `Foundation.URL` value supplied by the caller. The
-receiver initializer path currently admits strings, scalars, and an optional
-of the receiver's own type. It has no measured lowering for a foreign
-resilient nominal (`Foundation.URL`) passed by address, so the exact identity
+The remaining boundary is the first parameter: it is a borrowed, resilient
+`Foundation.URL` value supplied by the caller. The receiver initializer path
+currently admits strings, scalars, and an optional of the receiver's own type.
+`Foundation.URL` is a different nominal from the `URLComponents` receiver,
+even though both belong to Foundation; it is not covered by the receiver's
+optional-self rule. The generator therefore has no measured lowering for
+this plain resilient nominal passed by address, and the exact identity
 remains refused rather than being admitted on the strength of its symbol.
 
 Reaching this initializer requires a disjoint ABI slice that passes a live
@@ -62,11 +64,14 @@ not a runtime-qualified capability.
 At the integrated Foundation census snapshot (`728 accepted / 6008 refused /
 6736 total`), this exact identity remains refused as
 `failable-initializer: failable initializer; return representation is
-unmeasured`. The refusal is produced before emission by
-`Generator.failableInitializerAdmitted`: its parameter contract accepts the
-value-chain scalar/string shapes and an optional of the receiver's own type,
-but rejects a plain resilient nominal parameter. The relevant implementation
-is `swiftgen/bind_receiver.go:321-369`.
+unmeasured`. The identity must first be named in
+`Generator.FailableInitializers`, but that list only matches an existing
+declaration. `Generator.failableInitializerAdmitted` then applies the
+measured parameter contract: it accepts the value-chain scalar/string shapes
+and an optional of the receiver's own type, but rejects this plain resilient
+nominal parameter. The function starts at
+`swiftgen/bind_receiver.go:297`; the parameter check is at lines 350-370.
+Adding this identity to `-failableinits` alone therefore cannot admit it.
 
 The existing `URLComponents.url(relativeTo:)` route does not qualify this
 initializer by analogy. That method takes `Optional<URL>` and has a dedicated
