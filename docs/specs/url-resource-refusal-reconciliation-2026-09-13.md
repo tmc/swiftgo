@@ -1,6 +1,6 @@
 # URL resource mutator and bookmark refusal reconciliation
 
-The remaining resource mutator/bookmark rows are seven distinct identities.
+The remaining resource mutator/bookmark rows are eight distinct identities.
 Their census reasons and measured ABI are:
 
 | Identity | census reason | measured ABI / boundary |
@@ -12,6 +12,7 @@ Their census reasons and measured ABI are:
 | `URL.resourceValues(forKeys:fromBookmarkData:)` | Set element URLResourceKey is not one swifthashed can build | `(@guaranteed Set<URLResourceKey>, @guaranteed Data, @thin URL.Type) -> @out Optional<URLResourceValues>`; static metatype and optional resilient result |
 | `URL.init?(resolvingBookmarkData:options:relativeTo:bookmarkDataIsStale:)` | failable initializer return representation is unmeasured | throwing/failable initializer with Data, imported option mask, optional URL, and Bool; optional resilient URL result |
 | `URL.init(resolvingBookmarkData:options:relativeTo:bookmarkDataIsStale:)` | inout Bool storage is unmeasured | throwing initializer with Data, imported option mask, optional URL, and inout Bool; optional resilient URL result |
+| `URL.init(resolvingAliasFileAt:options:)` | initializer is ambiguous or unsupported | `(@in_guaranteed URL, BookmarkResolutionOptions, @thin URL.Type) -> (@out URL, @error any Error)`; borrowed resilient URL, imported option mask, throwing indirect resilient result |
 
 The first two rows have native cache behavior controls in
 `url-resource-method-boundaries-2026-09-13.md`, but they cannot be observed
@@ -33,7 +34,7 @@ cache or SIL controls must not be promoted to generated Go coverage.
 
 ## Census check at the current generated snapshot
 
-The Foundation census still contains these seven identities under the
+The Foundation census still contains these eight identities under the
 resource/bookmark slice, with the reasons in the table above. The related
 `bookmarkData(withContentsOf:)` reader, `writeBookmarkData(_:to:)`, and
 `resourceValues(forKeys:)` rows are accepted separately; their generated
@@ -54,6 +55,16 @@ constructor.
 
 The data-representation initializer is tracked by
 `url-data-representation-initializer-boundary-2026-09-13.md`, not by this
-seven-row slice. It has the same optional-result and borrowed `Data`/optional
+eight-row slice. It has the same optional-result and borrowed `Data`/optional
 URL argument boundary, so the native controls in that document do not qualify
 any bookmark row here.
+
+The alias initializer is included here because it is a bookmark-resolution
+route, but it is not interchangeable with either `resolvingBookmarkData`
+declaration: it takes a borrowed URL rather than bookmark `Data`, returns a
+non-optional URL, and has its own throwing symbol. The exact census identity is
+`Foundation.URL.init(resolvingAliasFileAt: Foundation.URL, options:
+Foundation.URL.BookmarkResolutionOptions)`, refused as `initializer is
+ambiguous or unsupported`. Its native and SIL controls are recorded in
+`url-alias-initializer-boundary-2026-09-13.md`; those controls do not qualify
+the seven Data/resource routes above.
