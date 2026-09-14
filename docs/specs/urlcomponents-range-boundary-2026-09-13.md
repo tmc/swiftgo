@@ -59,6 +59,23 @@ nonnil empty path. Empty query and fragment are nonnil empty ranges, which
 must remain distinct from nil. These are native differential observations,
 not generated-package behavior.
 
+A fresh arm64 native probe also checked a composed scalar and a supplementary
+scalar through both a native Swift `String` and an `NSString`-backed `String`.
+`URLComponents` canonicalized both inputs to the same punycode URL before
+returning the ranges:
+
+```
+https://xn--xample-9ua.xn--tg8h/p?q#f
+scheme 0..<5   host 8..<31   path 31..<33   query 34..<35   fragment 36..<37
+```
+
+The bridged and native cases agreeing here is a useful semantic control, but
+it does not make the returned indexes byte offsets. Canonicalization removed
+the original storage boundary before the accessor result was observed; an
+adapter still has to convert indexes against the exact Swift `String` that
+produced them. The same probe found `mailto:user@example.com` has nil host and
+query ranges, while an empty component has a nonnil empty path range.
+
 The control also needs to cover the storage boundary rather than only native
 ASCII strings. A Swift `String` can be backed by a bridged `NSString`; its
 `String.Index` values are valid only with the originating String's encoding
