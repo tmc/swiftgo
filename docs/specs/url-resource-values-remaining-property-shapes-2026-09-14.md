@@ -53,6 +53,34 @@ would therefore need an explicit nil-only semantic control plus a getter
 symbol mutant; it must not claim full optional-value coverage from the default
 case alone.
 
+The two `NSError?` properties are a separately measured pair within this
+unsupported-property group:
+
+```text
+Foundation.URLResourceValues.ubiquitousItemDownloadingError.getter
+  $s10Foundation17URLResourceValuesV30ubiquitousItemDownloadingErrorSo7NSErrorCSgvg
+  (@in_guaranteed URLResourceValues) -> @owned Optional<NSError>
+Foundation.URLResourceValues.ubiquitousItemUploadingError.getter
+  $s10Foundation17URLResourceValuesV28ubiquitousItemUploadingErrorSo7NSErrorCSgvg
+  (@in_guaranteed URLResourceValues) -> @owned Optional<NSError>
+```
+
+A native probe compiled with the pinned arm64e SDK returned `none` for both
+properties on both `URLResourceValues()` and the values read from `/etc/hosts`
+with the two corresponding resource keys. That is a measured nil control only.
+It does not establish the non-nil object route: no public constructor in this
+API makes an `NSError` value available for either field, and an accidental nil
+return would satisfy the probe.
+
+These accessors return an owned optional Objective-C class pointer from a
+borrowed resilient value receiver. A future admission needs an explicit NSError
+wrapper with retain/release and close behavior, a getter-symbol mutant,
+closed/foreign receiver rejection, and a native non-nil differential obtained
+from a controlled Foundation operation or fixture. It also needs repeated
+getter cycles with held objects and recovery accounting. Until those controls
+exist, these two identities remain refused; the nil probe must not be counted as
+optional NSError coverage.
+
 The exact refused identities are:
 
 * `Foundation.URLResourceValues.allValues.getter`
