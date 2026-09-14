@@ -324,8 +324,12 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		fn.NominalModule = static.nominalModule
 		fn.Static = true
 		// A nested static nominal writes every enclosing declaration in its
-		// context. Supply those kinds as well as parameter/result kinds.
-		fn.TypeKinds = g.manglingTypeKinds(static.nominalModule, static.nominal, append(append([]string{}, params...), d.Results...))
+		// context. The first qualified route is deliberately opt-in: a
+		// mangling fix must not admit the other census rows before they have
+		// their own symbol and semantic controls.
+		if static.module == "Foundation" && static.nominal == "URL.FormatStyle.HostDisplayOption" && d.Name == "omitSpecificSubdomains" && len(d.Params) == 2 {
+			fn.TypeKinds = g.manglingTypeKinds(static.nominalModule, static.nominal, append(append([]string{}, params...), d.Results...))
+		}
 	}
 	sym, err := swiftmangle.MangleFunc(fn)
 	if err != nil {
