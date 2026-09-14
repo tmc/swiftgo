@@ -13,8 +13,11 @@ URLQueryItem._unconditionallyBridgeFromObjectiveC(_: NSURLQueryItem?) -> URLQuer
 NSURLQueryItem._toCustomAnyHashable() -> AnyHashable?
 ```
 
-The current generated census has six refused rows for this slice. Each row
-has the same recorded reason, including the `NSURLQueryItem` extension row:
+The current generated census has six refused rows for this slice. Five rows
+are members of the `URLQueryItem` bridge extension. The sixth is a member of
+the separate `NSURLQueryItem` custom-hashable extension. They are the same
+classifier family, but the recorded extension target in the reason is
+different and must not be collapsed:
 
 ```text
 Foundation.ext:URLQueryItem._getObjectiveCType->any Any.Type
@@ -25,22 +28,29 @@ Foundation.ext:URLQueryItem._unconditionallyBridgeFromObjectiveC:=Foundation.NSU
 Foundation.ext:NSURLQueryItem._toCustomAnyHashable->Swift.AnyHashable?
 ```
 
-For all six, the census reason is exactly:
+The five `URLQueryItem` rows carry exactly:
 
 ```text
 unsupported-shape: member of extension Foundation.URLQueryItem; extension has conformance
 ```
 
-The reason is a shared extension-conformance gate. It does not claim that the
-six declarations have one ABI: the bridge rows below require separate
-ownership, indirect-result, metatype, and existential qualification after
-that shared gate is lifted.
+The `NSURLQueryItem._toCustomAnyHashable` row carries exactly:
+
+```text
+unsupported-shape: member of extension Foundation.NSURLQueryItem; extension has conformance
+```
+
+Both reasons are extension-conformance gates, but they are distinct pinned
+reason strings. The six declarations also do not have one ABI: the bridge rows
+below require separate ownership, indirect-result, metatype, and existential
+qualification after their respective gates are lifted.
 
 This is one classifier class, not six independent URLQueryItem fixes. The
 same exact reason clause covers 640 Foundation identities across 168
-extension targets in the current census. The URLQueryItem bridge rows are
-therefore a useful member of a future shared gate, but their ABI controls
-remain specific to this Objective-C bridge and existential slice.
+extension targets in the current census. The five URLQueryItem bridge rows are
+therefore useful members of a future shared gate, while the NSURLQueryItem
+custom-hashable row belongs to its separate extension target. Their ABI
+controls remain specific to this Objective-C bridge and existential slice.
 
 SIL measures the bridge entry points as follows:
 
