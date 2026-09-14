@@ -174,3 +174,32 @@ payload rules for `Any`, consuming Optional<Dictionary<String, Any>> setter
 ownership, getter result destruction, and repeated held-result recovery
 tests. Until those controls exist, these three identities remain refused
 despite the native dictionary behavior.
+
+## Smallest safe slice
+
+The eight rows form four ABI classes rather than eight independent scalar
+getters. A pinned SILGen probe (`~/tmp/urlresource_unsupported_probe.swift`,
+compiled with `swiftc -emit-silgen -target arm64-apple-macosx26.0`) records the
+following exact conventions:
+
+* `allValues` returns an owned `Dictionary<URLResourceKey, Any>`.
+* `fileResourceIdentifier`, `volumeIdentifier`, and `generationIdentifier`
+  return owned optional Objective-C existential containers.
+* `fileSecurity` returns an owned optional `NSFileSecurity`; its setter takes
+  an owned optional and an `inout URLResourceValues` receiver.
+* `quarantineProperties` returns an owned optional `Dictionary<String, Any>`;
+  its setter has the same consuming optional and `inout` receiver shape.
+* The two ubiquitous error accessors return owned optional `NSError` objects.
+
+The narrowest plausible implementation candidate is `fileSecurity`, because
+it has a concrete class type and no `Any` or existential payload. It still
+cannot be admitted from the current tree: there is no managed
+`NSFileSecurity` wrapper, no native nonnil fixture with copy/retain behavior,
+and no closed/foreign receiver or setter copyback gate. The two dictionary
+rows (`allValues` and `quarantineProperties`) share an `Any` domain whose
+supported values and existential ownership are undefined. The three identifier
+rows require an Objective-C existential wrapper, and the two error rows require
+an owned `NSError` wrapper plus a controlled nonnil fixture. Therefore no
+single row in this eight-row class is presently safe to opt in; a future slice
+must first qualify the corresponding class adapter and include native some/none,
+closed/foreign, mutation where applicable, and repeated lifetime controls.
