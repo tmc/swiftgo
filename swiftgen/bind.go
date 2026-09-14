@@ -323,6 +323,9 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		fn.NominalKind = static.kind
 		fn.NominalModule = static.nominalModule
 		fn.Static = true
+		// A nested static nominal writes every enclosing declaration in its
+		// context. Supply those kinds as well as parameter/result kinds.
+		fn.TypeKinds = g.manglingTypeKinds(static.nominalModule, static.nominal, append(append([]string{}, params...), d.Results...))
 	}
 	sym, err := swiftmangle.MangleFunc(fn)
 	if err != nil {
