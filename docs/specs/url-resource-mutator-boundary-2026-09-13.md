@@ -19,6 +19,18 @@ The measured call is `void (URLResourceKey pointer, swiftself URL inout)`. The
 key is a Clang-imported Foundation object/newtype; the URL is an inout
 resilient value, not the existing managed receiver pointer contract.
 
+The corresponding `setTemporaryResourceValue` declaration resolves to:
+
+```
+$s10Foundation3URLV25setTemporaryResourceValue_6forKeyyyp_So013NSURLResourceH0atF
+```
+
+Its emitted wrapper passes the existential value as a 32-byte indirect
+container, followed by the key pointer and the same `swiftself` inout URL:
+`void (in_guaranteed any Sendable, URLResourceKey pointer, swiftself URL
+inout)`. The existential is therefore a concrete ABI obligation, rather than
+an interchangeable Go interface value.
+
 `setTemporaryResourceValue` adds an `any Sendable` existential argument before
 the same inout URL. That value requires an existential container and object or
 value ownership; it cannot be represented by a Go `any` interface without a
