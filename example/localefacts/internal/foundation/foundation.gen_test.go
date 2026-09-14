@@ -23347,6 +23347,17 @@ func swiftVerifyDateNowDescription() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0 []string, a1 bool) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
 func swiftVerifyAffineTransformIdentityDescription() string {
 	v, err := lib.AffineTransformIdentity()
 	if err != nil {

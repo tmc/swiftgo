@@ -577,6 +577,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				emitValueResultVerifyHelper(&b, bind, property)
 			}
+			if len(properties) == 0 && bindingUsesHashed(bind) {
+				// Hashed ownership balance calls this helper directly even
+				// when the returned resilient value has no scalar witness.
+				emitValueResultCloseVerifyHelper(&b, bind)
+			}
 			continue
 		}
 		switch {
