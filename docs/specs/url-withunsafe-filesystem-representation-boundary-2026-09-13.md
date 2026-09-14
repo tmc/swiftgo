@@ -76,3 +76,35 @@ This receipt strengthens the native semantics, but does not qualify an
 admission: a Go route still needs a fixed result specialization, thrown-error
 transport, nil/non-nil and post-callback lifetime controls, and closed/foreign
 receiver behavior.
+
+## Generator admission audit (2026-09-13)
+
+The current refusal is also enforced before emission. `substitutionsFor` in
+`swiftgen/generic.go:69-83` accepts substitutions only for a top-level
+function. `withUnsafeFileSystemRepresentation` is a receiver member, so a
+`-substitutions` entry cannot reach the generic binder. Extending that filter
+alone would still be insufficient: the generated call would need to construct
+a nonescaping substituted closure, pass its indirect result storage, transport
+the `@error any Error` result, and keep the borrowed pointer confined to the
+callback. The ordinary substituted-value emitter only emits an indirect value
+argument (`swiftgen/emit_shape.go:921-937`); it has no closure-result adapter.
+
+The current census records the exact identity as
+`Foundation.URL.withUnsafeFileSystemRepresentation:=(Swift.UnsafePointer<Swift.Int8>?) throws -> ResultType#false->ResultType`,
+with reason `generic: generic signature`. A current `swiftc -emit-silgen`
+probe is retained at
+`~/tmp/swiftgo-url-generic-audit-20260913/probe.sil`; it specializes the same
+symbol once for `String` and once for `Int`. Both calls use
+`(@guaranteed @noescape @callee_guaranteed @substituted <τ>
+(Optional<UnsafePointer<Int8>>) -> (@out τ, @error any Error),
+@in_guaranteed URL) -> (@out τ, @error any Error)`. The probe copies the
+pointer before the closure returns and therefore establishes callback-scoped
+copying only. It does not establish a Go binding, pointer retention, closed or
+foreign receiver semantics, or thrown-error transport.
+
+Consequently no name-only opt-in is justified. A future implementation must
+name one fixed result specialization and add native controls for file,
+non-file, relative, nil-pointer, embedded-NUL, throwing, closed, foreign, and
+repeated-lifetime cases, including a negative control that retains the pointer
+after callback return. Until those controls exist, this row remains a measured
+boundary rather than an admission.
