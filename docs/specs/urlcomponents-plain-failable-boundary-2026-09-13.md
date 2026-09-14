@@ -29,8 +29,9 @@ into an owned value, destroy the optional, and close the returned value.
 strings. Every valid result is non-nil and closed; invalid results are either
 nil or are also closed. It then holds 256 valid results simultaneously, records
 the retained allocation, closes every value, and verifies that the allocator
-returns to its baseline. The test records Darwin live-block counts before and
-after both phases and fails on residual growth greater than eight blocks. The
+returns to its baseline. The test records Darwin live-block counts before and after both phases, requires
+a retained-result signal while 256 values are held, and fails on residual growth
+greater than eight blocks. The
 focused gate passes on the pinned Foundation image.
 
 The default census still refuses this row because the package opt-in is

@@ -49,8 +49,12 @@ func TestURLComponentsFailableStringOwnership(t *testing.T) {
 		}
 		held = append(held, v)
 	}
-	if _, err := swiftgen.LiveBlocks(); err != nil {
+	heldBlocks, err := swiftgen.LiveBlocks()
+	if err != nil {
 		t.Fatal(err)
+	}
+	if delta := heldBlocks - before; delta < 128 {
+		t.Fatalf("holding 256 results grew live blocks by %d; want a retained-result signal", delta)
 	}
 	for _, v := range held {
 		if err := v.Close(); err != nil {
