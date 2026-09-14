@@ -17,20 +17,27 @@ inside an extension. The remaining rows below therefore still need their own
 accessor or constructor qualification; they are not evidence that the
 VariableName target is unresolved.
 
-Four rows carry this missing-target reason: the Template failable String
-initializer and the Value text, list, and associative-list members. The
-VariableName description now resolves and is accepted after `7473db1`; the
-Template and Value description accessors remain unmeasured for their own
-accessor path. Three additional Value literal
-initializers are refused separately because the extension has conformance.
-The failable initializer therefore cannot be admitted by the failable-initializer
-opt-in while its extension target remains unresolved.
+Three rows carry this missing-target reason: the Template failable String
+initializer and the Value `list` and `associativeList` members. `Value.text`
+is now accepted as its own measured factory, and the VariableName description
+now resolves and is accepted after `7473db1`. The Template description remains
+an unmeasured property because it has no owned construction path; the Value
+description is accepted through `Value.text`. Three additional Value literal
+initializers are refused separately because the extension has conformance. The
+Template failable initializer therefore cannot be admitted by the
+failable-initializer opt-in while its extension target remains unresolved.
 
-Direct SIL remains callable for the individual operations. For example,
-`Value.text` is a static constructor returning an indirect resilient Value,
-and `Value.description` returns an owned String from a borrowed Value. Native
-String controls pass, but they do not establish the missing declaration model,
-receiver ownership, or generated closed/foreign/lifetime controls.
+Direct SIL remains callable for the individual operations. The pinned SDK
+emits `URL.Template.init(_:)` as
+`(@owned String, @thin URL.Template.Type) -> @out Optional<URL.Template>` and
+`URL.Template.description` as
+`(@in_guaranteed URL.Template) -> @owned String`. Native calls accepted empty,
+ordinary placeholder, embedded-NUL, and malformed-brace inputs, with the last
+two normalizing to `literal%00tail` and `%7Bbad`. Those observations do not
+establish the missing declaration model, optional-result ownership, or
+generated closed/foreign/lifetime controls. `Value.text` is a separate static
+constructor returning an indirect resilient Value, and its owned description
+route is already qualified.
 
 The relevant blast radius is the missing-target class: 553 Foundation rows
 across 126 extension targets, including 93 nested targets covering 409 rows.

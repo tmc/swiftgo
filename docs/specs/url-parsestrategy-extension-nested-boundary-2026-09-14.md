@@ -1,6 +1,6 @@
 # URL.ParseStrategy nested extension boundary
 
-The current census contains three extension-scope identities whose receiver
+The current census contains six extension-scope identities whose receiver
 belongs to `Foundation.URL.ParseStrategy`:
 
 ```text
@@ -10,9 +10,12 @@ Foundation.ext:URL.ParseStrategy.==:
   a=Foundation.URL.ParseStrategy.ComponentParseStrategy<Component>#false:
   b=Foundation.URL.ParseStrategy.ComponentParseStrategy<Component>#false
   ->Swift.Bool
+Foundation.ext:URL.ParseStrategy.encode:to=any Swift.Encoder#false
+Foundation.ext:URL.ParseStrategy.hash:into=Swift.Hasher#true
+Foundation.ext:URL.ParseStrategy.init(from: any Swift.Decoder)
 ```
 
-All three are refused with the exact reason
+All six are refused with the exact reason
 `unsupported-shape: member of extension Foundation.URL.ParseStrategy; nested
 extension`. This is the nested-extension classifier boundary. It is separate
 from the type-scope `URL.ParseStrategy.hashValue.getter` and `URL.ParseStrategy.==`
@@ -21,9 +24,11 @@ rows, whose reasons are property-accessor and identifier naming respectively.
 `ComponentParseStrategy<Component>` is also recorded as a non-function
 extension declaration (`not a function; only functions are bound`), so it is
 not an admitted constructor or a usable receiver wrapper. The generated
-package contains no symbol plan for any of these three extension-scope rows.
-Consequently there is no safe receiver path to qualify by calling the
-description or hash getter, or by comparing two values. The existing
+package contains no symbol plan for any of these six extension-scope rows.
+The direct type-scope hash and equality symbols are separate routes and do
+not qualify these extension identities. Consequently there is no safe
+receiver path to qualify by calling the description or hash getter, comparing
+two values, or entering the Codable pair. The existing
 `URL.ParseStrategy` constructor itself remains refused: it requires eight
 nested `ComponentParseStrategy<String|Int>` values and a complete resilient
 value and ownership contract.
