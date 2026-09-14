@@ -20,9 +20,11 @@ The eight-property URL gate now requires the entire expected set and rejects mis
 
 `URL.init?(string:)`, its encoding-invalid-characters overload, and
 `URL.init?(string:relativeTo:)` are qualified with native some/none,
-ownership, closed/foreign-base, and mutation controls. The URLComponents
-failable initializers remain refused: their generic Optional copy/destroy path
-leaves retained results after close. The separate non-failable
+ownership, closed/foreign-base, and mutation controls. The two qualified URLComponents string failable initializers are admitted
+under explicit package opt-ins with balanced and retained-result controls. The
+URLComponents URL-based failable initializer remains refused: its borrowed
+foreign URL argument and generic Optional copy/destroy path are not measured.
+The separate non-failable
 `fileURLWithPath` initializers retain their 12 path/directory/base comparisons
 and three invalid-wrapper guards.
 
