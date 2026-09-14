@@ -60,3 +60,15 @@ relative + base, false/true:      https://example.com/child
 The control demonstrates that the Bool and optional base are semantically
 observable; it does not qualify a Go call across the unsupported Data and
 optional-URL argument shapes.
+
+## Native control measured 2026-09-14
+
+For `URL(fileURLWithPath: "/tmp/example").dataRepresentation`, the native
+initializer returned `file:///tmp/example` for both `isAbsolute == false` and
+`isAbsolute == true`. Empty `Data` returned `nil` for both Boolean arms.
+Four malformed bytes (`00 01 ff 00`) produced a percent-escaped URL rather
+than `nil`, so malformed input is not a general invalidity oracle. Holding
+256 successful results simultaneously preserved the expected URL in every
+result. These observations complement the SIL convention above but do not
+remove the borrowed `Data`, optional URL, and optional resilient result
+ownership requirements.

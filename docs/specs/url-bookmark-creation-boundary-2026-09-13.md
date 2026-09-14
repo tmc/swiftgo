@@ -70,3 +70,20 @@ following in one package:
 
 The direct Data, optional Set, and optional URL recipes are evidence for their
 individual shapes only. They do not qualify this composed method.
+
+## Native route used by the controls
+
+The bookmark bytes used by the resolver controls above were produced by this
+native call with a real file URL:
+
+```swift
+let data = try target.bookmarkData(
+  options: .suitableForBookmarkFile,
+  includingResourceValuesForKeys: [.fileSizeKey],
+  relativeTo: nil)
+```
+
+That call returned 868 bytes on the pinned SDK. It is a semantic oracle for
+the resolver's success and failure cases, not evidence that the Go binding
+can yet compose the throwing `Data` result, optional `Set<URLResourceKey>`,
+and optional relative `URL` argument.
