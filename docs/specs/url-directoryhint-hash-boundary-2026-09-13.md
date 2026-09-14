@@ -33,3 +33,39 @@ native equality/hash controls over all four cases, SDK/layout drift checks,
 retained-value recovery, and a negative control that substitutes a raw integer
 for the enum. Until then, the measured layout and getter symbol remain
 diagnostic boundary evidence, not admission evidence.
+
+## 2026-09-14 audit
+
+The pinned arm64e Foundation interface declares `DirectoryHint` at line 16547
+as a resilient nested enum with exactly the four cases above. `Equatable` and
+`Hashable` are separate extension conformances at lines 22059-22061; there is
+no `RawRepresentable` declaration or `rawValue` member for this type. The
+interface therefore supplies case names but no integer construction contract.
+
+A fresh `swiftc -emit-sil -O -enable-library-evolution` probe measured both
+refused symbols independently:
+
+```text
+$s10Foundation3URLV13DirectoryHintO4hash4intoys6HasherVz_tF
+  (@inout Swift.Hasher, @in_guaranteed Foundation.URL.DirectoryHint) -> ()
+$s10Foundation3URLV13DirectoryHintO9hashValueSivg
+  (@in_guaranteed Foundation.URL.DirectoryHint) -> Swift.Int
+```
+
+The native probe constructed each of the four cases, called both hashing
+routes, and observed that `hashValue` and `Hasher.finalize()` agreed for each
+case in that process. The resulting integers changed between processes, as
+Swift's `Hasher` is seeded; they are not stable serialization values. The
+probe also measured `MemoryLayout<URL.DirectoryHint>` as 1/1/1 (size/stride/
+alignment), which is a diagnostic observation of this SDK build rather than a
+Go ABI promise.
+
+This confirms that `hash(into:)` and `hashValue` are distinct refused rows,
+with distinct call conventions and different census reasons. It does not
+make either row a constructor or representation witness. The four enum case
+expressions are usable only inside Swift source; an adapter still needs an
+explicit checked Go representation, case constructors, and semantic controls
+for equality and both hash routes. The nested `Component` raw-value family is
+documented separately in `url-formatstyle-component-rawvalue-boundary-2026-09-13.md`;
+its `init?(rawValue:)` and `rawValue` getter must not be treated as a
+DirectoryHint raw-value route.
