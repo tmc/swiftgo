@@ -45,7 +45,9 @@ positive/negative URL and Bool differential rows, nil and foreign/closed URL
 guards (nil must be rejected because the Swift parameter is not optional), and
 a repeated ownership control that holds returned components while retaining
 the input URL. The current receiver argument emitter has no branch for a
-non-optional nominal pointer, so adding the identity to `-failableinits` alone
-would generate a constructor with no argument word and would be unsafe. The
-current census refusal remains correct until that lowering and its controls
-are implemented.
+non-optional nominal pointer, and the failable parameter contract rejects
+`Foundation.URL` before emission. Adding the identity to `-failableinits` is
+therefore necessary but not sufficient: the parameter contract and receiver
+argument emitter must both grow a measured non-optional nominal-pointer path.
+The current census refusal remains correct until that lowering and its
+controls are implemented.
