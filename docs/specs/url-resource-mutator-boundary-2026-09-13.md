@@ -31,3 +31,29 @@ against Swift, verify writeback after receiver close, reject foreign/closed
 receivers, and measure retained key/value ownership over repeated cycles.
 Until mutable resilient URL storage and the existential adapter are measured,
 these mutators remain refused.
+
+## Native semantic control
+
+The following control was compiled with the pinned SDK using
+`xcrun swiftc -target arm64-apple-macosx26.0` and run against the host
+Foundation. It uses the exact `URLResourceKey` spelling passed to both
+mutators and reads the value back through `resourceValues(forKeys:)`:
+
+```text
+initial=nil
+after-set=hello
+after-remove=nil
+after-reset=world
+after-remove-all=nil
+missing-set=missing
+missing-remove=nil
+```
+
+The first five rows use `/etc/hosts`. The last two use a nonexistent path.
+They establish the mutation oracle for both `removeCachedResourceValue` and
+`setTemporaryResourceValue`, including the missing-path behavior, but they do
+not establish a Go admission: the control still constructs the key and the
+`String` Sendable existential entirely in Swift and uses a native resilient
+`URL` variable. A qualifying generated test must reproduce these rows through
+the same Go-owned URL storage, then add closed/foreign-receiver rejection and
+retained key/value lifetime controls.
