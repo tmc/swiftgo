@@ -70,4 +70,4 @@ non-optional URL, and has its own throwing symbol. The exact census identity is
 Foundation.URL.BookmarkResolutionOptions)`, refused as `initializer is
 ambiguous or unsupported`. Its native and SIL controls are recorded in
 `url-alias-initializer-boundary-2026-09-13.md`; those controls do not qualify
-the eight Data/resource routes above.
+the seven Data/resource routes above.
