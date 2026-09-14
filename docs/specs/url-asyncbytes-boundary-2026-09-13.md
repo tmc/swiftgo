@@ -41,6 +41,30 @@ $s10Foundation3URLV10AsyncBytesV04makeC8IteratorAE0cF0VyF
 $s10Foundation3URLV10AsyncBytesV0C8IteratorV4nexts5UInt8VSgyYaKF
 ```
 
+For the selected identity
+`Foundation.URL.AsyncBytes.AsyncIterator.next->Swift.UInt8?`, a wrapper
+compiled with `swiftc -emit-silgen` makes the writeback contract explicit:
+
+```text
+sil @$s4main8callNextys5UInt8VSg10Foundation3URLV10AsyncBytesV0G8IteratorVzYaKF
+  @convention(thin) @async
+  (@inout URL.AsyncBytes.AsyncIterator) -> (Optional<UInt8>, @error any Error)
+  begin_access [modify] %iterator
+  function_ref URL.AsyncBytes.AsyncIterator.next()
+  try_apply ... normal ... error ...
+  end_access %iterator
+```
+
+The direct method symbol is serialized by the SDK with the same convention.
+This is a caller-owned mutable iterator crossing a suspension point: the
+binding must keep the iterator storage valid until either the value or error
+continuation performs writeback. `swiftcall.AsyncPlan` currently measures
+neither an `@inout` async argument nor an `Optional<UInt8>` result, and its
+completion path has no cancellation or continuation-lifetime hook. The census
+reason `frozen receiver` therefore does not establish a usable direct route;
+the receiver's separate inheritance/conformance reason and this ABI boundary
+remain unresolved.
+
 This is an adapter boundary rather than a direct receiver binding. Both
 getters answer resilient values through indirect results. `lines` is declared
 on the generic `AsyncSequence` extension where `Element == UInt8`, and its

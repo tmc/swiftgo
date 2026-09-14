@@ -4,6 +4,16 @@ Generated from `conformance.json` at Foundation census 728 accepted / 6008 refus
 
 Tracked rows: 180
 
+Async iterator audit (2026-09-14): the exact row
+`Foundation.URL.AsyncBytes.AsyncIterator.next->Swift.UInt8?` has a native
+SIL shape of `@async (@inout URL.AsyncBytes.AsyncIterator) ->
+(Optional<UInt8>, @error any Error)`. The recorded census reason is
+`frozen receiver`; the receiver detail also records inheritance/conformance.
+This row remains refused because the current async runtime has no measured
+iterator writeback across suspension, optional-result decoding, or cancellation
+continuation. The row is therefore documented as a refusal, not treated as a
+runtime-qualified async capability.
+
 | Identity | Census reason |
 | --- | --- |
 | `Foundation.URL.AsyncBytes` | not a function; only functions are bound |
