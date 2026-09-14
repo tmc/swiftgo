@@ -1,11 +1,10 @@
 # URL.Template description boundary
 
-Three description getters are refused under the same extension-target reason:
+Two description getters remain refused under the extension-target boundary:
 
 ```text
 Foundation.ext:URL.Template.description.getter
 Foundation.ext:URL.Template.Value.description.getter
-Foundation.ext:URL.Template.VariableName.description.getter
 ```
 
 Their refusal is `unsupported-shape: member of extension Foundation.URL.Template;
@@ -38,7 +37,8 @@ symbol-target control. Until the extension target is resolved and the
 constructor's optional result is qualified, the direct getter remains refused
 despite its measurable String result ABI.
 
-`URL.Template.VariableName` is a narrower follow-up candidate: its
-`init(_: Swift.String)` and `hashValue` identities are already accepted, so
-only extension-target resolution is missing for its description getter. The
-`Value` and `Template` receivers still need their own construction paths.
+`URL.Template.VariableName.description` is now accepted after the nested
+extension-target resolver was taught to use its qualified nominal path. Its
+runtime String-result and receiver-lifetime controls remain a separate
+qualification task. The `Value` and `Template` receivers still need their own
+construction paths.

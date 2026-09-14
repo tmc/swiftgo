@@ -35,7 +35,7 @@ lowering. The existing raw-value boundary records the required invalid-value,
 optional-result, and layout controls; this audit adds the observed
 case-to-description mapping.
 
-## VariableName has a usable native constructor, but not a complete route
+## VariableName has a usable native constructor and an admitted description route
 
 The direct native routes measured by `swiftc -emit-silgen` are:
 
@@ -52,8 +52,9 @@ $s10Foundation3URLV8TemplateV12VariableNameV2eeoiySbAG_AGtFZ
 ```
 
 The interface declares `init(_ key: Swift.String)` and the census accepts
-the constructor and `hashValue` identity. `description` and `==` remain
-separate refused identities. Native construction using ASCII, Unicode (`世界`), an
+the constructor, `hashValue`, and `description` identities after nested
+extension-target resolution. `==` remains a separate refused identity. Native
+construction using ASCII, Unicode (`世界`), an
 embedded NUL, and a 220-byte string showed exact `String` round trips,
 `description` equality, and equality with a separately constructed copy. Hash
 values were stable for repeated reads in one process; they are process-seeded
@@ -92,10 +93,11 @@ The current refusal ledger and the existing per-identity Template, Value, and
 VariableName boundary specifications remain the source of truth for these
 rows. No generator or census change is made by this audit.
 
-## VariableName description: one exact unresolved extension identity
+## VariableName description: resolved by its qualified nested path
 
-The remaining description row is the extension-scope identity
-`Foundation.ext:URL.Template.VariableName.description.getter`. The pinned
+The extension-scope identity
+`Foundation.ext:URL.Template.VariableName.description.getter` is now accepted
+because the resolver records the qualified nested nominal path. The pinned
 interface puts `VariableName` inside `extension Foundation.URL.Template` and
 then declares its `CustomStringConvertible` conformance in a second extension
 (`arm64e-apple-macos.swiftinterface:16871-16889`). Its direct getter symbol is
@@ -106,21 +108,14 @@ SILGen shape
 (@in_guaranteed URL.Template.VariableName) -> @owned Swift.String
 ```
 
-The census records the exact refusal as
-`unsupported-shape: member of extension Foundation.URL.Template.VariableName;
-extension target is missing or ambiguous`. This is distinct from the accepted
-constructor and `hashValue` rows on the same nominal, and from the naming
-refusal on its `==` row. The existing extension resolver cannot infer a
-qualified nested extension target from a spelling alone: its nominal table is
-populated from top-level declarations, while the nested path must be resolved
-through each public, non-generic enclosing declaration. Treating the accepted
-constructor as proof that the description getter is callable would therefore
-mix two census identities and overclaim coverage.
+The accepted census row is distinct from the accepted constructor and
+`hashValue` rows on the same nominal, and from the naming refusal on its `==`
+row. The resolver now records the qualified nested path while retaining the
+separate nested-extension refusal for declarations that are actually nested
+inside an extension.
 
-A future narrow admission can reuse the existing `URLTemplateVariableName`
-owned wrapper, but it must first prove extension-target resolution for this
-qualified identity, then compare the returned String for ASCII, Unicode,
-embedded-NUL, and long inputs. The gate also needs closed and foreign receiver
-errors, a wrong-symbol mutant, repeated construct/get/close cycles, and a
-borrowed-result lifetime control. Until those controls exist, this row remains
-an exact boundary rather than a generator opt-in.
+The generated route can reuse the existing `URLTemplateVariableName` owned
+wrapper, but runtime qualification still needs a differential gate comparing
+the returned String for ASCII, Unicode, embedded-NUL, and long inputs. The
+gate also needs closed and foreign receiver errors, a wrong-symbol mutant,
+repeated construct/get/close cycles, and a borrowed-result lifetime control.

@@ -7,17 +7,21 @@ unsupported-shape: member of extension Foundation.URL.Template;
 extension target is missing or ambiguous
 ```
 
-They do not take the parser's `ExtensionNested` path. `ResolveExtensionProvenance`
-checks that path first; these declarations continue to the nominal lookup,
-where `matches := n[d.ExtensionNominal]` is empty. The nominal table `n` is
-currently populated from top-level nominal declarations, so nested
-`URL.Template`, `URL.Template.Value`, and `URL.Template.VariableName` targets
-are absent from it. The blocker is nominal-table population, before mangling
-context or receiver ownership.
+They do not take the parser's `ExtensionNested` path. Before `7473db1`,
+`ResolveExtensionProvenance` continued to a nominal lookup where
+`matches := n[d.ExtensionNominal]` was empty: the nominal table contained only
+top-level declarations, so nested `URL.Template` paths were absent. The
+resolver now records qualified nested nominal paths while retaining the
+separate `ExtensionNested` refusal for declarations that are actually nested
+inside an extension. The remaining rows below therefore still need their own
+accessor or constructor qualification; they are not evidence that the
+VariableName target is unresolved.
 
-Seven rows carry this missing-target reason: the Template failable String
-initializer, Template and VariableName descriptions, and the Value text, list,
-associative-list, and description members. Three additional Value literal
+Four rows carry this missing-target reason: the Template failable String
+initializer and the Value text, list, and associative-list members. The
+VariableName description now resolves and is accepted after `7473db1`; the
+Template and Value description accessors remain unmeasured for their own
+accessor path. Three additional Value literal
 initializers are refused separately because the extension has conformance.
 The failable initializer therefore cannot be admitted by the failable-initializer
 opt-in while its extension target remains unresolved.
