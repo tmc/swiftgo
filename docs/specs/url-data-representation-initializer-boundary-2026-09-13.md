@@ -106,7 +106,7 @@ wrong-word and released/foreign-handle mutants. Until those controls are
 present in the generated package, this exact row remains a boundary and must
 not be admitted merely because the native initializer is callable.
 
-## Re-audit at `36f8125`
+## Re-audit at `79de97df`
 
 The current generated package still has no constructor for this identity, and
 `example/localefacts/internal/foundation/conformance.json` records it at index
