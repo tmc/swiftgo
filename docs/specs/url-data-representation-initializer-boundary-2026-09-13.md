@@ -105,3 +105,30 @@ bases, hold 256 results, run repeated create/close cycles, and include
 wrong-word and released/foreign-handle mutants. Until those controls are
 present in the generated package, this exact row remains a boundary and must
 not be admitted merely because the native initializer is callable.
+
+## Re-audit at `36f8125`
+
+The current generated package still has no constructor for this identity, and
+`example/localefacts/internal/foundation/conformance.json` records it at index
+4976 with the same refusal:
+
+```text
+failable-initializer: failable initializer; return representation is unmeasured
+```
+
+The ABI remains the one measured by `swiftc`:
+
+```text
+(@guaranteed Foundation.Data,
+ @in_guaranteed Optional<Foundation.URL>,
+ Swift.Bool,
+ @thin Foundation.URL.Type) -> @out Optional<URL>
+```
+
+The existing `Data` value wrapper is sufficient for data results and property
+access, but it is not a measured receiver-initializer argument route. Likewise,
+the existing optional-URL initializer path is deliberately limited to an
+optional of the initializer's own receiver type; widening it to an arbitrary
+borrowed `Foundation.Data` plus `Foundation.URL?` would need a separate copy,
+temporary construction, and destruction contract. No safe admission follows
+from the existing `URL?` route, so this row remains an explicit boundary.
