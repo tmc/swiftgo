@@ -214,6 +214,7 @@ type Handle struct {
 	symOwnedMetadataByteCountFormatStyleUnits                                                                                       uintptr
 	symOwnedMetadataCalendar                                                                                                        uintptr
 	symOwnedMetadataCalendarRecurrenceRuleEnd                                                                                       uintptr
+	symCalendarRecurrenceRuleEndDescriptionGetter                                                                                   uintptr
 	symCalendarRecurrenceRuleEndOccurrencesGetter                                                                                   uintptr
 	symOwnedMetadataCharacterSet                                                                                                    uintptr
 	symOwnedMetadataCocoaErrorCode                                                                                                  uintptr
@@ -1048,6 +1049,7 @@ type Handle struct {
 	symURLTemplateVariableNameMetadata                                                                                              uintptr
 	symURLTemplateVariableNameInit                                                                                                  uintptr
 	symURLTemplateVariableNameHashValueGetter                                                                                       uintptr
+	symURLTemplateVariableNameDescriptionGetter                                                                                     uintptr
 	symUUIDMetadata                                                                                                                 uintptr
 	symUUIDInit                                                                                                                     uintptr
 	symUUIDHash                                                                                                                     uintptr
@@ -1194,6 +1196,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation20ByteCountFormatStyleV5UnitsVMa", &lib.symOwnedMetadataByteCountFormatStyleUnits},
 		{"$s10Foundation8CalendarVMa", &lib.symOwnedMetadataCalendar},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndVMa", &lib.symOwnedMetadataCalendarRecurrenceRuleEnd},
+		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndV11descriptionSSvg", &lib.symCalendarRecurrenceRuleEndDescriptionGetter},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndV11occurrencesSiSgvg", &lib.symCalendarRecurrenceRuleEndOccurrencesGetter},
 		{"$s10Foundation12CharacterSetVMa", &lib.symOwnedMetadataCharacterSet},
 		{"$s10Foundation10CocoaErrorV4CodeVMa", &lib.symOwnedMetadataCocoaErrorCode},
@@ -2028,6 +2031,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV8TemplateV12VariableNameVMa", &lib.symURLTemplateVariableNameMetadata},
 		{"$s10Foundation3URLV8TemplateV12VariableNameVyAGSScfC", &lib.symURLTemplateVariableNameInit},
 		{"$s10Foundation3URLV8TemplateV12VariableNameV9hashValueSivg", &lib.symURLTemplateVariableNameHashValueGetter},
+		{"$s10Foundation3URLV8TemplateV12VariableNameV11descriptionSSvg", &lib.symURLTemplateVariableNameDescriptionGetter},
 		{"$s10Foundation4UUIDVMa", &lib.symUUIDMetadata},
 		{"$s10Foundation4UUIDVACycfC", &lib.symUUIDInit},
 		{"$s10Foundation4UUIDV4hash4intoys6HasherVz_tF", &lib.symUUIDHash},
@@ -2477,6 +2481,12 @@ var planOwnedMetadataCalendar = swiftcall.Plan{
 var planOwnedMetadataCalendarRecurrenceRuleEnd = swiftcall.Plan{
 	Symbol: "$s10Foundation8CalendarV14RecurrenceRuleV3EndVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planCalendarRecurrenceRuleEndDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8CalendarV14RecurrenceRuleV3EndV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
 var planCalendarRecurrenceRuleEndOccurrencesGetter = swiftcall.Plan{
@@ -8186,6 +8196,12 @@ var planURLTemplateVariableNameHashValueGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLTemplateVariableNameDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8TemplateV12VariableNameV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planUUIDMetadata = swiftcall.Plan{
 	Symbol: "$s10Foundation4UUIDVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -8889,6 +8905,27 @@ func (v *CalendarRecurrenceRuleEnd) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads Calendar.RecurrenceRule.End.description from this value's own storage.
+func (v *CalendarRecurrenceRuleEnd) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planCalendarRecurrenceRuleEndDescriptionGetter.Execute(v.lib.symCalendarRecurrenceRuleEndDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
 }
 
 // Occurrences reads Calendar.RecurrenceRule.End.occurrences from this value's own storage.
@@ -34834,6 +34871,26 @@ func (v *URLTemplateVariableName) HashValue() (int, error) {
 	return int(result.R1), nil
 }
 
+func (v *URLTemplateVariableName) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLTemplateVariableNameDescriptionGetter.Execute(v.lib.symURLTemplateVariableNameDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
 // Close ends this value's life, exactly once. Destruction is the one
 // operation exempt from the generation check every other method makes:
 // a value whose handle was closed first still owns a live Swift object,
@@ -38063,59 +38120,58 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unsupported-shape: member of extension Foundation.AttributedString.Runs.Run; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.AttributedString.Runs; extension target is missing or ambiguous
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
+//	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unsupported-shape: member of extension Foundation.AttributedStringKey; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
-//	description: unsupported-shape: member of extension Foundation.Calendar.RecurrenceRule.End; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Foundation.Measurement; extension target is generic
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ExpressionEvaluate; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.PredicateEvaluate; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension target is missing or ambiguous
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension target is generic
+//	description: unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension target is generic
 //	description: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	description: unsupported-shape: member of extension Foundation.URL.ParseStrategy; nested extension
-//	description: unsupported-shape: member of extension Foundation.URL.Template.Value; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.URL.Template.VariableName; extension target is missing or ambiguous
-//	description: unsupported-shape: member of extension Foundation.URL.Template; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
 //	description: unsupported-shape: member of extension Swift.String.Encoding; extension target is foreign module
 //	determination: unsupported property type

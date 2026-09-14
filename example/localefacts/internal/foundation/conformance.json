@@ -3859,6 +3859,13 @@
       ]
     },
     {
+      "index": 5168,
+      "identity": "Foundation.ext:URL.Template.VariableName.description.getter",
+      "symbols": [
+        "$s10Foundation3URLV8TemplateV12VariableNameV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 5205,
       "identity": "Foundation.Date.timeIntervalBetween1970AndReferenceDate.getter",
       "symbols": [
@@ -11202,9 +11209,9 @@
       "index": 712,
       "identity": "Foundation.ext:AttributedString.Runs.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.AttributedString.Runs; extension target is missing or ambiguous",
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.AttributedString.Runs; extension target is missing or ambiguous"
+        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
@@ -11868,9 +11875,9 @@
       "index": 786,
       "identity": "Foundation.ext:AttributedString.Runs.Run.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.AttributedString.Runs.Run; extension target is missing or ambiguous",
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.AttributedString.Runs.Run; extension target is missing or ambiguous"
+        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
@@ -16752,9 +16759,9 @@
       "index": 1345,
       "identity": "Foundation.ext:Calendar.RecurrenceRule.End.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.Calendar.RecurrenceRule.End; extension target is missing or ambiguous",
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.Calendar.RecurrenceRule.End; extension target is missing or ambiguous"
+        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
@@ -30796,9 +30803,9 @@
       "index": 2999,
       "identity": "Foundation.ext:PredicateExpressions.SequenceMaximum.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMaximum; extension target is generic"
       ]
     },
     {
@@ -30868,9 +30875,9 @@
       "index": 3007,
       "identity": "Foundation.ext:PredicateExpressions.SequenceMinimum.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceMinimum; extension target is generic"
       ]
     },
     {
@@ -31018,9 +31025,9 @@
       "index": 3023,
       "identity": "Foundation.ext:PredicateExpressions.Arithmetic.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Arithmetic; extension target is generic"
       ]
     },
     {
@@ -31099,9 +31106,9 @@
       "index": 3032,
       "identity": "Foundation.ext:PredicateExpressions.CollectionIndexSubscript.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionIndexSubscript; extension target is generic"
       ]
     },
     {
@@ -31180,9 +31187,9 @@
       "index": 3041,
       "identity": "Foundation.ext:PredicateExpressions.CollectionRangeSubscript.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionRangeSubscript; extension target is generic"
       ]
     },
     {
@@ -31261,9 +31268,9 @@
       "index": 3050,
       "identity": "Foundation.ext:PredicateExpressions.CollectionContainsCollection.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.CollectionContainsCollection; extension target is generic"
       ]
     },
     {
@@ -31411,9 +31418,9 @@
       "index": 3066,
       "identity": "Foundation.ext:PredicateExpressions.Comparison.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Comparison; extension target is generic"
       ]
     },
     {
@@ -31501,9 +31508,9 @@
       "index": 3076,
       "identity": "Foundation.ext:PredicateExpressions.Conditional.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Conditional; extension target is generic"
       ]
     },
     {
@@ -31582,9 +31589,9 @@
       "index": 3085,
       "identity": "Foundation.ext:PredicateExpressions.Conjunction.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Conjunction; extension target is generic"
       ]
     },
     {
@@ -31663,9 +31670,9 @@
       "index": 3094,
       "identity": "Foundation.ext:PredicateExpressions.DictionaryKeySubscript.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeySubscript; extension target is generic"
       ]
     },
     {
@@ -31753,9 +31760,9 @@
       "index": 3104,
       "identity": "Foundation.ext:PredicateExpressions.DictionaryKeyDefaultValueSubscript.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.DictionaryKeyDefaultValueSubscript; extension target is generic"
       ]
     },
     {
@@ -31834,9 +31841,9 @@
       "index": 3113,
       "identity": "Foundation.ext:PredicateExpressions.Disjunction.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Disjunction; extension target is generic"
       ]
     },
     {
@@ -32023,27 +32030,27 @@
       "index": 3134,
       "identity": "Foundation.ext:PredicateExpressions.FloatDivision.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.FloatDivision; extension target is generic"
       ]
     },
     {
       "index": 3135,
       "identity": "Foundation.ext:PredicateExpressions.IntDivision.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.IntDivision; extension target is generic"
       ]
     },
     {
       "index": 3136,
       "identity": "Foundation.ext:PredicateExpressions.IntRemainder.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.IntRemainder; extension target is generic"
       ]
     },
     {
@@ -32158,9 +32165,9 @@
       "index": 3149,
       "identity": "Foundation.ext:PredicateExpressions.Equal.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Equal; extension target is generic"
       ]
     },
     {
@@ -32239,9 +32246,9 @@
       "index": 3158,
       "identity": "Foundation.ext:PredicateExpressions.ExpressionEvaluate.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ExpressionEvaluate; extension target is missing or ambiguous",
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.ExpressionEvaluate; extension target is missing or ambiguous"
+        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
@@ -32329,9 +32336,9 @@
       "index": 3168,
       "identity": "Foundation.ext:PredicateExpressions.Filter.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Filter; extension target is generic"
       ]
     },
     {
@@ -32410,9 +32417,9 @@
       "index": 3177,
       "identity": "Foundation.ext:PredicateExpressions.NotEqual.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.NotEqual; extension target is generic"
       ]
     },
     {
@@ -32482,9 +32489,9 @@
       "index": 3185,
       "identity": "Foundation.ext:PredicateExpressions.Negation.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Negation; extension target is generic"
       ]
     },
     {
@@ -32689,27 +32696,27 @@
       "index": 3208,
       "identity": "Foundation.ext:PredicateExpressions.OptionalFlatMap.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.OptionalFlatMap; extension target is generic"
       ]
     },
     {
       "index": 3209,
       "identity": "Foundation.ext:PredicateExpressions.NilCoalesce.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.NilCoalesce; extension target is generic"
       ]
     },
     {
       "index": 3210,
       "identity": "Foundation.ext:PredicateExpressions.ForcedUnwrap.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.ForcedUnwrap; extension target is generic"
       ]
     },
     {
@@ -32878,9 +32885,9 @@
       "index": 3229,
       "identity": "Foundation.ext:PredicateExpressions.PredicateEvaluate.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.PredicateEvaluate; extension target is missing or ambiguous",
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.PredicateEvaluate; extension target is missing or ambiguous"
+        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
@@ -32959,9 +32966,9 @@
       "index": 3238,
       "identity": "Foundation.ext:PredicateExpressions.Range.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Range; extension target is generic"
       ]
     },
     {
@@ -33040,9 +33047,9 @@
       "index": 3247,
       "identity": "Foundation.ext:PredicateExpressions.ClosedRange.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.ClosedRange; extension target is generic"
       ]
     },
     {
@@ -33121,9 +33128,9 @@
       "index": 3256,
       "identity": "Foundation.ext:PredicateExpressions.RangeExpressionContains.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.RangeExpressionContains; extension target is generic"
       ]
     },
     {
@@ -33541,27 +33548,27 @@
       "index": 3302,
       "identity": "Foundation.ext:PredicateExpressions.SequenceContains.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContains; extension target is generic"
       ]
     },
     {
       "index": 3303,
       "identity": "Foundation.ext:PredicateExpressions.SequenceContainsWhere.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceContainsWhere; extension target is generic"
       ]
     },
     {
       "index": 3304,
       "identity": "Foundation.ext:PredicateExpressions.SequenceAllSatisfy.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.SequenceAllSatisfy; extension target is generic"
       ]
     },
     {
@@ -33694,9 +33701,9 @@
       "index": 3319,
       "identity": "Foundation.ext:PredicateExpressions.StringCaseInsensitiveCompare.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.StringCaseInsensitiveCompare; extension target is generic"
       ]
     },
     {
@@ -33829,27 +33836,27 @@
       "index": 3334,
       "identity": "Foundation.ext:PredicateExpressions.ConditionalCast.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.ConditionalCast; extension target is generic"
       ]
     },
     {
       "index": 3335,
       "identity": "Foundation.ext:PredicateExpressions.ForceCast.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.ForceCast; extension target is generic"
       ]
     },
     {
       "index": 3336,
       "identity": "Foundation.ext:PredicateExpressions.TypeCheck.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.TypeCheck; extension target is generic"
       ]
     },
     {
@@ -33955,9 +33962,9 @@
       "index": 3348,
       "identity": "Foundation.ext:PredicateExpressions.UnaryMinus.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.UnaryMinus; extension target is generic"
       ]
     },
     {
@@ -34494,9 +34501,9 @@
       "index": 3412,
       "identity": "Foundation.ext:PredicateExpressions.KeyPath.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.KeyPath; extension target is generic"
       ]
     },
     {
@@ -34521,18 +34528,18 @@
       "index": 3415,
       "identity": "Foundation.ext:PredicateExpressions.Value.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Value; extension target is generic"
       ]
     },
     {
       "index": 3416,
       "identity": "Foundation.ext:PredicateExpressions.Variable.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.Variable; extension target is generic"
       ]
     },
     {
@@ -44939,9 +44946,9 @@
       "index": 4588,
       "identity": "Foundation.ext:PredicateExpressions.StringLocalizedStandardContains.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedStandardContains; extension target is generic"
       ]
     },
     {
@@ -45020,9 +45027,9 @@
       "index": 4597,
       "identity": "Foundation.ext:PredicateExpressions.StringLocalizedCompare.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension target is missing or ambiguous",
+      "reason": "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension target is generic",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension target is missing or ambiguous"
+        "unsupported-shape: member of extension Foundation.PredicateExpressions.StringLocalizedCompare; extension target is generic"
       ]
     },
     {
@@ -48079,9 +48086,9 @@
       "index": 5149,
       "identity": "Foundation.ext:URL.Template.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.URL.Template; extension target is missing or ambiguous",
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.Template; extension target is missing or ambiguous"
+        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
@@ -48191,9 +48198,9 @@
       "index": 5161,
       "identity": "Foundation.ext:URL.Template.Value.description.getter",
       "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.URL.Template.Value; extension target is missing or ambiguous",
+      "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.Template.Value; extension target is missing or ambiguous"
+        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
@@ -48233,15 +48240,6 @@
       "reason": "unsupported-shape: member of extension Swift.String; extension target is foreign module",
       "receiver_reasons": [
         "unsupported-shape: member of extension Swift.String; extension target is foreign module"
-      ]
-    },
-    {
-      "index": 5168,
-      "identity": "Foundation.ext:URL.Template.VariableName.description.getter",
-      "name": "description",
-      "reason": "unsupported-shape: member of extension Foundation.URL.Template.VariableName; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.Template.VariableName; extension target is missing or ambiguous"
       ]
     },
     {

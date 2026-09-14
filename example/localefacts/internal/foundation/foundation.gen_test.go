@@ -8941,6 +8941,21 @@ func swiftVerifyURLTemplateVariableNameHashValue(a0 string) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLTemplateVariableNameDescription(a0 string) string {
+	v, err := lib.NewURLTemplateVariableName(a0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyUUIDUuidString() string {
 	v, err := lib.NewUUID()
 	if err != nil {
@@ -9306,6 +9321,7 @@ func TestDifferential(t *testing.T) {
 				return swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName()
 			},
 		},
+		{Name: "never.description", Swift: "Foundation.Calendar.RecurrenceRule.End.never.description", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndNeverDescription() }},
 		{Name: "never.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.never.occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndNeverOccurrences() }},
 		{
 			Name:  "errorDomain/0",
@@ -14039,6 +14055,16 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
+		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/private/var/tmp\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/private/var/tmp")) }},
+		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/tmp/3/leaf.dat\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/tmp/3/leaf.dat")) }},
+		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/usr/share/a long component name/file.txt"))
+		}},
 	})
 }
 
@@ -16119,6 +16145,21 @@ func swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttrib
 func swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName() string {
 	got, err := lib.AttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName()
 	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarRecurrenceRuleEndNeverDescription() string {
+	v, err := lib.CalendarRecurrenceRuleEndNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
 		panic(err)
 	}
 	return fmt.Sprint(got)
