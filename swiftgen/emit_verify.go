@@ -577,6 +577,13 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				emitValueResultVerifyHelper(&b, bind, property)
 			}
+			if len(properties) == 0 {
+				// A value-result constructor can still participate in the
+				// generated ownership gate even when no witness property is
+				// available. Emit a helper that closes the returned value so
+				// the generated test remains compilable and exercises release.
+				emitValueResultCloseVerifyHelper(&b, bind)
+			}
 			continue
 		}
 		switch {
@@ -855,6 +862,35 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 	fmt.Fprintf(b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
 	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(property.Type))
+}
+
+// emitValueResultCloseVerifyHelper emits the ownership-only helper for a
+// value-result constructor that has no emitted witness property. The helper
+// deliberately returns a constant: callers use it to exercise construction
+// and destruction, while there is no qualified property to render.
+func emitValueResultCloseVerifyHelper(b *bytes.Buffer, bind Binding) {
+	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
+	for i, typ := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	b.WriteString(") string {\n")
+	fmt.Fprintf(b, "\tv, err := lib.%s(", bind.GoName)
+	for i := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d", i)
+	}
+	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	if bind.OptionalValue {
+		b.WriteString("\tif v != nil { if err := v.Close(); err != nil { panic(err) } }\n")
+	} else {
+		b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+	}
+	b.WriteString("\treturn \"ok\"\n}\n\n")
 }
 
 // emitVoidVerifyTail finishes the verify helper of a Void method: the call,
