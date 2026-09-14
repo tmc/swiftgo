@@ -16,12 +16,18 @@ func TestFoundationURLResourceNominalGetters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	names := map[string]bool{"fileResourceType": true, "fileProtection": true, "ubiquitousItemDownloadingStatus": true, "ubiquitousSharedItemCurrentUserRole": true, "ubiquitousSharedItemCurrentUserPermissions": true}
+	names := map[string]bool{"fileResourceType": true, "fileProtection": true, "ubiquitousItemDownloadingStatus": true, "ubiquitousSharedItemCurrentUserRole": true, "ubiquitousSharedItemCurrentUserPermissions": true, "ubiquitousItemIsSyncPaused": true}
 	var ds []swiftinterface.Decl
 	for _, d := range f.Decls {
 		d.Module = "Foundation"
 		swiftinterface.Classify(&d, 0)
-		if d.Kind == swiftinterface.KindStruct && (d.Name == "URL" || d.Name == "URLResourceValues") || d.ParentType == "URL" && (d.Kind == swiftinterface.KindInit && len(d.Params) == 1 && d.Params[0].Label == "fileURLWithPath" || d.Name == "resourceValues" && !d.IsStatic) || d.ParentType == "URLResourceValues" && (d.Kind == swiftinterface.KindInit && len(d.Params) == 0 || names[d.Name]) {
+		if d.Name == "ubiquitousItemIsSyncPaused" {
+			d.ExtensionResolved = true
+			d.ExtensionModule = "Foundation"
+			d.ExtensionNominal = "URLResourceValues"
+			d.ManglingModule = "Foundation"
+		}
+		if d.Kind == swiftinterface.KindStruct && (d.Name == "URL" || d.Name == "URLResourceValues") || d.ParentType == "URL" && (d.Kind == swiftinterface.KindInit && len(d.Params) == 1 && d.Params[0].Label == "fileURLWithPath" || d.Name == "resourceValues" && !d.IsStatic) || d.ParentType == "URLResourceValues" && (d.Kind == swiftinterface.KindInit && len(d.Params) == 0 || names[d.Name]) || d.Name == "ubiquitousItemIsSyncPaused" {
 			ds = append(ds, d)
 		}
 	}
@@ -77,10 +83,15 @@ func TestFoundationURLResourceNominalGetters(t *testing.T) {
 				if p.Type != "OptionalString" || p.HasSetter || p.GetterPlan.IndirectResult {
 					t.Fatalf("property=%+v", p)
 				}
+			} else if p.Name == "ubiquitousItemIsSyncPaused" {
+				seen[p.Name] = true
+				if p.Type != "OptionalBool" || p.HasSetter || p.GetterPlan.IndirectResult || p.Getter == "" {
+					t.Fatalf("optional bool property=%+v", p)
+				}
 			}
 		}
 	}
-	if len(seen) != 5 || !seen["fileResourceType"] || !seen["fileProtection"] || !seen["ubiquitousItemDownloadingStatus"] || !seen["ubiquitousSharedItemCurrentUserRole"] || !seen["ubiquitousSharedItemCurrentUserPermissions"] {
+	if len(seen) != 6 || !seen["fileResourceType"] || !seen["fileProtection"] || !seen["ubiquitousItemDownloadingStatus"] || !seen["ubiquitousSharedItemCurrentUserRole"] || !seen["ubiquitousSharedItemCurrentUserPermissions"] || !seen["ubiquitousItemIsSyncPaused"] {
 		t.Fatalf("properties=%v refused=%+v", seen, r.Refused)
 	}
 	r.Files["resource_nominals_test.go"] = []byte(resourceNominalGate)
@@ -139,22 +150,22 @@ func TestResourceNominals(t *testing.T) {
  file:=filepath.Join(dir,"file");if err:=os.WriteFile(file,[]byte("data"),0600);err!=nil {t.Fatal(err)}
  read:=func(path string)string {
   u,err:=lib.NewURL(path);if err!=nil {panic(err)}
-  v,err:=u.ResourceValues([]string{"NSURLFileResourceTypeKey","NSURLFileProtectionKey"});u.Close();if err!=nil {panic(err)}
-  a,err:=v.FileResourceType();if err!=nil {panic(err)};b,err:=v.FileProtection();if err!=nil {panic(err)}
+  v,err:=u.ResourceValues([]string{"NSURLFileResourceTypeKey","NSURLFileProtectionKey","NSURLUbiquitousItemIsSyncPausedKey"});u.Close();if err!=nil {panic(err)}
+  a,err:=v.FileResourceType();if err!=nil {panic(err)};b,err:=v.FileProtection();if err!=nil {panic(err)};c,err:=v.UbiquitousItemIsSyncPaused();if err!=nil {panic(err)}
   if !a.Some {t.Error("fileResourceType has no some witness")};if path==file&&!b.Some {t.Error("fileProtection has no some witness")}
   if err:=v.Close();err!=nil {panic(err)}
   if _,err:=v.FileResourceType();err==nil {t.Error("closed resource values accepted")}
-  if !a.Some {a.Value="nil"};if !b.Some {b.Value="nil"};return a.Value+"|"+b.Value
+  if !a.Some {a.Value="nil"};if !b.Some {b.Value="nil"};pause:="nil";if c.Some {if c.Value {pause="true"} else {pause="false"}};return a.Value+"|"+b.Value+"|"+pause
  }
  var cases []swiftgen.Case
- for _,path:=range []string{dir,file} {path:=path;expr:="({ () -> String in let v = try! URL(fileURLWithPath: "+strconv.Quote(path)+").resourceValues(forKeys: [.fileResourceTypeKey,.fileProtectionKey]); return (v.fileResourceType?.rawValue ?? \"nil\") + \"|\" + (v.fileProtection?.rawValue ?? \"nil\") })()";cases=append(cases,swiftgen.Case{Name:"resourceNominals/"+filepath.Base(path),Swift:expr,Go:func()string{return read(path)}})}
+ for _,path:=range []string{dir,file} {path:=path;expr:="({ () -> String in let v = try! URL(fileURLWithPath: "+strconv.Quote(path)+").resourceValues(forKeys: [.fileResourceTypeKey,.fileProtectionKey,.ubiquitousItemIsSyncPausedKey]); return (v.fileResourceType?.rawValue ?? \"nil\") + \"|\" + (v.fileProtection?.rawValue ?? \"nil\") + \"|\" + (v.ubiquitousItemIsSyncPaused.map { $0 ? \"true\" : \"false\" } ?? \"nil\") })()";cases=append(cases,swiftgen.Case{Name:"resourceNominals/"+filepath.Base(path),Swift:expr,Go:func()string{return read(path)}})}
  swiftgen.Verify(t,swiftgen.Config{Module:"Foundation"},cases)
  v,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};defer v.Close()
- for _,get:=range []func()(OptionalString,error){v.FileResourceType,v.FileProtection,v.UbiquitousItemDownloadingStatus,v.UbiquitousSharedItemCurrentUserRole,v.UbiquitousSharedItemCurrentUserPermissions} {got,err:=get();if err!=nil||got.Some {t.Fatalf("empty resource values: %v %v",got,err)}}
+ for _,get:=range []func()(OptionalString,error){v.FileResourceType,v.FileProtection,v.UbiquitousItemDownloadingStatus,v.UbiquitousSharedItemCurrentUserRole,v.UbiquitousSharedItemCurrentUserPermissions} {got,err:=get();if err!=nil||got.Some {t.Fatalf("empty resource values: %v %v",got,err)}};if got,err:=v.UbiquitousItemIsSyncPaused();err!=nil||got.Some {t.Fatalf("empty sync-paused value: %v %v",got,err)}
  // These direct Swift factories provide heap-backed +1 imported results.
  // They qualify the common decoder's ownership; filesystem calls above
  // independently qualify the actual Foundation getter symbols and self.
- const source="import Foundation\npublic func fileTypeSome() -> URLFileResourceType? { URLFileResourceType(rawValue: String(repeating: \"type-世界-\\u{0}-\", count: 4)) }\npublic func protectionSome() -> URLFileProtection? { URLFileProtection(rawValue: String(repeating: \"protection-世界-\\u{0}-\", count: 4)) }\npublic func statusSome() -> URLUbiquitousItemDownloadingStatus? { .current }\npublic func roleSome() -> URLUbiquitousSharedItemRole? { .owner }\npublic func permsSome() -> URLUbiquitousSharedItemPermissions? { .readWrite }\n"
+ const source="import Foundation\npublic func fileTypeSome() -> URLFileResourceType? { URLFileResourceType(rawValue: String(repeating: \"type-世界-\\u{0}-\", count: 4)) }\npublic func protectionSome() -> URLFileProtection? { URLFileProtection(rawValue: String(repeating: \"protection-世界-\\u{0}-\", count: 4)) }\npublic func statusSome() -> URLUbiquitousItemDownloadingStatus? { .current }\npublic func roleSome() -> URLUbiquitousSharedItemRole? { .owner }\npublic func permsSome() -> URLUbiquitousSharedItemPermissions? { .readWrite }\npublic func pausedSome(_ v: URLResourceValues) -> Bool? { true }\n"
  src:=filepath.Join(dir,"factory.swift");if err:=os.WriteFile(src,[]byte(source),0600);err!=nil {t.Fatal(err)}
  dylib:=filepath.Join(dir,"libnominalprobe.dylib");cmd:=exec.Command("swiftc","-emit-library","-module-name","nominalprobe",src,"-o",dylib);if out,err:=cmd.CombinedOutput();err!=nil {t.Fatalf("factory compile: %v\n%s",err,out)}
  h,err:=dl.Dlopen(dylib,dl.RTLD_NOW|dl.RTLD_GLOBAL);if err!=nil {t.Fatal(err)}
@@ -162,12 +173,14 @@ func TestResourceNominals(t *testing.T) {
  find:=func(name string)uintptr {for _,line:=range strings.Split(string(symbols),"\n") {fields:=strings.Fields(line);if len(fields)==3&&strings.Contains(fields[2],name){p,err:=dl.Dlsym(h,strings.TrimPrefix(fields[2],"_"));if err!=nil {t.Fatal(err)};return p}};t.Fatalf("missing factory %s",name);return 0}
  oldType,oldProtection:=lib.symURLResourceValuesFileResourceTypeGetter,lib.symURLResourceValuesFileProtectionGetter
  oldStatus,oldRole,oldPerms:=lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter,lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter,lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter
+ oldPaused:=lib.symURLResourceValuesUbiquitousItemIsSyncPausedGetter
  lib.symURLResourceValuesFileResourceTypeGetter=find("12fileTypeSome")
  lib.symURLResourceValuesFileProtectionGetter=find("14protectionSome")
  lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter=find("10statusSome")
  lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter=find("8roleSome")
  lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter=find("9permsSome")
- defer func(){lib.symURLResourceValuesFileResourceTypeGetter=oldType;lib.symURLResourceValuesFileProtectionGetter=oldProtection;lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter=oldStatus;lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter=oldRole;lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter=oldPerms}()
+ lib.symURLResourceValuesUbiquitousItemIsSyncPausedGetter=find("10pausedSome")
+ defer func(){lib.symURLResourceValuesFileResourceTypeGetter=oldType;lib.symURLResourceValuesFileProtectionGetter=oldProtection;lib.symURLResourceValuesUbiquitousItemDownloadingStatusGetter=oldStatus;lib.symURLResourceValuesUbiquitousSharedItemCurrentUserRoleGetter=oldRole;lib.symURLResourceValuesUbiquitousSharedItemCurrentUserPermissionsGetter=oldPerms;lib.symURLResourceValuesUbiquitousItemIsSyncPausedGetter=oldPaused}()
  for _,tc:=range []struct{name,want string;get func()(OptionalString,error)}{
   {"fileResourceType",strings.Repeat("type-世界-\x00-",4),v.FileResourceType},
   {"fileProtection",strings.Repeat("protection-世界-\x00-",4),v.FileProtection},
@@ -182,6 +195,12 @@ func TestResourceNominals(t *testing.T) {
   t.Logf("%s imported getter balanced malloc delta: %d",tc.name,after-before)
   if after-before>64 {t.Fatalf("imported getter ownership leak: %d",after-before)}
  }
+ for i:=0;i<8;i++ {got,err:=v.UbiquitousItemIsSyncPaused();if err!=nil||!got.Some||!got.Value {t.Fatalf("factory paused=%v %v",got,err)}}
+ before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
+ for i:=0;i<256;i++ {got,err:=v.UbiquitousItemIsSyncPaused();if err!=nil||!got.Some||!got.Value {t.Fatal("factory paused lifetime mismatch")}}
+ after,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
+ t.Logf("ubiquitousItemIsSyncPaused balanced malloc delta: %d",after-before)
+ if after-before>64 {t.Fatalf("optional bool getter ownership leak: %d",after-before)}
 }
 func ExampleURLResourceValues_FileResourceType() {
  v,err:=lib.NewURLResourceValues();if err!=nil {panic(err)};defer v.Close()

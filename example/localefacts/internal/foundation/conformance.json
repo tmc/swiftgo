@@ -4225,6 +4225,13 @@
       ]
     },
     {
+      "index": 5588,
+      "identity": "Foundation.ext:URLResourceValues.ubiquitousItemIsSyncPaused.getter",
+      "symbols": [
+        "$s10Foundation17URLResourceValuesV26ubiquitousItemIsSyncPausedSbSgvg"
+      ]
+    },
+    {
       "index": 5727,
       "identity": "Foundation.AffineTransform.init()",
       "symbols": [
@@ -51754,15 +51761,6 @@
       "index": 5587,
       "identity": "Foundation.ext:URLResourceValues.ubiquitousItemSupportedSyncControls.getter",
       "name": "ubiquitousItemSupportedSyncControls",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
-      "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
-      ]
-    },
-    {
-      "index": 5588,
-      "identity": "Foundation.ext:URLResourceValues.ubiquitousItemIsSyncPaused.getter",
-      "name": "ubiquitousItemIsSyncPaused",
       "reason": "unmeasured: property; no accessor symbol is mangled or called",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"

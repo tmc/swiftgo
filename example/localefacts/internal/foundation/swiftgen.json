@@ -24,13 +24,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 737,
-		"refused": 5999
+		"accepted": 738,
+		"refused": 5998
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "5bb24e155e13342bc66c539b0da5903c9ce5607c67f1637793cb531881079896"
+			"sha256": "a24a5fa4aa044f422b011d1c49666e44133f6453e8f86a1a2cb33e42834da4bd"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -42,11 +42,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "589f01ac3ac910207509e4eb67c54778b13f4af574142ac3fa3bc87fe8c6f3c4"
+			"sha256": "0f0fecf640a21ee1b56d813d514f97f1cdc1d5d3d9926672b9d7e1f851299270"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "d0d153af261aaadd9b25312f2f426d8643893d976c1d96b656058af3c2ea42d4"
+			"sha256": "7b220fee77672b8a4124e9c64d48f294e2d49e0d0da933869fa851a1de75bbbe"
 		}
 	],
 	"routes": [
@@ -597,6 +597,7 @@
 				"$s10Foundation17URLResourceValuesV25volumeSupportsFileCloningSbSgvg",
 				"$s10Foundation17URLResourceValuesV25volumeSupportsSparseFilesSbSgvg",
 				"$s10Foundation17URLResourceValuesV25volumeSupportsVolumeSizesSbSgvg",
+				"$s10Foundation17URLResourceValuesV26ubiquitousItemIsSyncPausedSbSgvg",
 				"$s10Foundation17URLResourceValuesV26volumeSupportsSwapRenamingSbSgvg",
 				"$s10Foundation17URLResourceValuesV27ubiquitousItemIsDownloadingSbSgvg",
 				"$s10Foundation17URLResourceValuesV27volumeSupportsPersistentIDsSbSgvg",

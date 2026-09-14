@@ -1056,6 +1056,7 @@ type Handle struct {
 	symURLResourceValuesTotalFileSizeGetter                                                                                         uintptr
 	symURLResourceValuesTotalFileAllocatedSizeGetter                                                                                uintptr
 	symURLResourceValuesIsAliasFileGetter                                                                                           uintptr
+	symURLResourceValuesUbiquitousItemIsSyncPausedGetter                                                                            uintptr
 	symURLTemplateVariableNameMetadata                                                                                              uintptr
 	symURLTemplateVariableNameInit                                                                                                  uintptr
 	symURLTemplateVariableNameHashValueGetter                                                                                       uintptr
@@ -2048,6 +2049,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV13totalFileSizeSiSgvg", &lib.symURLResourceValuesTotalFileSizeGetter},
 		{"$s10Foundation17URLResourceValuesV22totalFileAllocatedSizeSiSgvg", &lib.symURLResourceValuesTotalFileAllocatedSizeGetter},
 		{"$s10Foundation17URLResourceValuesV11isAliasFileSbSgvg", &lib.symURLResourceValuesIsAliasFileGetter},
+		{"$s10Foundation17URLResourceValuesV26ubiquitousItemIsSyncPausedSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsSyncPausedGetter},
 		{"$s10Foundation3URLV8TemplateV12VariableNameVMa", &lib.symURLTemplateVariableNameMetadata},
 		{"$s10Foundation3URLV8TemplateV12VariableNameVyAGSScfC", &lib.symURLTemplateVariableNameInit},
 		{"$s10Foundation3URLV8TemplateV12VariableNameV9hashValueSivg", &lib.symURLTemplateVariableNameHashValueGetter},
@@ -8256,6 +8258,12 @@ var planURLResourceValuesTotalFileAllocatedSizeGetter = swiftcall.Plan{
 
 var planURLResourceValuesIsAliasFileGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation17URLResourceValuesV11isAliasFileSbSgvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLResourceValuesUbiquitousItemIsSyncPausedGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation17URLResourceValuesV26ubiquitousItemIsSyncPausedSbSgvg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
@@ -35130,6 +35138,18 @@ func (v *URLResourceValues) IsAliasFile() (OptionalBool, error) {
 	return OptionalBoolFromSpare(result.R1), nil
 }
 
+func (v *URLResourceValues) UbiquitousItemIsSyncPaused() (OptionalBool, error) {
+	if err := v.check(nil); err != nil {
+		return OptionalBool{}, err
+	}
+	result, err := planURLResourceValuesUbiquitousItemIsSyncPausedGetter.Execute(v.lib.symURLResourceValuesUbiquitousItemIsSyncPausedGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return OptionalBool{}, err
+	}
+	return OptionalBoolFromSpare(result.R1), nil
+}
+
 // Close ends this value's life, exactly once. Destruction is the one
 // operation exempt from the generation check every other method makes:
 // a value whose handle was closed first still owns a live Swift object,
@@ -41264,7 +41284,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	ubiquitousFileUnavailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousFileUnavailableError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousItemDownloadingError: unsupported property type
-//	ubiquitousItemIsSyncPaused: unmeasured: property; no accessor symbol is mangled or called
 //	ubiquitousItemSupportedSyncControls: unmeasured: property; no accessor symbol is mangled or called
 //	ubiquitousItemUploadingError: unsupported property type
 //	ubiquityIdentityDidChange: emit-into-client: body is emitted into the client; no ABI symbol exists to call

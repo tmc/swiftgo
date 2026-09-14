@@ -8926,6 +8926,21 @@ func swiftVerifyURLResourceValuesIsAliasFile() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLResourceValuesUbiquitousItemIsSyncPaused() string {
+	v, err := lib.NewURLResourceValues()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.UbiquitousItemIsSyncPaused()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLTemplateVariableNameHashValue(a0 string) string {
 	v, err := lib.NewURLTemplateVariableName(a0)
 	if err != nil {
@@ -14097,6 +14112,12 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
 		{Name: "URLResourceValues.isAliasFile", Swift: "URLResourceValues().isAliasFile", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesIsAliasFile()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsSyncPaused", Swift: "URLResourceValues().ubiquitousItemIsSyncPaused", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsSyncPaused()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsSyncPaused", Swift: "URLResourceValues().ubiquitousItemIsSyncPaused", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsSyncPaused()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsSyncPaused", Swift: "URLResourceValues().ubiquitousItemIsSyncPaused", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsSyncPaused()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsSyncPaused", Swift: "URLResourceValues().ubiquitousItemIsSyncPaused", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsSyncPaused()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsSyncPaused", Swift: "URLResourceValues().ubiquitousItemIsSyncPaused", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsSyncPaused()) }},
+		{Name: "URLResourceValues.ubiquitousItemIsSyncPaused", Swift: "URLResourceValues().ubiquitousItemIsSyncPaused", Go: func() string { return fmt.Sprint(swiftVerifyURLResourceValuesUbiquitousItemIsSyncPaused()) }},
 		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/tmp/swiftgo-v1")) }},
 		{Name: "URL.Template.VariableName.description", Swift: "URL.Template.VariableName(\"/usr/share/a long component name/file.txt\").description", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLTemplateVariableNameDescription("/usr/share/a long component name/file.txt"))
