@@ -38,3 +38,12 @@ The current nested equality path does not carry that enclosing kind, so the
 probe fails before a callable equality binding is produced. Measuring that
 context and adding it to the symbol plan would still require the runtime
 controls above; it is not evidence that renaming `==` globally is safe.
+
+The direct equality symbol makes the context requirement precise. Its
+`TypeKinds` map must contain all three declarations—`Foundation.URL`,
+`Foundation.URL.Template`, and `Foundation.URL.Template.VariableName`—because
+the mangled nested context writes each enclosing declaration before the leaf.
+Supplying only the leaf fails first on `Foundation.URL.Template`; supplying the
+leaf and its immediate parent then fails on `Foundation.URL`. No generated
+route is admitted until those three kinds and the runtime controls are
+qualified together.
