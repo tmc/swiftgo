@@ -44,6 +44,15 @@ The generated SIL contains the two Foundation accessor references quoted
 above. This is symbol and convention measurement only; it is not runtime
 qualification and does not change the refusal ledger.
 
+A native runtime probe of `URLResourceValues()` and of
+`URL(fileURLWithPath: "/etc/hosts").resourceValues(forKeys: [.ubiquitousItemIsSyncPausedKey])`
+returned `nil` in both cases. That supplies a stable `.none` control, but the
+SDK offers no setter for this property, so a `.some(false)` or `.some(true)`
+oracle is not available through the public construction path. A Go admission
+would therefore need an explicit nil-only semantic control plus a getter
+symbol mutant; it must not claim full optional-value coverage from the default
+case alone.
+
 The exact refused identities are:
 
 * `Foundation.URLResourceValues.allValues.getter`
