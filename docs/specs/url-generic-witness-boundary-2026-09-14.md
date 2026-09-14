@@ -59,6 +59,37 @@ needs a measured `Array<S>` parameter construction and destruction path; the
 existing array measurements cover returned arrays and URLQueryItem arrays, not
 an owned or guaranteed array of an unconstrained witness type.
 
+### Concrete `String` substitution audit
+
+Compiling a Swift caller that passes string literals to all six URL
+`StringProtocol` members still emits references to the generic declarations.
+SILGen does not produce a `String`-specialized entry point that a Go binding
+could call instead:
+
+```text
+URL.appending<A>(path:directoryHint:)
+URL.append<A>(path:directoryHint:)
+URL.appending<A>(component:directoryHint:)
+URL.append<A>(component:directoryHint:)
+URL.appending<A>(components:directoryHint:)
+URL.append<A>(components:directoryHint:)
+```
+
+The first four references have the convention
+`(@in_guaranteed A, @in_guaranteed URL.DirectoryHint, @in_guaranteed URL)`
+with either an indirect `URL` result or an `@inout URL` receiver. The final
+two take `@guaranteed Array<A>`. In every case the SIL declaration retains
+`A : StringProtocol`; the caller supplies the concrete `String` metadata and
+witness at the generic call site. Passing `String` therefore proves only that
+Swift can instantiate the generic route. It does not provide a concrete
+symbol or remove the metadata, witness, receiver placement, and ownership
+requirements from a Go binding.
+
+This audit does not justify a `String`-only opt-in. A safe admission would
+need a deliberately specialized adapter whose ABI is measured separately from
+the generic declaration, plus the controls below. Until then all six remain
+the exact generic-runtime refusals recorded above.
+
 The four scalar path/component rows consequently remain a HOLD until those
 routes have positive controls for `String` and a second conformer such as
 `Substring`, Unicode and empty values, directory-hint branches, closed and
