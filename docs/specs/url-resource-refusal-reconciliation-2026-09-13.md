@@ -30,7 +30,10 @@ future implementation therefore needs a named options/key API, metadata and
 witness acquisition, per-call error and autorelease handling, bookmark file
 and relative-base differentials, stale-flag mutation controls, and retain/
 release tests for Data, URL, Set, and URLResourceValues. Existing native-only
-cache or SIL controls must not be promoted to generated Go coverage.
+cache or SIL controls must not be promoted to generated Go coverage. The
+existing `NewURLResourceKeySet` adapter qualifies only the aggregate Set
+route; it does not measure a standalone `URLResourceKey` argument or the
+`Any`/`Sendable` existential required by the setter.
 
 ## Census check at the current generated snapshot
 
@@ -38,7 +41,7 @@ The Foundation census still contains these eight identities under the
 resource/bookmark slice, with the reasons in the table above. The related
 `bookmarkData(withContentsOf:)` reader, `writeBookmarkData(_:to:)`, and
 `resourceValues(forKeys:)` rows are accepted separately; their generated
-bindings do not imply that any of these seven routes is reachable. In
+bindings do not imply that any of these eight routes is reachable. In
 particular, the accepted reader only produces `Data` from a URL and the
 accepted writer consumes `Data` and a URL. It does not measure the optional
 `Set<URLResourceKey>` argument, the static metatype call, or the optional
@@ -67,4 +70,4 @@ non-optional URL, and has its own throwing symbol. The exact census identity is
 Foundation.URL.BookmarkResolutionOptions)`, refused as `initializer is
 ambiguous or unsupported`. Its native and SIL controls are recorded in
 `url-alias-initializer-boundary-2026-09-13.md`; those controls do not qualify
-the seven Data/resource routes above.
+the eight Data/resource routes above.

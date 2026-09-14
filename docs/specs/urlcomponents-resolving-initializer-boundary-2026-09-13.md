@@ -13,6 +13,11 @@ public init?(url: __shared Foundation.URL,
              resolvingAgainstBaseURL resolve: Swift.Bool)
 ```
 
+On the pinned arm64e macOS 26 interface this is the declaration at line
+16602. The census identity and symbol below are taken from that same
+declaration; the SDK spelling does not include an optional marker on the
+`URL` parameter.
+
 The exact declaration identity is:
 
 ```text
@@ -54,7 +59,7 @@ not a runtime-qualified capability.
 
 ## Current generator boundary
 
-At the integrated Foundation census snapshot (`727 accepted / 6009 refused /
+At the integrated Foundation census snapshot (`728 accepted / 6008 refused /
 6736 total`), this exact identity remains refused as
 `failable-initializer: failable initializer; return representation is
 unmeasured`. The refusal is produced before emission by
