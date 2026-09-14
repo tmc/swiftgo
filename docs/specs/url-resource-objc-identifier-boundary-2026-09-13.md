@@ -7,6 +7,14 @@
 any NSCopying & NSSecureCoding & NSObjectProtocol
 ```
 
+The current Foundation census refuses the exact getter identities as
+`unsupported property type` (rows 4878, 4879, and 4892). The pinned interface
+declares them as `(...)?` get-only properties at lines 15915, 15918, and
+15965. The composition is class-constrained: the compiler reports an 8-byte
+optional and an 8-byte existential, with the optional's extra-inhabitant nil
+representation. That word is an Objective-C object reference; it is not a
+Go pointer whose ownership can be inferred from its size.
+
 The measured arm64e getter symbols and SIL convention are:
 
 ```
@@ -19,14 +27,16 @@ $s10Foundation17URLResourceValuesV20generationIdentifierSo9NSCopying_So14NSSecur
 
 The generator has no qualified representation for that container or for its
 copy/coding/object lifetime. A native probe of an empty `URLResourceValues`
-returns `NSNull` for each optional. Reading the same keys from `/etc/hosts` and
-from a newly-created temporary file returns a non-nil `__NSCFData` object for
-each, so the non-nil arm is observable on this host. That establishes the
-native fixture and dynamic class only; it does not qualify copying,
-secure-coding, or object retention across a Go close. `fileSecurity` is a
-separate optional `NSFileSecurity` class pointer with the same missing managed-
-object lifetime path; `quarantineProperties` is another unsupported typed
-Foundation value.
+returns a non-nil `NSNull` object for each property; this is the `.some` arm,
+not an observation of Optional.none. Reading the same keys from `/etc/hosts`
+and from a newly-created temporary file returns a non-nil `__NSCFData` object
+for each, so the native probe also supplies a concrete filesystem `.some` arm.
+These fixtures establish only the dynamic classes and native values. They do
+not qualify copying, secure-coding, or object retention across a Go close, and
+this host has not supplied a genuine `.none` value for these keys. `fileSecurity`
+is a separate optional `NSFileSecurity` class pointer with the same missing
+managed-object lifetime path; `quarantineProperties` is another unsupported
+typed Foundation value.
 
 These rows remain refused. A future adapter must define the Objective-C
 existential/class wrapper, retain and release behavior, nil/non-nil and closed

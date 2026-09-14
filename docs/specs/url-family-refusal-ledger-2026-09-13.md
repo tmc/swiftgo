@@ -1,6 +1,6 @@
 # Foundation URL-family refusal ledger
 
-Generated from `example/localefacts/internal/foundation/conformance.json`, produced by the pinned `go test ./cmd/sdkcensus` census run, at 738 accepted / 5998 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
+The producer command is `go test ./swiftgen`, which writes generated package output including `example/localefacts/internal/foundation/conformance.json`; the pinned `cmd/sdkcensus` tests consume that file. The recorded census is 738 accepted / 5998 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
 Tracked rows: 173
 
