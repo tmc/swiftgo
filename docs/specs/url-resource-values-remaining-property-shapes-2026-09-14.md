@@ -47,11 +47,22 @@ qualification and does not change the refusal ledger.
 A native runtime probe of `URLResourceValues()` and of
 `URL(fileURLWithPath: "/etc/hosts").resourceValues(forKeys: [.ubiquitousItemIsSyncPausedKey])`
 returned `nil` in both cases. That supplies a stable `.none` control, but the
-SDK offers no setter for this property, so a `.some(false)` or `.some(true)`
-oracle is not available through the public construction path. A Go admission
-would therefore need an explicit nil-only semantic control plus a getter
-symbol mutant; it must not claim full optional-value coverage from the default
-case alone.
+SDK offers no setter for this property. The macOS 26 Foundation header does
+expose a public way to obtain a nonnil fixture:
+`FileManager.pauseSyncForUbiquitousItem(at:)` and
+`resumeSyncForUbiquitousItem(at:with:)` operate on an item supplied by an
+iCloud/File Provider, and the corresponding resource key reports the paused
+state. They require a real ubiquitous item, an available provider/account, and
+the appropriate application entitlement; they do not turn an ordinary
+temporary file into a fixture. The same probe called
+`pauseSyncForUbiquitousItem(at:)` on both a temporary regular file and its
+containing directory. Both returned `NSCocoaErrorDomain` code `3328`
+(`featureUnsupported`), and both resource getters remained nil. Therefore no
+public nonnil fixture is available in the current host environment. A Go
+admission would need an entitlement-backed native fixture with some/none
+transitions, closed/foreign receiver controls, a getter-symbol mutant, and
+repeated ownership checks; it must not claim full optional-value coverage from
+the default or feature-unsupported cases alone.
 
 The two `NSError?` properties are a separately measured pair within this
 unsupported-property group:
