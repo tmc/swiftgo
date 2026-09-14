@@ -238,3 +238,36 @@ an owned `NSError` wrapper plus a controlled nonnil fixture. Therefore no
 single row in this eight-row class is presently safe to opt in; a future slice
 must first qualify the corresponding class adapter and include native some/none,
 closed/foreign, mutation where applicable, and repeated lifetime controls.
+
+## Re-audit of `ubiquitousItemSupportedSyncControls` (2026-09-14)
+
+At the current generated snapshot (`738 accepted / 5998 refused / 6736
+total`), the exact identity remains refused as:
+
+```text
+Foundation.ext:URLResourceValues.ubiquitousItemSupportedSyncControls.getter
+unmeasured: property; no accessor symbol is mangled or called
+```
+
+The pinned arm64e SIL symbol is
+`$s10Foundation17URLResourceValuesV35ubiquitousItemSupportedSyncControlsSo013NSFileManagerfgH0VSgvg`
+with convention
+`(@in_guaranteed URLResourceValues) -> Optional<NSFileManagerSupportedSyncControls>`.
+At `-O`, the Foundation getter returns the option payload in `x0` and the
+optional tag in `x1`; the same two-word tag convention is used by the measured
+`OptionalUint64` getters. That similarity is insufficient for an admission:
+`NSFileManagerSupportedSyncControls` is an imported `NS_OPTIONS(NSUInteger)`
+nominal, while the current Go surface has no named wrapper or typed result for
+that nominal. `urlResourceNominalProperty` only admits five measured,
+NSString-backed optional typedefs and its raw-string bridge; it cannot safely
+reinterpret this bitmask as one of those values.
+
+Native `URLResourceValues()` and ordinary local-file resource values return
+`.none`; `FileManager.pauseSyncForUbiquitousItem` returns
+`NSCocoaErrorDomain`/3328 (`featureUnsupported`) on this host, so there is no
+non-nil supported-controls fixture. A future route needs a typed
+`NSFileManagerSupportedSyncControls` wrapper with UInt-width and optional-tag
+controls, an entitlement-backed non-nil provider fixture, closed/foreign
+receiver guards, a getter-symbol mutant, and repeated held-result recovery.
+Until those controls exist, this identity remains a boundary rather than an
+optional-value admission.
