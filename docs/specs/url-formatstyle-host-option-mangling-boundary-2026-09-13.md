@@ -1,18 +1,19 @@
 # URL.FormatStyle.HostDisplayOption constructor mangling boundary
 
 The census has two `omitSpecificSubdomains` identities. The two-argument
-overload is refused before symbol probing:
+overload is now accepted after nested nominal-kind mangling support; its exact
+symbol and native Bool differential are covered by the generator gate. The
+four-argument overload remains refused because its `when` argument,
+`URL.FormatStyle.Component`, has no measured Go lowering:
 
 ```text
 Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:
   Set<String>, includeMultiLevelSubdomains: Bool
 ```
 
-Its exact reason is `cannot be mangled: mangle func Foundation.omitSpecificSubdomains:
-receiver: type "Foundation.URL.FormatStyle" needs a nominal kind`. The
-four-argument overload is refused later because its `when` argument,
-`URL.FormatStyle.Component`, has no measured Go lowering. Both are static
-constructors of `HostDisplayOption`, not methods on `URL.FormatStyle`.
+The remaining refusal is `parameter 2 has type "Foundation.URL.FormatStyle.Component":
+type "Foundation.URL.FormatStyle.Component" has no measured Go lowering`. Both
+are static constructors of `HostDisplayOption`, not methods on `URL.FormatStyle`.
 
 An independent `swiftc -emit-silgen` caller measured both direct symbols:
 
@@ -27,15 +28,12 @@ $s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_01
   -> @out HostDisplayOption
 ```
 
-The symbols prove that Foundation's nominal owner is available to Swift; they
-do not qualify a direct Go route. The first blocker is generator/mangler
-ownership of a nested nominal static constructor. The second additionally
-needs a measured `Component` representation, while both return a resilient
-nested value indirectly and consume `Set<String>` witnesses.
+The symbols prove that Foundation's nominal owner is available to Swift. The
+first now has a generated route; the second still needs a measured `Component`
+representation, while both return a resilient nested value indirectly and
+consume `Set<String>` witnesses.
 
-A qualifying implementation must add a nominal-kind regression test for the
-first symbol, a closed option model for `Set<String>`, and native differential
-controls for empty/nonempty subdomain sets, both Bool values, Unicode and NUL
-names, and repeated retained-value recovery. The four-argument route also
-needs component-policy controls and a mutant that swaps the nested nominal
-symbol. No implementation is admitted by symbol presence alone.
+The remaining four-argument route needs component-policy controls, a closed
+option model for `Set<String>`, and a mutant that swaps the nested nominal
+symbol. The admitted two-argument route has its nominal-kind and Bool
+differential controls; the four-argument route remains refused.
