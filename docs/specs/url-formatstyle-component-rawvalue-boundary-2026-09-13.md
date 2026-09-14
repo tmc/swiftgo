@@ -81,3 +81,40 @@ managed representation with case validation, an indirect-result decoder, and
 borrowed storage for every dependent constructor. No generator change is
 justified by this audit; the five dependent rows remain blocked by the same
 unmeasured resilient-enum representation.
+
+## 2026-09-14 dependent-symbol re-audit
+
+The dependent rows were recompiled with `swiftc -emit-silgen` from the pinned
+Foundation interface. Their symbols and conventions are distinct even though
+they share the Component argument:
+
+```text
+ComponentDisplayOption.displayWhen
+  $s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11displayWhen_7matchesAgE0E0O_ShySSGtFZ
+  (@in_guaranteed Component, @guaranteed Set<String>,
+   @thin ComponentDisplayOption.Type) -> @out ComponentDisplayOption
+ComponentDisplayOption.omitWhen
+  $s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV8omitWhen_7matchesAgE0E0O_ShySSGtFZ
+  (@in_guaranteed Component, @guaranteed Set<String>,
+   @thin ComponentDisplayOption.Type) -> @out ComponentDisplayOption
+HostDisplayOption.displayWhen
+  $s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11displayWhen_7matchesAgE9ComponentO_ShySSGtFZ
+  (@in_guaranteed Component, @guaranteed Set<String>,
+   @thin HostDisplayOption.Type) -> @out HostDisplayOption
+HostDisplayOption.omitWhen
+  $s10Foundation3URLV11FormatStyleV17HostDisplayOptionV8omitWhen_7matchesAgE9ComponentO_ShySSGtFZ
+  (@in_guaranteed Component, @guaranteed Set<String>,
+   @thin HostDisplayOption.Type) -> @out HostDisplayOption
+HostDisplayOption.omitSpecificSubdomains(_:includeMultiLevelSubdomains:when:matches:)
+  $s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ04when7matchesAGShySSG_SbAE9ComponentOALtFZ
+  (@guaranteed Set<String>, Bool, @in_guaranteed Component,
+   @guaranteed Set<String>, @thin HostDisplayOption.Type) -> @out HostDisplayOption
+```
+
+The census has four `displayWhen`/`omitWhen` refusals and one four-argument
+`omitSpecificSubdomains` refusal, all for the same missing Component lowering.
+The direct symbols therefore do not justify admitting a generic static-call
+route: every call would still need a safe borrowed Component representation
+and an owning decoder for the indirect resilient result. The existing
+two-argument `omitSpecificSubdomains` symbol is a separate admitted route and
+does not provide that representation.
