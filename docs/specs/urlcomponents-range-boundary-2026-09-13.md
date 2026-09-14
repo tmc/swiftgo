@@ -95,3 +95,26 @@ adapter therefore needs an explicit String/range result contract, Unicode and
 encoding differentials, nil/empty distinctions, and ownership controls around
 the retained String. Until that contract exists, direct ABI admission would
 be an unsupported representation claim.
+
+## Re-audit at `f7ccf59`
+
+The current generated census still refuses all eight identities with the
+direct reason `unsupported property type` and the receiver note `receiver
+parent has inheritance or conformance`. The package snapshot is now 738
+accepted / 5998 refused / 6736 total; the range verdicts did not change.
+
+An arm64e `swiftc -emit-silgen` probe re-confirmed every accessor as a
+separate symbol with the same convention:
+
+```
+(@in_guaranteed URLComponents) -> Optional<Range<String.Index>>
+```
+
+The probe also exercised native and `NSString`-bridged construction with
+non-ASCII scalars, mutation, empty components, and `mailto:`. Foundation
+canonicalized the URL text before returning the ranges, and the native and
+bridged cases agreed in those controls. That agreement does not turn the
+index words into byte offsets: conversion still requires the exact Swift
+String that owns the indexes, and mutation changes the component string and
+the ranges. No generated adapter or ownership witness exists at this
+revision, so no narrow direct route is justified.
