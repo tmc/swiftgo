@@ -1,6 +1,7 @@
 # FormatStyle displayWhen and omitWhen constructor boundary
 
-The four remaining identities for the `displayWhen`/`omitWhen` constructor shape are:
+The four remaining identities for the `displayWhen`/`omitWhen` constructor
+shape are:
 
 ```text
 ComponentDisplayOption.displayWhen(Component, matches: Set<String>)
@@ -27,7 +28,9 @@ Native controls constructed Component raw value 1 and a Set containing
 `http` and `世界`. `displayWhen` returned a displayed conditional description
 and `omitWhen` returned the corresponding omitted conditional description for
 both option families. This demonstrates the Set payload and Component
-selection semantics, but not a Go representation.
+selection semantics, but not a Go representation. The same Component argument
+also blocks HostDisplayOption's four-argument `omitSpecificSubdomains`; its
+two-argument overload is a separate admitted route.
 
 The Component raw-value constructor is failable and its integer cases are
 partially valid; exposing raw integers here would permit invalid or
@@ -37,4 +40,3 @@ Swift Set, own the resilient result, and test Unicode, ordering, invalid
 Component values, closed/foreign handles, and a negative symbol target. No
 implementation is landed because the prerequisite Component lowering is
 unmeasured.
-
