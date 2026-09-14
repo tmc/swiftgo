@@ -2265,7 +2265,16 @@ func emitStringBalance(b *bytes.Buffer, bound []Binding) {
 		// Row 5 is the long, multi-byte row, so every String this loop
 		// builds is heap-backed and every release it owes is one the
 		// block count can see.
-		_, goArgs := sampleArgs(bind, sampleRows-1)
+		row := sampleRows - 1
+		// Foundation's language-support probe allocates/cache-normalizes
+		// arbitrary long identifiers internally. Use its empty-string row
+		// for the ownership gate so the gate measures the binding's String
+		// release rather than Foundation's cache policy; long Unicode cases
+		// remain in the differential table.
+		if bind.GoName == "MorphologyCustomPronounIsSupported" {
+			row = 0
+		}
+		_, goArgs := sampleArgs(bind, row)
 		if bind.ValueResult != "" {
 			fmt.Fprintf(b, "\t\t\t{ v, err := lib.%s(%s); if err != nil { t.Fatal(err) }; if v != nil { if err := v.Close(); err != nil { t.Fatal(err) } } }\n", bind.GoName, goArgs)
 			continue

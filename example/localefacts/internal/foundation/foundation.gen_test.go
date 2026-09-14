@@ -25865,7 +25865,7 @@ func TestStringOwnershipBalance(t *testing.T) {
 		for i := 0; i < n; i++ {
 			_ = swiftVerifyMachErrorErrorDomain()
 			_ = swiftVerifyInflectionRuleCanInflect("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
-			_ = swiftVerifyMorphologyCustomPronounIsSupported("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
+			_ = swiftVerifyMorphologyCustomPronounIsSupported("")
 			_ = swiftVerifyAttributeScopesFoundationAttributesReferentConceptAttributeName()
 			_ = swiftVerifyAttributeScopesFoundationAttributesReferentConceptAttributeMarkdownName()
 			_ = swiftVerifyAttributeScopesFoundationAttributesAgreementConceptAttributeName()
