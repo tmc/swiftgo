@@ -7,11 +7,25 @@ plain scalar getter in this group to admit with the existing valuechain
 lowerings: the integer, Boolean, string, date, and nominal-value properties
 already have separate measured routes.
 
-`ubiquitousItemIsSyncPaused` and
-`ubiquitousItemSupportedSyncControls` are separate `unmeasured: property`
-rows. They are outside this shape audit because the generator has not yet
-measured accessor symbols for them; they need an accessor-symbol audit before
-their value types can be assessed.
+The two newer macOS 26 accessors are separate census rows. A direct SILGen
+probe now measures their symbols and receiver/result shapes:
+
+```text
+Foundation.URLResourceValues.ubiquitousItemIsSyncPaused.getter
+  $s10Foundation17URLResourceValuesV26ubiquitousItemIsSyncPausedSbSgvg
+  (@in_guaranteed URLResourceValues) -> Optional<Bool>
+Foundation.URLResourceValues.ubiquitousItemSupportedSyncControls.getter
+  $s10Foundation17URLResourceValuesV35ubiquitousItemSupportedSyncControlsSo013NSFileManagerfgH0VSgvg
+  (@in_guaranteed URLResourceValues) -> Optional<NSFileManagerSupportedSyncControls>
+```
+
+The first result is the same one-word optional-Bool representation already
+used by the measured `isDirectory` and `isRegularFile` routes. It is a
+plausible narrow implementation candidate, but it still needs a generated
+route and native some/none, closed/foreign, and repeated ownership controls.
+The second result is an optional Objective-C imported nominal and remains in
+the existential/ownership class below. Until the first route is qualified,
+the census ledger retains both exact identities as refused.
 
 The exact refused identities are:
 
