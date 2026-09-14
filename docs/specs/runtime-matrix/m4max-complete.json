@@ -1,0 +1,296 @@
+{
+  "status": "complete",
+  "product_version": "26.6.2",
+  "build": "25G83",
+  "hardware": "Mac16,6",
+  "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "swift_runtime": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
+  "go_version": "go1.27.0",
+  "commands": [
+    {
+      "command": "sw_vers",
+      "exit": 0
+    },
+    {
+      "command": "uname -m",
+      "exit": 0
+    },
+    {
+      "command": "go build ./...",
+      "exit": 0
+    },
+    {
+      "command": "CGO_ENABLED=0 go build ./...",
+      "exit": 0
+    },
+    {
+      "command": "go test -count=1 ./...",
+      "exit": 0,
+      "packages": 43
+    },
+    {
+      "command": "go test -count=1 -tags swiftuioracle ./swiftui/",
+      "exit": 0,
+      "packages": 1
+    },
+    {
+      "command": "go test -count=1 -tags swiftuioracle ./example/swiftuicounter",
+      "exit": 0,
+      "packages": 1
+    },
+    {
+      "command": "go vet ./swiftui/",
+      "exit": 0
+    }
+  ],
+  "artifact": [
+    {
+      "name": "Binding",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "BoolBinding",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Button",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Circle",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Divider",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "EmptyView",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "ForEach",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "ForEach.KeyedIDs",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Group",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "HStack",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "HStackAligned",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "HStackAlignedSpaced",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Host",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Host.Replace",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Host.Show",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Host.Snapshot",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Image",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Rectangle",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Spacer",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Text",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "Toggle",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "VStack",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "VStackAligned",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "VStackAlignedSpaced",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.AspectRatio",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Blur",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Bold",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Border",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Disabled",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.FontWeightBold",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Foreground",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Frame",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.GlassEffect",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.GlassEffectTransitionIdentity",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Italic",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Offset",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Opacity",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Padding",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.PointerStyleLink",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Rotate",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Scale",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.ScrollBounceBehaviorAlways",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Shadow",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.SubmitLabelDone",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.SymbolRenderingModeMonochrome",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.ToolbarRoleEditor",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "View.Underline",
+      "oracle_pass": true,
+      "mutation_pass": true
+    },
+    {
+      "name": "ZStack",
+      "oracle_pass": true,
+      "mutation_pass": true
+    }
+  ],
+  "physical": {
+    "add": "3, yes",
+    "reset": "0",
+    "add_after_reset": "2, yes",
+    "quit": "no quite menu",
+    "final_teardown": "running",
+    "observed_by": "tmc, m4max"
+  }
+}
