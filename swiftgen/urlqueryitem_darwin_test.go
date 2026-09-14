@@ -35,6 +35,15 @@ func generateURLQueryItem(t *testing.T) map[string][]byte {
 		t.Fatalf("missing query item: receivers %+v; refused %+v", res.Receivers, res.Refused)
 	}
 	r := res.Receivers[0]
+	var equality Binding
+	for _, b := range res.Bound {
+		if b.SwiftName == "==" {
+			equality = b
+		}
+	}
+	if equality.Symbol != "$s10Foundation12URLQueryItemV2eeoiySbAC_ACtFZ" || equality.GoName != "URLQueryItemEquals" {
+		t.Fatalf("missing URLQueryItem equality: %+v; refused %+v", equality, res.Refused)
+	}
 	if got := r.Initializers[0].Params; len(got) != 2 || got[0] != "string" || got[1] != "OptionalString" {
 		t.Fatalf("params=%v", got)
 	}
@@ -55,6 +64,7 @@ func generateURLQueryItem(t *testing.T) map[string][]byte {
 		}
 	}
 	res.Files["zz_queryitem_test.go"] = []byte(urlQueryItemGate)
+	res.Files["zz_queryitem_equality_test.go"] = []byte(urlQueryItemEqualityGate)
 	res.Files["zz_queryitem_array_test.go"] = []byte(urlQueryItemArrayGate)
 	return res.Files
 }
@@ -161,6 +171,7 @@ func TestFoundationURLQueryItemConventions(t *testing.T) {
 @inline(never) public func name(_ v: inout URLQueryItem,_ x: String) { v.name=x }
 @inline(never) public func value(_ v: inout URLQueryItem,_ x: String?) { v.value=x }
 `
+
 	path := filepath.Join(t.TempDir(), "item.swift")
 	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
 		t.Fatal(err)
@@ -179,6 +190,30 @@ func TestFoundationURLQueryItemConventions(t *testing.T) {
 		}
 	}
 }
+
+const urlQueryItemEqualityGate = `package foundation
+
+import (
+ "errors"
+ "testing"
+ "github.com/tmc/swiftgo/swiftcall"
+)
+
+func TestURLQueryItemEquality(t *testing.T) {
+ requireImage(t)
+ makeItem:=func(name string, value OptionalString)*URLQueryItem {v,err:=lib.NewURLQueryItem(name,value);if err!=nil||v==nil{t.Fatalf("constructor %q: %v",name,err)};return v}
+ a:=makeItem("name",OptionalString{Value:"value",Some:true});defer a.Close()
+ b:=makeItem("name",OptionalString{Value:"value",Some:true});defer b.Close()
+ c:=makeItem("name",OptionalString{Value:"other",Some:true});defer c.Close()
+ d:=makeItem("name",OptionalString{});defer d.Close()
+ for _,tc:=range []struct{name string; x,y *URLQueryItem; want bool}{{"equal",a,b,true},{"different value",a,c,false},{"nil value",a,d,false},{"same",a,a,true}} {got,err:=lib.URLQueryItemEquals(tc.x,tc.y);if err!=nil||got!=tc.want{t.Fatalf("%s: got %v,%v want %v",tc.name,got,err,tc.want)}}
+ for i:=0;i<256;i++ {if got,err:=lib.URLQueryItemEquals(a,b);err!=nil||!got{t.Fatalf("repeat %d: %v %v",i,got,err)}}
+ closed:=makeItem("closed",OptionalString{});closed.Close();if _,err:=lib.URLQueryItemEquals(closed,a);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed lhs: %v",err)}
+ var nilItem *URLQueryItem;if _,err:=lib.URLQueryItemEquals(nilItem,a);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("nil lhs: %v",err)}
+ h2,err:=Open(libraryPath);if err!=nil{t.Fatal(err)};h2.Close();if _,err:=h2.URLQueryItemEquals(a,b);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed library: %v",err)}
+ t.Log("query item equality complete")
+}
+`
 
 const urlQueryItemGate = `package foundation
 import (
