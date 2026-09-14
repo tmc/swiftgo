@@ -14,6 +14,20 @@ Foundation.URLComponents.rangeOfQuery.getter
 Foundation.URLComponents.rangeOfFragment.getter
 ```
 
+The pinned arm64e interface and SIL name the eight accessors separately. They
+are not one shared Go route:
+
+| getter | accessor symbol |
+| --- | --- |
+| `rangeOfScheme` | `$s10Foundation13URLComponentsV13rangeOfSchemeSnySS5IndexVGSgvg` |
+| `rangeOfUser` | `$s10Foundation13URLComponentsV11rangeOfUserSnySS5IndexVGSgvg` |
+| `rangeOfPassword` | `$s10Foundation13URLComponentsV15rangeOfPasswordSnySS5IndexVGSgvg` |
+| `rangeOfHost` | `$s10Foundation13URLComponentsV11rangeOfHostSnySS5IndexVGSgvg` |
+| `rangeOfPort` | `$s10Foundation13URLComponentsV11rangeOfPortSnySS5IndexVGSgvg` |
+| `rangeOfPath` | `$s10Foundation13URLComponentsV11rangeOfPathSnySS5IndexVGSgvg` |
+| `rangeOfQuery` | `$s10Foundation13URLComponentsV12rangeOfQuerySnySS5IndexVGSgvg` |
+| `rangeOfFragment` | `$s10Foundation13URLComponentsV15rangeOfFragmentSnySS5IndexVGSgvg` |
+
 On the installed arm64e SDK, `swiftc -O -emit-silgen` reports the direct
 accessor convention as:
 
@@ -34,11 +48,27 @@ requires the original Swift String and its String.Index operations.
 
 A native control confirms the semantic rows independently. On the installed
 SDK, `https://example.com/p?q#f` produces byte ranges scheme `0..<5`, host
-`8..<19`, path `19..<21`, and query `22..<23`; a Unicode URL produces
-scheme `0..<5`, host `8..<30`, path `30..<43`, and query `44..<52`.
-`mailto:user@example.com` has no host or query, and an empty
-`URLComponents` has nil scheme, host, and query but a nonnil empty path.
-These are native differential observations, not generated-package behavior.
+`8..<19`, path `19..<21`, and query `22..<23`; a Unicode URL is canonicalized
+to its percent-encoded string and produces scheme `0..<5`, host `8..<30`,
+path `30..<43`, and query `44..<52`. The returned indexes therefore happen
+to have the same UTF-8 and UTF-16 distances in this control; that is an
+observation about Foundation's canonical URL string, not proof that
+`String.Index` is a byte offset. `mailto:user@example.com` has no host or
+query, and an empty `URLComponents` has nil scheme, host, and query but a
+nonnil empty path. Empty query and fragment are nonnil empty ranges, which
+must remain distinct from nil. These are native differential observations,
+not generated-package behavior.
+
+The control also needs to cover the storage boundary rather than only native
+ASCII strings. A Swift `String` can be backed by a bridged `NSString`; its
+`String.Index` values are valid only with the originating String's encoding
+and storage. The same textual value can therefore make raw index words look
+like UTF-8 offsets in one case and UTF-16/transcoded offsets in another.
+An adapter must exercise native and bridged-NSString construction, non-ASCII
+scalars including supplementary characters, composed versus decomposed text,
+percent-encoded text, and mutation after construction. The values must be
+converted with Swift String operations before the originating String is
+released.
 
 The declarations remain refused. Returning the three raw words as Go integers
 would expose Swift's private String.Index representation and would not provide
