@@ -24,6 +24,16 @@ Swift call invokes the closure; retaining it for Go use would be invalid, and
 the callback may throw. This is a closure adapter boundary, not a regular
 borrowed receiver method.
 
+The generic refusal is correct for this identity: `ResultType` is a type
+parameter on the declaration, while `UnsafePointer<Int8>` is only a concrete
+parameter type. The parser has separate controls for those cases:
+`TestNamedGenericFunctionWithConcretePointerRemainsGeneric` keeps this row
+generic, and `TestConcreteGenericParameterTypeDoesNotMarkInitializerGeneric`
+keeps the filesystem-pointer initializer from inheriting that reason. The
+initializer therefore remains blocked by its concrete pointer, borrowed
+optional URL, and indirect resilient result ABI, rather than by a generic
+signature.
+
 Reaching this identity requires a fixed result specialization and a callback
 contract, such as copying the optional bytes into owned Go storage before the
 closure returns. The adapter must preserve nil versus nonnil pointers, embedded

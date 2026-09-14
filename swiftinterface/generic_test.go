@@ -448,6 +448,17 @@ func TestConcreteGenericParameterTypeDoesNotMarkInitializerGeneric(t *testing.T)
 	}
 }
 
+func TestNamedGenericFunctionWithConcretePointerRemainsGeneric(t *testing.T) {
+	const src = `public func withUnsafeFileSystemRepresentation<ResultType>(_ block: (Swift.UnsafePointer<Swift.Int8>?) throws -> ResultType) rethrows -> ResultType`
+	d := classifyOne(t, src, "Foundation", 1, 0)
+	if d.Verdict != VerdictGeneric || d.Reason != "generic signature" {
+		t.Fatalf("named ResultType signature was not classified as generic: verdict=%q reason=%q", d.Verdict, d.Reason)
+	}
+	if len(d.GenericParams) != 1 || d.GenericParams[0].Name != "ResultType" {
+		t.Fatalf("GenericParams = %+v, want ResultType", d.GenericParams)
+	}
+}
+
 func TestConcreteGenericResultTypeDoesNotMarkSubscriptGeneric(t *testing.T) {
 	const src = `public subscript(index: Swift.Int) -> Swift.Array<Swift.Int>`
 	d := classifyOne(t, src, "Swift", 1, 0)
