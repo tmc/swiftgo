@@ -38,6 +38,26 @@ func TestURLComponentsFailableStringOwnership(t *testing.T) {
 			}
 		}
 	}
+	// Exercise the retained-result shape that previously exposed optional
+	// copy/destroy bugs: hold 256 values, then close them all and require the
+	// allocator to recover.
+	held := make([]*URLComponents, 0, 256)
+	for i := 0; i < 256; i++ {
+		v, err := lib.NewURLComponentsWithString("https://example.com/a?x=1")
+		if err != nil || v == nil {
+			t.Fatalf("held result %d: value=%v err=%v", i, v, err)
+		}
+		held = append(held, v)
+	}
+	if _, err := swiftgen.LiveBlocks(); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range held {
+		if err := v.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+
 	after, err := swiftgen.LiveBlocks()
 	if err != nil {
 		t.Fatal(err)
