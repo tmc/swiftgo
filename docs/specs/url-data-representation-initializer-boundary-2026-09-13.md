@@ -72,3 +72,36 @@ than `nil`, so malformed input is not a general invalidity oracle. Holding
 result. These observations complement the SIL convention above but do not
 remove the borrowed `Data`, optional URL, and optional resilient result
 ownership requirements.
+
+## Re-audit at the current census
+
+The current Foundation census still records this exact identity at row 4976 as:
+
+```text
+failable-initializer: failable initializer; return representation is unmeasured
+```
+
+The row is a measured refusal, rather than an omitted declaration or a stale
+ledger entry. No generated constructor or `failableinits` opt-in was added by
+this audit.
+
+A fresh native call control on the installed SDK used the same three explicit
+arguments that the symbol receives. Empty `Data` returned `nil` with both values
+of `isAbsolute`, while `Data("child".utf8)` returned a relative URL with a nil
+base and resolved against `https://example.com/root/` with a nonnil base. The
+relative URL's `relativeString` remained `child` for the false arm and became
+the resolved absolute string for the true arm. A byte sequence containing
+`ff 00 01` was accepted and percent-escaped, so invalid UTF-8 is not a valid
+nil-only negative control. Holding 256 successful results simultaneously
+preserved the first URL, but this does not measure the Go-side copy and destroy
+obligations for the borrowed `Data` and optional-URL arguments.
+
+The smallest admissible implementation would still need one named route that
+can copy or borrow an owned `Data` value into the `@guaranteed` argument
+convention, construct and destroy `Optional<URL>` from nil, closed, foreign,
+and live handles, and retain the indirect optional result after both source
+arguments are closed. The gate must compare both Boolean arms and nil/non-nil
+bases, hold 256 results, run repeated create/close cycles, and include
+wrong-word and released/foreign-handle mutants. Until those controls are
+present in the generated package, this exact row remains a boundary and must
+not be admitted merely because the native initializer is callable.

@@ -54,3 +54,31 @@ Coordination note: this closes duplicate setter implementation work, not
 symbol-level reconciliation. Per-type bridge identities, exact census reasons,
 and ABI evidence may still extend an existing boundary spec. A HOLD on a
 duplicate route must not be read as a ban on that refinement work.
+
+## Current setter census and the next property shape
+
+A fresh inspection of the pinned arm64e Foundation interface confirms that the
+15 scalar properties above are the complete URLComponents setter set. Their
+setter symbols are ordinary resilient-struct accessors, for example
+`$s10Foundation13URLComponentsV4schemeSSSgvs`,
+`$s10Foundation13URLComponentsV4portSiSgvs`, and
+`$s10Foundation13URLComponentsV4pathSSvs`; the remaining scalar names follow
+the same `...SSSgvs` or `...SSvs` convention. The two collection setters are
+`$s10Foundation13URLComponentsV10queryItemsSayAA12URLQueryItemVGSgvs` and
+`$s10Foundation13URLComponentsV24percentEncodedQueryItemsSayAA12URLQueryItemVGSgvs`.
+The current census has no refused URLComponents setter identity outside these
+already admitted scalar and collection rows.
+
+The closest additional property shape is the read-only
+`Foundation.URLComponents.string.getter`, with symbol
+`$s10Foundation13URLComponentsV6stringSSSgvg` and ABI
+`(@in_guaranteed URLComponents) -> @owned Optional<String>`. It is already
+accepted and generated; the description gate includes native differential
+rows for nil, empty, Unicode, embedded NUL, and long heap-backed strings.
+Those controls also exercise a closed receiver and repeated owned-result
+release. It therefore provides a concrete Optional<String> lifetime template,
+but it is not a new setter admission. The remaining refused URLComponents
+identities are the eight `Range<String.Index>` getters, the three failable
+initializers, and the extension-conformance members listed above. Adding a
+setter route beyond the admitted set would require inventing a new value shape,
+not measuring an unqualified URLComponents accessor.
