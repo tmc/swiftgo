@@ -16,7 +16,7 @@ func (g *Generator) equalityReceiver(d *swiftinterface.Decl, static *staticConte
 	if d.Kind != swiftinterface.KindFunc || !d.IsStatic || d.IsAsync || d.ParentFrozen || d.ParentGeneric || d.Verdict != swiftinterface.VerdictMetatypeSelf {
 		return nil
 	}
-	if static == nil || static.module != "Foundation" || static.nominalModule != "Foundation" || (static.nominal != "URL" && static.nominal != "URLComponents" && static.nominal != "URLQueryItem") || static.kind != swiftmangle.Struct || d.Name != "==" || d.IsThrows || len(d.Params) != 2 || len(d.Results) != 1 || d.Results[0] != "Swift.Bool" {
+	if static == nil || static.module != "Foundation" || static.nominalModule != "Foundation" || (static.nominal != "URL" && static.nominal != "URLComponents" && static.nominal != "URLQueryItem" && static.nominal != "URL.Template.VariableName") || static.kind != swiftmangle.Struct || d.Name != "==" || d.IsThrows || len(d.Params) != 2 || len(d.Results) != 1 || d.Results[0] != "Swift.Bool" {
 		return nil
 	}
 	for _, p := range d.Params {

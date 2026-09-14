@@ -1,8 +1,8 @@
 # Foundation URL-family refusal ledger
 
-Generated from `conformance.json` at Foundation census 728 accepted / 6008 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
+Generated from `conformance.json` at Foundation census 729 accepted / 6007 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
-Tracked rows: 180
+Tracked rows: 179
 
 Async iterator audit (2026-09-14): the exact row
 `Foundation.URL.AsyncBytes.AsyncIterator.next->Swift.UInt8?` has a native
@@ -69,7 +69,6 @@ runtime-qualified async capability.
 | `Foundation.URL.Template.Value.hash:into=Swift.Hasher#true` | receiver method with an inout parameter; the receiver wrapper takes values, not caller storage |
 | `Foundation.URL.Template.Value.hashValue.getter` | property accessor is unresolved or unsupported |
 | `Foundation.URL.Template.VariableName` | not a function; only functions are bound |
-| `Foundation.URL.Template.VariableName.==:a=Foundation.URL.Template.VariableName#false:b=Foundation.URL.Template.VariableName#false->Swift.Bool` | name is not spellable as a Go identifier |
 | `Foundation.URL.Template.VariableName.hash:into=Swift.Hasher#true` | receiver method with an inout parameter; the receiver wrapper takes values, not caller storage |
 | `Foundation.URL.Template.hash:into=Swift.Hasher#true` | receiver method with an inout parameter; the receiver wrapper takes values, not caller storage |
 | `Foundation.URL.Template.hashValue.getter` | property accessor is unresolved or unsupported |

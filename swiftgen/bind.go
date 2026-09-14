@@ -183,6 +183,17 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 			}
 		}
 	}
+	if equality != nil {
+		// Resilient nested operands use the receiver wrapper's flattened Go
+		// name. The general shape classifier keeps the leaf Swift spelling
+		// for ordinary refused rows; equality is the measured route that
+		// passes those operands as managed receiver pointers.
+		for i := range goParams {
+			goParams[i] = "*" + equality.GoName
+			paramShapes[i].goType = goParams[i]
+			paramShapes[i].structName = equality.GoName
+		}
+	}
 	// A value of protocol type has to come from somewhere. The container
 	// carries the payload's metadata and its witness table, and nothing on
 	// the Go side has a payload to put in one, so the argument is obtained
@@ -327,7 +338,7 @@ func (g *Generator) bindFunction(d *swiftinterface.Decl, static *staticContext) 
 		// context. The first qualified route is deliberately opt-in: a
 		// mangling fix must not admit the other census rows before they have
 		// their own symbol and semantic controls.
-		if static.module == "Foundation" && static.nominal == "URL.FormatStyle.HostDisplayOption" && d.Name == "omitSpecificSubdomains" && len(d.Params) == 2 {
+		if static.module == "Foundation" && ((static.nominal == "URL.FormatStyle.HostDisplayOption" && d.Name == "omitSpecificSubdomains" && len(d.Params) == 2) || (static.nominal == "URL.Template.VariableName" && d.Name == "==" && len(d.Params) == 2)) {
 			fn.TypeKinds = g.manglingTypeKinds(static.nominalModule, static.nominal, append(append([]string{}, params...), d.Results...))
 		}
 	}

@@ -10169,6 +10169,16 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLQueryItemEquals/5", Swift: "(URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\")) == (URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\"))", Go: func() string {
 			return swiftVerifyURLQueryItemEquals("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}, "/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
 		}},
+		{Name: "URLTemplateVariableNameEquals/0", Swift: "(URL.Template.VariableName(\"/tmp/swiftgo-v1\")) == (URL.Template.VariableName(\"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLTemplateVariableNameEquals("/tmp/swiftgo-v1", "/tmp/swiftgo-v1") }},
+		{Name: "URLTemplateVariableNameEquals/1", Swift: "(URL.Template.VariableName(\"/usr/share/a long component name/file.txt\")) == (URL.Template.VariableName(\"/private/var/tmp\"))", Go: func() string {
+			return swiftVerifyURLTemplateVariableNameEquals("/usr/share/a long component name/file.txt", "/private/var/tmp")
+		}},
+		{Name: "URLTemplateVariableNameEquals/2", Swift: "(URL.Template.VariableName(\"/private/var/tmp\")) == (URL.Template.VariableName(\"/private/var/tmp\"))", Go: func() string { return swiftVerifyURLTemplateVariableNameEquals("/private/var/tmp", "/private/var/tmp") }},
+		{Name: "URLTemplateVariableNameEquals/3", Swift: "(URL.Template.VariableName(\"/tmp/3/leaf.dat\")) == (URL.Template.VariableName(\"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLTemplateVariableNameEquals("/tmp/3/leaf.dat", "/tmp/swiftgo-v1") }},
+		{Name: "URLTemplateVariableNameEquals/4", Swift: "(URL.Template.VariableName(\"/tmp/swiftgo-v1\")) == (URL.Template.VariableName(\"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLTemplateVariableNameEquals("/tmp/swiftgo-v1", "/tmp/swiftgo-v1") }},
+		{Name: "URLTemplateVariableNameEquals/5", Swift: "(URL.Template.VariableName(\"/usr/share/a long component name/file.txt\")) == (URL.Template.VariableName(\"/tmp/swiftgo-v1\"))", Go: func() string {
+			return swiftVerifyURLTemplateVariableNameEquals("/usr/share/a long component name/file.txt", "/tmp/swiftgo-v1")
+		}},
 		{
 			Name:  "timeIntervalBetween1970AndReferenceDate/0",
 			Swift: "Foundation.Date.timeIntervalBetween1970AndReferenceDate",
@@ -23104,6 +23114,31 @@ func swiftVerifyURLQueryItemEquals(a0 string, a1 OptionalString, b0 string, b1 O
 		return "nil operand"
 	}
 	got, err := lib.URLQueryItemEquals(a, b)
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLTemplateVariableNameEquals(a0 string, b0 string) string {
+	a, err := lib.NewURLTemplateVariableName(a0)
+	if err != nil {
+		panic(err)
+	}
+	if a != nil {
+		defer a.Close()
+	}
+	b, err := lib.NewURLTemplateVariableName(b0)
+	if err != nil {
+		panic(err)
+	}
+	if b != nil {
+		defer b.Close()
+	}
+	if a == nil || b == nil {
+		return "nil operand"
+	}
+	got, err := lib.URLTemplateVariableNameEquals(a, b)
 	if err != nil {
 		panic(err)
 	}
