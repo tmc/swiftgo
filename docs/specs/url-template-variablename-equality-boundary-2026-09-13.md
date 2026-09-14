@@ -31,3 +31,10 @@ borrowed argument lifetime controls, and a wrong-symbol mutant. Since no
 operator naming contract or focused generated gate exists, this identity
 remains refused; no implementation is added here.
 
+The first implementation probe also found a separate symbol prerequisite:
+the generated metadata accessor for `URL.Template.VariableName` requires the
+enclosing `Foundation.URL.Template` nominal kind in the mangler's context.
+The current nested equality path does not carry that enclosing kind, so the
+probe fails before a callable equality binding is produced. Measuring that
+context and adding it to the symbol plan would still require the runtime
+controls above; it is not evidence that renaming `==` globally is safe.
