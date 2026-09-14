@@ -47,7 +47,7 @@ controls exist, the generic row remains refused.
 ## Native probe receipt (2026-09-14)
 
 The probe source is retained at
-`~/tmp/swiftgo-url-pointer-probe-20260914/pointer.swift`; it was compiled with
+the retained pointer SIL probe; it was compiled with
 the installed macOS 26.5 SDK and Swift 6.3.3. The callback copied the pointer
 before returning and exercised file, non-file, and relative URLs, plus a
 throwing callback. Its output was:

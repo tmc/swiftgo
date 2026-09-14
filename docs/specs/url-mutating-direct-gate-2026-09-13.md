@@ -10,7 +10,7 @@ $s10Foundation3URLV21resolveSymlinksInPathyyF
 
 Both plans pass the URL resilient receiver pointer and return `Void`. The
 positive child gate creates a real file and a symlink, verifies that
-`DeletePathExtension` changes `name.txt` to `name`, verifies that
+`DeletePathExtension` changes a temporary file name to `name`, verifies that
 `ResolveSymlinksInPath` changes the symlink URL to its target, checks both
 methods on a closed receiver, and runs 256 create/mutate/close cycles. The
 fixed arm passes with zero live-block delta.
