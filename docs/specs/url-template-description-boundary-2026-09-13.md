@@ -74,3 +74,21 @@ extension-target resolver was taught to use its qualified nominal path. Its
 runtime String-result and receiver-lifetime controls remain a separate
 qualification task. The Value text path is qualified separately; Template
 still needs its own optional construction path.
+
+## URL.Template.Value literal constructors (2026-09-14)
+
+The three conformance-provided constructors remain separate refused identities:
+
+```text
+Foundation.ext:URL.Template.Value.init(stringLiteral: Swift.String)
+Foundation.ext:URL.Template.Value.init(arrayLiteral: Swift.String...)
+Foundation.ext:URL.Template.Value.init(dictionaryLiteral: (Swift.String, Swift.String)...)
+```
+
+The current census reason for each is exactly:
+
+```text
+unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance
+```
+
+The `stringLiteral` identity is not interchangeable with the admitted `text(String)` factory: it is an extension-conformance route, and the array and dictionary forms additionally require variadic element packing and tuple ownership. Lifting the conformance gate would still require measured constructor symbols, metadata and result ownership, variadic storage, Unicode/NUL controls, closed/lifetime controls, and wrong-symbol mutants. No admission is justified from the existing `Value` text route.
