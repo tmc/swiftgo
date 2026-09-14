@@ -91,3 +91,36 @@ binding.
 The current refusal ledger and the existing per-identity Template, Value, and
 VariableName boundary specifications remain the source of truth for these
 rows. No generator or census change is made by this audit.
+
+## VariableName description: one exact unresolved extension identity
+
+The remaining description row is the extension-scope identity
+`Foundation.ext:URL.Template.VariableName.description.getter`. The pinned
+interface puts `VariableName` inside `extension Foundation.URL.Template` and
+then declares its `CustomStringConvertible` conformance in a second extension
+(`arm64e-apple-macos.swiftinterface:16871-16889`). Its direct getter symbol is
+`$s10Foundation3URLV8TemplateV12VariableNameV11descriptionSSvg`, with the
+SILGen shape
+
+```text
+(@in_guaranteed URL.Template.VariableName) -> @owned Swift.String
+```
+
+The census records the exact refusal as
+`unsupported-shape: member of extension Foundation.URL.Template.VariableName;
+extension target is missing or ambiguous`. This is distinct from the accepted
+constructor and `hashValue` rows on the same nominal, and from the naming
+refusal on its `==` row. The existing extension resolver cannot infer a
+qualified nested extension target from a spelling alone: its nominal table is
+populated from top-level declarations, while the nested path must be resolved
+through each public, non-generic enclosing declaration. Treating the accepted
+constructor as proof that the description getter is callable would therefore
+mix two census identities and overclaim coverage.
+
+A future narrow admission can reuse the existing `URLTemplateVariableName`
+owned wrapper, but it must first prove extension-target resolution for this
+qualified identity, then compare the returned String for ASCII, Unicode,
+embedded-NUL, and long inputs. The gate also needs closed and foreign receiver
+errors, a wrong-symbol mutant, repeated construct/get/close cycles, and a
+borrowed-result lifetime control. Until those controls exist, this row remains
+an exact boundary rather than a generator opt-in.
