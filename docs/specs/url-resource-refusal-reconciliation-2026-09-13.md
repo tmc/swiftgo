@@ -30,3 +30,30 @@ witness acquisition, per-call error and autorelease handling, bookmark file
 and relative-base differentials, stale-flag mutation controls, and retain/
 release tests for Data, URL, Set, and URLResourceValues. Existing native-only
 cache or SIL controls must not be promoted to generated Go coverage.
+
+## Census check at the current generated snapshot
+
+The Foundation census still contains these seven identities under the
+resource/bookmark slice, with the reasons in the table above. The related
+`bookmarkData(withContentsOf:)` reader, `writeBookmarkData(_:to:)`, and
+`resourceValues(forKeys:)` rows are accepted separately; their generated
+bindings do not imply that any of these seven routes is reachable. In
+particular, the accepted reader only produces `Data` from a URL and the
+accepted writer consumes `Data` and a URL. It does not measure the optional
+`Set<URLResourceKey>` argument, the static metatype call, or the optional
+`URLResourceValues` result used by the refused rows.
+
+The two bookmark-resolving declarations must remain separate identities. The
+Swift 4 compatibility declaration is failable and returns an indirect
+`Optional<URL>`; the current Swift 4.2 declaration is non-failable and returns
+an indirect resilient `URL`. Both still carry borrowed `Data`, an optional URL
+base, an imported option set, throwing error transport, and caller-owned
+`inout Bool` storage. A future opt-in must name the declaration and compiler
+mode explicitly rather than treating the two interface spellings as one
+constructor.
+
+The data-representation initializer is tracked by
+`url-data-representation-initializer-boundary-2026-09-13.md`, not by this
+seven-row slice. It has the same optional-result and borrowed `Data`/optional
+URL argument boundary, so the native controls in that document do not qualify
+any bookmark row here.
