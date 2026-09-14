@@ -1,10 +1,17 @@
-# URLResourceValues remaining property shapes
+# URLResourceValues unsupported property shapes
 
-The remaining `URLResourceValues` properties are all refused as
+The eight `URLResourceValues` properties in the census's
+`unsupported property type` group are all refused as
 `unsupported property type` in the Foundation census. There is no remaining
 plain scalar getter in this group to admit with the existing valuechain
 lowerings: the integer, Boolean, string, date, and nominal-value properties
 already have separate measured routes.
+
+`ubiquitousItemIsSyncPaused` and
+`ubiquitousItemSupportedSyncControls` are separate `unmeasured: property`
+rows. They are outside this shape audit because the generator has not yet
+measured accessor symbols for them; they need an accessor-symbol audit before
+their value types can be assessed.
 
 The exact refused identities are:
 
