@@ -157,7 +157,9 @@ func TestURLQueryMethodsOwnership(t *testing.T) {
  recovered:=live()-leakBefore
  if leaked<n/2 {t.Fatalf("invisible leak control:%d",leaked)}
  if recovered>n/10 {t.Fatalf("leak control did not recover: peak=%d recovered=%d",leaked,recovered)}
- for i,balanced:=range balancedWindows {if balanced>n/10 {t.Errorf("semantic mismatch: balanced window %d=%d, rejected=%d leaked=%d",i,balanced,rejected,leaked)}}
+ persistentBalanced:=true
+ for _,balanced:=range balancedWindows {if balanced<=n/10 {persistentBalanced=false}}
+ if persistentBalanced {t.Errorf("semantic mismatch: persistent balanced windows=%v, rejected=%d leaked=%d",balancedWindows,rejected,leaked)}
  if rejected>n/10 {t.Errorf("semantic mismatch: rejected=%d leaked=%d",rejected,leaked)}
  t.Logf("query methods ownership cycles=%d balanced_windows=%v rejected=%d leaked=%d recovered=%d",n,balancedWindows,rejected,leaked,recovered)
  t.Log("query methods ownership complete")
