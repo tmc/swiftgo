@@ -13,10 +13,17 @@ Foundation.ext:URL.Template.Value.description.getter
 `unmeasured: property; no accessor symbol is mangled or called`. The nested
 extension-target resolver recognizes both qualified receiver paths. Value's
 getter is emitted on the owned result of `text(String)`. These are not
-refusals of the returned String. The installed SDK exposes the direct getter symbols
-`$s10Foundation3URLV8TemplateV11descriptionSSvg` and
-`$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg`. The Template
-getter convention is:
+refusals of the returned String. A SILGen probe against the pinned interface
+resolves both direct routes, even though the generator does not yet admit the
+Template pair:
+
+```text
+$s10Foundation3URLV8TemplateV11descriptionSSvg
+$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg
+$s10Foundation3URLV8TemplateVyAESgSScfC
+```
+
+The Template getter convention is:
 
 ```text
 (@in_guaranteed URL.Template) -> @owned String
