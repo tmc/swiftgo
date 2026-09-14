@@ -143,16 +143,23 @@ func TestURLQueryMethodsOwnership(t *testing.T) {
   result,err:=v.APPENDING([]*URLQueryItem{item});if err!=nil {t.Fatal(err)};if err:=result.Close();err!=nil {t.Fatal(err)}
   if err:=v.APPEND([]*URLQueryItem{item});err!=nil {t.Fatal(err)};if err:=v.Close();err!=nil {t.Fatal(err)}
  }}
- cycle();before:=live();cycle();balanced:=live()-before
+ // One sample can include allocator arena growth. After warming, require
+ // every measurement window to stay within the existing bound. A retained
+ // borrowed array grows in each window, while reuse noise does not persist.
+ cycle();const windows=3;balancedWindows:=make([]int,windows);before:=live()
+ for i:=range balancedWindows {cycle();after:=live();balancedWindows[i]=after-before;before=after}
  v,err:=lib.NewURL("/swiftgo-query");if err!=nil {t.Fatal(err)};defer v.Close()
  appending,appendTarget:=lib.symURLAPPENDING,lib.symURLAPPEND;lib.symURLAPPENDING=0;lib.symURLAPPEND=0
  before=live();for i:=0;i<n;i++ {if result,err:=v.APPENDING([]*URLQueryItem{item});result!=nil || err==nil {t.Fatal("nil appending target accepted")};if err:=v.APPEND([]*URLQueryItem{item});err==nil {t.Fatal("nil append target accepted")}};rejected:=live()-before
  lib.symURLAPPENDING,lib.symURLAPPEND=appending,appendTarget
- leaks:=make([]swiftarray.Value,n);before=live();for i:=range leaks {leaks[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};leaked:=live()-before
+ leakBefore:=live();leaks:=make([]swiftarray.Value,n);for i:=range leaks {leaks[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};leakPeak:=live();leaked:=leakPeak-leakBefore
  for _,array:=range leaks {if err:=array.Release();err!=nil {t.Fatal(err)}}
+ recovered:=live()-leakBefore
  if leaked<n/2 {t.Fatalf("invisible leak control:%d",leaked)}
- if balanced>n/10 || rejected>n/10 {t.Errorf("semantic mismatch: borrowed arrays balanced=%d rejected=%d leaked=%d",balanced,rejected,leaked)}
- t.Logf("query methods ownership cycles=%d balanced=%d rejected=%d leaked=%d",n,balanced,rejected,leaked)
+ if recovered>n/10 {t.Fatalf("leak control did not recover: peak=%d recovered=%d",leaked,recovered)}
+ for i,balanced:=range balancedWindows {if balanced>n/10 {t.Errorf("semantic mismatch: balanced window %d=%d, rejected=%d leaked=%d",i,balanced,rejected,leaked)}}
+ if rejected>n/10 {t.Errorf("semantic mismatch: rejected=%d leaked=%d",rejected,leaked)}
+ t.Logf("query methods ownership cycles=%d balanced_windows=%v rejected=%d leaked=%d recovered=%d",n,balancedWindows,rejected,leaked,recovered)
  t.Log("query methods ownership complete")
 }
 `
