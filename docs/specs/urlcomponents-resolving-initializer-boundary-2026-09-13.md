@@ -79,3 +79,29 @@ initializer by analogy. That method takes `Optional<URL>` and has a dedicated
 `@in_guaranteed URL` and returns `Optional<URLComponents>`. It therefore needs
 its own identity-level admission and controls rather than widening the existing
 optional-URL method or the string failable initializer.
+
+## Re-audit at `f0df9cb` (2026-09-14)
+
+The current generated package is `738 accepted / 5998 refused / 6736 total`.
+The exact identity remains refused with the same census reason:
+
+```text
+Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)
+failable-initializer: failable initializer; return representation is unmeasured
+```
+
+Recent optional-result work does not change this result. The measured
+`receiverSelfOptionalParamType` branch in
+`swiftgen/bind_receiver.go:360-369` recognizes only an optional of the
+receiver's own nominal (`URLComponents?` for this initializer). The ordinary
+receiver parameter path at `swiftgen/bind_receiver.go:1400-1417` has the same
+scope: it admits scalar/string shapes and the receiver's optional self, but no
+borrowed non-optional `Foundation.URL` nominal. The initializer is therefore
+still rejected before a call plan can be emitted; adding its identity to
+`-failableinits` alone would not change the verdict.
+
+This re-audit found no safe implementation to integrate. The next admissible
+slice remains a named borrowed-URL parameter route with a live-handle check,
+closed/foreign rejection, both resolver Bool branches, an indirect optional
+result witness, and a retained-result/recovery control. The existing native
+SIL and differential evidence above remains diagnostic evidence only.
