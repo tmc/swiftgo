@@ -1,6 +1,6 @@
 # Foundation URL-family refusal ledger
 
-Generated from the pinned Foundation census artifact at Foundation census 738 accepted / 5998 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
+Generated from `example/localefacts/internal/foundation/conformance.json`, produced by the pinned `go test ./cmd/sdkcensus` census run, at 738 accepted / 5998 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
 Tracked rows: 173
 

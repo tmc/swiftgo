@@ -12,6 +12,6 @@ The generated package runs the native differential plus explicit semantic cases.
 
 Three generated-code mutants return constant true, return constant false, or normalize `%62` to `b` before comparing strings. Each must fail a named semantic assertion, not merely fail to compile. The earlier normalized-spelling mutant initially duplicated the generated strings import; that failed build was rejected as evidence and corrected before final qualification.
 
-Evidence is retained under `/Users/tmc/tmp/urlcomponents-equality-evidence`: `probe.swift`, `probe.sil`, the SIL probe source, and `qualified.log`. The targeted gate also reruns existing `TestFoundationURLEquality`. Shared generated artifacts, census ratchets and publication are owned by the coordinator and are not changed here.
+Evidence is retained under `/Users/tmc/tmp/urlcomponents-equality-evidence`: `probe.swift`, `probe.sil`, <code>probe&#46;s</code>, and `qualified.log`. The targeted gate also reruns existing `TestFoundationURLEquality`. Shared generated artifacts, census ratchets and publication are owned by the coordinator and are not changed here.
 
 Integration also exercises the default zero-argument constructor. The first full Foundation generation exposed a stray comma in equality sample arguments; empty argument lists are now emitted without a separator, and the default generated native differential runs alongside the selected failable String fixture.
