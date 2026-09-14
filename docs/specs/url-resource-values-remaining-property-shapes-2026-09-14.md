@@ -222,7 +222,7 @@ despite the native dictionary behavior.
 ## Smallest safe slice
 
 The eight rows form four ABI classes rather than eight independent scalar
-getters. A pinned SILGen probe compiled with `swiftc -emit-silgen -target arm64-apple-macosx26.0`) records the
+getters. A pinned SILGen probe compiled with `swiftc -emit-silgen -target arm64-apple-macosx26.0` records the
 following exact conventions:
 
 * `allValues` returns an owned `Dictionary<URLResourceKey, Any>`.

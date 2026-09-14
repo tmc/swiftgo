@@ -1,6 +1,6 @@
 # Foundation URL-family refusal ledger
 
-The producer command is `go test ./swiftgen`, which writes generated package output including `example/localefacts/internal/foundation/conformance.json`; the pinned `cmd/sdkcensus` tests consume that file. The recorded census is 738 accepted / 5998 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
+The producer is `go run ./cmd/swiftgo gen` against the manifest beside the package; it writes generated package output including `example/localefacts/internal/foundation/conformance.json`. `go test ./swiftgen` regenerates into a temporary directory and requires byte agreement, while the pinned `cmd/sdkcensus` tests consume the committed file. The recorded census is 738 accepted / 5998 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
 Tracked rows: 173
 
