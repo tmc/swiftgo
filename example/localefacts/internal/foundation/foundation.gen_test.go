@@ -10134,6 +10134,24 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLComponentsEquals/3", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
 		{Name: "URLComponentsEquals/4", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
 		{Name: "URLComponentsEquals/5", Swift: "(URLComponents()) == (URLComponents())", Go: func() string { return swiftVerifyURLComponentsEquals() }},
+		{Name: "URLQueryItemEquals/0", Swift: "(URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\")) == (URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\"))", Go: func() string {
+			return swiftVerifyURLQueryItemEquals("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}, "/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
+		}},
+		{Name: "URLQueryItemEquals/1", Swift: "(URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\")) == (URLQueryItem(name: \"/private/var/tmp\", value: nil))", Go: func() string {
+			return swiftVerifyURLQueryItemEquals("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}, "/private/var/tmp", OptionalString{})
+		}},
+		{Name: "URLQueryItemEquals/2", Swift: "(URLQueryItem(name: \"/private/var/tmp\", value: nil)) == (URLQueryItem(name: \"/private/var/tmp\", value: nil))", Go: func() string {
+			return swiftVerifyURLQueryItemEquals("/private/var/tmp", OptionalString{}, "/private/var/tmp", OptionalString{})
+		}},
+		{Name: "URLQueryItemEquals/3", Swift: "(URLQueryItem(name: \"/tmp/3/leaf.dat\", value: \"/tmp/1003/leaf.dat\")) == (URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\"))", Go: func() string {
+			return swiftVerifyURLQueryItemEquals("/tmp/3/leaf.dat", OptionalString{Some: true, Value: "/tmp/1003/leaf.dat"}, "/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
+		}},
+		{Name: "URLQueryItemEquals/4", Swift: "(URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\")) == (URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\"))", Go: func() string {
+			return swiftVerifyURLQueryItemEquals("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}, "/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
+		}},
+		{Name: "URLQueryItemEquals/5", Swift: "(URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\")) == (URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\"))", Go: func() string {
+			return swiftVerifyURLQueryItemEquals("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}, "/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"})
+		}},
 		{
 			Name:  "timeIntervalBetween1970AndReferenceDate/0",
 			Swift: "Foundation.Date.timeIntervalBetween1970AndReferenceDate",
@@ -23019,6 +23037,31 @@ func swiftVerifyURLComponentsEquals() string {
 		return "nil operand"
 	}
 	got, err := lib.URLComponentsEquals(a, b)
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLQueryItemEquals(a0 string, a1 OptionalString, b0 string, b1 OptionalString) string {
+	a, err := lib.NewURLQueryItem(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a != nil {
+		defer a.Close()
+	}
+	b, err := lib.NewURLQueryItem(b0, b1)
+	if err != nil {
+		panic(err)
+	}
+	if b != nil {
+		defer b.Close()
+	}
+	if a == nil || b == nil {
+		return "nil operand"
+	}
+	got, err := lib.URLQueryItemEquals(a, b)
 	if err != nil {
 		panic(err)
 	}

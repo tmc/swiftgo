@@ -3803,6 +3803,13 @@
       ]
     },
     {
+      "index": 5131,
+      "identity": "Foundation.URLQueryItem.==:lhs=Foundation.URLQueryItem#false:rhs=Foundation.URLQueryItem#false-\u003eSwift.Bool",
+      "symbols": [
+        "$s10Foundation12URLQueryItemV2eeoiySbAC_ACtFZ"
+      ]
+    },
+    {
       "index": 5132,
       "identity": "Foundation.URLQueryItem.hashValue.getter",
       "symbols": [
@@ -47935,17 +47942,6 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 5131,
-      "identity": "Foundation.URLQueryItem.==:lhs=Foundation.URLQueryItem#false:rhs=Foundation.URLQueryItem#false-\u003eSwift.Bool",
-      "name": "==",
-      "reason": "name is not spellable as a Go identifier",
-      "receiver_reasons": [
-        "name is not spellable as a Go identifier",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {

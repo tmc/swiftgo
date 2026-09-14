@@ -3,7 +3,7 @@
 	"module": "Foundation",
 	"package": "foundation",
 	"minimum_macos": "26.0",
-	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
+	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Versions/C/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/Frameworks/Foundation.framework/Foundation",
 	"library_identity": {
 		"macos_product_build": "25G83",
@@ -22,13 +22,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 723,
-		"refused": 6013
+		"accepted": 724,
+		"refused": 6012
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "f47fb96a6956b88e2689d5bad613fa8eda5ead4f1fb04643dd70e2b99bb805ea"
+			"sha256": "c6ea3412d9bf96229de7d567ce102fcf0f98f7493e0324026d4e0aa33efc2d31"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -40,11 +40,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "88006e8e9e54c56551d4b964652680b551051aa860e12f858927db84456a3b70"
+			"sha256": "787ae485af5484241dbd9c748cb0089794257672a34c0b45a39db705b37f3a9c"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "36f301563dd5aeab8701bc26d62db11cb33b8df7a48f80f2bd22d0a4379cadad"
+			"sha256": "409f2969d46a7b097e6d4d96823e6af41ec4e4d619a5c1a429da1f2c64fe6933"
 		}
 	],
 	"routes": [
@@ -171,6 +171,7 @@
 				"$s10Foundation12CharacterSetV7lettersACvgZ",
 				"$s10Foundation12CharacterSetV7symbolsACvgZ",
 				"$s10Foundation12CharacterSetV8newlinesACvgZ",
+				"$s10Foundation12URLQueryItemV2eeoiySbAC_ACtFZ",
 				"$s10Foundation13TermOfAddressV11currentUserACvgZ",
 				"$s10Foundation13TermOfAddressV7neutralACvgZ",
 				"$s10Foundation13TermOfAddressV8feminineACvgZ",
