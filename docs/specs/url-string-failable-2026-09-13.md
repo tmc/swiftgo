@@ -23,8 +23,8 @@ mutation. With both opt-ins, the generated Foundation census is 722/6014.
 `NewURLWithStringRelativeTo`. Its native gate covers relative, absolute, and
 nil-base cases, closed and foreign base guards, 256 balanced calls, 256
 retained results with complete recovery, nil-base constructions, and semantic
-mutations for the optional-base argument. With all three opt-ins, the
-generated Foundation census is 723/6013.
+mutations for the optional-base argument. With all three URL opt-ins, the generated Foundation census is 723/6013; the
+two URLComponents string opt-ins raise the package total to 727/6009.
 
 The other failable URL and URLComponents initializers remain refused until
 their own result representation and argument lowering have equivalent native

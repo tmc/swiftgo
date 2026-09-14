@@ -2,7 +2,7 @@
 
 Generated from `conformance.json` at Foundation census 727 accepted / 6009 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
-Tracked rows: 134
+Tracked rows: 132
 
 | Identity | Census reason |
 | --- | --- |
@@ -74,8 +74,6 @@ Tracked rows: 134
 | `Foundation.URL.resourceValues:forKeys=Swift.Set<Foundation.URLResourceKey>#false:fromBookmarkData=Foundation.Data#false->Foundation.URLResourceValues?` | parameter 0 has type "Swift.Set<Foundation.URLResourceKey>": set element Foundation.URLResourceKey: type "Foundation.URLResourceKey" is not one swifthashed can build |
 | `Foundation.URL.setTemporaryResourceValue:=any Swift.Sendable#false:forKey=Foundation.URLResourceKey#false` | mutating-self: mutating method; self is inout and its storage is unmeasured |
 | `Foundation.URL.withUnsafeFileSystemRepresentation:=(Swift.UnsafePointer<Swift.Int8>?) throws -> ResultType#false->ResultType` | generic: generic signature |
-| `Foundation.URLComponents.init?(string: Swift.String)` | failable-initializer: failable initializer; return representation is unmeasured |
-| `Foundation.URLComponents.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |
 | `Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |
 | `Foundation.URLComponents.rangeOfFragment.getter` | unsupported property type |
 | `Foundation.URLComponents.rangeOfHost.getter` | unsupported property type |
