@@ -1,5 +1,11 @@
 # URLComponents resolving initializer boundary
 
+The current census records this exact identity as refused with:
+
+```text
+failable-initializer: failable initializer; return representation is unmeasured
+```
+
 The installed arm64e Foundation interface declares:
 
 ```swift
@@ -27,7 +33,9 @@ An `swiftc -emit-silgen` caller measures the direct convention as:
 ```
 
 The result uses the same indirect optional storage already qualified for
-`URL.init?(string:)`. The remaining boundary is the first parameter: it is a
+`URL.init?(string:)`. A native Swift probe compiled with `xcrun swiftc -target arm64-apple-macosx26.0` and run against the pinned SDK exercised absolute URLs, file URLs, relative URLs carrying a base URL, percent escapes, and both Bool values. For a relative `../b?x=2` URL, `false` preserved the relative component string and `true` resolved it to `https://example.com/b?x=2`; absolute and file URLs preserved their component strings. A 2,000-call native loop completed with checksum `34000`; this establishes native semantics and the symbol convention, not a Go ownership qualification.
+
+The remaining boundary is the first parameter: it is a
 borrowed, resilient `Foundation.URL` value supplied by the caller. The
 receiver initializer path currently admits strings, scalars, and an optional
 of the receiver's own type. It has no measured lowering for a foreign
