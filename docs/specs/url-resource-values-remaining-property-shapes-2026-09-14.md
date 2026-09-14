@@ -163,8 +163,9 @@ public var ubiquitousItemDownloadingError: Foundation.NSError? { get }
 public var ubiquitousItemUploadingError: Foundation.NSError? { get }
 ```
 
-`allValues` and `quarantineProperties` require a qualified `[String : Any]`
-representation, including dictionary storage and existential ownership.
+`allValues` requires a qualified `[URLResourceKey : Any]` representation;
+`quarantineProperties` requires `[String : Any]`. Both require dictionary
+storage and existential ownership.
 The three identifier getters return an optional Objective-C existential; their
 copying, secure-coding, retain/release, and optional-result conventions need a
 managed Go wrapper. `fileSecurity` is an optional Objective-C class pointer
