@@ -37,9 +37,23 @@ fixture shim that performs set/read around the exact Go-owned URL storage.
 Until that observation path exists, the admission is retained as a direct ABI
 shape only and the two argument-bearing methods remain explicit refusals.
 
-The same census-versus-witness distinction applies to the accepted mutating
-URL methods `deletePathExtension` and `resolveSymlinksInPath`: they are
-generated from their direct `@inout URL` shapes, but no test in the main tree
-currently executes them. Their value-returning twins have separate witnesses;
-these mutating forms remain shape-only until a differential gate covers the
-updated URL value and closed-receiver behavior.
+The accepted mutating URL methods `deletePathExtension` and
+`resolveSymlinksInPath` now have a separate direct gate,
+`TestFoundationURLMutatingDirectGate`, rather than relying on their
+value-returning twins. It asserts these exact symbols:
+
+```
+$s10Foundation3URLV19deletePathExtensionyyF
+$s10Foundation3URLV21resolveSymlinksInPathyyF
+```
+
+The gate compares filesystem and symlink results, observes receiver mutation,
+rejects closed receivers, runs 256 create/mutate/close cycles, and includes a
+release-destroy mutation that must fail. Their value-returning twins remain
+separate routes and are not evidence for these mutating symbols.
+
+`removeAllCachedResourceValues` has only the narrower call-and-survive and
+closed-receiver check described above. Its semantic effect still cannot be
+observed through the qualified Go surface because both the key newtype and the
+temporary `Any`/`Sendable` value route are refused. It remains a census
+admission with shape evidence, not a differential semantic qualification.
