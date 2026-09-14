@@ -18,6 +18,16 @@ lowering for a non-optional resilient URL parameter. Refusing this initializer
 is therefore a representation boundary, rather than evidence that its symbol
 is absent.
 
+The convention is independently reproduced by compiling a wrapper with
+`swiftc -emit-sil -O -enable-library-evolution`: the call is emitted as
+`(@in_guaranteed URL, Bool, @thin URLComponents.Type) -> @out
+Optional<URLComponents>`, and the generated assembly is a tail call to the
+Foundation symbol. `__shared URL` means the caller retains ownership of the
+URL storage; the callee borrows it for the call. This is different from the
+already admitted `URL?` argument route: that route creates a temporary
+`Optional<URL>` buffer and destroys it after the call, while this initializer
+needs the address of an existing non-optional `URL` value.
+
 The native differential control covers absolute URLs, relative URLs with a
 base, both values of `resolvingAgainstBaseURL`, and paths. For example,
 `../b?x=2` remains relative with `false` and resolves to
@@ -27,9 +37,15 @@ their spelling under both values. The same control constructs and destroys
 `41500`, with no nil result or lifetime fault.
 
 A qualifying Go route needs an explicit borrowed resilient-URL argument shape:
-validate the source handle, pass its managed-value address, keep it alive over
-the call, allocate the URLComponents optional result from metadata, inspect the
-single-payload tag, and destroy both temporary optional storage and present
-result exactly once. It also needs positive/negative URL and Bool differential
-rows, nil and foreign/closed URL guards, and a repeated ownership control. The
-current census refusal remains correct until those controls are implemented.
+validate the source handle, pass its managed-value address as the first
+integer argument, keep it alive over the call, allocate the URLComponents
+optional result from metadata, inspect the single-payload tag, and destroy
+both temporary optional storage and present result exactly once. It also needs
+positive/negative URL and Bool differential rows, nil and foreign/closed URL
+guards (nil must be rejected because the Swift parameter is not optional), and
+a repeated ownership control that holds returned components while retaining
+the input URL. The current receiver argument emitter has no branch for a
+non-optional nominal pointer, so adding the identity to `-failableinits` alone
+would generate a constructor with no argument word and would be unsafe. The
+current census refusal remains correct until that lowering and its controls
+are implemented.
