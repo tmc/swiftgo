@@ -1588,12 +1588,24 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 	}
 	n := make(map[string][]nominal)
 	for _, d := range decls {
-		if d.Scope == ScopeTopLevel && (d.Kind == KindClass || d.Kind == KindStruct || d.Kind == KindEnum || d.Kind == KindProtocol) {
-			name := d.Name
-			if i := strings.Index(name, "<"); i >= 0 {
-				name = name[:i]
-			}
+		if d.Kind != KindClass && d.Kind != KindStruct && d.Kind != KindEnum && d.Kind != KindProtocol {
+			continue
+		}
+		// Extension headers name nested targets with their complete local
+		// path (for example URL.Template.VariableName), while the
+		// declaration parser records that path in ParentType. Keep the
+		// existing top-level key and add the measured nested spelling.
+		// This is provenance, not a guess: every segment came from a
+		// nominal declaration read from this interface. A duplicate path
+		// remains ambiguous through the existing len(matches) check.
+		name := d.Name
+		if i := strings.Index(name, "<"); i >= 0 {
+			name = name[:i]
+		}
+		if d.Scope == ScopeTopLevel {
 			n[name] = append(n[name], nominal{d.Kind, d.IsPublic, d.IsFinal, len(d.GenericParams) > 0})
+		} else if d.Scope == ScopeType && d.ParentType != "" {
+			n[d.ParentType+"."+name] = append(n[d.ParentType+"."+name], nominal{d.Kind, d.IsPublic, d.IsFinal, len(d.GenericParams) > 0})
 		}
 	}
 	for _, p := range protocols {
@@ -1627,6 +1639,17 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 		}
 		if d.ExtensionGeneric {
 			d.ExtensionResolutionWhy = "extension target is generic"
+			continue
+		}
+		// The only nested-target route measured here is the concrete
+		// String description getter. Its ABI is the same owned-value
+		// getter already admitted for nested values, and the receiver
+		// declaration supplies the metadata path. Other nested-target
+		// members keep the boundary until their own receiver and context
+		// contracts are measured; resolving them here would widen the
+		// census merely because a nominal happened to be declared.
+		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) {
+			d.ExtensionResolutionWhy = "extension target is missing or ambiguous"
 			continue
 		}
 		matches := n[d.ExtensionNominal]

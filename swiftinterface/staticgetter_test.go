@@ -192,6 +192,41 @@ extension M::Outer {
 	}
 }
 
+// TestNestedExtensionTargetResolvesFromItsDeclaredPath keeps a nested target
+// distinct from a nested extension block. The latter remains refused, while
+// an extension whose header names a public nested nominal can use the
+// declaration path read from the same interface.
+func TestNestedExtensionTargetResolvesFromItsDeclaredPath(t *testing.T) {
+	const src = `public struct Outer {
+  public struct Inner {}
+}
+extension M::Outer.Inner {
+  public var description: Swift.String {
+    get
+  }
+}
+extension M::Outer {
+  extension M::Inner {
+    public var nestedBlock: Swift.Int {
+      get
+    }
+  }
+}
+`
+	decls := parseOne(t, "M", src)
+	d := findDecl(t, decls, "description")
+	if !d.ExtensionResolved || d.ExtensionResolutionWhy != "" {
+		t.Fatalf("nested target unresolved: resolved=%v why=%q", d.ExtensionResolved, d.ExtensionResolutionWhy)
+	}
+	if d.ExtensionNominalKind != KindStruct {
+		t.Fatalf("nested target kind = %q, want struct", d.ExtensionNominalKind)
+	}
+	n := findDecl(t, decls, "nestedBlock")
+	if !n.ExtensionNested || n.ExtensionResolved {
+		t.Fatalf("nested extension block resolution changed: nested=%v resolved=%v why=%q", n.ExtensionNested, n.ExtensionResolved, n.ExtensionResolutionWhy)
+	}
+}
+
 // TestF0ImportedExtensionResolution covers the second pass and, more
 // importantly, what it declines. Nothing about a foreign type is assumed: the
 // kind comes out of that type's own interface, and a type absent from what was
