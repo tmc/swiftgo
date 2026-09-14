@@ -2,7 +2,7 @@
 
 Generated from `conformance.json` at Foundation census 727 accepted / 6009 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
-Tracked rows: 132
+Tracked rows: 167
 
 | Identity | Census reason |
 | --- | --- |
@@ -138,3 +138,38 @@ Tracked rows: 132
 | `Foundation.URLResourceValues.ubiquitousItemDownloadingError.getter` | unsupported property type |
 | `Foundation.URLResourceValues.ubiquitousItemUploadingError.getter` | unsupported property type |
 | `Foundation.URLResourceValues.volumeIdentifier.getter` | unsupported property type |
+| `Foundation.ext:URL._bridgeToObjectiveC->Foundation.NSURL` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL._conditionallyBridgeFromObjectiveC:=Foundation.NSURL#false:result=Foundation.URL?#true->Swift.Bool` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL._forceBridgeFromObjectiveC:=Foundation.NSURL#false:result=Foundation.URL?#true` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL._unconditionallyBridgeFromObjectiveC:=Foundation.NSURL?#false->Foundation.URL` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL.append:component=S#false:directoryHint=Foundation.URL.DirectoryHint#false` | generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired |
+| `Foundation.ext:URL.append:components=S...#false:directoryHint=Foundation.URL.DirectoryHint#false` | generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired |
+| `Foundation.ext:URL.append:path=S#false:directoryHint=Foundation.URL.DirectoryHint#false` | generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired |
+| `Foundation.ext:URL.appending:component=S#false:directoryHint=Foundation.URL.DirectoryHint#false->Foundation.URL` | generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired |
+| `Foundation.ext:URL.appending:components=S...#false:directoryHint=Foundation.URL.DirectoryHint#false->Foundation.URL` | generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired |
+| `Foundation.ext:URL.appending:path=S#false:directoryHint=Foundation.URL.DirectoryHint#false->Foundation.URL` | generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired |
+| `Foundation.ext:URL.customPlaygroundQuickLook.getter` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL.encode:to=any Swift.Encoder#false` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL.formatted:=F#false->F.FormatOutput` | generic-runtime: conformance requirement F : Foundation.FormatStyle; no witness table is acquired |
+| `Foundation.ext:URL.init(_: T.ParseInput, strategy: T)` | generic-runtime: conformance requirement T : Foundation.ParseStrategy; no witness table is acquired |
+| `Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)` | initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well |
+| `Foundation.ext:URL.init(fileReferenceLiteralResourceName: Swift.String)` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL.init(for: Foundation.FileManager.SearchPathDirectory, in: Foundation.FileManager.SearchPathDomainMask, appropriateFor: Foundation.URL?, create: Swift.Bool)` | initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well |
+| `Foundation.ext:URL.init(from: any Swift.Decoder)` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
+| `Foundation.ext:URL.init?(_: System.FilePath)` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.ext:URL.init?(_: System.FilePath, isDirectory: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.ext:URL.init?(filePath: System.FilePath, directoryHint: Foundation.URL.DirectoryHint)` | emit-into-client: body is emitted into the client; no ABI symbol exists to call |
+| `Foundation.ext:URL.init?(resource: Foundation.URLResource)` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.ext:URL.init?(template: Foundation.URL.Template, variables: [Foundation.URL.Template.VariableName : Foundation.URL.Template.Value])` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.ext:URL.lines.getter` | generic: generic signature |
+| `Foundation.ext:URL.resourceBytes.getter` | unmeasured: property; no accessor symbol is mangled or called |
+| `Foundation.ext:URLComponents._bridgeToObjectiveC->Foundation.NSURLComponents` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLComponents._conditionallyBridgeFromObjectiveC:=Foundation.NSURLComponents#false:result=Foundation.URLComponents?#true->Swift.Bool` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLComponents._forceBridgeFromObjectiveC:=Foundation.NSURLComponents#false:result=Foundation.URLComponents?#true` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLComponents._getObjectiveCType->any Any.Type` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLComponents._unconditionallyBridgeFromObjectiveC:=Foundation.NSURLComponents?#false->Foundation.URLComponents` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLComponents.customMirror.getter` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLComponents.encode:to=any Swift.Encoder#false` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLComponents.init(from: any Swift.Decoder)` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLResourceValues.ubiquitousItemIsSyncPaused.getter` | unmeasured: property; no accessor symbol is mangled or called |
+| `Foundation.ext:URLResourceValues.ubiquitousItemSupportedSyncControls.getter` | unmeasured: property; no accessor symbol is mangled or called |
