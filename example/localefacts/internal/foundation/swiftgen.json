@@ -3,7 +3,7 @@
 	"module": "Foundation",
 	"package": "foundation",
 	"minimum_macos": "26.0",
-	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Versions/C/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
+	"interface": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Foundation.framework/Modules/Foundation.swiftmodule/arm64e-apple-macos.swiftinterface",
 	"library": "/System/Library/Frameworks/Foundation.framework/Foundation",
 	"library_identity": {
 		"macos_product_build": "25G83",
