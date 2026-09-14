@@ -1,7 +1,7 @@
 # URL.Template description boundary
 
-Both description getters remain refused; Value's getter is exercised only as
-an oracle for the separately admitted text factory. These rows were past different
+Template's description getter remains refused; Value's description getter now
+has an admitted owned-value text route. These rows were past different
 boundaries:
 
 ```text
@@ -9,13 +9,14 @@ Foundation.ext:URL.Template.description.getter
 Foundation.ext:URL.Template.Value.description.getter
 ```
 
-`URL.Template.description` and `URL.Template.Value.description` still carry
+`URL.Template.description` still carries
 `unmeasured: property; no accessor symbol is mangled or called`. The nested
-extension-target resolver recognizes both qualified receiver paths. The Value
-getter is used only on the owned result of `text(String)` in the native gate;
-that does not change its census refusal. These are not refusals of the returned
-String. The installed SDK exposes the direct Template getter symbol
-`$s10Foundation3URLV8TemplateV11descriptionSSvg` with SIL convention:
+extension-target resolver recognizes both qualified receiver paths. Value's
+getter is emitted on the owned result of `text(String)`. These are not
+refusals of the returned String. The installed SDK exposes the direct getter symbols
+`$s10Foundation3URLV8TemplateV11descriptionSSvg` and
+`$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg`. The Template
+getter convention is:
 
 ```text
 (@in_guaranteed URL.Template) -> @owned String
@@ -46,6 +47,5 @@ handling, and a negative symbol-target control. Until those routes and the
 `URL.Template.VariableName.description` is now accepted after the nested
 extension-target resolver was taught to use its qualified nominal path. Its
 runtime String-result and receiver-lifetime controls remain a separate
-qualification task. The Value text path is qualified separately, while its
-description row remains unqualified; Template still needs its own optional
-construction path.
+qualification task. The Value text path is qualified separately; Template
+still needs its own optional construction path.

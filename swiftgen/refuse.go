@@ -214,6 +214,18 @@ func (g *Generator) receiverRefusalNamed(d *swiftinterface.Decl, naming map[*swi
 		return why
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
+		// URL.Template.Value is an owned result of the measured text(String)
+		// factory. Its concrete String description getter has the same
+		// accessor convention as the other owned-value properties, and the
+		// generated Value wrapper already carries its storage and metadata.
+		// Keep this admission exact: other nested extension descriptions
+		// still need their own construction and runtime controls.
+		if g.Module == "Foundation" && d.ExtensionNominal == "URL.Template.Value" &&
+			d.Name == "description" && d.Kind == swiftinterface.KindVar &&
+			len(d.Results) == 1 && d.Results[0] == "Swift.String" &&
+			len(d.Accessors) == 1 && d.Accessors[0] == "get" {
+			return "property accessor is unresolved or unsupported"
+		}
 		return g.extensionMemberRefusal(d)
 	}
 	if nonFinalClassThunkMember(d) && !d.ParentHasClassInheritance {

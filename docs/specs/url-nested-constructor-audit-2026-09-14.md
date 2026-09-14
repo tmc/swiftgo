@@ -89,10 +89,8 @@ binding.
 
 The current refusal ledger and the existing per-identity Template, Value, and
 VariableName boundary specifications remain the source of truth for these
-rows. The Value text factory is now generated and runtime-gated. Its native gate
-uses the still-refused `description` getter as an oracle; that helper and the
-separate `hashValue` row must not be read as census admissions unless their
-identities say so.
+rows. The Value text factory and its owned `description`/`hashValue` helpers
+are now generated and runtime-gated.
 
 ## VariableName description: resolved by its qualified nested path
 

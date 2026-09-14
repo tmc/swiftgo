@@ -3859,6 +3859,13 @@
       ]
     },
     {
+      "index": 5161,
+      "identity": "Foundation.ext:URL.Template.Value.description.getter",
+      "symbols": [
+        "$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 5163,
       "identity": "Foundation.URL.Template.VariableName.init(_: Swift.String)",
       "symbols": [
@@ -48194,15 +48201,6 @@
       "reason": "unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance",
       "receiver_reasons": [
         "unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance"
-      ]
-    },
-    {
-      "index": 5161,
-      "identity": "Foundation.ext:URL.Template.Value.description.getter",
-      "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
-      "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {
