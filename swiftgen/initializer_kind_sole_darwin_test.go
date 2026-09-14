@@ -195,7 +195,7 @@ func TestInitializerCensus(t *testing.T) {
 			//
 			// Optional base arguments remove two initializer-only refusals.
 			// Six Bool? properties and URL.setResourceValues add seven rows.
-			total: 6736, accepted: 715, refused: 6021, population: 162,
+			total: 6736, accepted: 733, refused: 6003, population: 169,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -203,7 +203,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
 				"method of extension URL is ambiguous or unsupported":                                                          2,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  115,
+				"receiver method is ambiguous or unsupported":                                                                  122,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    11,
 			},
@@ -250,14 +250,14 @@ func TestInitializerCensus(t *testing.T) {
 			// 431. Population 261 -> 225 and "generic receiver parent"
 			// 51 -> 15 are the same 36 phantoms; every other blocker is
 			// unchanged.
-			total: 6052, accepted: 435, refused: 5617, population: 223,
+			total: 6052, accepted: 436, refused: 5616, population: 232,
 			blockers: map[string]int{
-				"frozen receiver":         12,
-				"generic receiver parent": 15,
-				"member of extension AttributedTextSelection; no receiver wrapper is built for that type":                      2,
+				"frozen receiver":         13,
+				"generic receiver parent": 18,
+				"member of extension AttributedTextSelection; no receiver wrapper is built for that type":                      4,
 				"member of extension DropProposal; no receiver wrapper is built for that type":                                 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  155,
+				"receiver method is ambiguous or unsupported":                                                                  158,
 				"receiver parent is not a resilient struct":                                                                    1,
 				"unavailable: introduced in macOS 26.1; the target is macOS 26.0":                                              1,
 				"unavailable: unavailable on macOS":                                                                            34,

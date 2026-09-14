@@ -50,7 +50,10 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 435)
+	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
+	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
+	// chain binds as of 7473db18. No accepted declaration is lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 436)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {

@@ -51,7 +51,10 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 435)
+	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
+	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
+	// chain binds as of 7473db18. No accepted declaration is lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 436)
 
 	type row struct {
 		reason string
@@ -116,6 +119,36 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// initializer selection (-35), receiver method selection (-20) and
 	// generic runtime witness table (-19). Module total, refused and
 	// accepted (412) are unchanged: a pure re-labeling.
+	// 026cabd5 stops reading a generic signature out of an initializer's
+	// parameter types: before it, any init line containing "<" and ">" was
+	// tagged generic_sig, so a concrete use such as
+	// Swift.KeyPath<RowValue, Swift.Int32> named "generic: generic
+	// signature" as the first blocker. 161 SwiftUI initializers now fall
+	// through to the blocker they always had. They leave three families --
+	// generic parameter metadata (194 -> 46), generic runtime substitution
+	// map (160 -> 141) and generic runtime witness table (568 -> 567) --
+	// and land in eight: extension with conformance (97 -> 173), extension
+	// with where clause (75 -> 123), extension target is generic (60 ->
+	// 86), extension target in foreign module (562 -> 570), receiver
+	// initializer selection (155 -> 158), unsupported scalar or vector type
+	// (10 -> 13), extension initializer mangling (3 -> 5) and unmeasured
+	// standard type lowering (14 -> 16). The donors give up 168 and the
+	// recipients take 168 with no residue; the refused identity set is
+	// unchanged, so this is a pure re-labeling.
+	// 50d3c734 applies the same correction to subscripts. Three rows leave
+	// generic parameter metadata (46 -> 43): IndexedIdentifierCollection
+	// and SectionedFetchResults surface the subscript-metadata reason
+	// (subscript receiver 9 -> 11) and ext:_ScrollableLayout surfaces its
+	// extension's conformance (173 -> 174).
+	// 7473db18 keys nested nominals by their parent path, so an extension
+	// on a nested target resolves. Five rows leave "extension target
+	// missing or ambiguous" (7 -> 2): the four DragSession/DropSession
+	// description and debugDescription getters surface "unmeasured:
+	// property" (16 -> 20), and SwiftUI.ext:DropOperation.Set
+	// .description.getter is accepted (435 -> 436). No accepted
+	// declaration is lost at any commit in the range; measured by
+	// generating SwiftUI at b379deed and at each later commit that touches
+	// the census source set and diffing the accepted identities.
 	wantFamilies := map[string]int{
 		"Swift callback":                 3,
 		"accessor coroutine":             5,
@@ -123,10 +156,10 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"async call convention":          7,
 		"deinitializer":                  15,
 		"emit-into-client linkage":       590,
-		"extension initializer mangling": 3,
+		"extension initializer mangling": 5,
 		"extension receiver wrapper":     9,
 		// 560 -> 562: 2 SwiftUI failable inits on foreign module extensions now visible.
-		"extension target in foreign module": 562,
+		"extension target in foreign module": 570,
 		// The declaration scan no longer reads a declaration out of an
 		// attribute's quoted prose, which removes 118 SwiftUI rows, all
 		// of them refusals. They land in five families and nowhere else:
@@ -134,18 +167,18 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// clause" 85 -> 75, "generic parameter metadata" 251 -> 194,
 		// "generic receiver parent" 387 -> 346 and "subscript receiver"
 		// 18 -> 9. The drops sum to 118 with no residue.
-		"extension target is generic":           60,
+		"extension target is generic":           86,
 		"extension target is protocol":          123,
-		"extension target missing or ambiguous": 7,
-		"extension with conformance":            97,
-		"extension with where clause":           75,
+		"extension target missing or ambiguous": 2,
+		"extension with conformance":            174,
+		"extension with where clause":           123,
 		"frozen receiver":                       146,
-		"generic parameter metadata":            194,
+		"generic parameter metadata":            43,
 		// 383 -> 387: 4 SwiftUI failable inits on generic parents now visible.
 		"generic receiver parent":           346,
 		"generic runtime layout constraint": 2,
-		"generic runtime substitution map":  160,
-		"generic runtime witness table":     568,
+		"generic runtime substitution map":  141,
+		"generic runtime witness table":     567,
 		"inlinable symbol resolution":       85,
 		// hasher-inout (docs/specs/hasher-inout-2026-09-03.md): 40 rows
 		// left "inout parameter storage" (50 -> 10), every one a
@@ -166,7 +199,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"parameter type lowering":           60,
 		"protocol witness dispatch":         25,
 		"receiver inheritance":              3,
-		"receiver initializer selection":    155,
+		"receiver initializer selection":    158,
 		"receiver inout storage":            40,
 		"receiver method selection":         54,
 		// 38 -> 40: 2 SwiftUI failable inits on enum parents now visible.
@@ -199,7 +232,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"receiver property type lowering":      462,
 		"result type lowering":                 2,
 		"static member metatype":               29,
-		"subscript receiver":                   9,
+		"subscript receiver":                   11,
 		// "throwing non-function" 5 -> 0 with the throwing-initializer
 		// slice (docs/specs/abi-edge-throwing-init-2026-09-02.md): 3 moved
 		// to receiver initializer selection (189 -> 192), 2 to protocol
@@ -219,9 +252,9 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// (679 -> 776). Refused stays 5732 and the families still sum
 		// to it, so nothing landed outside the histogram.
 		"top-level kind is not a function":  776,
-		"unmeasured standard type lowering": 14,
+		"unmeasured standard type lowering": 20,
 		"unnamed declaration":               1,
-		"unsupported scalar or vector type": 10,
+		"unsupported scalar or vector type": 13,
 		// The static surface (docs/specs/static-surface-by-metadata-2026-09-02.md):
 		// 5744 -> 5743 refused (SurroundingsEffect.dim accepted). "static
 		// receiver property" (64) is gone: the receiver path now reports

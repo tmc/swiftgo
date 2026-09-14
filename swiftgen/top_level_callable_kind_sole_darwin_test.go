@@ -55,7 +55,10 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 435)
+	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
+	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
+	// chain binds as of 7473db18. No accepted declaration is lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 436)
 
 	target := make(map[int]bool)
 	kinds := make(map[swiftinterface.DeclKind]int)
@@ -106,7 +109,14 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	wantKinds := map[swiftinterface.DeclKind]int{
 		// init 261 -> 225: the same 36 phantom initializers the prose
 		// fix removes from SwiftUI. var is unchanged at 88.
-		swiftinterface.KindInit: 223, swiftinterface.KindVar: 88,
+		// init 223 -> 232: this population is the same computed set as
+		// TestInitializerCensus's SwiftUI initializer-kind population
+		// (refusals whose kind is callable-non-function and whose verdict
+		// does not itself block), which moved 223 -> 232 over the same
+		// ladder; 026cabd5 fixes a verdict misclassification that had been
+		// hiding them behind a generic-signature blocker. var is unchanged
+		// at 88 and no accepted declaration is lost.
+		swiftinterface.KindInit: 232, swiftinterface.KindVar: 88,
 	}
 	if !reflect.DeepEqual(kinds, wantKinds) {
 		t.Fatalf("callable-kind population = %#v, want %#v", kinds, wantKinds)
@@ -170,20 +180,27 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 	// selection (270 -> 273), generic receiver parent (50 -> 51) and
 	// protocol witness dispatch (0 -> 2); gained/lost/changed stays 0/0/0.
 	wantBlockers := map[string]int{
+		// The nine initializers the population gained (init 223 -> 232)
+		// distribute here as extension receiver wrapper 3 -> 5, frozen
+		// receiver 20 -> 21, generic receiver parent 15 -> 18 and receiver
+		// method selection 155 -> 158. That is the same nine, and the same
+		// +2/+1/+3/+3 shape, that TestInitializerCensus records for SwiftUI
+		// under its own label vocabulary. 026cabd5 fixes the verdict
+		// misclassification that had been hiding them. Nothing is lost.
 		// macOS unavailable 115 -> 114 and receiver method selection
 		// 158 -> 157: the two defaultValue getters b3c9e6e refuses are
 		// gone from this population, so their next blockers go with them.
-		"extension receiver wrapper": 3,
-		"frozen receiver":            20,
+		"extension receiver wrapper": 5,
+		"frozen receiver":            21,
 		// 51 -> 15: the same 36 phantom initializers the prose fix
 		// removes from SwiftUI, all of which blocked here.
-		"generic receiver parent":   15,
+		"generic receiver parent":   18,
 		"protocol witness dispatch": 2,
 		// 273 until the main-pi-session merge named unavailable
 		// receiver members ahead of method selection: 115 of the
 		// 273 are out of reach at macOS 26.0.
 		"macOS unavailable":         114,
-		"receiver method selection": 155,
+		"receiver method selection": 158,
 		"receiver parent kind":      1,
 		// "static member metatype" until the static surface
 		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the one

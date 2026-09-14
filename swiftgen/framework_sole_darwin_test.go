@@ -61,7 +61,10 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 435)
+	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
+	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
+	// chain binds as of 7473db18. No accepted declaration is lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 436)
 
 	type familyCount = struct {
 		Population int
@@ -88,7 +91,13 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		// SwiftUI.TabViewCustomization.resetSectionOrder(for:). It is a
 		// String in an argument register rather than a String answer, and
 		// it counts in this family the same way.
-		"string":   {266, 8},
+		// 8 -> 9: the nested-extension target resolver binds
+		// SwiftUI.ext:DropOperation.Set.description.getter, symbol
+		// $s7SwiftUI13DropOperationO3SetV11descriptionSSvg, as of 7473db18. It
+		// answers a Swift.String and so counts in this family. Measured at
+		// 7473db18^ and 7473db18 by diffing the accepted identity sets: one
+		// identity added, none removed. No accepted declaration is lost.
+		"string":   {266, 9},
 		"variadic": {11, 0},
 	}
 	// Accepted per family is the B3 claim: framework-sole yield was declined by
@@ -123,11 +132,18 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 			},
 		},
 		{
-			name: "nested String classifier", population: 2,
+			// population 2 -> 4 and the two new next rows: 026cabd5 classifies
+			// concrete initializer types and so reports
+			// SwiftUI.TextEditor.init(text: SwiftUICore.Binding<Swift.String>)
+			// and its (text:selection:) overload as "unmeasured: String
+			// parameter", which brings them into this pick. It is a refusal-reason
+			// reclassification: no accepted declaration moved at that commit.
+			// This pin was masked behind the family-map gate above until 8 -> 9.
+			name: "nested String classifier", population: 4,
 			pick: func(s string) bool {
 				return !strings.Contains(s, "Array") && !strings.Contains(s, "array of") && strings.Contains(s, "String parameter")
 			},
-			next: map[string]int{"unavailable: unavailable on macOS": 2},
+			next: map[string]int{"initializer is ambiguous or unsupported": 2, "unavailable: unavailable on macOS": 2},
 		},
 	}
 	for _, tt := range tests {

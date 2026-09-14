@@ -40,7 +40,11 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		// differentiated, because the Data receiver generated into the
 		// same package carries a scalar count property for the row to
 		// compare.
-		"Foundation": {31, 25},
+		// 31/25 -> 34/28: URLResourceValues.contentAccessDate,
+		// .contentModificationDate and .creationDate, admitted at b8addf87
+		// and differentiated by the predicate already in place. No getter
+		// is lost and the predicate is not widened.
+		"Foundation": {34, 28},
 		"Symbols":    {68, 0},
 		// 8/0 on the slice's own branch. On the integration branch the
 		// throwing-initializer slice admits the four ML-DSA/ML-KEM
@@ -82,8 +86,8 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		total.admitted += got.admitted
 		total.differentiated += got.differentiated
 	}
-	if total != (ownedPropertyDisclosure{119, 31}) {
-		t.Errorf("total admitted/differentiated = %d/%d, want 119/31", total.admitted, total.differentiated)
+	if total != (ownedPropertyDisclosure{122, 34}) {
+		t.Errorf("total admitted/differentiated = %d/%d, want 122/34", total.admitted, total.differentiated)
 	}
 }
 

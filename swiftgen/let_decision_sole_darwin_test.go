@@ -61,7 +61,10 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// eight in c265c39; SwiftUI went unmeasured until this repin.
 	// 430 -> 431: TabViewCustomization.resetSectionOrder(for:), which the
 	// value chain now binds. See docs/specs/value-chain-string-parameters-2026-09-12.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 435)
+	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
+	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
+	// chain binds as of 7473db18. No accepted declaration is lost.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 436)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}
@@ -89,7 +92,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		// that matters here: the owned-value path is getter-only by
 		// construction (it refuses any accessor that is not "get" and
 		// any stored var), so measureStoredLetAsSettable cannot move
-		// it. The counterfactual's gains stay at the same 14.
+		// it. The counterfactual's gains stay at the same 13.
 		"SwiftUI.ProgressiveImmersionStyle.aspectRatio.getter",
 		// Three stored lets of type Double? reach the decision site
 		// once the Double? property lowering
@@ -100,7 +103,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		// non-scalar-with-setter refusal in propertyBinding, which runs
 		// before the setter drop, so under the counterfactual the whole
 		// property is refused and the corrected generator gains all three
-		// (14 -> 17).
+		// (13 -> 16).
 		"SwiftUI.ProgressiveImmersionStyle.initialImmersionAmount.getter",
 		"SwiftUI.ProgressiveImmersionStyle.maximumImmersionAmount.getter",
 		"SwiftUI.ProgressiveImmersionStyle.minimumImmersionAmount.getter",
@@ -136,7 +139,16 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	}
 	sort.Strings(gained)
 	wantGained := []string{
-		"SwiftUI.DropOperation.Set.init(rawValue: Swift.Int)",
+		// 17 -> 16: SwiftUI.DropOperation.Set.init(rawValue: Swift.Int)
+		// ($s7SwiftUI13DropOperationO3SetV8rawValueAESi_tcfC) left the delta
+		// without leaving the build. 7473db18 resolves nested extension
+		// targets, which binds SwiftUI.ext:DropOperation.Set.description.getter
+		// ($s7SwiftUI13DropOperationO3SetV11descriptionSSvg) -- an instance
+		// member the broken generator keeps too, so DropOperation.Set has a
+		// receiver wrapper on both sides and its initializer no longer depends
+		// on rawValue.getter to have somewhere to land. Measured: broken
+		// accepted 418 -> 420 and corrected 435 -> 436 across 7473db18, 0 lost
+		// on either side. rawValue.getter below is still differential.
 		"SwiftUI.DropOperation.Set.rawValue.getter",
 		"SwiftUI.FileDialogBrowserOptions.init(rawValue: Swift.Int)",
 		"SwiftUI.FileDialogBrowserOptions.rawValue.getter",
@@ -147,7 +159,7 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		"SwiftUI.PreviewDevice.init(rawValue: Swift.String)",
 		"SwiftUI.PreviewDevice.init(stringLiteral: Swift.String)",
 		"SwiftUI.PreviewDevice.rawValue.getter",
-		// 14 -> 17: see the wantReached note on these three.
+		// 13 -> 16: see the wantReached note on these three.
 		"SwiftUI.ProgressiveImmersionStyle.initialImmersionAmount.getter",
 		"SwiftUI.ProgressiveImmersionStyle.maximumImmersionAmount.getter",
 		"SwiftUI.ProgressiveImmersionStyle.minimumImmersionAmount.getter",
@@ -155,15 +167,17 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 		"SwiftUI._PlatformViewRepresentableLayoutOptions.rawValue.getter",
 		"SwiftUI.__DesignTimeSelectionIdentifier.identifier.getter",
 	}
-	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{17, 0, 0}; got != want {
+	if got, want := [3]int{diff.gained, diff.lost, diff.changed}, [3]int{16, 0, 0}; got != want {
 		t.Fatalf("corrected-vs-broken gained/lost/changed = %v, want %v", got, want)
 	}
 	if !reflect.DeepEqual(gained, wantGained) {
 		t.Fatalf("corrected-vs-broken gains = %#v, want %#v", gained, wantGained)
 	}
-	// Six rawValue/identifier properties bring their receiver's initializers with
-	// them, yielding 14 declarations, plus the three Double? getters (17).
-	if got, want := 17, diff.gained; got != want {
+	// Seven rawValue/identifier getters bring six of their receivers'
+	// initializers with them, yielding 13 declarations, plus the three
+	// Double? getters (16). DropOperation.Set's initializer is the seventh
+	// receiver's, and since 7473db18 it is no longer coupled.
+	if got, want := 16, diff.gained; got != want {
 		t.Fatalf("receiver couplings = %d, measured %d", got, want)
 	}
 	t.Logf("decision-site population=%d corrected-vs-broken gained/lost/changed=%d/%d/%d", len(population), diff.gained, diff.lost, diff.changed)
