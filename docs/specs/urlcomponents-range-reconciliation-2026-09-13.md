@@ -5,7 +5,7 @@ row has the same direct reason, `unsupported property type`, followed by the
 receiver-level conformance note:
 
 This remains the current generated Foundation census at package snapshot
-737 accepted / 5999 refused / 6736 total (interface SHA-256
+738 accepted / 5998 refused / 6736 total (interface SHA-256
 `576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298`). The
 following list is an identity-level audit, rather than a count inferred from
 the property names in the interface.
