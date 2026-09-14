@@ -2325,7 +2325,11 @@ func emitHashedBalance(b *bytes.Buffer, bound []Binding) {
 	b.WriteString("\t\tfor i := 0; i < n; i++ {\n")
 	for _, bind := range uses {
 		_, goArgs := sampleArgs(bind, sampleRows-1)
-		fmt.Fprintf(b, "\t\t\t_ = %s\n", goClosure(bind, goArgs))
+		closure := goClosure(bind, goArgs)
+		if bind.ValueResult != "" {
+			closure = "swiftVerify" + bind.GoName + "Hashed(" + goArgs + ")"
+		}
+		fmt.Fprintf(b, "\t\t\t_ = %s\n", closure)
 	}
 	b.WriteString("\t\t}\n\t}, func(n int) {\n")
 	b.WriteString("\t\t// The control: build the same storage and never close it.\n")

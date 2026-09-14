@@ -10200,6 +10200,30 @@ func TestDifferential(t *testing.T) {
 		{Name: "distantPast.timeIntervalSince1970", Swift: "Foundation.Date.distantPast.timeIntervalSince1970", Go: func() string { return swiftVerifyDateDistantPastTimeIntervalSince1970() }},
 		{Name: "distantPast.debugDescription", Swift: "Foundation.Date.distantPast.debugDescription", Go: func() string { return swiftVerifyDateDistantPastDebugDescription() }},
 		{Name: "distantPast.description", Swift: "Foundation.Date.distantPast.description", Go: func() string { return swiftVerifyDateDistantPastDescription() }},
+		{Name: "always.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.always.description", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionAlwaysDescription() }},
+		{Name: "never.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.never.description", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionNeverDescription() }},
+		{Name: "omitIfHTTPFamily.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitIfHTTPFamily.description", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamilyDescription() }},
+		{Name: "always.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.always.description", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionAlwaysDescription() }},
+		{Name: "never.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.never.description", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionNeverDescription() }},
+		{Name: "omitIfHTTPFamily.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitIfHTTPFamily.description", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamilyDescription() }},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([], includeMultiLevelSubdomains: false).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{}, false)
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-0\"], includeMultiLevelSubdomains: true).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{"k0-0", "k0-0"}, true)
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{"k0-0", "k0-1", "k0-0"}, false)
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"a key 0-2 comfortably past the inline limit\", \"k0-0\"], includeMultiLevelSubdomains: true).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{"k0-0", "k0-1", "a key 0-2 comfortably past the inline limit", "k0-0"}, true)
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{"k0-0", "k0-1", "k0-0"}, false)
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-2\", \"k0-0\"], includeMultiLevelSubdomains: true).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
+		}},
 		{Name: "identity.description", Swift: "Foundation.AffineTransform.identity.description", Go: func() string { return swiftVerifyAffineTransformIdentityDescription() }},
 		{Name: "identity.debugDescription", Swift: "Foundation.AffineTransform.identity.debugDescription", Go: func() string { return swiftVerifyAffineTransformIdentityDebugDescription() }},
 		{Name: "fileNoSuchFileError.rawValue", Swift: "Foundation.CocoaError.fileNoSuchFileError.rawValue", Go: func() string { return swiftVerifyCocoaErrorFileNoSuchFileErrorRawValue() }},
@@ -14238,6 +14262,30 @@ func TestHashIntoDifferential(t *testing.T) {
 		}},
 		{Name: "distantFuture.hashValue", Swift: "Foundation.Date.distantFuture.hashValue", Go: func() string { return swiftVerifyDateDistantFutureHashValue() }},
 		{Name: "distantPast.hashValue", Swift: "Foundation.Date.distantPast.hashValue", Go: func() string { return swiftVerifyDateDistantPastHashValue() }},
+		{Name: "always.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.always.hashValue", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionAlwaysHashValue() }},
+		{Name: "never.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.never.hashValue", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionNeverHashValue() }},
+		{Name: "omitIfHTTPFamily.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitIfHTTPFamily.hashValue", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamilyHashValue() }},
+		{Name: "always.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.always.hashValue", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionAlwaysHashValue() }},
+		{Name: "never.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.never.hashValue", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionNeverHashValue() }},
+		{Name: "omitIfHTTPFamily.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitIfHTTPFamily.hashValue", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamilyHashValue() }},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([], includeMultiLevelSubdomains: false).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{}, false)
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-0\"], includeMultiLevelSubdomains: true).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{"k0-0", "k0-0"}, true)
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{"k0-0", "k0-1", "k0-0"}, false)
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"a key 0-2 comfortably past the inline limit\", \"k0-0\"], includeMultiLevelSubdomains: true).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{"k0-0", "k0-1", "a key 0-2 comfortably past the inline limit", "k0-0"}, true)
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{"k0-0", "k0-1", "k0-0"}, false)
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-2\", \"k0-0\"], includeMultiLevelSubdomains: true).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
+		}},
 		{Name: "identity.hashValue", Swift: "Foundation.AffineTransform.identity.hashValue", Go: func() string { return swiftVerifyAffineTransformIdentityHashValue() }},
 		{
 			Name:  "AffineTransform.hash(into:)/0",
@@ -23469,7 +23517,217 @@ func swiftVerifyDateNowDescription() string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0 []string, a1 bool) string {
+func swiftVerifyURLFormatStyleComponentDisplayOptionAlwaysDescription() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionAlwaysHashValue() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionNeverDescription() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionNeverHashValue() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamilyDescription() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamilyHashValue() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionAlwaysDescription() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionAlwaysHashValue() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionNeverDescription() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionNeverHashValue() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamilyDescription() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamilyHashValue() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription(a0 []string, a1 bool) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue(a0 []string, a1 bool) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashed(a0 []string, a1 bool) string {
 	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0, a1)
 	if err != nil {
 		panic(err)
@@ -25010,7 +25268,7 @@ func TestHashedOwnershipBalance(t *testing.T) {
 	}
 	swiftgen.Balance(t, 5000, func(n int) {
 		for i := 0; i < n; i++ {
-			_ = swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomains([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
+			_ = swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashed([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
 		}
 	}, func(n int) {
 		// The control: build the same storage and never close it.

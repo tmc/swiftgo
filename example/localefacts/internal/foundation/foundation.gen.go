@@ -38465,7 +38465,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unsupported-shape: member of extension Foundation.AttributedStringKey; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous

@@ -214,6 +214,18 @@ func (g *Generator) receiverRefusalNamed(d *swiftinterface.Decl, naming map[*swi
 		return why
 	}
 	if d.Scope == swiftinterface.ScopeExtension {
+		// Calendar.RecurrenceRule.End is already an owned receiver: its
+		// accepted static `never` factory gives the generated wrapper storage,
+		// and the extension's String description getter has a resolved symbol
+		// and the same self-pointer convention as the type-body getter. Keep
+		// this admission exact; other extension properties still require
+		// their own construction and runtime evidence.
+		if g.Module == "Foundation" && d.ExtensionNominal == "Calendar.RecurrenceRule.End" &&
+			d.Name == "description" && d.Kind == swiftinterface.KindVar &&
+			len(d.Results) == 1 && d.Results[0] == "Swift.String" &&
+			len(d.Accessors) == 1 && d.Accessors[0] == "get" {
+			return "property accessor is unresolved or unsupported"
+		}
 		// URL.Template.Value is an owned result of the measured text(String)
 		// factory. Its concrete String description getter has the same
 		// accessor convention as the other owned-value properties, and the

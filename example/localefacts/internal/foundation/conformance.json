@@ -767,6 +767,13 @@
       ]
     },
     {
+      "index": 1345,
+      "identity": "Foundation.ext:Calendar.RecurrenceRule.End.description.getter",
+      "symbols": [
+        "$s10Foundation8CalendarV14RecurrenceRuleV3EndV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 1518,
       "identity": "Foundation.Data.init(repeating: Swift.UInt8, count: Swift.Int)",
       "symbols": [
@@ -16809,15 +16816,6 @@
       "reason": "unsupported-shape: member of extension Foundation.Calendar.RecurrenceRule; extension has conformance",
       "receiver_reasons": [
         "unsupported-shape: member of extension Foundation.Calendar.RecurrenceRule; extension has conformance"
-      ]
-    },
-    {
-      "index": 1345,
-      "identity": "Foundation.ext:Calendar.RecurrenceRule.End.description.getter",
-      "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
-      "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {

@@ -24,13 +24,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 736,
-		"refused": 6000
+		"accepted": 737,
+		"refused": 5999
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "cf8facbbff3145343271a602e91a113e692ed0e309ec68b639780142dce999aa"
+			"sha256": "5bb24e155e13342bc66c539b0da5903c9ce5607c67f1637793cb531881079896"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -42,11 +42,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "5643db42ce47d3be377499097adc564a261239a034a71a1e34c51e279fcc2920"
+			"sha256": "589f01ac3ac910207509e4eb67c54778b13f4af574142ac3fa3bc87fe8c6f3c4"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "6b55eaf17270232d59981994a3e4b04d9093149b78edb1d61f402fe3adf49c88"
+			"sha256": "d0d153af261aaadd9b25312f2f426d8643893d976c1d96b656058af3c2ea42d4"
 		}
 	],
 	"routes": [

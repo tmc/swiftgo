@@ -582,6 +582,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				// when the returned resilient value has no scalar witness.
 				emitValueResultCloseVerifyHelper(&b, bind)
 			}
+			if bindingUsesHashed(bind) && len(properties) != 0 {
+				emitValueResultHashedVerifyHelper(&b, bind)
+			}
 			continue
 		}
 		switch {
@@ -868,6 +871,36 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 // and destruction, while there is no qualified property to render.
 func emitValueResultCloseVerifyHelper(b *bytes.Buffer, bind Binding) {
 	fmt.Fprintf(b, "func swiftVerify%s(", bind.GoName)
+	for i, typ := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d %s", i, typ)
+	}
+	b.WriteString(") string {\n")
+	fmt.Fprintf(b, "\tv, err := lib.%s(", bind.GoName)
+	for i := range bind.Params {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "a%d", i)
+	}
+	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	if bind.OptionalValue {
+		b.WriteString("\tif v != nil { if err := v.Close(); err != nil { panic(err) } }\n")
+	} else {
+		b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+	}
+	b.WriteString("\treturn \"ok\"\n}\n\n")
+}
+
+// emitValueResultHashedVerifyHelper emits the ownership-only helper used by
+// the hashed balance gate when a value-result constructor also has qualified
+// scalar properties. The ordinary constructor helper name is reserved for
+// differential properties, so this keeps the balance call independent of the
+// set of properties admitted for that value.
+func emitValueResultHashedVerifyHelper(b *bytes.Buffer, bind Binding) {
+	fmt.Fprintf(b, "func swiftVerify%sHashed(", bind.GoName)
 	for i, typ := range bind.Params {
 		if i > 0 {
 			b.WriteString(", ")
