@@ -2,7 +2,7 @@
 
 Generated from `conformance.json` at Foundation census 727 accepted / 6009 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
-Tracked rows: 167
+Tracked rows: 180
 
 | Identity | Census reason |
 | --- | --- |
@@ -138,6 +138,13 @@ Tracked rows: 167
 | `Foundation.URLResourceValues.ubiquitousItemDownloadingError.getter` | unsupported property type |
 | `Foundation.URLResourceValues.ubiquitousItemUploadingError.getter` | unsupported property type |
 | `Foundation.URLResourceValues.volumeIdentifier.getter` | unsupported property type |
+| `Foundation.ext:URL.FormatStyle.format:=Foundation.URL#false->Swift.String` | unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance |
+| `Foundation.ext:URL.FormatStyle.parseStrategy.getter` | unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance |
+| `Foundation.ext:URL.ParseStrategy.consuming:=Swift.String#false:startingAt=Swift.String.Index#false:in=Swift.Range<Swift.String.Index>#false->(upperBound: Swift.String.Index, output: Foundation.URL)?` | unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension has conformance |
+| `Foundation.ext:URL.ParseStrategy.parse:=Swift.String#false->Foundation.URL` | unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension has conformance |
+| `Foundation.ext:URL.Template.Value.init(arrayLiteral: Swift.String...)` | unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance |
+| `Foundation.ext:URL.Template.Value.init(dictionaryLiteral: (Swift.String, Swift.String)...)` | unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance |
+| `Foundation.ext:URL.Template.Value.init(stringLiteral: Swift.String)` | unsupported-shape: member of extension Foundation.URL.Template.Value; extension has conformance |
 | `Foundation.ext:URL._bridgeToObjectiveC->Foundation.NSURL` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
 | `Foundation.ext:URL._conditionallyBridgeFromObjectiveC:=Foundation.NSURL#false:result=Foundation.URL?#true->Swift.Bool` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
 | `Foundation.ext:URL._forceBridgeFromObjectiveC:=Foundation.NSURL#false:result=Foundation.URL?#true` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
@@ -171,5 +178,11 @@ Tracked rows: 167
 | `Foundation.ext:URLComponents.customMirror.getter` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
 | `Foundation.ext:URLComponents.encode:to=any Swift.Encoder#false` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
 | `Foundation.ext:URLComponents.init(from: any Swift.Decoder)` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |
+| `Foundation.ext:URLRequest._bridgeToObjectiveC->Foundation.NSURLRequest` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
+| `Foundation.ext:URLRequest._conditionallyBridgeFromObjectiveC:=Foundation.NSURLRequest#false:result=Foundation.URLRequest?#true->Swift.Bool` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
+| `Foundation.ext:URLRequest._forceBridgeFromObjectiveC:=Foundation.NSURLRequest#false:result=Foundation.URLRequest?#true` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
+| `Foundation.ext:URLRequest._getObjectiveCType->any Any.Type` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
+| `Foundation.ext:URLRequest._unconditionallyBridgeFromObjectiveC:=Foundation.NSURLRequest?#false->Foundation.URLRequest` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
+| `Foundation.ext:URLRequest.customMirror.getter` | unsupported-shape: member of extension Foundation.URLRequest; extension has conformance |
 | `Foundation.ext:URLResourceValues.ubiquitousItemIsSyncPaused.getter` | unmeasured: property; no accessor symbol is mangled or called |
 | `Foundation.ext:URLResourceValues.ubiquitousItemSupportedSyncControls.getter` | unmeasured: property; no accessor symbol is mangled or called |
