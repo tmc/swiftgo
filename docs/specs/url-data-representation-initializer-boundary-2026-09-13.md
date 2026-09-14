@@ -126,9 +126,20 @@ The ABI remains the one measured by `swiftc`:
 ```
 
 The existing `Data` value wrapper is sufficient for data results and property
-access, but it is not a measured receiver-initializer argument route. Likewise,
+access. The generated package does have one narrower `Data` argument helper for
+the separately admitted `URL.writeBookmarkData` static call: that helper makes
+a VWT-sized copy and exposes the two measured result words. It is not a
+receiver-initializer parameter route, and the receiver emitter does not reuse
+it for arbitrary `@guaranteed Data` arguments. Likewise,
 the existing optional-URL initializer path is deliberately limited to an
 optional of the initializer's own receiver type; widening it to an arbitrary
 borrowed `Foundation.Data` plus `Foundation.URL?` would need a separate copy,
 temporary construction, and destruction contract. No safe admission follows
 from the existing `URL?` route, so this row remains an explicit boundary.
+
+The optional-result mechanism is similarly narrower than the phrase “already
+qualified” might suggest. It has native ownership witnesses for selected
+optional property/function results, but no constructor route that composes this
+borrowed `Data` argument, borrowed optional URL argument, and failable
+`Optional<URL>` result. A future implementation may reuse individual measured
+pieces, but it must re-measure their composition at this symbol.
