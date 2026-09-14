@@ -52,8 +52,10 @@ rejects closed receivers, runs 256 create/mutate/close cycles, and includes a
 release-destroy mutation that must fail. Their value-returning twins remain
 separate routes and are not evidence for these mutating symbols.
 
-`removeAllCachedResourceValues` has only the narrower call-and-survive and
-closed-receiver check described above. Its semantic effect still cannot be
+`removeAllCachedResourceValues` has a direct call-and-survive gate with an
+idempotent second call, a closed-receiver check, 256 create/call/close cycles,
+and a foreign-handle provenance check. Its semantic effect still cannot be
 observed through the qualified Go surface because both the key newtype and the
 temporary `Any`/`Sendable` value route are refused. It remains a census
-admission with shape evidence, not a differential semantic qualification.
+admission with direct ABI and lifetime evidence, not a differential semantic
+qualification.
