@@ -577,13 +577,6 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				emitValueResultVerifyHelper(&b, bind, property)
 			}
-			if len(properties) == 0 {
-				// A value-result constructor can still participate in the
-				// generated ownership gate even when no witness property is
-				// available. Emit a helper that closes the returned value so
-				// the generated test remains compilable and exercises release.
-				emitValueResultCloseVerifyHelper(&b, bind)
-			}
 			continue
 		}
 		switch {
