@@ -1,7 +1,7 @@
 # URL.ParseStrategy nested extension boundary
 
-The current census contains six extension-scope identities whose receiver
-belongs to `Foundation.URL.ParseStrategy`:
+The six rows below are the `Foundation.URL.ParseStrategy` extension-scope
+identities refused specifically as nested extensions:
 
 ```text
 Foundation.ext:URL.ParseStrategy.description.getter
@@ -25,6 +25,9 @@ rows, whose reasons are property-accessor and identifier naming respectively.
 extension declaration (`not a function; only functions are bound`), so it is
 not an admitted constructor or a usable receiver wrapper. The generated
 package contains no symbol plan for any of these six extension-scope rows.
+`URL.ParseStrategy` also has other extension-scope rows refused for missing
+target, conformance, or generic reasons; those are separate classes and are
+not counted by this nested-extension slice.
 The direct type-scope hash and equality symbols are separate routes and do
 not qualify these extension identities. Consequently there is no safe
 receiver path to qualify by calling the description or hash getter, comparing

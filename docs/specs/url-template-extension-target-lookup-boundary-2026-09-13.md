@@ -39,8 +39,9 @@ generated closed/foreign/lifetime controls. `Value.text` is a separate static
 constructor returning an indirect resilient Value, and its owned description
 route is already qualified.
 
-The relevant blast radius is the missing-target class: 553 Foundation rows
-across 126 extension targets, including 93 nested targets covering 409 rows.
+The measured blast radius of the missing-target class is 506 Foundation rows
+across 83 extension targets. Fifty of those targets are nested qualified names,
+covering 362 rows; the remaining 144 rows are on 33 top-level targets.
 Single-dot misses such as Foundation.Decimal and Foundation.Scanner show that
 the lookup also has a non-nested residue. A safe fix needs qualified nested
 nominal-table fixtures, identity-level symbol differentials, and ownership and
