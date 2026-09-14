@@ -4134,6 +4134,13 @@
       ]
     },
     {
+      "index": 5548,
+      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.description.getter",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg"
+      ]
+    },
+    {
       "index": 5549,
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.always.getter",
       "symbols": [
@@ -4152,6 +4159,20 @@
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.omitIfHTTPFamily.getter",
       "symbols": [
         "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV16omitIfHTTPFamilyAGvgZ"
+      ]
+    },
+    {
+      "index": 5557,
+      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.hashValue.getter",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV9hashValueSivg"
+      ]
+    },
+    {
+      "index": 5560,
+      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.description.getter",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11descriptionSSvg"
       ]
     },
     {
@@ -4180,6 +4201,13 @@
       "identity": "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set\u003cSwift.String\u003e#false:includeMultiLevelSubdomains=Swift.Bool#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
       "symbols": [
         "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ0AGShySSG_SbtFZ"
+      ]
+    },
+    {
+      "index": 5571,
+      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.hashValue.getter",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV9hashValueSivg"
       ]
     },
     {
@@ -51462,16 +51490,6 @@
       ]
     },
     {
-      "index": 5548,
-      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.description.getter",
-      "name": "description",
-      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5551,
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.ComponentDisplayOption",
       "name": "displayWhen",
@@ -51525,16 +51543,6 @@
       ]
     },
     {
-      "index": 5557,
-      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5558,
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.init(from: any Swift.Decoder)",
       "name": "(unnamed init)",
@@ -51551,16 +51559,6 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 5560,
-      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.description.getter",
-      "name": "description",
-      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
       ]
     },
     {
@@ -51624,16 +51622,6 @@
       "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
       "receiver_reasons": [
         "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5571,
-      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.hashValue.getter",
-      "name": "hashValue",
-      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },

@@ -267,7 +267,11 @@ type Handle struct {
 	symOwnedMetadataURL                                                                                                             uintptr
 	symOwnedMetadataURLErrorCode                                                                                                    uintptr
 	symOwnedMetadataURLFormatStyleComponentDisplayOption                                                                            uintptr
+	symURLFormatStyleComponentDisplayOptionDescriptionGetter                                                                        uintptr
+	symURLFormatStyleComponentDisplayOptionHashValueGetter                                                                          uintptr
 	symOwnedMetadataURLFormatStyleHostDisplayOption                                                                                 uintptr
+	symURLFormatStyleHostDisplayOptionDescriptionGetter                                                                             uintptr
+	symURLFormatStyleHostDisplayOptionHashValueGetter                                                                               uintptr
 	symOwnedMetadataURLResourceValues                                                                                               uintptr
 	symOwnedMetadataURLTemplateValue                                                                                                uintptr
 	symURLTemplateValueDescriptionGetter                                                                                            uintptr
@@ -1255,7 +1259,11 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLVMa", &lib.symOwnedMetadataURL},
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symOwnedMetadataURLErrorCode},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleComponentDisplayOption},
+		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg", &lib.symURLFormatStyleComponentDisplayOptionDescriptionGetter},
+		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV9hashValueSivg", &lib.symURLFormatStyleComponentDisplayOptionHashValueGetter},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleHostDisplayOption},
+		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11descriptionSSvg", &lib.symURLFormatStyleHostDisplayOptionDescriptionGetter},
+		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV9hashValueSivg", &lib.symURLFormatStyleHostDisplayOptionHashValueGetter},
 		{"$s10Foundation17URLResourceValuesVMa", &lib.symOwnedMetadataURLResourceValues},
 		{"$s10Foundation3URLV8TemplateV5ValueVMa", &lib.symOwnedMetadataURLTemplateValue},
 		{"$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg", &lib.symURLTemplateValueDescriptionGetter},
@@ -2770,8 +2778,32 @@ var planOwnedMetadataURLFormatStyleComponentDisplayOption = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLFormatStyleComponentDisplayOptionDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLFormatStyleComponentDisplayOptionHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataURLFormatStyleHostDisplayOption = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLFormatStyleHostDisplayOptionDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLFormatStyleHostDisplayOptionHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -10876,6 +10908,40 @@ func (v *URLFormatStyleComponentDisplayOption) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// Description reads URL.FormatStyle.ComponentDisplayOption.description from this value's own storage.
+func (v *URLFormatStyleComponentDisplayOption) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLFormatStyleComponentDisplayOptionDescriptionGetter.Execute(v.lib.symURLFormatStyleComponentDisplayOptionDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads URL.FormatStyle.ComponentDisplayOption.hashValue from this value's own storage.
+func (v *URLFormatStyleComponentDisplayOption) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planURLFormatStyleComponentDisplayOptionHashValueGetter.Execute(v.lib.symURLFormatStyleComponentDisplayOptionHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *URLFormatStyleComponentDisplayOption) Close() error {
@@ -10953,6 +11019,40 @@ func (v *URLFormatStyleHostDisplayOption) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads URL.FormatStyle.HostDisplayOption.description from this value's own storage.
+func (v *URLFormatStyleHostDisplayOption) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planURLFormatStyleHostDisplayOptionDescriptionGetter.Execute(v.lib.symURLFormatStyleHostDisplayOptionDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads URL.FormatStyle.HostDisplayOption.hashValue from this value's own storage.
+func (v *URLFormatStyleHostDisplayOption) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planURLFormatStyleHostDisplayOptionHashValueGetter.Execute(v.lib.symURLFormatStyleHostDisplayOptionHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -38350,8 +38450,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
@@ -39299,8 +39397,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	hash: unsupported-shape: member of extension Swift.String; nested extension
 //	hash: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	hashValue: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value

@@ -1,37 +1,27 @@
-# URL.FormatStyle.ComponentDisplayOption description boundary
+# URL.FormatStyle.ComponentDisplayOption getter boundary
 
-The parent-initializer blocker affects two getter identities:
+The measured getter identities are:
 
 ```text
 Foundation.URL.FormatStyle.ComponentDisplayOption.description.getter
 Foundation.URL.FormatStyle.ComponentDisplayOption.hashValue.getter
 ```
 
-Its refusal is:
-`owned value property: the parent declares 1 initializer(s) the receiver path
-refused, and only an init-less struct's getters are read on an owned value`.
-The direct getter symbol is
-`$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg`
-with SIL convention:
+At 812fc0c both rows are admitted through the allowlisted static-constructor
+owned-value route. Their direct symbols are:
 
 ```text
-(@in_guaranteed URL.FormatStyle.ComponentDisplayOption) -> @owned String
+$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg
+$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV9hashValueSivg
 ```
 
-This nested type does have three accepted static constructors:
-`always`, `never`, and `omitIfHTTPFamily`. Native calls to those constructors
-and the getter returned `always`, `never`, and
-`omitted(condition: if scheme matches ["https", "http"])`. The third result
-shows why a String differential must preserve the nested Set<String> semantics
-of the option rather than compare only enum-like labels.
+The description convention is `(@in_guaranteed ComponentDisplayOption) ->
+@owned String`; hashValue is `(@in_guaranteed ComponentDisplayOption) -> Int`.
 
-The description and hash getters are still not admitted by copying the static
-constructor rows. Both carry the same owned-value refusal because the parent
-initializer is unresolved. The separate `displayWhen` and `omitWhen` rows are
-refused for an unrelated reason: their first parameter is
-`URL.FormatStyle.Component`, which has no measured Go lowering. A narrow
-adapter for the getter pair would need a generated owned-value wrapper, static
-constructor lifetime controls, description String ownership, and
-Unicode/set-order controls for the conditional form. No implementation is
-landed here; the exact refusal is retained until the relevant receiver and
-Component contracts exist.
+This nested type has three accepted static constructors: `always`, `never`, and
+`omitIfHTTPFamily`. The native gate exercises each constructor, description and
+hash calls, closed and foreign-handle rejection, missing-symbol controls, and
+repeated constructor/getter/close cycles. The separate `displayWhen` and
+`omitWhen` rows remain refused because their first parameter is
+`URL.FormatStyle.Component`, which has no measured Go lowering. The admission is
+allowlisted to these option types and does not generalize refused initializers.

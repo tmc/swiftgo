@@ -529,6 +529,15 @@ var ownedValueReservedNames = map[string]bool{"Size": true, "StorageBytes": true
 // through one, so HasSetter is cleared rather than trusted.
 func (g *Generator) ownedValueProperties(v OwnedValue) []PropertyBinding {
 	gr := g.initlessGroups[v.TypeName]
+	// These two resilient nested option types have no usable instance
+	// initializer, but Foundation exposes measured static factories whose
+	// results are already owned values. Reuse the same getter path for those
+	// values only. Keeping the allowlist here is deliberate: a refused
+	// initializer must not generally turn an arbitrary unwrapped group into
+	// an owned receiver.
+	if gr == nil && (v.TypeName == "URL.FormatStyle.ComponentDisplayOption" || v.TypeName == "URL.FormatStyle.HostDisplayOption") {
+		gr = g.unwrappedGroups[v.TypeName]
+	}
 	if gr == nil {
 		return nil
 	}

@@ -101,14 +101,14 @@ func TestFormatStyleOptionNativeGate(t *testing.T) {
 	probe := loadFormatStyleOptionProbe(t, lib)
 
 	component := []struct {
-		name   string
-		make   func() (*URLFormatStyleComponentDisplayOption, error)
-		probe  uintptr
-		target *uintptr
+		name                      string
+		make                      func() (*URLFormatStyleComponentDisplayOption, error)
+		probe                     uintptr
+		target, description, hash *uintptr
 	}{
-		{"always", lib.URLFormatStyleComponentDisplayOptionAlways, probe.componentAlways, &lib.symURLFormatStyleComponentDisplayOptionAlways},
-		{"never", lib.URLFormatStyleComponentDisplayOptionNever, probe.componentNever, &lib.symURLFormatStyleComponentDisplayOptionNever},
-		{"omitIfHTTPFamily", lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily, probe.componentHTTP, &lib.symURLFormatStyleComponentDisplayOptionOmitIfHTTPFamily},
+		{"always", lib.URLFormatStyleComponentDisplayOptionAlways, probe.componentAlways, &lib.symURLFormatStyleComponentDisplayOptionAlways, &lib.symURLFormatStyleComponentDisplayOptionDescriptionGetter, &lib.symURLFormatStyleComponentDisplayOptionHashValueGetter},
+		{"never", lib.URLFormatStyleComponentDisplayOptionNever, probe.componentNever, &lib.symURLFormatStyleComponentDisplayOptionNever, &lib.symURLFormatStyleComponentDisplayOptionDescriptionGetter, &lib.symURLFormatStyleComponentDisplayOptionHashValueGetter},
+		{"omitIfHTTPFamily", lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily, probe.componentHTTP, &lib.symURLFormatStyleComponentDisplayOptionOmitIfHTTPFamily, &lib.symURLFormatStyleComponentDisplayOptionDescriptionGetter, &lib.symURLFormatStyleComponentDisplayOptionHashValueGetter},
 	}
 	for _, tc := range component {
 		t.Run("component/"+tc.name, func(t *testing.T) {
@@ -116,6 +116,18 @@ func TestFormatStyleOptionNativeGate(t *testing.T) {
 				v, err := tc.make()
 				if err != nil {
 					t.Fatal(err)
+				}
+				description, err := v.Description()
+				if err != nil || description == "" {
+					t.Fatalf("description = %q, %v", description, err)
+				}
+				firstHash, err := v.HashValue()
+				if err != nil {
+					t.Fatal(err)
+				}
+				secondHash, err := v.HashValue()
+				if err != nil || firstHash != secondHash {
+					t.Fatalf("hashValue = (%d, %d), %v", firstHash, secondHash, err)
 				}
 				probe.equal(t, tc.probe, uintptr(v.value.Pointer()))
 				if err := v.Close(); err != nil {
@@ -127,14 +139,14 @@ func TestFormatStyleOptionNativeGate(t *testing.T) {
 	}
 
 	host := []struct {
-		name   string
-		make   func() (*URLFormatStyleHostDisplayOption, error)
-		probe  uintptr
-		target *uintptr
+		name                      string
+		make                      func() (*URLFormatStyleHostDisplayOption, error)
+		probe                     uintptr
+		target, description, hash *uintptr
 	}{
-		{"always", lib.URLFormatStyleHostDisplayOptionAlways, probe.hostAlways, &lib.symURLFormatStyleHostDisplayOptionAlways},
-		{"never", lib.URLFormatStyleHostDisplayOptionNever, probe.hostNever, &lib.symURLFormatStyleHostDisplayOptionNever},
-		{"omitIfHTTPFamily", lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily, probe.hostHTTP, &lib.symURLFormatStyleHostDisplayOptionOmitIfHTTPFamily},
+		{"always", lib.URLFormatStyleHostDisplayOptionAlways, probe.hostAlways, &lib.symURLFormatStyleHostDisplayOptionAlways, &lib.symURLFormatStyleHostDisplayOptionDescriptionGetter, &lib.symURLFormatStyleHostDisplayOptionHashValueGetter},
+		{"never", lib.URLFormatStyleHostDisplayOptionNever, probe.hostNever, &lib.symURLFormatStyleHostDisplayOptionNever, &lib.symURLFormatStyleHostDisplayOptionDescriptionGetter, &lib.symURLFormatStyleHostDisplayOptionHashValueGetter},
+		{"omitIfHTTPFamily", lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily, probe.hostHTTP, &lib.symURLFormatStyleHostDisplayOptionOmitIfHTTPFamily, &lib.symURLFormatStyleHostDisplayOptionDescriptionGetter, &lib.symURLFormatStyleHostDisplayOptionHashValueGetter},
 	}
 	for _, tc := range host {
 		t.Run("host/"+tc.name, func(t *testing.T) {
@@ -142,6 +154,18 @@ func TestFormatStyleOptionNativeGate(t *testing.T) {
 				v, err := tc.make()
 				if err != nil {
 					t.Fatal(err)
+				}
+				description, err := v.Description()
+				if err != nil || description == "" {
+					t.Fatalf("description = %q, %v", description, err)
+				}
+				firstHash, err := v.HashValue()
+				if err != nil {
+					t.Fatal(err)
+				}
+				secondHash, err := v.HashValue()
+				if err != nil || firstHash != secondHash {
+					t.Fatalf("hashValue = (%d, %d), %v", firstHash, secondHash, err)
 				}
 				probe.equal(t, tc.probe, uintptr(v.value.Pointer()))
 				if err := v.Close(); err != nil {
@@ -175,22 +199,52 @@ func TestFormatStyleOptionNativeGate(t *testing.T) {
 	// A missing target must fail closed and must not manufacture a value.
 	for _, tc := range component {
 		t.Run("negative/component/"+tc.name, func(t *testing.T) {
+			v, err := tc.make()
+			if err != nil {
+				t.Fatal(err)
+			}
 			saved := *tc.target
 			*tc.target = 0
 			defer func() { *tc.target = saved }()
-			if v, err := tc.make(); err == nil || v != nil {
-				t.Fatalf("missing target result = (%v, %v), want nil and error", v, err)
+			if missing, err := tc.make(); err == nil || missing != nil {
+				t.Fatalf("missing target result = (%v, %v), want nil and error", missing, err)
 			}
+			*tc.target = saved
+			savedDescription, savedHash := *tc.description, *tc.hash
+			*tc.description, *tc.hash = 0, 0
+			defer func() { *tc.description, *tc.hash = savedDescription, savedHash }()
+			if _, err := v.Description(); err == nil {
+				t.Fatal("missing description target was not rejected")
+			}
+			if _, err := v.HashValue(); err == nil {
+				t.Fatal("missing hashValue target was not rejected")
+			}
+			v.Close()
 		})
 	}
 	for _, tc := range host {
 		t.Run("negative/host/"+tc.name, func(t *testing.T) {
+			v, err := tc.make()
+			if err != nil {
+				t.Fatal(err)
+			}
 			saved := *tc.target
 			*tc.target = 0
 			defer func() { *tc.target = saved }()
-			if v, err := tc.make(); err == nil || v != nil {
-				t.Fatalf("missing target result = (%v, %v), want nil and error", v, err)
+			if missing, err := tc.make(); err == nil || missing != nil {
+				t.Fatalf("missing target result = (%v, %v), want nil and error", missing, err)
 			}
+			*tc.target = saved
+			savedDescription, savedHash := *tc.description, *tc.hash
+			*tc.description, *tc.hash = 0, 0
+			defer func() { *tc.description, *tc.hash = savedDescription, savedHash }()
+			if _, err := v.Description(); err == nil {
+				t.Fatal("missing description target was not rejected")
+			}
+			if _, err := v.HashValue(); err == nil {
+				t.Fatal("missing hashValue target was not rejected")
+			}
+			v.Close()
 		})
 	}
 	t.Run("negative/host/omitSpecificSubdomains", func(t *testing.T) {
@@ -211,6 +265,12 @@ func TestFormatStyleOptionNativeGate(t *testing.T) {
 	}
 	if _, err := closed.Size(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("closed option Size error = %v, want %v", err, swiftcall.ErrClosed)
+	}
+	if _, err := closed.Description(); !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("closed option Description error = %v, want %v", err, swiftcall.ErrClosed)
+	}
+	if _, err := closed.HashValue(); !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("closed option HashValue error = %v, want %v", err, swiftcall.ErrClosed)
 	}
 
 	foreignLib, err := Open(libraryPath)

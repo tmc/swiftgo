@@ -1,8 +1,8 @@
 # Foundation URL-family refusal ledger
 
-Generated from `conformance.json` at Foundation census 732 accepted / 6004 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
+Generated from `conformance.json` at Foundation census 736 accepted / 6000 refused / 6736 total. This ledger records each tracked URL-family refusal by exact identity and current census reason; it does not imply that any row is runtime-qualified.
 
-Tracked rows: 177
+Tracked rows: 174
 
 Async iterator audit (2026-09-14): the exact row
 `Foundation.URL.AsyncBytes.AsyncIterator.next->Swift.UInt8?` has a native
@@ -33,20 +33,16 @@ runtime-qualified async capability.
 | `Foundation.URL.FormatStyle.Component.rawValue.getter` | property accessor is unresolved or unsupported |
 | `Foundation.URL.FormatStyle.ComponentDisplayOption` | not a function; only functions are bound |
 | `Foundation.URL.FormatStyle.ComponentDisplayOption.==:a=Foundation.URL.FormatStyle.ComponentDisplayOption#false:b=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Swift.Bool` | name is not spellable as a Go identifier |
-| `Foundation.URL.FormatStyle.ComponentDisplayOption.description.getter` | owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value |
 | `Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set<Swift.String>#false->Foundation.URL.FormatStyle.ComponentDisplayOption` | parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering |
 | `Foundation.URL.FormatStyle.ComponentDisplayOption.encode:to=any Swift.Encoder#false` | receiver method is ambiguous or unsupported |
 | `Foundation.URL.FormatStyle.ComponentDisplayOption.hash:into=Swift.Hasher#true` | receiver method with an inout parameter; the receiver wrapper takes values, not caller storage |
-| `Foundation.URL.FormatStyle.ComponentDisplayOption.hashValue.getter` | owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value |
 | `Foundation.URL.FormatStyle.ComponentDisplayOption.init(from: any Swift.Decoder)` | initializer is ambiguous or unsupported |
 | `Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set<Swift.String>#false->Foundation.URL.FormatStyle.ComponentDisplayOption` | parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering |
 | `Foundation.URL.FormatStyle.HostDisplayOption` | not a function; only functions are bound |
 | `Foundation.URL.FormatStyle.HostDisplayOption.==:a=Foundation.URL.FormatStyle.HostDisplayOption#false:b=Foundation.URL.FormatStyle.HostDisplayOption#false->Swift.Bool` | name is not spellable as a Go identifier |
-| `Foundation.URL.FormatStyle.HostDisplayOption.description.getter` | owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value |
 | `Foundation.URL.FormatStyle.HostDisplayOption.displayWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set<Swift.String>#false->Foundation.URL.FormatStyle.HostDisplayOption` | parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering |
 | `Foundation.URL.FormatStyle.HostDisplayOption.encode:to=any Swift.Encoder#false` | receiver method is ambiguous or unsupported |
 | `Foundation.URL.FormatStyle.HostDisplayOption.hash:into=Swift.Hasher#true` | receiver method with an inout parameter; the receiver wrapper takes values, not caller storage |
-| `Foundation.URL.FormatStyle.HostDisplayOption.hashValue.getter` | owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value |
 | `Foundation.URL.FormatStyle.HostDisplayOption.init(from: any Swift.Decoder)` | initializer is ambiguous or unsupported |
 | `Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set<Swift.String>#false:includeMultiLevelSubdomains=Swift.Bool#false:when=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set<Swift.String>#false->Foundation.URL.FormatStyle.HostDisplayOption` | parameter 2 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering |
 | `Foundation.URL.FormatStyle.HostDisplayOption.omitWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set<Swift.String>#false->Foundation.URL.FormatStyle.HostDisplayOption` | parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering |
