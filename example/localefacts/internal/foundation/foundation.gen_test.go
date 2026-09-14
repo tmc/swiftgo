@@ -15909,6 +15909,17 @@ func swiftVerifyMorphologyCustomPronounIsSupported(a0 string) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyMorphologyUser() string {
+	v, err := lib.MorphologyUser()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
 func swiftVerifyAttributedStringAttributeInvalidationConditionTextChangedHashValue() string {
 	v, err := lib.AttributedStringAttributeInvalidationConditionTextChanged()
 	if err != nil {
@@ -16002,6 +16013,17 @@ func swiftVerifyAttributeScopesFoundationAttributesInflectionRuleAttributeMarkdo
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueAutomatic() string {
+	v, err := lib.AttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
 }
 
 func swiftVerifyAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeName() string {
@@ -16202,6 +16224,28 @@ func swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttrib
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarCurrent() string {
+	v, err := lib.CalendarCurrent()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCalendarAutoupdatingCurrent() string {
+	v, err := lib.CalendarAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
 }
 
 func swiftVerifyCalendarRecurrenceRuleEndAfterOccurrencesOccurrences(a0 int) string {
@@ -18051,12 +18095,584 @@ func swiftVerifyPredicateErrorInvalidInputHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyDateRelativeFormatStyleUnitsStyleWide() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleWide()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateRelativeFormatStyleUnitsStyleSpellOut() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleSpellOut()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateRelativeFormatStyleUnitsStyleAbbreviated() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleAbbreviated()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateRelativeFormatStyleUnitsStyleNarrow() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleNarrow()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateRelativeFormatStylePresentationNumeric() string {
+	v, err := lib.DateRelativeFormatStylePresentationNumeric()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateRelativeFormatStylePresentationNamed() string {
+	v, err := lib.DateRelativeFormatStylePresentationNamed()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyFormatStyleCapitalizationContextUnknown() string {
+	v, err := lib.FormatStyleCapitalizationContextUnknown()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyFormatStyleCapitalizationContextStandalone() string {
+	v, err := lib.FormatStyleCapitalizationContextStandalone()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyFormatStyleCapitalizationContextListItem() string {
+	v, err := lib.FormatStyleCapitalizationContextListItem()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyFormatStyleCapitalizationContextBeginningOfSentence() string {
+	v, err := lib.FormatStyleCapitalizationContextBeginningOfSentence()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyFormatStyleCapitalizationContextMiddleOfSentence() string {
+	v, err := lib.FormatStyleCapitalizationContextMiddleOfSentence()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationGroupingAutomatic() string {
+	v, err := lib.NumberFormatStyleConfigurationGroupingAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationGroupingNever() string {
+	v, err := lib.NumberFormatStyleConfigurationGroupingNever()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationPrecisionSignificantDigits(a0 int) string {
+	v, err := lib.NumberFormatStyleConfigurationPrecisionSignificantDigits(a0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationPrecisionIntegerAndFractionLength(a0 int, a1 int) string {
+	v, err := lib.NumberFormatStyleConfigurationPrecisionIntegerAndFractionLength(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationPrecisionIntegerLength(a0 int) string {
+	v, err := lib.NumberFormatStyleConfigurationPrecisionIntegerLength(a0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationPrecisionFractionLength(a0 int) string {
+	v, err := lib.NumberFormatStyleConfigurationPrecisionFractionLength(a0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic() string {
+	v, err := lib.NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlways() string {
+	v, err := lib.NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlways()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAutomatic() string {
+	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyNever() string {
+	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyNever()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAlways(a0 bool) string {
+	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyAlways(a0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationScientific() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationScientific()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationAutomatic() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationCompactName() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationCompactName()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAutomatic() string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyNever() string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyNever()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAlways(a0 bool) string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAlways(a0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAccounting() string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAccounting()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways(a0 bool) string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAccountingAlways(a0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationNarrow() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationNarrow()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationStandard() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationStandard()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationIsoCode() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationIsoCode()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationFullName() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationFullName()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDescriptiveNumberFormatConfigurationPresentationSpellOut() string {
+	v, err := lib.DescriptiveNumberFormatConfigurationPresentationSpellOut()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDescriptiveNumberFormatConfigurationPresentationOrdinal() string {
+	v, err := lib.DescriptiveNumberFormatConfigurationPresentationOrdinal()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsBytes() string {
+	v, err := lib.ByteCountFormatStyleUnitsBytes()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsKb() string {
+	v, err := lib.ByteCountFormatStyleUnitsKb()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsMb() string {
+	v, err := lib.ByteCountFormatStyleUnitsMb()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsGb() string {
+	v, err := lib.ByteCountFormatStyleUnitsGb()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsTb() string {
+	v, err := lib.ByteCountFormatStyleUnitsTb()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsPb() string {
+	v, err := lib.ByteCountFormatStyleUnitsPb()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsEb() string {
+	v, err := lib.ByteCountFormatStyleUnitsEb()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsZb() string {
+	v, err := lib.ByteCountFormatStyleUnitsZb()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsYbOrHigher() string {
+	v, err := lib.ByteCountFormatStyleUnitsYbOrHigher()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsAll() string {
+	v, err := lib.ByteCountFormatStyleUnitsAll()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyByteCountFormatStyleUnitsDefault() string {
+	v, err := lib.ByteCountFormatStyleUnitsDefault()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
 func swiftVerifyLocaleWindowsLocaleCode(a0 string) string {
 	got, err := lib.LocaleWindowsLocaleCode(a0)
 	if err != nil {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryWorld() string {
+	v, err := lib.LocaleRegionCategoryWorld()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyLocaleRegionCategoryContinent() string {
+	v, err := lib.LocaleRegionCategoryContinent()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyLocaleRegionCategorySubcontinent() string {
+	v, err := lib.LocaleRegionCategorySubcontinent()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyLocaleRegionCategoryTerritory() string {
+	v, err := lib.LocaleRegionCategoryTerritory()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyLocaleRegionCategoryGrouping() string {
+	v, err := lib.LocaleRegionCategoryGrouping()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
 }
 
 func swiftVerifyTimeZoneTimeZoneDataVersion() string {
@@ -23442,6 +24058,83 @@ func swiftVerifyDateNowDescription() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLFormatStyleComponentDisplayOptionAlways() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionNever() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamily() string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionAlways() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionNever() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionNever()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamily() string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0 []string, a1 bool) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
 func swiftVerifyAffineTransformIdentityDescription() string {
 	v, err := lib.AffineTransformIdentity()
 	if err != nil {
@@ -23485,6 +24178,116 @@ func swiftVerifyAffineTransformIdentityHashValue() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyErrorUserInfoKeyUnderlyingErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyUnderlyingErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyLocalizedDescriptionKey() string {
+	v, err := lib.ErrorUserInfoKeyLocalizedDescriptionKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyLocalizedFailureReasonErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyLocalizedFailureReasonErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyLocalizedRecoverySuggestionErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyLocalizedRecoverySuggestionErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyLocalizedRecoveryOptionsErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyLocalizedRecoveryOptionsErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyRecoveryAttempterErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyRecoveryAttempterErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyHelpAnchorErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyHelpAnchorErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyStringEncodingErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyStringEncodingErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyNSURLErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyNSURLErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyErrorUserInfoKeyFilePathErrorKey() string {
+	v, err := lib.ErrorUserInfoKeyFilePathErrorKey()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
 }
 
 func swiftVerifyCocoaErrorFileNoSuchFileErrorRawValue() string {
@@ -24888,6 +25691,160 @@ func swiftVerifyAttributedStringLocalizationOptionsLocalizedPhraseConceptApplyRe
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyAttributedStringFormattingOptionsApplyReplacementIndexAttribute() string {
+	v, err := lib.AttributedStringFormattingOptionsApplyReplacementIndexAttribute()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyAttributedStringInterpolationOptionsInsertAttributesWithoutMerging() string {
+	v, err := lib.AttributedStringInterpolationOptionsInsertAttributesWithoutMerging()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldYear() string {
+	v, err := lib.DateComponentsFormatStyleFieldYear()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldMonth() string {
+	v, err := lib.DateComponentsFormatStyleFieldMonth()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldWeek() string {
+	v, err := lib.DateComponentsFormatStyleFieldWeek()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldDay() string {
+	v, err := lib.DateComponentsFormatStyleFieldDay()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldHour() string {
+	v, err := lib.DateComponentsFormatStyleFieldHour()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldMinute() string {
+	v, err := lib.DateComponentsFormatStyleFieldMinute()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldSecond() string {
+	v, err := lib.DateComponentsFormatStyleFieldSecond()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleWide() string {
+	v, err := lib.DateComponentsFormatStyleStyleWide()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleAbbreviated() string {
+	v, err := lib.DateComponentsFormatStyleStyleAbbreviated()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleCondensedAbbreviated() string {
+	v, err := lib.DateComponentsFormatStyleStyleCondensedAbbreviated()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleNarrow() string {
+	v, err := lib.DateComponentsFormatStyleStyleNarrow()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleSpellOut() string {
+	v, err := lib.DateComponentsFormatStyleStyleSpellOut()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
 }
 
 // balanceText is past the fifteen-byte inline limit, so each cycle of
