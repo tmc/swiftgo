@@ -231,7 +231,7 @@ func TestRefusalSupplementalControls(t *testing.T) {
 		Negative          string `json:"negative"`
 		ExpectedMechanism string `json:"expected_mechanism"`
 	}
-	controlFixture(t, "classifier-failable-initializer-v1.json", "e176f1cd3fe599c1c2bbe4d60d0898f878761c3d411e1962ea488d8ceb55321c", &failable)
+	controlFixture(t, "classifier-failable-initializer-v1.json", "4d24ba0789d7293dc4da0cd6a633f635241eb5d3cb84fe44b6d0ebc98870eb3d", &failable)
 	if len(failable) != 1 {
 		t.Fatal("failable-initializer supplement count")
 	}

@@ -35588,21 +35588,21 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
-//	(unnamed init): failable-initializer: failable initializer; return representation is unmeasured
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
+//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver
 //	(unnamed init): frozen receiver

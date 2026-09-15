@@ -78,7 +78,7 @@ ownership requirements.
 The current Foundation census still records this exact identity at row 4976 as:
 
 ```text
-failable-initializer: failable initializer; return representation is unmeasured
+failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 ```
 
 The row is a measured refusal, rather than an omitted declaration or a stale
@@ -113,7 +113,7 @@ The current generated package still has no constructor for this identity, and
 4976 with the same refusal:
 
 ```text
-failable-initializer: failable initializer; return representation is unmeasured
+failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 ```
 
 The ABI remains the one measured by `swiftc`:

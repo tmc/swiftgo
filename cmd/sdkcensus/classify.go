@@ -483,7 +483,7 @@ var rules = []partitionRule{
 	// classifier-failable-initializer-v1.json.
 	{Mechanism: "noreturn-result", All: []string{"noreturn result:"}, Not: nil, Pattern: `^noreturn result: a Never-typed getter does not return; no call plan can read a result$`},
 	{Mechanism: "property-accessor", All: []string{"the receiver path refused"}, Not: nil, Pattern: `^owned value property: the parent declares [0-9]+ initializer\(s\) the receiver path refused, and only an init-less struct's getters are read on an owned value$`},
-	{Mechanism: "failable-initializer", All: []string{"failable-initializer:"}, Not: nil, Pattern: `^failable-initializer: failable initializer; return representation is unmeasured$`},
+	{Mechanism: "failable-initializer", All: []string{"failable-initializer:"}, Not: nil, Pattern: `^failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering$`},
 }
 
 // Rule patterns compile once. An invalid grammar disables classification and

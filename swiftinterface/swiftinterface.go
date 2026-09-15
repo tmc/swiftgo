@@ -54,8 +54,9 @@ type Verdict string
 const (
 	VerdictDirect Verdict = "direct"
 	// VerdictFailableInit is an initializer declared with init? or init!.
-	// An allocating failable initializer returns an Optional rather than
-	// the direct instance; its return representation is unmeasured.
+	// Its Optional return is measured and bound generically; what it waits
+	// on is a per-identity measurement of its parameter list. See the
+	// clause in Classify that assigns it.
 	VerdictFailableInit       Verdict = "failable-initializer"
 	VerdictStub               Verdict = "stub"
 	VerdictNoSymbol           Verdict = "no-symbol"
@@ -3174,10 +3175,23 @@ func Classify(d *Decl, handle uintptr) {
 	}
 
 	// An allocating failable initializer returns an Optional rather than
-	// the direct instance; its return representation is unmeasured.
+	// the direct instance. That return is measured, and it is measured
+	// generically: the binding asks the runtime for Optional<T> metadata,
+	// allocates through its value witness table, reads the discriminator
+	// with getEnumTagSinglePayload and lifts the payload with
+	// InitializeCopy. Nothing in that path names a type, so it is not what
+	// refuses a row here.
+	//
+	// What refuses a row here is the ARGUMENT side. swiftgen admits a
+	// failable initializer only when its identity is named in
+	// Generator.FailableInitializers, because each parameter list is its
+	// own lowering and each needs its own differential before it can be
+	// called. This clause is the default the opt-in is measured against:
+	// it is a refusal for want of that per-identity measurement, not a
+	// claim that the Optional return has never been observed.
 	if d.Kind == KindInit && d.InitFailability != FailableNone {
 		d.Verdict = VerdictFailableInit
-		d.Reason = "failable initializer; return representation is unmeasured"
+		d.Reason = "failable initializer; admission is per identity and each parameter list needs its own measured lowering"
 		return
 	}
 

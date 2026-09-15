@@ -248,8 +248,8 @@ func TestFailableInitClassification(t *testing.T) {
 		reason  string
 	}{
 		{"ordinary", VerdictDirect, "direct call"},
-		{"failable", VerdictFailableInit, "failable initializer; return representation is unmeasured"},
-		{"iuo", VerdictFailableInit, "failable initializer; return representation is unmeasured"},
+		{"failable", VerdictFailableInit, "failable initializer; admission is per identity and each parameter list needs its own measured lowering"},
+		{"iuo", VerdictFailableInit, "failable initializer; admission is per identity and each parameter list needs its own measured lowering"},
 		{"inlinableFailable", VerdictInlinable, "inlinable declaration; no function mangler names its symbol to resolve"},
 		{"genericFailable", VerdictGeneric, "generic signature"},
 	}

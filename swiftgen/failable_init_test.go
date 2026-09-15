@@ -103,7 +103,7 @@ func TestFailableInitRefusedWithoutNonfailableEmission(t *testing.T) {
 		InitFailability: swiftinterface.FailableOptional,
 		Params:          []swiftinterface.Param{{Label: "value", Type: "Swift.Int"}},
 		Verdict:         swiftinterface.VerdictFailableInit,
-		Reason:          "failable initializer; return representation is unmeasured",
+		Reason:          "failable initializer; admission is per identity and each parameter list needs its own measured lowering",
 	}
 
 	// 1. receiverDeclAccepted must accept ordinary init, but reject failable init even with matching params.
@@ -133,7 +133,7 @@ func TestFailableInitRefusedWithoutNonfailableEmission(t *testing.T) {
 
 	// 4. Refusal reason must be explicit.
 	refusal := g.receiverRefusalKind(&failableInit, false)
-	wantRefusal := "failable-initializer: failable initializer; return representation is unmeasured"
+	wantRefusal := "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering"
 	if refusal != wantRefusal {
 		t.Errorf("receiverRefusalKind = %q, want %q", refusal, wantRefusal)
 	}
@@ -201,7 +201,7 @@ public struct Probe {
 		d := &f.Decls[ref.Index]
 		if d.Kind == swiftinterface.KindInit && d.InitFailability == swiftinterface.FailableOptional {
 			failableRefused = true
-			wantReason := "failable-initializer: failable initializer; return representation is unmeasured"
+			wantReason := "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering"
 			if ref.Reason != wantReason {
 				t.Errorf("refusal reason = %q, want %q", ref.Reason, wantReason)
 			}

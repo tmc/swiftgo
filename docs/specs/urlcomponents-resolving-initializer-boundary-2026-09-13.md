@@ -3,7 +3,7 @@
 The current census records this exact identity as refused with:
 
 ```text
-failable-initializer: failable initializer; return representation is unmeasured
+failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 ```
 
 The installed arm64e Foundation interface declares:
@@ -63,8 +63,8 @@ not a runtime-qualified capability.
 
 At the integrated Foundation census snapshot (`738 accepted / 5998 refused /
 6736 total`), this exact identity remains refused as
-`failable-initializer: failable initializer; return representation is
-unmeasured`. The identity must first be named in
+`failable-initializer: failable initializer; admission is per identity
+and each parameter list needs its own measured lowering`. The identity must first be named in
 `Generator.FailableInitializers`, but that list only matches an existing
 declaration. `Generator.failableInitializerAdmitted` then applies the
 measured parameter contract: it accepts the value-chain scalar/string shapes
@@ -87,7 +87,7 @@ The exact identity remains refused with the same census reason:
 
 ```text
 Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)
-failable-initializer: failable initializer; return representation is unmeasured
+failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 ```
 
 Recent optional-result work does not change this result. The measured
@@ -143,7 +143,7 @@ borrowed-URL identity documented above:
 
 ```text
 Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)
-failable-initializer: failable initializer; return representation is unmeasured
+failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 ```
 
 This inventory is intentionally package-scoped. The two String rows are not

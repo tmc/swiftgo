@@ -30,7 +30,7 @@
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "a24a5fa4aa044f422b011d1c49666e44133f6453e8f86a1a2cb33e42834da4bd"
+			"sha256": "c3b07c6aef290115cb008f0303be8431fc7f06f9d85d98fa0caa6c89d019d38f"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -42,7 +42,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "0f0fecf640a21ee1b56d813d514f97f1cdc1d5d3d9926672b9d7e1f851299270"
+			"sha256": "230535f99f86747cd7f0e07223008087b7bf5b99375d49cb953061bc8acc67f1"
 		},
 		{
 			"name": "foundation.gen_test.go",

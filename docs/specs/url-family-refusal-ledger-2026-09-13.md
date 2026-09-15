@@ -71,14 +71,14 @@ runtime-qualified async capability.
 | `Foundation.URL.init(fileURLWithFileSystemRepresentation: Swift.UnsafePointer<Swift.Int8>, isDirectory: Swift.Bool, relativeTo: Foundation.URL?)` | initializer is ambiguous or unsupported |
 | `Foundation.URL.init(resolvingAliasFileAt: Foundation.URL, options: Foundation.URL.BookmarkResolutionOptions)` | initializer is ambiguous or unsupported |
 | `Foundation.URL.init(resolvingBookmarkData: Foundation.Data, options: Foundation.URL.BookmarkResolutionOptions, relativeTo: Foundation.URL?, bookmarkDataIsStale: Swift.Bool)` | unsupported-shape: inout parameter of type Swift.Bool; only a whole-word integer pointee's storage is measured |
-| `Foundation.URL.init?(dataRepresentation: Foundation.Data, relativeTo: Foundation.URL?, isAbsolute: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |
-| `Foundation.URL.init?(resolvingBookmarkData: Foundation.Data, options: Foundation.URL.BookmarkResolutionOptions, relativeTo: Foundation.URL?, bookmarkDataIsStale: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.URL.init?(dataRepresentation: Foundation.Data, relativeTo: Foundation.URL?, isAbsolute: Swift.Bool)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
+| `Foundation.URL.init?(resolvingBookmarkData: Foundation.Data, options: Foundation.URL.BookmarkResolutionOptions, relativeTo: Foundation.URL?, bookmarkDataIsStale: Swift.Bool)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
 | `Foundation.URL.promisedItemResourceValues:forKeys=Swift.Set<Foundation.URLResourceKey>#false->Foundation.URLResourceValues` | receiver method is ambiguous or unsupported |
 | `Foundation.URL.removeCachedResourceValue:forKey=Foundation.URLResourceKey#false` | mutating-self: mutating method; self is inout and its storage is unmeasured |
 | `Foundation.URL.resourceValues:forKeys=Swift.Set<Foundation.URLResourceKey>#false:fromBookmarkData=Foundation.Data#false->Foundation.URLResourceValues?` | parameter 0 has type "Swift.Set<Foundation.URLResourceKey>": set element Foundation.URLResourceKey: type "Foundation.URLResourceKey" is not one swifthashed can build |
 | `Foundation.URL.setTemporaryResourceValue:=any Swift.Sendable#false:forKey=Foundation.URLResourceKey#false` | mutating-self: mutating method; self is inout and its storage is unmeasured |
 | `Foundation.URL.withUnsafeFileSystemRepresentation:=(Swift.UnsafePointer<Swift.Int8>?) throws -> ResultType#false->ResultType` | generic: generic signature |
-| `Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
 | `Foundation.URLComponents.rangeOfFragment.getter` | unsupported property type |
 | `Foundation.URLComponents.rangeOfHost.getter` | unsupported property type |
 | `Foundation.URLComponents.rangeOfPassword.getter` | unsupported property type |
@@ -168,11 +168,11 @@ runtime-qualified async capability.
 | `Foundation.ext:URL.init(fileReferenceLiteralResourceName: Swift.String)` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
 | `Foundation.ext:URL.init(for: Foundation.FileManager.SearchPathDirectory, in: Foundation.FileManager.SearchPathDomainMask, appropriateFor: Foundation.URL?, create: Swift.Bool)` | initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well |
 | `Foundation.ext:URL.init(from: any Swift.Decoder)` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
-| `Foundation.ext:URL.init?(_: System.FilePath)` | failable-initializer: failable initializer; return representation is unmeasured |
-| `Foundation.ext:URL.init?(_: System.FilePath, isDirectory: Swift.Bool)` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.ext:URL.init?(_: System.FilePath)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
+| `Foundation.ext:URL.init?(_: System.FilePath, isDirectory: Swift.Bool)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
 | `Foundation.ext:URL.init?(filePath: System.FilePath, directoryHint: Foundation.URL.DirectoryHint)` | emit-into-client: body is emitted into the client; no ABI symbol exists to call |
-| `Foundation.ext:URL.init?(resource: Foundation.URLResource)` | failable-initializer: failable initializer; return representation is unmeasured |
-| `Foundation.ext:URL.init?(template: Foundation.URL.Template, variables: [Foundation.URL.Template.VariableName : Foundation.URL.Template.Value])` | failable-initializer: failable initializer; return representation is unmeasured |
+| `Foundation.ext:URL.init?(resource: Foundation.URLResource)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
+| `Foundation.ext:URL.init?(template: Foundation.URL.Template, variables: [Foundation.URL.Template.VariableName : Foundation.URL.Template.Value])` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
 | `Foundation.ext:URL.lines.getter` | generic: generic signature |
 | `Foundation.ext:URL.resourceBytes.getter` | unmeasured: property; no accessor symbol is mangled or called |
 | `Foundation.ext:URLComponents._bridgeToObjectiveC->Foundation.NSURLComponents` | unsupported-shape: member of extension Foundation.URLComponents; extension has conformance |

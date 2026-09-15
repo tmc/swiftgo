@@ -5316,18 +5316,18 @@
       "index": 9,
       "identity": "Foundation.ext:URL.init?(_: System.FilePath)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured"
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering"
       ]
     },
     {
       "index": 10,
       "identity": "Foundation.ext:URL.init?(_: System.FilePath, isDirectory: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured"
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering"
       ]
     },
     {
@@ -6658,9 +6658,9 @@
       "index": 163,
       "identity": "Foundation.CharacterSet.init?(contentsOfFile: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -10432,9 +10432,9 @@
       "index": 616,
       "identity": "Foundation.ext:IndexSet.init?(integersIn: Swift.RangeSet\u003cSwift.Int\u003e)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured"
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering"
       ]
     },
     {
@@ -33318,9 +33318,9 @@
       "index": 3270,
       "identity": "Foundation.PredicateExpressions.PredicateRegex.init?(_: some RegexComponent)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47221,9 +47221,9 @@
       "index": 4823,
       "identity": "Foundation.TimeZone.init?(identifier: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47231,9 +47231,9 @@
       "index": 4824,
       "identity": "Foundation.TimeZone.init?(secondsFromGMT: Swift.Int)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47241,9 +47241,9 @@
       "index": 4825,
       "identity": "Foundation.TimeZone.init?(abbreviation: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47542,9 +47542,9 @@
       "index": 4976,
       "identity": "Foundation.URL.init?(dataRepresentation: Foundation.Data, relativeTo: Foundation.URL?, isAbsolute: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47552,9 +47552,9 @@
       "index": 4977,
       "identity": "Foundation.URL.init?(resolvingBookmarkData: Foundation.Data, options: Foundation.URL.BookmarkResolutionOptions, relativeTo: Foundation.URL?, bookmarkDataIsStale: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -47855,9 +47855,9 @@
       "index": 5083,
       "identity": "Foundation.URLComponents.init?(url: Foundation.URL, resolvingAgainstBaseURL: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -48156,9 +48156,9 @@
       "index": 5150,
       "identity": "Foundation.ext:URL.init?(template: Foundation.URL.Template, variables: [Foundation.URL.Template.VariableName : Foundation.URL.Template.Value])",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured"
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering"
       ]
     },
     {
@@ -49601,9 +49601,9 @@
       "index": 5336,
       "identity": "Foundation.UUID.init?(uuidString: Swift.String)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -54032,9 +54032,9 @@
       "index": 5839,
       "identity": "Foundation._ObjectiveCBridgeableError.init?(_bridgedNSError: Foundation.NSError)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured",
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -59244,9 +59244,9 @@
       "index": 6524,
       "identity": "Foundation.ext:URL.init?(resource: Foundation.URLResource)",
       "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; return representation is unmeasured",
+      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
       "receiver_reasons": [
-        "failable-initializer: failable initializer; return representation is unmeasured"
+        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering"
       ]
     },
     {
