@@ -80,7 +80,10 @@ func controlGatesAreGreen(t *testing.T, control, pkg string, mutations []treeMut
 // [controlGatesAreGreen].
 func runTreeGate(t *testing.T, dir, pkg, gate string) (string, bool) {
 	t.Helper()
-	args := []string{"test", "-count=1", "-v"}
+	// -timeout=90m, not the 600s default: an empty gate runs the whole
+	// package in the copied tree, and the parent's own -timeout does not
+	// reach a child. namedGoTestCommand chose the same budget.
+	args := []string{"test", "-count=1", "-timeout=90m", "-v"}
 	if gate != "" {
 		args = append(args, "-run", gate)
 	}
