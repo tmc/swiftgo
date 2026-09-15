@@ -160,15 +160,14 @@ func TestREADMENamesRealTests(t *testing.T) {
 		// this test exists to prevent.
 		t.Fatal("docs/README.md names no tests: empty population, not a pass")
 	}
-	out, err := exec.Command("git", "-C", repoRoot, "grep", "-h", "-E", "^func Test").Output()
-	if err != nil {
-		t.Fatalf("git grep for test declarations: %v", err)
-	}
+	// Parsed, not grepped. A `^func Test` grep matches the test files swiftgo
+	// writes as backtick-quoted constants for a spawned `go test` to
+	// materialize, so it reports names that no package declares -- exactly the
+	// names a README recipe must not cite. See declaredTestNames.
+	decls := declaredTests(t)
 	declared := map[string]bool{}
-	for _, line := range strings.Split(string(out), "\n") {
-		if m := testNameRE.FindString(line); m != "" {
-			declared[m] = true
-		}
+	for name := range decls {
+		declared[name] = true
 	}
 	if len(declared) == 0 {
 		t.Fatal("no test declarations found in the tracked tree: instrument broken, not a pass")

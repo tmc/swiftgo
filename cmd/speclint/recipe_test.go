@@ -2,6 +2,9 @@ package main
 
 import (
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os/exec"
 	"regexp"
 	"strings"
@@ -268,8 +271,8 @@ func declaredTests(t *testing.T) map[string][]map[string]bool {
 				}
 			}
 		}
-		for _, m := range regexp.MustCompile(`(?m)^func (Test[A-Za-z0-9_]*)\(`).FindAllStringSubmatch(body, -1) {
-			decls[m[1]] = append(decls[m[1]], tags)
+		for _, name := range declaredTestNames(t, file, body) {
+			decls[name] = append(decls[name], tags)
 		}
 	}
 	return decls
@@ -373,4 +376,30 @@ func recipeItoa(n int) string {
 		n /= 10
 	}
 	return string(b)
+}
+
+// declaredTestNames returns the file-scope test functions body declares.
+//
+// It parses rather than matching text. swiftgo writes whole test files as
+// backtick-quoted constants that a spawned `go test` materializes and runs, so
+// a `^func (Test...)\(` regex matches names that the scanned file does not
+// declare. Those names then read as runnable to the recipe check, which exists
+// precisely because `go test -run` answers an empty filter with exit 0. A
+// declaration list built from the AST cannot see inside a string literal.
+func declaredTestNames(t *testing.T, path, body string) []string {
+	t.Helper()
+	file, err := parser.ParseFile(token.NewFileSet(), path, body, 0)
+	if err != nil {
+		t.Errorf("parse %s: %v", path, err)
+		return nil
+	}
+	var names []string
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Recv != nil || !strings.HasPrefix(fn.Name.Name, "Test") {
+			continue
+		}
+		names = append(names, fn.Name.Name)
+	}
+	return names
 }
