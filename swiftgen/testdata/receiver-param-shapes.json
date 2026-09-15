@@ -18,6 +18,25 @@
 	},
 	"blocked": 330,
 	"blockedNominals": 108,
+	"crossModuleCrossOnly": 13,
+	"crossModuleRows": {
+		"CreateML.MLClassifierMetrics": 3,
+		"FoundationModels.Transcript.StructuredSegment": 1,
+		"FoundationModels.Transcript.ToolCall": 1,
+		"Network.NWTXTRecord": 3,
+		"RealityFoundation.PhotogrammetrySample": 8,
+		"RealityFoundation.PhotogrammetrySession": 1,
+		"SwiftUICore.Text": 1
+	},
+	"crossModuleTypes": {
+		"CreateML.MLDataTable": 6,
+		"Foundation.Data": 3,
+		"Foundation.LocalizedStringResource": 1,
+		"Foundation.URL": 9,
+		"FoundationModels.GeneratedContent": 2,
+		"RealityFoundation.PhotogrammetrySession.Configuration": 1
+	},
+	"crossModuleUnlocks": 18,
 	"depth1Unlocks": 8,
 	"foundationDepth1": {},
 	"foundationNeeds": {

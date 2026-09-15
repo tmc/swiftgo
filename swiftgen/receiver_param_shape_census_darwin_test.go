@@ -95,6 +95,21 @@ type paramShapeCensus struct {
 	// total. Foundation is absent from it, which is the number parity is
 	// measured against.
 	ResilientStructNominals map[string]int `json:"resilientStructNominals"`
+	// CrossModuleUnlocks counts the blocked rows with an initializer whose
+	// every refused parameter is a bare nominal, borrowed and not inout,
+	// that SOME framework's own run builds a receiver for. It is the
+	// ceiling on receiver reuse across modules: the wider parameter path
+	// refuses a nominal defined outside the module being generated, so a
+	// type this tree constructs elsewhere is invisible where it is wanted.
+	CrossModuleUnlocks int `json:"crossModuleUnlocks"`
+	// CrossModuleCrossOnly is the subset needing at least one nominal from
+	// a DIFFERENT module than the row, which is the part in-module work
+	// cannot reach.
+	CrossModuleCrossOnly int `json:"crossModuleCrossOnly"`
+	// CrossModuleRows names those rows by the nominal whose receiver was
+	// not built, and CrossModuleTypes the nominals they need a value of.
+	CrossModuleRows  map[string]int `json:"crossModuleRows"`
+	CrossModuleTypes map[string]int `json:"crossModuleTypes"`
 	// Unlocks counts, per parameter shape, the blocked rows that would
 	// have a buildable initializer if that shape alone were lowered --
 	// some initializer of the nominal whose every refusal is that one
@@ -150,6 +165,11 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		// Whether this module builds a receiver for the nominal is
 		// answered after the walk, where that is known.
 		argAdmissible []bool
+		// rawTypes is the spelling of every refused parameter, which
+		// argumentNominal cannot report for a type the wider path
+		// refuses -- and it refuses every nominal defined outside the
+		// module being generated.
+		rawTypes []string
 	}
 	var seen map[string][]traced
 	var tracing *Generator
@@ -165,6 +185,11 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 				e.args = append(e.args, a)
 				e.argAdmissible = append(e.argAdmissible,
 					a != "" && !p.InOut && paramOwnershipReason(i, p) == "")
+				raw := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(p.Type), "sending "))
+				if p.InOut || paramOwnershipReason(i, p) != "" {
+					raw = "" // not a borrow this path could take
+				}
+				e.rawTypes = append(e.rawTypes, raw)
 				switch {
 				case a == "":
 					e.argClass = append(e.argClass, "not a struct parameter")
@@ -190,8 +215,20 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		FoundationDepth1:        map[string]int{},
 		FoundationNeeds:         map[string]int{},
 		ResilientStructNominals: map[string]int{},
+		CrossModuleRows:         map[string]int{},
+		CrossModuleTypes:        map[string]int{},
 	}
 	frameworks, tracedInits, admittedInits := 0, 0, 0
+	// globalBuilt is every receiver ANY framework's run builds, keyed
+	// Module.TypeName. The per-row cross-module question cannot be asked
+	// until the whole SDK has been walked, so the rows are held here and
+	// answered after the loop.
+	globalBuilt := map[string]bool{}
+	type pendingRow struct {
+		module, nominal string
+		inits           [][]string
+	}
+	var pending []pendingRow
 	for _, iface := range interfaces {
 		if iface == "" {
 			continue
@@ -217,6 +254,7 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		built := make(map[string]bool, len(receivers))
 		for _, r := range receivers {
 			built[r.TypeName] = true
+			globalBuilt[module+"."+r.TypeName] = true
 		}
 		for _, entries := range seen {
 			for _, e := range entries {
@@ -259,6 +297,13 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 			wideReach, wideUnlocked := map[string]bool{}, false
 			wideTypes := map[string]bool{}
 			argClasses, depth1 := map[string]bool{}, false
+			row := pendingRow{module: module, nominal: d.ExtensionNominal}
+			for _, e := range entries {
+				if len(e.rawTypes) > 0 {
+					row.inits = append(row.inits, e.rawTypes)
+				}
+			}
+			pending = append(pending, row)
 			resilient, shaped := false, false
 			for _, e := range entries {
 				if len(e.args) > 0 {
@@ -346,6 +391,41 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		}
 	}
 
+	for _, row := range pending {
+		for _, in := range row.inits {
+			ok, cross := true, false
+			var needs []string
+			for _, raw := range in {
+				if !bareNominal(raw) {
+					ok = false
+					break
+				}
+				if !globalBuilt[raw] {
+					ok = false
+					break
+				}
+				needs = append(needs, raw)
+				if !strings.HasPrefix(raw, row.module+".") {
+					cross = true
+				}
+			}
+			if !ok || len(needs) == 0 {
+				continue
+			}
+			got.CrossModuleUnlocks++
+			if cross {
+				got.CrossModuleCrossOnly++
+			}
+			got.CrossModuleRows[row.module+"."+row.nominal]++
+			for _, n := range needs {
+				got.CrossModuleTypes[n]++
+			}
+			break
+		}
+	}
+
+	t.Logf("cross-module band: %d blocked rows over %d nominals, %d of them needing a nominal from another module",
+		got.CrossModuleUnlocks, len(got.CrossModuleRows), got.CrossModuleCrossOnly)
 	t.Logf("%d frameworks, %d refused instance extension vars, %d traced initializers (%d admitted), %d blocked rows over %d nominals",
 		frameworks, got.Population, tracedInits, admittedInits, got.Blocked, got.BlockedNominals)
 	if frameworks == 0 || got.Population == 0 {
@@ -404,6 +484,12 @@ Neither number is a count of rows that would bind.`,
 			got.ResilientStructShaped, got.Blocked, got.ResilientStructUnlocks,
 			got.WideUnlocks)
 	}
+	if want.CrossModuleUnlocks != got.CrossModuleUnlocks {
+		diff = append(diff, fmt.Sprintf("crossModuleUnlocks %d, want %d", got.CrossModuleUnlocks, want.CrossModuleUnlocks))
+	}
+	if want.CrossModuleCrossOnly != got.CrossModuleCrossOnly {
+		diff = append(diff, fmt.Sprintf("crossModuleCrossOnly %d, want %d", got.CrossModuleCrossOnly, want.CrossModuleCrossOnly))
+	}
 	if want.ResilientStructShaped != got.ResilientStructShaped {
 		diff = append(diff, fmt.Sprintf("resilientStructShaped %d, want %d", got.ResilientStructShaped, want.ResilientStructShaped))
 	}
@@ -413,7 +499,7 @@ Neither number is a count of rows that would bind.`,
 	for _, pair := range []struct {
 		label     string
 		want, got map[string]int
-	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}, {"argConstructibility", want.ArgConstructibility, got.ArgConstructibility}, {"foundationDepth1", want.FoundationDepth1, got.FoundationDepth1}, {"foundationNeeds", want.FoundationNeeds, got.FoundationNeeds}, {"resilientStructNominals", want.ResilientStructNominals, got.ResilientStructNominals}} {
+	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}, {"argConstructibility", want.ArgConstructibility, got.ArgConstructibility}, {"foundationDepth1", want.FoundationDepth1, got.FoundationDepth1}, {"foundationNeeds", want.FoundationNeeds, got.FoundationNeeds}, {"resilientStructNominals", want.ResilientStructNominals, got.ResilientStructNominals}, {"crossModuleRows", want.CrossModuleRows, got.CrossModuleRows}, {"crossModuleTypes", want.CrossModuleTypes, got.CrossModuleTypes}} {
 		keys := map[string]bool{}
 		for k := range pair.want {
 			keys[k] = true
@@ -494,4 +580,17 @@ func receiverBuiltForAll(built map[string]bool, module string, args []string, ad
 		}
 	}
 	return true
+}
+
+// bareNominal reports whether a parameter spelling is a plain nominal type --
+// no Optional, no Array, no existential, no function type, no generic
+// argument list. Those spellings each need a lowering of their own, and this
+// band is about the nominal case alone.
+func bareNominal(s string) bool {
+	if s == "" || strings.ContainsAny(s, "?[]<>()&,:") || strings.Contains(s, " ") {
+		return false
+	}
+	return strings.IndexFunc(s, func(r rune) bool {
+		return !(r == '.' || r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9'))
+	}) < 0
 }

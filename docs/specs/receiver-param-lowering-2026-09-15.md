@@ -142,6 +142,72 @@ constructible here, but an argument counted as constructible is not checked
 against mangling, the symbol probe, `initResult`, constructor naming, or the
 property's own binding.
 
+## Why `Foundation.URL` blocks rows in a tree that builds URL receivers
+
+`unlocks` lists `Foundation.URL` at 8 rows, `Foundation.Data` at 3,
+`Foundation.NSError` at 21 and `Foundation.Calendar.Identifier` at 23, and this
+generator builds a URL receiver today and binds `Data` as a direct result. Those
+facts reconcile, and not the same way for all four.
+
+**URL and Data: cross-module.** The wider parameter path refuses a nominal
+defined outside the module being generated — `paramShapeOf` returns
+`type "Foundation.URL" has no measured Go lowering`, and the parameter never
+reaches the struct question at all. All 8 `unlocks` rows for URL are
+`RealityFoundation.PhotogrammetrySample` (`boundingBox`, `camera`,
+`captureTime`, `depthConfidenceMap`, `description`, `orientation`,
+`scanPassID`, `sessionID`), plus 1 on `PhotogrammetrySession`; the 3 for Data
+are `Network.NWTXTRecord` (`startIndex`, `endIndex`, `debugDescription`). Not
+one of them is in Foundation. From those frameworks' runs the URL receiver this
+tree builds is invisible.
+
+Inside Foundation the same parameter behaves entirely differently: on
+`URLRequest`'s three rows (`description`, `debugDescription`, `customMirror`)
+the URL parameter lowers as a resilient struct whose receiver IS built, passes
+the borrow, and the row is still blocked — by a co-argument,
+`URLRequest.CachePolicy`. So URL is a blocker in two unrelated senses, and only
+the out-of-module one is about URL.
+
+**NSError and Calendar.Identifier: not cross-module, and not reachable by this
+lever.** Both are Foundation types blocked inside Foundation. `NSError` is a
+class, refused by the wider path in its own module, and no framework's run
+builds a receiver for it anywhere in the SDK; `Calendar.Identifier` is a
+non-`@frozen` nested enum, likewise with no receiver anywhere. Neither appears
+in the cross-module band below, and cross-module reuse would not move either.
+
+## The cross-module band, sized
+
+Rows with an initializer whose every refused parameter is a bare nominal,
+borrowed and not `inout`, naming a nominal **some** framework's own run builds
+a receiver for: **18 blocked rows over 7 nominals**, of which **13 need a
+nominal from another module** — the part in-module work cannot reach. The
+remaining 5 are the in-module counterfactual above. Pinned in
+`crossModuleUnlocks`, `crossModuleCrossOnly`, `crossModuleRows` and
+`crossModuleTypes`.
+
+| rows | nominal | needs |
+| ---: | --- | --- |
+| 8 | `RealityFoundation.PhotogrammetrySample` | `Foundation.URL` |
+| 3 | `Network.NWTXTRecord` | `Foundation.Data` |
+| 3 | `CreateML.MLClassifierMetrics` | `CreateML.MLDataTable` (in-module) |
+| 1 | `RealityFoundation.PhotogrammetrySession` | `Foundation.URL`, `...Configuration` |
+| 1 each | `FoundationModels.Transcript.StructuredSegment`, `...ToolCall` | `GeneratedContent` (in-module) |
+| 1 | `SwiftUICore.Text` | `Foundation.LocalizedStringResource` |
+
+By needed type: `Foundation.URL` 9 rows, `CreateML.MLDataTable` 6,
+`Foundation.Data` 3, `FoundationModels.GeneratedContent` 2,
+`Foundation.LocalizedStringResource` 1, `PhotogrammetrySession.Configuration` 1.
+
+**What 18 does not account for.** It is a reach at the parameter-shape step and
+nothing else: no mangling module (and the accessor mangler carrying one module
+is a separate measured bucket that this band would run straight into), no
+symbol probe, no `initResult`, no constructor naming, no property binding. It
+requires only that a receiver EXISTS somewhere, not that a Go value of it could
+be handed across a module boundary, which is the actual engineering. It counts
+a row once even when two of its arguments come from two different foreign
+modules. It is restricted to bare nominal spellings — an `URL?` parameter is
+excluded, so the band is a floor on the Optional side and a ceiling on
+everything else. And it moves with the population like every count here.
+
 ## Foundation's blocked rows, by what they want
 
 Pinned in `foundationRows`, because a lever aimed at parity has to be aimed at
