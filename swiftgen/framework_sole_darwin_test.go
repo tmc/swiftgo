@@ -64,7 +64,12 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
 	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
 	// chain binds as of 7473db18. No accepted declaration is lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 436)
+	// 436 -> 437: SwiftUI.ext:DragDropPreviewsFormation.description.getter,
+	// which this generator already emitted on the owned value and the
+	// refusal ledger still listed, because acceptOwnedValueProperties
+	// matched one of the two blanket strings. See
+	// docs/specs/receiver-construction-root-causes-2026-09-15.md.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 437)
 
 	type familyCount = struct {
 		Population int
@@ -97,7 +102,14 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 		// answers a Swift.String and so counts in this family. Measured at
 		// 7473db18^ and 7473db18 by diffing the accepted identity sets: one
 		// identity added, none removed. No accepted declaration is lost.
-		"string":   {266, 9},
+		// 9 -> 10: SwiftUI.ext:DragDropPreviewsFormation.description.getter,
+		// symbol $s7SwiftUI25DragDropPreviewsFormationV11descriptionSSvg. It
+		// was already emitted on the owned value and already answered a
+		// Swift.String; what changed is that acceptOwnedValueProperties now
+		// matches the blanket string an extension member carries, so the
+		// refusal ledger no longer lists a declaration this generator bound.
+		// See docs/specs/receiver-construction-root-causes-2026-09-15.md.
+		"string":   {266, 10},
 		"variadic": {11, 0},
 	}
 	// Accepted per family is the B3 claim: framework-sole yield was declined by

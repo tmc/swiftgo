@@ -1,18 +1,42 @@
 {
 	"buckets": {
-		"every initializer of the receiver group refused": 185,
+		"every initializer of the receiver group refused": 159,
 		"no receiver group for the nominal": 159,
 		"receiver built; property refused: property of a local extension; only a get-only description or debugDescription String getter is measured on one": 17,
 		"receiver built; property refused: property of an extension; the accessor mangler carries one module": 35,
 		"receiver built; property refused: unsupported property type": 60,
-		"receiver group has no bindable initializer": 118,
+		"receiver group has no bindable initializer": 111,
 		"receiver group's metadata accessor does not resolve": 2
 	},
-	"population": 576,
+	"population": 543,
+	"roots": {
+		"inits fail: constructor Go naming refused (struct)": 6,
+		"inits fail: initializer symbol does not resolve (struct)": 2,
+		"inits fail: param shapes refused (struct)": 151,
+		"no group: frozen struct": 18,
+		"no group: nominal declared here but has no body members": 42,
+		"no group: nominal is not declared in this module": 2,
+		"no group: parent conforms or inherits, not admitted": 1,
+		"no group: parent is generic": 4,
+		"no group: parent kind enum": 75,
+		"no group: unavailable at target": 17,
+		"no init: failable, not admitted (struct)": 2,
+		"no init: initializers pass the verdict gate; pass one admitted no member of the nominal (class)": 1,
+		"no init: nominal declares no initializer at all (class)": 2,
+		"no init: nominal declares no initializer at all (struct)": 88,
+		"no init: verdict async (struct)": 2,
+		"no init: verdict generic-runtime (struct)": 2,
+		"no init: verdict unmeasured (struct)": 13,
+		"no init: verdict unsupported-type (struct)": 1,
+		"receiver built; property refused: property of a local extension; only a get-only description or debugDescription String getter is measured on one": 17,
+		"receiver built; property refused: property of an extension; the accessor mangler carries one module": 35,
+		"receiver built; property refused: unsupported property type": 60,
+		"receiver group's metadata accessor does not resolve": 2
+	},
 	"sdk": "26.5",
 	"symbols": {
-		"getter mangled and resolves": 400,
+		"getter mangled and resolves": 369,
 		"getter mangled, resolves under no nominal kind": 113,
-		"getter not mangled under any nominal kind": 63
+		"getter not mangled under any nominal kind": 61
 	}
 }

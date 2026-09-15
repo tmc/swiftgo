@@ -616,8 +616,29 @@ func (g *Generator) ownedValueRefusal(d *swiftinterface.Decl) string {
 // emitted owned value with a getter of the same identity moves to Accepted,
 // and one whose parent is such a value but which stayed unbound gets the
 // reason [Generator.ownedValueRefusal] names instead of the blanket string.
+//
+// There are two blanket strings, not one, and keying on either is the whole
+// point of the pass. A member written in the type's own body reaches the
+// refusal loop carrying "property accessor is unresolved or unsupported"; one
+// written in an extension of the same type reaches it carrying
+// [swiftinterface.Classify]'s default for a non-static var, which is written
+// before a nominal or a module has been looked at. The two describe the same
+// unbound state and the pass has no reason to tell them apart -- but while it
+// matched only the first, an extension getter this generator had already
+// emitted stayed in the ledger as refused, under a sentence saying its symbol
+// is neither mangled nor called. Foundation's TimeZone.description is one:
+// the binding reads it through $s10Foundation8TimeZoneV11descriptionSSvg and
+// the emitted differential compares that read against Swift's own
+// TimeZone.current.description.
+//
+// [TestOwnedValueGetterNotReportedRefused] holds the invariant the missing
+// string broke: no declaration whose getter this generator emitted may appear
+// in res.Refused.
 func (g *Generator) acceptOwnedValueProperties(res *Result) {
-	const blanket = "property accessor is unresolved or unsupported"
+	blanket := map[string]bool{
+		"property accessor is unresolved or unsupported":                true,
+		"unmeasured: property; no accessor symbol is mangled or called": true,
+	}
 	getters := make(map[string]string)
 	owned := make(map[string]bool)
 	for _, v := range res.OwnedValues {
@@ -635,7 +656,7 @@ func (g *Generator) acceptOwnedValueProperties(res *Result) {
 	kept := res.Refused[:0]
 	for _, r := range res.Refused {
 		d := &g.Decls[r.Index]
-		if r.Reason != blanket || d.Kind != swiftinterface.KindVar || d.IsStatic || !owned[receiverMemberOf(d)] {
+		if !blanket[r.Reason] || d.Kind != swiftinterface.KindVar || d.IsStatic || !owned[receiverMemberOf(d)] {
 			kept = append(kept, r)
 			continue
 		}

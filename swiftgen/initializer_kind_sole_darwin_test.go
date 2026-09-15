@@ -200,7 +200,12 @@ func TestInitializerCensus(t *testing.T) {
 			// Locale.preferredLanguages and the six static extension
 			// getters beside it. None is an initializer, so the
 			// population below is unchanged and only the totals move.
-			total: 6736, accepted: 740, refused: 5996, population: 169,
+			// 740/5996 -> 742/5994: Foundation.ext:TimeZone.description and
+			// .debugDescription, whose getters this generator already
+			// emitted on the owned TimeZone value and whose refusals
+			// were an accounting miss in acceptOwnedValueProperties.
+			// See docs/specs/receiver-construction-root-causes-2026-09-15.md.
+			total: 6736, accepted: 742, refused: 5994, population: 169,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -255,7 +260,10 @@ func TestInitializerCensus(t *testing.T) {
 			// 431. Population 261 -> 225 and "generic receiver parent"
 			// 51 -> 15 are the same 36 phantoms; every other blocker is
 			// unchanged.
-			total: 6052, accepted: 436, refused: 5616, population: 232,
+			// 436/5616 -> 437/5615: SwiftUI.ext:DragDropPreviewsFormation.description,
+			// an already-emitted owned value getter the refusal ledger
+			// still listed. Same accounting fix as Foundation above.
+			total: 6052, accepted: 437, refused: 5615, population: 232,
 			blockers: map[string]int{
 				"frozen receiver":         13,
 				"generic receiver parent": 18,

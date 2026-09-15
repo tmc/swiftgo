@@ -2295,6 +2295,20 @@
       ]
     },
     {
+      "index": 4842,
+      "identity": "Foundation.ext:TimeZone.description.getter",
+      "symbols": [
+        "$s10Foundation8TimeZoneV11descriptionSSvg"
+      ]
+    },
+    {
+      "index": 4843,
+      "identity": "Foundation.ext:TimeZone.debugDescription.getter",
+      "symbols": [
+        "$s10Foundation8TimeZoneV16debugDescriptionSSvg"
+      ]
+    },
+    {
       "index": 4852,
       "identity": "Foundation.URLResourceValues.init()",
       "symbols": [
@@ -9626,7 +9640,7 @@
       "index": 514,
       "identity": "Foundation.ext:Morphology.isUnspecified.getter",
       "name": "isUnspecified",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -15798,7 +15812,7 @@
       "index": 1228,
       "identity": "Foundation.ext:Calendar.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -15807,7 +15821,7 @@
       "index": 1229,
       "identity": "Foundation.ext:Calendar.debugDescription.getter",
       "name": "debugDescription",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34691,7 +34705,7 @@
       "index": 3422,
       "identity": "Foundation.ext:Calendar.eraSymbols.getter",
       "name": "eraSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34700,7 +34714,7 @@
       "index": 3423,
       "identity": "Foundation.ext:Calendar.longEraSymbols.getter",
       "name": "longEraSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34709,7 +34723,7 @@
       "index": 3424,
       "identity": "Foundation.ext:Calendar.monthSymbols.getter",
       "name": "monthSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34718,7 +34732,7 @@
       "index": 3425,
       "identity": "Foundation.ext:Calendar.shortMonthSymbols.getter",
       "name": "shortMonthSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34727,7 +34741,7 @@
       "index": 3426,
       "identity": "Foundation.ext:Calendar.veryShortMonthSymbols.getter",
       "name": "veryShortMonthSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34736,7 +34750,7 @@
       "index": 3427,
       "identity": "Foundation.ext:Calendar.standaloneMonthSymbols.getter",
       "name": "standaloneMonthSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34745,7 +34759,7 @@
       "index": 3428,
       "identity": "Foundation.ext:Calendar.shortStandaloneMonthSymbols.getter",
       "name": "shortStandaloneMonthSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34754,7 +34768,7 @@
       "index": 3429,
       "identity": "Foundation.ext:Calendar.veryShortStandaloneMonthSymbols.getter",
       "name": "veryShortStandaloneMonthSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34763,7 +34777,7 @@
       "index": 3430,
       "identity": "Foundation.ext:Calendar.weekdaySymbols.getter",
       "name": "weekdaySymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34772,7 +34786,7 @@
       "index": 3431,
       "identity": "Foundation.ext:Calendar.shortWeekdaySymbols.getter",
       "name": "shortWeekdaySymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34781,7 +34795,7 @@
       "index": 3432,
       "identity": "Foundation.ext:Calendar.veryShortWeekdaySymbols.getter",
       "name": "veryShortWeekdaySymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34790,7 +34804,7 @@
       "index": 3433,
       "identity": "Foundation.ext:Calendar.standaloneWeekdaySymbols.getter",
       "name": "standaloneWeekdaySymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34799,7 +34813,7 @@
       "index": 3434,
       "identity": "Foundation.ext:Calendar.shortStandaloneWeekdaySymbols.getter",
       "name": "shortStandaloneWeekdaySymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34808,7 +34822,7 @@
       "index": 3435,
       "identity": "Foundation.ext:Calendar.veryShortStandaloneWeekdaySymbols.getter",
       "name": "veryShortStandaloneWeekdaySymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34817,7 +34831,7 @@
       "index": 3436,
       "identity": "Foundation.ext:Calendar.quarterSymbols.getter",
       "name": "quarterSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34826,7 +34840,7 @@
       "index": 3437,
       "identity": "Foundation.ext:Calendar.shortQuarterSymbols.getter",
       "name": "shortQuarterSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34835,7 +34849,7 @@
       "index": 3438,
       "identity": "Foundation.ext:Calendar.standaloneQuarterSymbols.getter",
       "name": "standaloneQuarterSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34844,7 +34858,7 @@
       "index": 3439,
       "identity": "Foundation.ext:Calendar.shortStandaloneQuarterSymbols.getter",
       "name": "shortStandaloneQuarterSymbols",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34853,7 +34867,7 @@
       "index": 3440,
       "identity": "Foundation.ext:Calendar.amSymbol.getter",
       "name": "amSymbol",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -34862,7 +34876,7 @@
       "index": 3441,
       "identity": "Foundation.ext:Calendar.pmSymbol.getter",
       "name": "pmSymbol",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
         "unmeasured: property; no accessor symbol is mangled or called"
       ]
@@ -47350,24 +47364,6 @@
       "reason": "unsupported-shape: member of extension Foundation.TimeZone; extension has conformance",
       "receiver_reasons": [
         "unsupported-shape: member of extension Foundation.TimeZone; extension has conformance"
-      ]
-    },
-    {
-      "index": 4842,
-      "identity": "Foundation.ext:TimeZone.description.getter",
-      "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
-      "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
-      ]
-    },
-    {
-      "index": 4843,
-      "identity": "Foundation.ext:TimeZone.debugDescription.getter",
-      "name": "debugDescription",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
-      "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
       ]
     },
     {

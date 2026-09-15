@@ -53,7 +53,12 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
 	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
 	// chain binds as of 7473db18. No accepted declaration is lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 436)
+	// 436 -> 437: SwiftUI.ext:DragDropPreviewsFormation.description.getter,
+	// which this generator already emitted on the owned value and the
+	// refusal ledger still listed, because acceptOwnedValueProperties
+	// matched one of the two blanket strings. See
+	// docs/specs/receiver-construction-root-causes-2026-09-15.md.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 437)
 
 	target := make(map[int]bool)
 	for _, refusal := range base.Refused {

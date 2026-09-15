@@ -29,7 +29,12 @@ type blockerCounts struct {
 	SDK        string         `json:"sdk"`
 	Population int            `json:"population"`
 	Buckets    map[string]int `json:"buckets"`
-	Symbols    map[string]int `json:"symbols"`
+	// Roots is the bucket decomposed by the reason behind it. A bucket
+	// names the first step that refused a declaration, which is not the
+	// same as what refused it: "every initializer of the receiver group
+	// refused" is one step and a dozen different causes.
+	Roots   map[string]int `json:"roots"`
+	Symbols map[string]int `json:"symbols"`
 }
 
 // TestInstanceExtensionPropertyBlocker decomposes the blanket property
@@ -75,6 +80,7 @@ func TestInstanceExtensionPropertyBlocker(t *testing.T) {
 	got := blockerCounts{
 		SDK:     strings.TrimSpace(string(sdkVersion)),
 		Buckets: map[string]int{},
+		Roots:   map[string]int{},
 		Symbols: map[string]int{},
 	}
 	frameworks, perturbedResolved := 0, 0
@@ -109,7 +115,9 @@ func TestInstanceExtensionPropertyBlocker(t *testing.T) {
 				continue
 			}
 			got.Population++
-			got.Buckets[g.blockerBucket(d, built)]++
+			bucket := g.blockerBucket(d, built)
+			got.Buckets[bucket]++
+			got.Roots[g.blockerRoot(d, bucket, g.unwrappedGroups[d.ExtensionNominal])]++
 			got.Symbols[g.blockerGetterSymbol(d)]++
 			perturbed := *d
 			perturbed.Name = d.Name + "Zq"
@@ -131,6 +139,11 @@ func TestInstanceExtensionPropertyBlocker(t *testing.T) {
 	}
 	if perturbedResolved != 0 {
 		t.Fatalf("%d perturbed names resolved", perturbedResolved)
+	}
+	for root, n := range got.Roots {
+		if strings.Contains(root, "UNEXPLAINED") {
+			t.Errorf("%d rows reached no clause of the pass-one replay; the root decomposition is not tracking receiverBindings", n)
+		}
 	}
 	for bucket := range got.Buckets {
 		if strings.Contains(bucket, "not mangled") {
@@ -292,7 +305,7 @@ func blockerDiff(want, got blockerCounts) string {
 	for _, pair := range []struct {
 		label     string
 		want, got map[string]int
-	}{{"bucket", want.Buckets, got.Buckets}, {"symbol", want.Symbols, got.Symbols}} {
+	}{{"bucket", want.Buckets, got.Buckets}, {"root", want.Roots, got.Roots}, {"symbol", want.Symbols, got.Symbols}} {
 		keys := map[string]bool{}
 		for k := range pair.want {
 			keys[k] = true
@@ -312,4 +325,182 @@ func blockerDiff(want, got blockerCounts) string {
 		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+// rcRoot names the root cause behind a bucket.
+func (g *Generator) blockerRoot(d *swiftinterface.Decl, bucket string, gr *receiverGroup) string {
+	nominal := d.ExtensionNominal
+	switch bucket {
+	case blockerNoGroup:
+		return g.blockerRootNoGroup(nominal)
+	case blockerNoInit:
+		return g.blockerRootNoInit(nominal, gr)
+	case blockerInitsFail:
+		return g.blockerRootInitsFail(gr)
+	}
+	return bucket
+}
+
+// rcNoGroup: pass one formed no group for this nominal. Replay its filters.
+func (g *Generator) blockerRootNoGroup(nominal string) string {
+	declared := false
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		switch d.Kind {
+		case swiftinterface.KindStruct, swiftinterface.KindClass, swiftinterface.KindEnum, swiftinterface.KindProtocol:
+			name := d.Name
+			if d.Scope == swiftinterface.ScopeType && d.ParentType != "" {
+				name = d.ParentType + "." + name
+			}
+			if name == nominal {
+				declared = true
+			}
+		}
+	}
+	body := 0
+	reasons := map[string]int{}
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Scope != swiftinterface.ScopeType || d.ParentType != nominal {
+			continue
+		}
+		body++
+		switch {
+		case d.ParentGeneric:
+			reasons["parent is generic"]++
+		case d.ScopeName == "":
+			reasons["scope name unread"]++
+		case d.ParentKind != swiftinterface.KindStruct && d.ParentKind != swiftinterface.KindClass:
+			reasons["parent kind "+string(d.ParentKind)]++
+		case d.ParentKind == swiftinterface.KindStruct && d.ParentFrozen:
+			reasons["frozen struct"]++
+		case d.ParentHasClassInheritance || d.ParentHasInheritance && d.ParentKind != swiftinterface.KindStruct:
+			reasons["parent conforms or inherits, not admitted"]++
+		default:
+			if ok, _ := d.MacOSAvailability(g.MinimumMacOS); !ok {
+				reasons["unavailable at target"]++
+			} else {
+				reasons["UNEXPLAINED"]++
+			}
+		}
+	}
+	if body == 0 {
+		if declared {
+			return "no group: nominal declared here but has no body members"
+		}
+		return "no group: nominal is not declared in this module"
+	}
+	best, bestN := "", -1
+	for k, n := range reasons {
+		if n > bestN || (n == bestN && k < best) {
+			best, bestN = k, n
+		}
+	}
+	return "no group: " + best
+}
+
+// rcNoInit: a group exists but no initializer was admitted.
+func (g *Generator) blockerRootNoInit(nominal string, gr *receiverGroup) string {
+	declared, admitted := 0, 0
+	verdicts := map[string]int{}
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind != swiftinterface.KindInit || d.Scope != swiftinterface.ScopeType || d.ParentType != nominal {
+			continue
+		}
+		declared++
+		if ok, _ := d.MacOSAvailability(g.MinimumMacOS); !ok {
+			verdicts["unavailable at target"]++
+			continue
+		}
+		if d.InitFailability != swiftinterface.FailableNone {
+			verdicts["failable, not admitted"]++
+			continue
+		}
+		if d.Verdict != swiftinterface.VerdictDirect {
+			verdicts["verdict "+string(d.Verdict)]++
+			continue
+		}
+		admitted++
+	}
+	kind := "class"
+	if gr != nil && !gr.isClass {
+		kind = "struct"
+	}
+	if declared == 0 {
+		return "no init: nominal declares no initializer at all (" + kind + ")"
+	}
+	if len(verdicts) == 0 {
+		// Every initializer passed the verdict gate
+		// [Generator.addReceiverMember] applies, so what dropped them is
+		// the pass-one filter above it, which decides whether the
+		// enclosing nominal is a type this package may wrap at all and
+		// never sees the initializer.
+		return "no init: initializers pass the verdict gate; pass one admitted no member of the nominal (" + kind + ")"
+	}
+	best, bestN := "", -1
+	for k, n := range verdicts {
+		if n > bestN || (n == bestN && k < best) {
+			best, bestN = k, n
+		}
+	}
+	return "no init: " + best + " (" + kind + ")"
+}
+
+// rcInitsFail: inits were admitted into the group; report the furthest step
+// any of them reached in buildReceiverBinding before being dropped.
+func (g *Generator) blockerRootInitsFail(gr *receiverGroup) string {
+	if gr == nil {
+		return "inits fail: no group (unexpected)"
+	}
+	typeName := receiverNominalName(gr.inits[0])
+	module := gr.manglingModule
+	steps := []string{
+		"param shapes refused",
+		"init mangling module unread",
+		"initializer symbol not mangled",
+		"initializer symbol does not resolve",
+		"init result refused",
+		"constructor Go naming refused",
+	}
+	furthest := -1
+	for _, in := range gr.inits {
+		step := 0
+		if _, _, _, ok := g.receiverParamShapesOf(typeName, in.Params); ok {
+			step = 1
+			initModule := g.manglingModuleOf(in)
+			if initModule != "" {
+				step = 2
+				isFailable := in.InitFailability == swiftinterface.FailableOptional
+				initParams, initLabels, _, _ := g.receiverParamShapesOf(typeName, in.Params)
+				_ = initLabels
+				sym, err := swiftmangle.MangleInitializer(swiftmangle.Init{
+					Module: initModule, Nominal: typeName, NominalKind: gr.kind,
+					Labels: initLabels, Params: swiftParamTypes(in.Params),
+					TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(in.Params)),
+					Throws:    in.IsThrows, Failable: isFailable,
+				})
+				if err == nil {
+					step = 3
+					if g.Probe(sym) == nil {
+						step = 4
+						if _, _, refuse := initResult(gr.isClass, in.ParentFrozen, initParams); refuse == "" {
+							step = 5
+						}
+					}
+				}
+			}
+		}
+		if step > furthest {
+			furthest = step
+		}
+	}
+	if furthest >= len(steps) {
+		furthest = len(steps) - 1
+	}
+	kind := "struct"
+	if gr.isClass {
+		kind = "class"
+	}
+	return "inits fail: " + steps[furthest] + " (" + kind + ")"
 }

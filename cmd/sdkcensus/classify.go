@@ -13,7 +13,7 @@ import (
 // because a total written into prose is checked by nothing and goes stale in
 // the flattering direction. TestPartitionCoversTheCensus asserts it against
 // the live census, so the sentence reddens with the number.
-const acceptedDeclarations = 3139
+const acceptedDeclarations = 3146
 
 // A Class is the tractability verdict on a refusal reason. The census counts
 // what the generator refuses; this partition says which of those refusals a

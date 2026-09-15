@@ -38120,7 +38120,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	alternateDescription: unsupported property type
 //	always: cannot be mangled: mangle func Foundation.always: receiver: type "Foundation.CurrencyFormatStyleConfiguration" needs a nominal kind
 //	always: cannot be mangled: mangle func Foundation.always: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
-//	amSymbol: unmeasured: property; no accessor symbol is mangled or called
+//	amSymbol: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	americanSamoa: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	amharic: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	anchor: unsupported property type
@@ -38684,13 +38684,12 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	daysOfTheMonth: unsupported property type
 //	daysOfTheYear: unsupported property type
 //	debugDescription: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	debugDescription: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
-//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
-//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
 //	debugDescription: unmeasured: property; no accessor symbol is mangled or called
 //	debugDescription: unmeasured: property; no accessor symbol is mangled or called
 //	debugDescription: unmeasured: property; no accessor symbol is mangled or called
@@ -38782,11 +38781,10 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unmeasured: property; no accessor symbol is mangled or called
@@ -39217,7 +39215,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	era: property accessor is unresolved or unsupported
 //	era: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	era: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
-//	eraSymbols: unmeasured: property; no accessor symbol is mangled or called
+//	eraSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	eritrea: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	error: parameter 0 type Code cannot be constructed; its initializer is not bound
 //	errorCode: property accessor is unresolved or unsupported
@@ -40148,7 +40146,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	isSupported: cannot be mangled: mangle func Foundation.isSupported: receiver: type "Foundation.Morphology" needs a nominal kind
 //	isTotallyOrdered: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isUbiquitousFileError: unmeasured: property; no accessor symbol is mangled or called
-//	isUnspecified: unmeasured: property; no accessor symbol is mangled or called
+//	isUnspecified: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	isUserActivityError: unmeasured: property; no accessor symbol is mangled or called
 //	isValid: property accessor is unresolved or unsupported
 //	isValid: unsupported-shape: member of extension Foundation.AttributedString.Index; extension target is missing or ambiguous
@@ -40409,7 +40407,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	lockSetDestroyed: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	lockUnstable: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	long: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
-//	longEraSymbols: unmeasured: property; no accessor symbol is mangled or called
+//	longEraSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	lowDiskSpace: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	lower: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	lower: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
@@ -40583,7 +40581,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	month: unsupported-shape: member of extension Foundation.Date.ISO8601FormatStyle; extension target is missing or ambiguous
 //	month: unsupported-shape: member of extension Foundation.Date.IntervalFormatStyle; extension target is missing or ambiguous
 //	month: unsupported-shape: member of extension Foundation.DateComponents.ISO8601FormatStyle; extension target is missing or ambiguous
-//	monthSymbols: unmeasured: property; no accessor symbol is mangled or called
+//	monthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	monthly: parameter 0 type Calendar cannot be constructed; its initializer is not bound
 //	months: unsupported property type
 //	montserrat: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -40909,7 +40907,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	pi: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	pitcairnIslands: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	placeholderFormatSpecifier: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	pmSymbol: unmeasured: property; no accessor symbol is mangled or called
+//	pmSymbol: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	poland: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	policyLimit: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	policyStatic: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
@@ -40977,7 +40975,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	quarter: property accessor is unresolved or unsupported
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
-//	quarterSymbols: unmeasured: property; no accessor symbol is mangled or called
+//	quarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	query: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	query: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	quietNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
@@ -41317,12 +41315,12 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	shiftJIS: unsupported-shape: member of extension Swift.String; nested extension
 //	short: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.StandaloneWeekday; extension target is missing or ambiguous
 //	short: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Weekday; extension target is missing or ambiguous
-//	shortMonthSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	shortQuarterSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	shortStandaloneMonthSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	shortStandaloneQuarterSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	shortStandaloneWeekdaySymbols: unmeasured: property; no accessor symbol is mangled or called
-//	shortWeekdaySymbols: unmeasured: property; no accessor symbol is mangled or called
+//	shortMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	shortQuarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	shortStandaloneMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	shortStandaloneQuarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	shortStandaloneWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	shortWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	shortened: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
 //	shouldAllocateCleared: receiver parent has inheritance or conformance
 //	show: unsupported-shape: member of extension Swift.Duration; nested extension
@@ -41391,9 +41389,9 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	spellsOutZero: unsupported-shape: member of extension Foundation.Measurement.AttributedStyle; nested extension
 //	spellsOutZero: unsupported-shape: member of extension Foundation.Measurement.FormatStyle; nested extension
 //	sriLanka: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	standaloneMonthSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	standaloneQuarterSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	standaloneWeekdaySymbols: unmeasured: property; no accessor symbol is mangled or called
+//	standaloneMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	standaloneQuarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	standaloneWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	standard: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.DayPeriod; extension target is missing or ambiguous
 //	standard: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
 //	start: unsupported property type
@@ -41721,10 +41719,10 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	vaticanCity: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	venezuela: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	verbatim: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
-//	veryShortMonthSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	veryShortStandaloneMonthSymbols: unmeasured: property; no accessor symbol is mangled or called
-//	veryShortStandaloneWeekdaySymbols: unmeasured: property; no accessor symbol is mangled or called
-//	veryShortWeekdaySymbols: unmeasured: property; no accessor symbol is mangled or called
+//	veryShortMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	veryShortStandaloneMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	veryShortStandaloneWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	veryShortWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	vietnam: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	vietnamese: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	visibility: generic: generic signature
@@ -41744,7 +41742,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	weekday: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
 //	weekday: unsupported-shape: member of extension Foundation.Date.IntervalFormatStyle; extension target is missing or ambiguous
 //	weekdayOrdinal: property accessor is unresolved or unsupported
-//	weekdaySymbols: unmeasured: property; no accessor symbol is mangled or called
+//	weekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	weekdays: unsupported property type
 //	weekly: parameter 0 type Calendar cannot be constructed; its initializer is not bound
 //	weeks: unsupported property type

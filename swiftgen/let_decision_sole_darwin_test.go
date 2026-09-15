@@ -64,7 +64,12 @@ func TestStoredLetDecisionSiteCounterfactual(t *testing.T) {
 	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
 	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
 	// chain binds as of 7473db18. No accepted declaration is lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 436)
+	// 436 -> 437: SwiftUI.ext:DragDropPreviewsFormation.description.getter,
+	// which this generator already emitted on the owned value and the
+	// refusal ledger still listed, because acceptOwnedValueProperties
+	// matched one of the two blanket strings. See
+	// docs/specs/receiver-construction-root-causes-2026-09-15.md.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(current.Accepted), len(current.Refused), 437)
 	if len(population) == 0 {
 		t.Fatal("no stored let reached property accessor derivation")
 	}
