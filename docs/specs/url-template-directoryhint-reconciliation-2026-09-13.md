@@ -17,7 +17,7 @@ The live Foundation census records these rows and reasons:
 | `Foundation.URL.Template.Value` | not a function; only functions are bound | nested resilient value type; its literal, sequence, and dictionary factories need a named adapter |
 | `Foundation.URL.Template.VariableName` | not a function; only functions are bound | nested resilient value type; its direct `init(_:)` and `hashValue` rows are accepted, but the type still needs a measured Go representation before it can be passed to the template dictionary |
 | `Foundation.URL.DirectoryHint` | not a function; only functions are bound | nested resilient enum with four cases; no measured Go enum representation or case constructors |
-| `Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)` | initializer of extension URL; initializer mangler carries one module and an extension member needs the extended type's as well | direct symbol is callable from Swift, but the census route cannot name the extension initializer and the `DirectoryHint`/optional URL arguments remain unqualified |
+| `Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)` | parameter 1 has type "Foundation.URL.DirectoryHint": type "Foundation.URL.DirectoryHint" has no measured Go lowering | direct symbol is callable from Swift, and the extension initializer is nameable -- seven same-module extension initializers are accepted in the census -- but the `DirectoryHint` enum has no measured Go representation |
 
 The existing equality record covers `DirectoryHint.==` as a measurement of
 borrowed enum operands. It does not qualify enum construction, hashing, or the

@@ -95,38 +95,59 @@ func refusalControls(t *testing.T) []refusalControl {
 	if retirement.Original != 64 {
 		t.Fatal("retired lineage mismatch")
 	}
+
+	// Lineages 18 and 19 retired together: both named a mangler limitation
+	// that the census falsifies, because seven same-module extension
+	// initializers are accepted. The frozen manifest keeps their bytes, the
+	// way lineage 64's were kept, and the record beside it carries the
+	// measurement the deletion rests on.
+	var manglerRetirement struct {
+		Originals []int `json:"original_rules"`
+	}
+	controlFixture(t, "classifier-retirement1819-v2.json", "8d27e863e899034faa4a387e56fee63454727ef0d99b0aa2a6f759c59fea6bf5", &manglerRetirement)
+	if len(manglerRetirement.Originals) != 2 || manglerRetirement.Originals[0] != 18 || manglerRetirement.Originals[1] != 19 {
+		t.Fatal("retired mangler lineages mismatch")
+	}
 	return manifest.Controls
 }
 
+// retiredLineages are the v1 predicates that have been deleted from rules.
+// The manifest keeps their bytes, so a control naming one must resolve to no
+// rule at all rather than to whichever predicate slid into its index.
+var retiredLineages = []int{18, 19, 64}
+
 func refusalControlRule(c refusalControl) int {
-	if c.Original == 64 {
-		return -1
-	}
-	if c.Original > 64 {
-		return c.Original - 1
+	shift := 0
+	for _, r := range retiredLineages {
+		if c.Original == r {
+			return -1
+		}
+		if c.Original > r {
+			shift++
+		}
 	}
 	if c.ID == "4b" {
-		return 4
+		return 4 - shift
 	}
 	if c.Original > 4 {
-		return c.Original
+		return c.Original - shift
 	}
-	return c.Original - 1
+	return c.Original - 1 - shift
 }
 
 func TestRefusalRuleControls(t *testing.T) {
 	if rulePatternError != nil {
 		t.Fatal(rulePatternError)
 	}
-	// 89 predicates carry the v1 lineage; the two the census-hygiene
-	// relabel needed and the failable-initializer clause are held by
-	// TestRefusalSupplementalControls, the way the deinitializer anchors
-	// are, so the v1 manifest and its hash stay as they were frozen. Every
-	// rule added since the freeze is appended after the lineage, because a
-	// control names its rule by index and an insertion would renumber the
-	// rules below it.
-	if len(rules) != 92 {
-		t.Fatalf("rules=%d, want92 including opaque foreign rule and the three post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
+	// 87 predicates carry the v1 lineage; the two the census-hygiene
+	// relabel needed, the failable-initializer clause and the extension
+	// initializer clause are held by TestRefusalSupplementalControls, the
+	// way the deinitializer anchors are, so the v1 manifest and its hash
+	// stay as they were frozen. Every rule added since the freeze is
+	// appended after the lineage, because a control names its rule by index
+	// and an insertion would renumber the rules below it.
+	if len(rules) != 91 {
+		t.Fatalf("rules=%d, want91 including opaque foreign rule and the four post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -160,10 +181,10 @@ func TestRefusalRuleControls(t *testing.T) {
 			}
 		})
 	}
-	if positives != 88 || negatives != 89 || retired != 1 || len(reached) != 88 {
+	if positives != 86 || negatives != 89 || retired != 3 || len(reached) != 86 {
 		t.Fatalf("coverage: positives%d negatives%d retired%d predicates%d", positives, negatives, retired, len(reached))
 	}
-	t.Logf("88 active predicates,88 positive controls,89 negatives,1 retired positive,88 original lineages")
+	t.Logf("86 active predicates,86 positive controls,89 negatives,3 retired positives,88 original lineages")
 }
 
 func TestRefusalSupplementalControls(t *testing.T) {
@@ -241,6 +262,30 @@ func TestRefusalSupplementalControls(t *testing.T) {
 		}
 		if got, ok := Classify(c.Negative); ok {
 			t.Errorf("failable-initializer negative %s accepted as %s", c.ID, got.Name)
+		}
+	}
+
+	// The clause an extension initializer is refused with when its
+	// parameters have a measured Go lowering but are outside the narrower
+	// set a receiver constructor spends in registers. It replaced half of
+	// the retired mangler lineage and needs its own control, because it is
+	// the only rule of that grammar.
+	var extInit []struct {
+		ID                string `json:"id"`
+		Positive          string `json:"positive"`
+		Negative          string `json:"negative"`
+		ExpectedMechanism string `json:"expected_mechanism"`
+	}
+	controlFixture(t, "classifier-extension-initializer-v1.json", "6afa26ad15cfed159a5e0e2b39220fbf2623a57f3ce9d2ad43072121ef7e8914", &extInit)
+	if len(extInit) != 1 {
+		t.Fatal("extension-initializer supplement count")
+	}
+	for _, c := range extInit {
+		if got, ok := Classify(c.Positive); !ok || got.Name != c.ExpectedMechanism {
+			t.Errorf("extension-initializer positive %s classified as %s,%v; want %s,true", c.ID, got.Name, ok, c.ExpectedMechanism)
+		}
+		if got, ok := Classify(c.Negative); ok {
+			t.Errorf("extension-initializer negative %s accepted as %s", c.ID, got.Name)
 		}
 	}
 }

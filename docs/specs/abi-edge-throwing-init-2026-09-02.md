@@ -195,6 +195,15 @@ Where the 370 went:
 | unsupported-shape: inout Bool | 1 |
 | unmeasured: array of a nominal | 1 |
 
+The nine-row bucket label above is what the census printed on 2026-09-02 and
+is retained as the record of that run. The reason it names has since been
+falsified and deleted: seven same-module extension initializers are accepted,
+so the mangler is not what refuses one. The 116 rows that carried the clause
+re-home onto a parameter's Go lowering (93), the extended type having no
+receiver wrapper (14), the narrower argument set a receiver constructor spends
+in registers (7) and an absent initializer symbol (2). Read the bucket as an
+extension-initializer bucket, not as a mangler finding.
+
 The 315 are refused by the ordinary initializer gate for a parameter
 type without a Go lowering; by shape, `init(from: any Swift.Decoder)` is
 240 of them and `init(checkpoint: MLCheckpoint)` 14, the rest aggregate

@@ -36003,25 +36003,25 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer of extension AttributeContainer; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well
-//	(unnamed init): initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
+//	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
+//	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
+//	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
+//	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
+//	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
+//	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
 //	(unnamed init): objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0
+//	(unnamed init): parameter 0 has type "Foundation.Data": type "Foundation.Data" has no measured Go lowering
+//	(unnamed init): parameter 0 has type "Foundation.FileManager.SearchPathDirectory": type "Foundation.FileManager.SearchPathDirectory" has no measured Go lowering
+//	(unnamed init): parameter 0 has type "Foundation.NSAttributedString": type "Foundation.NSAttributedString" has no measured Go lowering
+//	(unnamed init): parameter 0 has type "[Foundation.NSAttributedString.Key : Any]": dictionary key Foundation.NSAttributedString.Key: type "Foundation.NSAttributedString.Key" is not one swifthashed can build
+//	(unnamed init): parameter 1 has type "Foundation.URL.DirectoryHint": type "Foundation.URL.DirectoryHint" has no measured Go lowering
+//	(unnamed init): parameter 2 has type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
+//	(unnamed init): parameter 2 has type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): receiver parent has inheritance or conformance

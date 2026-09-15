@@ -89,6 +89,15 @@ func TestPartitionCoversTheCensus(t *testing.T) {
 		t.Fatalf("census produced %d distinct refusal reasons, want at least 1000: too few to exercise the table", len(summary.Refusals))
 	}
 
+	// The accepted total the type-lowering basis quotes. A total written
+	// into prose beside a derived table is checked by nothing, and five of
+	// them in this repo had gone stale in the flattering direction before
+	// anyone re-derived one. Quoting the constant into the sentence and
+	// asserting it here is what makes the sentence fail with the number.
+	if summary.Accepted != acceptedDeclarations {
+		t.Errorf("census accepted %d declarations, acceptedDeclarations = %d: repin the constant, which the type-lowering basis quotes", summary.Accepted, acceptedDeclarations)
+	}
+
 	p := PartitionRefusals(summary.Refusals)
 	t.Logf("partition of %d refused declarations across %d distinct reasons:\n%s",
 		summary.Refused, len(summary.Refusals), p.Report())

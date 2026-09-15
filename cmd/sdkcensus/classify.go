@@ -4,8 +4,16 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
+
+// acceptedDeclarations is the number of declarations the census accepts. It
+// is quoted into a mechanism basis rather than written into the prose there,
+// because a total written into prose is checked by nothing and goes stale in
+// the flattering direction. TestPartitionCoversTheCensus asserts it against
+// the live census, so the sentence reddens with the number.
+const acceptedDeclarations = 3132
 
 // A Class is the tractability verdict on a refusal reason. The census counts
 // what the generator refuses; this partition says which of those refusals a
@@ -64,7 +72,10 @@ type partitionRule struct {
 // Provenance for every count quoted below: branch main-pi-session at accd4ef,
 // measured in the checkout /Volumes/tmc/go/src/github.com/tmc/swiftgo, host
 // m4max.local, macOS 26.6.2, SDK MacOSX 26.5, target macOS 26.0 unless a
-// basis names another. 50694 declarations, 2870 accepted, 47824 refused.
+// basis names another. The declaration and refusal totals move with the SDK
+// and are deliberately not quoted here; the accepted total is
+// [acceptedDeclarations], which TestPartitionCoversTheCensus asserts against
+// the live census so that the prose cannot drift away from the measurement.
 var mechanisms = []Mechanism{
 	{
 		Name:  "emit-into-client",
@@ -243,13 +254,6 @@ var mechanisms = []Mechanism{
 			"about the ABI is in the way; the interface text is.",
 	},
 	{
-		Name:  "extension-mangling",
-		Class: Addressable,
-		Basis: "The mangler carries a single module and an extension member needs " +
-			"two: the module that declares the type and the module that declares " +
-			"the extension. A mangler change, in this project's own code.",
-	},
-	{
 		Name:  "property-accessor",
 		Class: Addressable,
 		Basis: "A property, subscript or accessor the generator does not emit a " +
@@ -332,7 +336,7 @@ var mechanisms = []Mechanism{
 			"layout, its element stride, its tag placement or its register " +
 			"placement has not been established. Each is a measurement this " +
 			"project takes routinely, and the ones already taken are what the " +
-			"2870 accepted declarations rest on.",
+			strconv.Itoa(acceptedDeclarations) + " accepted declarations rest on.",
 	},
 	{
 		Name:  "failable-initializer",
@@ -396,9 +400,6 @@ var rules = []partitionRule{
 	{Mechanism: "extension-shape", All: []string{"unsupported-shape: member of extension"}, Not: []string{"extension target is foreign module"}, Pattern: `^unsupported-shape: member of extension [^;\n]+; (extension provenance unresolved|extension target unresolved|nested extension|extension target is not module-qualified|extension has conformance|extension has where clause|extension target is generic|extension target is missing or ambiguous|extension target is not public|extension target is a protocol; witness and conforming-self dispatch are unmeasured|extension target is not a final class|extension target [A-Za-z_][A-Za-z_0-9.]* is a foreign type whose own module's interface was not read|extension target is a [a-z]+; only a struct's and a final class's extension context is measured)$`},
 	{Mechanism: "extension-shape", All: []string{"unsupported-shape: parent type"}, Not: nil, Pattern: `^unsupported-shape: parent type [^;\n]+ is not client-visible$`},
 	{Mechanism: "extension-shape", All: []string{"unsupported-shape: enclosing scope unread"}, Not: nil, Pattern: `^unsupported-shape: enclosing scope unread$`},
-
-	{Mechanism: "extension-mangling", All: []string{"the initializer mangler carries one module"}, Not: nil, Pattern: `^initializer of extension [^;\n]+; the initializer mangler carries one module and an extension member needs the extended type's as well$`},
-	{Mechanism: "extension-mangling", All: []string{"the accessor mangler carries one module"}, Not: nil, Pattern: `^property of extension [^;\n]+; the accessor mangler carries one module and an extension member needs the extended type's as well$`},
 
 	{Mechanism: "property-accessor", All: []string{"unsupported property type"}, Not: nil, Pattern: `^unsupported property type$`},
 	{Mechanism: "property-accessor", All: []string{"property accessor is unresolved"}, Not: nil, Pattern: `^property accessor is unresolved or unsupported$`},
@@ -485,11 +486,13 @@ var rules = []partitionRule{
 	// is addressed by index from classifier-controls-v1.json, so an
 	// insertion would renumber the rules below it and point a control at a
 	// predicate it was not written for. Their own controls are in
-	// classifier-census-hygiene-v1.json and
-	// classifier-failable-initializer-v1.json.
+	// classifier-census-hygiene-v1.json,
+	// classifier-failable-initializer-v1.json and
+	// classifier-extension-initializer-v1.json.
 	{Mechanism: "noreturn-result", All: []string{"noreturn result:"}, Not: nil, Pattern: `^noreturn result: a Never-typed getter does not return; no call plan can read a result$`},
 	{Mechanism: "property-accessor", All: []string{"the receiver path refused"}, Not: nil, Pattern: `^owned value property: the parent declares [0-9]+ initializer\(s\) the receiver path refused, and only an init-less struct's getters are read on an owned value$`},
 	{Mechanism: "failable-initializer", All: []string{"failable-initializer:"}, Not: nil, Pattern: `^failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering$`},
+	{Mechanism: "receiver-shape", All: []string{"a receiver constructor's arguments are"}, Not: nil, Pattern: `^initializer of extension [^;\n]+; a receiver constructor's arguments are the scalars, Bool, String and Optionals of those, and this parameter list is not$`},
 }
 
 // Rule patterns compile once. An invalid grammar disables classification and

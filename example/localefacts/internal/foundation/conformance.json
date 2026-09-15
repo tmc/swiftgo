@@ -10594,18 +10594,18 @@
       "index": 636,
       "identity": "Foundation.ext:AttributedString.init()",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 637,
       "identity": "Foundation.ext:AttributedString.init(_: Swift.String, attributes: Foundation.AttributeContainer)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -10630,9 +10630,9 @@
       "index": 640,
       "identity": "Foundation.ext:AttributedString.init(_: Foundation.AttributedSubstring)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -13414,9 +13414,9 @@
       "index": 949,
       "identity": "Foundation.ext:AttributeContainer.init(_: [Foundation.NSAttributedString.Key : Any])",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributeContainer; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "parameter 0 has type \"[Foundation.NSAttributedString.Key : Any]\": dictionary key Foundation.NSAttributedString.Key: type \"Foundation.NSAttributedString.Key\" is not one swifthashed can build",
       "receiver_reasons": [
-        "initializer of extension AttributeContainer; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "parameter 0 has type \"[Foundation.NSAttributedString.Key : Any]\": dictionary key Foundation.NSAttributedString.Key: type \"Foundation.NSAttributedString.Key\" is not one swifthashed can build"
       ]
     },
     {
@@ -13495,9 +13495,9 @@
       "index": 958,
       "identity": "Foundation.ext:AttributedString.init(_: Foundation.NSAttributedString)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "parameter 0 has type \"Foundation.NSAttributedString\": type \"Foundation.NSAttributedString\" has no measured Go lowering",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "parameter 0 has type \"Foundation.NSAttributedString\": type \"Foundation.NSAttributedString\" has no measured Go lowering"
       ]
     },
     {
@@ -13747,9 +13747,9 @@
       "index": 986,
       "identity": "Foundation.ext:AttributedString.init(_: Foundation.DiscontiguousAttributedSubstring)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -47653,9 +47653,9 @@
       "index": 5039,
       "identity": "Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "parameter 1 has type \"Foundation.URL.DirectoryHint\": type \"Foundation.URL.DirectoryHint\" has no measured Go lowering",
       "receiver_reasons": [
-        "initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "parameter 1 has type \"Foundation.URL.DirectoryHint\": type \"Foundation.URL.DirectoryHint\" has no measured Go lowering"
       ]
     },
     {
@@ -47716,9 +47716,9 @@
       "index": 5065,
       "identity": "Foundation.ext:URL.init(for: Foundation.FileManager.SearchPathDirectory, in: Foundation.FileManager.SearchPathDomainMask, appropriateFor: Foundation.URL?, create: Swift.Bool)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "parameter 0 has type \"Foundation.FileManager.SearchPathDirectory\": type \"Foundation.FileManager.SearchPathDirectory\" has no measured Go lowering",
       "receiver_reasons": [
-        "initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "parameter 0 has type \"Foundation.FileManager.SearchPathDirectory\": type \"Foundation.FileManager.SearchPathDirectory\" has no measured Go lowering"
       ]
     },
     {
@@ -57439,9 +57439,9 @@
       "index": 6321,
       "identity": "Foundation.ext:AttributedString.init(localized: Foundation.LocalizedStringResource)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -57466,9 +57466,9 @@
       "index": 6324,
       "identity": "Foundation.ext:AttributedString.init(localized: Foundation.LocalizedStringResource, options: Foundation.AttributedString.LocalizationOptions)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -58578,9 +58578,9 @@
       "index": 6451,
       "identity": "Foundation.ext:AttributedString.init(markdown: Swift.String, options: Foundation.AttributedString.MarkdownParsingOptions, baseURL: Foundation.URL?)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "parameter 2 has type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "parameter 2 has type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured"
       ]
     },
     {
@@ -58605,9 +58605,9 @@
       "index": 6454,
       "identity": "Foundation.ext:AttributedString.init(markdown: Foundation.Data, options: Foundation.AttributedString.MarkdownParsingOptions, baseURL: Foundation.URL?)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "parameter 0 has type \"Foundation.Data\": type \"Foundation.Data\" has no measured Go lowering",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "parameter 0 has type \"Foundation.Data\": type \"Foundation.Data\" has no measured Go lowering"
       ]
     },
     {
@@ -58632,9 +58632,9 @@
       "index": 6457,
       "identity": "Foundation.ext:AttributedString.init(contentsOf: Foundation.URL, options: Foundation.AttributedString.MarkdownParsingOptions, baseURL: Foundation.URL?)",
       "name": "(unnamed init)",
-      "reason": "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well",
+      "reason": "parameter 2 has type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured",
       "receiver_reasons": [
-        "initializer of extension AttributedString; the initializer mangler carries one module and an extension member needs the extended type's as well"
+        "parameter 2 has type \"Foundation.URL?\": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured"
       ]
     },
     {

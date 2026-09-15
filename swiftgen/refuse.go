@@ -256,13 +256,8 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 		return verdictReason(d)
 	}
 	switch d.Kind {
-	case swiftinterface.KindVar:
-		// swiftmangle.Property carries one module and an extension needs
-		// two, so a property of an extension cannot be named even when
-		// the extension resolved.
-		return "property of extension " + nominal + "; the accessor mangler carries one module and an extension member needs the extended type's as well"
 	case swiftinterface.KindInit:
-		return "initializer of extension " + nominal + "; the initializer mangler carries one module and an extension member needs the extended type's as well"
+		return g.extensionInitializerRefusal(d, nominal)
 	case swiftinterface.KindSubscript:
 		return verdictReason(d)
 	}
@@ -281,6 +276,40 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 		return "member of extension " + nominal + "; no receiver wrapper is built for that type"
 	}
 	return "method of extension " + nominal + " is ambiguous or unsupported"
+}
+
+// extensionInitializerRefusal says why an extension's initializer was not
+// bound. The mangler is not the blocker: seven same-module extension
+// initializers are bound in the SDK census, among them
+// CoreML.ext:MLTensor.init(linearSpaceFrom:through:count:) and the four
+// SwiftUICore.ext:Spring initializers, so an extension member's symbol is
+// named and resolved. What refuses a row is the constructor contract, asked
+// here in the order the constructor path asks it.
+//
+// Measured over the SDK census, the 116 refused extension initializers split
+// 93 on a parameter's Go lowering, 14 on the extended type having no wrapper,
+// 7 on the narrower set a receiver constructor's arguments come from, and 2
+// on neither: both are RealityFoundation materials whose initializer symbol
+// is absent from the image, which the last clause reports with the default
+// rather than by mangling and probing a second time here.
+func (g *Generator) extensionInitializerRefusal(d *swiftinterface.Decl, nominal string) string {
+	for i, p := range d.Params {
+		if _, why := g.paramShapeOf(p); why != "" {
+			return fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, why)
+		}
+	}
+	// A wrapper is the storage a constructor initializes. Without one there
+	// is nothing for the initializer to return, whatever its arguments are.
+	if !g.receiverBound(nominal) {
+		return "member of extension " + nominal + "; no receiver wrapper is built for that type"
+	}
+	// receiverParamShapesOf is narrower than paramShapeOf on purpose: a
+	// constructor's arguments are the ones the wrapper can spend in a
+	// register, not every type that has a measured lowering.
+	if _, _, _, ok := g.receiverParamShapesOf(nominal, d.Params); !ok {
+		return "initializer of extension " + nominal + "; a receiver constructor's arguments are the scalars, Bool, String and Optionals of those, and this parameter list is not"
+	}
+	return "initializer is ambiguous or unsupported"
 }
 
 func receiverRefusal(d *swiftinterface.Decl, conformanceAdmitted bool) string {

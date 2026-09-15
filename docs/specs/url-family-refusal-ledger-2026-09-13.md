@@ -164,9 +164,9 @@ runtime-qualified async capability.
 | `Foundation.ext:URL.encode:to=any Swift.Encoder#false` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
 | `Foundation.ext:URL.formatted:=F#false->F.FormatOutput` | generic-runtime: conformance requirement F : Foundation.FormatStyle; no witness table is acquired |
 | `Foundation.ext:URL.init(_: T.ParseInput, strategy: T)` | generic-runtime: conformance requirement T : Foundation.ParseStrategy; no witness table is acquired |
-| `Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)` | initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well |
+| `Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)` | parameter 1 has type "Foundation.URL.DirectoryHint": type "Foundation.URL.DirectoryHint" has no measured Go lowering |
 | `Foundation.ext:URL.init(fileReferenceLiteralResourceName: Swift.String)` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
-| `Foundation.ext:URL.init(for: Foundation.FileManager.SearchPathDirectory, in: Foundation.FileManager.SearchPathDomainMask, appropriateFor: Foundation.URL?, create: Swift.Bool)` | initializer of extension URL; the initializer mangler carries one module and an extension member needs the extended type's as well |
+| `Foundation.ext:URL.init(for: Foundation.FileManager.SearchPathDirectory, in: Foundation.FileManager.SearchPathDomainMask, appropriateFor: Foundation.URL?, create: Swift.Bool)` | parameter 0 has type "Foundation.FileManager.SearchPathDirectory": type "Foundation.FileManager.SearchPathDirectory" has no measured Go lowering |
 | `Foundation.ext:URL.init(from: any Swift.Decoder)` | unsupported-shape: member of extension Foundation.URL; extension has conformance |
 | `Foundation.ext:URL.init?(_: System.FilePath)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
 | `Foundation.ext:URL.init?(_: System.FilePath, isDirectory: Swift.Bool)` | failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering |
