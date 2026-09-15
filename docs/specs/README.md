@@ -42,10 +42,10 @@ and every count in it is a 2026-08-13 snapshot.
 
 ## The dated records
 
-122 files, one per slice. A record states what was measured, on which host,
-with the commands that produce it, and what it does NOT claim. Its code
-citations pin the commit they measured, so they stay checkable as the tree
-moves under them.
+One file per slice, each named with its date. A record states what was
+measured, on which host, with the commands that produce it, and what it
+does NOT claim. Its code citations pin the commit they measured, so they
+stay checkable as the tree moves under them. TestSpecRecordPartition gates it.
 
 Two groups deserve a note:
 
