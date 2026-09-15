@@ -4,6 +4,7 @@ import (
 	"os"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -25,7 +26,12 @@ import (
 // the moment it is written, whether or not any declaration reaches it yet.
 //
 // The pinning is the set of source fragments, not a count: a count says
-// something moved, and the set says which.
+// something moved, and the set says which. Where a site returns a named
+// constant rather than a literal, the representative sentence below is not
+// what is checked: the constant's value is read out of the same source and
+// used instead, so rewording the constant cannot leave a stale copy here
+// passing while the census prints a sentence no rule answers. The entries are
+// kept as documentation of what the constant says today.
 var propertyRefusalSites = map[string]string{
 	// fragment as it appears in the source -> a representative sentence.
 	`"not an instance property with one result"`:              "not an instance property with one result",
@@ -56,6 +62,12 @@ var ownedValueComposed = []string{
 var propertyRefusalReturn = regexp.MustCompile(`return PropertyBinding\{\}, ("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z_0-9]*)`)
 
 var ownedGetterSymbolReturn = regexp.MustCompile(`return "", ("(?:[^"\\]|\\.)*")`)
+
+// constAssignment matches the declaration of a string constant returned by one
+// of the refusal sites, so the sentence checked is the one the code emits.
+func constAssignment(ident string) *regexp.Regexp {
+	return regexp.MustCompile(`(?m)^\s*` + regexp.QuoteMeta(ident) + `\s*=\s*("(?:[^"\\]|\\.)*")`)
+}
 
 func readRepoFile(t *testing.T, path string) string {
 	t.Helper()
@@ -131,6 +143,25 @@ func TestPropertyRefusalClausesAreClassified(t *testing.T) {
 	for fragment, sentence := range propertyRefusalSites {
 		if sentence == "" {
 			continue
+		}
+		// A fragment that is not a quoted literal names a constant. Its
+		// value, not this table's copy of it, is the sentence the census
+		// will see.
+		if !strings.HasPrefix(fragment, `"`) {
+			m := constAssignment(fragment).FindStringSubmatch(bindMember + valueChain)
+			if m == nil {
+				t.Fatalf("%s is returned as a refusal but its value is not declared in the sources this gate reads; "+
+					"an unresolved constant is the blindness this gate exists to remove", fragment)
+			}
+			value, err := strconv.Unquote(m[1])
+			if err != nil {
+				t.Fatalf("%s = %s: %v", fragment, m[1], err)
+			}
+			if value != sentence {
+				t.Logf("%s now reads %q; the entry in propertyRefusalSites still says %q and is only documentation",
+					fragment, value, sentence)
+			}
+			sentence = value
 		}
 		checked++
 		if _, ok := Classify(sentence); !ok {
