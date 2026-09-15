@@ -1364,6 +1364,23 @@ func bindingArrayShapes(res *Result) []shape {
 	return out
 }
 
+// bindingArrayParamShapes lists the Array shapes bindings take as arguments.
+// Only that direction needs an address: an Array passed in travels as the
+// address of a buffer this package builds, while a returned one arrives in a
+// register and is read through the array reader, which takes no address of
+// its own.
+func bindingArrayParamShapes(res *Result) []shape {
+	var out []shape
+	for _, bind := range res.Bound {
+		for _, s := range bind.ParamShapes {
+			if s.kind == shapeArray {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
+
 // packageUsesStringArrayRender reports whether the package reads back an Array
 // of String, and so needs the renderer that quotes and escapes an element the
 // way Swift prints one inside a collection.
@@ -1866,7 +1883,7 @@ func packageUsesUnsafe(res *Result) bool {
 	if packageUsesQueryItems(res) {
 		return true
 	}
-	if len(bindingArrayShapes(res)) > 0 {
+	if len(bindingArrayParamShapes(res)) > 0 {
 		return true
 	}
 	// A bound hash(into:) takes the address of the Hasher storage it

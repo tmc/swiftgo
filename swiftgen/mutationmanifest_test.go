@@ -945,6 +945,14 @@ var mutationManifest = []manifestEntry{
 		anchor: "v.lib.arrayBuilderString.Wrap(result.R2)"},
 	{name: "getter symbol mangled for [Int] instead of [String]", test: "TestV1FoundationURLPathComponents", gate: "runStringArrayChild", nullControl: "TestV1FoundationURLPathComponents",
 		anchor: "pathComponentsSaySiGvg\", &lib.sym"},
+	// TestV1FoundationStaticStringArray
+	// (foundationstatic_stringarray_teeth_darwin_test.go)
+	{name: "isoLanguageCodes wired to isoCurrencyCodes's getter", test: "TestV1FoundationStaticStringArray", gate: "runStaticStringArrayChild", nullControl: "TestV1FoundationStaticStringArray",
+		anchor: "isoCurrencyCodesSaySSGvgZ\", &lib.symLocaleIsoLanguageCodes"},
+	{name: "static Array result read from x1 instead of x0", test: "TestV1FoundationStaticStringArray", gate: "runStaticStringArrayChild", nullControl: "TestV1FoundationStaticStringArray",
+		anchor: "ret := lib.arrayBuilderString.Wrap(result.R2)"},
+	{name: "static getter element stride 32 instead of the value witness table's 16", test: "TestV1FoundationStaticStringArray", gate: "runStaticStringArrayChild", nullControl: "TestV1FoundationStaticStringArray",
+		anchor: "swiftarray.ElementPointer(p, i, 16)"},
 	// TestV1FoundationURLResourceValuesOptionalInt64
 	// (foundationurl_optionalint64_teeth_darwin_test.go). The last two run
 	// against BOTH halves of that test and are required to fail one and

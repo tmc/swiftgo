@@ -397,6 +397,7 @@ type Handle struct {
 	symPOSIXErrorErrorDomain                                                                                                        uintptr
 	symLocaleAutoupdatingCurrent                                                                                                    uintptr
 	symLocaleCurrent                                                                                                                uintptr
+	symLocalePreferredLanguages                                                                                                     uintptr
 	symLocaleCanonicalIdentifier                                                                                                    uintptr
 	symLocaleCanonicalLanguageIdentifier                                                                                            uintptr
 	symLocaleLanguageCodeUnidentified                                                                                               uintptr
@@ -457,11 +458,17 @@ type Handle struct {
 	symByteCountFormatStyleUnitsAll                                                                                                 uintptr
 	symByteCountFormatStyleUnitsDefault                                                                                             uintptr
 	symLocaleWindowsLocaleCode                                                                                                      uintptr
+	symLocaleAvailableIdentifiers                                                                                                   uintptr
+	symLocaleCommonISOCurrencyCodes                                                                                                 uintptr
+	symLocaleIsoLanguageCodes                                                                                                       uintptr
+	symLocaleIsoRegionCodes                                                                                                         uintptr
+	symLocaleIsoCurrencyCodes                                                                                                       uintptr
 	symLocaleRegionCategoryWorld                                                                                                    uintptr
 	symLocaleRegionCategoryContinent                                                                                                uintptr
 	symLocaleRegionCategorySubcontinent                                                                                             uintptr
 	symLocaleRegionCategoryTerritory                                                                                                uintptr
 	symLocaleRegionCategoryGrouping                                                                                                 uintptr
+	symTimeZoneKnownTimeZoneIdentifiers                                                                                             uintptr
 	symTimeZoneTimeZoneDataVersion                                                                                                  uintptr
 	symTimeZoneCurrent                                                                                                              uintptr
 	symTimeZoneAutoupdatingCurrent                                                                                                  uintptr
@@ -1391,6 +1398,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation10POSIXErrorV11errorDomainSSvgZ", &lib.symPOSIXErrorErrorDomain},
 		{"$s10Foundation6LocaleV19autoupdatingCurrentACvgZ", &lib.symLocaleAutoupdatingCurrent},
 		{"$s10Foundation6LocaleV7currentACvgZ", &lib.symLocaleCurrent},
+		{"$s10Foundation6LocaleV18preferredLanguagesSaySSGvgZ", &lib.symLocalePreferredLanguages},
 		{"$s10Foundation6LocaleV19canonicalIdentifier4fromS2S_tFZ", &lib.symLocaleCanonicalIdentifier},
 		{"$s10Foundation6LocaleV27canonicalLanguageIdentifier4fromS2S_tFZ", &lib.symLocaleCanonicalLanguageIdentifier},
 		{"$s10Foundation6LocaleV12LanguageCodeV12unidentifiedAEvgZ", &lib.symLocaleLanguageCodeUnidentified},
@@ -1451,11 +1459,17 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation20ByteCountFormatStyleV5UnitsV3allAEvgZ", &lib.symByteCountFormatStyleUnitsAll},
 		{"$s10Foundation20ByteCountFormatStyleV5UnitsV7defaultAEvgZ", &lib.symByteCountFormatStyleUnitsDefault},
 		{"$s10Foundation6LocaleV07windowsB4Code14fromIdentifierSiSgSS_tFZ", &lib.symLocaleWindowsLocaleCode},
+		{"$s10Foundation6LocaleV20availableIdentifiersSaySSGvgZ", &lib.symLocaleAvailableIdentifiers},
+		{"$s10Foundation6LocaleV22commonISOCurrencyCodesSaySSGvgZ", &lib.symLocaleCommonISOCurrencyCodes},
+		{"$s10Foundation6LocaleV16isoLanguageCodesSaySSGvgZ", &lib.symLocaleIsoLanguageCodes},
+		{"$s10Foundation6LocaleV14isoRegionCodesSaySSGvgZ", &lib.symLocaleIsoRegionCodes},
+		{"$s10Foundation6LocaleV16isoCurrencyCodesSaySSGvgZ", &lib.symLocaleIsoCurrencyCodes},
 		{"$s10Foundation6LocaleV6RegionV8CategoryV5worldAGvgZ", &lib.symLocaleRegionCategoryWorld},
 		{"$s10Foundation6LocaleV6RegionV8CategoryV9continentAGvgZ", &lib.symLocaleRegionCategoryContinent},
 		{"$s10Foundation6LocaleV6RegionV8CategoryV12subcontinentAGvgZ", &lib.symLocaleRegionCategorySubcontinent},
 		{"$s10Foundation6LocaleV6RegionV8CategoryV9territoryAGvgZ", &lib.symLocaleRegionCategoryTerritory},
 		{"$s10Foundation6LocaleV6RegionV8CategoryV8groupingAGvgZ", &lib.symLocaleRegionCategoryGrouping},
+		{"$s10Foundation8TimeZoneV05knownbC11IdentifiersSaySSGvgZ", &lib.symTimeZoneKnownTimeZoneIdentifiers},
 		{"$s10Foundation8TimeZoneV04timeC11DataVersionSSvgZ", &lib.symTimeZoneTimeZoneDataVersion},
 		{"$s10Foundation8TimeZoneV7currentACvgZ", &lib.symTimeZoneCurrent},
 		{"$s10Foundation8TimeZoneV19autoupdatingCurrentACvgZ", &lib.symTimeZoneAutoupdatingCurrent},
@@ -3643,6 +3657,12 @@ var planLocaleCurrent = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planLocalePreferredLanguages = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV18preferredLanguagesSaySSGvgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planLocaleCanonicalIdentifier = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV19canonicalIdentifier4fromS2S_tFZ",
 	Self:   swiftcall.SelfMetatype,
@@ -4069,6 +4089,36 @@ var planLocaleWindowsLocaleCode = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planLocaleAvailableIdentifiers = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV20availableIdentifiersSaySSGvgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planLocaleCommonISOCurrencyCodes = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV22commonISOCurrencyCodesSaySSGvgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planLocaleIsoLanguageCodes = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV16isoLanguageCodesSaySSGvgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planLocaleIsoRegionCodes = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV14isoRegionCodesSaySSGvgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planLocaleIsoCurrencyCodes = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV16isoCurrencyCodesSaySSGvgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planLocaleRegionCategoryWorld = swiftcall.Plan{
 	Symbol:         "$s10Foundation6LocaleV6RegionV8CategoryV5worldAGvgZ",
 	Self:           swiftcall.SelfMetatype,
@@ -4102,6 +4152,12 @@ var planLocaleRegionCategoryGrouping = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planTimeZoneKnownTimeZoneIdentifiers = swiftcall.Plan{
+	Symbol: "$s10Foundation8TimeZoneV05knownbC11IdentifiersSaySSGvgZ",
+	Self:   swiftcall.SelfMetatype,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
 var planTimeZoneTimeZoneDataVersion = swiftcall.Plan{
@@ -15573,6 +15629,38 @@ func (lib *Handle) LocaleCurrent() (*Locale, error) {
 	return &Locale{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// LocalePreferredLanguages reads the static property Foundation.Locale.preferredLanguages.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s10Foundation6LocaleV18preferredLanguagesSaySSGvgZ
+func (lib *Handle) LocalePreferredLanguages() ([]string, error) {
+	if err := lib.check(); err != nil {
+		var zero []string
+		return zero, err
+	}
+	m0, err := planMetadataFoundationLocale.Execute(lib.symMetadataFoundationLocale, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocalePreferredLanguages: metadata for Foundation.Locale: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planLocalePreferredLanguages.Execute(lib.symLocalePreferredLanguages, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocalePreferredLanguages: %v", err))
+	}
+	ret := lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, fmt.Errorf("foundation: LocalePreferredLanguages: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return nil, fmt.Errorf("foundation: LocalePreferredLanguages: release result: %w", err)
+	}
+	return out, nil
+}
+
 // LocaleCanonicalIdentifier calls the static method Foundation.Locale.canonicalIdentifier.
 //
 // A static method of a struct or an enum takes no receiver value and,
@@ -17848,6 +17936,166 @@ func (lib *Handle) LocaleWindowsLocaleCode(a string) (OptionalInt, error) {
 	return OptionalIntFromTag(result.R1, result.R2), nil
 }
 
+// LocaleAvailableIdentifiers reads the static property Foundation.Locale.availableIdentifiers.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s10Foundation6LocaleV20availableIdentifiersSaySSGvgZ
+func (lib *Handle) LocaleAvailableIdentifiers() ([]string, error) {
+	if err := lib.check(); err != nil {
+		var zero []string
+		return zero, err
+	}
+	m0, err := planMetadataFoundationLocale.Execute(lib.symMetadataFoundationLocale, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleAvailableIdentifiers: metadata for Foundation.Locale: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planLocaleAvailableIdentifiers.Execute(lib.symLocaleAvailableIdentifiers, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleAvailableIdentifiers: %v", err))
+	}
+	ret := lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, fmt.Errorf("foundation: LocaleAvailableIdentifiers: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return nil, fmt.Errorf("foundation: LocaleAvailableIdentifiers: release result: %w", err)
+	}
+	return out, nil
+}
+
+// LocaleCommonISOCurrencyCodes reads the static property Foundation.Locale.commonISOCurrencyCodes.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s10Foundation6LocaleV22commonISOCurrencyCodesSaySSGvgZ
+func (lib *Handle) LocaleCommonISOCurrencyCodes() ([]string, error) {
+	if err := lib.check(); err != nil {
+		var zero []string
+		return zero, err
+	}
+	m0, err := planMetadataFoundationLocale.Execute(lib.symMetadataFoundationLocale, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleCommonISOCurrencyCodes: metadata for Foundation.Locale: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planLocaleCommonISOCurrencyCodes.Execute(lib.symLocaleCommonISOCurrencyCodes, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleCommonISOCurrencyCodes: %v", err))
+	}
+	ret := lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, fmt.Errorf("foundation: LocaleCommonISOCurrencyCodes: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return nil, fmt.Errorf("foundation: LocaleCommonISOCurrencyCodes: release result: %w", err)
+	}
+	return out, nil
+}
+
+// LocaleIsoLanguageCodes reads the static property Foundation.Locale.isoLanguageCodes.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s10Foundation6LocaleV16isoLanguageCodesSaySSGvgZ
+func (lib *Handle) LocaleIsoLanguageCodes() ([]string, error) {
+	if err := lib.check(); err != nil {
+		var zero []string
+		return zero, err
+	}
+	m0, err := planMetadataFoundationLocale.Execute(lib.symMetadataFoundationLocale, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIsoLanguageCodes: metadata for Foundation.Locale: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planLocaleIsoLanguageCodes.Execute(lib.symLocaleIsoLanguageCodes, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIsoLanguageCodes: %v", err))
+	}
+	ret := lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, fmt.Errorf("foundation: LocaleIsoLanguageCodes: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return nil, fmt.Errorf("foundation: LocaleIsoLanguageCodes: release result: %w", err)
+	}
+	return out, nil
+}
+
+// LocaleIsoRegionCodes reads the static property Foundation.Locale.isoRegionCodes.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s10Foundation6LocaleV14isoRegionCodesSaySSGvgZ
+func (lib *Handle) LocaleIsoRegionCodes() ([]string, error) {
+	if err := lib.check(); err != nil {
+		var zero []string
+		return zero, err
+	}
+	m0, err := planMetadataFoundationLocale.Execute(lib.symMetadataFoundationLocale, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIsoRegionCodes: metadata for Foundation.Locale: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planLocaleIsoRegionCodes.Execute(lib.symLocaleIsoRegionCodes, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIsoRegionCodes: %v", err))
+	}
+	ret := lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, fmt.Errorf("foundation: LocaleIsoRegionCodes: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return nil, fmt.Errorf("foundation: LocaleIsoRegionCodes: release result: %w", err)
+	}
+	return out, nil
+}
+
+// LocaleIsoCurrencyCodes reads the static property Foundation.Locale.isoCurrencyCodes.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s10Foundation6LocaleV16isoCurrencyCodesSaySSGvgZ
+func (lib *Handle) LocaleIsoCurrencyCodes() ([]string, error) {
+	if err := lib.check(); err != nil {
+		var zero []string
+		return zero, err
+	}
+	m0, err := planMetadataFoundationLocale.Execute(lib.symMetadataFoundationLocale, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIsoCurrencyCodes: metadata for Foundation.Locale: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planLocaleIsoCurrencyCodes.Execute(lib.symLocaleIsoCurrencyCodes, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIsoCurrencyCodes: %v", err))
+	}
+	ret := lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, fmt.Errorf("foundation: LocaleIsoCurrencyCodes: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return nil, fmt.Errorf("foundation: LocaleIsoCurrencyCodes: release result: %w", err)
+	}
+	return out, nil
+}
+
 // LocaleRegionCategoryWorld reads the static property Foundation.Locale.Region.Category.world.
 //
 // A static member takes no receiver value. Its self register carries
@@ -18036,6 +18284,38 @@ func (lib *Handle) LocaleRegionCategoryGrouping() (*LocaleRegionCategory, error)
 	}
 	value.SetInitialized()
 	return &LocaleRegionCategory{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// TimeZoneKnownTimeZoneIdentifiers reads the static property Foundation.TimeZone.knownTimeZoneIdentifiers.
+//
+// A static member takes no receiver value. Its self register carries
+// the type's metadata, which the accessor called just above produces,
+// and the metadata is placed whether or not the callee reads it.
+//
+// Symbol: $s10Foundation8TimeZoneV05knownbC11IdentifiersSaySSGvgZ
+func (lib *Handle) TimeZoneKnownTimeZoneIdentifiers() ([]string, error) {
+	if err := lib.check(); err != nil {
+		var zero []string
+		return zero, err
+	}
+	m0, err := planMetadataFoundationTimeZone.Execute(lib.symMetadataFoundationTimeZone, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: TimeZoneKnownTimeZoneIdentifiers: metadata for Foundation.TimeZone: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 0)
+	result, err := planTimeZoneKnownTimeZoneIdentifiers.Execute(lib.symTimeZoneKnownTimeZoneIdentifiers, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: TimeZoneKnownTimeZoneIdentifiers: %v", err))
+	}
+	ret := lib.arrayBuilderString.Wrap(result.R1)
+	out, err := arrayReadString(ret)
+	if err != nil {
+		return nil, fmt.Errorf("foundation: TimeZoneKnownTimeZoneIdentifiers: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return nil, fmt.Errorf("foundation: TimeZoneKnownTimeZoneIdentifiers: release result: %w", err)
+	}
+	return out, nil
 }
 
 // TimeZoneTimeZoneDataVersion reads the static property Foundation.TimeZone.timeZoneDataVersion.
@@ -37975,7 +38255,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	automaticallyNotifiesObservers: metatype-self: static method; self is type metadata, which is not obtained
 //	availableCollations: unsupported-shape: member of extension Foundation.Locale.Collation; extension target is missing or ambiguous
 //	availableCollations: unsupported-shape: member of extension Foundation.Locale.Collation; extension target is missing or ambiguous
-//	availableIdentifiers: unmeasured: Array of String parameter result
 //	availableNumberingSystems: unsupported property type
 //	availableNumberingSystems: unsupported-shape: member of extension Foundation.Locale.NumberingSystem; extension target is missing or ambiguous
 //	availableStringEncodings: unsupported-shape: member of extension Swift.String; extension target is foreign module
@@ -38180,7 +38459,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	codesignError: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	collation: unsupported property type
 //	colombia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	commonISOCurrencyCodes: unmeasured: Array of String parameter result
 //	commonPrefix: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
 //	comoros: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	compare: generic receiver parent
@@ -39902,12 +40180,9 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	iso8601DateComponents: unsupported-shape: member of extension _StringProcessing.RegexComponent; extension target is foreign module
 //	iso8601WithTimeZone: unsupported-shape: member of extension _StringProcessing.RegexComponent; extension target is foreign module
 //	isoCurrencies: unsupported-shape: member of extension Foundation.Locale.Currency; extension target is missing or ambiguous
-//	isoCurrencyCodes: unmeasured: Array of String parameter result
-//	isoLanguageCodes: unmeasured: Array of String parameter result
 //	isoLanguageCodes: unsupported-shape: member of extension Foundation.Locale.LanguageCode; extension target is missing or ambiguous
 //	isoLatin1: unsupported-shape: member of extension Swift.String; nested extension
 //	isoLatin2: unsupported-shape: member of extension Swift.String; nested extension
-//	isoRegionCodes: unmeasured: Array of String parameter result
 //	isoRegions: unsupported-shape: member of extension Foundation.Locale.Region; extension target is missing or ambiguous
 //	isoRegions: unsupported-shape: member of extension Foundation.Locale.Region; extension target is missing or ambiguous
 //	israel: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -39948,7 +40223,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	kind: unsupported property type
 //	kind: unsupported property type
 //	kiribati: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	knownTimeZoneIdentifiers: unmeasured: Array of String parameter result
 //	konkani: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	korean: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	korean: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -40665,7 +40939,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	precomposedStringWithCompatibilityMapping: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	predicate: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	predicateCodableKeyPaths: generic: generic signature
-//	preferredLanguages: unmeasured: Array of String parameter result
 //	preferredLocales: unmeasured: array of the nominal Foundation.Locale: its element stride is not part of its ABI result
 //	prefix: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	prepend: mutating-self: mutating method; self is inout and its storage is unmeasured

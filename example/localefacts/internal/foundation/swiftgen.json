@@ -24,13 +24,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 738,
-		"refused": 5998
+		"accepted": 745,
+		"refused": 5991
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "64f1fa43467baafc8861c25812ec7b3a9744011a70855ffa890b38eedc3d2dd1"
+			"sha256": "3923fc1d89bf2c1d8045e03e0e37978ca536629c399824377b09a74ac943ad02"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -42,11 +42,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "1a415f340a6bb15be4fea730489daec81617d5e0a0ca806b7f2166e4442b9f63"
+			"sha256": "ea81fabe27ccd0a88252c3433e93d77e1f496ab3f9bc3196d7c773ac5446a6c2"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "7b220fee77672b8a4124e9c64d48f294e2d49e0d0da933869fa851a1de75bbbe"
+			"sha256": "a1aecfff8ce6d49c5d6e8d7f86b0f9f4921ac140071b9778abf54912d75b7adc"
 		}
 	],
 	"routes": [
@@ -326,11 +326,17 @@
 				"$s10Foundation6LocaleV12LanguageCodeV12unidentifiedAEvgZ",
 				"$s10Foundation6LocaleV12LanguageCodeV7uncodedAEvgZ",
 				"$s10Foundation6LocaleV12LanguageCodeV8multipleAEvgZ",
+				"$s10Foundation6LocaleV14isoRegionCodesSaySSGvgZ",
+				"$s10Foundation6LocaleV16isoCurrencyCodesSaySSGvgZ",
+				"$s10Foundation6LocaleV16isoLanguageCodesSaySSGvgZ",
 				"$s10Foundation6LocaleV17MeasurementSystemV2ukAEvgZ",
 				"$s10Foundation6LocaleV17MeasurementSystemV2usAEvgZ",
 				"$s10Foundation6LocaleV17MeasurementSystemV6metricAEvgZ",
+				"$s10Foundation6LocaleV18preferredLanguagesSaySSGvgZ",
 				"$s10Foundation6LocaleV19autoupdatingCurrentACvgZ",
 				"$s10Foundation6LocaleV19canonicalIdentifier4fromS2S_tFZ",
+				"$s10Foundation6LocaleV20availableIdentifiersSaySSGvgZ",
+				"$s10Foundation6LocaleV22commonISOCurrencyCodesSaySSGvgZ",
 				"$s10Foundation6LocaleV27canonicalLanguageIdentifier4fromS2S_tFZ",
 				"$s10Foundation6LocaleV6RegionV7unknownAEvgZ",
 				"$s10Foundation6LocaleV6RegionV8CategoryV12subcontinentAGvgZ",
@@ -347,6 +353,7 @@
 				"$s10Foundation8CalendarV19autoupdatingCurrentACvgZ",
 				"$s10Foundation8CalendarV7currentACvgZ",
 				"$s10Foundation8TimeZoneV04timeC11DataVersionSSvgZ",
+				"$s10Foundation8TimeZoneV05knownbC11IdentifiersSaySSGvgZ",
 				"$s10Foundation8TimeZoneV19autoupdatingCurrentACvgZ",
 				"$s10Foundation8TimeZoneV7currentACvgZ",
 				"$s10Foundation8URLErrorV11errorDomainSSvgZ",

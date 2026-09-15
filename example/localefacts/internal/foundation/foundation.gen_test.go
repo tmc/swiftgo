@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftgen"
@@ -9433,6 +9434,11 @@ func TestDifferential(t *testing.T) {
 		{Name: "current.description", Swift: "Foundation.Locale.current.description", Go: func() string { return swiftVerifyLocaleCurrentDescription() }},
 		{Name: "current.debugDescription", Swift: "Foundation.Locale.current.debugDescription", Go: func() string { return swiftVerifyLocaleCurrentDebugDescription() }},
 		{
+			Name:  "preferredLanguages/0",
+			Swift: "Foundation.Locale.preferredLanguages",
+			Go:    func() string { return swiftVerifyLocalePreferredLanguages() },
+		},
+		{
 			Name:  "canonicalIdentifier/0",
 			Swift: "Foundation.Locale.canonicalIdentifier(from: \"\")",
 			Go:    func() string { return swiftVerifyLocaleCanonicalIdentifier("") },
@@ -9544,6 +9550,36 @@ func TestDifferential(t *testing.T) {
 			Go: func() string {
 				return swiftVerifyLocaleWindowsLocaleCode("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
 			},
+		},
+		{
+			Name:  "availableIdentifiers/0",
+			Swift: "Foundation.Locale.availableIdentifiers",
+			Go:    func() string { return swiftVerifyLocaleAvailableIdentifiers() },
+		},
+		{
+			Name:  "commonISOCurrencyCodes/0",
+			Swift: "Foundation.Locale.commonISOCurrencyCodes",
+			Go:    func() string { return swiftVerifyLocaleCommonISOCurrencyCodes() },
+		},
+		{
+			Name:  "isoLanguageCodes/0",
+			Swift: "Foundation.Locale.isoLanguageCodes",
+			Go:    func() string { return swiftVerifyLocaleIsoLanguageCodes() },
+		},
+		{
+			Name:  "isoRegionCodes/0",
+			Swift: "Foundation.Locale.isoRegionCodes",
+			Go:    func() string { return swiftVerifyLocaleIsoRegionCodes() },
+		},
+		{
+			Name:  "isoCurrencyCodes/0",
+			Swift: "Foundation.Locale.isoCurrencyCodes",
+			Go:    func() string { return swiftVerifyLocaleIsoCurrencyCodes() },
+		},
+		{
+			Name:  "knownTimeZoneIdentifiers/0",
+			Swift: "Foundation.TimeZone.knownTimeZoneIdentifiers",
+			Go:    func() string { return swiftVerifyTimeZoneKnownTimeZoneIdentifiers() },
 		},
 		{
 			Name:  "timeZoneDataVersion/0",
@@ -17581,6 +17617,14 @@ func swiftVerifyLocaleCurrentDebugDescription() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyLocalePreferredLanguages() string {
+	got, err := lib.LocalePreferredLanguages()
+	if err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
 func swiftVerifyLocaleCanonicalIdentifier(a0 string) string {
 	got, err := lib.LocaleCanonicalIdentifier(a0)
 	if err != nil {
@@ -18098,6 +18142,54 @@ func swiftVerifyLocaleWindowsLocaleCode(a0 string) string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleAvailableIdentifiers() string {
+	got, err := lib.LocaleAvailableIdentifiers()
+	if err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyLocaleCommonISOCurrencyCodes() string {
+	got, err := lib.LocaleCommonISOCurrencyCodes()
+	if err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyLocaleIsoLanguageCodes() string {
+	got, err := lib.LocaleIsoLanguageCodes()
+	if err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyLocaleIsoRegionCodes() string {
+	got, err := lib.LocaleIsoRegionCodes()
+	if err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyLocaleIsoCurrencyCodes() string {
+	got, err := lib.LocaleIsoCurrencyCodes()
+	if err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyTimeZoneKnownTimeZoneIdentifiers() string {
+	got, err := lib.TimeZoneKnownTimeZoneIdentifiers()
+	if err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
 }
 
 func swiftVerifyTimeZoneTimeZoneDataVersion() string {
@@ -25295,6 +25387,42 @@ func TestHashedOwnershipBalance(t *testing.T) {
 		// The control: build the same storage and never close it.
 		for i := 0; i < n; i++ {
 			if _, err := swifthashed.NewDictionary(swifthashed.String, swifthashed.Int, balanceKeys, balanceValues); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
+}
+
+// TestArrayOwnershipBalance calls every Array binding in a loop and
+// requires the loop to leave the heap where it found it. A parameter is
+// +0 guaranteed, so the buffer the binding built for it is the binding's
+// to release; a result is +1, so the buffer Swift handed over is too.
+// Dropping either one is invisible in every other test here.
+//
+// The loop is ten times the String gate's because an Array cycle allocates
+// a buffer per binding: the default malloc zone grows by up to a few
+// thousand blocks of its own under that churn, measured on this machine, and
+// the count has to be large enough that the zone's own growth is well under
+// the allowance while a real leak is a hundred times over it.
+func TestArrayOwnershipBalance(t *testing.T) {
+	requireImage(t)
+	if testing.Short() {
+		t.Skip("allocation loop")
+	}
+	swiftgen.Balance(t, 200000, func(n int) {
+		for i := 0; i < n; i++ {
+			_ = swiftVerifyLocalePreferredLanguages()
+			_ = swiftVerifyLocaleAvailableIdentifiers()
+			_ = swiftVerifyLocaleCommonISOCurrencyCodes()
+			_ = swiftVerifyLocaleIsoLanguageCodes()
+			_ = swiftVerifyLocaleIsoRegionCodes()
+			_ = swiftVerifyLocaleIsoCurrencyCodes()
+			_ = swiftVerifyTimeZoneKnownTimeZoneIdentifiers()
+		}
+	}, func(n int) {
+		// The control: build the same storage and never release it.
+		for i := 0; i < n; i++ {
+			if _, err := lib.arrayBuilderString.Build(4, func(p unsafe.Pointer) {}); err != nil {
 				t.Fatal(err)
 			}
 		}

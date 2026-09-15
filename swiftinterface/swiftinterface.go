@@ -3409,6 +3409,9 @@ func Classify(d *Decl, handle uintptr) {
 		}
 	}
 	for _, r := range d.Results {
+		if isMeasuredStringArrayResult(r) {
+			continue
+		}
 		if why := unmeasuredStdlibType(r); why != "" {
 			d.Verdict = VerdictUnmeasured
 			d.Reason = "unmeasured: " + why + " result"
@@ -4278,4 +4281,29 @@ func parseResult(rest string) []string {
 		return out
 	}
 	return []string{typ}
+}
+
+// isMeasuredStringArrayResult reports whether a result spelling is a bare
+// Array of String, which [arrayElementReason] refuses for every direction
+// with the parameter's reason.
+//
+// The two directions are not the same measurement and this one is done. A
+// returned Array of String arrives in one integer word at +1; each element is
+// read at +0 at the element type's own stride, taken from its value witness
+// table rather than assumed, and copied out, so the copy outlives the buffer
+// and the frame owes exactly one release. That is what swiftgen's arrayShape
+// admits and its array reader emits, and Foundation.URL.pathComponents has
+// been differentially executed against swiftc on it since.
+//
+// Building one is still unmeasured: the elements would have to be constructed
+// into a buffer the callee borrows, and who owns them when the call returns
+// has not been watched. So the parameter direction keeps the refusal, and
+// only String is admitted here — Substring and StaticString share the
+// parameter reason but no reader has read a buffer of either.
+func isMeasuredStringArrayResult(typ string) bool {
+	elem, ok := bareArrayElement(strings.TrimSpace(typ))
+	if !ok {
+		return false
+	}
+	return elem == "String" || elem == "Swift.String"
 }

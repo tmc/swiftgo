@@ -1446,6 +1446,13 @@
       ]
     },
     {
+      "index": 2357,
+      "identity": "Foundation.Locale.preferredLanguages.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV18preferredLanguagesSaySSGvgZ"
+      ]
+    },
+    {
       "index": 2360,
       "identity": "Foundation.Locale.canonicalIdentifier:from=Swift.String#false-\u003eSwift.String",
       "symbols": [
@@ -2176,6 +2183,41 @@
       ]
     },
     {
+      "index": 4521,
+      "identity": "Foundation.ext:Locale.availableIdentifiers.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV20availableIdentifiersSaySSGvgZ"
+      ]
+    },
+    {
+      "index": 4522,
+      "identity": "Foundation.ext:Locale.commonISOCurrencyCodes.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV22commonISOCurrencyCodesSaySSGvgZ"
+      ]
+    },
+    {
+      "index": 4528,
+      "identity": "Foundation.ext:Locale.isoLanguageCodes.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV16isoLanguageCodesSaySSGvgZ"
+      ]
+    },
+    {
+      "index": 4530,
+      "identity": "Foundation.ext:Locale.isoRegionCodes.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV14isoRegionCodesSaySSGvgZ"
+      ]
+    },
+    {
+      "index": 4531,
+      "identity": "Foundation.ext:Locale.isoCurrencyCodes.getter",
+      "symbols": [
+        "$s10Foundation6LocaleV16isoCurrencyCodesSaySSGvgZ"
+      ]
+    },
+    {
       "index": 4547,
       "identity": "Foundation.Locale.Region.Category.world.getter",
       "symbols": [
@@ -2208,6 +2250,13 @@
       "identity": "Foundation.Locale.Region.Category.grouping.getter",
       "symbols": [
         "$s10Foundation6LocaleV6RegionV8CategoryV8groupingAGvgZ"
+      ]
+    },
+    {
+      "index": 4745,
+      "identity": "Foundation.ext:TimeZone.knownTimeZoneIdentifiers.getter",
+      "symbols": [
+        "$s10Foundation8TimeZoneV05knownbC11IdentifiersSaySSGvgZ"
       ]
     },
     {
@@ -25474,16 +25523,6 @@
       ]
     },
     {
-      "index": 2357,
-      "identity": "Foundation.Locale.preferredLanguages.getter",
-      "name": "preferredLanguages",
-      "reason": "unmeasured: Array of String parameter result",
-      "receiver_reasons": [
-        "unmeasured: Array of String parameter result",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2358,
       "identity": "Foundation.Locale.preferredLocales.getter",
       "name": "preferredLocales",
@@ -44439,24 +44478,6 @@
       ]
     },
     {
-      "index": 4521,
-      "identity": "Foundation.ext:Locale.availableIdentifiers.getter",
-      "name": "availableIdentifiers",
-      "reason": "unmeasured: Array of String parameter result",
-      "receiver_reasons": [
-        "unmeasured: Array of String parameter result"
-      ]
-    },
-    {
-      "index": 4522,
-      "identity": "Foundation.ext:Locale.commonISOCurrencyCodes.getter",
-      "name": "commonISOCurrencyCodes",
-      "reason": "unmeasured: Array of String parameter result",
-      "receiver_reasons": [
-        "unmeasured: Array of String parameter result"
-      ]
-    },
-    {
       "index": 4523,
       "identity": "Foundation.ext:Locale._bridgeToObjectiveC-\u003eFoundation.NSLocale",
       "name": "_bridgeToObjectiveC",
@@ -44502,39 +44523,12 @@
       ]
     },
     {
-      "index": 4528,
-      "identity": "Foundation.ext:Locale.isoLanguageCodes.getter",
-      "name": "isoLanguageCodes",
-      "reason": "unmeasured: Array of String parameter result",
-      "receiver_reasons": [
-        "unmeasured: Array of String parameter result"
-      ]
-    },
-    {
       "index": 4529,
       "identity": "Foundation.ext:Locale.components:fromIdentifier=Swift.String#false-\u003e[Swift.String : Swift.String]",
       "name": "components",
       "reason": "result type [Swift.String : Swift.String] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed",
       "receiver_reasons": [
         "result type [Swift.String : Swift.String] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed"
-      ]
-    },
-    {
-      "index": 4530,
-      "identity": "Foundation.ext:Locale.isoRegionCodes.getter",
-      "name": "isoRegionCodes",
-      "reason": "unmeasured: Array of String parameter result",
-      "receiver_reasons": [
-        "unmeasured: Array of String parameter result"
-      ]
-    },
-    {
-      "index": 4531,
-      "identity": "Foundation.ext:Locale.isoCurrencyCodes.getter",
-      "name": "isoCurrencyCodes",
-      "reason": "unmeasured: Array of String parameter result",
-      "receiver_reasons": [
-        "unmeasured: Array of String parameter result"
       ]
     },
     {
@@ -46522,15 +46516,6 @@
       "reason": "unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module",
       "receiver_reasons": [
         "unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module"
-      ]
-    },
-    {
-      "index": 4745,
-      "identity": "Foundation.ext:TimeZone.knownTimeZoneIdentifiers.getter",
-      "name": "knownTimeZoneIdentifiers",
-      "reason": "unmeasured: Array of String parameter result",
-      "receiver_reasons": [
-        "unmeasured: Array of String parameter result"
       ]
     },
     {

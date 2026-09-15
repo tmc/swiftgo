@@ -72,7 +72,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		// the concrete error type, which is the runtime's.
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftruntime\"\n")
 	}
-	if packageUsesString(&Result{Bound: bound}) {
+	if boundUsesString(bound) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftstring\"\n")
 	}
 	b.WriteString(")\n\n")
@@ -1083,4 +1083,20 @@ func propertySwiftAccess(base string, property PropertyBinding) string {
 		read += "?.rawValue"
 	}
 	return read
+}
+
+// boundUsesString reports whether any binding moves a String in a register.
+// That is what the differential file spells swiftstring for: emitStringBalance
+// builds its leaking control with swiftstring.FromUTF8 and counts exactly
+// these bindings. An Array-of-String result is not one of them -- its elements
+// are read by the array reader in the implementation file -- so asking
+// packageUsesString here would import swiftstring into a differential that
+// never names it.
+func boundUsesString(bound []Binding) bool {
+	for _, bind := range bound {
+		if bindingUsesString(bind) {
+			return true
+		}
+	}
+	return false
 }
