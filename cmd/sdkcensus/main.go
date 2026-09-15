@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -161,11 +162,17 @@ func gitOutput(args ...string) string {
 
 // A censusRun is one walk of the SDK. Target is the macOS deployment target
 // the generator classifies against; Detail, when non-nil, receives one
-// [Detail] per declaration; Only, when non-empty, restricts the walk to the
-// framework of that name, which is what makes a test of one framework cheap.
+// [Detail] per declaration as a JSON Lines stream; Only, when non-empty,
+// restricts the walk to the framework of that name, which is what makes a
+// test of one framework cheap.
+//
+// Detail is an [io.Writer] and not a file so that an in-process gate can read
+// the stream back without a second walk. The walk costs minutes, and a gate
+// that needs per-declaration facts should share the one the other gates run
+// rather than pay for its own.
 type censusRun struct {
 	Target string
-	Detail *os.File
+	Detail io.Writer
 	Only   string
 }
 

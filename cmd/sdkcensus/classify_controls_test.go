@@ -34,6 +34,17 @@ func controlFixture(t *testing.T, name, hash string, value any) {
 	}
 }
 
+// manglerRetirementRecord holds the measurement that retired lineages 18 and
+// 19, including the decomposition of the band those lineages used to name.
+// Two gates read it -- this file for the retired lineages and
+// TestExtensionInitializerSplitIsRecorded for the decomposition -- so the
+// name and hash are written once. A drifted census is repinned by editing
+// the record, which moves the hash, which is the point.
+const (
+	manglerRetirementRecord = "classifier-retirement1819-v2.json"
+	manglerRetirementSHA256 = "8d27e863e899034faa4a387e56fee63454727ef0d99b0aa2a6f759c59fea6bf5"
+)
+
 func refusalControls(t *testing.T) []refusalControl {
 	t.Helper()
 	var manifest struct {
@@ -104,7 +115,7 @@ func refusalControls(t *testing.T) []refusalControl {
 	var manglerRetirement struct {
 		Originals []int `json:"original_rules"`
 	}
-	controlFixture(t, "classifier-retirement1819-v2.json", "8d27e863e899034faa4a387e56fee63454727ef0d99b0aa2a6f759c59fea6bf5", &manglerRetirement)
+	controlFixture(t, manglerRetirementRecord, manglerRetirementSHA256, &manglerRetirement)
 	if len(manglerRetirement.Originals) != 2 || manglerRetirement.Originals[0] != 18 || manglerRetirement.Originals[1] != 19 {
 		t.Fatal("retired mangler lineages mismatch")
 	}

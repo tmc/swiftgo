@@ -279,19 +279,26 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 }
 
 // extensionInitializerRefusal says why an extension's initializer was not
-// bound. The mangler is not the blocker: seven same-module extension
-// initializers are bound in the SDK census, among them
-// CoreML.ext:MLTensor.init(linearSpaceFrom:through:count:) and the four
+// bound. The mangler is not the blocker: same-module extension initializers
+// are bound in the SDK census, among them
+// CoreML.ext:MLTensor.init(linearSpaceFrom:through:count:) and the
 // SwiftUICore.ext:Spring initializers, so an extension member's symbol is
-// named and resolved. What refuses a row is the constructor contract, asked
+// named and resolved. How many is recorded and gated with the split below,
+// not written here. What refuses a row is the constructor contract, asked
 // here in the order the constructor path asks it.
 //
-// Measured over the SDK census, the 116 refused extension initializers split
-// 93 on a parameter's Go lowering, 14 on the extended type having no wrapper,
-// 7 on the narrower set a receiver constructor's arguments come from, and 2
-// on neither: both are RealityFoundation materials whose initializer symbol
-// is absent from the image, which the last clause reports with the default
-// rather than by mangling and probing a second time here.
+// Over the SDK census the refused extension initializers split across the
+// three clauses below plus the default. How many fall to each is deliberately
+// not written here: a count in a doc comment is compared to nothing and drifts
+// in the flattering direction. The counts live in the sha256-pinned record
+// cmd/sdkcensus/testdata/classifier-retirement1819-v2.json, and
+// TestExtensionInitializerSplitIsRecorded re-derives them from a live walk, so
+// rewording a clause here without repinning that record reddens there.
+//
+// The residue the default reports is RealityFoundation materials whose
+// initializer symbol is absent from the image. Saying that exactly would mean
+// mangling and probing a second time in a refusal path, so the default says
+// the weaker true thing instead.
 func (g *Generator) extensionInitializerRefusal(d *swiftinterface.Decl, nominal string) string {
 	for i, p := range d.Params {
 		if _, why := g.paramShapeOf(p); why != "" {

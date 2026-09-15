@@ -1,16 +1,45 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"fmt"
 	"os/exec"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftinterface"
 )
 
-// Both integration gates inspect the same live census within a test process.
+// A censusResult is one walk of the SDK held for every gate in this file.
+// Summary is what a partition reads; Details is the per-declaration stream,
+// which a population gate needs because a refusal reason on its own cannot
+// say which declarations produced it.
+type censusResult struct {
+	Summary Summary
+	Details []Detail
+}
+
+// Every integration gate inspects the same live census within a test process.
 // A new go test invocation runs the SDK walk again.
-var partitionCensus = sync.OnceValues(func() (Summary, error) {
-	return censusRun{Target: defaultTarget}.census()
+var partitionCensus = sync.OnceValues(func() (censusResult, error) {
+	var detail bytes.Buffer
+	summary, err := censusRun{Target: defaultTarget, Detail: &detail}.census()
+	if err != nil {
+		return censusResult{}, err
+	}
+	var rows []Detail
+	dec := json.NewDecoder(&detail)
+	for dec.More() {
+		var row Detail
+		if err := dec.Decode(&row); err != nil {
+			return censusResult{}, fmt.Errorf("decoding census detail: %w", err)
+		}
+		rows = append(rows, row)
+	}
+	return censusResult{Summary: summary, Details: rows}, nil
 })
 
 // novelRefusals are refusal strings that do not exist. They are written the
@@ -72,10 +101,11 @@ func TestNovelReasonsAreNotAbsorbed(t *testing.T) {
 // class -- is how a partition reports full coverage of a surface it has not
 // read.
 func TestPartitionCoversTheCensus(t *testing.T) {
-	summary, err := partitionCensus()
+	census, err := partitionCensus()
 	if err != nil {
 		t.Fatalf("census: %v", err)
 	}
+	summary := census.Summary
 
 	// Vacuity guards. A run that parsed no frameworks reports zero refusals,
 	// and a partition over zero refusals is complete for free.
@@ -138,10 +168,11 @@ func TestPartitionCoversTheCensus(t *testing.T) {
 // refusal merges AEIC with back deployment. None proves impossibility.
 // Every other disagreement is reported reason by reason.
 func TestImpossibleAgreesWithTheCensusVerdict(t *testing.T) {
-	summary, err := partitionCensus()
+	census, err := partitionCensus()
 	if err != nil {
 		t.Fatalf("census: %v", err)
 	}
+	summary := census.Summary
 	if len(summary.Refusals) < 1000 {
 		t.Fatalf("census produced %d distinct refusal reasons, want at least 1000", len(summary.Refusals))
 	}
@@ -284,5 +315,108 @@ func TestNoSymbolIsNotProofOfImpossibility(t *testing.T) {
 	m, ok := Classify("no-symbol: no declaration name")
 	if !ok || m.Name != "no-symbol" || m.Class != Addressable {
 		t.Fatalf("no-symbol = %+v, classified=%t; an unread name is not proof that no symbol exists", m, ok)
+	}
+}
+
+// The four clauses swiftgen's extensionInitializerRefusal can return, keyed
+// on the whole clause the way a partition rule is. A spelling change in the
+// generator empties the bucket it renamed rather than silently rebucketing
+// it, and the total then disagrees with the recorded band.
+var (
+	extInitParameterLowering = regexp.MustCompile(`^parameter \d+ has type "[^"]+": `)
+	extInitNoReceiverWrapper = regexp.MustCompile(`^member of extension [^;\n]+; no receiver wrapper is built for that type$`)
+	extInitConstructorArgs   = regexp.MustCompile(`^initializer of extension [^;\n]+; a receiver constructor's arguments are `)
+	extInitSymbolAbsent      = regexp.MustCompile(`^initializer is ambiguous or unsupported$`)
+)
+
+// TestExtensionInitializerSplitIsRecorded re-derives the decomposition of the
+// refused extension initializers from a live walk and holds it to the numbers
+// in the retirement record.
+//
+// The decomposition is the evidence that retired lineages 18 and 19: it is
+// what showed the mangler was not the blocker. Its natural home is the doc
+// comment on swiftgen.Generator.extensionInitializerRefusal, and that is
+// exactly where it must not be written, because a count in a doc comment is
+// compared to nothing. Five totals in this repo had gone stale that way, all
+// in the flattering direction, each beside a gate that passed while
+// disclosing nothing about the population it read. So the counts live in one
+// sha256-pinned record, the comment names the record, and this test re-derives
+// them -- which makes the record fail with the census instead of aging with it.
+func TestExtensionInitializerSplitIsRecorded(t *testing.T) {
+	census, err := partitionCensus()
+	if err != nil {
+		t.Fatalf("census: %v", err)
+	}
+
+	var record struct {
+		Measurement struct {
+			BandRows      int `json:"band_rows"`
+			Decomposition struct {
+				ParameterLowering           int `json:"parameter_lowering"`
+				NoReceiverWrapper           int `json:"no_receiver_wrapper"`
+				ReceiverConstructorArgument int `json:"receiver_constructor_argument_set"`
+				InitializerSymbolAbsent     int `json:"initializer_symbol_absent"`
+			} `json:"band_decomposition"`
+			AcceptedExtensionInitializers int `json:"accepted_extension_initializers"`
+		} `json:"measurement"`
+	}
+	controlFixture(t, manglerRetirementRecord, manglerRetirementSHA256, &record)
+
+	var lowering, wrapper, ctorArgs, absent, accepted, refused int
+	for _, d := range census.Details {
+		if d.Kind != string(swiftinterface.KindInit) || d.Scope != string(swiftinterface.ScopeExtension) {
+			continue
+		}
+		if d.Reason == "" {
+			accepted++
+			continue
+		}
+		refused++
+		switch {
+		case extInitParameterLowering.MatchString(d.Reason):
+			lowering++
+		case extInitNoReceiverWrapper.MatchString(d.Reason):
+			wrapper++
+		case extInitConstructorArgs.MatchString(d.Reason):
+			ctorArgs++
+		case extInitSymbolAbsent.MatchString(d.Reason):
+			absent++
+		}
+	}
+
+	// Vacuity guard. Every count below is a count of rows that matched, so a
+	// walk that produced no extension initializers at all would satisfy a
+	// pinned zero for free.
+	if refused < 1000 {
+		t.Fatalf("census refused %d extension initializers, want at least 1000: this run is not the SDK", refused)
+	}
+
+	m := record.Measurement
+	for _, c := range []struct {
+		name       string
+		got, want  int
+		derivation string
+	}{
+		{"parameter_lowering", lowering, m.Decomposition.ParameterLowering, "a parameter has no measured Go lowering"},
+		{"no_receiver_wrapper", wrapper, m.Decomposition.NoReceiverWrapper, "the extended type has no receiver wrapper"},
+		{"receiver_constructor_argument_set", ctorArgs, m.Decomposition.ReceiverConstructorArgument, "the parameter list is outside a receiver constructor's argument set"},
+		{"initializer_symbol_absent", absent, m.Decomposition.InitializerSymbolAbsent, "neither; the initializer symbol is absent from the image"},
+	} {
+		if c.got != c.want {
+			t.Errorf("%s: census says %d extension initializers refused because %s, %s records %d: repin the record, which swiftgen's extensionInitializerRefusal comment names",
+				c.name, c.got, c.derivation, manglerRetirementRecord, c.want)
+		}
+	}
+
+	// The band is the sum by construction, so this catches a clause whose
+	// spelling moved out from under all four patterns: its rows leave every
+	// bucket at once and land nowhere.
+	if band := lowering + wrapper + ctorArgs + absent; band != m.BandRows {
+		t.Errorf("the four clauses account for %d of %d refused extension initializers, %s records a band of %d: a clause in swiftgen's extensionInitializerRefusal was reworded without repinning",
+			band, refused, manglerRetirementRecord, m.BandRows)
+	}
+	if accepted != m.AcceptedExtensionInitializers {
+		t.Errorf("census accepts %d extension initializers, %s records %d: this count is the record's whole finding, since it is what falsified the mangler claim",
+			accepted, manglerRetirementRecord, m.AcceptedExtensionInitializers)
 	}
 }
