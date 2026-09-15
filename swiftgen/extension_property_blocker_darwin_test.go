@@ -12,16 +12,20 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftmangle"
 )
 
-// blanketPropertyReason is the verdict [swiftinterface.Classify] gives every
-// non-static var before any symbol is named, and the reason the census reports
-// for one the generator did not accept. It is the single largest refusal in
-// the SDK-wide census and it names a blocker that does not exist: nothing in
-// this decomposition is refused because an accessor could not be mangled.
-const blanketPropertyReason = "unmeasured: property; no accessor symbol is mangled or called"
+// The population this decomposes is the instance extension vars the generator
+// refuses with the reason [Generator.derivedPropertyRefusal] gives. It used
+// to be selected by the string they all carried instead —
+// [swiftinterface.Classify]'s default for a non-static var, which
+// [Generator.extensionMemberRefusal] passed through ahead of every clause it
+// would otherwise ask. That string named a blocker that does not exist:
+// nothing in this decomposition is refused because an accessor could not be
+// mangled, and most of these getters resolve, which the symbol arm measures.
+// The rows are the same rows; only the label they carry has changed.
 
 // blockerCounts is the committed decomposition of the blanket refusal, keyed
 // by the bucket TestInstanceExtensionPropertyBlocker derives.
@@ -65,14 +69,14 @@ type blockerCounts struct {
 func TestInstanceExtensionPropertyBlocker(t *testing.T) {
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
-		t.Skipf("xcrun --show-sdk-path: %v", err)
+		fixture.SkipOrFail(t, "xcrun --show-sdk-path: %v", err)
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
 	sdkVersion, _ := exec.Command("xcrun", "--show-sdk-version").Output()
 	found, err := exec.Command("sh", "-c",
 		"find "+sdk+"/System/Library/Frameworks -name arm64e-apple-macos.swiftinterface").Output()
 	if err != nil {
-		t.Skipf("finding swiftinterfaces: %v", err)
+		fixture.SkipOrFail(t, "finding swiftinterfaces: %v", err)
 	}
 	interfaces := strings.Split(strings.TrimSpace(string(found)), "\n")
 	sort.Strings(interfaces)
@@ -83,7 +87,7 @@ func TestInstanceExtensionPropertyBlocker(t *testing.T) {
 		Roots:   map[string]int{},
 		Symbols: map[string]int{},
 	}
-	frameworks, perturbedResolved := 0, 0
+	frameworks, perturbedResolved, defaulted := 0, 0, 0
 	for _, iface := range interfaces {
 		if iface == "" {
 			continue
@@ -98,20 +102,26 @@ func TestInstanceExtensionPropertyBlocker(t *testing.T) {
 			continue
 		}
 		frameworks++
-		blanket := make(map[int]bool)
-		for _, ref := range res.Refused {
-			if ref.Reason == blanketPropertyReason {
-				blanket[ref.Index] = true
-			}
-		}
 		receivers, _ := g.receiverBindings()
 		built := make(map[string]bool, len(receivers))
 		for _, r := range receivers {
 			built[r.TypeName] = true
 		}
+		derived := make(map[int]bool)
+		for _, ref := range res.Refused {
+			if ref.Reason == swiftinterface.UnmeasuredPropertyDefault {
+				defaulted++
+				t.Errorf("%s: refused with the classifier default, which names no blocker",
+					declIdentity(&g.Decls[ref.Index]))
+			}
+			d := &g.Decls[ref.Index]
+			if why := g.derivedPropertyRefusal(d, built); why != "" && why == ref.Reason {
+				derived[ref.Index] = true
+			}
+		}
 		for i := range g.Decls {
 			d := &g.Decls[i]
-			if d.Kind != swiftinterface.KindVar || d.Scope != swiftinterface.ScopeExtension || d.IsStatic || !blanket[i] {
+			if d.Kind != swiftinterface.KindVar || d.Scope != swiftinterface.ScopeExtension || d.IsStatic || !derived[i] {
 				continue
 			}
 			got.Population++
@@ -139,6 +149,11 @@ func TestInstanceExtensionPropertyBlocker(t *testing.T) {
 	}
 	if perturbedResolved != 0 {
 		t.Fatalf("%d perturbed names resolved", perturbedResolved)
+	}
+	// The gate on the bug this population was named for: no declaration may
+	// be reported under a reason no path derived for it.
+	if defaulted != 0 {
+		t.Fatalf("%d declarations reported [swiftinterface.UnmeasuredPropertyDefault]; a default is not a finding", defaulted)
 	}
 	for root, n := range got.Roots {
 		if strings.Contains(root, "UNEXPLAINED") {

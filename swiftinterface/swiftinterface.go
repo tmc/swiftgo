@@ -116,6 +116,22 @@ const (
 	VerdictSubscript     Verdict = "subscript"
 )
 
+// UnmeasuredPropertyDefault is the answer [Classify] records for a non-static
+// var. It is a default and not a finding, and it says so: the branch that
+// writes it runs before a nominal, a module, a result type or an accessor
+// line has been read, so it asserts nothing about any of them.
+//
+// The sentence it replaced said that no accessor symbol is mangled or called.
+// That was false of most of the declarations carrying it — measured SDK-wide,
+// the direct getter this project mangles for them resolves in the shipping
+// image for a majority — and reading it as a finding mis-sized the same
+// population four times. See
+// docs/specs/instance-extension-property-blocker-2026-09-15.md.
+//
+// The blocker that actually holds such a declaration is derived by whichever
+// path refuses it, downstream of here.
+const UnmeasuredPropertyDefault = "unmeasured: property; classifier default, no blocker was derived for this declaration"
+
 // ScopeKind names the lexical scope enclosing a declaration. A declaration's
 // enclosing scope decides what symbol it has, so a scope read wrongly produces
 // a symbol that is wrong rather than missing.
@@ -3123,10 +3139,14 @@ func Classify(d *Decl, handle uintptr) {
 	// stored and "{ get }" is not — and it would not matter if it could
 	// not: under library evolution a stored property exports the same
 	// getter, setter and modify set as a computed one, so there is no
-	// offset a caller may use and both answers lead to the same code. The
-	// honest reason is about this tooling, not about the format: nothing
-	// mangles an accessor symbol and nothing calls one. See Property
-	// accessors, sections 1 and 2.
+	// offset a caller may use and both answers lead to the same code.
+	//
+	// What the branch records is [UnmeasuredPropertyDefault], which names
+	// no mechanism because this branch evaluated none. It is taken before
+	// a nominal, a module, a result type or an accessor line has been
+	// read. Whatever holds the declaration is derived by the path that
+	// refuses it, not here.
+	//
 	// staticGetter records that the declaration is the one property shape
 	// that is measured end to end, so that the blanket property refusal
 	// above and the blanket static refusal below both step aside for it and
@@ -3135,7 +3155,7 @@ func Classify(d *Decl, handle uintptr) {
 	if d.Kind == KindVar {
 		if !d.IsStatic {
 			d.Verdict = VerdictUnmeasured
-			d.Reason = "unmeasured: property; no accessor symbol is mangled or called"
+			d.Reason = UnmeasuredPropertyDefault
 			return
 		}
 		if v, why := staticGetterRefusal(d); why != "" {

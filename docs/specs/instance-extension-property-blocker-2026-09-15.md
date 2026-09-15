@@ -26,6 +26,9 @@ if d.Kind == KindVar {
 }
 ```
 
+That is the source as it stood when this was measured. It no longer stands;
+see the second update below.
+
 `Generator.Generate` then reports that verdict, through `verdictReason`, for
 any such declaration no receiver accepted — discarding whatever reason the
 receiver path actually gave. So the string is a default, not a finding, and it
@@ -122,3 +125,61 @@ the declarations counted here were not refused at all — their getters were
 already emitted and differentially verified, and the refusal ledger's
 reconciliation pass matched only one of the two blanket strings. That spec
 decomposes the remaining 431 by cause.
+
+## Update: the label was replaced, the rows did not move
+
+The recommendation in point 3 landed.
+
+`swiftinterface.Classify` now records `swiftinterface.UnmeasuredPropertyDefault`
+for a non-static var, which says that it is the classifier's default and that
+no blocker was derived, and names no mechanism at all.
+`swiftgen.Generator.derivedPropertyRefusal` reports the reason the generator's
+own path derived, and `Generator.nameDerivedPropertyRefusals` replaces the
+default with it. Measured on the same walk, the census carries the default on
+zero declarations, and the 543 rows below are the same 543 rows: the buckets,
+roots and symbol counts pinned in
+`swiftgen/testdata/extension-property-blocker.json` did not move, which is what
+selecting the population by the derived reason rather than by the blanket
+string re-established. `acceptedDeclarations` did not move either.
+
+What they now carry, in the same order as the bucket table:
+
+| rows | reason |
+| ---: | --- |
+| 431 | `member of extension X; no receiver wrapper is built for that type` |
+| 35 | `property of an extension; the accessor mangler carries one module` |
+| 17 | `property of a local extension; only a get-only description or debugDescription String getter is measured on one` |
+| 60 | `unsupported property type T` |
+
+Twenty more declarations elsewhere in the census carried the default and were
+not in this population: module-level vars, where
+`swiftgen.Generator.bindFunction` discards its own answer the same way, testing
+the verdict before it reaches its `KindVar` arm. They now carry that arm's
+reason, `property is not callable as a top-level function`.
+
+The wording of the default is held by `TestPropertyDefaultAssertsNoMechanism`,
+which classifies a matrix of non-static vars that disagree about every fact a
+property reason could be about and requires any answer two of them share —
+which is what makes it a default — to name no mechanism. Restoring the old
+sentence reddens it on six words.
+
+## Where the old sentence survives, and why that is correct
+
+Two committed generated packages were regenerated with the label change:
+`internal/cryptokit` and `example/localefacts/internal/foundation`. A third,
+`internal/coreaidelegates`, still prints the old sentence in its
+`internal/coreaidelegates/conformance.json` and in a comment of
+`internal/coreaidelegates/coreaidelegates.gen.go`, and that is
+not an oversight. `swiftgen.TestCommittedOutputIsCurrent` classes it a pinned
+foreign-host package: its input `.swiftinterface` is absent from this host's
+SDK, so the drift gate records an abstention for it against
+`foreignDriftPackages` instead of regenerating it. Rewriting those bytes by
+hand would assert a generator output no host here can reproduce. The file
+will carry the new reason the first time it is regenerated on a host that has
+the CoreAI interface.
+
+The dated records under `docs/specs/`, including the payloads in
+`docs/specs/evidence-2026-08-25/`, also still quote the old sentence. They are
+evidence of what the tool printed on the day they were written, and
+`cmd/speclint` treats that directory as the durable twin of the evidence. They
+are not updated.

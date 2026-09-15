@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "supersedes_manifest_sha256": "aa020ee58b276b252c1667a5c2a91b2a3ffb0331e8dada22bdd61b49772bea0a",
+  "control_id": "22",
+  "original_positive": "unmeasured: property; no accessor symbol is mangled or called",
+  "original_positive_status": "STALE; the classifier no longer writes this clause",
+  "replacement_positive": "unmeasured: property; classifier default, no blocker was derived for this declaration",
+  "negative": "unmeasured: property; accessor invocation is measured but the diagnostic schema is unknown",
+  "source_pin": "dc5d9e50",
+  "source": "swiftinterface/swiftinterface.go:119-133,3139-3146",
+  "source_sha256_at_replacement": "e1e784824f4ac2c4732810da74773831a5a6ffb8737c132f2e93dfbd4a245371",
+  "construction": "Classify writes one answer for every non-static var, before a nominal, a module, a result type or an accessor line has been read. The clause it wrote asserted that no accessor symbol is mangled or called. Measured SDK-wide over the 543 instance extension vars that carried it, the direct getter this project mangles resolves in the shipping image for 369 of them and mangles for 482, so the clause was false on every row it appeared on and zero rows were refused by the failure it named. The replacement says what the branch actually knows: that it is a default and that no blocker was derived. The rule's anchor moves with it.",
+  "reason": "Not a repair of a wrong control. The original positive was a faithful instantiation of the grammar as it stood, and it is preserved above; the grammar moved because the sentence was false and was read as a finding four times, each time sizing a lever with no rows behind it. See docs/specs/instance-extension-property-blocker-2026-09-15.md and docs/specs/receiver-construction-root-causes-2026-09-15.md. Widening rule22 to accept both wordings was rejected for the reason control 70 gives: the old clause is emitted nowhere, so a pattern tolerating it carries a dead grammar. The frozen negative is unchanged and still rejected.",
+  "execution": "RUN; the replacement positive is matched by rule22 and classified property-accessor, and the frozen negative is still rejected",
+  "review": "PENDING"
+}

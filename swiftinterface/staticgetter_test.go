@@ -105,7 +105,11 @@ extension M::G {
 		{"admitted", VerdictDirect, ""},
 		{"settable", VerdictUnmeasured, "only the getter of a get-only static property is called"},
 		{"method", VerdictMetatypeSelf, "static method; self is type metadata"},
-		{"instance", VerdictUnmeasured, "no accessor symbol is mangled or called"},
+		// An instance property gets the classifier's default, which
+		// names no mechanism because this branch evaluates none. The
+		// whole string is pinned rather than a substring of it: the
+		// point of the default is what it does not say.
+		{"instance", VerdictUnmeasured, UnmeasuredPropertyDefault},
 		// Changed by F1, which measured the class case rather than
 		// assuming it. The refusal for a non-final class stays, and its
 		// reason is now the one the measurement supports: the boundary

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "source_pin": "dc5d9e50",
+  "construction": "These three clauses were produced by swiftgen.Generator.propertyBindingRefusal before this change and reached no ledger. Generator.Generate reported swiftinterface.Classify's default for every non-static var no receiver accepted, discarding the property path's answer, so the census never saw them and no rule was written for them. Generator.derivedPropertyRefusal reports the derived answer instead, and TestPartitionCoversTheCensus then reported 56 unclassified reasons over 112 declarations, all of them these three grammars. Each gets its own anchored rule; the bare 'unsupported property type' rule is anchored on the bare spelling and is not widened.",
+  "sources": [
+    {"path": "swiftgen/bind_member.go:251-253", "sha256": "fbb3bd922ded5f3378d037ddbcc71c772cb63b0e5cb9bb61e0653fd6606890e8"},
+    {"path": "swiftgen/valuechain.go:1093-1147", "sha256": "87bbfd9e0005983991ab330a31bd42df004b393a8f56e9c46736e14c4f845a76"}
+  ],
+  "controls": [
+    {
+      "id": "L1",
+      "expected_mechanism": "property-accessor",
+      "positive": "property of an extension; the accessor mangler carries one module",
+      "negative": "property of an extension; the accessor mangler carries two modules",
+      "rationale": "The clause is fixed text with no formatted part, so its grammar has one spelling. The negative is the same sentence with the measured fact reversed: a rule keyed on the prefix would accept it."
+    },
+    {
+      "id": "L2",
+      "expected_mechanism": "property-accessor",
+      "positive": "property of a local extension; only a get-only description or debugDescription String getter is measured on one",
+      "negative": "property of a local extension; only a get-only summary String getter is measured on one",
+      "rationale": "The admitted shape is named in the clause. The negative names a shape this arm does not admit, and must not be absorbed by the rule that describes the one it does."
+    },
+    {
+      "id": "L3",
+      "expected_mechanism": "property-accessor",
+      "positive": "unsupported property type Foundation.TimeZone",
+      "negative": "unsupported property type; Foundation.TimeZone",
+      "rationale": "The type spelling is the formatted part and the clause is the head. The negative punctuates the head as though the type were a second clause, which is a grammar the emitter does not print; the anchored pattern rejects it while a substring key on 'unsupported property type' would not."
+    }
+  ]
+}

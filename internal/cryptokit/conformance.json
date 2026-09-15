@@ -2177,9 +2177,9 @@
       "index": 175,
       "identity": "CryptoKit.ext:SharedSecret.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension SharedSecret; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension SharedSecret; no receiver wrapper is built for that type"
       ]
     },
     {

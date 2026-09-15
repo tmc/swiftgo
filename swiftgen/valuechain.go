@@ -636,8 +636,8 @@ func (g *Generator) ownedValueRefusal(d *swiftinterface.Decl) string {
 // in res.Refused.
 func (g *Generator) acceptOwnedValueProperties(res *Result) {
 	blanket := map[string]bool{
-		"property accessor is unresolved or unsupported":                true,
-		"unmeasured: property; no accessor symbol is mangled or called": true,
+		"property accessor is unresolved or unsupported": true,
+		swiftinterface.UnmeasuredPropertyDefault:         true,
 	}
 	getters := make(map[string]string)
 	owned := make(map[string]bool)

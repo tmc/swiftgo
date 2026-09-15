@@ -2,7 +2,7 @@
   "schema_version": 2,
   "provenance": {
     "kind": "verified reproduction",
-    "verified_at_commit": "ddc88aa86137947f74bc451e2a07e65846a34a94",
+    "verified_at_commit": "ca329630a5271f5a445ed958d2f06d6e115e5f20",
     "host": "m4max.local",
     "swift_compiler": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)\nTarget: arm64-apple-macosx26.0",
     "target": "arm64-apple-macosx26.0",
@@ -3128,7 +3128,7 @@
       "index": 568,
       "identity": "swiftfixture..swifterrorxVoidCount.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 569,
@@ -3564,7 +3564,7 @@
       "index": 646,
       "identity": "swiftfixture..a1xVoidCount.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 647,
@@ -3632,7 +3632,7 @@
       "index": 658,
       "identity": "swiftfixture..a1xLastBodyThread.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 659,
@@ -3876,61 +3876,61 @@
       "index": 703,
       "identity": "swiftfixture..a2xInside.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 704,
       "identity": "swiftfixture..a2xOverlaps.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 705,
       "identity": "swiftfixture..a2xSuspended.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 706,
       "identity": "swiftfixture..a2xReenters.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 707,
       "identity": "swiftfixture..a2xCompleted.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 708,
       "identity": "swiftfixture..a2xOrderLog.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 709,
       "identity": "swiftfixture..a2xMainRuns.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 710,
       "identity": "swiftfixture..a2xOffMainRuns.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 711,
       "identity": "swiftfixture..a2xMainResumedOnMain.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 712,
       "identity": "swiftfixture..a2xMainResumedOffMain.getter",
       "verdict": "refused",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called"
+      "reason": "property is not callable as a top-level function"
     },
     {
       "index": 713,
@@ -4974,6 +4974,7 @@
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
     "property accessor is unresolved or unsupported": 32,
+    "property is not callable as a top-level function": 13,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
     "receiver method is ambiguous or unsupported": 6,
     "receiver parent has inheritance or conformance": 15,
@@ -5002,7 +5003,6 @@
     "unmeasured: array of the nominal swiftfixture.AccF2: its element stride is not part of its ABI": 1,
     "unmeasured: array of the nominal swiftfixture.ResilientPoint: its element stride is not part of its ABI": 1,
     "unmeasured: array of the nominal swiftfixture.SwiftarrayxTracker: its element stride is not part of its ABI": 2,
-    "unmeasured: property; no accessor symbol is mangled or called": 13,
     "unmeasured: static property with accessors no accessor block; only the getter of a get-only static property is called": 5,
     "unmeasured: variadic of Swift.String, which Swift passes as an Array: Array of String parameter": 1,
     "unmeasured: variadic of Swift.UInt8, which Swift passes as an Array: Array of Swift.UInt8 parameter; the measured elements are Int, Int64, Double and Float": 1,

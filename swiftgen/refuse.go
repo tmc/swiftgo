@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/tmc/swiftgo/swiftinterface"
+	"github.com/tmc/swiftgo/swiftmangle"
 )
 
 const receiverInheritanceReason = "receiver parent has inheritance or conformance"
@@ -784,4 +785,62 @@ func blockingVerdict(v swiftinterface.Verdict) bool {
 		return false
 	}
 	return true
+}
+
+// derivedPropertyRefusal is the reason the generator's own path gives for an
+// instance property of a resolved extension: the step that refused it, asked
+// in the order the generator takes those steps. It answers "" for a
+// declaration this derivation does not cover, and the caller then keeps
+// whatever reason the declaration already had.
+//
+// It exists because [swiftinterface.Classify] answers every non-static var
+// with [swiftinterface.UnmeasuredPropertyDefault] before anything about the
+// declaration has been read, and [Generator.extensionMemberRefusal] returns
+// that default ahead of its own clauses for any declaration whose verdict is
+// not direct — which a var's never is. Measured SDK-wide that discarded the
+// derived reason for 543 declarations and reported a default in its place.
+// See docs/specs/receiver-construction-root-causes-2026-09-15.md; the counts
+// are pinned in testdata rather than written here.
+//
+// built is the set of types a receiver wrapper was emitted for, which is the
+// question this asks first and the reason four fifths of the population never
+// reaches a property clause at all.
+func (g *Generator) derivedPropertyRefusal(d *swiftinterface.Decl, built map[string]bool) string {
+	if d.Kind != swiftinterface.KindVar || d.IsStatic {
+		return ""
+	}
+	if receiverMemberOf(d) == "" {
+		if d.Scope != swiftinterface.ScopeTopLevel {
+			return ""
+		}
+		// [Generator.bindFunction] has this answer and discards it the
+		// same way: it tests the verdict before it reaches its own
+		// KindVar arm, and a var's verdict is never direct. A module
+		// level var is not a member of anything, so no receiver
+		// question arises and the answer is about the call shape alone.
+		return "property is not callable as a top-level function"
+	}
+	if d.Scope != swiftinterface.ScopeExtension || !d.ExtensionResolved {
+		return ""
+	}
+	nominal := d.ExtensionNominal
+	if !built[nominal] {
+		// A member written in an extension joins a receiver group and
+		// never forms one: a group is built from the nominal's own body
+		// members. With no wrapper there is nothing for the property to
+		// hang off, and its own shape is never consulted — so the reason
+		// must not describe that shape.
+		return "member of extension " + nominal + "; no receiver wrapper is built for that type"
+	}
+	// A wrapper exists, so the property's own shape was asked, and the
+	// answer is whatever asking it gave. The kind is read from the group
+	// only when one was kept, which is to say only when no wrapper was
+	// built; here that map holds nothing for the nominal and the lookup is
+	// kept so this reads the same way [Generator.blockerBucket] does.
+	kind, isClass := swiftmangle.Struct, false
+	if gr := g.unwrappedGroups[nominal]; gr != nil {
+		kind, isClass = gr.kind, gr.isClass
+	}
+	_, why := g.propertyBindingRefusal(d, kind, isClass)
+	return why
 }

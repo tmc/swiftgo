@@ -390,6 +390,7 @@ func (g *Generator) Generate() (*Result, error) {
 	res.OwnedValues = g.ownedValues(res.Bound, res.Receivers)
 	g.acceptOwnedValueProperties(res)
 	g.relabelReceiverlessScalarProperties(res)
+	g.nameDerivedPropertyRefusals(res, receivers)
 	// Plans in emission order: top-level bindings first, then each receiver's
 	// metadata, init, method, and property calls. The generated package
 	// declares them in exactly this order, so res.Plans is the deterministic
@@ -710,4 +711,43 @@ func sortedRefusedByIndex(in []Refusal) []Refusal {
 	out := append([]Refusal(nil), in...)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Index < out[j].Index })
 	return out
+}
+
+// nameDerivedPropertyRefusals replaces [swiftinterface.Classify]'s default
+// for a non-static var with the reason the generator's own path derived for
+// the declaration.
+//
+// The default is written before a nominal, a module or a type has been looked
+// at, and [Generator.extensionMemberRefusal] passes it straight through ahead
+// of every clause it would otherwise ask, because a var's verdict is never
+// direct. So the ledger reported a default where a derived answer existed,
+// and the default's sentence was read as a finding four times over.
+//
+// This runs as a post-pass rather than inside the refusal path for the reason
+// [Generator.relabelReceiverlessScalarProperties] records: the passes above
+// key on the blanket strings, and replacing a string before they read it
+// withholds the rows they promote. [Generator.acceptOwnedValueProperties]
+// moves seven getters this generator had already emitted out of the ledger by
+// matching this very default, and it must see it.
+func (g *Generator) nameDerivedPropertyRefusals(res *Result, receivers []ReceiverBinding) {
+	built := make(map[string]bool, len(receivers))
+	for _, r := range receivers {
+		built[r.TypeName] = true
+	}
+	for i := range res.Refused {
+		r := &res.Refused[i]
+		if r.Reason != swiftinterface.UnmeasuredPropertyDefault {
+			continue
+		}
+		why := g.derivedPropertyRefusal(&g.Decls[r.Index], built)
+		if why == "" {
+			continue
+		}
+		for j, reason := range r.ReceiverReasons {
+			if reason == r.Reason {
+				r.ReceiverReasons[j] = why
+			}
+		}
+		r.Reason = why
+	}
 }

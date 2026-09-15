@@ -9642,7 +9642,7 @@
       "name": "isUnspecified",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -11324,9 +11324,9 @@
       "index": 710,
       "identity": "Foundation.ext:AttributedString.runs.getter",
       "name": "runs",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -11342,9 +11342,9 @@
       "index": 712,
       "identity": "Foundation.ext:AttributedString.Runs.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension AttributedString.Runs; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension AttributedString.Runs; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -12008,9 +12008,9 @@
       "index": 786,
       "identity": "Foundation.ext:AttributedString.Runs.Run.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension AttributedString.Runs.Run; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension AttributedString.Runs.Run; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -12225,18 +12225,18 @@
       "index": 810,
       "identity": "Foundation.ext:AttributedString.utf8.getter",
       "name": "utf8",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 811,
       "identity": "Foundation.ext:AttributedSubstring.utf8.getter",
       "name": "utf8",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "unsupported property type Foundation.AttributedString.UTF8View",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unsupported property type Foundation.AttributedString.UTF8View"
       ]
     },
     {
@@ -12342,18 +12342,18 @@
       "index": 823,
       "identity": "Foundation.ext:AttributedString.utf16.getter",
       "name": "utf16",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension AttributedString; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension AttributedString; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 824,
       "identity": "Foundation.ext:AttributedSubstring.utf16.getter",
       "name": "utf16",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "unsupported property type Foundation.AttributedString.UTF16View",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unsupported property type Foundation.AttributedString.UTF16View"
       ]
     },
     {
@@ -13167,9 +13167,9 @@
       "index": 914,
       "identity": "Foundation.ext:AttributedSubstring.base.getter",
       "name": "base",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "unsupported property type Foundation.AttributedString",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unsupported property type Foundation.AttributedString"
       ]
     },
     {
@@ -13666,18 +13666,18 @@
       "index": 970,
       "identity": "Foundation.ext:DiscontiguousAttributedSubstring.base.getter",
       "name": "base",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 971,
       "identity": "Foundation.ext:DiscontiguousAttributedSubstring.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -13774,9 +13774,9 @@
       "index": 982,
       "identity": "Foundation.ext:DiscontiguousAttributedSubstring.runs.getter",
       "name": "runs",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -13846,9 +13846,9 @@
       "index": 990,
       "identity": "Foundation.ext:AttributeScopes.foundation.getter",
       "name": "foundation",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension AttributeScopes; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension AttributeScopes; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -15814,7 +15814,7 @@
       "name": "description",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -15823,7 +15823,7 @@
       "name": "debugDescription",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -16300,18 +16300,18 @@
       "index": 1279,
       "identity": "Foundation.ext:DateComponents.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension DateComponents; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension DateComponents; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 1280,
       "identity": "Foundation.ext:DateComponents.debugDescription.getter",
       "name": "debugDescription",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension DateComponents; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension DateComponents; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -22060,45 +22060,45 @@
       "index": 1898,
       "identity": "Foundation.ext:CocoaError.filePath.getter",
       "name": "filePath",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 1899,
       "identity": "Foundation.ext:CocoaError.stringEncoding.getter",
       "name": "stringEncoding",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 1900,
       "identity": "Foundation.ext:CocoaError.underlying.getter",
       "name": "underlying",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 1901,
       "identity": "Foundation.ext:CocoaError.underlyingErrors.getter",
       "name": "underlyingErrors",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 1902,
       "identity": "Foundation.ext:CocoaError.url.getter",
       "name": "url",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -22715,81 +22715,81 @@
       "index": 2018,
       "identity": "Foundation.ext:CocoaError.isCoderError.getter",
       "name": "isCoderError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2019,
       "identity": "Foundation.ext:CocoaError.isExecutableError.getter",
       "name": "isExecutableError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2020,
       "identity": "Foundation.ext:CocoaError.isFileError.getter",
       "name": "isFileError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2021,
       "identity": "Foundation.ext:CocoaError.isFormattingError.getter",
       "name": "isFormattingError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2022,
       "identity": "Foundation.ext:CocoaError.isPropertyListError.getter",
       "name": "isPropertyListError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2023,
       "identity": "Foundation.ext:CocoaError.isValidationError.getter",
       "name": "isValidationError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2024,
       "identity": "Foundation.ext:CocoaError.isUbiquitousFileError.getter",
       "name": "isUbiquitousFileError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2025,
       "identity": "Foundation.ext:CocoaError.isUserActivityError.getter",
       "name": "isUserActivityError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 2026,
       "identity": "Foundation.ext:CocoaError.isXPCConnectionError.getter",
       "name": "isXPCConnectionError",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension CocoaError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension CocoaError; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -32360,9 +32360,9 @@
       "index": 3158,
       "identity": "Foundation.ext:PredicateExpressions.ExpressionEvaluate.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension PredicateExpressions.ExpressionEvaluate; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension PredicateExpressions.ExpressionEvaluate; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -32999,9 +32999,9 @@
       "index": 3229,
       "identity": "Foundation.ext:PredicateExpressions.PredicateEvaluate.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension PredicateExpressions.PredicateEvaluate; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension PredicateExpressions.PredicateEvaluate; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -34255,36 +34255,36 @@
       "index": 3367,
       "identity": "Foundation.ext:Predicate.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension Predicate; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension Predicate; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 3368,
       "identity": "Foundation.ext:Expression.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension Expression; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension Expression; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 3369,
       "identity": "Foundation.ext:Predicate.debugDescription.getter",
       "name": "debugDescription",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension Predicate; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension Predicate; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 3370,
       "identity": "Foundation.ext:Expression.debugDescription.getter",
       "name": "debugDescription",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension Expression; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension Expression; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -34707,7 +34707,7 @@
       "name": "eraSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34716,7 +34716,7 @@
       "name": "longEraSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34725,7 +34725,7 @@
       "name": "monthSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34734,7 +34734,7 @@
       "name": "shortMonthSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34743,7 +34743,7 @@
       "name": "veryShortMonthSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34752,7 +34752,7 @@
       "name": "standaloneMonthSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34761,7 +34761,7 @@
       "name": "shortStandaloneMonthSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34770,7 +34770,7 @@
       "name": "veryShortStandaloneMonthSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34779,7 +34779,7 @@
       "name": "weekdaySymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34788,7 +34788,7 @@
       "name": "shortWeekdaySymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34797,7 +34797,7 @@
       "name": "veryShortWeekdaySymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34806,7 +34806,7 @@
       "name": "standaloneWeekdaySymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34815,7 +34815,7 @@
       "name": "shortStandaloneWeekdaySymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34824,7 +34824,7 @@
       "name": "veryShortStandaloneWeekdaySymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34833,7 +34833,7 @@
       "name": "quarterSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34842,7 +34842,7 @@
       "name": "shortQuarterSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34851,7 +34851,7 @@
       "name": "standaloneQuarterSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34860,7 +34860,7 @@
       "name": "shortStandaloneQuarterSymbols",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34869,7 +34869,7 @@
       "name": "amSymbol",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -34878,7 +34878,7 @@
       "name": "pmSymbol",
       "reason": "owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unmeasured: property; classifier default, no blocker was derived for this declaration"
       ]
     },
     {
@@ -46779,9 +46779,9 @@
       "index": 4774,
       "identity": "Foundation..kCFStringEncodingASCII.getter",
       "name": "kCFStringEncodingASCII",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "property is not callable as a top-level function",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "property is not callable as a top-level function"
       ]
     },
     {
@@ -48128,9 +48128,9 @@
       "index": 5149,
       "identity": "Foundation.ext:URL.Template.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URL.Template; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URL.Template; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -51742,9 +51742,9 @@
       "index": 5587,
       "identity": "Foundation.ext:URLResourceValues.ubiquitousItemSupportedSyncControls.getter",
       "name": "ubiquitousItemSupportedSyncControls",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "unsupported property type Foundation.NSFileManagerSupportedSyncControls?",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unsupported property type Foundation.NSFileManagerSupportedSyncControls?"
       ]
     },
     {
@@ -54819,18 +54819,18 @@
       "index": 5934,
       "identity": "Foundation.ext:URLRequest.description.getter",
       "name": "description",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLRequest; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLRequest; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 5935,
       "identity": "Foundation.ext:URLRequest.debugDescription.getter",
       "name": "debugDescription",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLRequest; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLRequest; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -56460,63 +56460,63 @@
       "index": 6160,
       "identity": "Foundation.ext:URLError.failingURL.getter",
       "name": "failingURL",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 6161,
       "identity": "Foundation.ext:URLError.failureURLString.getter",
       "name": "failureURLString",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 6162,
       "identity": "Foundation.ext:URLError.failureURLPeerTrust.getter",
       "name": "failureURLPeerTrust",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 6163,
       "identity": "Foundation.ext:URLError.backgroundTaskCancelledReason.getter",
       "name": "backgroundTaskCancelledReason",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 6164,
       "identity": "Foundation.ext:URLError.networkUnavailableReason.getter",
       "name": "networkUnavailableReason",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 6165,
       "identity": "Foundation.ext:URLError.downloadTaskResumeData.getter",
       "name": "downloadTaskResumeData",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLError; no receiver wrapper is built for that type"
       ]
     },
     {
       "index": 6166,
       "identity": "Foundation.ext:URLError.uploadTaskResumeData.getter",
       "name": "uploadTaskResumeData",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "member of extension URLError; no receiver wrapper is built for that type",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "member of extension URLError; no receiver wrapper is built for that type"
       ]
     },
     {
@@ -57483,9 +57483,9 @@
       "index": 6328,
       "identity": "Foundation..NSNotFound.getter",
       "name": "NSNotFound",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "property is not callable as a top-level function",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "property is not callable as a top-level function"
       ]
     },
     {
@@ -57649,9 +57649,9 @@
       "index": 6346,
       "identity": "Foundation.ext:URL.resourceBytes.getter",
       "name": "resourceBytes",
-      "reason": "unmeasured: property; no accessor symbol is mangled or called",
+      "reason": "unsupported property type Foundation.URL.AsyncBytes",
       "receiver_reasons": [
-        "unmeasured: property; no accessor symbol is mangled or called"
+        "unsupported property type Foundation.URL.AsyncBytes"
       ]
     },
     {

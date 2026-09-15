@@ -37504,7 +37504,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	NSKeyValueObservedChange<Value>: not a function; only functions are bound
 //	NSLocalizedString: unmeasured: String parameter
 //	NSLog: unmeasured: variadic of any Swift.CVarArg, which Swift passes as an Array: Array parameter
-//	NSNotFound: unmeasured: property; no accessor symbol is mangled or called
+//	NSNotFound: property is not callable as a top-level function
 //	Negation<Wrapped>: not a function; only functions are bound
 //	NetworkUnavailableReason: not a function; only functions are bound
 //	NilCoalesce<LHS,: not a function; only functions are bound
@@ -38263,7 +38263,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	backgroundSessionInUseByAnotherProcess: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	backgroundSessionRequiresSharedContainer: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	backgroundSessionWasDisconnected: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
-//	backgroundTaskCancelledReason: unmeasured: property; no accessor symbol is mangled or called
+//	backgroundTaskCancelledReason: member of extension URLError; no receiver wrapper is built for that type
 //	badServerResponse: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	badURL: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	bahamas: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -38273,8 +38273,8 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	bangladesh: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	barbados: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	barometric: generic: generic signature
-//	base: unmeasured: property; no accessor symbol is mangled or called
-//	base: unmeasured: property; no accessor symbol is mangled or called
+//	base: member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type
+//	base: unsupported property type Foundation.AttributedString
 //	base: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	base: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	base64EncodedData: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
@@ -38683,6 +38683,10 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	days: unsupported-shape: member of extension Swift.Duration; nested extension
 //	daysOfTheMonth: unsupported property type
 //	daysOfTheYear: unsupported property type
+//	debugDescription: member of extension DateComponents; no receiver wrapper is built for that type
+//	debugDescription: member of extension Expression; no receiver wrapper is built for that type
+//	debugDescription: member of extension Predicate; no receiver wrapper is built for that type
+//	debugDescription: member of extension URLRequest; no receiver wrapper is built for that type
 //	debugDescription: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	debugDescription: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	debugDescription: property accessor is unresolved or unsupported
@@ -38690,10 +38694,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
-//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
-//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
-//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
-//	debugDescription: unmeasured: property; no accessor symbol is mangled or called
 //	debugDescription: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
 //	debugDescription: unsupported-shape: member of extension Foundation.Measurement; extension target is generic
 //	debugDescription: unsupported-shape: member of extension Foundation._NSRange; extension target is missing or ambiguous
@@ -38777,6 +38777,16 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	denmark: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	dependentMorphology: unsupported property type
 //	description: Go name Description is already declared on receiver Date; the method cannot be named without shadowing it
+//	description: member of extension AttributedString.Runs.Run; no receiver wrapper is built for that type
+//	description: member of extension AttributedString.Runs; no receiver wrapper is built for that type
+//	description: member of extension DateComponents; no receiver wrapper is built for that type
+//	description: member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type
+//	description: member of extension Expression; no receiver wrapper is built for that type
+//	description: member of extension Predicate; no receiver wrapper is built for that type
+//	description: member of extension PredicateExpressions.ExpressionEvaluate; no receiver wrapper is built for that type
+//	description: member of extension PredicateExpressions.PredicateEvaluate; no receiver wrapper is built for that type
+//	description: member of extension URL.Template; no receiver wrapper is built for that type
+//	description: member of extension URLRequest; no receiver wrapper is built for that type
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
@@ -38785,16 +38795,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
-//	description: unmeasured: property; no accessor symbol is mangled or called
 //	description: unsupported-shape: member of extension Foundation.AttributedStringKey; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension Foundation.Data; extension target is missing or ambiguous
@@ -38916,7 +38916,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	download: async: async signature
 //	downloadDecodingFailedMidStream: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	downloadDecodingFailedToComplete: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
-//	downloadTaskResumeData: unmeasured: property; no accessor symbol is mangled or called
+//	downloadTaskResumeData: member of extension URLError; no receiver wrapper is built for that type
 //	durationField: unsupported property type
 //	dutch: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	dzongkha: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -39298,13 +39298,13 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	expression: unsupported property type
 //	expression: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	extended: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Year; extension target is missing or ambiguous
-//	failingURL: unmeasured: property; no accessor symbol is mangled or called
+//	failingURL: member of extension URLError; no receiver wrapper is built for that type
 //	failure: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	failurePolicy: unsupported property type
 //	failureReason: property accessor is unresolved or unsupported
 //	failureReason: unsupported-shape: member of extension Foundation.LocalizedError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
-//	failureURLPeerTrust: unmeasured: property; no accessor symbol is mangled or called
-//	failureURLString: unmeasured: property; no accessor symbol is mangled or called
+//	failureURLPeerTrust: member of extension URLError; no receiver wrapper is built for that type
+//	failureURLString: member of extension URLError; no receiver wrapper is built for that type
 //	falklandIslands: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	false: generic: generic signature
 //	falseBranch: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
@@ -39328,7 +39328,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	fileManagerUnmountUnknownError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileNoSuchFile: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileNoSuchFileError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
-//	filePath: unmeasured: property; no accessor symbol is mangled or called
+//	filePath: member of extension CocoaError; no receiver wrapper is built for that type
 //	fileReadCorruptFile: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileReadCorruptFileError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileReadInapplicableStringEncoding: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
@@ -39470,7 +39470,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	formatted: unsupported-shape: member of extension Swift.Sequence; extension target is foreign module
 //	formatting: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	formattingError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
-//	foundation: unmeasured: property; no accessor symbol is mangled or called
+//	foundation: member of extension AttributeScopes; no receiver wrapper is built for that type
 //	fractionLength: cannot be mangled: mangle func Foundation.fractionLength: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	fractionLength: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	fractional: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.SecondFraction; extension target is missing or ambiguous
@@ -40108,7 +40108,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	ireland: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	irish: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	isCanonical: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
-//	isCoderError: unmeasured: property; no accessor symbol is mangled or called
+//	isCoderError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isDate: receiver method is ambiguous or unsupported
 //	isDate: receiver method is ambiguous or unsupported
 //	isDateInToday: receiver method is ambiguous or unsupported
@@ -40118,11 +40118,11 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	isDaylightSavingTime: receiver method is ambiguous or unsupported
 //	isEqual: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isEquivalent: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
-//	isExecutableError: unmeasured: property; no accessor symbol is mangled or called
+//	isExecutableError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isExternallyOwned: property accessor is unresolved or unsupported
-//	isFileError: unmeasured: property; no accessor symbol is mangled or called
+//	isFileError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isFinite: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
-//	isFormattingError: unmeasured: property; no accessor symbol is mangled or called
+//	isFormattingError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isISOCurrency: unsupported-shape: member of extension Foundation.Locale.Currency; extension target is missing or ambiguous
 //	isISOLanguage: unsupported-shape: member of extension Foundation.Locale.LanguageCode; extension target is missing or ambiguous
 //	isISORegion: unsupported-shape: member of extension Foundation.Locale.Region; extension target is missing or ambiguous
@@ -40136,7 +40136,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	isNormal: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isPositive: property accessor is unresolved or unsupported
 //	isPrior: property accessor is unresolved or unsupported
-//	isPropertyListError: unmeasured: property; no accessor symbol is mangled or called
+//	isPropertyListError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isRepeatedDay: property accessor is unresolved or unsupported
 //	isSignMinus: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isSignaling: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
@@ -40145,9 +40145,9 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	isSuperset: receiver method is ambiguous or unsupported
 //	isSupported: cannot be mangled: mangle func Foundation.isSupported: receiver: type "Foundation.Morphology" needs a nominal kind
 //	isTotallyOrdered: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
-//	isUbiquitousFileError: unmeasured: property; no accessor symbol is mangled or called
+//	isUbiquitousFileError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isUnspecified: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	isUserActivityError: unmeasured: property; no accessor symbol is mangled or called
+//	isUserActivityError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isValid: property accessor is unresolved or unsupported
 //	isValid: unsupported-shape: member of extension Foundation.AttributedString.Index; extension target is missing or ambiguous
 //	isValid: unsupported-shape: member of extension Foundation.AttributedString.Index; extension target is missing or ambiguous
@@ -40157,8 +40157,8 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	isValid: unsupported-shape: member of extension Swift.RangeSet; extension target is foreign module
 //	isValidDate: property accessor is unresolved or unsupported
 //	isValidDate: receiver method is ambiguous or unsupported
-//	isValidationError: unmeasured: property; no accessor symbol is mangled or called
-//	isXPCConnectionError: unmeasured: property; no accessor symbol is mangled or called
+//	isValidationError: member of extension CocoaError; no receiver wrapper is built for that type
+//	isXPCConnectionError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isZero: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isleOfMan: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	iso2022JP: unsupported-shape: member of extension Swift.String; nested extension
@@ -40194,7 +40194,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	jersey: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	jordan: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	julianModified: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Day; extension target is missing or ambiguous
-//	kCFStringEncodingASCII: unmeasured: property; no accessor symbol is mangled or called
+//	kCFStringEncodingASCII: property is not callable as a top-level function
 //	kannada: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	kannada: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	kashmiri: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -40674,7 +40674,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	netherlands: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	networkConnectionLost: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	networkServiceType: unsupported property type
-//	networkUnavailableReason: unmeasured: property; no accessor symbol is mangled or called
+//	networkUnavailableReason: member of extension URLError; no receiver wrapper is built for that type
 //	newCaledonia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	newValue: unsupported property type
 //	newZealand: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -41170,7 +41170,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	resetBytes: receiver parent has inheritance or conformance
 //	resetBytes: receiver parent is not a resilient struct
 //	resetBytes: receiver parent is not a resilient struct
-//	resourceBytes: unmeasured: property; no accessor symbol is mangled or called
+//	resourceBytes: unsupported property type Foundation.URL.AsyncBytes
 //	resourceShortage: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	resourceUnavailable: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	resourceValues: parameter 0 has type "Swift.Set<Foundation.URLResourceKey>": set element Foundation.URLResourceKey: type "Foundation.URLResourceKey" is not one swifthashed can build
@@ -41213,8 +41213,8 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	runBoundaries: result type "Foundation.AttributedString.AttributeRunBoundaries?": optional payload Foundation.AttributedString.AttributeRunBoundaries: type "Foundation.AttributedString.AttributeRunBoundaries" has no measured Go lowering
 //	runBoundaries: unsupported-shape: member of extension Foundation.AttributedStringKey; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	runLoop: unsupported-shape: member of extension Foundation.Timer; nested extension
-//	runs: unmeasured: property; no accessor symbol is mangled or called
-//	runs: unmeasured: property; no accessor symbol is mangled or called
+//	runs: member of extension AttributedString; no receiver wrapper is built for that type
+//	runs: member of extension DiscontiguousAttributedSubstring; no receiver wrapper is built for that type
 //	runs: unsupported property type
 //	runs: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
 //	russia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -41430,7 +41430,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	storage: unsupported property type
 //	string: generic-runtime: conformance requirement UnitType : Foundation.Unit; no witness table is acquired
 //	stringComparator: unsupported property type
-//	stringEncoding: unmeasured: property; no accessor symbol is mangled or called
+//	stringEncoding: member of extension CocoaError; no receiver wrapper is built for that type
 //	stringRepresentation: property accessor is unresolved or unsupported
 //	style: generic: generic signature
 //	style: generic: generic signature
@@ -41589,7 +41589,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	ubiquitousFileUnavailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousFileUnavailableError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	ubiquitousItemDownloadingError: unsupported property type
-//	ubiquitousItemSupportedSyncControls: unmeasured: property; no accessor symbol is mangled or called
+//	ubiquitousItemSupportedSyncControls: unsupported property type Foundation.NSFileManagerSupportedSyncControls?
 //	ubiquitousItemUploadingError: unsupported property type
 //	ubiquityIdentityDidChange: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	uganda: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -41609,8 +41609,8 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	underestimatedCount: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	underestimatedCount: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	underestimatedCount: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	underlying: unmeasured: property; no accessor symbol is mangled or called
-//	underlyingErrors: unmeasured: property; no accessor symbol is mangled or called
+//	underlying: member of extension CocoaError; no receiver wrapper is built for that type
+//	underlyingErrors: member of extension CocoaError; no receiver wrapper is built for that type
 //	unicode: unsupported-shape: member of extension Swift.String; nested extension
 //	unicodeScalars: accessor-coroutine: coroutine accessor _modify; the yield-once convention is unmeasured
 //	unicodeScalars: generic: generic signature
@@ -41640,7 +41640,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	upload: async: async signature
 //	upload: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	upload: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	uploadTaskResumeData: unmeasured: property; no accessor symbol is mangled or called
+//	uploadTaskResumeData: member of extension URLError; no receiver wrapper is built for that type
 //	upper: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	upper: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	upperBound: inlinable: inlinable declaration; no function mangler names its symbol to resolve
@@ -41648,7 +41648,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	upperBound: property accessor is unresolved or unsupported
 //	uppercased: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	urdu: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	url: unmeasured: property; no accessor symbol is mangled or called
+//	url: member of extension CocoaError; no receiver wrapper is built for that type
 //	url: unsupported property type
 //	url: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
 //	url: unsupported-shape: member of extension Foundation.ParseStrategy; extension has where clause
@@ -41677,18 +41677,18 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	userInfo: unsupported property type
 //	userInfo: unsupported-shape: member of extension Foundation._BridgedStoredNSError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	userReferencesOverflow: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
-//	utf16: unmeasured: property; no accessor symbol is mangled or called
-//	utf16: unmeasured: property; no accessor symbol is mangled or called
+//	utf16: member of extension AttributedString; no receiver wrapper is built for that type
 //	utf16: unsupported property type
+//	utf16: unsupported property type Foundation.AttributedString.UTF16View
 //	utf16: unsupported-shape: member of extension Swift.String; nested extension
 //	utf16BigEndian: unsupported-shape: member of extension Swift.String; nested extension
 //	utf16LittleEndian: unsupported-shape: member of extension Swift.String; nested extension
 //	utf32: unsupported-shape: member of extension Swift.String; nested extension
 //	utf32BigEndian: unsupported-shape: member of extension Swift.String; nested extension
 //	utf32LittleEndian: unsupported-shape: member of extension Swift.String; nested extension
-//	utf8: unmeasured: property; no accessor symbol is mangled or called
-//	utf8: unmeasured: property; no accessor symbol is mangled or called
+//	utf8: member of extension AttributedString; no receiver wrapper is built for that type
 //	utf8: unsupported property type
+//	utf8: unsupported property type Foundation.AttributedString.UTF8View
 //	utf8: unsupported-shape: member of extension Swift.String; nested extension
 //	uuid: unsupported property type
 //	uyghur: emit-into-client: body is emitted into the client; no ABI symbol exists to call

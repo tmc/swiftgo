@@ -128,3 +128,20 @@ be built if some other lever moved, because this lane measured the cause and
 not that lever's ceiling; and it excludes the 26 rows whose parent is already
 an owned value but whose getter did not bind, because their type, not their
 receiver, refuses them.
+
+## Update: the reported reason is now the derived one
+
+The census no longer reports `swiftinterface.Classify`'s default for any of
+these rows. `swiftgen.Generator.derivedPropertyRefusal` gives each the reason
+the generator's own path derived — for 431 of them, that no receiver wrapper is
+built for the extended type, which is this spec's subject — and
+`Generator.nameDerivedPropertyRefusals` replaces the default with it after
+`Generator.acceptOwnedValueProperties` has run, because that pass keys on the
+default and promotes the seven getters named above by matching it. Reverting the
+key reddens `TestOwnedValueGetterNotReportedRefused` with exactly those seven
+rows, which is how the ordering was checked rather than assumed.
+
+The causes in the table above are unchanged and are still not readable off a
+refusal reason: the reason names the step, and the step is not the cause. That
+distinction is why the decomposition stays in
+`swiftgen/testdata/extension-property-blocker.json` and not in the reason text.

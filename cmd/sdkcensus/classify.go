@@ -403,7 +403,7 @@ var rules = []partitionRule{
 
 	{Mechanism: "property-accessor", All: []string{"unsupported property type"}, Not: nil, Pattern: `^unsupported property type$`},
 	{Mechanism: "property-accessor", All: []string{"property accessor is unresolved"}, Not: nil, Pattern: `^property accessor is unresolved or unsupported$`},
-	{Mechanism: "property-accessor", All: []string{"unmeasured: property;"}, Not: nil, Pattern: `^unmeasured: property; no accessor symbol is mangled or called$`},
+	{Mechanism: "property-accessor", All: []string{"unmeasured: property;"}, Not: nil, Pattern: `^unmeasured: property; classifier default, no blocker was derived for this declaration$`},
 	{Mechanism: "property-accessor", All: []string{"owned value property:"}, Not: nil, Pattern: `^owned value property: (hashValue is seeded per process, so no oracle can witness its value|Go name [A-Za-z_][A-Za-z_0-9]* is a method every owned value type declares|a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter|the getter did not bind)$`},
 	{Mechanism: "property-accessor", All: []string{"unmeasured: static property with accessors"}, Not: nil, Pattern: `^unmeasured: static property with accessors (no accessor block|(get|set|_read|_modify|unsafeAddress|unsafeMutableAddress)( (get|set|_read|_modify|unsafeAddress|unsafeMutableAddress))*); only the getter of a get-only static property is called$`},
 	{Mechanism: "property-accessor", All: []string{"accessor-coroutine:"}, Not: nil, Pattern: `^accessor-coroutine: coroutine accessor (_read|_modify); the yield-once convention is unmeasured$`},
@@ -493,6 +493,18 @@ var rules = []partitionRule{
 	{Mechanism: "property-accessor", All: []string{"the receiver path refused"}, Not: nil, Pattern: `^owned value property: the parent declares [0-9]+ initializer\(s\) the receiver path refused, and only an init-less struct's getters are read on an owned value$`},
 	{Mechanism: "failable-initializer", All: []string{"failable-initializer:"}, Not: nil, Pattern: `^failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering$`},
 	{Mechanism: "receiver-shape", All: []string{"a receiver constructor's arguments are"}, Not: nil, Pattern: `^initializer of extension [^;\n]+; a receiver constructor's arguments are the scalars, Bool, String and Optionals of those, and this parameter list is not$`},
+
+	// The three clauses the property path had been producing all along and
+	// the census never saw. [swiftgen.Generator.Generate] reported
+	// [swiftinterface.Classify]'s default for every non-static var no
+	// receiver accepted, so the answer the property path derived was
+	// discarded before it reached a ledger. Each clause gets its own
+	// anchored rule rather than a widened alternation on the bare
+	// "unsupported property type" grammar above, which is anchored on the
+	// bare spelling on purpose. Controls: classifier-refusal-labels-v1.json.
+	{Mechanism: "property-accessor", All: []string{"the accessor mangler carries one module"}, Not: nil, Pattern: `^property of an extension; the accessor mangler carries one module$`},
+	{Mechanism: "property-accessor", All: []string{"a get-only description or debugDescription String getter is measured on one"}, Not: nil, Pattern: `^property of a local extension; only a get-only description or debugDescription String getter is measured on one$`},
+	{Mechanism: "property-accessor", All: []string{"unsupported property type "}, Not: nil, Pattern: `^unsupported property type [^;\n]+(; no owned value is emitted for it)?$`},
 }
 
 // Rule patterns compile once. An invalid grammar disables classification and

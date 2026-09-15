@@ -99,6 +99,25 @@ func refusalControls(t *testing.T) []refusalControl {
 		}
 	}
 
+	// Rule22's clause moved because the clause was false: it asserted that
+	// no accessor symbol is mangled or called for a non-static var, and the
+	// getters of the declarations carrying it mangle and resolve. The frozen
+	// bytes stay frozen and the new wording arrives the way control 46's and
+	// control 70's did, with the negative required to be unchanged.
+	var propertyDefault struct {
+		Positive string `json:"replacement_positive"`
+		Negative string `json:"negative"`
+	}
+	controlFixture(t, "classifier-control22-v2.json", "3ade7bd230007314160f89a9cc13ff03f69a3cc3352684859a08b543bde1c3b9", &propertyDefault)
+	for i := range manifest.Controls {
+		if manifest.Controls[i].ID == "22" {
+			if manifest.Controls[i].Negative != propertyDefault.Negative {
+				t.Fatal("replacement changed negative")
+			}
+			manifest.Controls[i].Positive = propertyDefault.Positive
+		}
+	}
+
 	var retirement struct {
 		Original int `json:"original_rule"`
 	}
@@ -157,8 +176,8 @@ func TestRefusalRuleControls(t *testing.T) {
 	// stay as they were frozen. Every rule added since the freeze is
 	// appended after the lineage, because a control names its rule by index
 	// and an insertion would renumber the rules below it.
-	if len(rules) != 91 {
-		t.Fatalf("rules=%d, want91 including opaque foreign rule and the four post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
+	if len(rules) != 94 {
+		t.Fatalf("rules=%d, want94 including opaque foreign rule and the seven post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -281,6 +300,32 @@ func TestRefusalSupplementalControls(t *testing.T) {
 	// set a receiver constructor spends in registers. It replaced half of
 	// the retired mangler lineage and needs its own control, because it is
 	// the only rule of that grammar.
+	// The three property clauses [swiftgen.Generator.derivedPropertyRefusal]
+	// made reachable. They were emitted before it and reported as
+	// [swiftinterface.Classify]'s default, so the census never saw them and
+	// the rule table was written without them. Each is its own whole-clause
+	// rule and so needs its own control.
+	var labels struct {
+		Controls []struct {
+			ID                string `json:"id"`
+			Positive          string `json:"positive"`
+			Negative          string `json:"negative"`
+			ExpectedMechanism string `json:"expected_mechanism"`
+		} `json:"controls"`
+	}
+	controlFixture(t, "classifier-refusal-labels-v1.json", "60417b3ab73dad593e63fc2065bc94b360f18cd6b752936bc6a32e54269f8af7", &labels)
+	if len(labels.Controls) != 3 {
+		t.Fatal("refusal-label supplement count")
+	}
+	for _, c := range labels.Controls {
+		if got, ok := Classify(c.Positive); !ok || got.Name != c.ExpectedMechanism {
+			t.Errorf("refusal-label positive %s classified as %s,%v; want %s,true", c.ID, got.Name, ok, c.ExpectedMechanism)
+		}
+		if got, ok := Classify(c.Negative); ok {
+			t.Errorf("refusal-label negative %s accepted as %s", c.ID, got.Name)
+		}
+	}
+
 	var extInit []struct {
 		ID                string `json:"id"`
 		Positive          string `json:"positive"`
