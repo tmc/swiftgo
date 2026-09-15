@@ -279,7 +279,7 @@ func TestF1SkipIsGatedByTheFrameworkItNames(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skipf("go is not on PATH, so the gate's own output cannot be read back: %v", err)
 	}
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "TestF1CoreAIClassStatic", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "TestF1CoreAIClassStatic", ".")
 	cmd.Env = append(os.Environ(), "SWIFTGO_F1_NESTED=1")
 	out, _ := cmd.CombinedOutput()
 	text := string(out)

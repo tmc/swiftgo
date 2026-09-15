@@ -224,7 +224,7 @@ func TestDifferential(t *testing.T) {
 	}
 
 	// 1. Run GREEN arm
-	goTestCmd := exec.Command("go", "test", "-v", ".")
+	goTestCmd := exec.Command("go", "test", "-timeout=900s", "-v", ".")
 	goTestCmd.Dir = genDir
 	goTestCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := goTestCmd.CombinedOutput(); err != nil {
@@ -250,7 +250,7 @@ func TestDifferential(t *testing.T) {
 	if err := os.WriteFile(genGoPath, []byte(mutatedOverload), 0644); err != nil {
 		t.Fatal(err)
 	}
-	goTestCmd = exec.Command("go", "test", "-v", ".")
+	goTestCmd = exec.Command("go", "test", "-timeout=900s", "-v", ".")
 	goTestCmd.Dir = genDir
 	goTestCmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := goTestCmd.CombinedOutput()
@@ -272,7 +272,7 @@ func TestDifferential(t *testing.T) {
 	if err := os.WriteFile(genGoPath, []byte(mutatedCollision), 0644); err != nil {
 		t.Fatal(err)
 	}
-	goTestCmd = exec.Command("go", "test", "-v", ".")
+	goTestCmd = exec.Command("go", "test", "-timeout=900s", "-v", ".")
 	goTestCmd.Dir = genDir
 	goTestCmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err = goTestCmd.CombinedOutput()

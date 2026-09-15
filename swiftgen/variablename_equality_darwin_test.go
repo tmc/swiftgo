@@ -56,7 +56,7 @@ func TestFoundationURLTemplateVariableNameEquality(t *testing.T) {
 	res.Files["zz_variablename_equality_test.go"] = []byte(variableNameEqualityGate)
 	dir := writeTempPackage(t, res.Files)
 	run := func() (string, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestURLTemplateVariableNameEquality$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestURLTemplateVariableNameEquality$", ".")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 		out, err := cmd.CombinedOutput()

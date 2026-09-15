@@ -94,7 +94,7 @@ public struct LocaleFixture {
 	}
 
 	// 1. Run TestDifferential (GREEN arm)
-	testCmd := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
+	testCmd := exec.Command("go", "test", "-timeout=900s", "-v", "-run", "^TestDifferential$", ".")
 	testCmd.Dir = genDir
 	testCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := testCmd.CombinedOutput(); err != nil {

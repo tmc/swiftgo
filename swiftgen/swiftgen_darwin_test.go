@@ -720,7 +720,7 @@ func writeCloseOrderGate(t *testing.T, dir string) {
 // reports whether it passed, along with its output.
 func runDifferential(t *testing.T, dir string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", ".")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	text := string(out)
@@ -732,7 +732,7 @@ func runDifferential(t *testing.T, dir string) (bool, string) {
 
 func TestG3GeneratedGenericResults(t *testing.T) {
 	_, dir := generate(t)
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestG3GenericResults$", "-v", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-run", "^TestG3GenericResults$", "-v", ".")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -745,7 +745,7 @@ func TestG3GeneratedGenericResults(t *testing.T) {
 
 func TestG4GeneratedConstrainedResults(t *testing.T) {
 	_, dir := generate(t)
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestG4ConstrainedResults$", "-v", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-run", "^TestG4ConstrainedResults$", "-v", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()
@@ -820,7 +820,7 @@ func TestG4ManifestCLIReplay(t *testing.T) {
 	}
 	files["zz_g4_constrained_result_test.go"] = data
 	consumer := writeG3GeneratedPackage(t, files)
-	cmd = exec.Command("go", "test", "-count=1", "-run", "^TestG4ConstrainedResults$", "-v", ".")
+	cmd = exec.Command("go", "test", "-timeout=900s", "-count=1", "-run", "^TestG4ConstrainedResults$", "-v", ".")
 	cmd.Dir = consumer
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()

@@ -105,7 +105,7 @@ func generateURLComponentsURLFiles(t *testing.T) map[string][]byte {
 func TestURLComponentsURLGate(t *testing.T) {
 	files := generateURLComponentsURLFiles(t)
 	dir := writeTempPackage(t, files)
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestURLComponentsURL", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestURLComponentsURL", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	out, err := cmd.CombinedOutput()

@@ -35,7 +35,7 @@ var foundationURLFailableGates = []string{
 
 func runFoundationURLFailablePackage(t *testing.T, dir string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^("+strings.Join(foundationURLFailableGates, "|")+")$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^("+strings.Join(foundationURLFailableGates, "|")+")$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()

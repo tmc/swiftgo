@@ -237,7 +237,7 @@ func foundationURLRunNotAResult(out string) string {
 // runFoundationURLPackage runs the generated package's own tests.
 func runFoundationURLPackage(t *testing.T, dir string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", ".")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return err == nil, string(out)

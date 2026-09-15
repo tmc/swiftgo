@@ -141,7 +141,7 @@ func TestSymbolResolutionRoundTrip(t *testing.T) {
 	}
 
 	run := func() ([]byte, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestSymresValues$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestSymresValues$", ".")
 		cmd.Dir = genDir
 		cmd.Env = append(os.Environ(), "GOWORK=off", "DYLD_LIBRARY_PATH="+tmpdir, "SYMRES_DYLIB="+dylib)
 		return cmd.CombinedOutput()

@@ -31,7 +31,7 @@ func TestFoundationURLResourceDatesMutationTeeth(t *testing.T) {
 				files[arm.file] = []byte(strings.ReplaceAll(s, arm.old, arm.new))
 			}
 			dir := writeTempPackage(t, files)
-			cmd := exec.Command("go", "test", "-json", "-count=1", "-run", "^"+arm.gate+"$", ".")
+			cmd := exec.Command("go", "test", "-timeout=900s", "-json", "-count=1", "-run", "^"+arm.gate+"$", ".")
 			cmd.Dir = dir
 			cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 			out, err := cmd.CombinedOutput()

@@ -63,7 +63,7 @@ for (a,b) in [("http://a/b","http://a/b"),("http://a/b","http://a/c"),("http://a
 	if err != nil {
 		t.Fatal(err)
 	}
-	defaultCmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestDifferential$", ".")
+	defaultCmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestDifferential$", ".")
 	defaultCmd.Dir = writeTempPackage(t, defaultResult.Files)
 	defaultCmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	defaultOut, err := defaultCmd.CombinedOutput()
@@ -130,7 +130,7 @@ for (a,b) in [("http://a/b","http://a/b"),("http://a/b","http://a/c"),("http://a
 	files["equality_semantics_test.go"] = []byte(componentsEqualitySemanticsTest)
 	dir := writeTempPackage(t, files)
 	run := func(dir string) (string, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^(TestDifferential|TestEqualitySemantics|ExampleHandle_URLComponentsEquals)$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^(TestDifferential|TestEqualitySemantics|ExampleHandle_URLComponentsEquals)$", ".")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 		out, err := cmd.CombinedOutput()

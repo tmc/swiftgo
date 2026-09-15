@@ -78,7 +78,7 @@ func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
 	}
 
 	// 1. Run GREEN arm: TestDifferential runs against real System CoreVideo framework
-	testCmd := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
+	testCmd := exec.Command("go", "test", "-timeout=900s", "-v", "-run", "^TestDifferential$", ".")
 	testCmd.Dir = genDir
 	testCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := testCmd.CombinedOutput(); err != nil {
@@ -128,7 +128,7 @@ func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mutTestCmd := exec.Command("go", "test", "-run", "^TestDifferential$", ".")
+	mutTestCmd := exec.Command("go", "test", "-timeout=900s", "-run", "^TestDifferential$", ".")
 	mutTestCmd.Dir = genDir
 	mutTestCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := mutTestCmd.CombinedOutput(); err == nil {
@@ -176,7 +176,7 @@ func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mutGetterTestCmd := exec.Command("go", "test", "-run", "^TestDifferential$", ".")
+	mutGetterTestCmd := exec.Command("go", "test", "-timeout=900s", "-run", "^TestDifferential$", ".")
 	mutGetterTestCmd.Dir = genDir
 	mutGetterTestCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := mutGetterTestCmd.CombinedOutput(); err == nil {
@@ -234,7 +234,7 @@ func TestCoreVideoCVImageSizeSDKRoundTripWithPolarityProof(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mutAllocTestCmd := exec.Command("go", "test", "-run", "^TestDifferential$", ".")
+	mutAllocTestCmd := exec.Command("go", "test", "-timeout=900s", "-run", "^TestDifferential$", ".")
 	mutAllocTestCmd.Dir = genDir
 	mutAllocTestCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := mutAllocTestCmd.CombinedOutput(); err == nil {

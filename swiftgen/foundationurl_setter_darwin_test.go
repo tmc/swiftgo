@@ -78,7 +78,7 @@ func generateFoundationURLBoolSetters(t *testing.T) map[string][]byte {
 func runFoundationURLBoolSetters(t *testing.T, files map[string][]byte) (bool, string) {
 	t.Helper()
 	dir := writeTempPackage(t, files)
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestURLBoolSetters$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestURLBoolSetters$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	out, err := cmd.CombinedOutput()

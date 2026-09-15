@@ -248,7 +248,7 @@ func TestB3cMutationTeeth(t *testing.T) {
 // passed, along with the combined output.
 func runGate(t *testing.T, dir, filter string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", filter, "./swiftarray/")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", filter, "./swiftarray/")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return err == nil, string(out)

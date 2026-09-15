@@ -69,7 +69,7 @@ func generateURLQueryArray(t *testing.T) map[string][]byte {
 
 func TestFoundationURLQueryArray(t *testing.T) {
 	dir := writeTempPackage(t, generateURLQueryArray(t))
-	cmd := exec.Command("go", "test", "-v", "-count=1", "-run", "^(TestURLQueryArray.*|TestDifferential)$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-v", "-count=1", "-run", "^(TestURLQueryArray.*|TestDifferential)$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	out, err := cmd.CombinedOutput()

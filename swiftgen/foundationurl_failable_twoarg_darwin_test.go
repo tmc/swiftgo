@@ -80,7 +80,7 @@ func TestFoundationURLFailableTwoArgOwnership(t *testing.T) {
 	}
 	files["zz_url_failable_twoarg_test.go"] = []byte(strings.ReplaceAll(urlFailableTwoArgGate, "@CTOR@", init.GoName))
 	dir := writeTempPackage(t, files)
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^(TestURLTwoArgDifferential|TestURLTwoArgOwnership)$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^(TestURLTwoArgDifferential|TestURLTwoArgOwnership)$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()

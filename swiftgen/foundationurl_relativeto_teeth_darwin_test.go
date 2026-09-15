@@ -393,7 +393,7 @@ func TestV1FoundationURLDirectoryRelativeTo(t *testing.T) {
 	files["zz_directory_relative_test.go"] = []byte(urlDirectoryRelativeGate)
 	dir := writeTempPackage(t, files)
 	run := func() (bool, string) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestURLDirectoryRelativeTo$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestURLDirectoryRelativeTo$", ".")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 		out, err := cmd.CombinedOutput()

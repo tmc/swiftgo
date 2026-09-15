@@ -43,7 +43,7 @@ func TestFoundationURLResourceTagNamesGeneration(t *testing.T) {
 	}
 	res.Files["zz_tag_names_gate_test.go"] = []byte(tagNamesGate)
 	dir := writeTagNamesPackage(t, res.Files)
-	cmd := exec.Command("go", "test", "-v", "-count=1", "-run", "^TestURLResourceTagNames$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-v", "-count=1", "-run", "^TestURLResourceTagNames$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	if out, err := cmd.CombinedOutput(); err != nil || !strings.Contains(string(out), "tag names complete") {

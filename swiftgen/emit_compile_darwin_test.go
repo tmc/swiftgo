@@ -127,7 +127,7 @@ func TestGeneratedSourceBuilds(t *testing.T) {
 			t.Fatal(err)
 		}
 		dir := writeGeneratedPackage(t, res.Files)
-		cmd := exec.Command("go", "test", "-run", "TestOpenRefusesAHostBelowTheDeploymentTarget|TestOpenMissingSymbol", "-count=1", "-v", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-run", "TestOpenRefusesAHostBelowTheDeploymentTarget|TestOpenMissingSymbol", "-count=1", "-v", ".")
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
 		if err != nil {

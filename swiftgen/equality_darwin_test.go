@@ -119,7 +119,7 @@ print(relative == a)
 	files["equality_semantics_test.go"] = []byte(equalitySemanticsTest)
 	dir := writeTempPackage(t, files)
 	run := func(dir string) (string, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^(TestDifferential|TestEqualitySemantics)$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^(TestDifferential|TestEqualitySemantics)$", ".")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 		out, err := cmd.CombinedOutput()

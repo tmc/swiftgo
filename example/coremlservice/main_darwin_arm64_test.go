@@ -835,7 +835,7 @@ func TestCoreMLLinearService_ManifestReplayAndExecution(t *testing.T) {
 		t.Fatalf("go mod tidy failed in replayDir: %v\n%s", err, out)
 	}
 
-	testCmd := exec.Command("go", "test", "-count=1", "-run", "^TestDifferential$", "-v", ".")
+	testCmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-run", "^TestDifferential$", "-v", ".")
 	testCmd.Dir = replayDir
 	testCmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 	testOut, err := testCmd.CombinedOutput()

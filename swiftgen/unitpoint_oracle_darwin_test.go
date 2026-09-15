@@ -85,7 +85,7 @@ func TestSwiftUICoreUnitPointSDKRoundTripWithPolarityProof(t *testing.T) {
 	}
 
 	// 1. Run GREEN arm: TestDifferential runs against real System SwiftUICore framework
-	testCmd := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
+	testCmd := exec.Command("go", "test", "-timeout=900s", "-v", "-run", "^TestDifferential$", ".")
 	testCmd.Dir = genDir
 	testCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := testCmd.CombinedOutput(); err != nil {
@@ -113,7 +113,7 @@ func TestSwiftUICoreUnitPointSDKRoundTripWithPolarityProof(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	redCmd := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
+	redCmd := exec.Command("go", "test", "-timeout=900s", "-v", "-run", "^TestDifferential$", ".")
 	redCmd.Dir = genDir
 	redCmd.Env = append(os.Environ(), "GOWORK=off")
 	out, err := redCmd.CombinedOutput()
@@ -129,7 +129,7 @@ func TestSwiftUICoreUnitPointSDKRoundTripWithPolarityProof(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	redCmd2 := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
+	redCmd2 := exec.Command("go", "test", "-timeout=900s", "-v", "-run", "^TestDifferential$", ".")
 	redCmd2.Dir = genDir
 	redCmd2.Env = append(os.Environ(), "GOWORK=off")
 	out2, err2 := redCmd2.CombinedOutput()

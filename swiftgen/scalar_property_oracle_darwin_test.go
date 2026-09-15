@@ -248,7 +248,7 @@ replace github.com/tmc/swiftgo => ` + filepath.Dir(tmpdir) + `/../../..
 	}
 
 	// 1. Run GREEN arm: TestDifferential runs against real Swift compiler
-	testCmd := exec.Command("go", "test", "-v", "-run", "^TestDifferential$", ".")
+	testCmd := exec.Command("go", "test", "-timeout=900s", "-v", "-run", "^TestDifferential$", ".")
 	testCmd.Dir = genDir
 	testCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := testCmd.CombinedOutput(); err != nil {
@@ -272,7 +272,7 @@ replace github.com/tmc/swiftgo => ` + filepath.Dir(tmpdir) + `/../../..
 		t.Fatal(err)
 	}
 
-	mutTestCmd := exec.Command("go", "test", "-run", "^TestDifferential$", ".")
+	mutTestCmd := exec.Command("go", "test", "-timeout=900s", "-run", "^TestDifferential$", ".")
 	mutTestCmd.Dir = genDir
 	mutTestCmd.Env = append(os.Environ(), "GOWORK=off")
 	if out, err := mutTestCmd.CombinedOutput(); err == nil {

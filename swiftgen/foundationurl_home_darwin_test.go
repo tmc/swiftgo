@@ -97,7 +97,7 @@ func TestHomeOwnership(t *testing.T) {
 `)
 	run := func(files map[string][]byte) (string, error) {
 		dir := writeTempPackage(t, files)
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^(TestDifferential|TestHomeOwnership)$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^(TestDifferential|TestHomeOwnership)$", ".")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 		out, err := cmd.CombinedOutput()

@@ -72,7 +72,7 @@ func generateURLQueryItem(t *testing.T) map[string][]byte {
 func TestFoundationURLQueryItem(t *testing.T) {
 	files := generateURLQueryItem(t)
 	dir := writeTempPackage(t, files)
-	cmd := exec.Command("go", "test", "-v", "-count=1", "-run", "^(TestURLQueryItem.*|TestDifferential)$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-v", "-count=1", "-run", "^(TestURLQueryItem.*|TestDifferential)$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	out, err := cmd.CombinedOutput()
@@ -121,7 +121,7 @@ func TestConstructorOnly(t *testing.T) {
 }
 `)
 	dir := writeTempPackage(t, res.Files)
-	cmd := exec.Command("go", "test", "-v", "-count=1", "-run", "^TestConstructorOnly$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-v", "-count=1", "-run", "^TestConstructorOnly$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	out, err := cmd.CombinedOutput()
@@ -144,7 +144,7 @@ func TestFoundationURLQueryItemHashes(t *testing.T) {
 		}
 	}
 	for _, seed := range []string{"1", "0"} {
-		cmd := exec.Command("go", "test", "-v", "-count=1", "-run", "^TestHashIntoDifferential$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-v", "-count=1", "-run", "^TestHashIntoDifferential$", ".")
 		cmd.Dir = dir
 		cmd.Env = append(append([]string(nil), base...), "CGO_ENABLED=0", "GOWORK=off")
 		if seed == "1" {

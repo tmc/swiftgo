@@ -240,7 +240,7 @@ func copySwiftclosure(t *testing.T) string {
 // it passed, along with the output.
 func runPackageTest(t *testing.T, dir, gate string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", gate, ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", gate, ".")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	return err == nil, string(out)

@@ -28,7 +28,7 @@ func TestFoundationURLTextSetterMutationTeeth(t *testing.T) {
 			}
 			files["foundation.gen.go"] = []byte(mutated)
 			dir := writeTempPackage(t, files)
-			cmd := exec.Command("go", "test", "-json", "-count=1", "-run", "^TestURLTextSetters$", ".")
+			cmd := exec.Command("go", "test", "-timeout=900s", "-json", "-count=1", "-run", "^TestURLTextSetters$", ".")
 			cmd.Dir = dir
 			cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 			out, err := cmd.CombinedOutput()

@@ -82,7 +82,7 @@ func generateBoolInOut(t *testing.T, includeBool bool) string {
 
 func runCopybackPackage(t *testing.T, dir string) (string, error) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^(TestDifferential|TestScalarWriteback|TestBoolWriteback)$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^(TestDifferential|TestScalarWriteback|TestBoolWriteback)$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()

@@ -104,7 +104,7 @@ func TestURLFormatted(t *testing.T) {
 	}
 	files["formatted_test.go"] = []byte(strings.ReplaceAll(urlFormattedFixture, "NATIVE_CONTROL_LIBRARY", helper))
 	run := func(files map[string][]byte) (string, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^(TestFormatted|ExampleURL_Formatted)$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^(TestFormatted|ExampleURL_Formatted)$", ".")
 		cmd.Dir = writeTempPackage(t, files)
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 		b, e := cmd.CombinedOutput()

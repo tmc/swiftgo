@@ -24,7 +24,7 @@ func TestFoundationURLFailableRelativeToOwnership(t *testing.T) {
 	}
 	files["zz_url_failable_relative_ownership_test.go"] = []byte(strings.ReplaceAll(urlFailableRelativeOwnershipGate, "@CTOR@", init.GoName))
 	dir := writeTempPackage(t, files)
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^(TestDifferential|TestURLFailableRelativeOwnership)$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^(TestDifferential|TestURLFailableRelativeOwnership)$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()

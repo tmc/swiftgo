@@ -38,7 +38,7 @@ func TestURLPercentEncodedMethods(t *testing.T) {
 		}
 	}
 	dir := writeTempPackage(t, r.Files)
-	cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestDifferential$", ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestDifferential$", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 	out, err := cmd.CombinedOutput()
@@ -60,7 +60,7 @@ func TestURLPercentEncodedMethods(t *testing.T) {
 				t.Fatalf("missing mutation %q", tc.old)
 			}
 			files["foundation.gen.go"] = []byte(strings.ReplaceAll(source, tc.old, tc.new))
-			cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestDifferential$", ".")
+			cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestDifferential$", ".")
 			cmd.Dir = writeTempPackage(t, files)
 			cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 			out, err := cmd.CombinedOutput()

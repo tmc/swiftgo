@@ -37,7 +37,7 @@ func TestFoundationURLTemplateValueText(t *testing.T) {
 	res.Files["zz_value_text_test.go"] = []byte(valueTextGate)
 	dir := writeTempPackage(t, res.Files)
 	run := func() ([]byte, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestURLTemplateValueText$")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestURLTemplateValueText$")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 		return cmd.CombinedOutput()

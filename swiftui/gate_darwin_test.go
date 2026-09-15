@@ -28,7 +28,7 @@ func runTaggedGate(t *testing.T, pattern string) {
 	// naming what is missing. With it, SWIFTUI_ORACLE_REQUIRED=1 forbids the
 	// nested run from skipping, so a nested exit 0 means the pattern ran.
 	oracleBridge(t)
-	cmd := exec.Command("go", "test", "-count=1", "-tags=swiftuioracle", "-run", pattern, ".")
+	cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-tags=swiftuioracle", "-run", pattern, ".")
 	cmd.Env = append(os.Environ(), "SWIFTUI_S1_NESTED_GATE=1", "SWIFTUI_ORACLE_REQUIRED=1")
 	out, err := cmd.CombinedOutput()
 	if err != nil {

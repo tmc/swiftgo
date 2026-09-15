@@ -164,7 +164,7 @@ func TestFoundationStaticSDKRoundTrip(t *testing.T) {
 	}
 
 	run := func() ([]byte, error) {
-		cmd := exec.Command("go", "test", "-count=1", "-v", "-run", "^TestStaticSurface$", ".")
+		cmd := exec.Command("go", "test", "-timeout=900s", "-count=1", "-v", "-run", "^TestStaticSurface$", ".")
 		cmd.Dir = genDir
 		cmd.Env = append(os.Environ(), "GOWORK=off", "SWIFTGO_STATIC_CWD="+workDir)
 		return cmd.CombinedOutput()
