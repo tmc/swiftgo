@@ -52,22 +52,42 @@ the blocked rows each verdict reaches, that path lowers a struct parameter on
 give **79** of the 330 rows a buildable initializer — and 57 of those 79 are
 CreateML.
 
-## The narrowest sound widening unlocks zero rows
+## The narrowest sound widening reaches five rows, none of them Foundation's
 
 A resilient struct parameter lowers, on the wider path, to `*T`: the address
 of storage only Swift can initialize, which the Go side obtains from `T`'s own
 receiver wrapper. That lowering exists, and the receiver path already proves
 its borrowed-address convention on an Optional of the receiver's own type.
 
-Admitting it on the constructor path — a resilient struct parameter, borrowed,
-not `inout`, whose nominal this module builds a receiver for — unlocks
-**0 rows SDK-wide**. Measured, not argued.
+Admitting it on the constructor path — a resilient struct parameter, not
+`inout`, borrowed, whose nominal this module builds a receiver for — reaches
+**5 blocked rows SDK-wide**, and `resilientStructNominals` names all five: 3 on
+`CreateML.MLClassifierMetrics`, whose initializer takes two `MLDataTable`s, and
+1 each on `FoundationModels.Transcript.StructuredSegment` and `...ToolCall`,
+whose initializers take a `GeneratedContent`. **Foundation contributes none of
+them.**
 
-The per-parameter blockers say why. Of the parameters that reach the test at
-all, 129 are refused by the wider path too; 15 name `CreateML.MLCheckpoint`
-and 13 more name twelve other nominals for which no receiver is built; 8 are
-consumed rather than borrowed. There is no parameter in this population whose
-type this generator can construct.
+This corrects a number this lane reported. An earlier throwaway measurement of
+the same counterfactual said 0, and the difference is one clause: it required
+the parameter to be spelled `__shared` literally, where this tree's own
+ownership rule (`paramOwnershipReason`) admits an unspelled convention as well
+and refuses only `__owned`/`consuming`. Under the literal spelling the answer
+is 0 for a reason that has nothing to do with construction. The gate now uses
+the tree's rule, and its failure arm was observed at both values.
+
+`resilientStructShaped` pins what the shape clause alone is worth: **76** of
+the 330 rows already have an initializer whose every refused parameter is a
+resilient struct. Five of those 76 name a nominal this generator can produce a
+value of. That gap, 76 against 5, is this lane's result in one line.
+
+Five is also the whole reach of the widening and not a count of rows that would
+bind: nothing here has passed the mangling module, the symbol probe,
+`initResult`, constructor naming, or the property's own binding.
+
+The other 71 die on the nominal. There is almost no parameter in this
+population whose type this generator can construct; the two that exist —
+`MLDataTable` and `GeneratedContent` — are the two that produce these five
+rows.
 
 ## The lever is constructibility, and it is not this path's
 
@@ -91,8 +111,9 @@ does.
 So the reframing, which is what a reader should leave with: **this population
 is not blocked by parameter shape, it is blocked by parameter
 constructibility.** Widening admitted shapes binds nothing until some argument
-can be produced. A sixth sizing of this as a lowering lever would measure the
-same zero again.
+can be produced: the entire yield of the widening is the two nominals that
+happen to be constructible, and a sixth sizing of this as a lowering lever
+would measure the same five rows in some other framework.
 
 ## How far constructibility actually reaches
 
@@ -124,7 +145,16 @@ property's own binding.
 ## Foundation's blocked rows, by what they want
 
 Pinned in `foundationRows`, because a lever aimed at parity has to be aimed at
-these and not at CreateML.
+these and not at CreateML. The types those rows need are pinned beside them in
+`foundationNeeds`, which is the actionable form: `TimeZone` 34, `Calendar` 31,
+`Locale` 28, `FormatStyleCapitalizationContext` 27, `Calendar.Identifier` 23,
+**`NSError` 21**, `Locale.Language.Components` 8. `NSError` is the largest
+single Foundation type by rows that want it and nothing else — `CocoaError`'s
+14 and `URLError`'s 7 want it alone, so it is the one type here whose
+construction closes a whole cluster. (These are upper bounds like `reach`: a
+row wanting a `Locale` and a `Calendar` appears under both and is unlocked by
+neither alone, which is why the four-type `Date.FormatStyle` rows show up in
+four columns.)
 
 | rows | nominal | what its initializer wants |
 | ---: | --- | --- |
@@ -145,7 +175,9 @@ be reading a tag the library is free to renumber.
 ## What this excludes, explicitly
 
 It excludes every row outside the instance-extension-var population, so it is
-not a count of what receiver construction costs the SDK overall. It does not
+not a count of what receiver construction costs the SDK overall. The
+five-row counterfactual is a reach at the parameter-shape step only and not a
+forecast of bindings. It does not
 measure how many of the 79 wide-unlockable rows would survive mangling, the
 symbol probe, the initializer result and the property's own binding — that
 number is an upper bound and is smaller in reality. It follows the

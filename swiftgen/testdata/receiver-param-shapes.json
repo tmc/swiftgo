@@ -20,6 +20,29 @@
 	"blockedNominals": 108,
 	"depth1Unlocks": 8,
 	"foundationDepth1": {},
+	"foundationNeeds": {
+		"Array (Optional)": 1,
+		"Optional nominal": 43,
+		"existential": 15,
+		"nominal Foundation.Calendar": 31,
+		"nominal Foundation.Calendar.Identifier": 23,
+		"nominal Foundation.Date.FormatString": 4,
+		"nominal Foundation.Date.ISO8601FormatStyle.DateSeparator": 3,
+		"nominal Foundation.Date.ISO8601FormatStyle.DateTimeSeparator": 3,
+		"nominal Foundation.Date.ISO8601FormatStyle.TimeSeparator": 3,
+		"nominal Foundation.Date.ISO8601FormatStyle.TimeZoneSeparator": 3,
+		"nominal Foundation.FormatStyleCapitalizationContext": 27,
+		"nominal Foundation.Locale": 28,
+		"nominal Foundation.Locale.Language.Components": 8,
+		"nominal Foundation.NSError": 21,
+		"nominal Foundation.Notification.Name": 1,
+		"nominal Foundation.PersonNameComponents.FormatStyle.Style": 1,
+		"nominal Foundation.TimeZone": 34,
+		"nominal Foundation.URL": 3,
+		"nominal Foundation.URL.FormatStyle.ComponentDisplayOption": 1,
+		"nominal Foundation.URL.FormatStyle.HostDisplayOption": 1,
+		"nominal Foundation.URLRequest.CachePolicy": 3
+	},
 	"foundationRows": {
 		"Calendar": 23,
 		"CocoaError": 14,
@@ -183,6 +206,13 @@
 		"parameter type nominal _Concurrency.SuspendingClock.Instant": 2,
 		"parameter type nominal sending Module___CoreVideo.CVPixelBuffer": 4
 	},
+	"resilientStructNominals": {
+		"CreateML.MLClassifierMetrics": 3,
+		"FoundationModels.Transcript.StructuredSegment": 1,
+		"FoundationModels.Transcript.ToolCall": 1
+	},
+	"resilientStructShaped": 76,
+	"resilientStructUnlocks": 5,
 	"sdk": "26.5",
 	"unlocks": {
 		"parameter type Array": 4,

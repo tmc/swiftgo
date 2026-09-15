@@ -67,6 +67,34 @@ type paramShapeCensus struct {
 	// Foundation, so these are the rows a lever here would have to move,
 	// and they are pinned rather than written down in prose.
 	FoundationRows map[string]int `json:"foundationRows"`
+	// FoundationNeeds counts, per type a Foundation blocked row's nominal
+	// needs a value of, the rows that reach it. Parity is measured against
+	// Foundation, so this is the actionable form of Reach: it names the
+	// types something would have to be able to produce, and how many rows
+	// follow each one. Like Reach it is an upper bound -- a row wanting two
+	// types appears under both and is unlocked by neither alone.
+	FoundationNeeds map[string]int `json:"foundationNeeds"`
+	// ResilientStructUnlocks is the counterfactual this population has been
+	// re-sized off five times: the blocked rows that would gain a buildable
+	// initializer if the receiver path admitted a resilient struct
+	// parameter that is not inout, is borrowed under this tree's own
+	// ownership rule, and names a nominal this same module builds a
+	// receiver for -- the only source of such a value generated code has.
+	// It is the whole reach of the widening, before mangling, the symbol
+	// probe, initResult, constructor naming, or the property's own binding
+	// have had a say; it is not a count of rows that would bind.
+	ResilientStructUnlocks int `json:"resilientStructUnlocks"`
+	// ResilientStructShaped is the same counterfactual with its
+	// constructibility clause removed: rows with an initializer whose every
+	// refused parameter is a resilient struct, regardless of whether
+	// anything can produce one. The gap between it and
+	// ResilientStructUnlocks is the measurement this lane exists to report.
+	ResilientStructShaped int `json:"resilientStructShaped"`
+	// ResilientStructNominals names those rows, by the nominal whose
+	// receiver was not built, so the pin is an identity and not only a
+	// total. Foundation is absent from it, which is the number parity is
+	// measured against.
+	ResilientStructNominals map[string]int `json:"resilientStructNominals"`
 	// Unlocks counts, per parameter shape, the blocked rows that would
 	// have a buildable initializer if that shape alone were lowered --
 	// some initializer of the nominal whose every refusal is that one
@@ -116,6 +144,12 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		// nominal's constructibility verdict.
 		args     []string
 		argClass []string
+		// argAdmissible reports, per refused parameter, whether the
+		// counterfactual widening would admit it on everything the
+		// hook can see: a resilient struct, borrowed, not inout.
+		// Whether this module builds a receiver for the nominal is
+		// answered after the walk, where that is known.
+		argAdmissible []bool
 	}
 	var seen map[string][]traced
 	var tracing *Generator
@@ -129,6 +163,8 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 				}
 				a := tracing.argumentNominal(p)
 				e.args = append(e.args, a)
+				e.argAdmissible = append(e.argAdmissible,
+					a != "" && !p.InOut && paramOwnershipReason(i, p) == "")
 				switch {
 				case a == "":
 					e.argClass = append(e.argClass, "not a struct parameter")
@@ -144,14 +180,16 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 	defer func() { receiverInitTrace = nil }()
 
 	got := paramShapeCensus{
-		SDK:                 strings.TrimSpace(string(sdkVersion)),
-		Reach:               map[string]int{},
-		Unlocks:             map[string]int{},
-		WideReach:           map[string]int{},
-		WideUnlockTypes:     map[string]int{},
-		FoundationRows:      map[string]int{},
-		ArgConstructibility: map[string]int{},
-		FoundationDepth1:    map[string]int{},
+		SDK:                     strings.TrimSpace(string(sdkVersion)),
+		Reach:                   map[string]int{},
+		Unlocks:                 map[string]int{},
+		WideReach:               map[string]int{},
+		WideUnlockTypes:         map[string]int{},
+		FoundationRows:          map[string]int{},
+		ArgConstructibility:     map[string]int{},
+		FoundationDepth1:        map[string]int{},
+		FoundationNeeds:         map[string]int{},
+		ResilientStructNominals: map[string]int{},
 	}
 	frameworks, tracedInits, admittedInits := 0, 0, 0
 	for _, iface := range interfaces {
@@ -221,7 +259,20 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 			wideReach, wideUnlocked := map[string]bool{}, false
 			wideTypes := map[string]bool{}
 			argClasses, depth1 := map[string]bool{}, false
+			resilient, shaped := false, false
 			for _, e := range entries {
+				if len(e.args) > 0 {
+					allStruct := true
+					for _, a := range e.args {
+						if a == "" {
+							allStruct = false
+						}
+					}
+					shaped = shaped || allStruct
+				}
+				if len(e.args) > 0 && receiverBuiltForAll(built, module, e.args, e.argAdmissible) {
+					resilient = true
+				}
 				allWide := true
 				for _, w := range e.wide {
 					wideReach[w] = true
@@ -260,6 +311,16 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 			}
 			for s := range reach {
 				got.Reach[s]++
+				if module == "Foundation" {
+					got.FoundationNeeds[strings.TrimPrefix(s, "parameter type ")]++
+				}
+			}
+			if shaped {
+				got.ResilientStructShaped++
+			}
+			if resilient {
+				got.ResilientStructUnlocks++
+				got.ResilientStructNominals[module+"."+d.ExtensionNominal]++
 			}
 			for s := range unlocks {
 				got.Unlocks[s]++
@@ -322,13 +383,37 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 	if want.WideUnlocks != got.WideUnlocks {
 		diff = append(diff, fmt.Sprintf("wideUnlocks %d, want %d", got.WideUnlocks, want.WideUnlocks))
 	}
+	if want.ResilientStructUnlocks != got.ResilientStructUnlocks {
+		t.Fatalf(`the resilient-struct widening reaches %d rows, and %s pins %d.
+
+That is a result, not a breakage. This counterfactual admits a resilient struct
+parameter that is not inout, is borrowed, and names a nominal the same module
+builds a receiver for. It stays small because almost no parameter in the blocked
+population names a nominal this generator can construct -- the population is
+held by constructibility, not by parameter shape: %d of the %d blocked rows
+already have an initializer whose every refused parameter is a resilient
+struct, and only these %d name a nominal anything can produce.
+A number that GREW means someone made such a nominal constructible and the
+receiver-construction lever is live again for those rows: size it, then re-pin.
+
+It is not wideUnlocks (%d), which is an upper bound measured at the
+parameter-shape step alone and accounts for none of the mangling module, the
+symbol probe, initResult, constructor naming, or the property's own binding.
+Neither number is a count of rows that would bind.`,
+			got.ResilientStructUnlocks, path, want.ResilientStructUnlocks,
+			got.ResilientStructShaped, got.Blocked, got.ResilientStructUnlocks,
+			got.WideUnlocks)
+	}
+	if want.ResilientStructShaped != got.ResilientStructShaped {
+		diff = append(diff, fmt.Sprintf("resilientStructShaped %d, want %d", got.ResilientStructShaped, want.ResilientStructShaped))
+	}
 	if want.Depth1Unlocks != got.Depth1Unlocks {
 		diff = append(diff, fmt.Sprintf("depth1Unlocks %d, want %d", got.Depth1Unlocks, want.Depth1Unlocks))
 	}
 	for _, pair := range []struct {
 		label     string
 		want, got map[string]int
-	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}, {"argConstructibility", want.ArgConstructibility, got.ArgConstructibility}, {"foundationDepth1", want.FoundationDepth1, got.FoundationDepth1}} {
+	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}, {"argConstructibility", want.ArgConstructibility, got.ArgConstructibility}, {"foundationDepth1", want.FoundationDepth1, got.FoundationDepth1}, {"foundationNeeds", want.FoundationNeeds, got.FoundationNeeds}, {"resilientStructNominals", want.ResilientStructNominals, got.ResilientStructNominals}} {
 		keys := map[string]bool{}
 		for k := range pair.want {
 			keys[k] = true
@@ -349,7 +434,14 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 	}
 	if len(diff) != 0 {
 		encoded, _ := json.MarshalIndent(got, "", "\t")
-		t.Fatalf("%s is stale:\n%s\nre-pin with:\n%s", path, strings.Join(diff, "\n"), encoded)
+		t.Fatalf(`%s is stale:
+%s
+A lane that changes WHICH declarations are refused moves population and blocked
+without anything here regressing -- both have drifted mid-campaign. Re-derive
+rather than merge:
+	SWIFTUI_SIBLING_REPO=... go test ./swiftgen/ -run TestReceiverParamShapeCensus -v
+re-pin with:
+%s`, path, strings.Join(diff, "\n"), encoded)
 	}
 }
 
@@ -381,4 +473,25 @@ func paramShapeGenerator(iface, module string) (Generator, bool) {
 		Typealiases: parsed.Typealiases, Probe: probe, Require: &require,
 		skipSoleMetrics: true,
 	}, true
+}
+
+// receiverBuiltForAll reports whether every refused parameter of one
+// initializer would be admitted by the resilient-struct counterfactual: each
+// one is a resilient struct, borrowed and not inout, naming a nominal this
+// module builds a receiver for -- the only source of such a value the
+// generated code would have. The nominal is matched generously (qualified,
+// module-stripped, and trailing component) because a match makes the
+// counterfactual larger, and this gate's claim is that it is empty.
+func receiverBuiltForAll(built map[string]bool, module string, args []string, admissible []bool) bool {
+	for i, a := range args {
+		if a == "" || !admissible[i] {
+			return false
+		}
+		name := strings.TrimPrefix(strings.TrimSpace(a), "sending ")
+		if !built[name] && !built[strings.TrimPrefix(name, module+".")] &&
+			!built[name[strings.LastIndex(name, ".")+1:]] {
+			return false
+		}
+	}
+	return true
 }
