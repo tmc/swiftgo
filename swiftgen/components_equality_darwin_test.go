@@ -195,13 +195,21 @@ func TestEqualitySemantics(t *testing.T) {
  for _,v:=range []*URLComponents{nil,{},closed,foreign} {if _,err:=h.URLComponentsEquals(v,a);err==nil {t.Fatal("invalid lhs accepted")};if _,err:=h.URLComponentsEquals(a,v);err==nil {t.Fatal("invalid rhs accepted")}}
  // Equality borrows both operands: repeated calls must not accumulate allocations.
  b:=makeValue("http://a/heap-backed-path-long-enough-to-allocate")
- exercise:=func()error {return swiftruntime.WithAutoreleasePool(func()error {for i:=0;i<256;i++ {if _,err:=h.URLComponentsEquals(a,b);err!=nil{return err}};return nil})}
- if err:=exercise();err!=nil {t.Fatal(err)}
- before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
- if err:=exercise();err!=nil {t.Fatal(err)}
- after,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
- t.Logf("equality borrowed-call live blocks: %d",after-before)
- if after-before>16 {t.Fatalf("equality ownership leak: %d",after-before)}
+ // Measured through swiftgen.Balance rather than a raw LiveBlocks delta.
+ // LiveBlocks is the whole default malloc zone, so one window of 256 calls
+ // compared against a threshold of 16 cannot tell a borrowed call from an
+ // ambient allocation. It was also never shown to be able to fail: every
+ // mutation arm in the parent gate is a refusal arm, so no arm has ever driven
+ // this number above zero. Balance supplies the control that was missing --
+ // the leaking loop retains one operand per cycle, and Balance fatals if a
+ // leak of that size is invisible -- and then judges the balanced direction on
+ // the floor over eight windows.
+ balanced:=func(n int){if err:=swiftruntime.WithAutoreleasePool(func()error {for i:=0;i<n;i++ {if _,err:=h.URLComponentsEquals(a,b);err!=nil{return err}};return nil});err!=nil {t.Fatal(err)}}
+ var leaked []*URLComponents
+ leaking:=func(n int){for i:=0;i<n;i++ {v:=makeValue("http://a/heap-backed-path-long-enough-to-allocate");if _,err:=h.URLComponentsEquals(a,v);err!=nil {t.Fatal(err)};leaked=append(leaked,v)}}
+ swiftgen.Balance(t,2048,balanced,leaking)
+ if len(leaked)!=2048 {t.Fatalf("equality leak calibration retained %d values, want 2048: Balance did not run the loops it was given",len(leaked))}
+ t.Logf("equality borrowed-call balance: windows=8 cycles=2048 calibration values retained=%d",len(leaked))
  if _,err:=a.String();err!=nil {t.Fatal("lhs consumed",err)};if _,err:=b.String();err!=nil {t.Fatal("rhs consumed",err)}
  h.Close();if _,err:=h.URLComponentsEquals(a,a);err==nil {t.Fatal("closed library accepted")}
 }
