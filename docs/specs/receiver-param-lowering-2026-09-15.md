@@ -266,13 +266,36 @@ away on two initializers appears under both):
 | 3 | `Foundation.URLRequest.CachePolicy` |
 | 1 | `Foundation.PersonNameComponents.FormatStyle.Style` |
 
-Two of those are not levers. `Calendar.Identifier` is not `@frozen`; reading
+**Four of the six are not levers, and the worklist is one type.** Applying the
+declared-not-merely-mentioned check from
+`docs/specs/nserror-construction-lever-2026-09-15.md` to each blocker in turn:
+
+| rows | blocking type | status |
+| ---: | --- | --- |
+| 23 | `Calendar.Identifier` | closed: not `@frozen`, its tag is not ABI |
+| 21 | `NSError` | closed: 0 declarations over 147 interfaces (a2432dad) |
+| 15 | `any Swift.Decoder` | not a lever: means implementing a Swift `Decoder` |
+| 8 | `Locale.Language.Components` | **live** |
+| 3 | `URLRequest.CachePolicy` | closed: a typealias to `NSURLRequest.CachePolicy`, declared in no swiftinterface |
+| 1 | `PersonNameComponents.FormatStyle.Style` | closed: `public enum Style : Swift.Int` with no `@frozen` |
+
+`Locale.Language.Components` is the one that survives. It is declared, and its
+initializer is real: `init(languageCode: Locale.LanguageCode? = nil, script:
+Locale.Script? = nil, region: Locale.Region? = nil)`. Every argument is an
+Optional of a nominal and every argument has a default, so the 8 rows turn on a
+question this census does not answer — whether this tree can lower an Optional
+nominal, or call an initializer through its defaults. That is the Foundation
+worklist: **8 rows, one type, two possible doors.**
+
+The `CachePolicy` and `Style` rows were checked by grepping the 147 interfaces
+for the declaration, not by a full declaration census like the NSError one;
+cite that difference if either is re-proposed.
+
+Two of the six are closed for reasons worth restating. `Calendar.Identifier` is not `@frozen`; reading
 its tag passes today's differential and breaks on an OS renumbering. `any
 Swift.Decoder` is the `Decodable` initializer, and reaching it means
 implementing a Swift `Decoder` — 6 of the 62 rows are one argument away *only*
-through that door. Excluding both leaves **33 rows** behind four types:
-`NSError` 21, `Locale.Language.Components` 8, `URLRequest.CachePolicy` 3,
-`PersonNameComponents.FormatStyle.Style` 1.
+through that door. Excluding every closed door leaves **8 rows** behind one type.
 
 ## What holds `TimeZone`, `Calendar` and `Locale`
 
