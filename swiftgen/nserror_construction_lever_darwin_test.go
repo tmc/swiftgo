@@ -377,3 +377,116 @@ func nsErrorGenerator(iface, module string) (Generator, bool) {
 		skipSoleMetrics: true,
 	}, true
 }
+
+// TestNSErrorRefusalIsDerivedNotDefaulted asks whether the refusal of an
+// NSError parameter is produced by something that examined NSError, or is a
+// fall-through label that would say the same for any spelling.
+//
+// The question is not rhetorical. This campaign's largest single refusal, 576
+// rows, turned out to be a classifier DEFAULT written before anything was
+// looked at, naming a mechanism that refused exactly zero rows. Before "NSError
+// is refused" is accepted as a cause, the refusal has to be shown to move when
+// a fact about the type moves.
+//
+// The probe is an A/B over spellings against Foundation's own generator, with
+// each arm's own control:
+//
+//   - Foundation.CocoaError and Foundation.URL are declared structs in the
+//     module being generated;
+//   - Foundation.NSError is declared nowhere;
+//   - Foundation.NoSuchTypeZZ is a spelling of nothing at all.
+//
+// A path whose answer is the same for all four examined none of them.
+func TestNSErrorRefusalIsDerivedNotDefaulted(t *testing.T) {
+	interfaces := nsErrorInterfaces(t)
+	var foundation string
+	for _, iface := range interfaces {
+		if strings.Contains(iface, "/Foundation.framework/") {
+			foundation = iface
+		}
+	}
+	if foundation == "" {
+		fixture.SkipOrFail(t, "no Foundation interface among the %d found", len(interfaces))
+	}
+	g, ok := nsErrorGenerator(foundation, "Foundation")
+	if !ok {
+		fixture.SkipOrFail(t, "building a generator for %s", foundation)
+	}
+
+	spellings := []string{
+		"Foundation.CocoaError",
+		"Foundation.URL",
+		nsErrorSpelling,
+		"Foundation.NoSuchTypeZZ",
+		"Swift.Int",
+	}
+	wide := map[string]string{}
+	narrow := map[string]string{}
+	for _, s := range spellings {
+		p := swiftinterface.Param{Type: s, Ownership: "__shared"}
+		shp, why := g.paramShapeOf(p)
+		if why == "" {
+			why = "lowered: " + shapeKindName(shp.kind)
+		}
+		wide[s] = why
+		if _, nw := g.receiverParamWhy("CocoaError", 0, p); nw == "" {
+			narrow[s] = "lowered"
+		} else {
+			narrow[s] = nw
+		}
+		// Both paths interpolate the spelling into the message, so two
+		// answers that differ only there are the SAME answer. Comparing
+		// them raw reports a difference that is only the type's own
+		// name, which is how this probe first read the NSError arm.
+		wide[s] = strings.ReplaceAll(wide[s], s, "<T>")
+		narrow[s] = strings.ReplaceAll(narrow[s], s, "<T>")
+		t.Logf("%-28s wide=%q receiver=%q", s, wide[s], narrow[s])
+	}
+
+	if len(wide) != len(spellings) {
+		t.Fatalf("probed %d spellings and recorded %d answers", len(spellings), len(wide))
+	}
+	// Vacuity: the probe must be able to produce a lowering at all, or
+	// "everything is refused" would be true of a broken generator.
+	if narrow["Swift.Int"] != "lowered" {
+		t.Fatalf("the receiver path refused Swift.Int (%q); this generator is not working and no answer below means anything",
+			narrow["Swift.Int"])
+	}
+
+	// The wide path is the one that consults the declaration table. If it
+	// answers a declared struct and an undeclared class identically, it
+	// examined neither and its reason is a label rather than a cause.
+	if wide["Foundation.CocoaError"] == wide[nsErrorSpelling] {
+		t.Errorf("the wider parameter path gives a declared struct and %s the same answer %q; "+
+			"the refusal is not derived from anything about the type",
+			nsErrorSpelling, wide[nsErrorSpelling])
+	}
+	// It is sensitive to declaredness and to nothing finer. Modulo the
+	// interpolated name, NSError draws the same fall-through as a spelling
+	// of a type that does not exist: the path has no NSError-specific
+	// finding, it simply never saw a declaration. That is a true answer and
+	// not a false default -- the 576-row failure was a reason naming a
+	// mechanism that refused nothing -- but it names no mechanism, so it
+	// cannot be cited as a cause beyond "undeclared".
+	if wide[nsErrorSpelling] != wide["Foundation.NoSuchTypeZZ"] {
+		t.Errorf("%s draws %q and a spelling of nothing draws %q; the path has gained a finding "+
+			"specific to NSError and the verdict must be re-read",
+			nsErrorSpelling, wide[nsErrorSpelling], wide["Foundation.NoSuchTypeZZ"])
+	}
+	// The receiver path is a closed table of scalar spellings:
+	// receiverParamType consults no declaration at all. It refuses
+	// Foundation.URL -- a type this tree builds a receiver for and can
+	// construct -- with the same answer it gives NSError. This is why
+	// producing an NSError would not be enough: the parameter needs a
+	// nominal lowering on the receiver path before it needs a value.
+	if narrow["Foundation.URL"] != narrow[nsErrorSpelling] {
+		t.Errorf("the receiver parameter path answers Foundation.URL %q and %s %q; "+
+			"they were the same answer when the 21 rows were sized",
+			narrow["Foundation.URL"], nsErrorSpelling, narrow[nsErrorSpelling])
+	}
+
+	if narrow["Foundation.URL"] == "lowered" {
+		t.Errorf("the receiver parameter path now lowers Foundation.URL; it admitted only scalars and String "+
+			"when the 21 %s rows were sized, and they must be re-derived", nsErrorSpelling)
+	}
+}
