@@ -1,0 +1,18 @@
+{
+	"buckets": {
+		"every initializer of the receiver group refused": 185,
+		"no receiver group for the nominal": 159,
+		"receiver built; property refused: property of a local extension; only a get-only description or debugDescription String getter is measured on one": 17,
+		"receiver built; property refused: property of an extension; the accessor mangler carries one module": 35,
+		"receiver built; property refused: unsupported property type": 60,
+		"receiver group has no bindable initializer": 118,
+		"receiver group's metadata accessor does not resolve": 2
+	},
+	"population": 576,
+	"sdk": "26.5",
+	"symbols": {
+		"getter mangled and resolves": 400,
+		"getter mangled, resolves under no nominal kind": 113,
+		"getter not mangled under any nominal kind": 63
+	}
+}
