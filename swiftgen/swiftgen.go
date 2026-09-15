@@ -705,6 +705,10 @@ func (r ReceiverBinding) primaryConstructor() string {
 type MethodBinding struct {
 	// URLResourceKeys selects the qualified Foundation Set argument route.
 	URLResourceKeys bool
+	// URLResourceKey selects the qualified Foundation single-key argument
+	// route, where one bare Foundation.URLResourceKey travels as one word
+	// rather than as a Set of them.
+	URLResourceKey bool
 	// URLComponentsURL selects the qualified URLComponents.url(relativeTo:) route.
 	URLComponentsURL bool
 	// GoName is the Go method name. It is unique within the receiver, which

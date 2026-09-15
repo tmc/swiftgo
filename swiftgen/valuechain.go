@@ -261,6 +261,9 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 	if m, ok := g.urlResourceValuesMethodBinding(d, gr, goName); ok {
 		return m, true
 	}
+	if m, ok := g.urlResourceKeySingleMethodBinding(d, gr, goName); ok {
+		return m, true
+	}
 	if m, ok := g.urlComponentsURLMethodBinding(d, gr, goName); ok {
 		return m, true
 	}
@@ -831,6 +834,10 @@ func ownedPropertiesUse(res *Result, types ...string) bool {
 func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver ReceiverBinding, method MethodBinding, self string) {
 	if method.URLResourceKeys {
 		g.emitURLResourceValuesMethod(b, receiver, method, self)
+		return
+	}
+	if method.URLResourceKey {
+		g.emitURLResourceKeySingleMethod(b, receiver, method, self)
 		return
 	}
 	if method.URLComponentsURL {

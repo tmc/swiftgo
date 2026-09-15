@@ -963,6 +963,13 @@ var mutationManifest = []manifestEntry{
 		anchor: "swiftcall.Result{}, func([]swiftcall.Arg) error { return nil }(args)"},
 	{name: "inout self pointed at another live value's storage", test: "TestFoundationURLInOutSelfWriteBack", gate: "TestInOutSelfWriteBack", nullControl: "TestFoundationURLInOutSelfWriteBack",
 		anchor: "inOutSelfForeignStorage, 0, args)"},
+	// TestFoundationURLRemoveCachedResourceValue (foundationurlresourcekey_single_teeth_darwin_test.go)
+	{name: "the flushing call never made", test: "TestFoundationURLRemoveCachedResourceValue", gate: "TestRemoveCachedResourceValue", nullControl: "TestFoundationURLRemoveCachedResourceValue",
+		anchor: "func(uintptr) error { return nil }(k.Word())"},
+	{name: "self pointed at another live value's storage", test: "TestFoundationURLRemoveCachedResourceValue", gate: "TestRemoveCachedResourceValue", nullControl: "TestFoundationURLRemoveCachedResourceValue",
+		anchor: "removeCachedForeignStorage, 0, []swiftcall.Arg{"},
+	{name: "the caller's key ignored for a fixed one", test: "TestFoundationURLRemoveCachedResourceValue", gate: "TestRemoveCachedResourceValue", nullControl: "TestFoundationURLRemoveCachedResourceValue",
+		anchor: "swifthashed.NewURLResourceKey(\"NSURLFileSizeKey\")"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child
