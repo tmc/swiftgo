@@ -1,0 +1,562 @@
+[
+	{
+		"framework": "AppIntents",
+		"identity": "AppIntents.FileEntityIdentifier.draftIdentifier.getter",
+		"nominal": "FileEntityIdentifier",
+		"scope": "body",
+		"goName": "DraftIdentifier",
+		"result": "Swift.String?",
+		"getter": "$s10AppIntents20FileEntityIdentifierV05draftE0SSSgvg",
+		"inits": 1
+	},
+	{
+		"framework": "AppIntents",
+		"identity": "AppIntents.FileEntityIdentifier.hashValue.getter",
+		"nominal": "FileEntityIdentifier",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10AppIntents20FileEntityIdentifierV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "AppIntents",
+		"identity": "AppIntents.FileEntityIdentifier.isDraft.getter",
+		"nominal": "FileEntityIdentifier",
+		"scope": "body",
+		"goName": "IsDraft",
+		"result": "Swift.Bool",
+		"getter": "$s10AppIntents20FileEntityIdentifierV7isDraftSbvg",
+		"inits": 1
+	},
+	{
+		"framework": "Charts",
+		"identity": "Charts.Chart3DPose.hashValue.getter",
+		"nominal": "Chart3DPose",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s6Charts11Chart3DPoseV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "CoreML",
+		"identity": "CoreML.MLComputePolicy.hashValue.getter",
+		"nominal": "MLComputePolicy",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s6CoreML15MLComputePolicyV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "CoreML",
+		"identity": "CoreML.ext:MLComputePolicy.description.getter",
+		"nominal": "MLComputePolicy",
+		"scope": "extension",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s6CoreML15MLComputePolicyV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "CreateML",
+		"identity": "CreateML.MLTrainingSessionParameters.checkpointInterval.getter",
+		"nominal": "MLTrainingSessionParameters",
+		"scope": "body",
+		"goName": "CheckpointInterval",
+		"result": "Swift.Int",
+		"getter": "$s8CreateML27MLTrainingSessionParametersV18checkpointIntervalSivg",
+		"inits": 1
+	},
+	{
+		"framework": "CreateML",
+		"identity": "CreateML.MLTrainingSessionParameters.iterations.getter",
+		"nominal": "MLTrainingSessionParameters",
+		"scope": "body",
+		"goName": "Iterations",
+		"result": "Swift.Int",
+		"getter": "$s8CreateML27MLTrainingSessionParametersV10iterationsSivg",
+		"inits": 1
+	},
+	{
+		"framework": "CreateML",
+		"identity": "CreateML.MLTrainingSessionParameters.reportInterval.getter",
+		"nominal": "MLTrainingSessionParameters",
+		"scope": "body",
+		"goName": "ReportInterval",
+		"result": "Swift.Int",
+		"getter": "$s8CreateML27MLTrainingSessionParametersV14reportIntervalSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.AttributeScopes.FoundationAttributes.LocalizedNumberFormatAttribute.Value.hashValue.getter",
+		"nominal": "AttributeScopes.FoundationAttributes.LocalizedNumberFormatAttribute.Value",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation15AttributeScopesO0A10AttributesV021LocalizedNumberFormatB0O5ValueV04hashH0Sivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Calendar.firstWeekday.getter,setter",
+		"nominal": "Calendar",
+		"scope": "body",
+		"goName": "FirstWeekday",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation8CalendarV12firstWeekdaySivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Calendar.hashValue.getter",
+		"nominal": "Calendar",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation8CalendarV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Calendar.minimumDaysInFirstWeek.getter,setter",
+		"nominal": "Calendar",
+		"scope": "body",
+		"goName": "MinimumDaysInFirstWeek",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation8CalendarV22minimumDaysInFirstWeekSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.CurrencyFormatStyleConfiguration.Presentation.hashValue.getter",
+		"nominal": "CurrencyFormatStyleConfiguration.Presentation",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.hashValue.getter",
+		"nominal": "CurrencyFormatStyleConfiguration.SignDisplayStrategy",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Date.ComponentsFormatStyle.Field.hashValue.getter",
+		"nominal": "Date.ComponentsFormatStyle.Field",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation4DateV21ComponentsFormatStyleV5FieldV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Date.ComponentsFormatStyle.Style.hashValue.getter",
+		"nominal": "Date.ComponentsFormatStyle.Style",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation4DateV21ComponentsFormatStyleV0E0V9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Date.RelativeFormatStyle.Presentation.hashValue.getter",
+		"nominal": "Date.RelativeFormatStyle.Presentation",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation4DateV19RelativeFormatStyleV12PresentationV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Date.RelativeFormatStyle.UnitsStyle.hashValue.getter",
+		"nominal": "Date.RelativeFormatStyle.UnitsStyle",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation4DateV19RelativeFormatStyleV05UnitsE0V9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.DescriptiveNumberFormatConfiguration.Presentation.hashValue.getter",
+		"nominal": "DescriptiveNumberFormatConfiguration.Presentation",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.FormatStyleCapitalizationContext.hashValue.getter",
+		"nominal": "FormatStyleCapitalizationContext",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation32FormatStyleCapitalizationContextV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Locale.Language.hashValue.getter",
+		"nominal": "Locale.Language",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation6LocaleV8LanguageV9hashValueSivg",
+		"inits": 3
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Locale.Region.Category.debugDescription.getter",
+		"nominal": "Locale.Region.Category",
+		"scope": "body",
+		"goName": "DebugDescription",
+		"result": "Swift.String",
+		"getter": "$s10Foundation6LocaleV6RegionV8CategoryV16debugDescriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.Locale.Region.Category.hashValue.getter",
+		"nominal": "Locale.Region.Category",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation6LocaleV6RegionV8CategoryV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.description.getter",
+		"nominal": "NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.hashValue.getter",
+		"nominal": "NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.Grouping.description.getter",
+		"nominal": "NumberFormatStyleConfiguration.Grouping",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO8GroupingV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.Grouping.hashValue.getter",
+		"nominal": "NumberFormatStyleConfiguration.Grouping",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO8GroupingV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.Notation.description.getter",
+		"nominal": "NumberFormatStyleConfiguration.Notation",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO8NotationV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.Notation.hashValue.getter",
+		"nominal": "NumberFormatStyleConfiguration.Notation",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO8NotationV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.description.getter",
+		"nominal": "NumberFormatStyleConfiguration.SignDisplayStrategy",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.hashValue.getter",
+		"nominal": "NumberFormatStyleConfiguration.SignDisplayStrategy",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.description.getter",
+		"nominal": "URL.FormatStyle.ComponentDisplayOption",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.hashValue.getter",
+		"nominal": "URL.FormatStyle.ComponentDisplayOption",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.URL.FormatStyle.HostDisplayOption.description.getter",
+		"nominal": "URL.FormatStyle.HostDisplayOption",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.URL.FormatStyle.HostDisplayOption.hashValue.getter",
+		"nominal": "URL.FormatStyle.HostDisplayOption",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.ext:Calendar.debugDescription.getter",
+		"nominal": "Calendar",
+		"scope": "extension",
+		"goName": "DebugDescription",
+		"result": "Swift.String",
+		"getter": "$s10Foundation8CalendarV16debugDescriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
+		"identity": "Foundation.ext:Calendar.description.getter",
+		"nominal": "Calendar",
+		"scope": "extension",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s10Foundation8CalendarV11descriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "FoundationModels",
+		"identity": "FoundationModels.GenerationSchema.debugDescription.getter",
+		"nominal": "GenerationSchema",
+		"scope": "body",
+		"goName": "DebugDescription",
+		"result": "Swift.String",
+		"getter": "$s16FoundationModels16GenerationSchemaV16debugDescriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "ImagePlayground",
+		"identity": "ImagePlayground.ImagePlaygroundStyle.hashValue.getter",
+		"nominal": "ImagePlaygroundStyle",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s15ImagePlayground0aB5StyleV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "ImagePlayground",
+		"identity": "ImagePlayground.ImagePlaygroundStyle.id.getter",
+		"nominal": "ImagePlaygroundStyle",
+		"scope": "body",
+		"goName": "Id",
+		"result": "Swift.String",
+		"getter": "$s15ImagePlayground0aB5StyleV2idSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Network",
+		"identity": "Network.NWEndpoint.Port.debugDescription.getter",
+		"nominal": "NWEndpoint.Port",
+		"scope": "body",
+		"goName": "DebugDescription",
+		"result": "Swift.String",
+		"getter": "$s7Network10NWEndpointO4PortV16debugDescriptionSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "PermissionKit",
+		"identity": "PermissionKit.PermissionChoice.hashValue.getter",
+		"nominal": "PermissionChoice",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s13PermissionKit0A6ChoiceV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "PermissionKit",
+		"identity": "PermissionKit.PermissionChoice.id.getter",
+		"nominal": "PermissionChoice",
+		"scope": "body",
+		"goName": "Id",
+		"result": "Swift.String",
+		"getter": "$s13PermissionKit0A6ChoiceV2idSSvg",
+		"inits": 1
+	},
+	{
+		"framework": "Speech",
+		"identity": "Speech.DictationTranscriber.Preset.hashValue.getter",
+		"nominal": "DictationTranscriber.Preset",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s6Speech20DictationTranscriberC6PresetV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Speech",
+		"identity": "Speech.SpeechTranscriber.Preset.hashValue.getter",
+		"nominal": "SpeechTranscriber.Preset",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s6Speech0A11TranscriberC6PresetV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "SwiftUICore",
+		"identity": "SwiftUICore.Text.LineStyle.hashValue.getter",
+		"nominal": "Text.LineStyle",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s7SwiftUI4TextV9LineStyleV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "TipKit",
+		"identity": "TipKit.Tips.DonationTimeRange.hashValue.getter",
+		"nominal": "Tips.DonationTimeRange",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s6TipKit4TipsO17DonationTimeRangeV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedPoint.description.getter",
+		"nominal": "NormalizedPoint",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s6Vision15NormalizedPointV11descriptionSSvg",
+		"inits": 4
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedPoint.hashValue.getter",
+		"nominal": "NormalizedPoint",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s6Vision15NormalizedPointV9hashValueSivg",
+		"inits": 4
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedPoint.x.getter",
+		"nominal": "NormalizedPoint",
+		"scope": "body",
+		"goName": "X",
+		"result": "CoreFoundation.CGFloat",
+		"getter": "$s6Vision15NormalizedPointV1x12CoreGraphics7CGFloatVvg",
+		"inits": 4
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedPoint.y.getter",
+		"nominal": "NormalizedPoint",
+		"scope": "body",
+		"goName": "Y",
+		"result": "CoreFoundation.CGFloat",
+		"getter": "$s6Vision15NormalizedPointV1y12CoreGraphics7CGFloatVvg",
+		"inits": 4
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedRect.description.getter",
+		"nominal": "NormalizedRect",
+		"scope": "body",
+		"goName": "Description",
+		"result": "Swift.String",
+		"getter": "$s6Vision14NormalizedRectV11descriptionSSvg",
+		"inits": 4
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedRect.hashValue.getter",
+		"nominal": "NormalizedRect",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s6Vision14NormalizedRectV9hashValueSivg",
+		"inits": 4
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedRect.height.getter",
+		"nominal": "NormalizedRect",
+		"scope": "body",
+		"goName": "Height",
+		"result": "CoreFoundation.CGFloat",
+		"getter": "$s6Vision14NormalizedRectV6height12CoreGraphics7CGFloatVvg",
+		"inits": 4
+	},
+	{
+		"framework": "Vision",
+		"identity": "Vision.NormalizedRect.width.getter",
+		"nominal": "NormalizedRect",
+		"scope": "body",
+		"goName": "Width",
+		"result": "CoreFoundation.CGFloat",
+		"getter": "$s6Vision14NormalizedRectV5width12CoreGraphics7CGFloatVvg",
+		"inits": 4
+	}
+]

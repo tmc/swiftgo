@@ -531,15 +531,28 @@ var ownedValueReservedNames = map[string]bool{"Size": true, "StorageBytes": true
 // the same call a receiver setter makes, but no differential here writes
 // through one, so HasSetter is cleared rather than trusted.
 func (g *Generator) ownedValueProperties(v OwnedValue) []PropertyBinding {
-	gr := g.initlessGroups[v.TypeName]
-	// These two resilient nested option types have no usable instance
-	// initializer, but Foundation exposes measured static factories whose
-	// results are already owned values. Reuse the same getter path for those
-	// values only. Keeping the allowlist here is deliberate: a refused
-	// initializer must not generally turn an arbitrary unwrapped group into
-	// an owned receiver.
-	if gr == nil && (v.TypeName == "URL.FormatStyle.ComponentDisplayOption" || v.TypeName == "URL.FormatStyle.HostDisplayOption") {
-		gr = g.unwrappedGroups[v.TypeName]
+	gr, initless := g.initlessGroups[v.TypeName], true
+	if gr == nil {
+		// A receiver does not have to come from an initializer. A group
+		// whose initializers the receiver path REFUSED holds the same
+		// members as an init-less one, and the call a getter makes on
+		// this value is the same either way: the address of storage
+		// this package owns in the self register, the getter symbol
+		// from swiftmangle.MangleAccessor, the answer in x0 (and x1 for
+		// a String). None of the six refusals that leave a group
+		// unwrapped -- refused initializer parameters, an unread
+		// mangling module, an unmangled or unresolved initializer
+		// symbol, a refused initializer result, an unresolved metadata
+		// accessor -- says anything about a getter, and the two the
+		// type itself could fail, the mangling module and the metadata
+		// accessor, [Generator.ownedValueFor] recomputes and refuses on
+		// its own before this is reached.
+		//
+		// This was a two-name allowlist. What replaces it is not a
+		// wider allowlist but [ownedValueResultMeasured], below: the
+		// bound that was found to matter is on the RESULT TYPE, not on
+		// the group.
+		gr, initless = g.unwrappedGroups[v.TypeName], false
 	}
 	if gr == nil {
 		return nil
@@ -548,6 +561,9 @@ func (g *Generator) ownedValueProperties(v OwnedValue) []PropertyBinding {
 	seen := make(map[string]bool)
 	for _, d := range gr.properties {
 		if g.ownedValuePropertyRefusal(d) != "" {
+			continue
+		}
+		if !initless && len(d.Results) == 1 && !g.ownedValueResultMeasured(d.Results[0]) {
 			continue
 		}
 		pb, ok := g.propertyBinding(d, gr.kind, gr.isClass)
@@ -560,6 +576,52 @@ func (g *Generator) ownedValueProperties(v OwnedValue) []PropertyBinding {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
 	return out
+}
+
+// ownedValueResultMeasured reports whether a getter result type is one that
+// BOTH routes deciding this declaration admit: [propertyGoTypeSupported],
+// which binds the getter, and the property arm of the refusal walk, which
+// names the row when nothing binds it.
+//
+// The two sets are not the same, and the gap is the one thing found to make
+// an unwrapped group unsafe to reach. propertyGoTypeSupported admits every
+// integer width -- int8 through uint -- while the refusal walk admits int,
+// int64, the two floats, string, bool, the lowered Optionals, [Swift.String]
+// and an enum. Three SDK rows sit in the gap: DataDetector.MatchType.rawValue
+// and AnchoringComponent.Target.Classification.rawValue answer Swift.UInt64,
+// AnimationFillMode.rawValue answers Swift.Int8. Reaching their groups emits
+// a getter symbol into the generated file AND leaves the declaration in the
+// refusal ledger saying no accessor symbol is mangled or called, because
+// [Generator.acceptOwnedValueProperties] promotes only a row the refusal walk
+// left under one of its two blanket strings, and "unsupported property type"
+// is neither. [TestOwnedValueGetterNotReportedRefused] is the gate; it was
+// observed failing with exactly those three rows before this predicate.
+//
+// The narrow set is stated here rather than shared with the refusal walk
+// because that walk's strings and structure are not this file's to change.
+// Nothing here keys on a refusal string: the predicate is a type set and the
+// gate that holds it compares emitted symbols against the ledger, whatever
+// the ledger says.
+//
+// It is asked only on the unwrapped path. An init-less group's getters are
+// the population this path was built for and no row of it is in the gap;
+// asking there could only take a binding away.
+func (g *Generator) ownedValueResultMeasured(spelling string) bool {
+	if _, isEnum := g.propertyEnumShape(spelling); isEnum {
+		return true
+	}
+	goResult, ok := propertyGoType(spelling)
+	if !ok {
+		return false
+	}
+	switch goResult {
+	case "int", "int64", "string", "bool", "float64", "float32",
+		"OptionalInt", "OptionalInt64", "OptionalUint64",
+		"OptionalString", "OptionalBool",
+		"OptionalFloat64", "OptionalFloat32", "[]string":
+		return true
+	}
+	return false
 }
 
 // ownedValuePropertyRefusal names why a member of an init-less struct is not
@@ -587,16 +649,26 @@ func (g *Generator) ownedValueRefusal(d *swiftinterface.Decl) string {
 	if hasSetter {
 		return "owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter"
 	}
-	// Before this the census read "the getter did not bind" for 19 rows,
-	// a sentence that named no cause. Two causes are told apart here: a
-	// parent that declares an initializer (so ownedValueProperties never
-	// read its group, which is kept only for an init-less struct), and a
-	// getter propertyBinding itself refused, for the reason it gives.
+	// The parent's group is looked up on both paths [Generator.ownedValueProperties]
+	// reads: init-less first, then unwrapped. What stood here answered a
+	// blanket string for the unwrapped half, under a sentence saying the
+	// parent "declares N initializer(s) the receiver path refused, and only
+	// an init-less struct's getters are read on an owned value". Its second
+	// clause is false now -- an unwrapped group's getters ARE read -- so a
+	// refused initializer is not why any of these rows failed to bind, and
+	// the sentence named the wrong cause on every row it printed.
+	//
+	// propertyBindingRefusal does know the cause, and it is the same routine
+	// the init-less half already answers from. Asking it on both halves was
+	// measured: SDK-wide it moves 23 rows off the blanket string, 21 whose
+	// parent is a local extension on which only a get-only description or
+	// debugDescription String getter is measured and 2 whose property is
+	// typed Spatial.Angle2D.
 	gr := g.initlessGroups[receiverMemberOf(d)]
 	if gr == nil {
-		if u := g.unwrappedGroups[receiverMemberOf(d)]; u != nil && len(u.inits) > 0 {
-			return fmt.Sprintf("owned value property: the parent declares %d initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value", len(u.inits))
-		}
+		gr = g.unwrappedGroups[receiverMemberOf(d)]
+	}
+	if gr == nil {
 		return "owned value property: the getter did not bind"
 	}
 	pb, why := g.propertyBindingRefusal(d, gr.kind, gr.isClass)

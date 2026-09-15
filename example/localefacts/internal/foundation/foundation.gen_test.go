@@ -9337,6 +9337,14 @@ func TestDifferential(t *testing.T) {
 				return swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName()
 			},
 		},
+		{Name: "current.debugDescription", Swift: "Foundation.Calendar.current.debugDescription", Go: func() string { return swiftVerifyCalendarCurrentDebugDescription() }},
+		{Name: "current.description", Swift: "Foundation.Calendar.current.description", Go: func() string { return swiftVerifyCalendarCurrentDescription() }},
+		{Name: "current.firstWeekday", Swift: "Foundation.Calendar.current.firstWeekday", Go: func() string { return swiftVerifyCalendarCurrentFirstWeekday() }},
+		{Name: "current.minimumDaysInFirstWeek", Swift: "Foundation.Calendar.current.minimumDaysInFirstWeek", Go: func() string { return swiftVerifyCalendarCurrentMinimumDaysInFirstWeek() }},
+		{Name: "autoupdatingCurrent.debugDescription", Swift: "Foundation.Calendar.autoupdatingCurrent.debugDescription", Go: func() string { return swiftVerifyCalendarAutoupdatingCurrentDebugDescription() }},
+		{Name: "autoupdatingCurrent.description", Swift: "Foundation.Calendar.autoupdatingCurrent.description", Go: func() string { return swiftVerifyCalendarAutoupdatingCurrentDescription() }},
+		{Name: "autoupdatingCurrent.firstWeekday", Swift: "Foundation.Calendar.autoupdatingCurrent.firstWeekday", Go: func() string { return swiftVerifyCalendarAutoupdatingCurrentFirstWeekday() }},
+		{Name: "autoupdatingCurrent.minimumDaysInFirstWeek", Swift: "Foundation.Calendar.autoupdatingCurrent.minimumDaysInFirstWeek", Go: func() string { return swiftVerifyCalendarAutoupdatingCurrentMinimumDaysInFirstWeek() }},
 		{Name: "never.description", Swift: "Foundation.Calendar.RecurrenceRule.End.never.description", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndNeverDescription() }},
 		{Name: "never.occurrences", Swift: "Foundation.Calendar.RecurrenceRule.End.never.occurrences", Go: func() string { return swiftVerifyCalendarRecurrenceRuleEndNeverOccurrences() }},
 		{
@@ -9519,6 +9527,21 @@ func TestDifferential(t *testing.T) {
 		{Name: "forceUnwrapFailure.debugDescription", Swift: "Foundation.PredicateError.forceUnwrapFailure.debugDescription", Go: func() string { return swiftVerifyPredicateErrorForceUnwrapFailureDebugDescription() }},
 		{Name: "forceCastFailure.debugDescription", Swift: "Foundation.PredicateError.forceCastFailure.debugDescription", Go: func() string { return swiftVerifyPredicateErrorForceCastFailureDebugDescription() }},
 		{Name: "invalidInput.debugDescription", Swift: "Foundation.PredicateError.invalidInput.debugDescription", Go: func() string { return swiftVerifyPredicateErrorInvalidInputDebugDescription() }},
+		{Name: "automatic.description", Swift: "Foundation.NumberFormatStyleConfiguration.Grouping.automatic.description", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationGroupingAutomaticDescription() }},
+		{Name: "never.description", Swift: "Foundation.NumberFormatStyleConfiguration.Grouping.never.description", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationGroupingNeverDescription() }},
+		{Name: "automatic.description", Swift: "Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.automatic.description", Go: func() string {
+			return swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomaticDescription()
+		}},
+		{Name: "always.description", Swift: "Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.always.description", Go: func() string {
+			return swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlwaysDescription()
+		}},
+		{Name: "automatic.description", Swift: "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.automatic.description", Go: func() string {
+			return swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAutomaticDescription()
+		}},
+		{Name: "never.description", Swift: "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.never.description", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyNeverDescription() }},
+		{Name: "scientific.description", Swift: "Foundation.NumberFormatStyleConfiguration.Notation.scientific.description", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationNotationScientificDescription() }},
+		{Name: "automatic.description", Swift: "Foundation.NumberFormatStyleConfiguration.Notation.automatic.description", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationNotationAutomaticDescription() }},
+		{Name: "compactName.description", Swift: "Foundation.NumberFormatStyleConfiguration.Notation.compactName.description", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationNotationCompactNameDescription() }},
 		{
 			Name:  "windowsLocaleCode/0",
 			Swift: "Foundation.Locale.windowsLocaleCode(fromIdentifier: \"\")",
@@ -9576,6 +9599,11 @@ func TestDifferential(t *testing.T) {
 			Swift: "Foundation.Locale.isoCurrencyCodes",
 			Go:    func() string { return swiftVerifyLocaleIsoCurrencyCodes() },
 		},
+		{Name: "world.debugDescription", Swift: "Foundation.Locale.Region.Category.world.debugDescription", Go: func() string { return swiftVerifyLocaleRegionCategoryWorldDebugDescription() }},
+		{Name: "continent.debugDescription", Swift: "Foundation.Locale.Region.Category.continent.debugDescription", Go: func() string { return swiftVerifyLocaleRegionCategoryContinentDebugDescription() }},
+		{Name: "subcontinent.debugDescription", Swift: "Foundation.Locale.Region.Category.subcontinent.debugDescription", Go: func() string { return swiftVerifyLocaleRegionCategorySubcontinentDebugDescription() }},
+		{Name: "territory.debugDescription", Swift: "Foundation.Locale.Region.Category.territory.debugDescription", Go: func() string { return swiftVerifyLocaleRegionCategoryTerritoryDebugDescription() }},
+		{Name: "grouping.debugDescription", Swift: "Foundation.Locale.Region.Category.grouping.debugDescription", Go: func() string { return swiftVerifyLocaleRegionCategoryGroupingDebugDescription() }},
 		{
 			Name:  "knownTimeZoneIdentifiers/0",
 			Swift: "Foundation.TimeZone.knownTimeZoneIdentifiers",
@@ -14256,6 +14284,11 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "urlQueryAllowed.hashValue", Swift: "Foundation.CharacterSet.urlQueryAllowed.hashValue", Go: func() string { return swiftVerifyCharacterSetUrlQueryAllowedHashValue() }},
 		{Name: "urlFragmentAllowed.hashValue", Swift: "Foundation.CharacterSet.urlFragmentAllowed.hashValue", Go: func() string { return swiftVerifyCharacterSetUrlFragmentAllowedHashValue() }},
 		{Name: "textChanged.hashValue", Swift: "Foundation.AttributedString.AttributeInvalidationCondition.textChanged.hashValue", Go: func() string { return swiftVerifyAttributedStringAttributeInvalidationConditionTextChangedHashValue() }},
+		{Name: "automatic.hashValue", Swift: "Foundation.AttributeScopes.FoundationAttributes.LocalizedNumberFormatAttribute.Value.automatic.hashValue", Go: func() string {
+			return swiftVerifyAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueAutomaticHashValue()
+		}},
+		{Name: "current.hashValue", Swift: "Foundation.Calendar.current.hashValue", Go: func() string { return swiftVerifyCalendarCurrentHashValue() }},
+		{Name: "autoupdatingCurrent.hashValue", Swift: "Foundation.Calendar.autoupdatingCurrent.hashValue", Go: func() string { return swiftVerifyCalendarAutoupdatingCurrentHashValue() }},
 		{Name: "autoupdatingCurrent.hashValue", Swift: "Foundation.Locale.autoupdatingCurrent.hashValue", Go: func() string { return swiftVerifyLocaleAutoupdatingCurrentHashValue() }},
 		{Name: "current.hashValue", Swift: "Foundation.Locale.current.hashValue", Go: func() string { return swiftVerifyLocaleCurrentHashValue() }},
 		{Name: "unidentified.hashValue", Swift: "Foundation.Locale.LanguageCode.unidentified.hashValue", Go: func() string { return swiftVerifyLocaleLanguageCodeUnidentifiedHashValue() }},
@@ -14274,6 +14307,48 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "forceUnwrapFailure.hashValue", Swift: "Foundation.PredicateError.forceUnwrapFailure.hashValue", Go: func() string { return swiftVerifyPredicateErrorForceUnwrapFailureHashValue() }},
 		{Name: "forceCastFailure.hashValue", Swift: "Foundation.PredicateError.forceCastFailure.hashValue", Go: func() string { return swiftVerifyPredicateErrorForceCastFailureHashValue() }},
 		{Name: "invalidInput.hashValue", Swift: "Foundation.PredicateError.invalidInput.hashValue", Go: func() string { return swiftVerifyPredicateErrorInvalidInputHashValue() }},
+		{Name: "wide.hashValue", Swift: "Foundation.Date.RelativeFormatStyle.UnitsStyle.wide.hashValue", Go: func() string { return swiftVerifyDateRelativeFormatStyleUnitsStyleWideHashValue() }},
+		{Name: "spellOut.hashValue", Swift: "Foundation.Date.RelativeFormatStyle.UnitsStyle.spellOut.hashValue", Go: func() string { return swiftVerifyDateRelativeFormatStyleUnitsStyleSpellOutHashValue() }},
+		{Name: "abbreviated.hashValue", Swift: "Foundation.Date.RelativeFormatStyle.UnitsStyle.abbreviated.hashValue", Go: func() string { return swiftVerifyDateRelativeFormatStyleUnitsStyleAbbreviatedHashValue() }},
+		{Name: "narrow.hashValue", Swift: "Foundation.Date.RelativeFormatStyle.UnitsStyle.narrow.hashValue", Go: func() string { return swiftVerifyDateRelativeFormatStyleUnitsStyleNarrowHashValue() }},
+		{Name: "numeric.hashValue", Swift: "Foundation.Date.RelativeFormatStyle.Presentation.numeric.hashValue", Go: func() string { return swiftVerifyDateRelativeFormatStylePresentationNumericHashValue() }},
+		{Name: "named.hashValue", Swift: "Foundation.Date.RelativeFormatStyle.Presentation.named.hashValue", Go: func() string { return swiftVerifyDateRelativeFormatStylePresentationNamedHashValue() }},
+		{Name: "unknown.hashValue", Swift: "Foundation.FormatStyleCapitalizationContext.unknown.hashValue", Go: func() string { return swiftVerifyFormatStyleCapitalizationContextUnknownHashValue() }},
+		{Name: "standalone.hashValue", Swift: "Foundation.FormatStyleCapitalizationContext.standalone.hashValue", Go: func() string { return swiftVerifyFormatStyleCapitalizationContextStandaloneHashValue() }},
+		{Name: "listItem.hashValue", Swift: "Foundation.FormatStyleCapitalizationContext.listItem.hashValue", Go: func() string { return swiftVerifyFormatStyleCapitalizationContextListItemHashValue() }},
+		{Name: "beginningOfSentence.hashValue", Swift: "Foundation.FormatStyleCapitalizationContext.beginningOfSentence.hashValue", Go: func() string { return swiftVerifyFormatStyleCapitalizationContextBeginningOfSentenceHashValue() }},
+		{Name: "middleOfSentence.hashValue", Swift: "Foundation.FormatStyleCapitalizationContext.middleOfSentence.hashValue", Go: func() string { return swiftVerifyFormatStyleCapitalizationContextMiddleOfSentenceHashValue() }},
+		{Name: "automatic.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.Grouping.automatic.hashValue", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationGroupingAutomaticHashValue() }},
+		{Name: "never.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.Grouping.never.hashValue", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationGroupingNeverHashValue() }},
+		{Name: "automatic.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.automatic.hashValue", Go: func() string {
+			return swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomaticHashValue()
+		}},
+		{Name: "always.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.always.hashValue", Go: func() string {
+			return swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlwaysHashValue()
+		}},
+		{Name: "automatic.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.automatic.hashValue", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAutomaticHashValue() }},
+		{Name: "never.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.SignDisplayStrategy.never.hashValue", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyNeverHashValue() }},
+		{Name: "scientific.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.Notation.scientific.hashValue", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationNotationScientificHashValue() }},
+		{Name: "automatic.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.Notation.automatic.hashValue", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationNotationAutomaticHashValue() }},
+		{Name: "compactName.hashValue", Swift: "Foundation.NumberFormatStyleConfiguration.Notation.compactName.hashValue", Go: func() string { return swiftVerifyNumberFormatStyleConfigurationNotationCompactNameHashValue() }},
+		{Name: "automatic.hashValue", Swift: "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.automatic.hashValue", Go: func() string {
+			return swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAutomaticHashValue()
+		}},
+		{Name: "never.hashValue", Swift: "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.never.hashValue", Go: func() string { return swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyNeverHashValue() }},
+		{Name: "accounting.hashValue", Swift: "Foundation.CurrencyFormatStyleConfiguration.SignDisplayStrategy.accounting.hashValue", Go: func() string {
+			return swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingHashValue()
+		}},
+		{Name: "narrow.hashValue", Swift: "Foundation.CurrencyFormatStyleConfiguration.Presentation.narrow.hashValue", Go: func() string { return swiftVerifyCurrencyFormatStyleConfigurationPresentationNarrowHashValue() }},
+		{Name: "standard.hashValue", Swift: "Foundation.CurrencyFormatStyleConfiguration.Presentation.standard.hashValue", Go: func() string { return swiftVerifyCurrencyFormatStyleConfigurationPresentationStandardHashValue() }},
+		{Name: "isoCode.hashValue", Swift: "Foundation.CurrencyFormatStyleConfiguration.Presentation.isoCode.hashValue", Go: func() string { return swiftVerifyCurrencyFormatStyleConfigurationPresentationIsoCodeHashValue() }},
+		{Name: "fullName.hashValue", Swift: "Foundation.CurrencyFormatStyleConfiguration.Presentation.fullName.hashValue", Go: func() string { return swiftVerifyCurrencyFormatStyleConfigurationPresentationFullNameHashValue() }},
+		{Name: "spellOut.hashValue", Swift: "Foundation.DescriptiveNumberFormatConfiguration.Presentation.spellOut.hashValue", Go: func() string { return swiftVerifyDescriptiveNumberFormatConfigurationPresentationSpellOutHashValue() }},
+		{Name: "ordinal.hashValue", Swift: "Foundation.DescriptiveNumberFormatConfiguration.Presentation.ordinal.hashValue", Go: func() string { return swiftVerifyDescriptiveNumberFormatConfigurationPresentationOrdinalHashValue() }},
+		{Name: "world.hashValue", Swift: "Foundation.Locale.Region.Category.world.hashValue", Go: func() string { return swiftVerifyLocaleRegionCategoryWorldHashValue() }},
+		{Name: "continent.hashValue", Swift: "Foundation.Locale.Region.Category.continent.hashValue", Go: func() string { return swiftVerifyLocaleRegionCategoryContinentHashValue() }},
+		{Name: "subcontinent.hashValue", Swift: "Foundation.Locale.Region.Category.subcontinent.hashValue", Go: func() string { return swiftVerifyLocaleRegionCategorySubcontinentHashValue() }},
+		{Name: "territory.hashValue", Swift: "Foundation.Locale.Region.Category.territory.hashValue", Go: func() string { return swiftVerifyLocaleRegionCategoryTerritoryHashValue() }},
+		{Name: "grouping.hashValue", Swift: "Foundation.Locale.Region.Category.grouping.hashValue", Go: func() string { return swiftVerifyLocaleRegionCategoryGroupingHashValue() }},
 		{Name: "current.hashValue", Swift: "Foundation.TimeZone.current.hashValue", Go: func() string { return swiftVerifyTimeZoneCurrentHashValue() }},
 		{Name: "autoupdatingCurrent.hashValue", Swift: "Foundation.TimeZone.autoupdatingCurrent.hashValue", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentHashValue() }},
 		{Name: "currentDirectory.hashValue", Swift: "Foundation.URL.currentDirectory().hashValue", Go: func() string { return swiftVerifyURLCurrentDirectoryHashValue() }},
@@ -14344,6 +14419,18 @@ func TestHashIntoDifferential(t *testing.T) {
 			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
 		}},
 		{Name: "identity.hashValue", Swift: "Foundation.AffineTransform.identity.hashValue", Go: func() string { return swiftVerifyAffineTransformIdentityHashValue() }},
+		{Name: "year.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.year.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldYearHashValue() }},
+		{Name: "month.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.month.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldMonthHashValue() }},
+		{Name: "week.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.week.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldWeekHashValue() }},
+		{Name: "day.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.day.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldDayHashValue() }},
+		{Name: "hour.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.hour.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldHourHashValue() }},
+		{Name: "minute.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.minute.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldMinuteHashValue() }},
+		{Name: "second.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.second.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldSecondHashValue() }},
+		{Name: "wide.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Style.wide.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleStyleWideHashValue() }},
+		{Name: "abbreviated.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Style.abbreviated.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleStyleAbbreviatedHashValue() }},
+		{Name: "condensedAbbreviated.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Style.condensedAbbreviated.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleStyleCondensedAbbreviatedHashValue() }},
+		{Name: "narrow.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Style.narrow.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleStyleNarrowHashValue() }},
+		{Name: "spellOut.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Style.spellOut.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleStyleSpellOutHashValue() }},
 		{
 			Name:  "AffineTransform.hash(into:)/0",
 			Swift: "{ () -> Int in var hasher = Hasher(); AffineTransform().hash(into: &hasher); return hasher.finalize() }()",
@@ -16081,6 +16168,21 @@ func swiftVerifyAttributeScopesFoundationAttributesInflectionRuleAttributeMarkdo
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueAutomaticHashValue() string {
+	v, err := lib.AttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeName() string {
 	got, err := lib.AttributeScopesFoundationAttributesLocalizedNumberFormatAttributeName()
 	if err != nil {
@@ -16276,6 +16378,156 @@ func swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttrib
 func swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName() string {
 	got, err := lib.AttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName()
 	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarCurrentDebugDescription() string {
+	v, err := lib.CalendarCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarCurrentDescription() string {
+	v, err := lib.CalendarCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarCurrentFirstWeekday() string {
+	v, err := lib.CalendarCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.FirstWeekday()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarCurrentHashValue() string {
+	v, err := lib.CalendarCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarCurrentMinimumDaysInFirstWeek() string {
+	v, err := lib.CalendarCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.MinimumDaysInFirstWeek()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarAutoupdatingCurrentDebugDescription() string {
+	v, err := lib.CalendarAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarAutoupdatingCurrentDescription() string {
+	v, err := lib.CalendarAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarAutoupdatingCurrentFirstWeekday() string {
+	v, err := lib.CalendarAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.FirstWeekday()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarAutoupdatingCurrentHashValue() string {
+	v, err := lib.CalendarAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCalendarAutoupdatingCurrentMinimumDaysInFirstWeek() string {
+	v, err := lib.CalendarAutoupdatingCurrent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.MinimumDaysInFirstWeek()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
 		panic(err)
 	}
 	return fmt.Sprint(got)
@@ -18136,6 +18388,576 @@ func swiftVerifyPredicateErrorInvalidInputHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyDateRelativeFormatStyleUnitsStyleWideHashValue() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleWide()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateRelativeFormatStyleUnitsStyleSpellOutHashValue() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleSpellOut()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateRelativeFormatStyleUnitsStyleAbbreviatedHashValue() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleAbbreviated()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateRelativeFormatStyleUnitsStyleNarrowHashValue() string {
+	v, err := lib.DateRelativeFormatStyleUnitsStyleNarrow()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateRelativeFormatStylePresentationNumericHashValue() string {
+	v, err := lib.DateRelativeFormatStylePresentationNumeric()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateRelativeFormatStylePresentationNamedHashValue() string {
+	v, err := lib.DateRelativeFormatStylePresentationNamed()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyFormatStyleCapitalizationContextUnknownHashValue() string {
+	v, err := lib.FormatStyleCapitalizationContextUnknown()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyFormatStyleCapitalizationContextStandaloneHashValue() string {
+	v, err := lib.FormatStyleCapitalizationContextStandalone()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyFormatStyleCapitalizationContextListItemHashValue() string {
+	v, err := lib.FormatStyleCapitalizationContextListItem()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyFormatStyleCapitalizationContextBeginningOfSentenceHashValue() string {
+	v, err := lib.FormatStyleCapitalizationContextBeginningOfSentence()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyFormatStyleCapitalizationContextMiddleOfSentenceHashValue() string {
+	v, err := lib.FormatStyleCapitalizationContextMiddleOfSentence()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationGroupingAutomaticDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationGroupingAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationGroupingAutomaticHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationGroupingAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationGroupingNeverDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationGroupingNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationGroupingNeverHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationGroupingNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomaticDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomaticHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlwaysDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlways()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlwaysHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyAlways()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAutomaticDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyAutomaticHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyNeverDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationSignDisplayStrategyNeverHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationSignDisplayStrategyNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationScientificDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationScientific()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationScientificHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationScientific()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationAutomaticDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationAutomaticHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationCompactNameDescription() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationCompactName()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyNumberFormatStyleConfigurationNotationCompactNameHashValue() string {
+	v, err := lib.NumberFormatStyleConfigurationNotationCompactName()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAutomaticHashValue() string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAutomatic()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyNeverHashValue() string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyNever()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationSignDisplayStrategyAccountingHashValue() string {
+	v, err := lib.CurrencyFormatStyleConfigurationSignDisplayStrategyAccounting()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationNarrowHashValue() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationNarrow()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationStandardHashValue() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationStandard()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationIsoCodeHashValue() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationIsoCode()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyCurrencyFormatStyleConfigurationPresentationFullNameHashValue() string {
+	v, err := lib.CurrencyFormatStyleConfigurationPresentationFullName()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDescriptiveNumberFormatConfigurationPresentationSpellOutHashValue() string {
+	v, err := lib.DescriptiveNumberFormatConfigurationPresentationSpellOut()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDescriptiveNumberFormatConfigurationPresentationOrdinalHashValue() string {
+	v, err := lib.DescriptiveNumberFormatConfigurationPresentationOrdinal()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyLocaleWindowsLocaleCode(a0 string) string {
 	got, err := lib.LocaleWindowsLocaleCode(a0)
 	if err != nil {
@@ -18182,6 +19004,156 @@ func swiftVerifyLocaleIsoCurrencyCodes() string {
 		panic(err)
 	}
 	return swiftArrayString(got)
+}
+
+func swiftVerifyLocaleRegionCategoryWorldDebugDescription() string {
+	v, err := lib.LocaleRegionCategoryWorld()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryWorldHashValue() string {
+	v, err := lib.LocaleRegionCategoryWorld()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryContinentDebugDescription() string {
+	v, err := lib.LocaleRegionCategoryContinent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryContinentHashValue() string {
+	v, err := lib.LocaleRegionCategoryContinent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategorySubcontinentDebugDescription() string {
+	v, err := lib.LocaleRegionCategorySubcontinent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategorySubcontinentHashValue() string {
+	v, err := lib.LocaleRegionCategorySubcontinent()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryTerritoryDebugDescription() string {
+	v, err := lib.LocaleRegionCategoryTerritory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryTerritoryHashValue() string {
+	v, err := lib.LocaleRegionCategoryTerritory()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryGroupingDebugDescription() string {
+	v, err := lib.LocaleRegionCategoryGrouping()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyLocaleRegionCategoryGroupingHashValue() string {
+	v, err := lib.LocaleRegionCategoryGrouping()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
 }
 
 func swiftVerifyTimeZoneKnownTimeZoneIdentifiers() string {
@@ -25260,6 +26232,186 @@ func swiftVerifyURLErrorBackgroundSessionWasDisconnectedRawValue() string {
 		panic(err)
 	}
 	got, err := v.RawValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldYearHashValue() string {
+	v, err := lib.DateComponentsFormatStyleFieldYear()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldMonthHashValue() string {
+	v, err := lib.DateComponentsFormatStyleFieldMonth()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldWeekHashValue() string {
+	v, err := lib.DateComponentsFormatStyleFieldWeek()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldDayHashValue() string {
+	v, err := lib.DateComponentsFormatStyleFieldDay()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldHourHashValue() string {
+	v, err := lib.DateComponentsFormatStyleFieldHour()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldMinuteHashValue() string {
+	v, err := lib.DateComponentsFormatStyleFieldMinute()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleFieldSecondHashValue() string {
+	v, err := lib.DateComponentsFormatStyleFieldSecond()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleWideHashValue() string {
+	v, err := lib.DateComponentsFormatStyleStyleWide()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleAbbreviatedHashValue() string {
+	v, err := lib.DateComponentsFormatStyleStyleAbbreviated()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleCondensedAbbreviatedHashValue() string {
+	v, err := lib.DateComponentsFormatStyleStyleCondensedAbbreviated()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleNarrowHashValue() string {
+	v, err := lib.DateComponentsFormatStyleStyleNarrow()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyDateComponentsFormatStyleStyleSpellOutHashValue() string {
+	v, err := lib.DateComponentsFormatStyleStyleSpellOut()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.HashValue()
 	if err != nil {
 		panic(err)
 	}

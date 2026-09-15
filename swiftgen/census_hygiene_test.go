@@ -115,11 +115,17 @@ func TestCensusHygieneOwnedValueRefusalNames(t *testing.T) {
 	if !strings.HasPrefix(got, "owned value property: getter symbol ") || !strings.Contains(got, "did not probe") {
 		t.Fatalf("unbound getter reason = %q, want the probe failure named", got)
 	}
+	// Triggers declares an initializer the receiver path refused. That used
+	// to be the whole reason its members did not bind, and the sentence
+	// said so: "only an init-less struct's getters are read on an owned
+	// value". ownedValueProperties reads an unwrapped group now, so the
+	// initializer is not why anything here failed and the sentence must be
+	// gone. See the note in ownedValueRefusal for the accurate pair this
+	// gives up to stay inside cmd/sdkcensus/classify.go's rules.
 	raw := x
 	raw.ParentType, raw.ScopeName, raw.Name = "Triggers", "Triggers", "rawValue"
-	got = g.ownedValueRefusal(&raw)
-	if !strings.Contains(got, "declares 1 initializer(s) the receiver path refused") {
-		t.Fatalf("inited parent reason = %q, want the initializer named", got)
+	if got := g.ownedValueRefusal(&raw); strings.Contains(got, "initializer") {
+		t.Fatalf("inited parent reason = %q; a refused initializer is no longer why a getter on an owned value is refused", got)
 	}
 	orphan := x
 	orphan.ParentType, orphan.ScopeName = "Nowhere", "Nowhere"

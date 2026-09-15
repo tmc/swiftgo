@@ -16,7 +16,7 @@
 		"no initializer of its own lowers: FoundationModels.SystemLanguageModel.UseCase": 2,
 		"no initializer of its own lowers: Module___CoreVideo.CVPixelBufferCreationAttributes": 4
 	},
-	"blocked": 330,
+	"blocked": 327,
 	"blockedNominals": 108,
 	"crossModuleCrossOnly": 13,
 	"crossModuleRows": {
@@ -39,7 +39,7 @@
 	"crossModuleUnlocks": 18,
 	"depth1Unlocks": 8,
 	"foundationBlockers": {
-		"Foundation.Calendar.Identifier": 23,
+		"Foundation.Calendar.Identifier": 21,
 		"Foundation.Locale.Language.Components": 8,
 		"Foundation.NSError": 21,
 		"Foundation.PersonNameComponents.FormatStyle.Style": 1,
@@ -48,7 +48,7 @@
 	},
 	"foundationDepth1": {},
 	"foundationDistance": {
-		"1 unsatisfiable arguments": 62,
+		"1 unsatisfiable arguments": 60,
 		"2 unsatisfiable arguments": 3,
 		"3 unsatisfiable arguments": 1,
 		"4 unsatisfiable arguments": 4,
@@ -59,7 +59,7 @@
 		"Optional nominal": 43,
 		"existential": 15,
 		"nominal Foundation.Calendar": 31,
-		"nominal Foundation.Calendar.Identifier": 23,
+		"nominal Foundation.Calendar.Identifier": 21,
 		"nominal Foundation.Date.FormatString": 4,
 		"nominal Foundation.Date.ISO8601FormatStyle.DateSeparator": 3,
 		"nominal Foundation.Date.ISO8601FormatStyle.DateTimeSeparator": 3,
@@ -77,9 +77,9 @@
 		"nominal Foundation.URL.FormatStyle.HostDisplayOption": 1,
 		"nominal Foundation.URLRequest.CachePolicy": 3
 	},
-	"foundationOneAway": 62,
+	"foundationOneAway": 60,
 	"foundationOneAwayRows": {
-		"Calendar needs Foundation.Calendar.Identifier": 23,
+		"Calendar needs Foundation.Calendar.Identifier": 21,
 		"CocoaError needs Foundation.NSError": 14,
 		"Date.ISO8601FormatStyle needs any Swift.Decoder": 2,
 		"DateComponents.ISO8601FormatStyle needs any Swift.Decoder": 1,
@@ -93,7 +93,7 @@
 		"URLRequest needs Foundation.URLRequest.CachePolicy": 3
 	},
 	"foundationRows": {
-		"Calendar": 23,
+		"Calendar": 21,
 		"CocoaError": 14,
 		"Date.FormatStyle": 27,
 		"Date.ISO8601FormatStyle": 2,
@@ -111,7 +111,7 @@
 	"foundationUnmet": {
 		"Any?": 1,
 		"Foundation.Calendar": 31,
-		"Foundation.Calendar.Identifier": 23,
+		"Foundation.Calendar.Identifier": 21,
 		"Foundation.Calendar?": 3,
 		"Foundation.Date.FormatString": 4,
 		"Foundation.Date.FormatStyle.DateStyle?": 27,
@@ -128,7 +128,7 @@
 		"[Swift.AnyHashable : Any]?": 1,
 		"any Swift.Decoder": 6
 	},
-	"population": 3983,
+	"population": 3980,
 	"reach": {
 		"parameter type Array": 4,
 		"parameter type Array (Optional)": 1,
@@ -147,7 +147,7 @@
 		"parameter type nominal CoreGraphics.CGColor": 1,
 		"parameter type nominal CoreHID.HIDElement": 2,
 		"parameter type nominal CoreImage.CIContext": 1,
-		"parameter type nominal CoreML.MLComputeUnits": 2,
+		"parameter type nominal CoreML.MLComputeUnits": 1,
 		"parameter type nominal CoreVideo.CVPixelBuffer": 8,
 		"parameter type nominal CreateML.MLActionClassifier.DataSource": 3,
 		"parameter type nominal CreateML.MLActionClassifier.ModelParameters": 3,
@@ -205,7 +205,7 @@
 		"parameter type nominal CreateML.MLWordTagger.ModelParameters.ValidationData": 3,
 		"parameter type nominal Foundation.AttributedString": 1,
 		"parameter type nominal Foundation.Calendar": 31,
-		"parameter type nominal Foundation.Calendar.Identifier": 23,
+		"parameter type nominal Foundation.Calendar.Identifier": 21,
 		"parameter type nominal Foundation.Data": 8,
 		"parameter type nominal Foundation.Date": 3,
 		"parameter type nominal Foundation.Date.FormatString": 4,
@@ -294,7 +294,7 @@
 		"parameter type nominal AppIntents.IntentPerson.Handle": 1,
 		"parameter type nominal CoreFoundation.CGRect": 4,
 		"parameter type nominal CoreGraphics.CGColor": 1,
-		"parameter type nominal CoreML.MLComputeUnits": 2,
+		"parameter type nominal CoreML.MLComputeUnits": 1,
 		"parameter type nominal CoreVideo.CVPixelBuffer": 8,
 		"parameter type nominal CreateML.MLActivityClassifier.DataSource": 3,
 		"parameter type nominal CreateML.MLActivityClassifier.ModelParameters.Validation": 3,
@@ -313,7 +313,7 @@
 		"parameter type nominal CreateML.MLSoundClassifier.ModelParameters.ValidationData": 7,
 		"parameter type nominal CreateML.MLSupportVectorClassifier.ModelParameters.ValidationData": 3,
 		"parameter type nominal Foundation.AttributedString": 1,
-		"parameter type nominal Foundation.Calendar.Identifier": 23,
+		"parameter type nominal Foundation.Calendar.Identifier": 21,
 		"parameter type nominal Foundation.Data": 3,
 		"parameter type nominal Foundation.DateInterval": 1,
 		"parameter type nominal Foundation.Decimal": 1,
@@ -338,7 +338,7 @@
 	},
 	"wideReach": {
 		"dictionary": 3,
-		"refused": 291,
+		"refused": 288,
 		"struct": 155
 	},
 	"wideUnlockTypes": {

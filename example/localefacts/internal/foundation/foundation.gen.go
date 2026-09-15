@@ -208,28 +208,42 @@ type Handle struct {
 	symMetadataFoundationDateComponentsFormatStyleStyle                                                                             uintptr
 	symOwnedMetadataAffineTransform                                                                                                 uintptr
 	symOwnedMetadataAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValue                                          uintptr
+	symAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueHashValueGetter                                        uintptr
 	symOwnedMetadataAttributedStringAttributeInvalidationCondition                                                                  uintptr
 	symAttributedStringAttributeInvalidationConditionHashValueGetter                                                                uintptr
 	symOwnedMetadataAttributedStringFormattingOptions                                                                               uintptr
 	symOwnedMetadataAttributedStringInterpolationOptions                                                                            uintptr
 	symOwnedMetadataByteCountFormatStyleUnits                                                                                       uintptr
 	symOwnedMetadataCalendar                                                                                                        uintptr
+	symCalendarDebugDescriptionGetter                                                                                               uintptr
+	symCalendarDescriptionGetter                                                                                                    uintptr
+	symCalendarFirstWeekdayGetter                                                                                                   uintptr
+	symCalendarHashValueGetter                                                                                                      uintptr
+	symCalendarMinimumDaysInFirstWeekGetter                                                                                         uintptr
 	symOwnedMetadataCalendarRecurrenceRuleEnd                                                                                       uintptr
 	symCalendarRecurrenceRuleEndDescriptionGetter                                                                                   uintptr
 	symCalendarRecurrenceRuleEndOccurrencesGetter                                                                                   uintptr
 	symOwnedMetadataCharacterSet                                                                                                    uintptr
 	symOwnedMetadataCocoaErrorCode                                                                                                  uintptr
 	symOwnedMetadataCurrencyFormatStyleConfigurationPresentation                                                                    uintptr
+	symCurrencyFormatStyleConfigurationPresentationHashValueGetter                                                                  uintptr
 	symOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy                                                             uintptr
+	symCurrencyFormatStyleConfigurationSignDisplayStrategyHashValueGetter                                                           uintptr
 	symOwnedMetadataData                                                                                                            uintptr
 	symOwnedMetadataDate                                                                                                            uintptr
 	symOwnedMetadataDateComponentsFormatStyleField                                                                                  uintptr
+	symDateComponentsFormatStyleFieldHashValueGetter                                                                                uintptr
 	symOwnedMetadataDateComponentsFormatStyleStyle                                                                                  uintptr
+	symDateComponentsFormatStyleStyleHashValueGetter                                                                                uintptr
 	symOwnedMetadataDateRelativeFormatStylePresentation                                                                             uintptr
+	symDateRelativeFormatStylePresentationHashValueGetter                                                                           uintptr
 	symOwnedMetadataDateRelativeFormatStyleUnitsStyle                                                                               uintptr
+	symDateRelativeFormatStyleUnitsStyleHashValueGetter                                                                             uintptr
 	symOwnedMetadataDescriptiveNumberFormatConfigurationPresentation                                                                uintptr
+	symDescriptiveNumberFormatConfigurationPresentationHashValueGetter                                                              uintptr
 	symOwnedMetadataErrorUserInfoKey                                                                                                uintptr
 	symOwnedMetadataFormatStyleCapitalizationContext                                                                                uintptr
+	symFormatStyleCapitalizationContextHashValueGetter                                                                              uintptr
 	symOwnedMetadataIndexPath                                                                                                       uintptr
 	symOwnedMetadataIndexSetIndex                                                                                                   uintptr
 	symIndexSetIndexDescriptionGetter                                                                                               uintptr
@@ -238,20 +252,31 @@ type Handle struct {
 	symOwnedMetadataLocaleCollation                                                                                                 uintptr
 	symOwnedMetadataLocaleCurrency                                                                                                  uintptr
 	symOwnedMetadataLocaleLanguage                                                                                                  uintptr
+	symLocaleLanguageHashValueGetter                                                                                                uintptr
 	symOwnedMetadataLocaleLanguageCode                                                                                              uintptr
 	symOwnedMetadataLocaleMeasurementSystem                                                                                         uintptr
 	symOwnedMetadataLocaleNumberingSystem                                                                                           uintptr
 	symOwnedMetadataLocaleRegion                                                                                                    uintptr
 	symOwnedMetadataLocaleRegionCategory                                                                                            uintptr
+	symLocaleRegionCategoryDebugDescriptionGetter                                                                                   uintptr
+	symLocaleRegionCategoryHashValueGetter                                                                                          uintptr
 	symOwnedMetadataLocaleScript                                                                                                    uintptr
 	symOwnedMetadataLocaleSubdivision                                                                                               uintptr
 	symOwnedMetadataLocaleVariant                                                                                                   uintptr
 	symOwnedMetadataLocalizedStringResource                                                                                         uintptr
 	symOwnedMetadataMorphology                                                                                                      uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy                                                   uintptr
+	symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyDescriptionGetter                                               uintptr
+	symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyHashValueGetter                                                 uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationGrouping                                                                          uintptr
+	symNumberFormatStyleConfigurationGroupingDescriptionGetter                                                                      uintptr
+	symNumberFormatStyleConfigurationGroupingHashValueGetter                                                                        uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationNotation                                                                          uintptr
+	symNumberFormatStyleConfigurationNotationDescriptionGetter                                                                      uintptr
+	symNumberFormatStyleConfigurationNotationHashValueGetter                                                                        uintptr
 	symOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy                                                               uintptr
+	symNumberFormatStyleConfigurationSignDisplayStrategyDescriptionGetter                                                           uintptr
+	symNumberFormatStyleConfigurationSignDisplayStrategyHashValueGetter                                                             uintptr
 	symOwnedMetadataPersonNameComponents                                                                                            uintptr
 	symOwnedMetadataPredicateCodableConfiguration                                                                                   uintptr
 	symOwnedMetadataPredicateError                                                                                                  uintptr
@@ -1209,28 +1234,42 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation4DateV21ComponentsFormatStyleV0E0VMa", &lib.symMetadataFoundationDateComponentsFormatStyleStyle},
 		{"$s10Foundation15AffineTransformVMa", &lib.symOwnedMetadataAffineTransform},
 		{"$s10Foundation15AttributeScopesO0A10AttributesV021LocalizedNumberFormatB0O5ValueVMa", &lib.symOwnedMetadataAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValue},
+		{"$s10Foundation15AttributeScopesO0A10AttributesV021LocalizedNumberFormatB0O5ValueV04hashH0Sivg", &lib.symAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueHashValueGetter},
 		{"$s10Foundation16AttributedStringV30AttributeInvalidationConditionVMa", &lib.symOwnedMetadataAttributedStringAttributeInvalidationCondition},
 		{"$s10Foundation16AttributedStringV30AttributeInvalidationConditionV9hashValueSivg", &lib.symAttributedStringAttributeInvalidationConditionHashValueGetter},
 		{"$s10Foundation16AttributedStringV17FormattingOptionsVMa", &lib.symOwnedMetadataAttributedStringFormattingOptions},
 		{"$s10Foundation16AttributedStringV20InterpolationOptionsVMa", &lib.symOwnedMetadataAttributedStringInterpolationOptions},
 		{"$s10Foundation20ByteCountFormatStyleV5UnitsVMa", &lib.symOwnedMetadataByteCountFormatStyleUnits},
 		{"$s10Foundation8CalendarVMa", &lib.symOwnedMetadataCalendar},
+		{"$s10Foundation8CalendarV16debugDescriptionSSvg", &lib.symCalendarDebugDescriptionGetter},
+		{"$s10Foundation8CalendarV11descriptionSSvg", &lib.symCalendarDescriptionGetter},
+		{"$s10Foundation8CalendarV12firstWeekdaySivg", &lib.symCalendarFirstWeekdayGetter},
+		{"$s10Foundation8CalendarV9hashValueSivg", &lib.symCalendarHashValueGetter},
+		{"$s10Foundation8CalendarV22minimumDaysInFirstWeekSivg", &lib.symCalendarMinimumDaysInFirstWeekGetter},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndVMa", &lib.symOwnedMetadataCalendarRecurrenceRuleEnd},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndV11descriptionSSvg", &lib.symCalendarRecurrenceRuleEndDescriptionGetter},
 		{"$s10Foundation8CalendarV14RecurrenceRuleV3EndV11occurrencesSiSgvg", &lib.symCalendarRecurrenceRuleEndOccurrencesGetter},
 		{"$s10Foundation12CharacterSetVMa", &lib.symOwnedMetadataCharacterSet},
 		{"$s10Foundation10CocoaErrorV4CodeVMa", &lib.symOwnedMetadataCocoaErrorCode},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationVMa", &lib.symOwnedMetadataCurrencyFormatStyleConfigurationPresentation},
+		{"$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV9hashValueSivg", &lib.symCurrencyFormatStyleConfigurationPresentationHashValueGetter},
 		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyVMa", &lib.symOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy},
+		{"$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV9hashValueSivg", &lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyHashValueGetter},
 		{"$s10Foundation4DataVMa", &lib.symOwnedMetadataData},
 		{"$s10Foundation4DateVMa", &lib.symOwnedMetadataDate},
 		{"$s10Foundation4DateV21ComponentsFormatStyleV5FieldVMa", &lib.symOwnedMetadataDateComponentsFormatStyleField},
+		{"$s10Foundation4DateV21ComponentsFormatStyleV5FieldV9hashValueSivg", &lib.symDateComponentsFormatStyleFieldHashValueGetter},
 		{"$s10Foundation4DateV21ComponentsFormatStyleV0E0VMa", &lib.symOwnedMetadataDateComponentsFormatStyleStyle},
+		{"$s10Foundation4DateV21ComponentsFormatStyleV0E0V9hashValueSivg", &lib.symDateComponentsFormatStyleStyleHashValueGetter},
 		{"$s10Foundation4DateV19RelativeFormatStyleV12PresentationVMa", &lib.symOwnedMetadataDateRelativeFormatStylePresentation},
+		{"$s10Foundation4DateV19RelativeFormatStyleV12PresentationV9hashValueSivg", &lib.symDateRelativeFormatStylePresentationHashValueGetter},
 		{"$s10Foundation4DateV19RelativeFormatStyleV05UnitsE0VMa", &lib.symOwnedMetadataDateRelativeFormatStyleUnitsStyle},
+		{"$s10Foundation4DateV19RelativeFormatStyleV05UnitsE0V9hashValueSivg", &lib.symDateRelativeFormatStyleUnitsStyleHashValueGetter},
 		{"$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationVMa", &lib.symOwnedMetadataDescriptiveNumberFormatConfigurationPresentation},
+		{"$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationV9hashValueSivg", &lib.symDescriptiveNumberFormatConfigurationPresentationHashValueGetter},
 		{"$s10Foundation16ErrorUserInfoKeyVMa", &lib.symOwnedMetadataErrorUserInfoKey},
 		{"$s10Foundation32FormatStyleCapitalizationContextVMa", &lib.symOwnedMetadataFormatStyleCapitalizationContext},
+		{"$s10Foundation32FormatStyleCapitalizationContextV9hashValueSivg", &lib.symFormatStyleCapitalizationContextHashValueGetter},
 		{"$s10Foundation9IndexPathVMa", &lib.symOwnedMetadataIndexPath},
 		{"$s10Foundation8IndexSetV0B0VMa", &lib.symOwnedMetadataIndexSetIndex},
 		{"$s10Foundation8IndexSetV0B0V11descriptionSSvg", &lib.symIndexSetIndexDescriptionGetter},
@@ -1239,20 +1278,31 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV9CollationVMa", &lib.symOwnedMetadataLocaleCollation},
 		{"$s10Foundation6LocaleV8CurrencyVMa", &lib.symOwnedMetadataLocaleCurrency},
 		{"$s10Foundation6LocaleV8LanguageVMa", &lib.symOwnedMetadataLocaleLanguage},
+		{"$s10Foundation6LocaleV8LanguageV9hashValueSivg", &lib.symLocaleLanguageHashValueGetter},
 		{"$s10Foundation6LocaleV12LanguageCodeVMa", &lib.symOwnedMetadataLocaleLanguageCode},
 		{"$s10Foundation6LocaleV17MeasurementSystemVMa", &lib.symOwnedMetadataLocaleMeasurementSystem},
 		{"$s10Foundation6LocaleV15NumberingSystemVMa", &lib.symOwnedMetadataLocaleNumberingSystem},
 		{"$s10Foundation6LocaleV6RegionVMa", &lib.symOwnedMetadataLocaleRegion},
 		{"$s10Foundation6LocaleV6RegionV8CategoryVMa", &lib.symOwnedMetadataLocaleRegionCategory},
+		{"$s10Foundation6LocaleV6RegionV8CategoryV16debugDescriptionSSvg", &lib.symLocaleRegionCategoryDebugDescriptionGetter},
+		{"$s10Foundation6LocaleV6RegionV8CategoryV9hashValueSivg", &lib.symLocaleRegionCategoryHashValueGetter},
 		{"$s10Foundation6LocaleV6ScriptVMa", &lib.symOwnedMetadataLocaleScript},
 		{"$s10Foundation6LocaleV11SubdivisionVMa", &lib.symOwnedMetadataLocaleSubdivision},
 		{"$s10Foundation6LocaleV7VariantVMa", &lib.symOwnedMetadataLocaleVariant},
 		{"$s10Foundation23LocalizedStringResourceVMa", &lib.symOwnedMetadataLocalizedStringResource},
 		{"$s10Foundation10MorphologyVMa", &lib.symOwnedMetadataMorphology},
 		{"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy},
+		{"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV11descriptionSSvg", &lib.symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyDescriptionGetter},
+		{"$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV9hashValueSivg", &lib.symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyHashValueGetter},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationGrouping},
+		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingV11descriptionSSvg", &lib.symNumberFormatStyleConfigurationGroupingDescriptionGetter},
+		{"$s10Foundation30NumberFormatStyleConfigurationO8GroupingV9hashValueSivg", &lib.symNumberFormatStyleConfigurationGroupingHashValueGetter},
 		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationNotation},
+		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationV11descriptionSSvg", &lib.symNumberFormatStyleConfigurationNotationDescriptionGetter},
+		{"$s10Foundation30NumberFormatStyleConfigurationO8NotationV9hashValueSivg", &lib.symNumberFormatStyleConfigurationNotationHashValueGetter},
 		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyVMa", &lib.symOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy},
+		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV11descriptionSSvg", &lib.symNumberFormatStyleConfigurationSignDisplayStrategyDescriptionGetter},
+		{"$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV9hashValueSivg", &lib.symNumberFormatStyleConfigurationSignDisplayStrategyHashValueGetter},
 		{"$s10Foundation20PersonNameComponentsVMa", &lib.symOwnedMetadataPersonNameComponents},
 		{"$s10Foundation29PredicateCodableConfigurationVMa", &lib.symOwnedMetadataPredicateCodableConfiguration},
 		{"$s10Foundation14PredicateErrorVMa", &lib.symOwnedMetadataPredicateError},
@@ -2490,6 +2540,12 @@ var planOwnedMetadataAttributeScopesFoundationAttributesLocalizedNumberFormatAtt
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation15AttributeScopesO0A10AttributesV021LocalizedNumberFormatB0O5ValueV04hashH0Sivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataAttributedStringAttributeInvalidationCondition = swiftcall.Plan{
 	Symbol: "$s10Foundation16AttributedStringV30AttributeInvalidationConditionVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2518,6 +2574,36 @@ var planOwnedMetadataByteCountFormatStyleUnits = swiftcall.Plan{
 
 var planOwnedMetadataCalendar = swiftcall.Plan{
 	Symbol: "$s10Foundation8CalendarVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planCalendarDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8CalendarV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planCalendarDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8CalendarV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planCalendarFirstWeekdayGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8CalendarV12firstWeekdaySivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planCalendarHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8CalendarV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planCalendarMinimumDaysInFirstWeekGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation8CalendarV22minimumDaysInFirstWeekSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2553,8 +2639,20 @@ var planOwnedMetadataCurrencyFormatStyleConfigurationPresentation = swiftcall.Pl
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planCurrencyFormatStyleConfigurationPresentationHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation32CurrencyFormatStyleConfigurationO12PresentationV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataCurrencyFormatStyleConfigurationSignDisplayStrategy = swiftcall.Plan{
 	Symbol: "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planCurrencyFormatStyleConfigurationSignDisplayStrategyHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation32CurrencyFormatStyleConfigurationO19SignDisplayStrategyV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2573,8 +2671,20 @@ var planOwnedMetadataDateComponentsFormatStyleField = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planDateComponentsFormatStyleFieldHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation4DateV21ComponentsFormatStyleV5FieldV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataDateComponentsFormatStyleStyle = swiftcall.Plan{
 	Symbol: "$s10Foundation4DateV21ComponentsFormatStyleV0E0VMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planDateComponentsFormatStyleStyleHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation4DateV21ComponentsFormatStyleV0E0V9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2583,13 +2693,31 @@ var planOwnedMetadataDateRelativeFormatStylePresentation = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planDateRelativeFormatStylePresentationHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation4DateV19RelativeFormatStyleV12PresentationV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataDateRelativeFormatStyleUnitsStyle = swiftcall.Plan{
 	Symbol: "$s10Foundation4DateV19RelativeFormatStyleV05UnitsE0VMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planDateRelativeFormatStyleUnitsStyleHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation4DateV19RelativeFormatStyleV05UnitsE0V9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataDescriptiveNumberFormatConfigurationPresentation = swiftcall.Plan{
 	Symbol: "$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planDescriptiveNumberFormatConfigurationPresentationHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2600,6 +2728,12 @@ var planOwnedMetadataErrorUserInfoKey = swiftcall.Plan{
 
 var planOwnedMetadataFormatStyleCapitalizationContext = swiftcall.Plan{
 	Symbol: "$s10Foundation32FormatStyleCapitalizationContextVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planFormatStyleCapitalizationContextHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation32FormatStyleCapitalizationContextV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2644,6 +2778,12 @@ var planOwnedMetadataLocaleLanguage = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planLocaleLanguageHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV8LanguageV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataLocaleLanguageCode = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV12LanguageCodeVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -2666,6 +2806,18 @@ var planOwnedMetadataLocaleRegion = swiftcall.Plan{
 
 var planOwnedMetadataLocaleRegionCategory = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV6RegionV8CategoryVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planLocaleRegionCategoryDebugDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV6RegionV8CategoryV16debugDescriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planLocaleRegionCategoryHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV6RegionV8CategoryV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2699,8 +2851,32 @@ var planOwnedMetadataNumberFormatStyleConfigurationDecimalSeparatorDisplayStrate
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO31DecimalSeparatorDisplayStrategyV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataNumberFormatStyleConfigurationGrouping = swiftcall.Plan{
 	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO8GroupingVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planNumberFormatStyleConfigurationGroupingDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO8GroupingV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planNumberFormatStyleConfigurationGroupingHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO8GroupingV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -2709,8 +2885,32 @@ var planOwnedMetadataNumberFormatStyleConfigurationNotation = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planNumberFormatStyleConfigurationNotationDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO8NotationV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planNumberFormatStyleConfigurationNotationHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO8NotationV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataNumberFormatStyleConfigurationSignDisplayStrategy = swiftcall.Plan{
 	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planNumberFormatStyleConfigurationSignDisplayStrategyDescriptionGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV11descriptionSSvg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planNumberFormatStyleConfigurationSignDisplayStrategyHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation30NumberFormatStyleConfigurationO19SignDisplayStrategyV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -8580,6 +8780,19 @@ func (v *AttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValue)
 	return out, nil
 }
 
+// HashValue reads AttributeScopes.FoundationAttributes.LocalizedNumberFormatAttribute.Value.hashValue from this value's own storage.
+func (v *AttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValue) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueHashValueGetter.Execute(v.lib.symAttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValueHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *AttributeScopesFoundationAttributesLocalizedNumberFormatAttributeValue) Close() error {
@@ -8988,6 +9201,87 @@ func (v *Calendar) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// DebugDescription reads Calendar.debugDescription from this value's own storage.
+func (v *Calendar) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planCalendarDebugDescriptionGetter.Execute(v.lib.symCalendarDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Description reads Calendar.description from this value's own storage.
+func (v *Calendar) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planCalendarDescriptionGetter.Execute(v.lib.symCalendarDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// FirstWeekday reads Calendar.firstWeekday from this value's own storage.
+func (v *Calendar) FirstWeekday() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planCalendarFirstWeekdayGetter.Execute(v.lib.symCalendarFirstWeekdayGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+// HashValue reads Calendar.hashValue from this value's own storage.
+func (v *Calendar) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planCalendarHashValueGetter.Execute(v.lib.symCalendarHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+// MinimumDaysInFirstWeek reads Calendar.minimumDaysInFirstWeek from this value's own storage.
+func (v *Calendar) MinimumDaysInFirstWeek() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planCalendarMinimumDaysInFirstWeekGetter.Execute(v.lib.symCalendarMinimumDaysInFirstWeekGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *Calendar) Close() error {
@@ -9180,6 +9474,19 @@ func (v *CurrencyFormatStyleConfigurationPresentation) StorageBytes() ([]byte, e
 	return out, nil
 }
 
+// HashValue reads CurrencyFormatStyleConfiguration.Presentation.hashValue from this value's own storage.
+func (v *CurrencyFormatStyleConfigurationPresentation) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planCurrencyFormatStyleConfigurationPresentationHashValueGetter.Execute(v.lib.symCurrencyFormatStyleConfigurationPresentationHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *CurrencyFormatStyleConfigurationPresentation) Close() error {
@@ -9257,6 +9564,19 @@ func (v *CurrencyFormatStyleConfigurationSignDisplayStrategy) StorageBytes() ([]
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// HashValue reads CurrencyFormatStyleConfiguration.SignDisplayStrategy.hashValue from this value's own storage.
+func (v *CurrencyFormatStyleConfigurationSignDisplayStrategy) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planCurrencyFormatStyleConfigurationSignDisplayStrategyHashValueGetter.Execute(v.lib.symCurrencyFormatStyleConfigurationSignDisplayStrategyHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -9338,6 +9658,19 @@ func (v *DateComponentsFormatStyleField) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// HashValue reads Date.ComponentsFormatStyle.Field.hashValue from this value's own storage.
+func (v *DateComponentsFormatStyleField) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planDateComponentsFormatStyleFieldHashValueGetter.Execute(v.lib.symDateComponentsFormatStyleFieldHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *DateComponentsFormatStyleField) Close() error {
@@ -9415,6 +9748,19 @@ func (v *DateComponentsFormatStyleStyle) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// HashValue reads Date.ComponentsFormatStyle.Style.hashValue from this value's own storage.
+func (v *DateComponentsFormatStyleStyle) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planDateComponentsFormatStyleStyleHashValueGetter.Execute(v.lib.symDateComponentsFormatStyleStyleHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -9496,6 +9842,19 @@ func (v *DateRelativeFormatStylePresentation) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// HashValue reads Date.RelativeFormatStyle.Presentation.hashValue from this value's own storage.
+func (v *DateRelativeFormatStylePresentation) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planDateRelativeFormatStylePresentationHashValueGetter.Execute(v.lib.symDateRelativeFormatStylePresentationHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *DateRelativeFormatStylePresentation) Close() error {
@@ -9575,6 +9934,19 @@ func (v *DateRelativeFormatStyleUnitsStyle) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// HashValue reads Date.RelativeFormatStyle.UnitsStyle.hashValue from this value's own storage.
+func (v *DateRelativeFormatStyleUnitsStyle) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planDateRelativeFormatStyleUnitsStyleHashValueGetter.Execute(v.lib.symDateRelativeFormatStyleUnitsStyleHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *DateRelativeFormatStyleUnitsStyle) Close() error {
@@ -9652,6 +10024,19 @@ func (v *DescriptiveNumberFormatConfigurationPresentation) StorageBytes() ([]byt
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// HashValue reads DescriptiveNumberFormatConfiguration.Presentation.hashValue from this value's own storage.
+func (v *DescriptiveNumberFormatConfigurationPresentation) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planDescriptiveNumberFormatConfigurationPresentationHashValueGetter.Execute(v.lib.symDescriptiveNumberFormatConfigurationPresentationHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -9810,6 +10195,19 @@ func (v *FormatStyleCapitalizationContext) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// HashValue reads FormatStyleCapitalizationContext.hashValue from this value's own storage.
+func (v *FormatStyleCapitalizationContext) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planFormatStyleCapitalizationContextHashValueGetter.Execute(v.lib.symFormatStyleCapitalizationContextHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -10070,6 +10468,19 @@ func (v *LocaleLanguage) StorageBytes() ([]byte, error) {
 	return out, nil
 }
 
+// HashValue reads Locale.Language.hashValue from this value's own storage.
+func (v *LocaleLanguage) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planLocaleLanguageHashValueGetter.Execute(v.lib.symLocaleLanguageHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *LocaleLanguage) Close() error {
@@ -10147,6 +10558,40 @@ func (v *LocaleRegionCategory) StorageBytes() ([]byte, error) {
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// DebugDescription reads Locale.Region.Category.debugDescription from this value's own storage.
+func (v *LocaleRegionCategory) DebugDescription() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planLocaleRegionCategoryDebugDescriptionGetter.Execute(v.lib.symLocaleRegionCategoryDebugDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads Locale.Region.Category.hashValue from this value's own storage.
+func (v *LocaleRegionCategory) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planLocaleRegionCategoryHashValueGetter.Execute(v.lib.symLocaleRegionCategoryHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -10307,6 +10752,40 @@ func (v *NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy) StorageB
 	return out, nil
 }
 
+// Description reads NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.description from this value's own storage.
+func (v *NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyDescriptionGetter.Execute(v.lib.symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy.hashValue from this value's own storage.
+func (v *NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyHashValueGetter.Execute(v.lib.symNumberFormatStyleConfigurationDecimalSeparatorDisplayStrategyHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *NumberFormatStyleConfigurationDecimalSeparatorDisplayStrategy) Close() error {
@@ -10384,6 +10863,40 @@ func (v *NumberFormatStyleConfigurationGrouping) StorageBytes() ([]byte, error) 
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads NumberFormatStyleConfiguration.Grouping.description from this value's own storage.
+func (v *NumberFormatStyleConfigurationGrouping) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planNumberFormatStyleConfigurationGroupingDescriptionGetter.Execute(v.lib.symNumberFormatStyleConfigurationGroupingDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads NumberFormatStyleConfiguration.Grouping.hashValue from this value's own storage.
+func (v *NumberFormatStyleConfigurationGrouping) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planNumberFormatStyleConfigurationGroupingHashValueGetter.Execute(v.lib.symNumberFormatStyleConfigurationGroupingHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -10465,6 +10978,40 @@ func (v *NumberFormatStyleConfigurationNotation) StorageBytes() ([]byte, error) 
 	return out, nil
 }
 
+// Description reads NumberFormatStyleConfiguration.Notation.description from this value's own storage.
+func (v *NumberFormatStyleConfigurationNotation) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planNumberFormatStyleConfigurationNotationDescriptionGetter.Execute(v.lib.symNumberFormatStyleConfigurationNotationDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads NumberFormatStyleConfiguration.Notation.hashValue from this value's own storage.
+func (v *NumberFormatStyleConfigurationNotation) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planNumberFormatStyleConfigurationNotationHashValueGetter.Execute(v.lib.symNumberFormatStyleConfigurationNotationHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *NumberFormatStyleConfigurationNotation) Close() error {
@@ -10542,6 +11089,40 @@ func (v *NumberFormatStyleConfigurationSignDisplayStrategy) StorageBytes() ([]by
 	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
 	runtime.KeepAlive(v)
 	return out, nil
+}
+
+// Description reads NumberFormatStyleConfiguration.SignDisplayStrategy.description from this value's own storage.
+func (v *NumberFormatStyleConfigurationSignDisplayStrategy) Description() (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	result, err := planNumberFormatStyleConfigurationSignDisplayStrategyDescriptionGetter.Execute(v.lib.symNumberFormatStyleConfigurationSignDisplayStrategyDescriptionGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// HashValue reads NumberFormatStyleConfiguration.SignDisplayStrategy.hashValue from this value's own storage.
+func (v *NumberFormatStyleConfigurationSignDisplayStrategy) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planNumberFormatStyleConfigurationSignDisplayStrategyHashValueGetter.Execute(v.lib.symNumberFormatStyleConfigurationSignDisplayStrategyHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 // Close ends this value's life, exactly once, through the type's own
@@ -38120,7 +38701,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	alternateDescription: unsupported property type
 //	always: cannot be mangled: mangle func Foundation.always: receiver: type "Foundation.CurrencyFormatStyleConfiguration" needs a nominal kind
 //	always: cannot be mangled: mangle func Foundation.always: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
-//	amSymbol: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	amSymbol: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	americanSamoa: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	amharic: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	anchor: unsupported property type
@@ -38687,8 +39268,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	debugDescription: member of extension Expression; no receiver wrapper is built for that type
 //	debugDescription: member of extension Predicate; no receiver wrapper is built for that type
 //	debugDescription: member of extension URLRequest; no receiver wrapper is built for that type
-//	debugDescription: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	debugDescription: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
 //	debugDescription: property accessor is unresolved or unsupported
@@ -38787,11 +39366,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	description: member of extension PredicateExpressions.PredicateEvaluate; no receiver wrapper is built for that type
 //	description: member of extension URL.Template; no receiver wrapper is built for that type
 //	description: member of extension URLRequest; no receiver wrapper is built for that type
-//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	description: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
@@ -39215,7 +39789,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	era: property accessor is unresolved or unsupported
 //	era: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	era: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
-//	eraSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	eraSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	eritrea: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	error: parameter 0 type Code cannot be constructed; its initializer is not bound
 //	errorCode: property accessor is unresolved or unsupported
@@ -39382,7 +39956,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	firstRange: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	firstRange: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	firstRange: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
-//	firstWeekday: owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter
 //	fixed: unsupported-shape: member of extension Foundation.ParseStrategy; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	floatingPointClass: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	focalLength: generic: generic signature
@@ -39726,22 +40299,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	hash: unsupported-shape: member of extension Swift.String; nested extension
 //	hash: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	hashValue: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	hashValue: owned value property: the parent declares 3 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
@@ -40146,7 +40703,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	isSupported: cannot be mangled: mangle func Foundation.isSupported: receiver: type "Foundation.Morphology" needs a nominal kind
 //	isTotallyOrdered: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isUbiquitousFileError: member of extension CocoaError; no receiver wrapper is built for that type
-//	isUnspecified: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	isUnspecified: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	isUserActivityError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isValid: property accessor is unresolved or unsupported
 //	isValid: unsupported-shape: member of extension Foundation.AttributedString.Index; extension target is missing or ambiguous
@@ -40407,7 +40964,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	lockSetDestroyed: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	lockUnstable: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	long: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
-//	longEraSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	longEraSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	lowDiskSpace: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	lower: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	lower: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
@@ -40555,7 +41112,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	milliseconds: unsupported-shape: member of extension Foundation.RunLoop; nested extension
 //	milliseconds: unsupported-shape: member of extension Swift.Duration; nested extension
 //	minimalIdentifier: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
-//	minimumDaysInFirstWeek: owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter
 //	minimumLength: unsupported-shape: member of extension Swift.Duration; nested extension
 //	minimumRange: receiver method is ambiguous or unsupported
 //	minimumTolerance: unsupported-shape: member of extension Foundation.OperationQueue; extension has conformance
@@ -40581,7 +41137,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	month: unsupported-shape: member of extension Foundation.Date.ISO8601FormatStyle; extension target is missing or ambiguous
 //	month: unsupported-shape: member of extension Foundation.Date.IntervalFormatStyle; extension target is missing or ambiguous
 //	month: unsupported-shape: member of extension Foundation.DateComponents.ISO8601FormatStyle; extension target is missing or ambiguous
-//	monthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	monthSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	monthly: parameter 0 type Calendar cannot be constructed; its initializer is not bound
 //	months: unsupported property type
 //	montserrat: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -40907,7 +41463,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	pi: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	pitcairnIslands: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	placeholderFormatSpecifier: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	pmSymbol: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	pmSymbol: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	poland: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	policyLimit: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	policyStatic: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
@@ -40975,7 +41531,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	quarter: property accessor is unresolved or unsupported
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
-//	quarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	quarterSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	query: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	query: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	quietNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
@@ -41315,12 +41871,12 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	shiftJIS: unsupported-shape: member of extension Swift.String; nested extension
 //	short: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.StandaloneWeekday; extension target is missing or ambiguous
 //	short: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Weekday; extension target is missing or ambiguous
-//	shortMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	shortQuarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	shortStandaloneMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	shortStandaloneQuarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	shortStandaloneWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	shortWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	shortMonthSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	shortQuarterSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	shortStandaloneMonthSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	shortStandaloneQuarterSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	shortStandaloneWeekdaySymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	shortWeekdaySymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	shortened: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
 //	shouldAllocateCleared: receiver parent has inheritance or conformance
 //	show: unsupported-shape: member of extension Swift.Duration; nested extension
@@ -41389,9 +41945,9 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	spellsOutZero: unsupported-shape: member of extension Foundation.Measurement.AttributedStyle; nested extension
 //	spellsOutZero: unsupported-shape: member of extension Foundation.Measurement.FormatStyle; nested extension
 //	sriLanka: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	standaloneMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	standaloneQuarterSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	standaloneWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	standaloneMonthSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	standaloneQuarterSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	standaloneWeekdaySymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	standard: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.DayPeriod; extension target is missing or ambiguous
 //	standard: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
 //	start: unsupported property type
@@ -41719,10 +42275,10 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	vaticanCity: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	venezuela: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	verbatim: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
-//	veryShortMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	veryShortStandaloneMonthSymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	veryShortStandaloneWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
-//	veryShortWeekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	veryShortMonthSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	veryShortStandaloneMonthSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	veryShortStandaloneWeekdaySymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
+//	veryShortWeekdaySymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	vietnam: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	vietnamese: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	visibility: generic: generic signature
@@ -41742,7 +42298,7 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	weekday: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
 //	weekday: unsupported-shape: member of extension Foundation.Date.IntervalFormatStyle; extension target is missing or ambiguous
 //	weekdayOrdinal: property accessor is unresolved or unsupported
-//	weekdaySymbols: owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value
+//	weekdaySymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
 //	weekdays: unsupported property type
 //	weekly: parameter 0 type Calendar cannot be constructed; its initializer is not bound
 //	weeks: unsupported property type

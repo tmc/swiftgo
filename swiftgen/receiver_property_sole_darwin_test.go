@@ -144,14 +144,17 @@ func TestReceiverPropertyTypeSoleCounterfactual(t *testing.T) {
 	}
 	wantOwned := map[string]int{
 		"owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter": 4,
-		// Census hygiene (docs/specs/census-hygiene-2026-09-03.md)
-		// renames this family: the rows that read "the getter did not
-		// bind" are rawValue getters of OptionSet structs
-		// (SubmitTriggers, DatePickerComponents, ...) whose
-		// init(rawValue:) the receiver path refused, and the reason now
-		// says so. b3c9e6e had already taken one of the five out, as a
-		// member of a parent that is not client-visible: 5 -> 4.
-		"owned value property: the parent declares 1 initializer(s) the receiver path refused, and only an init-less struct's getters are read on an owned value": 4,
+		// These four read "the parent declares 1 initializer(s) the
+		// receiver path refused, and only an init-less struct's getters
+		// are read on an owned value" until the owned-value path learned
+		// to read an unwrapped group too. That sentence's second clause
+		// is false now, and it never named the real cause:
+		// Generator.ownedValueRefusal answers from propertyBindingRefusal
+		// on both halves, and these are what it says. Same four rows,
+		// same parents; only the sentence changed.
+		"owned value property: getter mangler: mangle accessor SwiftUI.rawValue: type: unmeasured stdlib type \"Swift.UInt\"": 2,
+		"owned value property: unsupported property type Swift.Int; no owned value is emitted for it":                         1,
+		"owned value property: unsupported property type Swift.UInt; no owned value is emitted for it":                        1,
 	}
 	if !reflect.DeepEqual(gotOwned, wantOwned) {
 		t.Fatalf("owned-value refinements of the accessor blocker = %#v, want %#v", gotOwned, wantOwned)

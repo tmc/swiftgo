@@ -205,7 +205,12 @@ func TestInitializerCensus(t *testing.T) {
 			// emitted on the owned TimeZone value and whose refusals
 			// were an accounting miss in acceptOwnedValueProperties.
 			// See docs/specs/receiver-construction-root-causes-2026-09-15.md.
-			total: 6736, accepted: 742, refused: 5994, population: 169,
+			// 742/5994 -> 767/5969: the owned-value getter path reads a
+			// group whose initializers the receiver path refused, not only
+			// an init-less one, so 25 Foundation getters that stopped at
+			// the accessor now bind. The delta is entirely KindVar; no
+			// initializer moved, and population is unchanged at 169.
+			total: 6736, accepted: 767, refused: 5969, population: 169,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

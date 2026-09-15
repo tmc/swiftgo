@@ -243,7 +243,7 @@
       "module": "CoreML",
       "library": "/System/Library/Frameworks/CoreML.framework/CoreML",
       "module_total": 460,
-      "module_accepted": 16,
+      "module_accepted": 18,
       "closure_indexed_denominator": 2,
       "closure_accepted": 0,
       "rows": [
@@ -267,7 +267,7 @@
       "module": "CoreML",
       "library": "/System/Library/Frameworks/CoreML.framework/CoreML",
       "module_total": 460,
-      "module_accepted": 16,
+      "module_accepted": 18,
       "closure_indexed_denominator": 2,
       "closure_accepted": 0,
       "rows": [
