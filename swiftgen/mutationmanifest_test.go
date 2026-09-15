@@ -1456,15 +1456,20 @@ type blindTest struct {
 // discoverMutationCases reads a KEYED name field. A positional element --
 // {"A: the struct constructor does not read x21", mutateGenFunc(...)} -- has
 // no keys at all, so the only place the field name exists is the struct type,
-// and the case is invisible to every check above. 265 cases are recorded and
-// 95 more are not, and nothing said so, because a manifest that gates what it
+// and the case is invisible to every check above. [blindArmsTotal] arms are
+// not recorded, and nothing said so, because a manifest that gates what it
 // can see satisfies its own completeness check. Both of the mutation tests
 // that went red on 2026-09-11 are on this list.
 //
+// The counts here were wrong for a while in the direction that flatters: this
+// comment said 95 when the table summed to 192. TestManifestSeesEveryTaggedTest
+// now re-derives both the per-test arm counts and the total, so a number in
+// this paragraph cannot drift from the table below it.
+//
 // Teaching discovery to read a positional element is three lines, and it is
-// the wrong move by itself: the 95 would then surface as unrecorded cases and
-// the repair would be 95 manifest entries, each naming a gate, a null control
-// and an anchor that a machine can only guess at. Those entries are worth
+// the wrong move by itself: those arms would then surface as unrecorded cases
+// and the repair would be one manifest entry each, naming a gate, a null
+// control and an anchor that a machine can only guess at. Those entries are worth
 // having and are not worth generating. So this list sizes the debt instead --
 // adding a blind arm is red, removing one is red, and a new blind test is red
 // -- and each entry is a worklist item that says what shape has to be read.
@@ -1657,9 +1662,33 @@ func TestManifestSeesEveryTaggedTest(t *testing.T) {
 				tc.name, tc.discovered)
 		}
 	}
+	blindArms := 0
 	for name, b := range blindTests {
+		blindArms += b.arms
 		if !seen[name] {
 			t.Errorf("blindTests records %s, but no such tagged Test function exists: it was deleted or renamed, and the entry now records nothing.\n\t%s", name, b.why)
 		}
 	}
+
+	// The blind-arm total is written down as well as summed because the
+	// comment on blindTests quotes it, and a number quoted in prose next to a
+	// number derived from source goes stale silently -- this file carried
+	// "95 more are not" against a real 192 for long enough that nobody
+	// noticed. Quoting the constant makes the prose fail with the check.
+	if blindArms != blindArmsTotal {
+		t.Errorf("blindTests sums to %d blind arms, blindArmsTotal says %d.\n"+
+			"\tUpdate the constant and the sentence on blindTests that quotes it.", blindArms, blindArmsTotal)
+	}
+
+	discovered := 0
+	for _, tc := range tests {
+		discovered += tc.discovered
+	}
+	t.Logf("tagged tests=%d manifest entries=%d discovered cases=%d blind tests=%d blind arms=%d",
+		len(tests), len(mutationManifest), discovered, len(blindTests), blindArms)
 }
+
+// blindArmsTotal is the number of case-table arms the manifest cannot see,
+// summed over [blindTests]. TestManifestSeesEveryTaggedTest re-derives it from
+// the table and from source, so it cannot drift from either.
+const blindArmsTotal = 192
