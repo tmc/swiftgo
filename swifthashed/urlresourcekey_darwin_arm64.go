@@ -3,6 +3,7 @@
 package swifthashed
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 	"unsafe"
@@ -92,23 +93,11 @@ func NewURLResourceKeySet(keys []string) (Value, error) {
 		}
 	}()
 	for i, key := range keys {
-		s, err := swiftstring.FromUTF8(key)
+		word, err := bridgeResourceKey(key)
 		if err != nil {
-			return Value{}, err
+			return Value{}, fmt.Errorf("swifthashed: key %d: %w", i, err)
 		}
-		args := [7]uintptr{uintptr(s.CountAndFlags), s.Object}
-		word, _, _, _, callErr := swiftcall.Call(resourceKeys.bridge, 0, &args, 2)
-		releaseErr := s.Release()
 		words[i] = word
-		if callErr != nil {
-			return Value{}, fmt.Errorf("swifthashed: bridge key %d: %w", i, callErr)
-		}
-		if releaseErr != nil {
-			return Value{}, releaseErr
-		}
-		if word == 0 {
-			return Value{}, fmt.Errorf("swifthashed: bridge key %d returned nil", i)
-		}
 	}
 	array, slots, err := stdlib.alloc.Allocate(resourceKeys.elem, len(keys))
 	if err != nil {
@@ -126,4 +115,53 @@ func NewURLResourceKeySet(keys []string) (Value, error) {
 	}
 	// Set.init(arrayLiteral:) consumes the complete +1 array.
 	return Value{word: word, typ: swiftType{resourceKeys.set}, desc: "Swift.Set<Foundation.URLResourceKey>"}, nil
+}
+
+// bridgeResourceKey builds the payload of one Foundation.URLResourceKey: the
+// owned NSString the imported newtype wraps. The key's metadata reports one
+// eight-byte word, and native SIL constructs the value with
+// struct URLResourceKey(NSString), so the payload IS the whole value and no
+// separate construction call exists to make. The returned word is at +1.
+func bridgeResourceKey(key string) (uintptr, error) {
+	s, err := swiftstring.FromUTF8(key)
+	if err != nil {
+		return 0, err
+	}
+	args := [7]uintptr{uintptr(s.CountAndFlags), s.Object}
+	word, _, _, _, callErr := swiftcall.Call(resourceKeys.bridge, 0, &args, 2)
+	releaseErr := s.Release()
+	if callErr != nil {
+		if word != 0 {
+			_ = resourceKeys.elem.Destroy(unsafe.Pointer(&word))
+		}
+		return 0, fmt.Errorf("bridge to NSString: %w", callErr)
+	}
+	if releaseErr != nil {
+		if word != 0 {
+			_ = resourceKeys.elem.Destroy(unsafe.Pointer(&word))
+		}
+		return 0, releaseErr
+	}
+	if word == 0 {
+		return 0, errors.New("bridge to NSString returned nil")
+	}
+	return word, nil
+}
+
+// NewURLResourceKey builds one Foundation.URLResourceKey from its raw name.
+//
+// This is the value-not-set constructor: a member taking a bare key, such as
+// URL.removeCachedResourceValue(forKey:), passes one word and not a Set. An
+// unknown name is preserved rather than rejected, because Foundation decides
+// what it recognizes; an invalid UTF-8 name is rejected before Swift sees it.
+// The returned value is owned by the caller and must be closed.
+func NewURLResourceKey(key string) (Value, error) {
+	if err := loadResourceKeys(); err != nil {
+		return Value{}, fmt.Errorf("swifthashed: load URLResourceKey: %w", err)
+	}
+	word, err := bridgeResourceKey(key)
+	if err != nil {
+		return Value{}, fmt.Errorf("swifthashed: %w", err)
+	}
+	return Value{word: word, typ: swiftType{resourceKeys.elem}, desc: "Foundation.URLResourceKey"}, nil
 }
