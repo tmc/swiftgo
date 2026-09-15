@@ -1316,26 +1316,29 @@ func packageUsesOptionalOwnedResult(res *Result) bool {
 // population and no count. Measured instead, on this host's SDK:
 //
 //	framework           admitted  differentiated
-//	Foundation                15               9
+//	Foundation                34              28
 //	Symbols                   68               0
-//	CryptoKit                  8               0   (12 / 6 merged; see
-//	                                                 the disclosure test)
+//	CryptoKit                 12               6
 //	RealityFoundation          4               0
 //	SwiftData                  2               0
-//	SwiftUI                    1               0
-//	total                     98               9
+//	SwiftUI                    2               0
+//	total                    122              34
 //
-// Foundation's 15 include the two Foundation.Data answers --
+// Foundation's 34 include the two Foundation.Data answers --
 // URL.dataRepresentation and CharacterSet.bitmapRepresentation -- and both
 // are differentiated, because the Data receiver generated beside them
-// carries a scalar count for the row to compare.
+// carries a scalar count for the row to compare. Its six undifferentiated
+// are IndexSet.RangeView, .StartIndex and .EndIndex, and Locale.Calendar,
+// .Language and .TimeZone. CryptoKit's six differentiated are the NIST
+// publicKey getters, whose answer type carries a pemRepresentation witness.
 //
-// So 89 of the 98 owned-value property getters this generator admits from
+// So 88 of the 122 owned-value property getters this generator admits from
 // the SDK carry no differential row of their own. They rest on the
 // mechanism measured on the fixture (swiftfixture.AccS2.point/.swapped)
 // and on Foundation.URL, and on nothing else.
 // TestOwnedValuePropertyDifferentiationIsDisclosed pins that pair per
-// framework, which is what makes this paragraph refutable.
+// framework, which is what makes this paragraph refutable: the table above
+// is that test's `want` map, and the totals are the pair it asserts.
 func (g *Generator) ownedPropertyWitnesses(receivers []ReceiverBinding, property PropertyBinding) []PropertyBinding {
 	receiver, ok := receiverForValueResult(receivers, property.ValueResult)
 	if !ok {
