@@ -239,6 +239,20 @@ func propertyGoTypeSupported(goResult string) bool {
 // Swift.Never. cmd/sdkcensus marks the prefix unreachable.
 const noreturnResultReason = "noreturn result: a Never-typed getter does not return; no call plan can read a result"
 
+// The reasons the extension arm of [Generator.propertyBindingRefusal]
+// refuses with. They were one string, "the accessor mangler carries one
+// module", which is a fact about a foreign or retargeted extension and is
+// false of the other two: an unresolved extension has no extended type to
+// name a second module with, and a local extension of a local type needs
+// only the one module the accessor mangler already carries. What refuses
+// that last shape is that only one getter on it has a measured lowering.
+// TestExtensionPropertyRefusalNamesItsOwnBlocker holds the split.
+const (
+	extensionModuleUnread    = "property of an unresolved extension; the extended type's module is unread"
+	extensionTwoModules      = "property of an extension; the accessor mangler carries one module"
+	extensionUnmeasuredShape = "property of a local extension; only a get-only description or debugDescription String getter is measured on one"
+)
+
 func (g *Generator) propertyBinding(d *swiftinterface.Decl, kind swiftmangle.Nominal, isClass bool) (PropertyBinding, bool) {
 	pb, why := g.propertyBindingRefusal(d, kind, isClass)
 	return pb, why == ""
@@ -288,10 +302,14 @@ func (g *Generator) propertyBindingRefusal(d *swiftinterface.Decl, kind swiftman
 		// A local extension uses the nominal's accessor spelling. A foreign
 		// or retargeted extension still needs two mangling modules.
 		module = g.extensionManglingModuleOf(d)
-		if !d.ExtensionResolved || module != g.Module || d.ExtensionModule != module ||
-			(d.Name != "description" && d.Name != "debugDescription") || goResult != "string" ||
-			len(d.Accessors) != 1 || d.Accessors[0] != "get" {
-			return PropertyBinding{}, "property of an extension; the accessor mangler carries one module"
+		switch {
+		case !d.ExtensionResolved:
+			return PropertyBinding{}, extensionModuleUnread
+		case module != g.Module || d.ExtensionModule != module:
+			return PropertyBinding{}, extensionTwoModules
+		case (d.Name != "description" && d.Name != "debugDescription") || goResult != "string" ||
+			len(d.Accessors) != 1 || d.Accessors[0] != "get":
+			return PropertyBinding{}, extensionUnmeasuredShape
 		}
 		nominal = d.ExtensionNominal
 	}
