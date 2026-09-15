@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftinterface"
 )
 
@@ -110,6 +111,34 @@ type paramShapeCensus struct {
 	// not built, and CrossModuleTypes the nominals they need a value of.
 	CrossModuleRows  map[string]int `json:"crossModuleRows"`
 	CrossModuleTypes map[string]int `json:"crossModuleTypes"`
+	// FoundationOneAway counts the Foundation blocked rows with an
+	// initializer every argument of which is satisfiable today except
+	// exactly one. Satisfiable means the receiver path already lowers the
+	// parameter, or it is a resilient struct, borrowed, whose nominal this
+	// module builds a receiver for -- a value the generated code could
+	// actually hold.
+	FoundationOneAway int `json:"foundationOneAway"`
+	// FoundationOneAwayRows names those rows as "nominal needs type", so
+	// the initializers that are one argument away are legible without
+	// re-running anything. A row with two such initializers appears twice.
+	FoundationOneAwayRows map[string]int `json:"foundationOneAwayRows"`
+	// FoundationBlockers ranks the single blocking type: how many
+	// Foundation blocked rows would have a satisfiable initializer if that
+	// one type alone became producible. It is an upper bound per key, and
+	// the keys do not partition -- a row one argument away on two
+	// different initializers is counted under both.
+	FoundationBlockers map[string]int `json:"foundationBlockers"`
+	// FoundationDistance buckets every Foundation blocked row by the
+	// FEWEST unsatisfiable arguments any of its initializers has. It is
+	// the shape of the gap: how much of Foundation is one argument away
+	// against how much needs a capability nobody has.
+	FoundationDistance map[string]int `json:"foundationDistance"`
+	// FoundationUnmet counts, over each Foundation blocked row's CLOSEST
+	// initializer, every argument spelling that row still cannot be
+	// handed. It is the answer to "what actually holds this row", and it
+	// distinguishes a nominal from an Optional of the same nominal, which
+	// are different lowerings and only one of them exists.
+	FoundationUnmet map[string]int `json:"foundationUnmet"`
 	// Unlocks counts, per parameter shape, the blocked rows that would
 	// have a buildable initializer if that shape alone were lowered --
 	// some initializer of the nominal whose every refusal is that one
@@ -139,14 +168,16 @@ type paramShapeCensus struct {
 func TestReceiverParamShapeCensus(t *testing.T) {
 	sdkOut, err := exec.Command("xcrun", "--show-sdk-path").Output()
 	if err != nil {
-		t.Skipf("xcrun --show-sdk-path: %v", err)
+		fixture.SkipOrFail(t, "xcrun --show-sdk-path: %v", err)
+		return
 	}
 	sdk := strings.TrimSpace(string(sdkOut))
 	sdkVersion, _ := exec.Command("xcrun", "--show-sdk-version").Output()
 	found, err := exec.Command("sh", "-c",
 		"find "+sdk+"/System/Library/Frameworks -name arm64e-apple-macos.swiftinterface").Output()
 	if err != nil {
-		t.Skipf("finding swiftinterfaces: %v", err)
+		fixture.SkipOrFail(t, "finding swiftinterfaces under %s: %v", sdk, err)
+		return
 	}
 	interfaces := strings.Split(strings.TrimSpace(string(found)), "\n")
 	sort.Strings(interfaces)
@@ -170,11 +201,29 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		// refuses -- and it refuses every nominal defined outside the
 		// module being generated.
 		rawTypes []string
+		// facts covers EVERY parameter of the initializer, not only the
+		// refused ones: the co-argument question is which arguments an
+		// initializer could already be handed and which it could not,
+		// and the satisfied ones are half of that answer.
+		facts []paramFact
 	}
 	var seen map[string][]traced
 	var tracing *Generator
 	receiverInitTrace = func(nominal string, in *swiftinterface.Decl, step, detail string) {
 		e := traced{step: step, detail: detail}
+		if tracing != nil {
+			for i, p := range in.Params {
+				f := paramFact{raw: strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(p.Type), "sending "))}
+				if _, why := tracing.receiverParamWhy(nominal, i, p); why == "" {
+					f.lowered = true
+				}
+				if !p.InOut && paramOwnershipReason(i, p) == "" {
+					f.borrowed = true
+					f.structNominal = tracing.argumentNominal(p)
+				}
+				e.facts = append(e.facts, f)
+			}
+		}
 		if step == "param shapes refused" && tracing != nil {
 			e.wide = tracing.receiverParamWideKinds(nominal, in.Params)
 			for i, p := range in.Params {
@@ -217,8 +266,12 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		ResilientStructNominals: map[string]int{},
 		CrossModuleRows:         map[string]int{},
 		CrossModuleTypes:        map[string]int{},
+		FoundationOneAwayRows:   map[string]int{},
+		FoundationBlockers:      map[string]int{},
+		FoundationDistance:      map[string]int{},
+		FoundationUnmet:         map[string]int{},
 	}
-	frameworks, tracedInits, admittedInits := 0, 0, 0
+	frameworks, tracedInits, admittedInits, factful := 0, 0, 0, 0
 	// globalBuilt is every receiver ANY framework's run builds, keyed
 	// Module.TypeName. The per-row cross-module question cannot be asked
 	// until the whole SDK has been walked, so the rows are held here and
@@ -304,6 +357,50 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 				}
 			}
 			pending = append(pending, row)
+			if module == "Foundation" {
+				best, blockers := -1, map[string]bool{}
+				var bestUnmet []string
+				for _, e := range entries {
+					if len(e.facts) == 0 {
+						continue // a nullary initializer says nothing about co-arguments
+					}
+					factful++
+					unmet := 0
+					last := ""
+					for _, f := range e.facts {
+						if f.satisfiable(built, module) {
+							continue
+						}
+						unmet++
+						last = f.raw
+					}
+					if best < 0 || unmet < best {
+						best = unmet
+						bestUnmet = nil
+						for _, f := range e.facts {
+							if !f.satisfiable(built, module) {
+								bestUnmet = append(bestUnmet, f.raw)
+							}
+						}
+					}
+					if unmet == 1 {
+						blockers[last] = true
+					}
+				}
+				if best >= 0 {
+					got.FoundationDistance[fmt.Sprintf("%d unsatisfiable arguments", best)]++
+					for _, u := range bestUnmet {
+						got.FoundationUnmet[u]++
+					}
+				}
+				if len(blockers) > 0 {
+					got.FoundationOneAway++
+					for b := range blockers {
+						got.FoundationBlockers[b]++
+						got.FoundationOneAwayRows[d.ExtensionNominal+" needs "+b]++
+					}
+				}
+			}
 			resilient, shaped := false, false
 			for _, e := range entries {
 				if len(e.args) > 0 {
@@ -424,6 +521,12 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		}
 	}
 
+	fRows := 0
+	for _, n := range got.FoundationRows {
+		fRows += n
+	}
+	t.Logf("Foundation: %d blocked rows over %d nominals, %d one argument away, distance %v",
+		fRows, len(got.FoundationRows), got.FoundationOneAway, got.FoundationDistance)
 	t.Logf("cross-module band: %d blocked rows over %d nominals, %d of them needing a nominal from another module",
 		got.CrossModuleUnlocks, len(got.CrossModuleRows), got.CrossModuleCrossOnly)
 	t.Logf("%d frameworks, %d refused instance extension vars, %d traced initializers (%d admitted), %d blocked rows over %d nominals",
@@ -433,6 +536,9 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 	}
 	if tracedInits == 0 {
 		t.Fatalf("receiverInitTrace never fired; every count below is about a hook that is not installed")
+	}
+	if got.FoundationRows != nil && len(got.FoundationRows) > 0 && factful == 0 {
+		t.Fatalf("%d Foundation blocked rows and not one initializer carried parameter facts; the co-argument decomposition below is about an empty walk", got.Blocked)
 	}
 	if admittedInits == 0 {
 		t.Fatalf("receiverInitTrace reported %d drops and no admission; it is installed on one arm only", tracedInits)
@@ -484,6 +590,9 @@ Neither number is a count of rows that would bind.`,
 			got.ResilientStructShaped, got.Blocked, got.ResilientStructUnlocks,
 			got.WideUnlocks)
 	}
+	if want.FoundationOneAway != got.FoundationOneAway {
+		diff = append(diff, fmt.Sprintf("foundationOneAway %d, want %d", got.FoundationOneAway, want.FoundationOneAway))
+	}
 	if want.CrossModuleUnlocks != got.CrossModuleUnlocks {
 		diff = append(diff, fmt.Sprintf("crossModuleUnlocks %d, want %d", got.CrossModuleUnlocks, want.CrossModuleUnlocks))
 	}
@@ -499,7 +608,7 @@ Neither number is a count of rows that would bind.`,
 	for _, pair := range []struct {
 		label     string
 		want, got map[string]int
-	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}, {"argConstructibility", want.ArgConstructibility, got.ArgConstructibility}, {"foundationDepth1", want.FoundationDepth1, got.FoundationDepth1}, {"foundationNeeds", want.FoundationNeeds, got.FoundationNeeds}, {"resilientStructNominals", want.ResilientStructNominals, got.ResilientStructNominals}, {"crossModuleRows", want.CrossModuleRows, got.CrossModuleRows}, {"crossModuleTypes", want.CrossModuleTypes, got.CrossModuleTypes}} {
+	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}, {"argConstructibility", want.ArgConstructibility, got.ArgConstructibility}, {"foundationDepth1", want.FoundationDepth1, got.FoundationDepth1}, {"foundationNeeds", want.FoundationNeeds, got.FoundationNeeds}, {"resilientStructNominals", want.ResilientStructNominals, got.ResilientStructNominals}, {"crossModuleRows", want.CrossModuleRows, got.CrossModuleRows}, {"crossModuleTypes", want.CrossModuleTypes, got.CrossModuleTypes}, {"foundationOneAwayRows", want.FoundationOneAwayRows, got.FoundationOneAwayRows}, {"foundationBlockers", want.FoundationBlockers, got.FoundationBlockers}, {"foundationDistance", want.FoundationDistance, got.FoundationDistance}, {"foundationUnmet", want.FoundationUnmet, got.FoundationUnmet}} {
 		keys := map[string]bool{}
 		for k := range pair.want {
 			keys[k] = true
@@ -593,4 +702,29 @@ func bareNominal(s string) bool {
 	return strings.IndexFunc(s, func(r rune) bool {
 		return !(r == '.' || r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9'))
 	}) < 0
+}
+
+// paramFact is what the census needs to know about one parameter of one
+// refused initializer, recorded while the pass still has it.
+type paramFact struct {
+	raw           string // the type as spelled, minus any sending
+	lowered       bool   // the receiver path admits it as it stands
+	borrowed      bool   // not inout, and an ownership this path can take
+	structNominal string // the nominal it names, for a resilient struct
+}
+
+// satisfiable reports whether generated code could hand this parameter a
+// value today: the receiver path already lowers it, or it is a borrowed
+// resilient struct whose nominal this module builds a receiver for. It does
+// not ask whether such a value is reachable from any particular Go call,
+// only that the wrapper type exists.
+func (f paramFact) satisfiable(built map[string]bool, module string) bool {
+	if f.lowered {
+		return true
+	}
+	if f.structNominal == "" || !f.borrowed {
+		return false
+	}
+	name := f.structNominal
+	return built[name] || built[strings.TrimPrefix(name, module+".")]
 }

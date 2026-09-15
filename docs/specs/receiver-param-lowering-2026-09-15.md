@@ -238,6 +238,85 @@ looks like an enum lowering and is not. `Calendar.Identifier` is not
 enum lowering this tree has measured does not apply to it. Admitting it would
 be reading a tag the library is free to renumber.
 
+## Foundation's co-arguments: 62 of 97 rows are one argument away
+
+Call an argument *satisfiable* when the receiver path already lowers it, or it
+is a resilient struct, borrowed, whose nominal this module builds a receiver
+for. Ask, per blocked row, the fewest unsatisfiable arguments any of its
+initializers has. Foundation's 97 blocked rows answer (`foundationDistance`):
+
+| fewest unsatisfiable arguments | rows |
+| ---: | ---: |
+| 1 | 62 |
+| 2 | 3 |
+| 3 | 1 |
+| 4 | 4 |
+| 5 | 27 |
+
+**62 of 97 are one argument away.** The single blocking type, ranked
+(`foundationBlockers`, upper bounds that do not partition — a row one argument
+away on two initializers appears under both):
+
+| rows | blocking type |
+| ---: | --- |
+| 23 | `Foundation.Calendar.Identifier` |
+| 21 | `Foundation.NSError` |
+| 15 | `any Swift.Decoder` |
+| 8 | `Foundation.Locale.Language.Components` |
+| 3 | `Foundation.URLRequest.CachePolicy` |
+| 1 | `Foundation.PersonNameComponents.FormatStyle.Style` |
+
+Two of those are not levers. `Calendar.Identifier` is not `@frozen`; reading
+its tag passes today's differential and breaks on an OS renumbering. `any
+Swift.Decoder` is the `Decodable` initializer, and reaching it means
+implementing a Swift `Decoder` — 6 of the 62 rows are one argument away *only*
+through that door. Excluding both leaves **33 rows** behind four types:
+`NSError` 21, `Locale.Language.Components` 8, `URLRequest.CachePolicy` 3,
+`PersonNameComponents.FormatStyle.Style` 1.
+
+## What holds `TimeZone`, `Calendar` and `Locale`
+
+`foundationNeeds` puts `TimeZone` at 34, `Calendar` at 31 and `Locale` at 28,
+and it is tempting to read those as types the tree already has. Only one of the
+three is. Of the 37 receivers Foundation's run builds, `Locale`, `URL`, `Date`
+and `Data` are present; **`Calendar`, `TimeZone`, `NSError` and `URLRequest`
+are not.** `foundationUnmet` — every argument the closest initializer still
+cannot be handed — says the rest:
+
+  - **`Locale` is not a blocker.** A bare `Locale` argument is satisfiable
+    today; only `Foundation.Locale?` appears, on 4 rows. Its 28 is a reach
+    count of rows held by their *other* arguments.
+  - **`Calendar` (31 rows) has no receiver because `Calendar` is itself in
+    this population**, one argument away from `Calendar.Identifier`. That is a
+    two-step cascade — the identifier unlocks the Calendar receiver, which
+    unlocks 31 rows that want a Calendar — and its first step is the
+    non-`@frozen` enum, so the cascade is closed by an ABI fact, not by effort.
+  - **`TimeZone` (31 rows) never reaches parameter lowering at all.**
+    `receiverInitTrace` records zero initializers for it: the drop is upstream
+    of `buildReceiverBinding`'s loop. All three of its initializers in the
+    interface are failable — `init?(identifier:)`, `init?(secondsFromGMT:)`,
+    `init?(abbreviation:)` — and no receiver group forms. A bound static getter
+    such as `TimeZone.knownTimeZoneIdentifiers` does not make a receiver; it
+    returns a value of another type.
+
+So the hypothesis that Foundation's big rows are held by one exotic
+co-argument is right for 62 rows and wrong about which types are already in
+hand. The 27-row `Date.FormatStyle` family is the clearest case: it is at
+distance **5**, not 1, wanting `DateStyle?`, `TimeStyle?`,
+`FormatStyleCapitalizationContext`, a `Calendar` and a `TimeZone` — and the
+two Optionals are a lowering that does not exist for any nominal, separate from
+whether the nominal is constructible.
+
+**What these numbers do not account for.** Satisfiable means a wrapper type
+exists, not that a Go caller can reach a value of it — no mangling module,
+symbol probe, `initResult`, constructor naming or property binding is
+consulted, so every row here is a ceiling. The distance is over initializers
+this generator *considered*: an initializer dropped before the parameter loop,
+as TimeZone's are, contributes nothing and makes the row look further away than
+a different fix would leave it. Blocker counts are per key and overlap.
+`Optional<T>` is counted as its own spelling throughout, because admitting `T`
+does not admit `T?`.
+
 ## What this excludes, explicitly
 
 It excludes every row outside the instance-extension-var population, so it is

@@ -38,7 +38,22 @@
 	},
 	"crossModuleUnlocks": 18,
 	"depth1Unlocks": 8,
+	"foundationBlockers": {
+		"Foundation.Calendar.Identifier": 23,
+		"Foundation.Locale.Language.Components": 8,
+		"Foundation.NSError": 21,
+		"Foundation.PersonNameComponents.FormatStyle.Style": 1,
+		"Foundation.URLRequest.CachePolicy": 3,
+		"any Swift.Decoder": 15
+	},
 	"foundationDepth1": {},
+	"foundationDistance": {
+		"1 unsatisfiable arguments": 62,
+		"2 unsatisfiable arguments": 3,
+		"3 unsatisfiable arguments": 1,
+		"4 unsatisfiable arguments": 4,
+		"5 unsatisfiable arguments": 27
+	},
 	"foundationNeeds": {
 		"Array (Optional)": 1,
 		"Optional nominal": 43,
@@ -62,6 +77,21 @@
 		"nominal Foundation.URL.FormatStyle.HostDisplayOption": 1,
 		"nominal Foundation.URLRequest.CachePolicy": 3
 	},
+	"foundationOneAway": 62,
+	"foundationOneAwayRows": {
+		"Calendar needs Foundation.Calendar.Identifier": 23,
+		"CocoaError needs Foundation.NSError": 14,
+		"Date.ISO8601FormatStyle needs any Swift.Decoder": 2,
+		"DateComponents.ISO8601FormatStyle needs any Swift.Decoder": 1,
+		"Locale.Language needs Foundation.Locale.Language.Components": 8,
+		"Locale.Language needs any Swift.Decoder": 8,
+		"PersonNameComponents.FormatStyle needs Foundation.PersonNameComponents.FormatStyle.Style": 1,
+		"PersonNameComponents.FormatStyle needs any Swift.Decoder": 1,
+		"URL.FormatStyle needs any Swift.Decoder": 1,
+		"URL.ParseStrategy needs any Swift.Decoder": 2,
+		"URLError needs Foundation.NSError": 7,
+		"URLRequest needs Foundation.URLRequest.CachePolicy": 3
+	},
 	"foundationRows": {
 		"Calendar": 23,
 		"CocoaError": 14,
@@ -77,6 +107,26 @@
 		"URL.ParseStrategy": 2,
 		"URLError": 7,
 		"URLRequest": 3
+	},
+	"foundationUnmet": {
+		"Any?": 1,
+		"Foundation.Calendar": 31,
+		"Foundation.Calendar.Identifier": 23,
+		"Foundation.Calendar?": 3,
+		"Foundation.Date.FormatString": 4,
+		"Foundation.Date.FormatStyle.DateStyle?": 27,
+		"Foundation.Date.FormatStyle.TimeStyle?": 27,
+		"Foundation.FormatStyleCapitalizationContext": 27,
+		"Foundation.Locale.Language.Components": 8,
+		"Foundation.Locale?": 4,
+		"Foundation.NSError": 21,
+		"Foundation.Notification.Name": 1,
+		"Foundation.PersonNameComponents.FormatStyle.Style": 1,
+		"Foundation.TimeZone": 31,
+		"Foundation.TimeZone?": 3,
+		"Foundation.URLRequest.CachePolicy": 3,
+		"[Swift.AnyHashable : Any]?": 1,
+		"any Swift.Decoder": 6
 	},
 	"population": 3983,
 	"reach": {
