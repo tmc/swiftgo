@@ -69,9 +69,8 @@ var orphan = map[string]string{
 	"example/localefacts":                     "example binary; no README, doc or test points at it. Its generated internal/foundation package is covered by the drift gate, the program itself by nothing.",
 	"example/textserviceapp/test-controls.sh": "the hand launcher for the textserviceapp tag. Nothing runs it, and the only tracked file that named it was the tag census, describing the tag rather than running the script: a census is not a caller.",
 	"scripts/test-downstream-consumer.sh":     "the hand launcher for the coremlservice tag; see example/textserviceapp/test-controls.sh.",
-	"scripts/pintax.py":                       "one of two implementations of the same pin classification, landed together in d04d655. They disagree on the same input, so neither is wired up pending reconciliation.",
-	"scripts/pintax.sh":                       "the other implementation from d04d655; see scripts/pintax.py. Unreferenced by design until one of the two wins.",
-	"scripts/pintax_selftest.py":              "imports the pintax module; blocked on the same reconciliation.",
+	"scripts/pintax.py":                       "the pin classifier. It won the reconciliation d04d655 opened: measured 2026-09-15 over the same 1585 commits, it and scripts/pintax.sh still disagreed (D1 28 vs 30, D3 54 vs 52, D5 269 vs 282), and only this one is a module a self-test can import. The shell arm was deleted. Run by hand.",
+	"scripts/pintax_selftest.py":              "checks pintax.py against five hand-audited commits -- 21 classifications, 0 bad on 2026-09-15. It is the reason pintax.py is the arm that survived, and nothing runs it on a schedule.",
 }
 
 func census(t *testing.T) []Instrument {
