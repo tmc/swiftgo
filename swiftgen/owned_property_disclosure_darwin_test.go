@@ -18,12 +18,22 @@ type ownedPropertyDisclosure struct {
 	admitted, differentiated int
 }
 
+// ownedPropertyAdmitted and ownedPropertyDifferentiated are the totals the
+// doc comment below quotes. They are constants, asserted against the sum of
+// the per-framework rows, because a number written into prose beside a table
+// that gets repinned goes stale silently and in the direction that flatters:
+// that comment read "89 of 96" against a real 88 of 122 until 2026-09-15.
+const (
+	ownedPropertyAdmitted       = 122
+	ownedPropertyDifferentiated = 34
+)
+
 // TestOwnedValuePropertyDifferentiationIsDisclosed pins, per framework, the
 // number of owned-value property getters admitted against the number that
 // [Generator.ownedPropertyWitnesses] can differentiate. The comment on
 // ownedPropertyWitnesses used to claim every bound owned-value property was
-// differentiated; measured, 89 of 96 were not (87 of 102 on the
-// integration branch), and this test is what makes
+// differentiated; measured, [ownedPropertyAdmitted] minus
+// [ownedPropertyDifferentiated] of them are not, and this test is what makes
 // the corrected comment refutable. A slice that adds witnesses moves the
 // second column and must repin it here; a slice that admits more getters
 // without witnesses moves the first and must say so.
@@ -86,8 +96,20 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		total.admitted += got.admitted
 		total.differentiated += got.differentiated
 	}
-	if total != (ownedPropertyDisclosure{122, 34}) {
-		t.Errorf("total admitted/differentiated = %d/%d, want 122/34", total.admitted, total.differentiated)
+	sum := ownedPropertyDisclosure{}
+	for _, w := range want {
+		sum.admitted += w.admitted
+		sum.differentiated += w.differentiated
+	}
+	if sum != (ownedPropertyDisclosure{ownedPropertyAdmitted, ownedPropertyDifferentiated}) {
+		t.Errorf("per-framework rows sum to %d/%d, but the constants the doc comment quotes say %d/%d",
+			sum.admitted, sum.differentiated, ownedPropertyAdmitted, ownedPropertyDifferentiated)
+	}
+	t.Logf("checked %d framework(s): %d owned-value property getters admitted, %d differentiated, %d undifferentiated",
+		len(want), total.admitted, total.differentiated, total.admitted-total.differentiated)
+	if total != (ownedPropertyDisclosure{ownedPropertyAdmitted, ownedPropertyDifferentiated}) {
+		t.Errorf("total admitted/differentiated = %d/%d, want %d/%d",
+			total.admitted, total.differentiated, ownedPropertyAdmitted, ownedPropertyDifferentiated)
 	}
 }
 
