@@ -643,6 +643,26 @@ var mutationManifest = []manifestEntry{
 	{name: "failable_tag_inversion", test: "TestV1FoundationURLFailableRelativeTo", gate: "runRelativeToDifferential", nullControl: "TestV1FoundationURLFailableRelativeTo",
 		anchor: "// the base is dropped, failable"},
 
+	// TestV1FoundationTimeZoneFailableTeeth
+	// (foundationtimezone_failable_teeth_darwin_test.go). The calibration arm
+	// for the two admissions this project added over Foundation.TimeZone: a
+	// String parameter list and, for the first time on a failable
+	// initializer, a bare integer-word one. Each case names its own gate
+	// because the two kinds of fault are caught by different gates -- an
+	// argument that never reaches Swift by the generated differential, a
+	// misread Optional discriminator by the hand-written row table, whose
+	// .none and .some halves separate the two tag faults from each other.
+	{name: "timezone_identifier_argument_ignored", test: "TestV1FoundationTimeZoneFailableTeeth", gate: "TestDifferential", nullControl: "TestV1FoundationTimeZoneFailableTeeth",
+		anchor: "so a green differential would mean the identifier the caller passed never reached Swift"},
+	{name: "timezone_identifier_tag_always_none", test: "TestV1FoundationTimeZoneFailableTeeth", gate: "TestTimeZoneFailableIdentifier", nullControl: "TestV1FoundationTimeZoneFailableTeeth",
+		anchor: "so a green gate would mean no row in the table asks Swift for a time zone that exists"},
+	{name: "timezone_identifier_tag_never_none", test: "TestV1FoundationTimeZoneFailableTeeth", gate: "TestTimeZoneFailableIdentifier", nullControl: "TestV1FoundationTimeZoneFailableTeeth",
+		anchor: "so a green gate would mean no row in the table asks Swift for an identifier it rejects"},
+	{name: "timezone_seconds_argument_negated", test: "TestV1FoundationTimeZoneFailableTeeth", gate: "TestDifferential", nullControl: "TestV1FoundationTimeZoneFailableTeeth",
+		anchor: "so a green differential would mean the sign of the offset is not observed"},
+	{name: "timezone_seconds_tag_always_none", test: "TestV1FoundationTimeZoneFailableTeeth", gate: "TestTimeZoneFailableSecondsFromGMT", nullControl: "TestV1FoundationTimeZoneFailableTeeth",
+		anchor: "so a green gate would mean no row in the offset table names an offset Foundation accepts"},
+
 	// TestD1DispatchMutationTeeth (dispatch_teeth_darwin_test.go). The four ways a
 	// dispatch can be wrong while every symbol resolves and every call
 	// returns: the slot, the two trailing witness_method words, and the self
@@ -972,6 +992,7 @@ var untaggedTeethAllowlist = map[string]string{
 	"TestGenerateFixture":                          "runs the unmutated differential exactly once, as the green path the mutation teeth are read against; it applies no mutation and iterates no case table",
 	"TestSwiftgenMutationSuite":                    "runs the complete tagged mutation suite once so the ordinary package test cannot report green while a tagged tooth is red; the tagged build excludes the launcher and an inherited marker prevents recursion through child tests",
 	"TestV1FoundationURLFromGo":                    "generates one receiver over Foundation.URL and runs its child go test exactly once, as the green path; it applies no mutation and iterates no case table. Measured cost on DEV: 0.9s, of which the child run is 0.4s — the package it generates has one receiver and six properties, not the whole fixture",
+	"TestV1FoundationTimeZoneFailableAdmissions":   "generates the two new Foundation.TimeZone failable receivers in process and runs each one's differential and hand-written row gate exactly once, as the green path the tagged TimeZone teeth are read against; it applies no mutation. Each package carries one receiver, one initializer and one property, and each runs two child go tests. Measured cost on DEV: 9.79s (string arm 6.83s, int arm 2.96s)",
 	"TestV1FoundationURLFailableExecutes":          "generates the Foundation.URL failable receiver in process and runs its child go test exactly once, as the green path the tagged failable teeth are read against; it applies no mutation and iterates no case table. Measured cost on DEV: 1.89-1.99s over five warmed idle runs at 1f7b1d6. It was 4.1-8.8s when this entry was written at f63bffd, and the earlier number was not wrong: 1f7b1d6 stopped the parser reading declarations out of quoted prose, which deleted 20 phantom Foundation.URL initializers, and this test generates the URL receiver. A control on one idle host, five warmed runs each side, reads 6.1-14.4s at 327428c against 1.89-1.99s here. The variance collapses with the cost, which is the part worth keeping: the malformed rows were the noise, not the host. A cost recorded here is therefore a property of three things -- the test, the host, and the corpus it generates over -- and a future reader who finds this number stale should re-measure both sides before concluding the test changed",
 	"TestGeneratedD1ThunkCall":                     "runs one unmutated generated subclass dispatch call as the default acceptance gate; it applies no mutation. Measured cost on DEV: 1.0s",
 	"TestGeneratedNonFinalSubscriptCall":           "runs one unmutated generated subscript getter/setter call as the default acceptance gate; it applies no mutation. Measured cost on DEV: 0.5s",
