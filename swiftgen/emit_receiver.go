@@ -826,11 +826,23 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 			ctor = r.Initializers[0].GoName
 		}
 		read := ""
+		// valued says whether the expression yields a value before its
+		// error. A property always does. A method does not when its
+		// wrapper answers an error alone, which is what emitVoidMethod
+		// and the value chain's mutating route both write: a guard that
+		// discards a first result there does not compile. It went
+		// unnoticed while every receiver reaching this gate had a
+		// property, or a method that answered something; the first one
+		// whose members were a mutating Void method and an owned-result
+		// one generated a package that would not build.
+		valued := true
 		switch {
 		case len(r.Properties) > 0:
 			read = r.Properties[0].GoName + "()"
 		case len(r.Methods) > 0:
-			read = r.Methods[0].GoName + "(" + receiverMethodGoArgs(r, r.Methods[0], 0) + ")"
+			m := r.Methods[0]
+			read = m.GoName + "(" + receiverMethodGoArgs(r, m, 0) + ")"
+			valued = m.Async || m.Result != "" || m.ValueResult != ""
 		}
 		if read != "" {
 			b.WriteString("// TestValueOutlivesItsHandle requires a borrowed value to stop working\n")
@@ -855,7 +867,11 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 			// into a panic.
 			b.WriteString("\tdefer func() {\n\t\tif err := v.Close(); err != nil {\n\t\t\tt.Error(err)\n\t\t}\n\t}()\n")
 			b.WriteString("\tif err := h.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
-			fmt.Fprintf(b, "\tif _, err := v.%s; !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"value read after its handle closed = %%v, want swiftcall.ErrClosed\", err)\n\t}\n}\n\n", read)
+			assign := "_, err :="
+			if !valued {
+				assign = "err :="
+			}
+			fmt.Fprintf(b, "\tif %s v.%s; !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"value read after its handle closed = %%v, want swiftcall.ErrClosed\", err)\n\t}\n}\n\n", assign, read)
 		}
 	}
 
