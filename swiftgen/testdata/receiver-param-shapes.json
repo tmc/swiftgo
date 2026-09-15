@@ -1,6 +1,25 @@
 {
+	"argConstructibility": {
+		"constructible one level down: CreateML.MLDataTable": 12,
+		"constructible one level down: FoundationModels.GeneratedContent": 2,
+		"no initializer of its own lowers: AppIntents.IntentPerson.Handle": 1,
+		"no initializer of its own lowers: CreateML.MLCheckpoint": 45,
+		"no initializer of its own lowers: CreateML.MLGazetteer.ModelParameters": 3,
+		"no initializer of its own lowers: CreateML.MLTextClassifier.ModelParameters": 3,
+		"no initializer of its own lowers: CreateML.MLWordTagger.ModelParameters": 3,
+		"no initializer of its own lowers: Foundation.Locale.Language.Components": 8,
+		"no initializer of its own lowers: Foundation.URL.FormatStyle.ComponentDisplayOption": 1,
+		"no initializer of its own lowers: Foundation.URL.FormatStyle.HostDisplayOption": 1,
+		"no initializer of its own lowers: FoundationModels.GenerationSchema": 1,
+		"no initializer of its own lowers: FoundationModels.SystemLanguageModel.Adapter": 2,
+		"no initializer of its own lowers: FoundationModels.SystemLanguageModel.Guardrails": 2,
+		"no initializer of its own lowers: FoundationModels.SystemLanguageModel.UseCase": 2,
+		"no initializer of its own lowers: Module___CoreVideo.CVPixelBufferCreationAttributes": 4
+	},
 	"blocked": 330,
 	"blockedNominals": 108,
+	"depth1Unlocks": 8,
+	"foundationDepth1": {},
 	"foundationRows": {
 		"Calendar": 23,
 		"CocoaError": 14,

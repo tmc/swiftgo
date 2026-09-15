@@ -1,6 +1,10 @@
 package swiftgen
 
-import "github.com/tmc/swiftgo/swiftinterface"
+import (
+	"strings"
+
+	"github.com/tmc/swiftgo/swiftinterface"
+)
 
 // receiverInitTrace, when non-nil, observes every initializer
 // [Generator.buildReceiverBinding] considers: step is "" for one it admitted
@@ -87,4 +91,45 @@ func (g *Generator) receiverParamWideKinds(nominal string, params []swiftinterfa
 		out = append(out, shapeKindName(s.kind))
 	}
 	return out
+}
+
+// argumentNominal names the nominal a refused receiver parameter would need a
+// value of, or "" where the parameter is not a nominal the wider path lowers
+// as a struct. The name is the qualified spelling the interface printed, so a
+// nested type keeps its parents.
+func (g *Generator) argumentNominal(p swiftinterface.Param) string {
+	s, why := g.paramShapeOf(p)
+	if why != "" || s.kind != shapeStruct || s.frozen {
+		return ""
+	}
+	return strings.TrimSpace(p.Type)
+}
+
+// argumentDepth1Constructible reports whether the nominal spelled typ has an
+// initializer of its own that this generator's receiver path would lower
+// whole. It answers one level down and no further: an argument whose own
+// initializer takes a third unconstructible nominal reports false here, so the
+// count it feeds is a ceiling on what one step of construction closure is
+// worth and not a claim that the chain terminates.
+func (g *Generator) argumentDepth1Constructible(typ string) bool {
+	name := strings.TrimSpace(typ)
+	if dot := strings.Index(name, "."); dot >= 0 {
+		name = name[dot+1:]
+	}
+	for i := range g.Decls {
+		d := &g.Decls[i]
+		if d.Kind != swiftinterface.KindInit || d.Scope != swiftinterface.ScopeType || d.ParentType != name {
+			continue
+		}
+		if ok, _ := d.MacOSAvailability(g.MinimumMacOS); !ok {
+			continue
+		}
+		if d.Verdict != swiftinterface.VerdictDirect {
+			continue
+		}
+		if _, _, _, why := g.receiverParamShapeWhy(name, d.Params); why == "" {
+			return true
+		}
+	}
+	return false
 }

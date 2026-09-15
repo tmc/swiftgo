@@ -69,24 +69,78 @@ and 13 more name twelve other nominals for which no receiver is built; 8 are
 consumed rather than borrowed. There is no parameter in this population whose
 type this generator can construct.
 
-## What that means for the lever
+## The lever is constructibility, and it is not this path's
 
-Receiver parameter lowering is not a lever that a shape admission moves. It is
-a **construction-closure** problem: a nominal here is unconstructible because
-its initializer takes another nominal that is itself unconstructible, and the
-chain does not bottom out in anything the Go side can build. Widening the
-admitted shapes without first making some argument producible binds nothing,
-and a constructor admitted with an argument it cannot receive would be worse
-than a refusal.
+`wideUnlockTypes` is not a list of shapes. Every key in it is a **nominal**,
+and what it records is that the Go side has no value of that nominal to pass.
+That is the whole of the blocker. Receiver parameter lowering is not a
+type-lowering lever with a small yield; it is not this lever's population at
+all. The question each of these rows turns on is whether anything in this
+generator can produce a value of one particular type, and that question is the
+owned-value path's — `Generator.ownedValueProperties` in `swiftgen/valuechain.go`
+— not `receiverParamShapesOf`'s.
 
-Foundation, where parity is measured, shows the shape of it directly. Its
-largest blocked nominals are `Date.FormatStyle` (27 rows, wanting a `Locale`,
-a `Calendar`, a `TimeZone` and a capitalization context), `Calendar` (23 rows,
-wanting `Calendar.Identifier`), `CocoaError` (14) and `URLError` (7, both
-wanting an `NSError`), and `Locale.Language` (8, wanting a
-`Locale.Language.Components`). `Calendar.Identifier` is not `@frozen`, so its
-case indices are not part of its ABI and the enum lowering this tree has
-measured does not apply to it.
+Two entries make the ownership of the question concrete.
+`Foundation.URL.FormatStyle.ComponentDisplayOption` and
+`...HostDisplayOption` are, verbatim, the entire hand-written allowlist inside
+`ownedValueProperties`, the one reaching into `unwrappedGroups` because
+Foundation exposes static factories whose results are already owned values.
+They appear here as arguments this path cannot produce and that path already
+does.
+
+So the reframing, which is what a reader should leave with: **this population
+is not blocked by parameter shape, it is blocked by parameter
+constructibility.** Widening admitted shapes binds nothing until some argument
+can be produced. A sixth sizing of this as a lowering lever would measure the
+same zero again.
+
+## How far constructibility actually reaches
+
+Asked one level down — does the argument nominal have an initializer of its own
+that this receiver path lowers whole — the answer is pinned in
+`argConstructibility`, and it is almost entirely no.
+
+Exactly two argument nominals are constructible one level down:
+`CreateML.MLDataTable`, reached by 12 blocked rows, and
+`FoundationModels.GeneratedContent`, reached by 2. Requiring *every* argument
+of an initializer to be constructible leaves **8 rows** SDK-wide, all outside
+Foundation.
+
+**Foundation's depth-1 yield is zero.** Its largest entry,
+`Foundation.Locale.Language.Components` at 8 rows, has no initializer of its
+own that lowers either; so do both `URL.FormatStyle` display options. The
+generalization the owned-value lane is working on is worth, in this
+population, the single blocked row on `Foundation.URL.FormatStyle` — that
+initializer takes eight arguments and every one of them is one of those two
+types. `CreateML.MLCheckpoint`, at 45 rows the largest entry SDK-wide, is not
+constructible at depth 1 and is outside the parity target anyway.
+
+The 8 is a ceiling, not a forecast. It stops one level down: an argument whose
+own initializer takes a third unconstructible nominal counts as not
+constructible here, but an argument counted as constructible is not checked
+against mangling, the symbol probe, `initResult`, constructor naming, or the
+property's own binding.
+
+## Foundation's blocked rows, by what they want
+
+Pinned in `foundationRows`, because a lever aimed at parity has to be aimed at
+these and not at CreateML.
+
+| rows | nominal | what its initializer wants |
+| ---: | --- | --- |
+| 27 | `Date.FormatStyle` | a `Locale`, a `Calendar`, a `TimeZone` and a capitalization context |
+| 23 | `Calendar` | a `Calendar.Identifier` |
+| 14 | `CocoaError` | an `NSError` |
+| 8 | `Locale.Language` | a `Locale.Language.Components` |
+| 7 | `URLError` | an `NSError` |
+| 4 | `Date.VerbatimFormatStyle` | a `Date.FormatString`, a `TimeZone`, a `Calendar` |
+| 3 each | `DateComponents`, `URLRequest` | an Optional `Calendar`/`TimeZone`; a `URLRequest.CachePolicy` |
+
+`Calendar` is worth a note of its own, because it is the one row here that
+looks like an enum lowering and is not. `Calendar.Identifier` is not
+`@frozen`, so its case indices are not part of its ABI, and the no-payload
+enum lowering this tree has measured does not apply to it. Admitting it would
+be reading a tag the library is free to renumber.
 
 ## What this excludes, explicitly
 
@@ -94,6 +148,7 @@ It excludes every row outside the instance-extension-var population, so it is
 not a count of what receiver construction costs the SDK overall. It does not
 measure how many of the 79 wide-unlockable rows would survive mangling, the
 symbol probe, the initializer result and the property's own binding — that
-number is an upper bound and is smaller in reality. And the population count
+number is an upper bound and is smaller in reality. It follows the
+construction chain exactly one step and no further. And the population count
 moves when a neighbouring lane changes which declarations are refused: the pin
 is re-derived, never merged.

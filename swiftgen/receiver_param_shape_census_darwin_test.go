@@ -48,6 +48,20 @@ type paramShapeCensus struct {
 	// WideUnlockTypes names, for the wide-unlockable rows, the parameter
 	// shapes on the initializer that would become buildable.
 	WideUnlockTypes map[string]int `json:"wideUnlockTypes"`
+	// ArgConstructibility classifies, per argument nominal the
+	// wide-unlockable rows need a value of, the blocked rows reaching it.
+	// The key carries the verdict and the nominal, because the question
+	// this population turns on is not what shape a parameter has but
+	// whether anything can produce one.
+	ArgConstructibility map[string]int `json:"argConstructibility"`
+	// Depth1Unlocks counts the blocked rows whose initializer becomes
+	// buildable if the receiver path admits a resilient struct parameter
+	// AND every nominal such a parameter names is itself constructible
+	// one level down. It is a ceiling: the chain is not followed further.
+	Depth1Unlocks int `json:"depth1Unlocks"`
+	// FoundationDepth1 is Depth1Unlocks restricted to Foundation, by the
+	// nominal whose receiver was not built.
+	FoundationDepth1 map[string]int `json:"foundationDepth1"`
 	// FoundationRows is the blocked rows of Foundation alone, by the
 	// nominal whose receiver was not built. Parity is measured against
 	// Foundation, so these are the rows a lever here would have to move,
@@ -97,6 +111,11 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 	type traced struct {
 		step, detail string
 		wide         []string
+		// args is the argument nominal of every refused parameter,
+		// empty where the parameter is not one, and argClass is that
+		// nominal's constructibility verdict.
+		args     []string
+		argClass []string
 	}
 	var seen map[string][]traced
 	var tracing *Generator
@@ -104,18 +123,35 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 		e := traced{step: step, detail: detail}
 		if step == "param shapes refused" && tracing != nil {
 			e.wide = tracing.receiverParamWideKinds(nominal, in.Params)
+			for i, p := range in.Params {
+				if _, why := tracing.receiverParamWhy(nominal, i, p); why == "" {
+					continue
+				}
+				a := tracing.argumentNominal(p)
+				e.args = append(e.args, a)
+				switch {
+				case a == "":
+					e.argClass = append(e.argClass, "not a struct parameter")
+				case tracing.argumentDepth1Constructible(a):
+					e.argClass = append(e.argClass, "constructible one level down")
+				default:
+					e.argClass = append(e.argClass, "no initializer of its own lowers")
+				}
+			}
 		}
 		seen[nominal] = append(seen[nominal], e)
 	}
 	defer func() { receiverInitTrace = nil }()
 
 	got := paramShapeCensus{
-		SDK:             strings.TrimSpace(string(sdkVersion)),
-		Reach:           map[string]int{},
-		Unlocks:         map[string]int{},
-		WideReach:       map[string]int{},
-		WideUnlockTypes: map[string]int{},
-		FoundationRows:  map[string]int{},
+		SDK:                 strings.TrimSpace(string(sdkVersion)),
+		Reach:               map[string]int{},
+		Unlocks:             map[string]int{},
+		WideReach:           map[string]int{},
+		WideUnlockTypes:     map[string]int{},
+		FoundationRows:      map[string]int{},
+		ArgConstructibility: map[string]int{},
+		FoundationDepth1:    map[string]int{},
 	}
 	frameworks, tracedInits, admittedInits := 0, 0, 0
 	for _, iface := range interfaces {
@@ -184,6 +220,7 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 			reach, unlocks := map[string]bool{}, map[string]bool{}
 			wideReach, wideUnlocked := map[string]bool{}, false
 			wideTypes := map[string]bool{}
+			argClasses, depth1 := map[string]bool{}, false
 			for _, e := range entries {
 				allWide := true
 				for _, w := range e.wide {
@@ -196,6 +233,19 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 					wideUnlocked = true
 					for _, t := range strings.Split(e.detail, "; ") {
 						wideTypes[t] = true
+					}
+					allDepth1 := true
+					for i, a := range e.args {
+						if a == "" {
+							continue
+						}
+						argClasses[e.argClass[i]+": "+a] = true
+						if e.argClass[i] != "constructible one level down" {
+							allDepth1 = false
+						}
+					}
+					if allDepth1 {
+						depth1 = true
 					}
 				}
 				shapes := strings.Split(e.detail, "; ")
@@ -216,6 +266,15 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 			}
 			for s := range wideReach {
 				got.WideReach[s]++
+			}
+			if depth1 {
+				got.Depth1Unlocks++
+				if module == "Foundation" {
+					got.FoundationDepth1[d.ExtensionNominal]++
+				}
+			}
+			for c := range argClasses {
+				got.ArgConstructibility[c]++
 			}
 			if wideUnlocked {
 				got.WideUnlocks++
@@ -263,10 +322,13 @@ func TestReceiverParamShapeCensus(t *testing.T) {
 	if want.WideUnlocks != got.WideUnlocks {
 		diff = append(diff, fmt.Sprintf("wideUnlocks %d, want %d", got.WideUnlocks, want.WideUnlocks))
 	}
+	if want.Depth1Unlocks != got.Depth1Unlocks {
+		diff = append(diff, fmt.Sprintf("depth1Unlocks %d, want %d", got.Depth1Unlocks, want.Depth1Unlocks))
+	}
 	for _, pair := range []struct {
 		label     string
 		want, got map[string]int
-	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}} {
+	}{{"reach", want.Reach, got.Reach}, {"unlocks", want.Unlocks, got.Unlocks}, {"wideReach", want.WideReach, got.WideReach}, {"wideUnlockTypes", want.WideUnlockTypes, got.WideUnlockTypes}, {"foundationRows", want.FoundationRows, got.FoundationRows}, {"argConstructibility", want.ArgConstructibility, got.ArgConstructibility}, {"foundationDepth1", want.FoundationDepth1, got.FoundationDepth1}} {
 		keys := map[string]bool{}
 		for k := range pair.want {
 			keys[k] = true
