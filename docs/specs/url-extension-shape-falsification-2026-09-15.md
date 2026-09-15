@@ -96,22 +96,72 @@ boilerplate exclusion is `urlFamilyBoilerplate`: the bare names `==`, `hash`,
 `hashValue`, `encode`, `description`, `debugDescription`, plus any initializer
 whose identity carries `from: any Swift.Decoder`.
 
-The bare spelling matters. The census records `hash`, not `hash(into:)`, and
-`encode`, not `encode(to:)`. An exclusion list written in the source spelling
-silently matches neither and leaves 16 boilerplate rows in the denominator --
-which is how this slice was first reported as 84 of 185. It is 82 of 169. The
-test fatals when the exclusion matches zero rows, so that spelling error cannot
-recur silently.
+### How 16 rows went missing
+
+This slice was first reported as 84 of 185. The 16-row gap has a measured
+cause, and it is not the one first written here.
+
+The first exclusion was a regular expression over the identity string, and it
+carried the parser spelling correctly: `\.hash:into=` and `\.encode:to=` both
+fired. What failed was the word boundary. `\.(==|...)\b` never matches,
+because `=` is not a word character and `\b` after one requires a word
+character next; `init\(from: any Swift\.Decoder\)\b` never matches for the
+same reason after `)`. Measured against the 220 URL identities:
+
+| entry | rows that exist | rows the `\b`-terminated pattern caught |
+| --- | ---: | ---: |
+| `==` | 10 | **0** |
+| `hash:into=` | 10 | 10 |
+| `encode:to=` | 6 | 6 |
+| `hashValue` | 10 | 10 |
+| `description` | 8 | 8 |
+| `debugDescription` | 1 | 1 |
+| `init(from: any Swift.Decoder)` | 6 | **0** |
+
+10 + 6 = the 16 rows. The total came to 35, which is a plausible-looking
+number, which is why it survived. An earlier revision of this spec blamed
+bare-versus-source spelling instead; that diagnosis was wrong, and the
+correction is recorded here rather than quietly dropped because a reader who
+acts on it would learn to check name spellings and still write `\b` after an
+operator.
+
+Bare-versus-source spelling is nonetheless a live hazard for the predicate
+this test actually uses, which matches `swiftinterface.Decl.Name` rather than
+an identity: the parser records `hash`, not `hash(into:)`. Both hazards have
+the same signature -- one entry of a multi-entry exclusion goes dead while the
+others keep matching -- and that signature is what the guard below is built
+for.
+
+The corrected numbers are 82 of 169.
 
 ## What the gate holds
 
-`TestURLFamilyCensus` fatals on an empty population, fatals if the boilerplate
-exclusion matches nothing, fatals if every counterfactual row binds (which
-would mean the lift is not reaching the downstream gates), pins acceptance by
-identity rather than by count, and pins each extension-shape row to the
-downstream reason it carries. Calibrated by planting each of a count drift, an
-accepted-identity swap, an extension-shape reason change, and a predicate that
-selects nothing; all four are red.
+`TestURLFamilyCensus` fatals on an empty population, fatals if every
+counterfactual row binds (which would mean the lift is not reaching the
+downstream gates), pins acceptance by identity rather than by count, and pins
+each extension-shape row to the downstream reason it carries.
+
+The boilerplate guard is **per entry, not aggregate**. Every entry of the
+exclusion must match at least one row, and the failure names the dead entry.
+An aggregate "did the exclusion match anything" check is worthless against the
+bug above: that bug left the exclusion matching 35 rows, so a `Boilerplate ==
+0` test would have sailed straight past it. Each entry's own count is also
+pinned in `boilerplate_by_entry`, so a partial miss is caught twice -- once by
+the guard, which says which entry died, and once by the pin, which says by how
+much.
+
+Calibrated by planting, one at a time: a count drift, an accepted-identity
+swap, an extension-shape reason change, a predicate that selects nothing, and
+-- the bug this section is about -- each of the two entries that actually went
+dead, killed individually while the other six kept matching. All are red, and
+the last two name the dead entry:
+
+```text
+boilerplate exclusion entry "==" matched no row; it is spelled wrong or its
+rows are gone, and the real-API denominator is inflated by however many it
+should have matched
+boilerplate exclusion is not intact; 6 of 7 entries matched
+```
 
 No generator behaviour changed, so the accepted count did not move and the
 pins an acceptance change would disturb were not touched.

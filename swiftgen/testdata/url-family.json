@@ -6,6 +6,15 @@
 	"boilerplate": 51,
 	"real_api": 169,
 	"real_api_accepted": 82,
+	"boilerplate_by_entry": {
+		"==": 10,
+		"debugDescription": 1,
+		"description": 8,
+		"encode": 6,
+		"hash": 10,
+		"hashValue": 10,
+		"init(from: any Swift.Decoder)": 6
+	},
 	"accepted_identities": [
 		"Foundation.URL.==:lhs=Foundation.URL#false:rhs=Foundation.URL#false->Swift.Bool",
 		"Foundation.URL.FormatStyle.ComponentDisplayOption.always.getter",

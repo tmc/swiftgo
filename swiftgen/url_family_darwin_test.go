@@ -39,6 +39,11 @@ type urlFamilyRecord struct {
 	RealAPI         int `json:"real_api"`
 	RealAPIAccepted int `json:"real_api_accepted"`
 
+	// BoilerplateByEntry is the exclusion decomposed by the entry that
+	// matched. A single total hides an entry that has gone dead behind the
+	// entries that still match, so each entry's own count is pinned.
+	BoilerplateByEntry map[string]int `json:"boilerplate_by_entry"`
+
 	// AcceptedIdentities pins the acceptance by identity rather than by a
 	// count, so a row swapped for another row is a failure and not a tie.
 	AcceptedIdentities []string `json:"accepted_identities"`
@@ -64,25 +69,46 @@ func urlFamilyDecl(d *swiftinterface.Decl) bool {
 	return strings.HasPrefix(id, "Foundation.URL.") || strings.HasPrefix(id, "Foundation.ext:URL.")
 }
 
-// urlFamilyBoilerplate reports a row that exists because URL conforms to a
-// standard-library protocol rather than because URL has that API.
+// boilerplateDecoderInit is the one exclusion entry that is not a bare name.
+// An initializer has no name to match, so it is recognised by its identity.
+const boilerplateDecoderInit = "init(from: any Swift.Decoder)"
+
+// urlFamilyBoilerplateEntries is every entry of the exclusion, listed once so
+// that the matcher below and the per-entry guard in the test cannot drift
+// apart. The bare names are the spelling the parser records -- "hash", not
+// "hash(into:)"; a name-matching predicate written in the source spelling
+// matches nothing.
+var urlFamilyBoilerplateEntries = []string{
+	"==", "hash", "hashValue", "encode", "description", "debugDescription",
+	boilerplateDecoderInit,
+}
+
+// urlFamilyBoilerplateEntry reports which exclusion entry a row matches, and
+// "" for a row that is URL's own API.
 //
-// Binding one of these expresses nothing about URL: Equatable, Hashable and
-// Codable say the same thing on every type that conforms, and description and
-// debugDescription are CustomStringConvertible's. They are excluded from the
-// real-API denominator and counted separately, never silently dropped.
+// A row matches because URL conforms to a standard-library protocol rather
+// than because URL has that API. Binding one expresses nothing about URL:
+// Equatable, Hashable and Codable say the same thing on every type that
+// conforms, and description and debugDescription are
+// CustomStringConvertible's. They are excluded from the real-API denominator
+// and counted separately, never silently dropped.
 //
-// The names are the bare spelling the parser records -- "hash", not
-// "hash(into:)". An exclusion list written in the source spelling matches
-// nothing and quietly inflates the denominator, which is how this list was
-// first written.
-func urlFamilyBoilerplate(d *swiftinterface.Decl) bool {
+// It reports the entry rather than a bool so that the test can require every
+// entry to match at least one row. An exclusion is a list of independent
+// patterns, and one of them going dead leaves the others matching and the
+// denominator quietly inflated -- which is how this slice was first reported
+// as 84 of 185 rather than 82 of 169. An aggregate "did anything match"
+// check does not see that; only a per-entry one does.
+func urlFamilyBoilerplateEntry(d *swiftinterface.Decl) string {
 	switch d.Name {
 	case "==", "hash", "hashValue", "encode", "description", "debugDescription":
-		return true
+		return d.Name
 	}
-	return d.Kind == swiftinterface.KindInit &&
-		strings.Contains(declIdentity(d), "from: any Swift.Decoder")
+	if d.Kind == swiftinterface.KindInit &&
+		strings.Contains(declIdentity(d), "from: any Swift.Decoder") {
+		return boilerplateDecoderInit
+	}
+	return ""
 }
 
 // foundationInterface is the pinned arm64e Foundation interface of this host.
@@ -136,7 +162,11 @@ func TestURLFamilyCensus(t *testing.T) {
 		t.Fatalf("generating Foundation: %v", err)
 	}
 
-	got := urlFamilyRecord{SDK: foundationSDKVersion(), ExtensionShape: map[string]string{}}
+	got := urlFamilyRecord{
+		SDK:                foundationSDKVersion(),
+		ExtensionShape:     map[string]string{},
+		BoilerplateByEntry: map[string]int{},
+	}
 	for _, a := range res.Accepted {
 		d := &g.Decls[a.Index]
 		if !urlFamilyDecl(d) {
@@ -145,8 +175,9 @@ func TestURLFamilyCensus(t *testing.T) {
 		got.Total++
 		got.Accepted++
 		got.AcceptedIdentities = append(got.AcceptedIdentities, declIdentity(d))
-		if urlFamilyBoilerplate(d) {
+		if entry := urlFamilyBoilerplateEntry(d); entry != "" {
 			got.Boilerplate++
+			got.BoilerplateByEntry[entry]++
 			continue
 		}
 		got.RealAPI++
@@ -159,8 +190,9 @@ func TestURLFamilyCensus(t *testing.T) {
 		}
 		got.Total++
 		got.Refused++
-		if urlFamilyBoilerplate(d) {
+		if entry := urlFamilyBoilerplateEntry(d); entry != "" {
 			got.Boilerplate++
+			got.BoilerplateByEntry[entry]++
 			continue
 		}
 		got.RealAPI++
@@ -175,8 +207,20 @@ func TestURLFamilyCensus(t *testing.T) {
 	if got.Total == 0 || got.RealAPI == 0 {
 		t.Fatalf("empty population: %d declarations, %d real-API rows", got.Total, got.RealAPI)
 	}
-	if got.Boilerplate == 0 {
-		t.Fatal("no row matched the boilerplate exclusion; the list is spelled wrong and the denominator is inflated")
+	// Per entry, not in aggregate. The failure this exists to catch is one
+	// entry going dead while the rest keep matching: the total stays
+	// plausible, the denominator silently gains that entry's rows, and a
+	// "did the exclusion match anything" check passes. Naming the dead
+	// entry is the whole point of the guard.
+	for _, entry := range urlFamilyBoilerplateEntries {
+		if got.BoilerplateByEntry[entry] == 0 {
+			t.Errorf("boilerplate exclusion entry %q matched no row; "+
+				"it is spelled wrong or its rows are gone, and the real-API denominator is inflated by however many it should have matched", entry)
+		}
+	}
+	if t.Failed() {
+		t.Fatalf("boilerplate exclusion is not intact; %d of %d entries matched",
+			len(got.BoilerplateByEntry), len(urlFamilyBoilerplateEntries))
 	}
 
 	// The counterfactual. Same parse, the shape clause lifted on exactly
@@ -258,6 +302,9 @@ func urlFamilyDiff(want, got urlFamilyRecord) string {
 	num("accepted", want.Accepted, got.Accepted)
 	num("refused", want.Refused, got.Refused)
 	num("boilerplate", want.Boilerplate, got.Boilerplate)
+	for _, entry := range urlFamilyBoilerplateEntries {
+		num("boilerplate["+entry+"]", want.BoilerplateByEntry[entry], got.BoilerplateByEntry[entry])
+	}
 	num("real_api", want.RealAPI, got.RealAPI)
 	num("real_api_accepted", want.RealAPIAccepted, got.RealAPIAccepted)
 	wantIDs := map[string]bool{}
