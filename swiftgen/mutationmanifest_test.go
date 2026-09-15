@@ -938,6 +938,11 @@ var mutationManifest = []manifestEntry{
 		anchor: "return OptionalUint64{Value: uint64(uint32(lo)), Some: true}"},
 	{name: "getter symbol mangled for Int32? instead of Int64?", test: "TestV1FoundationURLResourceValuesOptionalInt64", gate: "runOptionalInt64Child", nullControl: "TestV1FoundationURLResourceValuesOptionalInt64",
 		anchor: "fileContentIdentifiers5Int32VSgvg\", &lib.sym"},
+	// TestFoundationURLInOutSelfWriteBack (inoutself_writeback_teeth_darwin_test.go)
+	{name: "the mutating call never made", test: "TestFoundationURLInOutSelfWriteBack", gate: "TestInOutSelfWriteBack", nullControl: "TestFoundationURLInOutSelfWriteBack",
+		anchor: "swiftcall.Result{}, func([]swiftcall.Arg) error { return nil }(args)"},
+	{name: "inout self pointed at another live value's storage", test: "TestFoundationURLInOutSelfWriteBack", gate: "TestInOutSelfWriteBack", nullControl: "TestFoundationURLInOutSelfWriteBack",
+		anchor: "inOutSelfForeignStorage, 0, args)"},
 }
 
 // untaggedTeethAllowlist names the untagged tests that reach the child
