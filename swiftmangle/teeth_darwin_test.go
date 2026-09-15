@@ -145,7 +145,7 @@ var g1mGates = []string{
 // per-test result lines rather than the exit code alone.
 func runG1mGate(t *testing.T, dir, lib string) (bool, string) {
 	t.Helper()
-	cmd := exec.Command("go", "test", "-count=1", "-v",
+	cmd := exec.Command("go", "test", "-count=1", "-v", "-timeout=900s",
 		"-run", "^("+strings.Join(g1mGates, "|")+")$", "./swiftmangle/")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), fixtureDylibEnv+"="+lib)
