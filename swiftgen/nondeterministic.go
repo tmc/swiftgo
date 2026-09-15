@@ -1,5 +1,7 @@
 package swiftgen
 
+import "regexp"
+
 // A differential compares a Go binding against the same declaration compiled
 // into a SEPARATE oracle process, on identical arguments, and requires the two
 // to print the same value. That comparison says something about the binding
@@ -33,7 +35,7 @@ package swiftgen
 // zero in both processes by construction -- the Swift side printed exactly
 // 0.0 against Go's -9.5367431640625e-07 -- so requiring the two to differ
 // would fail whenever they happen to round alike. UUID keeps its Disagree
-// coverage through the hash differential, where [receiverHashIsProcessLocal]
+// coverage through the hash differential, where [Generator.receiverIsProcessLocal]
 // already routes it.
 
 // clockRelativeProperty reports whether reading property yields a value
@@ -61,13 +63,50 @@ func foundationDateReceiver(spelling string) bool {
 	return spelling == "Foundation.Date" || spelling == "Date"
 }
 
-// receiverValueIsProcessLocal reports whether constructing a receiver of
-// typeName reads the clock or process randomness, so that the oracle process
-// and the test process hold different values before any property is read. It
-// names the same types as [receiverHashIsProcessLocal], which states the same
-// fact about the same constructors for the hash differential.
-func receiverValueIsProcessLocal(typeName string) bool {
-	return receiverHashIsProcessLocal(typeName)
+// ambientSwiftValue matches a Swift expression whose value is read from the
+// clock or drawn from the system random generator rather than computed from
+// anything the caller supplied. Each alternative is a whole nullary call, and
+// the boundary matters: Foundation.Date() is one of these and MyDate() is not.
+//
+// The same types spelled WITH arguments are deliberately absent. UUID(uuidString:)
+// parses the string it is handed and Date(timeIntervalSince1970:) converts the
+// number it is handed; two processes given the same literal hold the same value,
+// and comparing them is real evidence about the binding.
+var ambientSwiftValue = regexp.MustCompile(`\b(?:DateInterval|Date|UUID)\(\)`)
+
+// swiftExprReadsAmbientState reports whether expr builds any part of its value
+// from the clock or from process randomness.
+func swiftExprReadsAmbientState(expr string) bool {
+	return ambientSwiftValue.MatchString(expr)
+}
+
+// receiverIsProcessLocal reports whether the value the differential builds for
+// this receiver comes from the clock or from process randomness, so that the
+// oracle process and the test process hold different values before any member
+// is touched.
+//
+// The question is about the CONSTRUCTION, not about the type. Foundation
+// answers it both ways for one spelling: UUID() draws from the system
+// generator, while UUID(uuidString:) parses the string it is handed. A
+// predicate reading only the name "UUID" must answer one of the two wrongly,
+// and it answers the deterministic one wrongly -- every row of a
+// UUID(uuidString:) binding leaves TestDifferential for the liveness test,
+// which carries no expectation, and the differential is left comparing
+// nothing.
+//
+// So the question is put to the expression the oracle actually compiles, which
+// is the expression the rows already carry. Whatever builds the receiver --
+// an initializer and its sample schedule, or a SwiftReceiverFactories override
+// -- is in that string, and an ambient read is visible there or it is not
+// there at all. Every row is asked, because the routing is per receiver: one
+// ambient row makes the whole set unshared.
+func (g *Generator) receiverIsProcessLocal(receiver ReceiverBinding) bool {
+	for row := 0; row < g.receiverSampleRows(receiver); row++ {
+		if swiftExprReadsAmbientState(g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))) {
+			return true
+		}
+	}
+	return false
 }
 
 // staticPropertyIsUndifferentiated reports whether the row reading property
@@ -77,9 +116,9 @@ func staticPropertyIsUndifferentiated(receiver, name, property string) bool {
 }
 
 // receiverPropertyIsUndifferentiated reports whether the row reading property
-// off a constructed receiver of typeName compares two unshared inputs.
-func receiverPropertyIsUndifferentiated(typeName, property string) bool {
-	return receiverValueIsProcessLocal(typeName) || clockRelativeProperty(property)
+// off this constructed receiver compares two unshared inputs.
+func (g *Generator) receiverPropertyIsUndifferentiated(receiver ReceiverBinding, property string) bool {
+	return g.receiverIsProcessLocal(receiver) || clockRelativeProperty(property)
 }
 
 // receiverPropertyIsEmitted reports whether the verify file emits a
@@ -108,7 +147,7 @@ func (g *Generator) receiverPropertyIsEmitted(receiver ReceiverBinding, property
 		// An owned-value property is read through a witness helper per
 		// scalar, and the liveness test does not reach two indirect
 		// results deep, so an undifferentiated one emits nothing.
-		return !receiverPropertyIsUndifferentiated(receiver.TypeName, property.Name)
+		return !g.receiverPropertyIsUndifferentiated(receiver, property.Name)
 	}
 	return true
 }

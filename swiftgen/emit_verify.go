@@ -211,6 +211,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 	b.WriteString("\tswiftgen.Verify(t, swiftgen.Config{\n")
 	b.Write(cfg.Bytes())
 	b.WriteString("\t}, []swiftgen.Case{\n")
+	// Where the differential's own rows begin. A routed row writes to one
+	// of the buffers declared below instead, so an empty span here is a
+	// TestDifferential that compares nothing; the check is at the close.
+	differentialRows := b.Len()
 	// hash(into:) rows are collected apart: they agree across the two
 	// processes only under one seed, so they are a separate test with its
 	// own contract (see hasher.go). Nondeterministic hash cases (clock / random)
@@ -389,7 +393,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			if method.HashInto {
 				target := &hashCases
-				if receiverHashIsProcessLocal(receiver.TypeName) {
+				if g.receiverIsProcessLocal(receiver) {
 					target = &nondetHashCases
 				}
 				for row := 0; row < g.receiverSampleRows(receiver); row++ {
@@ -487,7 +491,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				// randomness is a different value in each process, so
 				// its hash must differ however the Hasher was seeded.
 				target := &hashCases
-				if receiverHashIsProcessLocal(receiver.TypeName) {
+				if g.receiverIsProcessLocal(receiver) {
 					target = &nondetHashCases
 				}
 				for row := 0; row < g.receiverSampleRows(receiver); row++ {
@@ -496,7 +500,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				continue
 			}
-			if receiverPropertyIsUndifferentiated(receiver.TypeName, property.Name) {
+			if g.receiverPropertyIsUndifferentiated(receiver, property.Name) {
 				// A receiver built from the clock or from process
 				// randomness, or a property read relative to the moment
 				// of the call: the two processes hold different inputs,
@@ -551,6 +555,18 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", receiver.TypeName+"."+property.Name, swiftExpr, receiver.GoName, property.GoName, args)
 			}
 		}
+	}
+	if b.Len() == differentialRows && livenessCases.Len() > 0 {
+		// Every comparison this package had was replaced by a row in
+		// the liveness test, which carries no Swift expectation and so
+		// cannot disagree with anything. swiftgen.Verify refuses a
+		// zero-case differential, but only on a host that has the image
+		// and reaches the call; a routing mistake would otherwise reach
+		// a committed file and read as coverage. The other routes are
+		// not this: a hash row and an ambient-thread row each go to a
+		// test that still compares against Swift, and an external
+		// property oracle names the test that replaces the row.
+		return nil, fmt.Errorf("emit verify: %s has no differential rows; every one was routed to the liveness test, which compares nothing", g.Module)
 	}
 	b.WriteString("\t})\n}\n")
 	if livenessCases.Len() > 0 {

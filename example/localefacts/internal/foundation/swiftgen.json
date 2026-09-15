@@ -42,7 +42,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "230535f99f86747cd7f0e07223008087b7bf5b99375d49cb953061bc8acc67f1"
+			"sha256": "2835d3d627811f1e88439760daa7d33e2162e34fb66b97c09b9149e653a705b9"
 		},
 		{
 			"name": "foundation.gen_test.go",
@@ -705,6 +705,7 @@
 				"$s10Foundation3URLV23resolvingSymlinksInPathACyF",
 				"$s10Foundation3URLV24checkResourceIsReachableSbyKF",
 				"$s10Foundation3URLV25deletingLastPathComponentACyF",
+				"$s10Foundation3URLV25removeCachedResourceValue6forKeyySo013NSURLResourceH0a_tF",
 				"$s10Foundation3URLV28checkPromisedItemIsReachableSbyKF",
 				"$s10Foundation3URLV29removeAllCachedResourceValuesyyF",
 				"$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF",

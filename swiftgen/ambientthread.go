@@ -29,8 +29,8 @@ import (
 // differ only in the name, and a .swiftinterface built with -Onone carries no
 // bodies at all, so nothing the generator reads distinguishes a thread read
 // from an ordinary predicate. The classification is therefore by name, the way
-// [receiverHashIsProcessLocal] already names the types whose value comes from
-// the clock or from process randomness. The shape it names -- ambient state,
+// [Generator.receiverIsProcessLocal] already asks of a receiver's construction
+// whether its value comes from the clock or from process randomness. The shape it names -- ambient state,
 // so cross-process equality is false by construction -- is the same one, and
 // this is the same answer to it.
 //

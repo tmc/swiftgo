@@ -844,6 +844,7 @@ type Handle struct {
 	symURLPathPercentEncoded                                                                                                        uintptr
 	symURLQueryPercentEncoded                                                                                                       uintptr
 	symURLRemoveAllCachedResourceValues                                                                                             uintptr
+	symURLRemoveCachedResourceValue                                                                                                 uintptr
 	symURLResolveSymlinksInPath                                                                                                     uintptr
 	symURLResolvingSymlinksInPath                                                                                                   uintptr
 	symURLResourceValues                                                                                                            uintptr
@@ -1837,6 +1838,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV4path14percentEncodedSSSb_tF", &lib.symURLPathPercentEncoded},
 		{"$s10Foundation3URLV5query14percentEncodedSSSgSb_tF", &lib.symURLQueryPercentEncoded},
 		{"$s10Foundation3URLV29removeAllCachedResourceValuesyyF", &lib.symURLRemoveAllCachedResourceValues},
+		{"$s10Foundation3URLV25removeCachedResourceValue6forKeyySo013NSURLResourceH0a_tF", &lib.symURLRemoveCachedResourceValue},
 		{"$s10Foundation3URLV21resolveSymlinksInPathyyF", &lib.symURLResolveSymlinksInPath},
 		{"$s10Foundation3URLV23resolvingSymlinksInPathACyF", &lib.symURLResolvingSymlinksInPath},
 		{"$s10Foundation3URLV14resourceValues7forKeysAA011URLResourceD0VShySo16NSURLResourceKeyaG_tKF", &lib.symURLResourceValues},
@@ -6838,6 +6840,15 @@ var planURLQueryPercentEncoded = swiftcall.Plan{
 var planURLRemoveAllCachedResourceValues = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV29removeAllCachedResourceValuesyyF",
 	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLRemoveCachedResourceValue = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV25removeCachedResourceValue6forKeyySo013NSURLResourceH0a_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
@@ -30255,6 +30266,29 @@ func (v *URL) RemoveAllCachedResourceValues() error {
 	_, err := planURLRemoveAllCachedResourceValues.Execute(v.lib.symURLRemoveAllCachedResourceValues, uintptr(v.value.Pointer()), 0, args)
 	runtime.KeepAlive(v)
 	return err
+}
+
+// RemoveCachedResourceValue flushes the cached resource values of this URL.
+// It is a MUTATING method: the self register carries the address of this
+// value's own storage and the callee writes through it, so a later read
+// through this same value sees the flush.
+// The key is a raw Foundation key name. A name Foundation does not
+// recognize is passed through and flushes nothing.
+// Its symbol is mangled in module Foundation.
+func (v *URL) RemoveCachedResourceValue(key string) error {
+	if err := v.check(nil); err != nil {
+		return err
+	}
+	return swiftruntime.WithAutoreleasePool(func() error {
+		k, err := swifthashed.NewURLResourceKey(key)
+		if err != nil {
+			return err
+		}
+		defer k.Close()
+		_, err = planURLRemoveCachedResourceValue.Execute(v.lib.symURLRemoveCachedResourceValue, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(k.Word())})
+		runtime.KeepAlive(v)
+		return err
+	})
 }
 
 // ResolveSymlinksInPath calls URL.resolveSymlinksInPath().
