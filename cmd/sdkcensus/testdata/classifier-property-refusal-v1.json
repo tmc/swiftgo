@@ -1,0 +1,96 @@
+{
+  "record": "the property path's refusal clauses, both routes",
+  "why": "Each control is one sentence swiftgen.Generator.propertyBindingRefusal or the owned-value binder can return. The positive is the sentence as the census would receive it; the negative is the same shape with the clause altered, so a rule that stopped reading the whole clause accepts it and this fixture says so. The positives are not measured from this host's SDK: thirteen of them are produced by live code that this SDK's declarations do not reach, which is why they were unclassified before the rules were written. One limitation is recorded rather than hidden: the type spelling in the unsupported-property-type clause is whatever the interface printed, so it is matched by an unconstrained run and a spelling that itself ended in \" on a class receiver\" would be indistinguishable from the suffix. P15 therefore probes the clause words, which is what that rule controls.",
+  "controls": [
+    {
+      "id": "P1",
+      "positive": "not an instance property with one result",
+      "negative": "not an instance property with two results",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P2",
+      "positive": "owned value property: not an instance property with one result",
+      "negative": "owned value property: not an instance property",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P3",
+      "positive": "property of an unresolved extension; the extended type's module is unread",
+      "negative": "property of an unresolved extension; the extended type's module is unwritten",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P4",
+      "positive": "no mangling module for the parent type",
+      "negative": "no mangling module for the extended type",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P5",
+      "positive": "coroutine or addressor accessor _modify",
+      "negative": "coroutine or addressor accessor _borrow",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P6",
+      "positive": "a setter on a float32 property is unmeasured",
+      "negative": "a setter on a Spatial.Angle2D property is unmeasured",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P7",
+      "positive": "no getter accessor",
+      "negative": "no getter accessor block",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P8",
+      "positive": "getter mangler: unsupported nominal kind",
+      "negative": "accessor mangler: unsupported nominal kind",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P9",
+      "positive": "setter symbol $s3FooV3barSivs did not probe: symbol not found",
+      "negative": "setter symbol did not probe: symbol not found",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P10",
+      "positive": "owned value property: getter symbol $s3FooV3barSivg did not probe: symbol not found",
+      "negative": "owned value property: getter symbol $s3FooV3barSivg did not probe",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P11",
+      "positive": "resilient struct property with accessor set; only a getter is measured",
+      "negative": "resilient struct property with accessor set; only a setter is measured",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P12",
+      "positive": "resilient struct stored var; its setter is unmeasured",
+      "negative": "resilient struct stored let; its setter is unmeasured",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P13",
+      "positive": "owned value property: result Foundation.URL is a resilient struct; an owned value carries no value-chain property",
+      "negative": "result Foundation.URL is a resilient struct; an owned value carries no value-chain property",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P14",
+      "positive": "owned value property: Go name Description is already bound by another property",
+      "negative": "owned value property: Go name Description is already bound by another member",
+      "expected_mechanism": "property-accessor"
+    },
+    {
+      "id": "P15",
+      "positive": "unsupported property type Spatial.Angle2D on a class receiver",
+      "negative": "unsupported property kind Spatial.Angle2D on a class receiver",
+      "expected_mechanism": "property-accessor"
+    }
+  ]
+}

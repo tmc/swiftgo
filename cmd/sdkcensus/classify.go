@@ -502,10 +502,48 @@ var rules = []partitionRule{
 	// anchored rule rather than a widened alternation on the bare
 	// "unsupported property type" grammar above, which is anchored on the
 	// bare spelling on purpose. Controls: classifier-refusal-labels-v1.json.
-	{Mechanism: "property-accessor", All: []string{"the accessor mangler carries one module"}, Not: nil, Pattern: `^property of an extension; the accessor mangler carries one module$`},
-	{Mechanism: "property-accessor", All: []string{"a get-only description or debugDescription String getter is measured on one"}, Not: nil, Pattern: `^property of a local extension; only a get-only description or debugDescription String getter is measured on one$`},
-	{Mechanism: "property-accessor", All: []string{"unsupported property type "}, Not: nil, Pattern: `^unsupported property type [^;\n]+(; no owned value is emitted for it)?$`},
+	{Mechanism: "property-accessor", All: []string{"the accessor mangler carries one module"}, Not: nil, Pattern: `^` + ownedOrBare + `property of an extension; the accessor mangler carries one module$`},
+	{Mechanism: "property-accessor", All: []string{"a get-only description or debugDescription String getter is measured on one"}, Not: nil, Pattern: `^` + ownedOrBare + `property of a local extension; only a get-only description or debugDescription String getter is measured on one$`},
+	{Mechanism: "property-accessor", All: []string{"unsupported property type "}, Not: nil, Pattern: `^` + ownedOrBare + `unsupported property type [^;\n]+(; no owned value is emitted for it| on a class receiver)?$`},
+
+	// The rest of [swiftgen.Generator.propertyBindingRefusal]'s answers.
+	// The three rules above were written for the three clauses this SDK
+	// happens to produce, which is not the same set as the ones the
+	// function can return: every sentence below is reachable from live
+	// code and none of them was classified. Two routes carry them.
+	// [swiftgen.Generator.derivedPropertyRefusal] passes the answer
+	// through bare, and [swiftgen.Generator.ownedValueRefusal] prefixes
+	// it, so each rule accepts the clause either way rather than being
+	// duplicated per route.
+	//
+	// Pinning the clauses one SDK prints would leave the census
+	// UNCLASSIFIED on another host, which is a sample reporting itself as
+	// a census. TestPropertyRefusalClausesAreClassified reads the return
+	// sites out of the source and fails when one grows a sentence no rule
+	// here answers for. Controls: classifier-property-refusal-v1.json.
+	{Mechanism: "property-accessor", All: []string{"not an instance property with one result"}, Not: nil, Pattern: `^` + ownedOrBare + `not an instance property with one result$`},
+	{Mechanism: "property-accessor", All: []string{"the extended type's module is unread"}, Not: nil, Pattern: `^` + ownedOrBare + `property of an unresolved extension; the extended type's module is unread$`},
+	{Mechanism: "property-accessor", All: []string{"no mangling module for the parent type"}, Not: nil, Pattern: `^` + ownedOrBare + `no mangling module for the parent type$`},
+	{Mechanism: "property-accessor", All: []string{"coroutine or addressor accessor "}, Not: nil, Pattern: `^` + ownedOrBare + `coroutine or addressor accessor (_read|_modify|unsafeAddress|unsafeMutableAddress)$`},
+	{Mechanism: "property-accessor", All: []string{" property is unmeasured"}, Not: []string{"propertyBinding refuses the pair"}, Pattern: `^` + ownedOrBare + `a setter on a [A-Za-z_][A-Za-z_0-9]* property is unmeasured$`},
+	{Mechanism: "property-accessor", All: []string{"no getter accessor"}, Not: nil, Pattern: `^` + ownedOrBare + `no getter accessor$`},
+	{Mechanism: "property-accessor", All: []string{" mangler: "}, Not: nil, Pattern: `^` + ownedOrBare + `(getter|setter) mangler: .+$`},
+	{Mechanism: "property-accessor", All: []string{" did not probe: "}, Not: nil, Pattern: `^` + ownedOrBare + `(getter|setter) symbol [^ \n]+ did not probe: .+$`},
+	{Mechanism: "property-accessor", All: []string{"only a getter is measured"}, Not: nil, Pattern: `^` + ownedOrBare + `resilient struct property with accessor [A-Za-z_][A-Za-z_0-9]*; only a getter is measured$`},
+	{Mechanism: "property-accessor", All: []string{"resilient struct stored var; its setter is unmeasured"}, Not: nil, Pattern: `^` + ownedOrBare + `resilient struct stored var; its setter is unmeasured$`},
+
+	// The two [swiftgen.Generator.ownedValueRefusal] composes itself. They
+	// exist only on the owned-value route, so they carry no bare form.
+	{Mechanism: "property-accessor", All: []string{"an owned value carries no value-chain property"}, Not: nil, Pattern: `^owned value property: result [^;\n]+ is a resilient struct; an owned value carries no value-chain property$`},
+	{Mechanism: "property-accessor", All: []string{"is already bound by another property"}, Not: nil, Pattern: `^owned value property: Go name [A-Za-z_][A-Za-z_0-9]* is already bound by another property$`},
 }
+
+// ownedOrBare is the optional prefix [swiftgen.Generator.ownedValueRefusal]
+// puts on an answer it got from [swiftgen.Generator.propertyBindingRefusal].
+// The same clause reaches this table with it and without it depending on
+// which path refused the declaration, and the clause is the fact; the prefix
+// only says who asked.
+const ownedOrBare = `(owned value property: )?`
 
 // Rule patterns compile once. An invalid grammar disables classification and
 // is reported by the rule validation test; it never becomes a wildcard.

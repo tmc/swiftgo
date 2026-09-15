@@ -176,8 +176,8 @@ func TestRefusalRuleControls(t *testing.T) {
 	// stay as they were frozen. Every rule added since the freeze is
 	// appended after the lineage, because a control names its rule by index
 	// and an insertion would renumber the rules below it.
-	if len(rules) != 94 {
-		t.Fatalf("rules=%d, want94 including opaque foreign rule and the seven post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
+	if len(rules) != 106 {
+		t.Fatalf("rules=%d, want106 including opaque foreign rule and the nineteen post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -323,6 +323,27 @@ func TestRefusalSupplementalControls(t *testing.T) {
 		}
 		if got, ok := Classify(c.Negative); ok {
 			t.Errorf("refusal-label negative %s accepted as %s", c.ID, got.Name)
+		}
+	}
+
+	var propertyRefusal struct {
+		Controls []struct {
+			ID                string `json:"id"`
+			Positive          string `json:"positive"`
+			Negative          string `json:"negative"`
+			ExpectedMechanism string `json:"expected_mechanism"`
+		} `json:"controls"`
+	}
+	controlFixture(t, "classifier-property-refusal-v1.json", "2bfcc96c17590db3188f14d67e9db3e32302545eba5fee533c578d2ae1a4c61d", &propertyRefusal)
+	if len(propertyRefusal.Controls) != 15 {
+		t.Fatal("property-refusal supplement count")
+	}
+	for _, c := range propertyRefusal.Controls {
+		if got, ok := Classify(c.Positive); !ok || got.Name != c.ExpectedMechanism {
+			t.Errorf("property-refusal positive %s classified as %s,%v; want %s,true", c.ID, got.Name, ok, c.ExpectedMechanism)
+		}
+		if got, ok := Classify(c.Negative); ok {
+			t.Errorf("FALSE_ACCEPTANCE property-refusal negative %s accepted as %s", c.ID, got.Name)
 		}
 	}
 
