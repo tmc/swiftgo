@@ -346,10 +346,16 @@ var mechanisms = []Mechanism{
 			"init?(string:encodingInvalidCharacters:). Both are witnessed " +
 			"against Swift by a differential with an inverting calibration arm. " +
 			"So the class rests on a binding that exists rather than on the " +
-			"absence of a proof that none can. The 66 rows stay refused only " +
-			"because admission is opt-in per identity and no committed manifest " +
-			"names any of them; each remaining row differs from a measured one " +
-			"in its parameter shape, which is the measurement this project takes " +
+			"absence of a proof that none can. The 62 rows stay refused only " +
+			"because admission is opt-in per identity: swiftgen binds a failable " +
+			"initializer whose identity is named in its manifest, and Classify " +
+			"refuses on the declaration either way, so a bound identity is still " +
+			"counted here. Five of the 62 are bound and shipped today -- " +
+			"example/localefacts/internal/foundation/swiftgen.json names three " +
+			"Foundation.URL and two Foundation.URLComponents string initializers " +
+			"-- which makes 62 the size of the class rather than the size of what " +
+			"is blocked. Each remaining row differs from a measured one in its " +
+			"parameter shape, which is the measurement this project takes " +
 			"routinely. See " +
 			"docs/specs/failable-initializer-parameter-list-2026-09-12.md.",
 	},
