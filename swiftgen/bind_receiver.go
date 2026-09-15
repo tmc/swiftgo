@@ -637,12 +637,19 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	var initDecls []*swiftinterface.Decl
 
 	for _, in := range inits {
-		initParams, initLabels, _, ok := g.receiverParamShapesOf(typeName, in.Params)
-		if !ok {
+		initParams, initLabels, _, why := g.receiverParamShapeWhy(typeName, in.Params)
+		if why != "" {
+			if receiverInitTrace != nil {
+				// Every refused parameter, not just the first:
+				// the detail is what a widening is sized off.
+				receiverInitTrace(typeName, in, "param shapes refused",
+					strings.Join(g.receiverParamRefusals(typeName, in.Params), "; "))
+			}
 			continue
 		}
 		initModule := g.manglingModuleOf(in)
 		if initModule == "" {
+			receiverInitDropped(typeName, in, "init mangling module unread", "")
 			continue
 		}
 		isFailable := in.InitFailability == swiftinterface.FailableOptional
@@ -653,7 +660,12 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			Throws:    in.IsThrows,
 			Failable:  isFailable,
 		})
-		if err != nil || g.Probe(initializer) != nil {
+		if err != nil {
+			receiverInitDropped(typeName, in, "initializer symbol not mangled", err.Error())
+			continue
+		}
+		if g.Probe(initializer) != nil {
+			receiverInitDropped(typeName, in, "initializer symbol does not resolve", "")
 			continue
 		}
 		initPlan := swiftcall.Plan{
@@ -669,6 +681,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		}
 		result, indirect, refuse := initResult(gr.isClass, in.ParentFrozen, initParams)
 		if refuse != "" {
+			receiverInitDropped(typeName, in, "init result refused", refuse)
 			continue
 		}
 		initPlan.Result = result
@@ -676,6 +689,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		if indirect {
 			initPlan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
 		}
+		receiverInitDropped(typeName, in, "", "")
 		validInits = append(validInits, validInit{
 			decl:       in,
 			initParams: initParams,
@@ -1390,44 +1404,120 @@ func (g *Generator) receiverParamShapes(params []swiftinterface.Param) ([]string
 // the receiver's own metadata plan -- which an initializer has already
 // executed for its result buffer and a method has not.
 func (g *Generator) receiverParamShapesOf(nominal string, params []swiftinterface.Param) ([]string, []string, []shape, bool) {
+	types, labels, shapes, why := g.receiverParamShapeWhy(nominal, params)
+	return types, labels, shapes, why == ""
+}
+
+// receiverParamShapeWhy is [Generator.receiverParamShapesOf] with the refusal
+// spelled out: it reports "" where that reports true, and otherwise the
+// specific parameter shape that stopped it. The reason names the shape and
+// never the declaration, so counting it decomposes a population by cause.
+func (g *Generator) receiverParamShapeWhy(nominal string, params []swiftinterface.Param) ([]string, []string, []shape, string) {
 	types := make([]string, len(params))
 	labels := make([]string, len(params))
 	shapes := make([]shape, len(params))
 	for i, p := range params {
-		if p.Escaping {
-			return nil, nil, nil, false
-		}
-		t, ok := receiverParamType(p.Type)
-		if !ok && urlQueryItemOptionalString(g.Module, nominal, p.Type) && p.Ownership == "__shared" {
-			t, ok = "OptionalString", true
-		}
-		if !ok {
-			// An Optional of the receiver's own type: one integer
-			// word holding the address of a caller-owned buffer,
-			// borrowed for the call. The interface has to spell the
-			// borrow, because the emitted code destroys the buffer
-			// after the call and a consumed argument would be
-			// destroyed twice.
-			if t, ok = receiverSelfOptionalParamType(g.Module, nominal, p.Type); !ok || !g.valueChain(nominal) || p.Ownership != "__shared" {
-				return nil, nil, nil, false
-			}
-			if p.InOut || paramOwnershipReason(i, p) != "" {
-				return nil, nil, nil, false
-			}
-			types[i], labels[i] = t, p.Label
-			continue
-		}
-		if p.InOut || (t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt" && t != "OptionalString") {
-			return nil, nil, nil, false
-		}
-		if paramOwnershipReason(i, p) != "" {
-			// An @in parameter is destroyed by the callee. The
-			// receiver path has no way to say so, so the whole
-			// wrapper is declined rather than one member bound with
-			// the wrong ownership; see ownership.go.
-			return nil, nil, nil, false
+		t, why := g.receiverParamWhy(nominal, i, p)
+		if why != "" {
+			return nil, nil, nil, why
 		}
 		types[i], labels[i] = t, p.Label
 	}
-	return types, labels, shapes, true
+	return types, labels, shapes, ""
+}
+
+// receiverParamRefusals reports the refusal of every parameter that has one,
+// in order, rather than stopping at the first. Two parameters refused for two
+// reasons are two shapes to lower, and a lever sized off the first alone
+// counts a row it would not have unlocked.
+func (g *Generator) receiverParamRefusals(nominal string, params []swiftinterface.Param) []string {
+	var out []string
+	for i, p := range params {
+		if _, why := g.receiverParamWhy(nominal, i, p); why != "" {
+			out = append(out, why)
+		}
+	}
+	return out
+}
+
+// receiverParamWhy lowers one parameter of a receiver member, or names the
+// shape that stopped it. The parameter's index is part of the question: an
+// ownership convention is read against the position.
+func (g *Generator) receiverParamWhy(nominal string, i int, p swiftinterface.Param) (string, string) {
+	if p.Escaping {
+		return "", "escaping closure parameter"
+	}
+	t, ok := receiverParamType(p.Type)
+	if !ok && urlQueryItemOptionalString(g.Module, nominal, p.Type) && p.Ownership == "__shared" {
+		t, ok = "OptionalString", true
+	}
+	if !ok {
+		// An Optional of the receiver's own type: one integer word
+		// holding the address of a caller-owned buffer, borrowed for
+		// the call. The interface has to spell the borrow, because the
+		// emitted code destroys the buffer after the call and a
+		// consumed argument would be destroyed twice.
+		if t, ok = receiverSelfOptionalParamType(g.Module, nominal, p.Type); !ok {
+			return "", "parameter type " + paramShapeFamily(p.Type)
+		}
+		if !g.valueChain(nominal) {
+			return "", "self-Optional parameter on a nominal with no value chain"
+		}
+		if p.Ownership != "__shared" {
+			return "", "self-Optional parameter not borrowed"
+		}
+		if p.InOut || paramOwnershipReason(i, p) != "" {
+			return "", "self-Optional parameter with an unsupported ownership"
+		}
+		return t, ""
+	}
+	if p.InOut {
+		return "", "inout parameter"
+	}
+	if t != "int" && t != "int64" && t != "string" && t != "bool" && t != "float64" && t != "float32" && t != "OptionalInt" && t != "OptionalString" {
+		return "", "narrow scalar parameter " + t
+	}
+	if why := paramOwnershipReason(i, p); why != "" {
+		// An @in parameter is destroyed by the callee. The receiver
+		// path has no way to say so, so the whole wrapper is declined
+		// rather than one member bound with the wrong ownership; see
+		// ownership.go.
+		return "", "ownership: " + why
+	}
+	return t, ""
+}
+
+// paramShapeFamily buckets a parameter spelling receiverParamType does not
+// lower into the family that would have to be lowered to admit it. The
+// spelling itself is too various to count: there are hundreds of them and one
+// lowering answers many at once.
+func paramShapeFamily(spelling string) string {
+	s := strings.TrimSpace(spelling)
+	optional := strings.HasSuffix(s, "?")
+	base := strings.TrimSuffix(s, "?")
+	suffix := ""
+	if optional {
+		suffix = " (Optional)"
+	}
+	switch {
+	case strings.HasPrefix(base, "["), strings.HasPrefix(base, "Swift.Array<"):
+		return "Array" + suffix
+	case strings.Contains(base, "->"):
+		return "function" + suffix
+	case strings.HasPrefix(base, "("):
+		return "tuple" + suffix
+	case strings.HasPrefix(base, "any "), strings.HasPrefix(base, "some "):
+		return "existential" + suffix
+	case strings.Contains(base, "<"):
+		return "generic nominal" + suffix
+	case base == "Swift.Float", base == "Float", base == "Swift.Double", base == "Double":
+		return "floating point" + suffix
+	}
+	if optional {
+		if _, ok := receiverGoType(base); ok {
+			return "Optional of " + base
+		}
+		return "Optional nominal"
+	}
+	return "nominal " + base
 }
