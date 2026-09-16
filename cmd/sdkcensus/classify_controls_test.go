@@ -176,8 +176,8 @@ func TestRefusalRuleControls(t *testing.T) {
 	// stay as they were frozen. Every rule added since the freeze is
 	// appended after the lineage, because a control names its rule by index
 	// and an insertion would renumber the rules below it.
-	if len(rules) != 106 {
-		t.Fatalf("rules=%d, want106 including opaque foreign rule and the nineteen post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
+	if len(rules) != 105 {
+		t.Fatalf("rules=%d, want105 including opaque foreign rule and the eighteen live post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -262,13 +262,36 @@ func TestRefusalSupplementalControls(t *testing.T) {
 	if len(hygiene) != 2 {
 		t.Fatal("census-hygiene supplement count")
 	}
+	// One of the two is retired. 2e7bb1f8 deleted the branch that emitted
+	// the owned-value initializer sentence, so rule 89 matched text nothing
+	// produces. The frozen control bytes stay as they were -- the way
+	// lineages 18, 19 and 64 kept theirs -- and the positive is required to
+	// classify as nothing instead. The record beside it carries the
+	// measurement the deletion rests on.
+	var retirement89 struct {
+		Original int `json:"original_rule"`
+	}
+	controlFixture(t, "classifier-retirement89-v1.json", "9e61118c92ebd874fa31d9c704e7bcf79dc83d03f031889bbdfc2d0b45e718fc", &retirement89)
+	if retirement89.Original != 89 {
+		t.Fatalf("retired lineage mismatch: %d", retirement89.Original)
+	}
+	const retiredHygieneControl = "owned-value-parent-initializers"
+	retiredSeen := false
 	for _, c := range hygiene {
-		if got, ok := Classify(c.Positive); !ok || got.Name != c.ExpectedMechanism {
+		if c.ID == retiredHygieneControl {
+			retiredSeen = true
+			if got, ok := Classify(c.Positive); ok {
+				t.Errorf("retired census-hygiene positive %s accepted as %s; rule 89's subject was deleted from swiftgen", c.ID, got.Name)
+			}
+		} else if got, ok := Classify(c.Positive); !ok || got.Name != c.ExpectedMechanism {
 			t.Errorf("census-hygiene positive %s classified as %s,%v; want %s,true", c.ID, got.Name, ok, c.ExpectedMechanism)
 		}
 		if got, ok := Classify(c.Negative); ok {
 			t.Errorf("census-hygiene negative %s accepted as %s", c.ID, got.Name)
 		}
+	}
+	if !retiredSeen {
+		t.Fatalf("control %s is gone from the frozen census-hygiene fixture; a retirement keeps its bytes", retiredHygieneControl)
 	}
 
 	// A failable initializer is refused by one fixed clause with no

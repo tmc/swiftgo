@@ -52,11 +52,51 @@ var propertyRefusalSites = map[string]string{
 	`reason`: "", // ownedGetterSymbol's answer, scanned separately below
 }
 
-// ownedValueComposed are the two sentences Generator.ownedValueRefusal builds
-// itself rather than relaying. They have no bare form.
-var ownedValueComposed = []string{
-	"owned value property: result Foundation.URL is a resilient struct; an owned value carries no value-chain property",
-	"owned value property: Go name Description is already bound by another property",
+// ownedValueComposed pins the return sites of Generator.ownedValueRefusal and
+// Generator.ownedValuePropertyRefusal that build a sentence rather than
+// relaying propertyBindingRefusal's. Keying on the return EXPRESSION rather
+// than on the sentence is deliberate: these are assembled at run time from a
+// count, a type spelling or a Go name, so there is no literal in the source to
+// resolve the way a constant is resolved above. The expression is what the
+// scan can see change.
+//
+// This half of the scan was missing when the table was first written, and a
+// rule went dead without any gate noticing: rule 89 matched the sentence
+// "the parent declares N initializer(s) the receiver path refused", 2e7bb1f8
+// deleted the branch that emitted it, and nothing here was watching that
+// function's returns. The empty representative means the sentence is checked
+// elsewhere -- the "+ why" site relays a clause already covered bare and
+// prefixed by the loop over propertyRefusalSites.
+var ownedValueComposed = map[string]string{
+	`"owned value property: Go name " + exportedName(d.Name) + " is a method every owned value type declares"`:                                              "owned value property: Go name Description is a method every owned value type declares",
+	`"owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter"`: "owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter",
+	`"owned value property: the getter did not bind"`: "owned value property: the getter did not bind",
+	`"owned value property: " + why`:                  "",
+	`"owned value property: result " + pb.ValueResult + " is a resilient struct; an owned value carries no value-chain property"`: "owned value property: result Foundation.URL is a resilient struct; an owned value carries no value-chain property",
+	`"owned value property: Go name " + pb.GoName + " is already bound by another property"`:                                      "owned value property: Go name Description is already bound by another property",
+}
+
+// ownedValueRefusalFuncs are the functions whose composed returns are pinned.
+var ownedValueRefusalFuncs = []string{
+	"func (g *Generator) ownedValueRefusal",
+	"func (g *Generator) ownedValuePropertyRefusal",
+}
+
+var ownedValueReturn = regexp.MustCompile(`(?m)^\s*return (.*"owned value property: .*)$`)
+
+// funcBody returns the source of the named function, which is how this gate
+// reads return sites without parsing the package.
+func funcBody(t *testing.T, src, decl string) string {
+	t.Helper()
+	start := strings.Index(src, decl)
+	if start < 0 {
+		t.Fatalf("%s is gone from the sources this gate reads; it is reading the wrong function", decl)
+	}
+	body := src[start:]
+	if end := strings.Index(body[1:], "\nfunc "); end >= 0 {
+		body = body[:end+1]
+	}
+	return body
 }
 
 var propertyRefusalReturn = regexp.MustCompile(`return PropertyBinding\{\}, ("(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z_0-9]*)`)
@@ -172,12 +212,39 @@ func TestPropertyRefusalClausesAreClassified(t *testing.T) {
 			t.Errorf("%s produces %q on the owned-value route, which no rule classifies", fragment, prefixed)
 		}
 	}
-	for _, sentence := range ownedValueComposed {
-		checked++
-		if _, ok := Classify(sentence); !ok {
-			t.Errorf("Generator.ownedValueRefusal composes %q, which no rule classifies", sentence)
+	// The composed half: pin the return sites themselves, so a site that is
+	// added or deleted is reported even though its sentence is assembled at
+	// run time and cannot be read out of the source.
+	composed := map[string]bool{}
+	for _, decl := range ownedValueRefusalFuncs {
+		for _, m := range ownedValueReturn.FindAllStringSubmatch(funcBody(t, valueChain, decl), -1) {
+			composed[strings.TrimSpace(m[1])] = true
 		}
 	}
+	if len(composed) == 0 {
+		t.Fatal("empty scan: no composed owned-value refusal return site was found")
+	}
+	for expr := range composed {
+		if _, ok := ownedValueComposed[expr]; !ok {
+			t.Errorf("Generator.ownedValueRefusal grew the return site `return %s` and no representative sentence is pinned for it; "+
+				"add one here and a rule for the sentence it builds", expr)
+		}
+	}
+	for expr := range ownedValueComposed {
+		if !composed[expr] {
+			t.Errorf("`return %s` no longer appears in the owned-value refusal path; retire its rule and this entry together", expr)
+		}
+	}
+	for expr, sentence := range ownedValueComposed {
+		if sentence == "" {
+			continue
+		}
+		checked++
+		if _, ok := Classify(sentence); !ok {
+			t.Errorf("`return %s` composes %q, which no rule classifies", expr, sentence)
+		}
+	}
+	t.Logf("%d composed owned-value refusal return sites", len(composed))
 	if checked < len(propertyRefusalSites) {
 		t.Fatalf("checked %d sentences for %d pinned fragments", checked, len(propertyRefusalSites))
 	}
