@@ -607,15 +607,20 @@ type ReceiverBinding struct {
 	// Zero retains the ordinary pointer receiver convention.
 	directSelfWords  int
 	qualifiedMembers map[string][]string
-	foundationData   bool
-	iterator         bool
-	TypeName         string
-	GoName           string
-	InitIdentity     string
-	Metadata         string
-	Initializer      string
-	InitParams       []string
-	InitLabels       []string
+	// init and arm name the constructor this view of the binding measures,
+	// and distinguish its generated names. Both are zero for the view that
+	// measures the first constructor. See [ReceiverBinding.withInitializer].
+	init           *InitializerBinding
+	arm            string
+	foundationData bool
+	iterator       bool
+	TypeName       string
+	GoName         string
+	InitIdentity   string
+	Metadata       string
+	Initializer    string
+	InitParams     []string
+	InitLabels     []string
 	// InitCallerDestroys is the primary initializer's CallerDestroys.
 	InitCallerDestroys []bool
 	Initializers       []InitializerBinding
@@ -692,13 +697,71 @@ func (r ReceiverBinding) initializers() []InitializerBinding {
 	}}
 }
 
+// differentialInitializer is the constructor the generated differential builds
+// this receiver with. It is the first initializer unless [ReceiverBinding.withInitializer]
+// named another, and it is the one InitParams and InitLabels describe.
+//
+// Which initializer is first is alphabetical order on the Go name
+// (see the sort in receiverBinding), which is not a statement about the type:
+// Foundation.URL sorts NewURLWithFileURLWithPath ahead of NewURLWithString
+// because F precedes S, so a differential that only ever builds the first
+// compares every URL against a file URL. That is why the constructor is named
+// here rather than assumed at each emitter.
+func (r ReceiverBinding) differentialInitializer() InitializerBinding {
+	if r.init != nil {
+		return *r.init
+	}
+	return r.initializers()[0]
+}
+
 // primaryConstructor is the Go name of the constructor the generated tests
-// build a receiver with: the first of its initializers, which is the one
-// InitParams and InitLabels describe. A type with several initializers
-// names each after its labels, so there is no New followed by the type
-// name to fall back on; a test that spelled that anyway did not compile.
+// build a receiver with. A type with several initializers names each after its
+// labels, so there is no New followed by the type name to fall back on; a test
+// that spelled that anyway did not compile.
 func (r ReceiverBinding) primaryConstructor() string {
-	return r.initializers()[0].GoName
+	return r.differentialInitializer().GoName
+}
+
+// withInitializer returns the binding as the differential sees it when it
+// builds the receiver with init rather than with the first constructor. Only
+// the fields describing the constructor under measurement change: the wrapper
+// still emits every initializer, and its Go type is unchanged, so this is a
+// second view of one binding and not a second binding.
+//
+// arm distinguishes one view's generated names from another's. It is empty for
+// the constructor the differential would have used anyway, so a receiver
+// measured through one constructor emits exactly the names it emitted before
+// there were arms.
+func (r ReceiverBinding) withInitializer(init InitializerBinding, arm string) ReceiverBinding {
+	r.init = &init
+	r.arm = arm
+	r.InitIdentity = init.InitIdentity
+	r.Initializer = init.Symbol
+	r.InitParams = init.Params
+	r.InitLabels = init.Labels
+	r.InitThrows = init.Throws
+	r.InitCallerDestroys = init.CallerDestroys
+	r.InitPlan = init.Plan
+	return r
+}
+
+// verifyPrefix is what the differential's Go helpers for this receiver are
+// named. An arm that builds the receiver with a different constructor adds
+// that constructor to the name, because one receiver then has one helper per
+// member per arm.
+func (r ReceiverBinding) verifyPrefix() string {
+	return "swiftVerify" + r.GoName + r.arm
+}
+
+// caseName is how a differential case over this receiver names one member.
+// Two arms read the same member through different constructors, so the arm is
+// part of the name: a reader given two rows called URL.scheme cannot tell
+// which value each was measuring.
+func (r ReceiverBinding) caseName(member string) string {
+	if r.arm == "" {
+		return r.TypeName + "." + member
+	}
+	return r.TypeName + "[" + r.arm + "]." + member
 }
 
 // A MethodBinding is one method emitted on a receiver wrapper.

@@ -1468,7 +1468,7 @@ func (g *Generator) ownedPropertyWitnesses(receivers []ReceiverBinding, property
 // measurementSystem and numberingSystem. The generated package did not
 // compile.
 func ownedPropertyVerifyName(receiver ReceiverBinding, property, witness PropertyBinding) string {
-	return "swiftVerifyOwnedProperty" + receiver.GoName + property.GoName + witness.GoName
+	return "swiftVerifyOwnedProperty" + receiver.GoName + receiver.arm + property.GoName + witness.GoName
 }
 
 // emitOwnedPropertyVerifyHelper writes the Go side of one witness row: build

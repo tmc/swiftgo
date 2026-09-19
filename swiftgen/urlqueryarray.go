@@ -118,7 +118,7 @@ func(lib *Handle) readQueryItems(word uintptr) (items []*URLQueryItem,err error)
 }
 
 func emitQueryItemsVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, p PropertyBinding) {
-	fmt.Fprintf(b, "func swiftVerify%s%s() string {\n v,err:=lib.%s();if err!=nil {panic(err)}\n items,err:=v.%s();if err!=nil {panic(err)}\n if err:=v.Close();err!=nil {panic(err)}\n if items==nil {return \"nil\"}\n for _,item:=range items {if err:=item.Close();err!=nil {panic(err)}}\n return fmt.Sprint(len(items))\n}\n", receiver.GoName, p.GoName, receiver.primaryConstructor(), p.GoName)
+	fmt.Fprintf(b, "func %s%s() string {\n v,err:=lib.%s();if err!=nil {panic(err)}\n items,err:=v.%s();if err!=nil {panic(err)}\n if err:=v.Close();err!=nil {panic(err)}\n if items==nil {return \"nil\"}\n for _,item:=range items {if err:=item.Close();err!=nil {panic(err)}}\n return fmt.Sprint(len(items))\n}\n", receiver.verifyPrefix(), p.GoName, receiver.primaryConstructor(), p.GoName)
 }
 
 func (g *Generator) queryItemBindingAvailable() bool {

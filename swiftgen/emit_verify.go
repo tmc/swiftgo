@@ -143,7 +143,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				continue
 			}
 			primaryConstructor := receiver.primaryConstructor()
-			fmt.Fprintf(&b, "func swiftVerify%s%s(", receiver.GoName, property.GoName)
+			fmt.Fprintf(&b, "func %s%s(", receiver.verifyPrefix(), property.GoName)
 			for i, typ := range receiver.InitParams {
 				if i > 0 {
 					b.WriteString(", ")
@@ -170,7 +170,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			}
 			b.WriteString(")\n\tif err != nil { panic(err) }\n")
 			emitCloseValueArgs(&b, receiver, receiver.InitParams, "a")
-			if len(receiver.initializers()) > 0 && receiver.initializers()[0].Failable {
+			if receiver.differentialInitializer().Failable {
 				b.WriteString("\tif v == nil { return \"nil\" }\n")
 			}
 			fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn %s\n}\n\n", property.GoName, verifyRender(property.Type))
@@ -471,7 +471,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				continue
 			}
 			if property.queryItems {
-				fmt.Fprintf(&b, "\t\t{Name: %q, Swift: %q, Go: func() string {return swiftVerify%s%s()}},\n", receiver.TypeName+"."+property.Name+".count", receiver.TypeName+"()."+property.Name+".map { String($0.count) } ?? \"nil\"", receiver.GoName, property.GoName)
+				fmt.Fprintf(&b, "\t\t{Name: %q, Swift: %q, Go: func() string {return %s%s()}},\n", receiver.caseName(property.Name)+".count", receiver.TypeName+"()."+property.Name+".map { String($0.count) } ?? \"nil\"", receiver.verifyPrefix(), property.GoName)
 				continue
 			}
 			if property.Name == "hashValue" {
@@ -496,7 +496,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				for row := 0; row < g.receiverSampleRows(receiver); row++ {
 					args := g.receiverPropertyGoArgs(receiver, row)
-					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", fmt.Sprintf("%s.%s/%d", receiver.TypeName, property.Name, row), g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))+"."+property.Name, receiver.GoName, property.GoName, args)
+					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", fmt.Sprintf("%s/%d", receiver.caseName(property.Name), row), g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))+"."+property.Name, receiver.verifyPrefix(), property.GoName, args)
 				}
 				continue
 			}
@@ -520,12 +520,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 							continue
 						}
 						seen[args] = true
-						name := receiver.TypeName + "." + property.Name
+						name := receiver.caseName(property.Name)
 						if args != "" {
 							name = fmt.Sprintf("%s/%d", name, row)
 						}
-						fmt.Fprintf(&livenessCases, "\t\t{ Name: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n",
-							name, receiver.GoName, property.GoName, args)
+						fmt.Fprintf(&livenessCases, "\t\t{ Name: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n",
+							name, receiver.verifyPrefix(), property.GoName, args)
 					}
 				}
 				continue
@@ -538,12 +538,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					for row := 0; row < g.receiverSampleRows(receiver); row++ {
 						args := g.receiverPropertyGoArgs(receiver, row)
 						recvExpr := g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))
-						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.TypeName+"."+property.Name+"."+witness.Name, ownedPropertySwiftExpr(receiver, property, witness, recvExpr), ownedPropertyVerifyName(receiver, property, witness), args)
+						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.caseName(property.Name)+"."+witness.Name, ownedPropertySwiftExpr(receiver, property, witness, recvExpr), ownedPropertyVerifyName(receiver, property, witness), args)
 					}
 				}
 				continue
 			}
-			isFailable := len(receiver.initializers()) > 0 && receiver.initializers()[0].Failable
+			isFailable := receiver.differentialInitializer().Failable
 			for row := 0; row < g.receiverSampleRows(receiver); row++ {
 				args := g.receiverPropertyGoArgs(receiver, row)
 				swiftExpr := propertySwiftAccess(g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)), property)
@@ -552,7 +552,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				} else if isFailable {
 					swiftExpr = "{ () -> String in if let v = " + g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)) + " { return \"\\(v." + property.Name + ")\" } else { return \"nil\" } }()"
 				}
-				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(swiftVerify%s%s(%s)) } },\n", receiver.TypeName+"."+property.Name, swiftExpr, receiver.GoName, property.GoName, args)
+				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", receiver.caseName(property.Name), swiftExpr, receiver.verifyPrefix(), property.GoName, args)
 			}
 		}
 	}
