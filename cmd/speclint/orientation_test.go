@@ -22,7 +22,12 @@ var orientationPathRE = regexp.MustCompile("`((?:[a-zA-Z0-9_.-]+/)*[a-zA-Z0-9_.-
 
 // orientationSymbolRE matches the shape CLAUDE.md uses to pin a symbol to a
 // line: `urlFamilyDecl` (`swiftgen/url_family_darwin_test.go:63`).
-var orientationSymbolRE = regexp.MustCompile("`([A-Za-z_][A-Za-z0-9_]*)` \\(`((?:[a-zA-Z0-9_.-]+/)*[a-zA-Z0-9_.-]+\\.go):(\\d+)`\\)")
+//
+// The separator is \s+, not a literal space: CLAUDE.md is wrapped prose, and a
+// pin that happens to fall across a line break was silently unchecked here
+// until 2026-09-18 -- the gate read as green while one of its pins was not in
+// its population at all.
+var orientationSymbolRE = regexp.MustCompile("`([A-Za-z_][A-Za-z0-9_]*)`\\s+\\(`((?:[a-zA-Z0-9_.-]+/)*[a-zA-Z0-9_.-]+\\.go):(\\d+)`\\)")
 
 // TestOrientationPointersResolve fails when CLAUDE.md names a path that does
 // not exist, a line past the end of the file, or a symbol that is not on the
