@@ -72,7 +72,19 @@ func foundationDateReceiver(spelling string) bool {
 // parses the string it is handed and Date(timeIntervalSince1970:) converts the
 // number it is handed; two processes given the same literal hold the same value,
 // and comparing them is real evidence about the binding.
-var ambientSwiftValue = regexp.MustCompile(`\b(?:DateInterval|Date|UUID)\(\)`)
+//
+// timeIntervalSinceNow is the exception, and it is the one argument list here.
+// The number the caller supplies is an OFFSET from the moment of the call, so
+// the value still differs between the oracle process and the test process --
+// the same fact clockRelativeProperty records about reading the property.
+// Nothing needed this until the differential began building one receiver per
+// constructor: Date's primary is the nullary Date(), so every row of the
+// receiver was already routed out before any arm existed. Measured 2026-09-19,
+// with the arm and without this alternative, the Date[WithTimeIntervalSinceNow]
+// rows disagreed with the oracle by about 0.15s -- the gap between the two
+// processes -- on every row of both timeIntervalSince1970 and
+// timeIntervalSinceReferenceDate.
+var ambientSwiftValue = regexp.MustCompile(`\b(?:DateInterval|Date|UUID)\(\)|\b(?:DateInterval|Date)\(timeIntervalSinceNow:`)
 
 // swiftExprReadsAmbientState reports whether expr builds any part of its value
 // from the clock or from process randomness.

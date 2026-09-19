@@ -38,6 +38,16 @@ func TestReceiverIsProcessLocalReadsTheConstruction(t *testing.T) {
 			want:     false,
 		},
 		{
+			// An offset from the moment of the call is not a value the
+			// caller supplied, however literal the number beside it.
+			// The differential builds one receiver per constructor, so
+			// this arm exists even though Date's primary is the nullary
+			// Date() that was already routed out.
+			name:     "Date from an offset to the clock",
+			receiver: ReceiverBinding{TypeName: "Date", GoName: "Date", InitParams: []string{"float64"}, InitLabels: []string{"timeIntervalSinceNow"}},
+			want:     true,
+		},
+		{
 			name:     "DateInterval from the clock",
 			receiver: ReceiverBinding{TypeName: "DateInterval", GoName: "DateInterval"},
 			want:     true,
