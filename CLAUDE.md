@@ -235,6 +235,33 @@ The remaining 19 appear in no case at all, and arming did not touch them:
 `RemoveAllCachedResourceValues`. They are the mutating and value-chain shapes;
 that is the next slice, and it is not this one.
 
+They are excluded by one predicate with two disjuncts.
+`valueChainUndifferentiated` (`swiftgen/valuechain.go:1086`) is
+`method.Mutating || method.ValueResult != ""`, and the method-case loop in
+`swiftgen/emit_verify.go` skips on it before any arm or row is considered. So the 19
+are not 19 decisions; they are two, and the members divide along them:
+`Appending`, `AppendingPathComponent*`, `AppendingPathExtension`,
+`DeletingLastPathComponent`, `DeletingPathExtension`,
+`ResolvingSymlinksInPath` and `ResourceValues` answer a value, and the rest
+mutate.
+
+The value-result half already has a working precedent on the property side,
+which is why it is the cheaper of the two: a value-result PROPERTY is chased
+into the witnesses of the value it answers, which is where the case names
+`absoluteURL.host` and `standardizedFileURL.host` come from
+(`ownedPropertyWitnesses`, `swiftgen/valuechain.go:1442`). A value-result
+METHOD has no such path. Arming it means giving methods the witness
+treatment properties already get, not inventing a comparison.
+
+Do not size that half by grepping the generated test for a helper name. The
+helpers are spelled by three different rules -- `arm.verifyPrefix()`,
+`ownedPropertyVerifyName`, and a plain `verify<Receiver><arm><Method>` -- so
+one pattern reports members as uncovered that the committed differential
+does compare, `Host` and `AbsoluteURL` among them. Measured 2026-09-19: such
+a filter called 45 of 57 members uncovered against the 19 of 55 the
+documented method finds. The honest count comes from that method: run the
+Swift side and count the members with more than one distinct value.
+
 ### What it cost
 
 `example/localefacts/internal/foundation/foundation.gen_test.go` went from
