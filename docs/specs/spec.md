@@ -302,7 +302,8 @@ Generation remains narrower than the verdict list below, but it is no longer
 limited to top-level `Int` and `Bool` functions. Measured slices include scalar
 `Double`, word-exact spilled `Double`, owning resilient-struct methods, and
 selected property accessors. The exact current surface and census belong in
-[`completion.md`](completion.md), because they change when a milestone lands.
+[`generic-interop-roadmap-2026-08-14.md`](generic-interop-roadmap-2026-08-14.md), because they change when a
+milestone lands; `completion.md` is the superseded predecessor named above.
 Everything outside the measured slices is refused and recorded with a reason.
 
 A function returning Void is refused too, although it is callable. Nothing it

@@ -3,8 +3,9 @@
 > **Historical specification.** This file preserves the baseline, decisions,
 > corrections, and experiments recorded on 2026-08-13. Its state tables were
 > superseded as G1-G3 work landed. The current governing roadmap is
-> [`completion.md`](completion.md); do not use the counts or “next” statements
-> below as current state.
+> [`generic-interop-roadmap-2026-08-14.md`](generic-interop-roadmap-2026-08-14.md); `completion.md` was superseded in turn on
+> 2026-08-18. Do not use the counts or “next” statements below as current
+> state.
 
 Status: draft. Written against `8b3c2b5dfc35b32f29c1e73975c9c4e19f0cd4ba`.
 [PROVED: `git rev-parse HEAD`]

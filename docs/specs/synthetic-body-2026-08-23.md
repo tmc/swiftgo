@@ -9,9 +9,9 @@ baseline: tagged suite PASS 124 SKIP 21 FAIL 0). Next free probe number: t42
 ## What already stands [READ: prior records]
 
 - Runtime-built conformance records/witness tables in anonymous memory are
-  discovered by Swift and dispatch into Go
-  (`docs/specs/swiftui-t33-synthetic-view-2026-08-09.md`, current boundary;
-  LIMIT: DEV host, probe scope).
+  discovered by Swift and dispatch into Go, the current boundary; the record
+  (`docs/specs/swiftui-t33-synthetic-view-2026-08-09.md`) is WITHDRAWN only in
+  its REFUSED verdict, not in this result (LIMIT: DEV host, probe scope).
 - The registrar route works from Go: witness unnecessary (M0), keypath clone
   recipe stable (22/22), suppression never moves the render
   (`docs/specs/q2-registrar-route-2026-08-23.md`;

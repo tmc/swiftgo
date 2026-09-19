@@ -1,6 +1,7 @@
 # swiftgo — dispatch and entry points
 
 Status: draft. Companion to the main specification.
+SUPERSEDED 2026-08-18: the dispatch subsystem below WAS built; see §2.
 Target: macOS arm64 measured; amd64 unmeasured.
 
 ## 1. Why a symbol is not a function

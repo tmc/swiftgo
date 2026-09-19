@@ -2,8 +2,9 @@
 
 > **Chronological evidence log.** Sections describe the state when each audit
 > was run and therefore contradict later sections after milestones landed.
-> Current status and ordering live in [`completion.md`](completion.md). Do not
-> read the first matching status statement here as the latest one.
+> Current status and ordering live in [`generic-interop-roadmap-2026-08-14.md`](generic-interop-roadmap-2026-08-14.md);
+> `completion.md` was superseded on 2026-08-18. Do not read the first matching
+> status statement here as the latest one.
 
 This audit began against `docs/specs/completion-2026-08-13.md` after commit
 `d4986cc`. That specification was later committed and marked historical.

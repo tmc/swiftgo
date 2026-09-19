@@ -4,7 +4,8 @@
 > came from the harness shutdown path and did not justify S1, but it left three
 > gaps. Commit `46fe7c7` closed them with ordered-marker validation, a true
 > unhosted target view, and a 200-turn visible-host arm. The current gate is
-> tracked in [`completion.md`](completion.md).
+> tracked in [`generic-interop-roadmap-2026-08-14.md`](generic-interop-roadmap-2026-08-14.md);
+> `completion.md` was superseded on 2026-08-18.
 
 This report records the S0 experiment from `completion-2026-08-13.md` at
 `8b3c2b5`. The existing tagged failures are not sufficient evidence for an S1

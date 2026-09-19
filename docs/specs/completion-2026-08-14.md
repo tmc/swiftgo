@@ -5,9 +5,9 @@ Status: proposed v1 completion contract, reviewed at
 
 This document specifies the work remaining after the generator, the MLX U1a
 slice, and the local SwiftUI product gates landed. It does not widen the ABI
-surface. Dated reports remain evidence; `docs/specs/completion.md` remains the
-living status page until the final documentation milestone makes this contract
-canonical. [READ: `docs/specs/completion.md:1-8`; INFERRED: document ownership]
+surface. Dated reports remain evidence; `docs/specs/completion.md` was the living status
+page when this was written and is now SUPERSEDED, its counts a 2026-08-13
+snapshot. [READ: `docs/specs/completion.md:1-8`; INFERRED: document ownership]
 
 Evidence tags are **[PROVED]**, **[READ]**, and **[INFERRED]**. A technical or
 state claim without one of those tags is unsupported. [INFERRED: project

@@ -17,8 +17,9 @@ Generation stays in this repository while generator changes require atomic
 changes to runtime conventions and differential fixtures. `appledocs` may
 provide SDK inventories or declaration discovery, but its compiled Swift bridge
 generator is not the generator used by this project. The extraction conditions
-for a future generator repository are recorded in
-[`docs/specs/completion.md`](docs/specs/completion.md).
+for a future generator repository are recorded in the SUPERSEDED
+[`docs/specs/completion.md`](docs/specs/completion.md), whose counts are a
+2026-08-13 snapshot.
 
 ## Commands
 
