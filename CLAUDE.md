@@ -320,6 +320,36 @@ population, the measurements and the mutation that does *not* work: dropping a
 process before the footprint is read, so a calibration has to leak an
 allocation rather than a pinned Go pointer.
 
+## A stale pin hides every check below it
+
+`TestSwiftUIFirstBlockerCensus` asserts an accepted-declaration baseline
+first, then classifies every refusal, then compares two pinned histograms.
+The baseline is a `t.Fatalf`, so while it is stale nothing under it runs.
+Measured 2026-09-19: the baseline pinned 436 against a generated 437, and
+repinning it exposed a second failure -- the census could not classify
+`"property is not callable as a top-level function"`, which
+`swiftgen/refuse.go:821` reports for a module-level var. At `7473db18` the
+same test pins 435 and generates 436, so it had been red continuously, and
+each repin had only moved the red one layer down.
+
+The shape is general and it is not the same bug as a false green. Every
+assertion above a `Fatalf` is a lid: the test is honestly red the whole
+time, and the red it shows is the shallowest one, so a reader who fixes it
+has no reason to expect another. `requireAcceptedBaseline`
+(`swiftgen/framework_sole_darwin_test.go:525`) is the lid these censuses
+share.
+
+So after repinning anything that aborts, re-run and expect a new failure
+rather than a pass, and budget for the chain rather than the line. And
+repin by measuring: dump the population at the old commit and the new one
+and diff it as a multiset, so each moved row is attributed to the commit
+that moved it. `swiftUIFirstBlockerFamily`
+(`swiftgen/swiftui_first_blocker_darwin_test.go:418`) turns a reason string
+into a family, so a dump of identity, family and reason at two commits
+names every mover and the leftover is the acceptance delta. Editing a want
+to match the run destroys exactly the evidence that would have shown the
+layer underneath.
+
 ## Environment and git
 
 - `export SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui` and
