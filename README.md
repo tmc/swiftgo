@@ -77,6 +77,10 @@ fixture would report a toolchain difference as a swiftgo result. Set
 `SWIFTGO_SDK` to a path or a fragment of one (`SWIFTGO_SDK=Xcode-beta`) to
 measure against another SDK deliberately.
 
-The current status and ordered completion path are in
-[`docs/specs/completion.md`](docs/specs/completion.md). Dated specifications are
-measurement records; they are not substitutes for the living roadmap.
+The current status, the milestone IDs and the cut lines are in
+[`docs/specs/generic-interop-roadmap-2026-08-14.md`](docs/specs/generic-interop-roadmap-2026-08-14.md),
+the governing roadmap; when anything else disagrees with it, it wins. Its
+predecessor [`docs/specs/completion.md`](docs/specs/completion.md) is SUPERSEDED
+and every count in it is a 2026-08-13 snapshot; it is kept because the roadmap
+cites it by line. Dated specifications are measurement records; they are not
+substitutes for the living roadmap.
