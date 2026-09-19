@@ -174,8 +174,30 @@ is the constant `"file"`, so 46 of 92 distinct `URL.*` case names compare
 against a value no binding change can move. The 18 `baseURL.*` names take the
 nil branch before the named leaf getter is ever called.
 
-Changing the sample table does not fix this, and that was measured rather
-than assumed: `URL(fileURLWithPath:)` handed a URL-shaped string still answers
+The cause is one index. `primaryConstructor`
+(`swiftgen/swiftgen.go:700`) returns `initializers()[0].GoName`, and every
+differential emitter builds its receiver with it -- `swiftgen/emit_verify.go:145` and
+`:655`, `swiftgen/valuechain.go:1499` (the 552 URL cases), `swiftgen/equality.go:69`,
+`swiftgen/sample.go:836`, `swiftgen/urlqueryarray.go:121`. What makes one initializer first is
+`sort` (`swiftgen/bind_receiver.go:738`), alphabetical on the Go name. URL's
+seven constructors sort with `NewURLWithFileURLWithPath` at [0] and
+`NewURLWithString` at [4]: not a policy about failable inits, not a policy at
+all. F sorts before S. `URLComponents` confirms it independently -- its [0] is
+the empty init, which is the `URLComponents()` in every one of its cases. A
+control that reverses the slice and re-emits changes the emitted line and
+nothing else.
+
+Picking a different primary only moves the blindness. `InitParams`,
+`InitLabels`, `InitIdentity`, `Initializer`, `InitThrows` and
+`InitCallerDestroys` all come from the primary (`swiftgen/bind_receiver.go:780`), and
+the helper's parameter list is generated from `receiver.InitParams`, so the
+reversed arm emitted a one-argument call to a two-argument constructor. Giving
+the differential a second constructor means carrying each initializer's
+parameters through the emitters. That is the shape of the work, and it is not
+one line.
+
+Changing the sample table does not fix this either, and that was measured
+rather than assumed: `URL(fileURLWithPath:)` handed a URL-shaped string still answers
 `scheme` `Optional("file")` with host, port, query, fragment and user nil, and
 it starts depending on the process working directory, so it trades a blind
 corpus for a non-deterministic one. The constructor is the limit, not the
