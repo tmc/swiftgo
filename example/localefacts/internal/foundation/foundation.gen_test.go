@@ -27131,8 +27131,12 @@ func TestHandlesAreIndependent(t *testing.T) {
 	if err := first.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := second.TermOfAddressNeutral(); err != nil {
+	kept, err := second.TermOfAddressNeutral()
+	if err != nil {
 		t.Fatalf("closing one handle broke another: %v", err)
+	}
+	if err := kept.Close(); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := first.TermOfAddressNeutral(); !errors.Is(err, swiftcall.ErrClosed) {
 		t.Fatalf("call on the closed handle = %v, want swiftcall.ErrClosed", err)

@@ -789,7 +789,19 @@ func (g *Generator) emitHandleGates(b *bytes.Buffer, bound []Binding, receivers 
 		b.WriteString("\tsecond, err := Open(libraryPath)\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n")
 		b.WriteString("\tif first.gen == second.gen {\n\t\tt.Fatalf(\"two handles share generation %d\", first.gen)\n\t}\n")
 		b.WriteString("\tif err := first.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n")
-		fmt.Fprintf(b, "\tif _, err := second.%s; err != nil {\n\t\tt.Fatalf(\"closing one handle broke another: %%v\", err)\n\t}\n", call)
+		if strings.HasPrefix(bind.Result, "*") {
+			// The call answers an owned value, and this is the one
+			// call in the gate that succeeds. Discarding it drops a
+			// ManagedValue with its buffer still pinned, and
+			// runtime.Pinner panics the process at the next
+			// collection -- from the finalizer goroutine, so the
+			// report names neither this test nor the value. Measured
+			// 2026-09-19: this is the whole of the Pinner panic the
+			// foundation package raised.
+			fmt.Fprintf(b, "\tkept, err := second.%s\n\tif err != nil {\n\t\tt.Fatalf(\"closing one handle broke another: %%v\", err)\n\t}\n\tif err := kept.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n", call)
+		} else {
+			fmt.Fprintf(b, "\tif _, err := second.%s; err != nil {\n\t\tt.Fatalf(\"closing one handle broke another: %%v\", err)\n\t}\n", call)
+		}
 		fmt.Fprintf(b, "\tif _, err := first.%s; !errors.Is(err, swiftcall.ErrClosed) {\n\t\tt.Fatalf(\"call on the closed handle = %%v, want swiftcall.ErrClosed\", err)\n\t}\n", call)
 		b.WriteString("\tif err := second.Close(); err != nil {\n\t\tt.Fatal(err)\n\t}\n}\n\n")
 
