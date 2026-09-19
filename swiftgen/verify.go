@@ -492,3 +492,26 @@ func oracleBinary(swiftc, program string, flags []string, prog, dir string) (str
 	}
 	return bin, nil
 }
+
+// nonFiniteGoArgs reports whether args, the Go argument text the sample table
+// emits for one row, names an infinity or a NaN.
+//
+// It is keyed to the spellings [sampleGoFloat] and [sampleFloatLane] produce
+// and to nothing else, so a new non-finite spelling must be added here too.
+// The liveness test below is what needs the answer: it decides that a value
+// did not come back by rendering it and looking for "", "nan", "inf" or
+// "-inf", and that inference holds only while no input can produce one of
+// those. A receiver built from math.Inf(1) answers inf correctly.
+func nonFiniteGoArgs(args string) bool {
+	for _, spelling := range []string{
+		"math.Inf(",
+		"math.NaN()",
+		// Swift's own quiet NaN, which sampleGoFloat names by bits.
+		"math.Float64frombits(0x7ff8",
+	} {
+		if strings.Contains(args, spelling) {
+			return true
+		}
+	}
+	return false
+}

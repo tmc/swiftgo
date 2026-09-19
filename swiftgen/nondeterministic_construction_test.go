@@ -187,3 +187,68 @@ func (r *recordingReporter) Fatalf(format string, args ...any) {
 		r.fatal = fmt.Sprintf(format, args...)
 	}
 }
+
+// TestLivenessSkipsRowsItCannotJudge requires the liveness test to carry no
+// row whose receiver was built from an infinity or a NaN.
+//
+// TestUndifferentiatedLiveness decides that a value did not come back by
+// rendering it and looking for "", "nan", "inf" or "-inf". That inference was
+// written when every receiver routed to it was built by a nullary call --
+// Date(), UUID(), DateInterval() -- which cannot answer any of those unless
+// the call plan is broken. Arming every constructor put Date(timeIntervalSinceNow:)
+// in the same test and fed it the float sample table, whose rows 4 and 5 are
+// +infinity and Swift's quiet NaN. Those rows then rendered exactly the
+// sentinel while the binding was working, and 14 of them went red on
+// 2026-09-19: the check could not tell a correct infinity from a failed call.
+//
+// A row that cannot distinguish the two is not evidence either way, so it is
+// not emitted. The finite rows of the same property still are, which is what
+// the second half of this test pins: dropping the whole property instead would
+// be a silent loss of the only execution these declarations get.
+func TestLivenessSkipsRowsItCannotJudge(t *testing.T) {
+	g := Generator{Module: "M"}
+	// Date(timeIntervalSinceNow:) is process-local -- the offset is from
+	// the moment of the call -- so every row of it lands in the liveness
+	// test rather than the differential.
+	clock := ReceiverBinding{
+		TypeName: "Date", GoName: "Date",
+		InitParams: []string{"float64"}, InitLabels: []string{"timeIntervalSinceNow"},
+		Properties: []PropertyBinding{{Identity: "M.Date.description.getter", Name: "description", GoName: "Description", Type: "string"}},
+	}
+	// A second receiver keeps the differential non-empty, so what is
+	// measured is the liveness rows and not the empty-differential gate.
+	other := ReceiverBinding{
+		TypeName: "Box", GoName: "Box", InitParams: []string{"int"}, InitLabels: []string{"value"},
+		Properties: []PropertyBinding{{Identity: "M.Box.value.getter", Name: "value", GoName: "Value", Type: "int"}},
+	}
+	src, err := g.emitVerify("m", nil, []ReceiverBinding{clock, other})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := livenessBody(t, string(src))
+	for _, spelling := range []string{"math.Inf(", "math.NaN()", "math.Float64frombits(0x7ff8"} {
+		if strings.Contains(body, spelling) {
+			t.Errorf("the liveness test carries a row built from %s, which renders the sentinel it reads as failure:\n%s", spelling, body)
+		}
+	}
+	if n := strings.Count(body, "Date.description"); n == 0 {
+		t.Fatalf("the liveness test carries no Date.description row at all; the finite rows must survive:\n%s", body)
+	} else {
+		t.Logf("liveness rows for Date.description: %d", n)
+	}
+}
+
+// livenessBody returns the body of TestUndifferentiatedLiveness in src.
+func livenessBody(t *testing.T, src string) string {
+	t.Helper()
+	const marker = "func TestUndifferentiatedLiveness(t *testing.T) {"
+	i := strings.Index(src, marker)
+	if i < 0 {
+		t.Fatalf("generated source has no liveness test:\n%s", src)
+	}
+	rest := src[i:]
+	if j := strings.Index(rest, "\n}\n"); j >= 0 {
+		return rest[:j]
+	}
+	return rest
+}

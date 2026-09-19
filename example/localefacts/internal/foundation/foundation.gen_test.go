@@ -44107,12 +44107,6 @@ func TestUndifferentiatedLiveness(t *testing.T) {
 		{Name: "Date[WithTimeIntervalSince1970].timeIntervalSinceNow/3", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSince1970TimeIntervalSinceNow(math.Copysign(0, -1)))
 		}},
-		{Name: "Date[WithTimeIntervalSince1970].timeIntervalSinceNow/4", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSince1970TimeIntervalSinceNow(math.Inf(1)))
-		}},
-		{Name: "Date[WithTimeIntervalSince1970].timeIntervalSinceNow/5", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSince1970TimeIntervalSinceNow(math.Float64frombits(0x7ff8000000000000)))
-		}},
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceReferenceDate/0", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceReferenceDate(1.25))
 		}},
@@ -44125,23 +44119,11 @@ func TestUndifferentiatedLiveness(t *testing.T) {
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceReferenceDate/3", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceReferenceDate(math.Copysign(0, -1)))
 		}},
-		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceReferenceDate/4", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceReferenceDate(math.Inf(1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceReferenceDate/5", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceReferenceDate(math.Float64frombits(0x7ff8000000000000)))
-		}},
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceNow/0", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceNow(1.25)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceNow/1", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceNow(-2.5)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceNow/2", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceNow(0.0)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceNow/3", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceNow(math.Copysign(0, -1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceNow/4", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceNow(math.Inf(1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSinceNow/5", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSinceNow(math.Float64frombits(0x7ff8000000000000)))
 		}},
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSince1970/0", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSince1970(1.25)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSince1970/1", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSince1970(-2.5)) }},
@@ -44149,31 +44131,17 @@ func TestUndifferentiatedLiveness(t *testing.T) {
 		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSince1970/3", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSince1970(math.Copysign(0, -1)))
 		}},
-		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSince1970/4", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSince1970(math.Inf(1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceNow].timeIntervalSince1970/5", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowTimeIntervalSince1970(math.Float64frombits(0x7ff8000000000000)))
-		}},
 		{Name: "Date[WithTimeIntervalSinceNow].debugDescription/0", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDebugDescription(1.25)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].debugDescription/1", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDebugDescription(-2.5)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].debugDescription/2", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDebugDescription(0.0)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].debugDescription/3", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDebugDescription(math.Copysign(0, -1)))
 		}},
-		{Name: "Date[WithTimeIntervalSinceNow].debugDescription/4", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDebugDescription(math.Inf(1))) }},
-		{Name: "Date[WithTimeIntervalSinceNow].debugDescription/5", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDebugDescription(math.Float64frombits(0x7ff8000000000000)))
-		}},
 		{Name: "Date[WithTimeIntervalSinceNow].description/0", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDescription(1.25)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].description/1", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDescription(-2.5)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].description/2", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDescription(0.0)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].description/3", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDescription(math.Copysign(0, -1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceNow].description/4", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDescription(math.Inf(1))) }},
-		{Name: "Date[WithTimeIntervalSinceNow].description/5", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowDescription(math.Float64frombits(0x7ff8000000000000)))
 		}},
 		{Name: "Date[WithTimeIntervalSinceReferenceDate].timeIntervalSinceNow/0", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceReferenceDateTimeIntervalSinceNow(1.25))
@@ -44186,12 +44154,6 @@ func TestUndifferentiatedLiveness(t *testing.T) {
 		}},
 		{Name: "Date[WithTimeIntervalSinceReferenceDate].timeIntervalSinceNow/3", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceReferenceDateTimeIntervalSinceNow(math.Copysign(0, -1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceReferenceDate].timeIntervalSinceNow/4", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceReferenceDateTimeIntervalSinceNow(math.Inf(1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceReferenceDate].timeIntervalSinceNow/5", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceReferenceDateTimeIntervalSinceNow(math.Float64frombits(0x7ff8000000000000)))
 		}},
 		{Name: "DateInterval.duration", Go: func() string { return fmt.Sprint(swiftVerifyDateIntervalDuration()) }},
 		{Name: "DateInterval.description", Go: func() string { return fmt.Sprint(swiftVerifyDateIntervalDescription()) }},

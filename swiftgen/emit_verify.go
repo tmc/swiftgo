@@ -297,6 +297,13 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 							// repeating one call is noise.
 							continue
 						}
+						if nonFiniteGoArgs(goArgs) {
+							// See the receiver walk below: the
+							// sentinel the liveness check reads
+							// is also what a non-finite input
+							// legitimately renders.
+							continue
+						}
 						seen[goArgs] = true
 						fmt.Fprintf(&livenessCases, "\t\t{ Name: %q, Go: func() string { return swiftVerify%s%s(%s) } },\n",
 							bind.SwiftName+"."+property.Name, bind.GoName, property.GoName, goArgs)
@@ -577,6 +584,18 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 							if seen[args] {
 								// Same arguments, same call: see the
 								// static walk above.
+								continue
+							}
+							if nonFiniteGoArgs(args) {
+								// The liveness check decides a value
+								// did not come back by rendering it
+								// and looking for "", "nan" or "inf".
+								// A receiver built from an infinity or
+								// a NaN renders one of those when the
+								// call worked perfectly, so this row
+								// cannot tell the two apart and is not
+								// evidence either way. The finite rows
+								// of the same property still are.
 								continue
 							}
 							seen[args] = true
