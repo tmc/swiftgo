@@ -78,6 +78,16 @@ Before sizing a lever off a reason string: lift the gate, re-run, and diff the
 accepted identity set in **both** directions. Predicting the second blocker
 from source has been wrong for 44% of a population that was then measured.
 
+There is a known mechanism for this, not just a tendency. The same generator
+names a parameter refusal or does not, depending on where the member was
+written: `extensionInitializerRefusal` (`swiftgen/refuse.go:303`) loops
+`paramShapeOf` over the parameters first and reports the one that fails, while
+`receiverRefusalKind` never asks. Measured 2026-09-18: 12 of 14 URL rows
+labelled "method of extension URL is ambiguous or unsupported" had a nameable
+parameter refusal already available at the moment the default string was
+chosen. Two labels, "ambiguous" and "mutating-self", cover 16 URL rows and
+describe the cause of close to none of them.
+
 ### A lift needs a null control, and the control must fit the row
 
 A forcing mechanism that does not drive a field the decider reads **for that
@@ -102,6 +112,19 @@ that and would have been just as inert on the property. Choose the victim and
 the field **together**, and prove that pair moves the number before trusting
 the lift's zero. Poisoning `d.Params[0].Type` works because both paths consume
 it; it will do nothing on a row that takes no parameters.
+
+And a passing control is still not enough, measured the same day: a control
+proves the clause is live on the **accepted** path; it says nothing about
+whether the clause was already closed for the rows being lifted. A
+shape-matched control moved 96 -> 95 and named its victim while the lift it
+vouched for had removed only conjuncts that were already true, and so decided
+nothing.
+
+The cheap general form, and the one to run every time: **a lift with zero
+acceptance delta and zero reason delta has not been shown to have been
+applied.** Diff the reason histogram as well as the identity set. One lift that
+day moved 0 identities and 14 reasons -- applied, and the lever is dead. The
+other moved 0 and 0 -- which is not a result.
 
 An earlier version of this section blamed `Classify` for overwriting a pre-set
 `Verdict` and claimed `Attributes` was not an input to the generic verdict.
@@ -131,6 +154,29 @@ in both directions. Neither is a prediction.
 Neither result says the modern path API is unreachable. Each says the thing
 that was assumed to stand in front of it does not. Append to this list rather
 than re-mining an entry.
+
+## The URL differential only ever builds file URLs
+
+Measured 2026-09-18 across the tracked `example/localefacts/internal/foundation`
+package: 644 occurrences of `URL(fileURLWithPath:`, 2 of
+`URL(resolvingBookmarkData:`, and **zero** of any string constructor.
+`NewURLWithString` is emitted into
+`example/localefacts/internal/foundation/foundation.gen.go` and called by no test in
+the repo.
+
+The input corpus is `receiverSampleText` (`swiftgen/sample.go:116`), four POSIX
+paths -- chosen deliberately, and the doc comment says why: the receiver it was
+added for is `Foundation.URL`, and a URL built from a path is what path
+composition compares. That was right for path composition and is wrong for
+everything else URL does. On four POSIX paths, `baseURL`, `host`, `port`,
+`query`, `fragment`, `user` and `password` are nil on every input and `scheme`
+is the constant `"file"`, so 46 of 92 distinct `URL.*` case names compare
+against a value no binding change can move. The 18 `baseURL.*` names take the
+nil branch before the named leaf getter is ever called.
+
+So the binding is better than the tests prove and the tests prove much less
+than their count suggests. A coverage figure counted off case names is the
+container again. Before quoting one, ask how many of those cases could fail.
 
 ## Greens that mean nothing
 
