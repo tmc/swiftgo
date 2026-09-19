@@ -166,3 +166,77 @@ func TestBalanceStaysGreenAcrossChunkedAmbientGrowth(t *testing.T) {
 		t.Fatalf("Balance reddened on measured ambient chunk growth: fatal=%q errs=%q", r.fatal, r.errs)
 	}
 }
+
+// TestFootprintRedensOnAPartialLeak is [Footprint]'s equivalent of the tooth
+// above, and the one that matters: the callers that use it are gates that
+// build a deliberate leak of their own, so they already establish that the
+// counter can see a leak. What they do not establish, and what this does, is
+// that the floor separates a leak from the host.
+//
+// One cycle in ten is the rate the gates this replaced were built to see, and
+// the rate the injected control measured on the real query-methods gate:
+// eight windows of 375 cycles grew by 38 blocks each, against a bound of 18.
+func TestFootprintRedensOnAPartialLeak(t *testing.T) {
+	var r fakeReporter
+	Footprint(&r, balanceTeeth, func(n int) {
+		for i := 0; i < n; i++ {
+			if i%10 == 0 {
+				leakBlocks(t, 1)
+			}
+		}
+	})
+	if len(r.skip) > 0 {
+		t.Skipf("live block count unavailable: %s", r.skip[0])
+	}
+	if len(r.errs) != 1 || !strings.Contains(r.errs[0], "in every one of") {
+		t.Fatalf("Footprint passed a loop leaking one block every ten cycles: errs=%q fatal=%q", r.errs, r.fatal)
+	}
+}
+
+// TestFootprintRedensOnAFullLeak states the easy case as something that can
+// fail, because a discriminator that cannot fail is what this one replaced.
+func TestFootprintRedensOnAFullLeak(t *testing.T) {
+	var r fakeReporter
+	Footprint(&r, balanceTeeth, func(n int) { leakBlocks(t, n) })
+	if len(r.skip) > 0 {
+		t.Skipf("live block count unavailable: %s", r.skip[0])
+	}
+	if len(r.errs) == 0 && len(r.fatal) == 0 {
+		t.Fatal("Footprint passed a loop leaking one block per cycle")
+	}
+}
+
+// TestFootprintStaysGreenAcrossChunkedAmbientGrowth is the tooth the six
+// hand-rolled gates would have failed, and one of them did: under load the
+// query-methods gate measured windows of [512 1301 512] against a bound of
+// n/10 and called 512-block allocator chunks a semantic mismatch. The
+// residuals here are the same measured ones [Balance] is tested against, and
+// every one of them clears that gate's old bound while none survives a floor.
+func TestFootprintStaysGreenAcrossChunkedAmbientGrowth(t *testing.T) {
+	var r fakeReporter
+	window := 0
+	Footprint(&r, balanceTeeth, func(n int) {
+		if window < len(chunkResiduals) {
+			leakBlocks(t, chunkResiduals[window])
+		}
+		window++
+	})
+	if len(r.skip) > 0 {
+		t.Skipf("live block count unavailable: %s", r.skip[0])
+	}
+	if len(r.fatal) > 0 || len(r.errs) > 0 {
+		t.Fatalf("Footprint reddened on measured ambient chunk growth: fatal=%q errs=%q", r.fatal, r.errs)
+	}
+}
+
+// TestFootprintRefusesALoopItCannotWindow keeps the shape honest at the small
+// end: a cycle count that does not divide into [balanceWindows] measures
+// nothing, and reporting nothing as a green is this repository's most common
+// bug.
+func TestFootprintRefusesALoopItCannotWindow(t *testing.T) {
+	var r fakeReporter
+	Footprint(&r, balanceWindows-1, func(int) {})
+	if len(r.fatal) != 1 || !strings.Contains(r.fatal[0], "measures nothing") {
+		t.Fatalf("Footprint accepted a loop too small to window: fatal=%q errs=%q", r.fatal, r.errs)
+	}
+}

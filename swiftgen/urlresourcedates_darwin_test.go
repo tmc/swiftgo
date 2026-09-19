@@ -128,6 +128,7 @@ import (
  "runtime"
  "testing"
  "github.com/ebitengine/purego"
+ "github.com/tmc/swiftgo/swiftgen"
  "github.com/tmc/swiftgo/swiftruntime"
 )
 func TestResourceDatesOwnership(t *testing.T) {
@@ -141,18 +142,26 @@ func TestResourceDatesOwnership(t *testing.T) {
  const n=3000
  fill:=func(v *URLResourceValues){if err:=v.SetCreationDate(date);err!=nil {t.Fatal(err)};if err:=v.SetContentAccessDate(date);err!=nil {t.Fatal(err)};if err:=v.SetContentModificationDate(date);err!=nil {t.Fatal(err)}}
  closeValue:=func(v *URLResourceValues){if err:=v.Close();err!=nil {t.Fatal(err)}}
- cycle:=func(){for i:=0;i<n;i++ {v,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};fill(v);got,err:=v.CreationDate();if err!=nil||got==nil {t.Fatal("missing date",err)};if err:=got.Close();err!=nil {t.Fatal(err)};closeValue(v)}}
- cycle();before:=live();cycle();balanced:=live()-before
+ cycle:=func(cycles int){for i:=0;i<cycles;i++ {v,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};fill(v);got,err:=v.CreationDate();if err!=nil||got==nil {t.Fatal("missing date",err)};if err:=got.Close();err!=nil {t.Fatal(err)};closeValue(v)}}
+ // Ambient allocator growth arrives in chunks of 512 or 1536 blocks at
+ // offsets that move from run to run, and a chunk has been measured larger
+ // than the n/10 this gate used to allow. swiftgen.Footprint judges the
+ // floor over eight windows instead: a leak is paid for by the cycles and
+ // so cannot miss a window, while a chunk misses most of them.
+ balancedFloor,balancedWindows:=swiftgen.Footprint(t,n,cycle)
  v,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};defer v.Close()
  targets:=[]uintptr{lib.symURLResourceValuesCreationDateSetter,lib.symURLResourceValuesContentAccessDateSetter,lib.symURLResourceValuesContentModificationDateSetter}
  lib.symURLResourceValuesCreationDateSetter=0;lib.symURLResourceValuesContentAccessDateSetter=0;lib.symURLResourceValuesContentModificationDateSetter=0
- before=live();for i:=0;i<n;i++ {for _,set:=range []func(*Date)error{v.SetCreationDate,v.SetContentAccessDate,v.SetContentModificationDate} {if err:=set(date);err==nil {t.Fatal("nil target accepted")};if err:=set(nil);err==nil {t.Fatal("nil target accepted nil")}}};rejected:=live()-before
+ // The rejected path is measured the same way and for the same reason: a
+ // single window against a fixed bound cannot tell a cleanup failure from
+ // an allocator chunk.
+ reject:=func(cycles int) {for i:=0;i<cycles;i++ {for _,set:=range []func(*Date)error{v.SetCreationDate,v.SetContentAccessDate,v.SetContentModificationDate} {if err:=set(date);err==nil {t.Fatal("nil target accepted")};if err:=set(nil);err==nil {t.Fatal("nil target accepted nil")}}}}
+ rejectedFloor,rejectedWindows:=swiftgen.Footprint(t,n,reject)
  lib.symURLResourceValuesCreationDateSetter,lib.symURLResourceValuesContentAccessDateSetter,lib.symURLResourceValuesContentModificationDateSetter=targets[0],targets[1],targets[2]
- leaks:=make([]*swiftruntime.ManagedValue,n);before=live();for i:=range leaks {x,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};fill(x);leaks[i]=x.value};leaked:=live()-before
+ leaks:=make([]*swiftruntime.ManagedValue,n);before:=live();for i:=range leaks {x,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};fill(x);leaks[i]=x.value};leaked:=live()-before
  for _,value:=range leaks {if err:=value.Destroy();err!=nil {t.Fatal(err)}}
  if leaked<n/2 {t.Fatalf("invisible resource-owner leak control:%d",leaked)}
- if balanced>n/10 || rejected>n/10 {t.Errorf("semantic mismatch: ownership balanced=%d rejected=%d leaked=%d",balanced,rejected,leaked)}
- t.Logf("resource date ownership cycles=%d balanced=%d rejected=%d leaked=%d",n,balanced,rejected,leaked)
+ t.Logf("resource date ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked)
  t.Log("resource date ownership complete")
 }
 `

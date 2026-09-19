@@ -268,6 +268,7 @@ import (
  "unsafe"
  "github.com/ebitengine/purego"
  "github.com/tmc/swiftgo/swiftarray"
+ "github.com/tmc/swiftgo/swiftgen"
  "github.com/tmc/swiftgo/swiftruntime"
  "github.com/tmc/swiftgo/swiftstring"
 )
@@ -315,15 +316,23 @@ func TestURLQueryItemOwnership(t *testing.T) {
  live:=func() int {runtime.GC();var s statistics;stats(0,&s);return int(s.blocks)}
  const n=10000
  name:=strings.Repeat("name-世界",30);text:=strings.Repeat("value-世界",30)
- build:=func() {for i:=0;i<n;i++ {v,err:=lib.NewURLQueryItem(name,OptionalString{Value:text,Some:true});if err!=nil {t.Fatal(err)};if err:=v.Close();err!=nil {t.Fatal(err)}}}
- build();before:=live();build();balanced:=live()-before
+ build:=func(cycles int) {for i:=0;i<cycles;i++ {v,err:=lib.NewURLQueryItem(name,OptionalString{Value:text,Some:true});if err!=nil {t.Fatal(err)};if err:=v.Close();err!=nil {t.Fatal(err)}}}
+ // Ambient allocator growth arrives in chunks of 512 or 1536 blocks at
+ // offsets that move from run to run, and a chunk has been measured larger
+ // than the n/10 this gate used to allow. swiftgen.Footprint judges the
+ // floor over eight windows instead: a leak is paid for by the cycles and
+ // so cannot miss a window, while a chunk misses most of them.
+ balancedFloor,balancedWindows:=swiftgen.Footprint(t,n,build)
  // The second parameter fails UTF-8 validation after the first was built.
- before=live();for i:=0;i<n;i++ {if _,err:=lib.NewURLQueryItem(name,OptionalString{Value:string([]byte{255}),Some:true});err==nil {t.Fatal("invalid UTF-8 accepted")}};rejected:=live()-before
- leaks:=make([]swiftstring.String,n);before=live();for i:=range leaks {leaks[i],err=swiftstring.FromUTF8(text);if err!=nil {t.Fatal(err)}};leaked:=live()-before
+ // The rejected path is measured the same way and for the same reason: a
+ // single window against a fixed bound cannot tell a cleanup failure from
+ // an allocator chunk.
+ reject:=func(cycles int) {for i:=0;i<cycles;i++ {if _,err:=lib.NewURLQueryItem(name,OptionalString{Value:string([]byte{255}),Some:true});err==nil {t.Fatal("invalid UTF-8 accepted")}}}
+ rejectedFloor,rejectedWindows:=swiftgen.Footprint(t,n,reject)
+ leaks:=make([]swiftstring.String,n);before:=live();for i:=range leaks {leaks[i],err=swiftstring.FromUTF8(text);if err!=nil {t.Fatal(err)}};leaked:=live()-before
  for _,s:=range leaks {if err:=s.Release();err!=nil {t.Fatal(err)}}
- if leaked<n/2 {t.Fatalf("invisible leak control balanced=%d leaked=%d",balanced,leaked)}
- if balanced>n/10 || rejected>n/10 {t.Errorf("semantic mismatch: constructor balance=%d rejected=%d leaked=%d",balanced,rejected,leaked)}
- t.Logf("query item ownership cycles=%d balanced=%d rejected=%d leaked=%d",n,balanced,rejected,leaked)
+ if leaked<n/2 {t.Fatalf("invisible leak control balanced=%d leaked=%d",balancedFloor,leaked)}
+ t.Logf("query item ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked)
  t.Log("query item ownership complete")
 }
 `

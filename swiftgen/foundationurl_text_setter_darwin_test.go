@@ -235,6 +235,7 @@ import (
  "strings"
  "testing"
  "github.com/ebitengine/purego"
+ "github.com/tmc/swiftgo/swiftgen"
  "github.com/tmc/swiftgo/swiftstring"
 )
 func TestURLTextSetterBalance(t *testing.T) {
@@ -248,34 +249,41 @@ func TestURLTextSetterBalance(t *testing.T) {
  r,err:=lib.NewURLResourceValues();if err!=nil { t.Fatal(err) };defer r.Close()
  const n=20000
  text:=strings.Repeat("heap-backed-世界",20)
- write:=func() {
-  for i:=0;i<n;i++ {
+ write:=func(cycles int) {
+  for i:=0;i<cycles;i++ {
    if err:=v.SetPath(text);err!=nil { t.Fatal(err) }
    if err:=v.SetQuery(OptionalString{Value:text,Some:true});err!=nil { t.Fatal(err) }
    if err:=r.SetName(OptionalString{Value:text,Some:true});err!=nil { t.Fatal(err) }
   }
  }
- write();before:=live();write();balanced:=live()-before
+ // Ambient allocator growth arrives in chunks of 512 or 1536 blocks at
+ // offsets that move from run to run, and a chunk has been measured larger
+ // than the n/10 this gate used to allow. swiftgen.Footprint judges the
+ // floor over eight windows instead: a leak is paid for by the cycles and
+ // so cannot miss a window, while a chunk misses most of them.
+ balancedFloor,balancedWindows:=swiftgen.Footprint(t,n,write)
  leaks:=make([]swiftstring.String,n)
- before=live()
+ before:=live()
  for i:=range leaks { leaks[i],err=swiftstring.FromUTF8(text);if err!=nil { t.Fatal(err) } }
  leaked:=live()-before
  for _,s:=range leaks { if err:=s.Release();err!=nil { t.Fatal(err) } }
- if leaked-balanced<n/2 { t.Fatalf("leak control invisible: balanced=%d leaked=%d",balanced,leaked) }
- if balanced>n/10 { t.Errorf("setter ownership mismatch: balanced=%d leaked=%d",balanced,leaked) }
+ if leaked-balancedFloor<n/2 { t.Fatalf("leak control invisible: balanced=%d leaked=%d",balancedFloor,leaked) }
  // A rejected plan never invokes Swift, so the newly built String is still
  // ours. Both nonoptional and optional setters must release that temporary.
  pathTarget,queryTarget:=lib.symURLComponentsPathSetter,lib.symURLComponentsQuerySetter
  lib.symURLComponentsPathSetter,lib.symURLComponentsQuerySetter=0,0
- before=live()
- for i:=0;i<n;i++ {
-  if err:=v.SetPath(text);err==nil { t.Fatal("nil path target accepted") }
-  if err:=v.SetQuery(OptionalString{Value:text,Some:true});err==nil { t.Fatal("nil query target accepted") }
-  if err:=v.SetQuery(OptionalString{});err==nil { t.Fatal("nil optional target accepted") }
+ // The rejected path is measured the same way and for the same reason: a
+ // single window against a fixed bound cannot tell a cleanup failure from
+ // an allocator chunk.
+ reject:=func(cycles int) {
+  for i:=0;i<cycles;i++ {
+   if err:=v.SetPath(text);err==nil { t.Fatal("nil path target accepted") }
+   if err:=v.SetQuery(OptionalString{Value:text,Some:true});err==nil { t.Fatal("nil query target accepted") }
+   if err:=v.SetQuery(OptionalString{});err==nil { t.Fatal("nil optional target accepted") }
+  }
  }
- rejected:=live()-before
+ rejectedFloor,rejectedWindows:=swiftgen.Footprint(t,n,reject)
  lib.symURLComponentsPathSetter,lib.symURLComponentsQuerySetter=pathTarget,queryTarget
- if rejected>n/10 { t.Errorf("rejected setter ownership mismatch: blocks=%d",rejected) }
  // The receiver still owns the final String after all temporary Go values died.
  path,err:=v.Path();if err!=nil || path!=text { t.Errorf("final path=%q err=%v",path,err) }
  query,err:=v.Query();if err!=nil || !query.Some || query.Value!=text { t.Errorf("final query=%v err=%v",query,err) }
@@ -285,6 +293,6 @@ func TestURLTextSetterBalance(t *testing.T) {
   if err:=set(OptionalString{});err!=nil { t.Fatal(err) }
  }
  if err:=v.SetPath(string([]byte{255}));err==nil { t.Error("invalid UTF-8 path accepted") }
- t.Logf("ownership cycles=%d balanced blocks=%d rejected blocks=%d leaked control blocks=%d",n*3,balanced,rejected,leaked)
+ t.Logf("ownership cycles=%d balanced floor=%d balanced windows=%v rejected floor=%d rejected windows=%v leaked control blocks=%d",n*3,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked)
 }
 `

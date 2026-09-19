@@ -129,6 +129,7 @@ import (
  "testing"
  "github.com/ebitengine/purego"
  "github.com/tmc/swiftgo/swiftarray"
+ "github.com/tmc/swiftgo/swiftgen"
 )
 func TestURLQueryMethodsOwnership(t *testing.T) {
  requireImage(t)
@@ -138,30 +139,32 @@ func TestURLQueryMethodsOwnership(t *testing.T) {
  live:=func() int {runtime.GC();var s statistics;stats(0,&s);return int(s.blocks)}
  item,err:=lib.NewURLQueryItem(strings.Repeat("heap name世界",15),OptionalString{Value:strings.Repeat("heap value世界",15),Some:true});if err!=nil {t.Fatal(err)};defer item.Close()
  const n=3000
- cycle:=func() {for i:=0;i<n;i++ {
+ cycle:=func(cycles int) {for i:=0;i<cycles;i++ {
   v,err:=lib.NewURL("/swiftgo-query");if err!=nil {t.Fatal(err)}
   result,err:=v.APPENDING([]*URLQueryItem{item});if err!=nil {t.Fatal(err)};if err:=result.Close();err!=nil {t.Fatal(err)}
   if err:=v.APPEND([]*URLQueryItem{item});err!=nil {t.Fatal(err)};if err:=v.Close();err!=nil {t.Fatal(err)}
  }}
- // One sample can include allocator arena growth. After warming, require
- // every measurement window to stay within the existing bound. A retained
- // borrowed array grows in each window, while reuse noise does not persist.
- cycle();const windows=3;balancedWindows:=make([]int,windows);before:=live()
- for i:=range balancedWindows {cycle();after:=live();balancedWindows[i]=after-before;before=after}
+ // Ambient allocator growth arrives in chunks of 512 or 1536 blocks at
+ // offsets that move from run to run, and a chunk has been measured larger
+ // than the n/10 this gate used to allow -- so under load it reported a
+ // chunk as a leak. swiftgen.Footprint judges the floor over eight windows
+ // instead: a leak is paid for by the cycles and so cannot miss a window,
+ // while a chunk misses most of them. It reports the failure itself.
+ balancedFloor,balancedWindows:=swiftgen.Footprint(t,n,cycle)
  v,err:=lib.NewURL("/swiftgo-query");if err!=nil {t.Fatal(err)};defer v.Close()
  appending,appendTarget:=lib.symURLAPPENDING,lib.symURLAPPEND;lib.symURLAPPENDING=0;lib.symURLAPPEND=0
- before=live();for i:=0;i<n;i++ {if result,err:=v.APPENDING([]*URLQueryItem{item});result!=nil || err==nil {t.Fatal("nil appending target accepted")};if err:=v.APPEND([]*URLQueryItem{item});err==nil {t.Fatal("nil append target accepted")}};rejected:=live()-before
+ // The rejected path is measured the same way and for the same reason: a
+ // single window against a fixed bound cannot tell a cleanup failure from
+ // an allocator chunk.
+ reject:=func(cycles int) {for i:=0;i<cycles;i++ {if result,err:=v.APPENDING([]*URLQueryItem{item});result!=nil || err==nil {t.Fatal("nil appending target accepted")};if err:=v.APPEND([]*URLQueryItem{item});err==nil {t.Fatal("nil append target accepted")}}}
+ rejectedFloor,rejectedWindows:=swiftgen.Footprint(t,n,reject)
  lib.symURLAPPENDING,lib.symURLAPPEND=appending,appendTarget
  leakBefore:=live();leaks:=make([]swiftarray.Value,n);for i:=range leaks {leaks[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};leakPeak:=live();leaked:=leakPeak-leakBefore
  for _,array:=range leaks {if err:=array.Release();err!=nil {t.Fatal(err)}}
  recovered:=live()-leakBefore
  if leaked<n/2 {t.Fatalf("invisible leak control:%d",leaked)}
  if recovered>n/10 {t.Fatalf("leak control did not recover: peak=%d recovered=%d",leaked,recovered)}
- persistentBalanced:=true
- for _,balanced:=range balancedWindows {if balanced<=n/10 {persistentBalanced=false}}
- if persistentBalanced {t.Errorf("semantic mismatch: persistent balanced windows=%v, rejected=%d leaked=%d",balancedWindows,rejected,leaked)}
- if rejected>n/10 {t.Errorf("semantic mismatch: rejected=%d leaked=%d",rejected,leaked)}
- t.Logf("query methods ownership cycles=%d balanced_windows=%v rejected=%d leaked=%d recovered=%d",n,balancedWindows,rejected,leaked,recovered)
+ t.Logf("query methods ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d recovered=%d",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked,recovered)
  t.Log("query methods ownership complete")
 }
 `

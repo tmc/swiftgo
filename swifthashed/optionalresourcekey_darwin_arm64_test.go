@@ -15,6 +15,7 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swifthashed"
 	"github.com/tmc/swiftgo/swiftstring"
 )
@@ -130,9 +131,14 @@ public func facts(_ keys: Set<URLResourceKey>?) -> String {
 	live := func() int { runtime.GC(); var s statistics; stats(0, &s); return int(s.blocks) }
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	const n = 256
-	cycle := func() {
-		for range n {
+	// The count is what the floor discriminator needs to window, not what
+	// the loop needs to exercise: eight windows of 250 give the bound a
+	// twentieth of 250 to work with, where a single window of 256 had to
+	// carry a fixed 64 -- a bound an allocator chunk clears eight times
+	// over without anything having leaked.
+	const n = 2000
+	cycle := func(cycles int) {
+		for range cycles {
 			for _, input := range [][]string{nil, {}, keys, {keys[0], string([]byte{0xff})}} {
 				v, err := swifthashed.NewOptionalURLResourceKeySet(input)
 				if len(input) == 2 {
@@ -151,15 +157,14 @@ public func facts(_ keys: Set<URLResourceKey>?) -> String {
 			}
 		}
 	}
-	cycle()
+	// A fixed bound on one window reports the host's allocator, not this
+	// Set's ownership: ambient growth arrives in chunks of 512 or 1536
+	// blocks, measured up to 5634 in a single window. swiftgen.Footprint
+	// judges the floor over eight windows instead, which a leak cannot
+	// escape and a chunk misses.
+	balancedFloor, balancedWindows := swiftgen.Footprint(t, n, cycle)
+	t.Logf("optional Set all-zone balanced floor: %d windows: %v", balancedFloor, balancedWindows)
 	before := live()
-	cycle()
-	balanced := live() - before
-	t.Logf("optional Set all-zone balanced delta: %d", balanced)
-	if balanced > 64 {
-		t.Fatalf("optional Set ownership leak: %d", balanced)
-	}
-	before = live()
 	held := make([]swifthashed.Value, 0, n)
 	for range n {
 		v, err := swifthashed.NewOptionalURLResourceKeySet(keys)

@@ -20,6 +20,7 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
@@ -247,24 +248,14 @@ func TestExtractionBalance(t *testing.T) {
 	}
 
 	const n = 50000
-	read(20000) // warm the allocator so the baseline is a steady state
-	balanced := blockGrowth(t, func() { read(n) })
-	leaked := blockGrowth(t, func() { readLeaking(t, sym, n) })
-
-	// An absolute threshold does not work here. The process allocates for
-	// its own reasons while the loop runs, and that ambient growth is
-	// large enough to swamp a small leak and to fail a clean run. What is
-	// stable is the comparison: leaking one String per cycle must cost
-	// about one block per cycle, and a balanced loop must cost far less.
-	if leaked-balanced < n/2 {
-		t.Fatalf("leaking %d Strings grew the heap by %d blocks against %d balanced; "+
-			"the measurement cannot see a leak it was handed, so it cannot see one it was not",
-			n, leaked, balanced)
-	}
-	if balanced > n/10 {
-		t.Errorf("balanced loop grew the heap by %d blocks over %d cycles, want under %d; "+
-			"deliberately leaking the same count grew it by %d", balanced, n, n/10, leaked)
-	}
+	// An absolute threshold does not work here: the process allocates for
+	// its own reasons while the loop runs, and that ambient growth is large
+	// enough to swamp a small leak and to fail a clean run. Neither does a
+	// single window, because that ambient growth arrives in chunks larger
+	// than the n/10 this test used to allow. swiftgen.Balance runs both
+	// loops in eight windows and judges the floor -- the growth the cycles
+	// actually paid for -- and warms the allocator itself.
+	swiftgen.Balance(t, n, read, func(n int) { readLeaking(t, sym, n) })
 }
 
 // blockGrowth reports how many malloc blocks f leaves behind.
@@ -382,17 +373,5 @@ func TestLargeStringBalance(t *testing.T) {
 	// start-up. The comparison against a deliberately leaking loop is what
 	// makes the result meaningful; see TestExtractionBalance.
 	const n = 50000
-	build(50000)
-	balanced := blockGrowth(t, func() { build(n) })
-	leaked := blockGrowth(t, func() { buildLeaking(n) })
-
-	if leaked-balanced < n/2 {
-		t.Fatalf("leaking %d Strings grew the heap by %d blocks against %d balanced; "+
-			"the measurement cannot see a leak it was handed, so it cannot see one it was not",
-			n, leaked, balanced)
-	}
-	if balanced > n/10 {
-		t.Errorf("balanced loop grew the heap by %d blocks over %d cycles, want under %d; "+
-			"deliberately leaking the same count grew it by %d", balanced, n, n/10, leaked)
-	}
+	swiftgen.Balance(t, n, build, buildLeaking)
 }

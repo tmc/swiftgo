@@ -386,12 +386,64 @@ func Balance(r Reporter, n int, balanced, leaking func(n int)) {
 			window, leakedGrowth, balancedGrowth, balanceWindows, leakedPer, balancedPer)
 		return
 	}
-	if balancedGrowth > window/20 {
+	if balancedGrowth > footprintBound(window) {
 		r.Errorf("balanced loop grew the heap by %d blocks in every one of %d windows of %d cycles, "+
 			"want under %d; per-window growth was %v, and deliberately leaking grew it by %d",
-			balancedGrowth, balanceWindows, window, window/20, balancedPer, leakedGrowth)
+			balancedGrowth, balanceWindows, window, footprintBound(window), balancedPer, leakedGrowth)
 	}
 }
+
+// Footprint requires that loop, run for a total of n cycles, leaves behind no
+// more malloc blocks than its own cycles can account for, and reports the
+// growth it measured: the floor over the windows, and every window's growth.
+//
+// It is [Balance] without the leaking control, for a caller that calibrates
+// its instrument some other way -- typically by building a deliberate leak of
+// its own and checking that the same counter sees it. Such a caller still
+// needs a discriminator for the balanced side, and the thing that separates
+// ambient growth from a leak is not a fixed bound on one window. Ambient
+// growth arrives in chunks of 512 or 1536 blocks at offsets that move from run
+// to run, measured on this repository's hosts at up to 5634 blocks in a single
+// window -- larger than a tenth of every cycle count these gates use, so a
+// bound of n/10 on one window reports a chunk as a leak whenever the host is
+// busy enough to grow one. What a leak cannot do is miss a window: the cycles
+// pay for it every time. So the judgment is the floor, and the bound scales
+// with the window rather than with whatever the machine was doing.
+//
+// Warming is part of the measurement, not a courtesy: the first pass grows
+// whatever the allocator and the runtime grow on the way in, and a baseline
+// taken before it measures start-up.
+func Footprint(r Reporter, n int, loop func(n int)) (floor int, per []int) {
+	r.Helper()
+	if n < balanceWindows {
+		r.Fatalf("footprint loop of %d cycles measures nothing in %d windows", n, balanceWindows)
+		return 0, nil
+	}
+	if _, err := LiveBlocks(); err != nil {
+		r.Skipf("live block count unavailable: %v", err)
+		return 0, nil
+	}
+	window := n / balanceWindows
+	loop(window)
+	floor, per = floorGrowth(r, window, loop)
+	if floor > footprintBound(window) {
+		r.Errorf("loop grew the heap by %d blocks in every one of %d windows of %d cycles, "+
+			"want under %d; per-window growth was %v",
+			floor, balanceWindows, window, footprintBound(window), per)
+	}
+	return floor, per
+}
+
+// footprintBound is the largest floor growth a loop that owns nothing when it
+// finishes may show over a window of the given size.
+//
+// A twentieth is not a tolerance for noise -- the floor has already removed
+// the noise this measurement knows about. It is the resolution: a leak of one
+// block per cycle grows the window by the whole window, so anything this gate
+// is built to catch clears the bound by more than an order of magnitude, and
+// the room left under it is for the block or two a loop may legitimately
+// retain per window without retaining them per cycle.
+func footprintBound(window int) int { return window / 20 }
 
 // balanceWindows is how many consecutive windows each loop is measured in.
 //

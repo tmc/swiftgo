@@ -292,6 +292,34 @@ the readings.
   a gate has shipped green while checking that a name is present rather than
   that the sentence beside it is true. Check contents, not containers.
 
+## A footprint gate measures the host unless it measures a floor
+
+Every gate here that weighs malloc blocks is asking whether a binding dropped a
+release. The process allocates for its own reasons while the loop runs, and
+that ambient growth arrives in chunks of 512 or 1536 blocks, flat on both
+sides, at offsets that move from run to run -- measured at up to 5634 blocks in
+a single window. So a bound on one window is a bound on the machine. Seven
+gates carried one, and `TestURLQueryMethodsOwnership` reddened with
+`balanced windows=[512 1301 512]` against a bound of 300: three chunk
+quanta, reported as a semantic mismatch.
+
+What separates ambient growth from a leak is shape, not size. A leak is paid
+for by the cycles, so it is in every window; a chunk is in a few. `Balance`
+(`swiftgen/verify.go:365`) and `Footprint` (`swiftgen/verify.go:416`) both
+measure eight windows and judge the smallest, against `footprintBound`
+(`swiftgen/verify.go:446`), which is the one place the bound is written.
+`Footprint` is the one to call when the gate already builds a leak control of
+its own; `Balance` when it does not and needs one.
+
+Do not answer a red from one of these by raising the bound. Raising it is how
+the shape got lost the first time, and a fixed floor has no number that is
+immune -- the residual is unbounded above by anything the cycle count knows.
+`docs/specs/footprint-discriminator-scope-2026-09-19.md` carries the
+population, the measurements and the mutation that does *not* work: dropping a
+`Close()` trips `runtime.Pinner: found leaking pinned pointer` and kills the
+process before the footprint is read, so a calibration has to leak an
+allocation rather than a pinned Go pointer.
+
 ## Environment and git
 
 - `export SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui` and

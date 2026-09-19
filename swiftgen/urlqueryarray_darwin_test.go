@@ -152,6 +152,7 @@ import (
  "testing"
  "github.com/ebitengine/purego"
  "github.com/tmc/swiftgo/swiftarray"
+ "github.com/tmc/swiftgo/swiftgen"
 )
 func TestURLQueryArrayOwnership(t *testing.T) {
  requireImage(t)
@@ -163,21 +164,29 @@ func TestURLQueryArrayOwnership(t *testing.T) {
  name:=strings.Repeat("heap-name-世界",20);value:=strings.Repeat("heap-value-世界",20)
  item,err:=lib.NewURLQueryItem(name,OptionalString{Value:value,Some:true});if err!=nil {t.Fatal(err)};defer item.Close()
  const n=3000
- cycle:=func() {for i:=0;i<n;i++ {
+ cycle:=func(cycles int) {for i:=0;i<cycles;i++ {
   if err:=v.SetQueryItems([]*URLQueryItem{item});err!=nil {t.Fatal(err)}
   got,err:=v.QueryItems();if err!=nil {t.Fatal(err)};if len(got)!=1 {t.Fatal("missing item")}
   text,err:=got[0].Name();if err!=nil || text!=name {t.Fatalf("name=%q err=%v",text,err)}
   if err:=got[0].Close();err!=nil {t.Fatal(err)};if err:=v.SetQueryItems(nil);err!=nil {t.Fatal(err)}
  }}
- cycle();before:=live();cycle();balanced:=live()-before
+ // Ambient allocator growth arrives in chunks of 512 or 1536 blocks at
+ // offsets that move from run to run, and a chunk has been measured larger
+ // than the n/10 this gate used to allow. swiftgen.Footprint judges the
+ // floor over eight windows instead: a leak is paid for by the cycles and
+ // so cannot miss a window, while a chunk misses most of them.
+ balancedFloor,balancedWindows:=swiftgen.Footprint(t,n,cycle)
  target:=lib.symURLComponentsQueryItemsSetter;lib.symURLComponentsQueryItemsSetter=0
- before=live();for i:=0;i<n;i++ {if err:=v.SetQueryItems([]*URLQueryItem{item});err==nil {t.Fatal("nil target accepted")}};rejected:=live()-before
+ // The rejected path is measured the same way and for the same reason: a
+ // single window against a fixed bound cannot tell a cleanup failure from
+ // an allocator chunk.
+ reject:=func(cycles int) {for i:=0;i<cycles;i++ {if err:=v.SetQueryItems([]*URLQueryItem{item});err==nil {t.Fatal("nil target accepted")}}}
+ rejectedFloor,rejectedWindows:=swiftgen.Footprint(t,n,reject)
  lib.symURLComponentsQueryItemsSetter=target
- leaks:=make([]swiftarray.Value,n);before=live();for i:=range leaks {leaks[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};leaked:=live()-before
+ leaks:=make([]swiftarray.Value,n);before:=live();for i:=range leaks {leaks[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};leaked:=live()-before
  for _,array:=range leaks {if err:=array.Release();err!=nil {t.Fatal(err)}}
  if leaked<n/2 {t.Fatalf("invisible array leak control: %d",leaked)}
- if balanced>n/10 || rejected>n/10 {t.Errorf("semantic mismatch: ownership balanced=%d rejected=%d leaked=%d",balanced,rejected,leaked)}
- t.Logf("query array ownership cycles=%d balanced=%d rejected=%d leaked=%d",n,balanced,rejected,leaked)
+ t.Logf("query array ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked)
  t.Log("query array ownership complete")
 }
 `
