@@ -155,66 +155,124 @@ Neither result says the modern path API is unreachable. Each says the thing
 that was assumed to stand in front of it does not. Append to this list rather
 than re-mining an entry.
 
-## The URL differential only ever builds file URLs
+## The URL differential builds every constructor, and what it still misses
 
-Measured 2026-09-18 across the tracked `example/localefacts/internal/foundation`
-package: 644 occurrences of `URL(fileURLWithPath:`, 2 of
-`URL(resolvingBookmarkData:`, and **zero** of any string constructor.
-`NewURLWithString` is emitted into
-`example/localefacts/internal/foundation/foundation.gen.go` and called by no test in
-the repo.
+Landed 2026-09-19. Until then the differential built every URL receiver from
+one constructor, and the reason was one index: `primaryConstructor`
+(`swiftgen/swiftgen.go`) returned `initializers()[0].GoName`. What makes an
+initializer first is `sort` (`swiftgen/bind_receiver.go:738`), alphabetical on
+the Go name. URL's seven constructors sort with `NewURLWithFileURLWithPath` at
+[0] and `NewURLWithString` at [4]: not a policy about failable inits, not a
+policy at all. F sorts before S. On four POSIX paths `host`, `port`, `query`,
+`fragment`, `user`, `password` and `baseURL` are nil on every input and
+`scheme` is the constant `"file"`, so half the URL cases compared against a
+value no binding change could move.
 
-The input corpus is `receiverSampleText` (`swiftgen/sample.go:116`), four POSIX
-paths -- chosen deliberately, and the doc comment says why: the receiver it was
-added for is `Foundation.URL`, and a URL built from a path is what path
-composition compares. That was right for path composition and is wrong for
-everything else URL does. On four POSIX paths, `baseURL`, `host`, `port`,
-`query`, `fragment`, `user` and `password` are nil on every input and `scheme`
-is the constant `"file"`, so 46 of 92 distinct `URL.*` case names compare
-against a value no binding change can move. The 18 `baseURL.*` names take the
-nil branch before the named leaf getter is ever called.
+`differentialArms` (`swiftgen/swiftgen.go`) now answers one view of the
+receiver per constructor, and both the property and the method emitters loop
+over it. A view is not a second binding: `withInitializer` copies the fields
+that come from the primary -- `InitParams`, `InitLabels`, `InitIdentity`,
+`Initializer`, `InitThrows`, `InitCallerDestroys` -- so the helper's parameter
+list, its failable shape and its Swift expression all follow the constructor
+the arm names. Case names and helper names carry the arm
+(`URL[WithString].host`), so a reader can tell which URL each row measured.
+`example/localefacts/internal/foundation/verify_samples.json` supplies four RFC
+3986 rows for `init?(string:)`; a string constructor handed POSIX paths would
+have been the old blindness again.
 
-The cause is one index. `primaryConstructor`
-(`swiftgen/swiftgen.go:700`) returns `initializers()[0].GoName`, and every
-differential emitter builds its receiver with it -- `swiftgen/emit_verify.go:145` and
-`:655`, `swiftgen/valuechain.go:1499` (the 552 URL cases), `swiftgen/equality.go:69`,
-`swiftgen/sample.go:836`, `swiftgen/urlqueryarray.go:121`. What makes one initializer first is
-`sort` (`swiftgen/bind_receiver.go:738`), alphabetical on the Go name. URL's
-seven constructors sort with `NewURLWithFileURLWithPath` at [0] and
-`NewURLWithString` at [4]: not a policy about failable inits, not a policy at
-all. F sorts before S. `URLComponents` confirms it independently -- its [0] is
-the empty init, which is the `URLComponents()` in every one of its cases. A
-control that reverses the slice and re-emits changes the emitted line and
-nothing else.
+### The measurement, and how to redo it
 
-Picking a different primary only moves the blindness. `InitParams`,
-`InitLabels`, `InitIdentity`, `Initializer`, `InitThrows` and
-`InitCallerDestroys` all come from the primary (`swiftgen/bind_receiver.go:780`), and
-the helper's parameter list is generated from `receiver.InitParams`, so the
-reversed arm emitted a one-argument call to a two-argument constructor. Giving
-the differential a second constructor means carrying each initializer's
-parameters through the emitters. That is the shape of the work, and it is not
-one line.
+Case names are a container. Count the members whose oracle could have
+disagreed, by running the Swift side and grouping values per member: extract
+every `{Name:, Swift:}` case from the generated test with `go/ast`, emit one
+`print(swiftgoVerifyFrame(<Swift>))` per case into a program, compile it the
+way `oracleBinary` does (**no `-O`** -- with `-O` the same program did not
+finish in five minutes), run it, and count the members with more than one
+distinct value.
 
-Changing the sample table does not fix this either, and that was measured
-rather than assumed: `URL(fileURLWithPath:)` handed a URL-shaped string still answers
-`scheme` `Optional("file")` with host, port, query, fragment and user nil, and
-it starts depending on the process working directory, so it trades a blind
-corpus for a non-deterministic one. The constructor is the limit, not the
-strings fed to it. `init?(string:)` is not reachable from the differential
-today at all.
+| corpus | URL cases | members seen | moving | constant |
+| --- | --- | --- | --- | --- |
+| committed, one constructor | 636 | 37 | 22 | 15 |
+| properties armed + RFC 3986 rows | 3764 | 37 | 31 | 6 |
+| properties and methods armed | 4172 | 37 | **37** | **0** |
 
-The honest denominator, from a run rather than a grep: 42 of 92 `URL.*` case
-names move and 50 are constant, and at member level **20 of 55 bound URL
-members are compared against an oracle that can disagree**; 35 appear in no
-case at all. A reader given 1198 concludes four figures of coverage and learns
-nothing about those 35. A coverage figure counted off case names is the
-container again. Before quoting one, ask how many of those cases could fail.
+Separate the streams when you run that program, and note that `Verify` had
+to be fixed to do the same. CoreFoundation logs
+`CFURLResourceIsReachable failed because it was passed a URL which has no
+scheme` to stderr, and a `2>&1` spliced 26 of those lines into the frame
+stream -- one of them mid-frame, so the names shifted against the values and
+every member after it was measured against the wrong row. The instrument
+caught it only because it asserts `len(names) == len(values)`, and
+`swiftgen.Verify` caught it only because it counts lines against cases --
+`cmd.CombinedOutput()` had been merging the oracle's stderr into the frame
+stream all along. A splice that leaves the count intact would have shifted
+every expectation after it onto the wrong case and reported nothing.
+`TestVerifyIgnoresOracleStderr` is the tooth.
 
-The same question applies to a probe's own numbers. "114 readings, 0
-disagreements" turned out to rest on 17 accessors with power, not 19: two were
-constant across every input and three were carried by a single one. Count the
-arms that could have failed, not the readings.
+### Arming every constructor reaches constructors that read the clock
+
+`Date(timeIntervalSinceNow:)` takes an argument, so the ambient-state
+predicate -- which matched nullary calls, `Date()`, `UUID()`,
+`DateInterval()` -- did not recognise it. It had never had to: Date's primary
+IS the nullary `Date()`, so the whole receiver was routed out before any arm
+existed. With the arm and without the fix, `Date[WithTimeIntervalSinceNow]`
+disagreed with the oracle by about 0.15s on every row -- the gap between the
+two processes, measuring the clock rather than the binding. The offset a caller
+supplies is not a value a caller supplied. A predicate that has only ever been
+asked about one shape has not been shown to be right about the others.
+
+### The honest denominator
+
+The 55 bound URL members are `func (v *URL) X(` in
+`example/localefacts/internal/foundation/foundation.gen.go`, less `Close`.
+**36 of 55 are now compared against an oracle that can disagree, up from 20.**
+The remaining 19 appear in no case at all, and arming did not touch them:
+`Append`, `Appending`, `AppendPathComponent*`, `AppendingPathComponent*`,
+`AppendPathExtension`, `AppendingPathExtension`, `DeleteLastPathComponent`,
+`DeletingLastPathComponent`, `DeletePathExtension`, `DeletingPathExtension`,
+`ResolveSymlinksInPath`, `ResolvingSymlinksInPath`, `Standardize`,
+`ResourceValues`, `SetResourceValues`, `RemoveCachedResourceValue`,
+`RemoveAllCachedResourceValues`. They are the mutating and value-chain shapes;
+that is the next slice, and it is not this one.
+
+### What it cost
+
+`foundation.gen_test.go` went from 27209 to 59942 lines and from 3710 to 7558
+cases; the oracle program went from about 3900 prints to 8183. Compiling it
+cold is the whole added wall time: `TestDifferential` alone took 325s on the
+first run and 1.2s on the next, because `oracleBinary` caches the result under
+`os.TempDir()` keyed on the SHA-256 of the program text. The package already
+takes about 1225s and already needs `-timeout 3600s`; a cold runner pays the
+compile once and stays inside that.
+
+### The mutation that settles it
+
+Insert `return OptionalString{}, nil` at the top of `func (v *URL) Host()` in
+the generated `foundation.gen.go` -- host is always absent -- and run
+`TestDifferential` on a scratch copy of the package. Measured 2026-09-19:
+
+- **unarmed**: output byte-identical to the unmutated run but for the package
+  name and the duration. Six `URLResourceValues.tagNames` lines, the known
+  carried failure, and nothing about host. The mutant survives.
+- **armed**: ten further rows red across six case names, every one of them on
+  the `URL[WithString]` arm -- `host`, `absoluteURL.host`, `standardized.host`,
+  `standardizedFileURL.host`, and both rows of
+  `stopAccessingSecurityScopedResource()`, whose state readback names it.
+
+That is the slice, stated as something that can fail: the binding that was
+previously indistinguishable from a constant is now compared against an oracle
+that disagrees with it.
+
+### Two claims about this that were measured and are false
+
+Changing the sample table alone does not fix the blindness:
+`URL(fileURLWithPath:)` handed a URL-shaped string still answers `scheme`
+`Optional("file")` with host, port, query, fragment and user nil, and it starts
+depending on the process working directory -- a blind corpus traded for a
+non-deterministic one. And "114 readings, 0 disagreements" turned out to rest
+on 17 accessors with power, not 19: two were constant across every input and
+three were carried by a single one. Count the arms that could have failed, not
+the readings.
 
 ## Greens that mean nothing
 
@@ -222,6 +280,12 @@ arms that could have failed, not the readings.
   in the file first.
 - `(cached)` replays someone else's run. Use `-count=1`.
 - `grep -c` exits 1 on zero matches, which can fail a script silently.
+- A framed line protocol read with `cmd.CombinedOutput()` carries whatever the
+  subprocess's libraries log to stderr. A splice that changes the line count
+  trips a count guard; one that merges into an existing line does not, and
+  every record after it is then compared against the wrong case. Read stdout
+  alone. Measured 2026-09-19 in `swiftgen.Verify` and, separately, in the
+  throwaway instrument built to check it.
 - An aggregate that proves nothing per entry is this project's most common bug:
   a gate has shipped green while checking that a name is present rather than
   that the sentence beside it is true. Check contents, not containers.
