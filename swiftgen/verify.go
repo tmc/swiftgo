@@ -1,6 +1,7 @@
 package swiftgen
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -155,13 +156,26 @@ func swiftgoVerifyFrame<T>(_ value: T) -> String {
 		return
 	}
 
+	// Read the frames from stdout alone. The oracle links Foundation, and
+	// CoreFoundation writes to stderr on its own account: a URL with no
+	// scheme makes it log "CFURLResourceIsReachable failed because it was
+	// passed a URL which has no scheme" once per call. CombinedOutput
+	// interleaved those lines into the frame stream, and because the two
+	// streams are buffered independently one of them landed inside a
+	// frame -- so the count guard below fired on 26 extra lines, and a
+	// splice that had happened to keep the count would have shifted every
+	// expectation after it onto the wrong case. Measured 2026-09-19, when
+	// the differential began building URLs from strings.
 	cmd := exec.Command(bin)
 	cmd.Env = append(os.Environ(), cfg.Env...)
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		r.Fatalf("run swift expectations: %v\n%s", err, out)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		r.Fatalf("run swift expectations: %v\n%s%s", err, stdout.Bytes(), stderr.Bytes())
 		return
 	}
+	out := stdout.Bytes()
 
 	lines := strings.Split(strings.TrimRight(string(out), "\n"), "\n")
 	if len(lines) != len(cases) {
