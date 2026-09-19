@@ -174,9 +174,25 @@ is the constant `"file"`, so 46 of 92 distinct `URL.*` case names compare
 against a value no binding change can move. The 18 `baseURL.*` names take the
 nil branch before the named leaf getter is ever called.
 
-So the binding is better than the tests prove and the tests prove much less
-than their count suggests. A coverage figure counted off case names is the
+Changing the sample table does not fix this, and that was measured rather
+than assumed: `URL(fileURLWithPath:)` handed a URL-shaped string still answers
+`scheme` `Optional("file")` with host, port, query, fragment and user nil, and
+it starts depending on the process working directory, so it trades a blind
+corpus for a non-deterministic one. The constructor is the limit, not the
+strings fed to it. `init?(string:)` is not reachable from the differential
+today at all.
+
+The honest denominator, from a run rather than a grep: 42 of 92 `URL.*` case
+names move and 50 are constant, and at member level **20 of 55 bound URL
+members are compared against an oracle that can disagree**; 35 appear in no
+case at all. A reader given 1198 concludes four figures of coverage and learns
+nothing about those 35. A coverage figure counted off case names is the
 container again. Before quoting one, ask how many of those cases could fail.
+
+The same question applies to a probe's own numbers. "114 readings, 0
+disagreements" turned out to rest on 17 accessors with power, not 19: two were
+constant across every input and three were carried by a single one. Count the
+arms that could have failed, not the readings.
 
 ## Greens that mean nothing
 
