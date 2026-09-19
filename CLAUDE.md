@@ -78,25 +78,40 @@ Before sizing a lever off a reason string: lift the gate, re-run, and diff the
 accepted identity set in **both** directions. Predicting the second blocker
 from source has been wrong for 44% of a population that was then measured.
 
-### A lift needs a null control, proven to move the number
+### A lift needs a null control, and the control must fit the row
 
-A forcing mechanism that does not drive a field the decider actually reads
-prints a clean zero, and a clean zero from an inert force is indistinguishable
-from a clean zero from a dead lever. Two mechanisms were measured inert on
-2026-09-18, both after printing a convincing `gained [] lost []`:
+A forcing mechanism that does not drive a field the decider reads **for that
+row's shape** prints a clean zero, and that zero is indistinguishable from the
+zero a dead lever prints. Measured 2026-09-18 in a three-arm run, predictions
+written first:
 
-- Setting `d.Verdict` before generation. `bindFunction` does read it --
-  `Verdict` (`swiftgen/bind.go:34`) is the first thing it checks -- but
-  `Classify` (`cmd/swiftgo/main.go:117`) and `Classify`
-  (`cmd/sdkcensus/main.go:298`) run over every declaration first and
-  overwrite it. Force after `Classify`, or force an input `Classify` reads.
-- Appending to `d.Attributes` to force a generic verdict. The generic verdict is set by
-  `VerdictGeneric` (`swiftinterface/swiftinterface.go:3031`) off a signature
-  check; `Classify` never reads `Attributes` for that decision.
+| arm | victim | force | accepted |
+| --- | --- | --- | --- |
+| 1 | a function | set `Verdict` directly | 96 -> 95, victim lost |
+| 2 | `URL.path.getter`, a property | set `Verdict` directly | 96 -> 96, nothing lost |
+| 3 | a function | append `generic_sig`, re-`Classify` | 96 -> 95, victim lost |
 
-The control that worked was poisoning `d.Params[0].Type`: accepted moved
-96 -> 95 and named the victim. Run a control of that shape, see the number
-move, and only then trust the lift's zero.
+One cause, not two: the verdict gates are on the function path. `Verdict`
+(`swiftgen/bind.go:34`) is the first thing `bindFunction` checks, but a
+property of a non-class parent is admitted by `KindVar`
+(`swiftgen/bind_receiver.go:263`) without consulting `Verdict` at all. A
+property accessor never reaches the gate being lifted.
+
+So the rule is not "force an input `Classify` consumes" -- arm 3 did exactly
+that and would have been just as inert on the property. Choose the victim and
+the field **together**, and prove that pair moves the number before trusting
+the lift's zero. Poisoning `d.Params[0].Type` works because both paths consume
+it; it will do nothing on a row that takes no parameters.
+
+An earlier version of this section blamed `Classify` for overwriting a pre-set
+`Verdict` and claimed `Attributes` was not an input to the generic verdict.
+Both were wrong. `generic_sig` (`swiftinterface/swiftinterface.go:3013`) is
+tested inside a loop over `d.Attributes`, so `Attributes` is precisely the
+input; line 3031 is the fall-through underneath that test, not a separate
+signature check. Every pointer in that paragraph resolved and the gate stayed
+green while the prose was false -- this project's own listed bug class,
+happening inside the document that lists it. Prose is not gated here. Carry
+the run that measured a claim, so the next reader re-runs instead of trusting.
 
 ## Levers already measured to be worth zero
 
