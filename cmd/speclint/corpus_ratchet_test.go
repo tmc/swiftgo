@@ -1,7 +1,9 @@
 package main
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -105,13 +107,13 @@ func init() {
 var unrepairable = map[string]struct{ Class, Why string }{
 	"docs/specs/c2a-escaping-closure-2026-08-15.md:32: swiftgen/testdata/gen173263601/swiftfixture.go":              {"missing-file", "a fixture written into the temporary directory of one test run; never committed under any name"},
 	"docs/specs/c2b-context-lifetime-2026-08-15.md:278: swiftgen/testdata/gen1253487484/swiftfixture.go":            {"missing-file", "a fixture written into the temporary directory of one test run; never committed under any name"},
-	"docs/specs/coreaidelegates-runtime-gate-2026-08-20.md:99: internal/coreaidelegates/minimumos_darwin_test.go":   {"missing-file", "a test file this record proposed; never written"},
+	"docs/specs/coreaidelegates-runtime-gate-2026-08-20.md:99: internal/coreaidelegates/minimumos_darwin_test.go":   {"missing-file", "written by session 3D0D against the wrong brief and moved out of the tree to ~/tmp/agent-collab/swiftgo/20260820-3D0D631A-orphan-minimumos_darwin_test.go.txt, where it still is; it reads an undefined minimumMacOS, so leaving it in place broke go vet on the package. This record says so at :95-114"},
 	"docs/specs/effort-model-2026-08-20.md:468: swiftgen/frontier_test.go":                                          {"missing-file", "a test file this record proposed; never written"},
 	"docs/specs/effort-model-2026-08-20.md:468: swiftgen/testdata/frontier.json":                                    {"missing-file", "a payload this record proposed; never written"},
 	"docs/specs/g5-mlx-u1a-2026-08-13.md:42: swiftgen/swiftgen_darwin_arm64_test.go":                                {"missing-file", "names a file and a receiver_close_guard mutation row no commit ever had; swiftgen_darwin_test.go exists but does not carry that anchor, so it is not a misnaming"},
-	"docs/specs/post-plan013-counterfactuals-2026-08-22.md:184: swiftui/s2_spatial_init_probe_darwin_arm64_test.go": {"missing-file", "a probe this record proposed; never written"},
-	"docs/specs/q2-registrar-route-2026-08-23.md:4: docs/specs/q2-observable-state-2026-08-23.md":                   {"missing-file", "a sibling record this one refers to; never authored"},
-	"docs/specs/q2-registrar-route-2026-08-23.md:321: docs/specs/q2-observable-state-2026-08-23.md":                 {"missing-file", "a sibling record this one refers to; never authored"},
+	"docs/specs/post-plan013-counterfactuals-2026-08-22.md:184: swiftui/s2_spatial_init_probe_darwin_arm64_test.go": {"missing-file", "a probe that RAN, in scratch clone wt-s2; this record reports what it found at :188-193, including its own dlsym bug (it passed underscore-prefixed mangled names and missed), which a proposal cannot have. The clone is gone and the file was never committed"},
+	"docs/specs/q2-registrar-route-2026-08-23.md:4: docs/specs/q2-observable-state-2026-08-23.md":                   {"missing-file", "a mis-dated citation of docs/specs/q2-observable-state-2026-08-21.md, which exists; this record's own appended banner at :318-321 says so"},
+	"docs/specs/q2-registrar-route-2026-08-23.md:321: docs/specs/q2-observable-state-2026-08-23.md":                 {"missing-file", "the correction banner QUOTING the bad path at :4 in order to record it, so it must stay broken exactly like the gate-ledger rows; the record meant is docs/specs/q2-observable-state-2026-08-21.md"},
 	"docs/specs/s4-gate-prereg-2026-08-25.md:7: swiftui/s4_gate_darwin_arm64_test.go":                               {"missing-file", "a pre-registration naming the gate it asks for; the gate landed under another name"},
 	"docs/specs/section5-gate-ledger-2026-08-25.md:2055: swiftcall/swiftcall_unsupported.go:1-12":                   {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
 	"docs/specs/section5-gate-ledger-2026-08-25.md:2056: swiftinterface/header.go:122-180":                          {"line-range", "a gate ledger row recording that this citation is broken; repairing it would falsify the ledger"},
@@ -371,4 +373,74 @@ func requireNoBlindExemption(t *testing.T, out string) {
 				"they prove less than they claim. Fix the errata, do not budget it.", line)
 		}
 	}
+}
+
+// datedRecordRE splits a dated spec record into its stem and its date, so a
+// citation of a record that does not exist can be checked against the records
+// that do.
+var datedRecordRE = regexp.MustCompile(`^(docs/specs/.+)-(20\d{2}-\d{2}-\d{2}[a-z]?)\.md$`)
+
+// TestUnrepairableReasonsSurviveTheSiblingCheck fails when an entry explains a
+// missing dated spec record without naming the same-stem record that does
+// exist.
+//
+// TestUnrepairableCitationsAreNamed proves every missing-file citation is
+// NAMED, both ways -- an unnamed one fails, and a named one that stops firing
+// fails. It never reads the reason beside the name. An audit of all eleven
+// entries on 2026-09-18 found four reasons false on fact, each one refuted by
+// prose in the very record it annotates: a test filed as "never written" was
+// written, could not compile, and sits at a path that record names; a probe
+// filed as "never written" ran and reported its own bug; and two entries called
+// a sibling record "never authored" when it exists one date earlier and this
+// tree's own correction banner had said so since e26e322, before the map was
+// written.
+//
+// Only the last of those is mechanizable, and this is it. The others were
+// caught by reading, and nothing here would have caught them -- a reason is
+// prose, and prose that contradicts a record two lines above the cited line is
+// not something a regexp finds. Keep auditing the reasons; this closes one
+// third of the hole and is not a substitute for that.
+func TestUnrepairableReasonsSurviveTheSiblingCheck(t *testing.T) {
+	var checked int
+	for key, entry := range unrepairable {
+		i := strings.LastIndex(key, ": ")
+		if i < 0 {
+			t.Fatalf("entry key %q has no cited target", key)
+		}
+		target := key[i+2:]
+		m := datedRecordRE.FindStringSubmatch(target)
+		if m == nil {
+			continue // not a dated spec record
+		}
+		if _, err := os.Stat(filepath.Join(repoRoot, target)); err == nil {
+			continue // it exists; this entry is not about a missing record
+		}
+		siblings, err := filepath.Glob(filepath.Join(repoRoot, m[1]+"-*.md"))
+		if err != nil {
+			t.Fatalf("glob siblings of %s: %v", target, err)
+		}
+		if len(siblings) == 0 {
+			continue // nothing to have meant instead
+		}
+		checked++
+		named := false
+		for _, s := range siblings {
+			if strings.Contains(entry.Why, filepath.Base(s)) {
+				named = true
+				break
+			}
+		}
+		if !named {
+			var have []string
+			for _, s := range siblings {
+				have = append(have, filepath.Base(s))
+			}
+			t.Errorf("%s\n\tcites %s, which does not exist, and the reason does not name any record that does.\n\tSame-stem records present: %v.\n\tReason given: %q",
+				key, target, have, entry.Why)
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no entry cites a missing dated record that has a same-stem sibling; this gate has no population and would pass on an empty map")
+	}
+	t.Logf("checked %d entries citing a missing dated record with a sibling present", checked)
 }
