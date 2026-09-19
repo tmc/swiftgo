@@ -159,7 +159,7 @@ than re-mining an entry.
 
 Landed 2026-09-19. Until then the differential built every URL receiver from
 one constructor, and the reason was one index: `primaryConstructor`
-(`swiftgen/swiftgen.go`) returned `initializers()[0].GoName`. What makes an
+(`swiftgen/swiftgen.go:721`) returned `initializers()[0].GoName`. What makes an
 initializer first is `sort` (`swiftgen/bind_receiver.go:738`), alphabetical on
 the Go name. URL's seven constructors sort with `NewURLWithFileURLWithPath` at
 [0] and `NewURLWithString` at [4]: not a policy about failable inits, not a
@@ -168,13 +168,13 @@ policy at all. F sorts before S. On four POSIX paths `host`, `port`, `query`,
 `scheme` is the constant `"file"`, so half the URL cases compared against a
 value no binding change could move.
 
-`differentialArms` (`swiftgen/swiftgen.go`) now answers one view of the
+`differentialArms` (`swiftgen/swiftgen.go:762`) now answers one view of the
 receiver per constructor, and both the property and the method emitters loop
-over it. A view is not a second binding: `withInitializer` copies the fields
-that come from the primary -- `InitParams`, `InitLabels`, `InitIdentity`,
-`Initializer`, `InitThrows`, `InitCallerDestroys` -- so the helper's parameter
-list, its failable shape and its Swift expression all follow the constructor
-the arm names. Case names and helper names carry the arm
+over it. A view is not a second binding: `withInitializer`
+(`swiftgen/swiftgen.go:735`) copies the fields that come from the primary --
+`InitParams`, `InitLabels`, `InitIdentity`, `Initializer`, `InitThrows`,
+`InitCallerDestroys` -- so the helper's parameter list, its failable shape and
+its Swift expression all follow the constructor the arm names. Case names and helper names carry the arm
 (`URL[WithString].host`), so a reader can tell which URL each row measured.
 `example/localefacts/internal/foundation/verify_samples.json` supplies four RFC
 3986 rows for `init?(string:)`; a string constructor handed POSIX paths would
