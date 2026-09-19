@@ -42,7 +42,7 @@ func (g *Generator) emitEqualityCase(b *bytes.Buffer, bind Binding, row int) {
 	lhs := g.receiverSwiftExpr(r, g.receiverSwiftArgs(r, row))
 	rhs := g.receiverSwiftExpr(r, g.receiverSwiftArgs(r, other))
 	expr := "(" + lhs + ") == (" + rhs + ")"
-	if len(r.initializers()) > 0 && r.initializers()[0].Failable {
+	if r.differentialInitializer().Failable {
 		expr = "{ () -> String in guard let a = " + lhs + ", let b = " + rhs + " else { return \"nil operand\" }; return String(a == b) }()"
 	}
 	args := g.receiverPropertyGoArgs(r, row)

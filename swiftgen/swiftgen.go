@@ -745,6 +745,44 @@ func (r ReceiverBinding) withInitializer(init InitializerBinding, arm string) Re
 	return r
 }
 
+// differentialArms is the receiver once per constructor the differential
+// builds it with.
+//
+// A type's initializers are separate bindings that reach separate values, and
+// binding one of them says nothing about the others: before there were arms,
+// six of Foundation.URL's seven constructors were emitted into the package and
+// then called by no differential case at all. They also decide what the
+// receiver's members can answer -- a URL built with fileURLWithPath has scheme
+// "file" and no host whatever path it is given -- so a member read through one
+// constructor is not the same measurement as the same member read through
+// another.
+//
+// The first arm is the receiver unchanged, so a type with one initializer
+// emits exactly what it emitted before there were arms.
+func differentialArms(r ReceiverBinding) []ReceiverBinding {
+	inits := r.initializers()
+	if len(inits) < 2 {
+		return []ReceiverBinding{r}
+	}
+	arms := make([]ReceiverBinding, 0, len(inits))
+	arms = append(arms, r)
+	for _, init := range inits[1:] {
+		arms = append(arms, r.withInitializer(init, armName(r, init)))
+	}
+	return arms
+}
+
+// armName distinguishes one arm's generated names from another's. It is what
+// the constructor's Go name adds to "New" and the receiver's own name, which
+// is how the generator already told two constructors apart:
+// NewURLWithString on receiver URL gives "WithString".
+func armName(r ReceiverBinding, init InitializerBinding) string {
+	if suffix := strings.TrimPrefix(init.GoName, "New"+r.GoName); suffix != init.GoName {
+		return suffix
+	}
+	return init.GoName
+}
+
 // verifyPrefix is what the differential's Go helpers for this receiver are
 // named. An arm that builds the receiver with a different constructor adds
 // that constructor to the name, because one receiver then has one helper per

@@ -824,7 +824,7 @@ func (g *Generator) receiverBaseSwiftExpr(receiver ReceiverBinding) string {
 
 // receiverBaseGoName is the generated helper that builds the base value in Go.
 func receiverBaseGoName(receiver ReceiverBinding) string {
-	return "sampleBase" + receiver.GoName
+	return "sampleBase" + receiver.GoName + receiver.arm
 }
 
 // emitReceiverBaseSample writes the Go helper the .some rows call. It builds

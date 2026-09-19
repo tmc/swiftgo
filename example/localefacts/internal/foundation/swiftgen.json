@@ -16,6 +16,10 @@
 		"Foundation.URLComponents.init?(string: Swift.String)",
 		"Foundation.URLComponents.init?(string: Swift.String, encodingInvalidCharacters: Swift.Bool)"
 	],
+	"verify_samples": {
+		"path": "example/localefacts/internal/foundation/verify_samples.json",
+		"sha256": "cb63867ef24318f7f9326ccbcba9e13605460b1fe6c152948bafc3c3fba7e678"
+	},
 	"compatibility": {
 		"generator": "swiftgen",
 		"target": "arm64e-apple-macos26.5",
@@ -46,7 +50,7 @@
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "6ea5ae6f06d7acb1cfb685882356c47a6df617361dfd6d2d67ddef7f41735b79"
+			"sha256": "fac037165c5aba872cfe91601b875b874bff9e5ba8e514f05580368eb0e3aca8"
 		}
 	],
 	"routes": [

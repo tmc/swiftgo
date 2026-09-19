@@ -82,8 +82,19 @@ func (g *Generator) validateVerifySamples(receivers []ReceiverBinding, bound []B
 	if g.VerifySamples.Module != g.Module {
 		return fmt.Errorf("verify samples module %q does not match generator module %q", g.VerifySamples.Module, g.Module)
 	}
+	// Every initializer, not only the first: the differential builds a
+	// receiver once per constructor (see differentialArms), so a sample
+	// belongs to the constructor it gives arguments to. Keying this on the
+	// first initializer alone refused a sample for any other with "match no
+	// accepted receiver initializer", which reads as the declaration not
+	// being bound.
 	receiverByInit := make(map[string]ReceiverBinding, len(receivers))
 	for _, receiver := range receivers {
+		for _, init := range receiver.initializers() {
+			receiverByInit[init.InitIdentity] = receiver.withInitializer(init, armName(receiver, init))
+		}
+		// The first arm keeps the receiver's own name, which is what
+		// the rest of the validation reports.
 		receiverByInit[receiver.InitIdentity] = receiver
 	}
 	seen := make(map[string]bool, len(g.VerifySamples.Bindings))

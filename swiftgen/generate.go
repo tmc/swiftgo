@@ -610,8 +610,16 @@ func packageUsesFloatTest(bound []Binding, receivers []ReceiverBinding) bool {
 		}
 	}
 	for _, receiver := range receivers {
-		if containsFloat(receiver.InitParams) {
-			return true
+		// Every initializer, not only the primary: the differential
+		// builds a receiver once per constructor (see
+		// differentialArms), so a float argument in any of them is a
+		// row that spells math. Asking InitParams alone left
+		// Date.init(timeIntervalSince1970:) rendering math.Copysign
+		// into a file that did not import math.
+		for _, init := range receiver.initializers() {
+			if containsFloat(init.Params) {
+				return true
+			}
 		}
 		for _, method := range receiver.Methods {
 			if containsFloat(method.Params) {

@@ -1504,7 +1504,17 @@ func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, pr
 		fmt.Fprintf(b, "a%d", i)
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
-	if ins := receiver.initializers(); len(ins) > 0 && ins[0].Failable {
+	// The receiver-typed arguments are storage the caller built and
+	// nothing else releases; the initializer borrowed it, so it is dead
+	// as soon as the receiver exists. This closes them before the nil
+	// branch below rather than after, because a failable initializer
+	// that answered .none returns from here and would otherwise leave a
+	// pinned ManagedValue for the collector to panic on. No receiver
+	// reached this helper with such an argument until the differential
+	// began building one per constructor: URL's primary takes a String,
+	// and init?(string:relativeTo:) is the first arm that takes a URL.
+	emitCloseValueArgs(b, receiver, receiver.InitParams, "a")
+	if receiver.differentialInitializer().Failable {
 		b.WriteString("\tif v == nil { return \"nil\" }\n")
 	}
 	fmt.Fprintf(b, "\tp, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)

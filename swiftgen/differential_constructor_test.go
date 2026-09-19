@@ -102,3 +102,56 @@ func TestDifferentialConstructorIsNamed(t *testing.T) {
 		}
 	})
 }
+
+// TestDifferentialArmsCoverEveryInitializer requires differentialArms to
+// answer one view per constructor, and a single-constructor receiver to keep
+// exactly the one view it had.
+func TestDifferentialArmsCoverEveryInitializer(t *testing.T) {
+	arms := differentialArms(urlShapedReceiver())
+	if got, want := len(arms), 2; got != want {
+		t.Fatalf("differentialArms = %d views, want %d", got, want)
+	}
+	if got, want := arms[0].primaryConstructor(), "NewURLWithFileURLWithPath"; got != want {
+		t.Fatalf("arms[0] builds with %q, want %q", got, want)
+	}
+	if got, want := arms[1].primaryConstructor(), "NewURLWithString"; got != want {
+		t.Fatalf("arms[1] builds with %q, want %q", got, want)
+	}
+	if arms[0].verifyPrefix() == arms[1].verifyPrefix() {
+		t.Fatalf("two views name their helpers %q", arms[0].verifyPrefix())
+	}
+
+	one := urlShapedReceiver()
+	one.Initializers = one.Initializers[:1]
+	if got, want := len(differentialArms(one)), 1; got != want {
+		t.Fatalf("a one-constructor receiver took %d views, want %d", got, want)
+	}
+}
+
+// TestFloatTestFollowsEveryInitializer requires the predicate that decides the
+// math import to read every constructor.
+//
+// It read InitParams alone, which is the primary's. The differential now
+// builds a receiver per constructor, and Date's first is Foundation's
+// no-argument init while init(timeIntervalSince1970:) takes a Double: the
+// float sample schedule spells math.Copysign, so the generated test used math
+// in a file that did not import it and would not compile.
+func TestFloatTestFollowsEveryInitializer(t *testing.T) {
+	inits := []InitializerBinding{
+		{GoName: "NewDate", Symbol: "$sNow"},
+		{GoName: "NewDateWithTimeIntervalSince1970", Symbol: "$sEpoch", Params: []string{"float64"}, Labels: []string{"timeIntervalSince1970"}},
+	}
+	r := ReceiverBinding{
+		TypeName:     "Date",
+		GoName:       "Date",
+		Initializer:  inits[0].Symbol,
+		InitParams:   inits[0].Params,
+		Initializers: inits,
+	}
+	if containsFloat(r.InitParams) {
+		t.Fatal("the primary takes no float, so this receiver cannot witness the widening")
+	}
+	if !packageUsesFloatTest(nil, []ReceiverBinding{r}) {
+		t.Fatal("a float in a non-primary constructor did not ask for the math import")
+	}
+}

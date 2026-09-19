@@ -125,55 +125,70 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			emitDataVerifyHelper(&b)
 			continue
 		}
-		if _, ok := receiverSelfOptionalIndex(receiver.InitParams, receiver.GoName); ok {
-			g.emitReceiverBaseSample(&b, receiver)
-		}
-		for _, property := range receiver.Properties {
-			if !g.receiverPropertyIsEmitted(receiver, property) {
-				continue
+		for _, arm := range differentialArms(receiver) {
+			if _, ok := receiverSelfOptionalIndex(arm.InitParams, arm.GoName); ok {
+				g.emitReceiverBaseSample(&b, arm)
 			}
-			if property.ValueResult != "" {
-				for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
-					emitOwnedPropertyVerifyHelper(&b, receiver, property, witness)
+			for _, property := range arm.Properties {
+				if !g.receiverPropertyIsEmitted(arm, property) {
+					continue
 				}
-				continue
-			}
-			if property.queryItems {
-				emitQueryItemsVerifyHelper(&b, receiver, property)
-				continue
-			}
-			primaryConstructor := receiver.primaryConstructor()
-			fmt.Fprintf(&b, "func %s%s(", receiver.verifyPrefix(), property.GoName)
-			for i, typ := range receiver.InitParams {
-				if i > 0 {
-					b.WriteString(", ")
+				if property.ValueResult != "" {
+					for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
+						emitOwnedPropertyVerifyHelper(&b, arm, property, witness)
+					}
+					continue
 				}
-				fmt.Fprintf(&b, "a%d %s", i, typ)
-			}
-			b.WriteString(") string {\n\tv, err := lib." + primaryConstructor + "(")
-			for i := range receiver.InitParams {
-				if i > 0 {
-					b.WriteString(", ")
+				if property.queryItems {
+					// Not armed. The row this emits spells its
+					// receiver as TypeName() and its helper takes
+					// no argument, both of which are true only of
+					// URLComponents' empty initializer. Arming it
+					// means giving the row the arm's parameters
+					// and the failable shape, which is its own
+					// slice; emitting it once per arm without that
+					// generates a no-argument call to a
+					// one-argument constructor, which does not
+					// compile.
+					if arm.arm != "" {
+						continue
+					}
+					emitQueryItemsVerifyHelper(&b, arm, property)
+					continue
 				}
-				fmt.Fprintf(&b, "a%d", i)
+				primaryConstructor := arm.primaryConstructor()
+				fmt.Fprintf(&b, "func %s%s(", arm.verifyPrefix(), property.GoName)
+				for i, typ := range arm.InitParams {
+					if i > 0 {
+						b.WriteString(", ")
+					}
+					fmt.Fprintf(&b, "a%d %s", i, typ)
+				}
+				b.WriteString(") string {\n\tv, err := lib." + primaryConstructor + "(")
+				for i := range arm.InitParams {
+					if i > 0 {
+						b.WriteString(", ")
+					}
+					fmt.Fprintf(&b, "a%d", i)
+				}
+				if arm.InitThrows {
+					// The constructor's throw is "threw" and
+					// nothing else is, as for a throwing method.
+					b.WriteString(")\n\tif err != nil {\n")
+					b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
+					b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
+					b.WriteString("\t\treturn \"threw\"\n\t}\n")
+					emitCloseValueArgs(&b, arm, arm.InitParams, "a")
+					fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn \"ok:\" + %s\n}\n\n", property.GoName, verifyRender(property.Type))
+					continue
+				}
+				b.WriteString(")\n\tif err != nil { panic(err) }\n")
+				emitCloseValueArgs(&b, arm, arm.InitParams, "a")
+				if arm.differentialInitializer().Failable {
+					b.WriteString("\tif v == nil { return \"nil\" }\n")
+				}
+				fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn %s\n}\n\n", property.GoName, verifyRender(property.Type))
 			}
-			if receiver.InitThrows {
-				// The constructor's throw is "threw" and
-				// nothing else is, as for a throwing method.
-				b.WriteString(")\n\tif err != nil {\n")
-				b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
-				b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
-				b.WriteString("\t\treturn \"threw\"\n\t}\n")
-				emitCloseValueArgs(&b, receiver, receiver.InitParams, "a")
-				fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn \"ok:\" + %s\n}\n\n", property.GoName, verifyRender(property.Type))
-				continue
-			}
-			b.WriteString(")\n\tif err != nil { panic(err) }\n")
-			emitCloseValueArgs(&b, receiver, receiver.InitParams, "a")
-			if receiver.differentialInitializer().Failable {
-				b.WriteString("\tif v == nil { return \"nil\" }\n")
-			}
-			fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn %s\n}\n\n", property.GoName, verifyRender(property.Type))
 		}
 	}
 	fmt.Fprintf(&b, "// TestDifferential runs every binding in this package and the same\n")
@@ -387,172 +402,218 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		// has several methods of one Swift name, and each is a separate
 		// symbol and a separate comparison: a differential that ran only
 		// the first would pass while the rest named nothing.
-		for _, method := range receiver.Methods {
-			if valueChainUndifferentiated(method) {
-				continue
-			}
-			if method.HashInto {
-				target := &hashCases
-				if g.receiverIsProcessLocal(receiver) {
-					target = &nondetHashCases
+		// Once per constructor: a method reads the receiver the
+		// initializer built, so an overload that answers a component
+		// of a file URL answers a constant until the string arm runs
+		// it too. See differentialArms.
+		for _, receiver := range differentialArms(receiver) {
+			for _, method := range receiver.Methods {
+				if valueChainUndifferentiated(method) {
+					continue
+				}
+				if method.HashInto {
+					target := &hashCases
+					if g.receiverIsProcessLocal(receiver) {
+						target = &nondetHashCases
+					}
+					for row := 0; row < g.receiverSampleRows(receiver); row++ {
+						swiftArgs := g.receiverSwiftArgs(receiver, row)
+						fmt.Fprintf(target, "\t\t{\n")
+						fmt.Fprintf(target, "\t\t\tName: %q,\n", fmt.Sprintf("%s/%d", receiver.caseName("hash(into:)"), row))
+						fmt.Fprintf(target, "\t\t\tSwift: %q,\n", hashIntoSwiftValueExpr(receiver, g.receiverSwiftExpr(receiver, swiftArgs)))
+						fmt.Fprintf(target, "\t\t\tGo: func() string { return verify%s%s%s(%s) },\n", receiver.GoName, receiver.arm, method.GoName, g.receiverGoArgs(receiver, method, row))
+						fmt.Fprintf(target, "\t\t},\n")
+					}
+					continue
 				}
 				for row := 0; row < g.receiverSampleRows(receiver); row++ {
 					swiftArgs := g.receiverSwiftArgs(receiver, row)
-					fmt.Fprintf(target, "\t\t{\n")
-					fmt.Fprintf(target, "\t\t\tName: %q,\n", fmt.Sprintf("%s.hash(into:)/%d", receiver.TypeName, row))
-					fmt.Fprintf(target, "\t\t\tSwift: %q,\n", hashIntoSwiftValueExpr(receiver, g.receiverSwiftExpr(receiver, swiftArgs)))
-					fmt.Fprintf(target, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
-					fmt.Fprintf(target, "\t\t},\n")
-				}
-				continue
-			}
-			for row := 0; row < g.receiverSampleRows(receiver); row++ {
-				swiftArgs := g.receiverSwiftArgs(receiver, row)
-				swiftExpr := g.receiverSwiftExpr(receiver, swiftArgs) + "." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
-				if voidMethod(method) {
-					// A Void method's row is the receiver's
-					// state after the call: Swift constructs
-					// the value, calls the method, and renders
-					// every witness property joined by "|";
-					// the Go side arrives at the same string
-					// through the binding and the getters.
-					var reads []string
-					for _, w := range g.voidWitnesses(receiver.Properties) {
-						reads = append(reads, "\\(v."+w.Name+")")
+					swiftExpr := g.receiverSwiftExpr(receiver, swiftArgs) + "." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
+					if voidMethod(method) {
+						// A Void method's row is the receiver's
+						// state after the call: Swift constructs
+						// the value, calls the method, and renders
+						// every witness property joined by "|";
+						// the Go side arrives at the same string
+						// through the binding and the getters.
+						var reads []string
+						for _, w := range g.voidWitnesses(receiver.Properties) {
+							reads = append(reads, "\\(v."+w.Name+")")
+						}
+						state := "\"" + strings.Join(reads, "|") + "\""
+						call := "v." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
+						recv := g.receiverSwiftExpr(receiver, swiftArgs)
+						// A failable arm binds the receiver with
+						// guard let and renders "nil" where there
+						// is none, which is what the Go helper
+						// returns on the same row. Plain "let v ="
+						// gives a URL? and the witness reads below
+						// do not compile against it.
+						bind := "let v = " + recv
+						if receiver.differentialInitializer().Failable {
+							bind = "guard let v = " + recv + " else { return \"nil\" }"
+						}
+						switch {
+						case receiver.InitThrows && receiver.differentialInitializer().Failable:
+							swiftExpr = "{ () -> String in do { guard let v = try " + recv + " else { return \"nil\" }; " + call + "; return \"ok:\" + " + state + " } catch { return \"threw\" } }()"
+						case receiver.InitThrows:
+							swiftExpr = "{ () -> String in do { let v = try " + recv + "; " + call + "; return \"ok:\" + " + state + " } catch { return \"threw\" } }()"
+						default:
+							swiftExpr = "{ () -> String in " + bind + "; " + call + "; return " + state + " }()"
+						}
+						fmt.Fprintf(&b, "\t\t{\n")
+						fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s/%d", receiver.caseName(method.SwiftName+"("+swiftSelector(method.Labels)+")"), row))
+						fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
+						fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s%s(%s) },\n", receiver.GoName, receiver.arm, method.GoName, g.receiverGoArgs(receiver, method, row))
+						fmt.Fprintf(&b, "\t\t},\n")
+						continue
 					}
-					state := "\"" + strings.Join(reads, "|") + "\""
-					call := "v." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
-					if receiver.InitThrows {
-						swiftExpr = "{ () -> String in do { let v = try " + g.receiverSwiftExpr(receiver, swiftArgs) + "; " + call + "; return \"ok:\" + " + state + " } catch { return \"threw\" } }()"
-					} else {
-						swiftExpr = "{ () -> String in let v = " + g.receiverSwiftExpr(receiver, swiftArgs) + "; " + call + "; return " + state + " }()"
+					if receiver.differentialInitializer().Failable {
+						// A failable arm answers .none for some
+						// rows, and there is then no receiver to
+						// call the member on. The row binds the
+						// value once and spells "nil" for the
+						// absent case, which is what the Go
+						// helper returns there too. Every shape
+						// is built here rather than handed to the
+						// async and throwing wrappers below,
+						// because those wrap an expression whose
+						// receiver is already a value: applied to
+						// an Optional they spell URL?.member and
+						// do not compile. That was invisible
+						// while the differential built every
+						// receiver from one non-failable
+						// constructor.
+						swiftExpr = failableMethodSwiftExpr(g.receiverSwiftExpr(receiver, swiftArgs), receiver, method, receiverMethodSwiftArgs(receiver, method, row))
+						fmt.Fprintf(&b, "\t\t{\n")
+						fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s/%d", receiver.caseName(method.SwiftName+"("+swiftSelector(method.Labels)+")"), row))
+						fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
+						fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s%s(%s) },\n", receiver.GoName, receiver.arm, method.GoName, g.receiverGoArgs(receiver, method, row))
+						fmt.Fprintf(&b, "\t\t},\n")
+						continue
+					}
+					if method.Async {
+						// An async member is awaited, and Swift's
+						// own awaited answer is still the
+						// expectation: the receiver goes in x20
+						// on both sides, and the comparison is
+						// against a value Swift produced by
+						// suspending the same way the binding
+						// does.
+						swiftExpr = "await { () async -> Int in return await " + swiftExpr + " }()"
+					}
+					if method.Throws || receiver.InitThrows {
+						// A throwing member's row is the string
+						// effectSwiftExpr renders for a top-level
+						// one: Swift decides what "ok:<value>" and
+						// "threw" mean, and the Go side arrives at
+						// the same string by its own route. A
+						// throwing initializer puts every row of
+						// its receiver in the same form, since the
+						// construction is part of the expression.
+						swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
 					}
 					fmt.Fprintf(&b, "\t\t{\n")
-					fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s.%s(%s)/%d", receiver.TypeName, method.SwiftName, swiftSelector(method.Labels), row))
+					fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s/%d", receiver.caseName(method.SwiftName+"("+swiftSelector(method.Labels)+")"), row))
 					fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
-					fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
+					fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s%s(%s) },\n", receiver.GoName, receiver.arm, method.GoName, g.receiverGoArgs(receiver, method, row))
 					fmt.Fprintf(&b, "\t\t},\n")
-					continue
 				}
-				if ins := receiver.initializers(); len(ins) > 0 && ins[0].Failable && !method.Async && !method.Throws {
-					call := "v." + method.SwiftName + "(" + receiverMethodSwiftArgs(receiver, method, row) + ")"
-					swiftExpr = "{ () -> String in if let v = " + g.receiverSwiftExpr(receiver, swiftArgs) + " { return \"\\(" + call + ")\" } else { return \"nil\" } }()"
-				}
-				if method.Async {
-					// An async member is awaited, and Swift's
-					// own awaited answer is still the
-					// expectation: the receiver goes in x20
-					// on both sides, and the comparison is
-					// against a value Swift produced by
-					// suspending the same way the binding
-					// does.
-					swiftExpr = "await { () async -> Int in return await " + swiftExpr + " }()"
-				}
-				if method.Throws || receiver.InitThrows {
-					// A throwing member's row is the string
-					// effectSwiftExpr renders for a top-level
-					// one: Swift decides what "ok:<value>" and
-					// "threw" mean, and the Go side arrives at
-					// the same string by its own route. A
-					// throwing initializer puts every row of
-					// its receiver in the same form, since the
-					// construction is part of the expression.
-					swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
-				}
-				fmt.Fprintf(&b, "\t\t{\n")
-				fmt.Fprintf(&b, "\t\t\tName: %q,\n", fmt.Sprintf("%s.%s(%s)/%d", receiver.TypeName, method.SwiftName, swiftSelector(method.Labels), row))
-				fmt.Fprintf(&b, "\t\t\tSwift: %q,\n", swiftExpr)
-				fmt.Fprintf(&b, "\t\t\tGo: func() string { return verify%s%s(%s) },\n", receiver.GoName, method.GoName, g.receiverGoArgs(receiver, method, row))
-				fmt.Fprintf(&b, "\t\t},\n")
 			}
 		}
-		for _, property := range receiver.Properties {
-			if g.hasExternalPropertyOracle(property) {
-				continue
-			}
-			if property.queryItems {
-				fmt.Fprintf(&b, "\t\t{Name: %q, Swift: %q, Go: func() string {return %s%s()}},\n", receiver.caseName(property.Name)+".count", receiver.TypeName+"()."+property.Name+".map { String($0.count) } ?? \"nil\"", receiver.verifyPrefix(), property.GoName)
-				continue
-			}
-			if property.Name == "hashValue" {
-				// A hashValue is seeded per process, so it cannot go in
-				// TestDifferential, where Swift's answer is expected to
-				// equal Go's. It goes to TestHashIntoDifferential, which
-				// asserts agreement only when both processes were started
-				// with SWIFT_DETERMINISTIC_HASHING and asserts
-				// disagreement otherwise. A throwing initializer renders
-				// "ok:" and "threw" on the Swift side alone here, which
-				// no hash row matches, so those stay out rather than
-				// compare two encodings.
-				if receiver.InitThrows {
+		for _, arm := range differentialArms(receiver) {
+			for _, property := range arm.Properties {
+				if g.hasExternalPropertyOracle(property) {
 					continue
 				}
-				// A receiver built from the clock or from process
-				// randomness is a different value in each process, so
-				// its hash must differ however the Hasher was seeded.
-				target := &hashCases
-				if g.receiverIsProcessLocal(receiver) {
-					target = &nondetHashCases
-				}
-				for row := 0; row < g.receiverSampleRows(receiver); row++ {
-					args := g.receiverPropertyGoArgs(receiver, row)
-					fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", fmt.Sprintf("%s/%d", receiver.caseName(property.Name), row), g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))+"."+property.Name, receiver.verifyPrefix(), property.GoName, args)
-				}
-				continue
-			}
-			if g.receiverPropertyIsUndifferentiated(receiver, property.Name) {
-				// A receiver built from the clock or from process
-				// randomness, or a property read relative to the moment
-				// of the call: the two processes hold different inputs,
-				// so equality is not a property of the binding. The
-				// declaration still has a call plan of its own, and for
-				// some of these the differential was the only thing that
-				// called it, so the row moves to the liveness test,
-				// which carries no Swift expectation. See
-				// nondeterministic.go.
-				if property.ValueResult == "" {
-					seen := make(map[string]bool)
-					for row := 0; row < g.receiverSampleRows(receiver); row++ {
-						args := g.receiverPropertyGoArgs(receiver, row)
-						if seen[args] {
-							// Same arguments, same call: see the
-							// static walk above.
-							continue
-						}
-						seen[args] = true
-						name := receiver.caseName(property.Name)
-						if args != "" {
-							name = fmt.Sprintf("%s/%d", name, row)
-						}
-						fmt.Fprintf(&livenessCases, "\t\t{ Name: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n",
-							name, receiver.verifyPrefix(), property.GoName, args)
+				if property.queryItems {
+					// See the helper site: this row is not armed.
+					if arm.arm != "" {
+						continue
 					}
+					fmt.Fprintf(&b, "\t\t{Name: %q, Swift: %q, Go: func() string {return %s%s()}},\n", arm.caseName(property.Name)+".count", arm.TypeName+"()."+property.Name+".map { String($0.count) } ?? \"nil\"", arm.verifyPrefix(), property.GoName)
+					continue
 				}
-				continue
-			}
-			if property.ValueResult != "" {
-				// One row per scalar witness of the answered value:
-				// Swift's own value.prop.witness against Go's read
-				// of the same through the owned value.
-				for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
-					for row := 0; row < g.receiverSampleRows(receiver); row++ {
-						args := g.receiverPropertyGoArgs(receiver, row)
-						recvExpr := g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row))
-						fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", receiver.caseName(property.Name)+"."+witness.Name, ownedPropertySwiftExpr(receiver, property, witness, recvExpr), ownedPropertyVerifyName(receiver, property, witness), args)
+				if property.Name == "hashValue" {
+					// A hashValue is seeded per process, so it cannot go in
+					// TestDifferential, where Swift's answer is expected to
+					// equal Go's. It goes to TestHashIntoDifferential, which
+					// asserts agreement only when both processes were started
+					// with SWIFT_DETERMINISTIC_HASHING and asserts
+					// disagreement otherwise. A throwing initializer renders
+					// "ok:" and "threw" on the Swift side alone here, which
+					// no hash row matches, so those stay out rather than
+					// compare two encodings.
+					if arm.InitThrows {
+						continue
 					}
+					// A arm built from the clock or from process
+					// randomness is a different value in each process, so
+					// its hash must differ however the Hasher was seeded.
+					target := &hashCases
+					if g.receiverIsProcessLocal(arm) {
+						target = &nondetHashCases
+					}
+					for row := 0; row < g.receiverSampleRows(arm); row++ {
+						args := g.receiverPropertyGoArgs(arm, row)
+						fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", fmt.Sprintf("%s/%d", arm.caseName(property.Name), row), g.receiverSwiftExpr(arm, g.receiverSwiftArgs(arm, row))+"."+property.Name, arm.verifyPrefix(), property.GoName, args)
+					}
+					continue
 				}
-				continue
-			}
-			isFailable := receiver.differentialInitializer().Failable
-			for row := 0; row < g.receiverSampleRows(receiver); row++ {
-				args := g.receiverPropertyGoArgs(receiver, row)
-				swiftExpr := propertySwiftAccess(g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)), property)
-				if receiver.InitThrows {
-					swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
-				} else if isFailable {
-					swiftExpr = "{ () -> String in if let v = " + g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, row)) + " { return \"\\(v." + property.Name + ")\" } else { return \"nil\" } }()"
+				if g.receiverPropertyIsUndifferentiated(arm, property.Name) {
+					// A arm built from the clock or from process
+					// randomness, or a property read relative to the moment
+					// of the call: the two processes hold different inputs,
+					// so equality is not a property of the binding. The
+					// declaration still has a call plan of its own, and for
+					// some of these the differential was the only thing that
+					// called it, so the row moves to the liveness test,
+					// which carries no Swift expectation. See
+					// nondeterministic.go.
+					if property.ValueResult == "" {
+						seen := make(map[string]bool)
+						for row := 0; row < g.receiverSampleRows(arm); row++ {
+							args := g.receiverPropertyGoArgs(arm, row)
+							if seen[args] {
+								// Same arguments, same call: see the
+								// static walk above.
+								continue
+							}
+							seen[args] = true
+							name := arm.caseName(property.Name)
+							if args != "" {
+								name = fmt.Sprintf("%s/%d", name, row)
+							}
+							fmt.Fprintf(&livenessCases, "\t\t{ Name: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n",
+								name, arm.verifyPrefix(), property.GoName, args)
+						}
+					}
+					continue
 				}
-				fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", receiver.caseName(property.Name), swiftExpr, receiver.verifyPrefix(), property.GoName, args)
+				if property.ValueResult != "" {
+					// One row per scalar witness of the answered value:
+					// Swift's own value.prop.witness against Go's read
+					// of the same through the owned value.
+					for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
+						for row := 0; row < g.receiverSampleRows(arm); row++ {
+							args := g.receiverPropertyGoArgs(arm, row)
+							recvExpr := g.receiverSwiftExpr(arm, g.receiverSwiftArgs(arm, row))
+							fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return %s(%s) } },\n", arm.caseName(property.Name)+"."+witness.Name, ownedPropertySwiftExpr(arm, property, witness, recvExpr), ownedPropertyVerifyName(arm, property, witness), args)
+						}
+					}
+					continue
+				}
+				isFailable := arm.differentialInitializer().Failable
+				for row := 0; row < g.receiverSampleRows(arm); row++ {
+					args := g.receiverPropertyGoArgs(arm, row)
+					swiftExpr := propertySwiftAccess(g.receiverSwiftExpr(arm, g.receiverSwiftArgs(arm, row)), property)
+					if arm.InitThrows {
+						swiftExpr = "{ () -> String in do { let r = try " + swiftExpr + "; return \"ok:\\(r)\" } catch { return \"threw\" } }()"
+					} else if isFailable {
+						swiftExpr = "{ () -> String in if let v = " + g.receiverSwiftExpr(arm, g.receiverSwiftArgs(arm, row)) + " { return \"\\(v." + property.Name + ")\" } else { return \"nil\" } }()"
+					}
+					fmt.Fprintf(&b, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", arm.caseName(property.Name), swiftExpr, arm.verifyPrefix(), property.GoName, args)
+				}
 			}
 		}
 	}
@@ -631,84 +692,90 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		if receiver.foundationData {
 			continue
 		}
-		for _, method := range receiver.Methods {
-			if valueChainUndifferentiated(method) {
-				continue
-			}
-			fmt.Fprintf(&b, "\nfunc verify%s%s(", receiver.GoName, method.GoName)
-			first := true
-			for i, typ := range receiver.InitParams {
-				if !first {
-					b.WriteString(", ")
+		// Once per constructor: a method reads the receiver the
+		// initializer built, so an overload that answers a component
+		// of a file URL answers a constant until the string arm runs
+		// it too. See differentialArms.
+		for _, receiver := range differentialArms(receiver) {
+			for _, method := range receiver.Methods {
+				if valueChainUndifferentiated(method) {
+					continue
 				}
-				first = false
-				fmt.Fprintf(&b, "init%d %s", i, typ)
-			}
-			for i, typ := range method.Params {
-				if !first {
-					b.WriteString(", ")
+				fmt.Fprintf(&b, "\nfunc verify%s%s%s(", receiver.GoName, receiver.arm, method.GoName)
+				first := true
+				for i, typ := range receiver.InitParams {
+					if !first {
+						b.WriteString(", ")
+					}
+					first = false
+					fmt.Fprintf(&b, "init%d %s", i, typ)
 				}
-				first = false
-				fmt.Fprintf(&b, "method%d %s", i, typ)
-			}
-			b.WriteString(") string {\n")
-			fmt.Fprintf(&b, "\tv, err := lib.%s(", receiver.primaryConstructor())
-			for i := range receiver.InitParams {
-				if i > 0 {
-					b.WriteString(", ")
+				for i, typ := range method.Params {
+					if !first {
+						b.WriteString(", ")
+					}
+					first = false
+					fmt.Fprintf(&b, "method%d %s", i, typ)
 				}
-				fmt.Fprintf(&b, "init%d", i)
-			}
-			if receiver.InitThrows {
-				// The constructor's throw is "threw" and
-				// nothing else is; there is no receiver to
-				// close on that path.
-				b.WriteString(")\n\tif err != nil {\n")
-				b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
-				b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
-				b.WriteString("\t\treturn \"threw\"\n\t}\n")
-			} else {
+				b.WriteString(") string {\n")
+				fmt.Fprintf(&b, "\tv, err := lib.%s(", receiver.primaryConstructor())
+				for i := range receiver.InitParams {
+					if i > 0 {
+						b.WriteString(", ")
+					}
+					fmt.Fprintf(&b, "init%d", i)
+				}
+				if receiver.InitThrows {
+					// The constructor's throw is "threw" and
+					// nothing else is; there is no receiver to
+					// close on that path.
+					b.WriteString(")\n\tif err != nil {\n")
+					b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
+					b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
+					b.WriteString("\t\treturn \"threw\"\n\t}\n")
+				} else {
+					b.WriteString(")\n\tif err != nil { panic(err) }\n")
+				}
+				emitCloseValueArgs(&b, receiver, receiver.InitParams, "init")
+				if receiver.differentialInitializer().Failable {
+					b.WriteString("\tif v == nil { return \"nil\" }\n")
+				}
+				if voidMethod(method) {
+					emitVoidVerifyTail(&b, g.voidWitnesses(receiver.Properties), method, receiver.InitThrows)
+					continue
+				}
+				fmt.Fprintf(&b, "\tgot, err := v.%s(", method.GoName)
+				first = true
+				if method.Async {
+					b.WriteString("context.Background()")
+					first = false
+				}
+				for i := range method.Params {
+					if !first {
+						b.WriteString(", ")
+					}
+					first = false
+					fmt.Fprintf(&b, "method%d", i)
+				}
+				if method.Throws || receiver.InitThrows {
+					// A Swift throw is "threw" and nothing else is:
+					// a handle or plan failure is a generator bug
+					// and panics, so a binding that never runs
+					// cannot agree with a Swift expression that
+					// threw. The receiver is closed on both paths.
+					b.WriteString(")\n\tif err != nil {\n")
+					b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
+					b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
+					b.WriteString("\t\tif err := v.Close(); err != nil { panic(err) }\n")
+					b.WriteString("\t\treturn \"threw\"\n\t}\n")
+					b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+					fmt.Fprintf(&b, "\treturn \"ok:\" + %s\n}\n", verifyRender(method.Result))
+					continue
+				}
 				b.WriteString(")\n\tif err != nil { panic(err) }\n")
-			}
-			emitCloseValueArgs(&b, receiver, receiver.InitParams, "init")
-			if ins := receiver.initializers(); len(ins) > 0 && ins[0].Failable {
-				b.WriteString("\tif v == nil { return \"nil\" }\n")
-			}
-			if voidMethod(method) {
-				emitVoidVerifyTail(&b, g.voidWitnesses(receiver.Properties), method, receiver.InitThrows)
-				continue
-			}
-			fmt.Fprintf(&b, "\tgot, err := v.%s(", method.GoName)
-			first = true
-			if method.Async {
-				b.WriteString("context.Background()")
-				first = false
-			}
-			for i := range method.Params {
-				if !first {
-					b.WriteString(", ")
-				}
-				first = false
-				fmt.Fprintf(&b, "method%d", i)
-			}
-			if method.Throws || receiver.InitThrows {
-				// A Swift throw is "threw" and nothing else is:
-				// a handle or plan failure is a generator bug
-				// and panics, so a binding that never runs
-				// cannot agree with a Swift expression that
-				// threw. The receiver is closed on both paths.
-				b.WriteString(")\n\tif err != nil {\n")
-				b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
-				b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
-				b.WriteString("\t\tif err := v.Close(); err != nil { panic(err) }\n")
-				b.WriteString("\t\treturn \"threw\"\n\t}\n")
 				b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-				fmt.Fprintf(&b, "\treturn \"ok:\" + %s\n}\n", verifyRender(method.Result))
-				continue
+				fmt.Fprintf(&b, "\treturn %s\n}\n", verifyRender(method.Result))
 			}
-			b.WriteString(")\n\tif err != nil { panic(err) }\n")
-			b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-			fmt.Fprintf(&b, "\treturn %s\n}\n", verifyRender(method.Result))
 		}
 	}
 	// The lifetime suites below are selected by CAPABILITY, not by fixture
@@ -1034,8 +1101,7 @@ func emitUndifferentiatedLiveness(b *bytes.Buffer, cases string) {
 // let and both answer "nil"; with neither, the expression is the plain
 // member chain the non-optional rows have always compared.
 func ownedPropertySwiftExpr(receiver ReceiverBinding, property, witness PropertyBinding, recvExpr string) string {
-	ins := receiver.initializers()
-	failable := len(ins) > 0 && ins[0].Failable
+	failable := receiver.differentialInitializer().Failable
 	chain := recvExpr
 	if failable {
 		chain = "v"
@@ -1099,4 +1165,34 @@ func boundUsesString(bound []Binding) bool {
 		}
 	}
 	return false
+}
+
+// failableMethodSwiftExpr spells one differential row for a member called on a
+// receiver whose initializer can answer .none. recv is the constructor call,
+// args the member's own Swift arguments.
+//
+// The absent receiver renders "nil", which is what the generated Go helper
+// returns on the same row. A throwing member keeps the "ok:<value>" and
+// "threw" spelling every other throwing row uses, so the two sides compare the
+// same alphabet.
+func failableMethodSwiftExpr(recv string, receiver ReceiverBinding, method MethodBinding, args string) string {
+	bind := "guard let v = " + recv + " else { return \"nil\" }"
+	if receiver.InitThrows {
+		bind = "guard let v = try " + recv + " else { return \"nil\" }"
+	}
+	call := "v." + method.SwiftName + "(" + args + ")"
+	if method.Async {
+		call = "await " + call
+	}
+	throws := method.Throws || receiver.InitThrows
+	body := "return \"\\(" + call + ")\""
+	if throws {
+		body = "do { " + bind + "; let r = try " + call + "; return \"ok:\\(r)\" } catch { return \"threw\" }"
+	} else {
+		body = bind + "; " + body
+	}
+	if method.Async {
+		return "await { () async -> String in " + body + " }()"
+	}
+	return "{ () -> String in " + body + " }()"
 }
