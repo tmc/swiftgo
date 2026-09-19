@@ -237,8 +237,9 @@ that is the next slice, and it is not this one.
 
 ### What it cost
 
-`foundation.gen_test.go` went from 27209 to 59942 lines and from 3710 to 7558
-cases; the oracle program went from about 3900 prints to 8183. Compiling it
+`example/localefacts/internal/foundation/foundation.gen_test.go` went from
+27209 to 59942 lines and from 3710 to 7558 cases; the oracle program went from
+about 3900 prints to 8183. Compiling it
 cold is the whole added wall time: `TestDifferential` alone took 325s on the
 first run and 1.2s on the next, because `oracleBinary` caches the result under
 `os.TempDir()` keyed on the SHA-256 of the program text. The package already
@@ -248,7 +249,8 @@ compile once and stays inside that.
 ### The mutation that settles it
 
 Insert `return OptionalString{}, nil` at the top of `func (v *URL) Host()` in
-the generated `foundation.gen.go` -- host is always absent -- and run
+the generated `example/localefacts/internal/foundation/foundation.gen.go` --
+host is always absent -- and run
 `TestDifferential` on a scratch copy of the package. Measured 2026-09-19:
 
 - **unarmed**: output byte-identical to the unmutated run but for the package
