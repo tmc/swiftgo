@@ -54,7 +54,15 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// 435 -> 436: SwiftUI.ext:DropOperation.Set.description.getter, whose
 	// symbol $s7SwiftUI13DropOperationO3SetV11descriptionSSvg the receiver
 	// chain binds as of 7473db18. No accepted declaration is lost.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 436)
+	// 436 -> 437: SwiftUI.ext:DragDropPreviewsFormation.description.getter,
+	// whose symbol is $s7SwiftUI25DragDropPreviewsFormationV11descriptionSSvg.
+	// dc5d9e50 admits it by no longer refusing a getter the receiver chain
+	// has already emitted, which is the same shape as the entry above.
+	// Measured, not inferred: the accepted identities were dumped at
+	// 7473db18 and at HEAD against one live SDK and diffed in both
+	// directions -- one gained, none lost -- and git bisect over the 65
+	// revisions between them names dc5d9e50 as the first that admits it.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 437)
 
 	type row struct {
 		reason string
@@ -150,14 +158,13 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// generating SwiftUI at b379deed and at each later commit that touches
 	// the census source set and diffing the accepted identities.
 	wantFamilies := map[string]int{
-		"Swift callback":                 3,
-		"accessor coroutine":             5,
-		"actor isolation":                360,
-		"async call convention":          7,
-		"deinitializer":                  15,
-		"emit-into-client linkage":       590,
-		"extension initializer mangling": 5,
-		"extension receiver wrapper":     9,
+		"Swift callback":             3,
+		"accessor coroutine":         5,
+		"actor isolation":            360,
+		"async call convention":      7,
+		"deinitializer":              15,
+		"emit-into-client linkage":   590,
+		"extension receiver wrapper": 17,
 		// 560 -> 562: 2 SwiftUI failable inits on foreign module extensions now visible.
 		"extension target in foreign module": 570,
 		// The declaration scan no longer reads a declaration out of an
@@ -196,7 +203,7 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		"nested extension":                  21,
 		"nested receiver kind":              8,
 		"non-final class metatype dispatch": 3,
-		"parameter type lowering":           60,
+		"parameter type lowering":           64,
 		"protocol witness dispatch":         25,
 		"receiver inheritance":              3,
 		"receiver initializer selection":    158,
@@ -251,8 +258,8 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// numbers, and "top-level kind is not a function" takes all 97
 		// (679 -> 776). Refused stays 5732 and the families still sum
 		// to it, so nothing landed outside the histogram.
-		"top-level kind is not a function":  776,
-		"unmeasured standard type lowering": 20,
+		"top-level kind is not a function":  777,
+		"unmeasured standard type lowering": 11,
 		"unnamed declaration":               1,
 		"unsupported scalar or vector type": 13,
 		// The static surface (docs/specs/static-surface-by-metadata-2026-09-02.md):
@@ -282,6 +289,35 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// (17 -> 29), macOS unavailable (199 -> 203), receiver parent kind
 		// (38 -> 41) and actor isolation (390 -> 392). The families sum to
 		// +25, which is the refused delta 5734 -> 5759 with no residue.
+		//
+		// fb15a4d4 -> HEAD, measured by dumping identity/family/reason
+		// for every refusal at both commits and diffing as a multiset --
+		// 14 rows leave, 13 arrive, and the missing one is the single
+		// acceptance 436 -> 437 above. Two commits, no residue:
+		//
+		// 2419361c reports the derived blocker where "unmeasured:
+		// property; no accessor symbol is mangled or called" used to
+		// stand, so 9 leave unmeasured standard type lowering (20 -> 11).
+		// One of the nine is the getter dc5d9e50 accepts. Of the other
+		// eight, _defaultSwiftUIActivityEnvironmentLoggingEnabled.getter
+		// is a module-level var and lands in top-level kind is not a
+		// function (776 -> 777); the seven remaining are extension
+		// members of DragSession.ID, DragSession.Phase, DropProposal,
+		// DropSession.ID, DropSession.Phase, DropSession and KeyPress,
+		// and land in extension receiver wrapper.
+		//
+		// e1e1ae7e names the parameter refusal an extension initializer
+		// hits instead of the mangler default, emptying extension
+		// initializer mangling (5 -> 0): AttributedTextSelection.init()
+		// takes no parameter and falls through to extension receiver
+		// wrapper, making that family 9 -> 17, and the other four --
+		// three AttributedTextSelection.init overloads and
+		// DropProposal.init(withinApplication:outsideApplication:) --
+		// name a parameter type and land in parameter type lowering
+		// (60 -> 64).
+		//
+		// The families sum to -1, which is the refused delta 5616 ->
+		// 5615, so nothing landed outside the histogram.
 		"parent not client-visible": 16,
 		"Go identifier spelling":    105,
 		"Go name clash":             2,
@@ -294,10 +330,17 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	}
 	// Census hygiene: the 97 nested nominals that joined the family are
 	// 82 structs (636 -> 718) and 15 enums (28 -> 43); no class.
+	//
+	// The var is the one row 2419361c moved into this family above:
+	// _defaultSwiftUIActivityEnvironmentLoggingEnabled.getter, a
+	// module-level var whose derived blocker is that a property is not
+	// callable as a top-level function. It is the first non-nominal in
+	// the family, which is why the kind appears here at all.
 	wantNotFunctionKinds := map[string]int{
 		"class":  15,
 		"enum":   43,
 		"struct": 718,
+		"var":    1,
 	}
 	if got := kinds["top-level kind is not a function"]; !reflect.DeepEqual(got, wantNotFunctionKinds) {
 		t.Fatalf("not-a-function declaration kinds = %#v, want %#v", got, wantNotFunctionKinds)
@@ -386,7 +429,16 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "parent not client-visible", true
 	}
 	switch reason {
-	case "not a function; only functions are bound":
+	case "not a function; only functions are bound",
+		// 2419361c reports the derived blocker where the generic
+		// "unmeasured: property" default used to stand, so a module
+		// level var now says why it is not callable instead. It is the
+		// same family as the line above and for the same reason: the
+		// declaration is a top-level kind that is not a function.
+		// refuse.go:821 spells out that no receiver question arises,
+		// which is what makes this a call-shape answer rather than a
+		// property one.
+		"property is not callable as a top-level function":
 		return "top-level kind is not a function", true
 	case "unsupported property type":
 		return "receiver property type lowering", true
