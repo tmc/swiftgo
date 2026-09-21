@@ -235,6 +235,29 @@ The remaining 19 appear in no case at all, and arming did not touch them:
 `RemoveAllCachedResourceValues`. They are the mutating and value-chain shapes;
 that is the next slice, and it is not this one.
 
+CORRECTED 2026-09-21. "Appear in no case at all" is true of the generated
+differential and false of the repository, and the two sentences above read
+together imply the second. Measured by running each gate and reading its own
+output rather than the suite's exit code: 17 of the 19 are compared against an
+oracle that can disagree -- Swift on this host, `path/filepath`, or the
+filesystem -- and six carry a mutation arm measured to kill. `URL.Append` and
+`URL.Appending`, the pair taking `[]*URLQueryItem`, are the only URL members
+with no caller in any test here.
+
+The covering gates are `pathcomposition_gate_darwin_test.go` and
+`removeall_cached_resource_values_darwin_test.go` in localefacts, and
+`urlchain_oracle`, `foundationurl_mutating_direct`,
+`foundationurlresourcevalues_teeth` and `foundationurlresourcekey_single_teeth`
+in `swiftgen/`. The last four are behind `-tags swiftgenmutation`, which a
+default `go test` does not build, so a default run exercises two of the six.
+
+So arming the value-result half buys uniformity, not coverage: it moves seven
+members from bespoke gates into the differential. That is worth doing and it is
+not worth 19 members. `TestURLDifferentialMemberCoverage`
+(`swiftgen/url_differential_coverage_darwin_test.go`) derives 55/36/19 from the
+tree with `go/ast` and carries the per-member table, so this paragraph is
+checkable rather than remembered.
+
 They are excluded by one predicate with two disjuncts.
 `valueChainUndifferentiated` (`swiftgen/valuechain.go:1086`) is
 `method.Mutating || method.ValueResult != ""`, and the method-case loop in
