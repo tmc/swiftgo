@@ -47,9 +47,9 @@ The second blockers the counterfactual names are concentrated, not scattered:
 Adding the first-blocker histogram's 28 FormatStyle/ParseStrategy rows, very
 nearly the whole remaining addressable URL surface is those two nested types.
 
-The decider is `swiftgen/refuse.go:277`, and its comment states the rule: a
-type reachable only through extensions is not wrapped, because the type's own
-body is what supplies the initializer a wrapper owns storage with.
+CORRECTED: `swiftgen/refuse.go:277` was named here as "the decider". Measured
+four ways, it is the middle of three gates in series and is the live reason for
+these rows in no arm at HEAD; see `formatstyle-three-gates-2026-09-21.md`.
 
 ## This is not the lever CLAUDE.md measured dead
 

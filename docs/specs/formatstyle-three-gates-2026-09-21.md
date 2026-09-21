@@ -1,0 +1,122 @@
+# URL.FormatStyle is three gates in series, and the third is the one
+
+2026-09-21, session FCF3C337. A four-arm lift-and-diff at HEAD c55fbbfe, run in
+a throwaway worktree. Predictions were written before the arms were run, and two
+of mine were refuted by them; both refutations are kept below.
+
+## The arms
+
+Two gates were lifted independently and together, each env-gated so one binary
+serves every arm. Scored with the URL-family census
+(`urlFamilyDecl`, the authoritative scoping rule), diffing accepted identities
+in both directions and the reason histogram.
+
+- **param**: `receiverParamWhy` (`swiftgen/bind_receiver.go:1460`) admits the two
+  `URL.FormatStyle` option enums as receiver initializer parameters.
+- **dot**: the extension-nominal dot gate
+  (`swiftinterface/swiftinterface.go:1680`).
+
+| arm | accepted | receivers | FormatStyle wrapper | gained | lost |
+| --- | --- | --- | --- | --- | --- |
+| baseline | 96 | 37 | no | -- | -- |
+| param | **98** | 38 | **yes** | init, hashValue.getter | `[]` |
+| dot | 96 | 40 | no | `[]` | `[]` |
+| param + dot | **98** | 41 | yes | init, hashValue.getter | `[]` |
+
+## What the arms establish
+
+**The parameter gate is real, liftable, and worth one row of real API.** It is
+the only arm that moves acceptance. It builds the wrapper that three previous
+records said could not be built. Its yield is the designated initializer plus
+`hashValue.getter`, and `hashValue` is boilerplate under the family's own
+exclusion, so the real-API delta is 1.
+
+**The dot gate is worth zero even with the wrapper built.** It adds three
+receivers and no identities, in the joint arm as in isolation. This reproduces
+CLAUDE.md's 767 -> 767 for the same gate and extends it: the earlier measurement
+could be read as "zero because nothing downstream was ready", and the joint arm
+closes that reading.
+
+**REFUTED, mine, 2026-09-21: "the two levers mask each other."** I wrote that
+lifting either alone drops the rows onto the other. The joint arm is exactly the
+param arm -- 98, same two identities. They are in series, not in a mutual mask.
+
+**REFUTED, mine: `refuse.go:277` is the decider for the remaining surface.**
+`docs/specs/url-family-remaining-2026-09-21.md` says so at its line 50. Its
+table above that is correctly labelled "second blocker" and is not the error;
+the sentence naming a single decider is. Measured, `refuse.go:277` is neither
+end of the series: at HEAD the eight rows are refused earlier, at the dot gate,
+and once both gates are lifted they are refused later, at the method shape.
+It speaks only in the middle arm. I had also carried the no-wrapper string in
+my own reasoning as if it were those rows' live reason, which it is not -- they
+carry 8 x "extension target is missing or ambiguous" and 2 x "extension has
+conformance" at HEAD.
+
+## The third gate, which no previous record saw
+
+The eight rows change reason at every layer, which is what makes the series
+visible:
+
+| arms | what the eight rows report |
+| --- | --- |
+| baseline | extension target is missing or ambiguous |
+| dot | member of extension URL.FormatStyle; no receiver wrapper is built |
+| dot + param | method of extension URL.FormatStyle is ambiguous or unsupported |
+
+Only the joint arm reaches the third. Named, the eight are one shape:
+
+    ext:URL.FormatStyle.scheme:   =...ComponentDisplayOption#false -> URL.FormatStyle
+    ext:URL.FormatStyle.user:     ...
+    ext:URL.FormatStyle.password: ...
+    ext:URL.FormatStyle.host:     =...HostDisplayOption#false      -> URL.FormatStyle
+    ext:URL.FormatStyle.port, .path, .query, .fragment
+
+Eight builder methods, each taking one option enum and returning Self. So the
+whole addressable FormatStyle surface is one mechanism on two axes: lower the
+option enums, as a parameter and as a value result of the receiver's own type.
+The value-result axis is the shape `valueChainUndifferentiated`
+(`swiftgen/valuechain.go:1086`) already names, and the parameter axis is the arm
+measured here.
+
+CLAUDE.md's standing warning applies to that third label directly: "method of
+extension URL is ambiguous" is one of the two strings it records as describing
+the cause of close to none of the rows that carry it. Do not size the remaining
+work off it; `receiverRefusalKind` never asks about parameters.
+
+## Two defects the lift walked into, both latent at HEAD
+
+Neither is caused by the lift; the lift made them reachable.
+
+- `exportedName` (`swiftgen/plan.go:158`) indexes `r[0]` without a length check
+  and panics on "". It is reached from `receiverConstructorGoNames`
+  (`bind_receiver.go:588`) via `receiverGoType`, which answers "" for any type it
+  does not lower. Unreachable today only because no admitted parameter lowers to
+  "".
+- `receiverSampleSwift` (`swiftgen/sample.go:60`) panics in its default case
+  while its own doc comment says "the default is unreachable, and it is `0`
+  rather than a panic because a generator that crashed on an unexpected type
+  would be worse than one whose differential disagrees." The comment describes
+  code that is not there. Prose is not gated here.
+
+An unscoped version of the param lift -- admitting any module nominal -- panics
+the sample path on `*LocaleComponents`, so the parameter gate is load-bearing
+well beyond this family. That is a separate measurement and is not sized here.
+
+## What a real lift would have to carry
+
+The arm above is a measurement, not a candidate patch. It stubs both sample
+sides, and the Go stub is where the remaining difficulty is visible: the Go
+construction of an option is fallible --
+`lib.URLFormatStyleComponentDisplayOptionAlways()` returns `(*T, error)` -- and
+the sample grammar has no room for an error. A shippable lowering needs a
+sample representation for an owned-value parameter, not only an admission.
+
+## The falsifier
+
+If the two option enums are lowered on both axes and the eight builder methods
+still do not appear in `accepted_identities`, the third gate is not the method
+shape and this record is wrong. Score with
+`go run ./cmd/sdkcensus -only Foundation -family URL`, diff identities in both
+directions and the reason histogram, and keep the vacuity and over-binding
+guards: a lift with zero acceptance delta and zero reason delta has not been
+shown to have been applied.
