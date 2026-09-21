@@ -318,6 +318,20 @@ the readings.
 - An aggregate that proves nothing per entry is this project's most common bug:
   a gate has shipped green while checking that a name is present rather than
   that the sentence beside it is true. Check contents, not containers.
+- A gate written into a generated child package is invisible to the parent's
+  `-run`. Seven ownership gates here live at column 0 inside a Go raw-string
+  const -- `urlQueryMethodsBalanceGate`
+  (`swiftgen/urlquerymethods_darwin_test.go:125`) holds
+  `TestURLQueryMethodsOwnership` at its line 134 -- and are written out as
+  `zz_*_test.go` for a parent test to run with a `-run` of its own. `go test
+  ./swiftgen/ -list` cannot see them, so
+  `-run '^TestURLQueryMethodsOwnership$'` prints
+  `ok ... [no tests to run]` and exits 0. The weaker form of the same trap:
+  a non-verbose parent run cannot distinguish a child gate that passed from
+  one that never ran, because the child's output is swallowed either way.
+  Judge these by grepping the child's own line -- the eight-window floor it
+  prints -- out of a `-v` run, not by the suite's exit code. Measured
+  2026-09-19 against all seven.
 
 ## A footprint gate measures the host unless it measures a floor
 
