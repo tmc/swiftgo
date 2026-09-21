@@ -210,7 +210,17 @@ func TestInitializerCensus(t *testing.T) {
 			// an init-less one, so 25 Foundation getters that stopped at
 			// the accessor now bind. The delta is entirely KindVar; no
 			// initializer moved, and population is unchanged at 169.
-			total: 6736, accepted: 767, refused: 5969, population: 169,
+			// 767/5969 -> 782/5954: hashIntoMethodBinding now supplies
+			// TypeKinds, so hash(into:) on a NESTED nominal mangles
+			// instead of being dropped by the err != nil arm of its own
+			// Probe guard. All 15 are Foundation nested types --
+			// Locale.Collation, URL.Template.VariableName and so on.
+			// Measured independently by an all-framework symbol dump
+			// that gained the same 15 Foundation rows, and no already-
+			// accepted symbol changed. No initializer moved; population
+			// is unchanged at 169. See
+			// docs/specs/receiverpath-typekinds-2026-09-21.md.
+			total: 6736, accepted: 782, refused: 5954, population: 169,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

@@ -71,6 +71,9 @@ func (g *Generator) asyncMethodBinding(d *swiftinterface.Decl, gr *receiverGroup
 		Result:        d.Results[0],
 		Async:         true,
 		Throws:        d.IsThrows,
+		// Reached from methodBinding with the same typeName, so it sees
+		// the same nested receivers -- see the note on the literal there.
+		TypeKinds: g.manglingTypeKinds(gr.manglingModule, typeName, append(append([]string{}, swiftParamTypes(d.Params)...), d.Results[0])),
 	})
 	if err != nil || g.Probe(symbol) != nil {
 		return MethodBinding{}, false
