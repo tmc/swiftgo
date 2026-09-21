@@ -53,9 +53,11 @@ import (
 //	Append                                  NOTHING
 //	Appending                               NOTHING
 //
-// Five of those seven gates are behind -tags swiftgenmutation, which a default
-// go test does not build, so a default run exercises two of them. The tag is
-// the project's documented second suite (README), not a disabled one.
+// Those nineteen rows name six gates. Four -- urlchain oracle,
+// mutating-direct, resourcevalues teeth and resourcekey single teeth -- are
+// behind -tags swiftgenmutation, which a default go test does not build; the
+// two in example/localefacts are the only ones a default run exercises. The
+// tag is the project's documented second suite (README), not a disabled one.
 //
 // So "the differential does not compare these" is not "these are untested".
 // Seventeen of the nineteen are compared against an oracle that can disagree
