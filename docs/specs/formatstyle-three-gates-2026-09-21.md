@@ -74,14 +74,32 @@ Only the joint arm reaches the third. Named, the eight are one shape:
 Eight builder methods, each taking one option enum and returning Self. So the
 whole addressable FormatStyle surface is one mechanism on two axes: lower the
 option enums, as a parameter and as a value result of the receiver's own type.
-The value-result axis is the shape `valueChainUndifferentiated`
-(`swiftgen/valuechain.go:1086`) already names, and the parameter axis is the arm
-measured here.
+CORRECTED same day: this named `valueChainUndifferentiated`
+(`swiftgen/valuechain.go:1086`) as the value-result axis. It is referenced only
+at `emit_verify.go:429` and `:731` -- it gates differential emission, never
+binding acceptance, so it cannot move a census identity by construction. A lift
+of it measured 0 identities, as it must. The parameter axis is the arm measured
+here; the value-result axis has no located decider yet.
 
-CLAUDE.md's standing warning applies to that third label directly: "method of
-extension URL is ambiguous" is one of the two strings it records as describing
-the cause of close to none of the rows that carry it. Do not size the remaining
-work off it; `receiverRefusalKind` never asks about parameters.
+That third label is not a gate, and this matters for anyone reading the table
+above as a lead. `refuse.go:279` is the fall-through default of the refusal
+EXPLAINER: `extensionMethodRefusal` has already been told the row failed and is
+only choosing a string, and 279 is what it says when no earlier case matched.
+So "method of extension URL.FormatStyle is ambiguous or unsupported" records
+that the explainer ran out of cases, not that a decision was taken there. The
+decision is upstream and is still unlocated.
+
+CLAUDE.md's standing warning says the same thing from the other side: "method
+of extension URL is ambiguous" is one of the two strings it records as
+describing the cause of close to none of the rows that carry it, because
+`receiverRefusalKind` never asks about parameters. Do not size work off it.
+
+What would locate it: there is no method-side equivalent of
+`receiverInitTrace`, which covers initializers only. A method-side trace on the
+member bind path, reporting the step that dropped each of the eight, is the
+instrument this needs. `receiverInitTrace`'s own doc says why to watch the code
+rather than replay its filters -- replaying has twice produced a number that no
+longer matched the pass it claimed to describe.
 
 ## Two defects the lift walked into, both latent at HEAD
 
