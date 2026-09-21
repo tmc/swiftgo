@@ -76,16 +76,16 @@ non-failable designated initializer:
                 user: ComponentDisplayOption = .never, ...)
 
 All eight of its parameters are `URL.FormatStyle.ComponentDisplayOption` or
-`URL.FormatStyle.HostDisplayOption`. CORRECTED TWICE -- this section first read
-their 11 accepted identities as "the init's parameter lowering is not the
-blocker", then called both types "bound RECEIVERS, six methods each". Measured
-2026-09-21: they are not receivers. The default-policy generator builds 37, and
-the URL-family ones are URL, URLComponents, URLError.Code, URLQueryItem,
-URLResourceValues and URL.Template.VariableName -- neither option type. The 11
-identities are static property getters (`.always`, `.never`,
-`.omitIfHTTPFamily`, `.description`, `.hashValue`) plus one static factory. So
-nothing constructs either option type from Go, and the initializer's eight
-parameters have no value a caller could supply.
+`URL.FormatStyle.HostDisplayOption`. CORRECTED THREE TIMES; see
+`docs/specs/formatstyle-wrapper-chain-2026-09-21.md`. This section read the
+option types' 11 accepted identities as proof the init was unblocked, then
+called them "bound RECEIVERS, six methods each", then said nothing could
+construct them. Measured: they are not `receiverBindings` receivers (the
+default-policy generator builds 37 and neither is among them), but they ARE
+emitted as owned-value wrappers, and the seven static getters become seven Go
+constructors returning owned storage. A caller can hold one. Whether it can be
+passed is the open question, and `paramShapeOf` is where that is decided.
+Reading the emitted Go, not the gate, is what settled all three.
 
 Defaulted parameters are NOT the blocker, measured after this was written:
 `Param.Default` stores them and the generator emits explicit arguments

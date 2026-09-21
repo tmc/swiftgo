@@ -59,11 +59,24 @@ types is 11 **static property getters** (`.always`, `.never`,
 `.omitIfHTTPFamily`, `.description`, `.hashValue`) plus one static factory --
 no instance member and no initializer.
 
-So there is no Go value a caller could construct to pass. This is a dependency
-chain, not a lever: giving the option types a constructible representation comes
-before the wrapper, which comes before the initializer, which comes before the
-ten members. Sizing this slice as "build a wrapper for URL.FormatStyle" is
-sizing the third link of four.
+CORRECTED 2026-09-21, same day, by reading the emitted artifact instead of the
+gate: an earlier version of this section concluded "there is no Go value a
+caller could construct to pass," and that is false. Not being a
+`receiverBindings` receiver is not the same as having no Go representation. Both
+option types are emitted as owned-value wrappers -- `Close`, `Size`,
+`StorageBytes`, `Description`, `HashValue` -- and the seven static getters above
+are emitted as seven Go constructors that allocate a `ManagedValue`, call the
+accessor through the indirect-result register, and return owned storage
+(`URLFormatStyleComponentDisplayOptionAlways` and its six siblings). All seven
+are accepted under default policy, not only in the shipped opt-in config.
+
+So the value exists and a caller can hold one. What is unmeasured is whether it
+can be PASSED: `paramShapeOf` and `receiverParamType`
+(`swiftgen/bind_member.go:24-75`) admit scalars, String and Optionals and have
+no lowering for these, which is 670602E5's original kind finding. A precedent
+for admitting a struct pointer as a parameter already exists at
+`swiftgen/refuse.go:748-762`, which is how `URLResourceValues` is passed today.
+That is the next measurement, and it is a lever rather than a chain.
 
 ## The falsifier
 
