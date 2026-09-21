@@ -9,13 +9,13 @@ against `go run ./cmd/sdkcensus -only Foundation -family URL`.
 ## The standing numbers
 
     URL family: 220 declarations | 96 accepted | 124 refused
-      real API: 82 accepted of 169, excluding 51 boilerplate
+      real API: 82 accepted of 163, excluding 57 boilerplate
 
 `TestURLFamilyCensus` re-derives these live and they match
-`swiftgen/testdata/url-family.json` exactly, so the pin is current rather than
-stale. Note CLAUDE.md's standing warning that 96 is the default-policy number
-and the shipped package binds 99 through `failableinits`; this record quotes
-the default-policy number throughout because the census is what it measures.
+`swiftgen/testdata/url-family.json` exactly. AMENDED: the denominator read 169
+of 51 boilerplate when this was written; `a95030c3` widened that axis by six
+rows no Go caller can call, so it is 163 of 57 and the rate is 50.31%. The 82
+accepted did not move -- none of the six was ever bound. 96 is default policy.
 
 ## The extension-shape lever is worth two rows, and neither is API
 

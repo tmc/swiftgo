@@ -41,7 +41,7 @@ measurement records, not the living status.
 ### There are two URL numbers, and they answer different questions
 
 `swiftgen/testdata/url-family.json` measures the generator under **default
-policy**: 96 accepted, 82 of 169 real API. The shipped package measures higher
+policy**: 96 accepted, 82 of 163 real API. The shipped package measures higher
 because `example/localefacts/internal/foundation/swiftgen.json` opts five
 identities in through `failableinits`, three of them `Foundation.URL.init?`.
 `blockerGenerator` sets no `FailableInits`, so the pinned baseline never sees
