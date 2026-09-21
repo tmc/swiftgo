@@ -76,16 +76,16 @@ non-failable designated initializer:
                 user: ComponentDisplayOption = .never, ...)
 
 All eight of its parameters are `URL.FormatStyle.ComponentDisplayOption` or
-`URL.FormatStyle.HostDisplayOption`, and both are already bound RECEIVERS --
-six methods each, 11 accepted identities in the pinned baseline. CORRECTED
-2026-09-21: an earlier version of this section read that as "the init's
-parameter lowering is not the blocker". It does not follow. Bound as a receiver
-is not the same property as a measured lowering as a PARAMETER, and nothing in
-the generated package passes either type as one. That was my overreach.
-
-What is accepted in FormatStyle today is exactly the two option enums. The
-type itself -- its initializer, its ten builder methods, and `format()` -- is
-entirely unbound.
+`URL.FormatStyle.HostDisplayOption`. CORRECTED TWICE -- this section first read
+their 11 accepted identities as "the init's parameter lowering is not the
+blocker", then called both types "bound RECEIVERS, six methods each". Measured
+2026-09-21: they are not receivers. The default-policy generator builds 37, and
+the URL-family ones are URL, URLComponents, URLError.Code, URLQueryItem,
+URLResourceValues and URL.Template.VariableName -- neither option type. The 11
+identities are static property getters (`.always`, `.never`,
+`.omitIfHTTPFamily`, `.description`, `.hashValue`) plus one static factory. So
+nothing constructs either option type from Go, and the initializer's eight
+parameters have no value a caller could supply.
 
 Defaulted parameters are NOT the blocker, measured after this was written:
 `Param.Default` stores them and the generator emits explicit arguments
