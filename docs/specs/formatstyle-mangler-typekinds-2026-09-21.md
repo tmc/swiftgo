@@ -88,12 +88,12 @@ full swiftgen suite is identical on both sides of the change.
 
 ## The other three omitting sites are NOT cleared by this
 
-`asyncmember.go:63`, `bind.go:516`, `hasher.go:103` and `objcselector.go:142`
-also omit `TypeKinds`. They are named here as a population, not fixed and not
-vouched for: whether each only ever mangles a top-level nominal was not
-measured. A gate that pins "these four are allowed to omit it" without a
-per-entry reason would be this project's most common bug -- an aggregate that
-proves nothing per entry -- so none is written yet.
+CORRECTED: two of the four were the SAME bug. `methodBinding` dispatches to
+`hashIntoMethodBinding` and `asyncMethodBinding` by returning their result,
+handing each the same `typeName`, so they are early exits out of this call and
+not siblings of it. Both are now fixed; the hasher arm binds 28 nested-type
+`hash(into:)` rows across 9 frameworks. `bind.go:516` and `objcselector.go:142`
+are exempt per entry. See `receiverpath-typekinds-2026-09-21.md`.
 
 ## The falsifier
 
