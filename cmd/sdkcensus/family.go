@@ -56,6 +56,47 @@ var urlFamily = family{
 	},
 }
 
+// apiClass names why no Go caller would ever call a declaration, empty when
+// one might. It is deliberately broader than family.Boilerplate and answers a
+// different question: Boilerplate is the pinned set of protocol witnesses the
+// committed gate excludes from its denominator, while apiClass covers
+// everything a reader would skip when ranking work, bridging hooks included.
+//
+// The two are kept apart rather than merged because Boilerplate's size is
+// pinned in swiftgen/testdata/url-family.json and shared with the generator;
+// widening it moves a committed number, which is a decision and not a
+// refactor.
+//
+// The underscore rule carries the weight here. Foundation writes
+// _bridgeToObjectiveC, _forceBridgeFromObjectiveC,
+// _conditionallyBridgeFromObjectiveC, _unconditionallyBridgeFromObjectiveC,
+// _toCustomAnyHashable, _getObjectiveCType and _nsError onto its bridged
+// value types; all are runtime hooks, none is callable API. A name list would
+// rot as the SDK adds more, so the prefix is the rule and the two named cases
+// below are the exceptions the prefix does not reach.
+func apiClass(name, identity string, kind swiftinterface.DeclKind) string {
+	if strings.HasPrefix(name, "_") {
+		return "objc-bridging"
+	}
+	switch name {
+	case "==", "hash", "hashValue", "encode", "description", "debugDescription":
+		return "protocol-witness"
+	case "customPlaygroundQuickLook":
+		return "playground"
+	}
+	if kind == swiftinterface.KindInit {
+		switch {
+		case strings.Contains(identity, "from: any Swift.Decoder"):
+			return "protocol-witness"
+		case strings.Contains(identity, "fileReferenceLiteralResourceName:"):
+			// _ExpressibleByFileReferenceLiteral; the compiler calls
+			// it for a #fileReference literal, not a caller.
+			return "protocol-witness"
+		}
+	}
+	return ""
+}
+
 var families = map[string]family{"URL": urlFamily}
 
 // familyNames lists the selectable families for the flag's error message.
@@ -82,10 +123,32 @@ type familyReport struct {
 	RealAPIAccepted   int
 	BoilerplateByName map[string]int
 	Refusals          map[string]int
+	// RefusalsRealAPI counts, per reason, only the refused declarations
+	// apiClass calls real. A reason is ranked as work, so counting a
+	// bridging hook under it sizes a lever that has nothing behind it:
+	// "member of extension Foundation.URL; extension has conformance" is
+	// 8 rows and 0 of them are API.
+	RefusalsRealAPI map[string]int
+	// Examples holds, per reason, up to examples real-API identities that
+	// hit it. A reason is a sentence about a shape, and the shape is
+	// usually only legible from the declarations it refused: "extension
+	// has conformance" reads as a parser limit until the rows turn out to
+	// be bridging hooks. Real-API rows only, for the same reason the
+	// histogram is split -- an example that no caller would call teaches
+	// the reader nothing about the lever.
+	Examples map[string][]string
+	examples int
 }
 
-func newFamilyReport(name string) *familyReport {
-	return &familyReport{Name: name, BoilerplateByName: map[string]int{}, Refusals: map[string]int{}}
+func newFamilyReport(name string, examples int) *familyReport {
+	return &familyReport{
+		Name:              name,
+		BoilerplateByName: map[string]int{},
+		Refusals:          map[string]int{},
+		RefusalsRealAPI:   map[string]int{},
+		Examples:          map[string][]string{},
+		examples:          examples,
+	}
 }
 
 // add records one declaration. reason is empty for an accepted declaration.
@@ -107,6 +170,12 @@ func (f *familyReport) add(fam family, name, identity, reason string, kind swift
 	}
 	f.Refused++
 	f.Refusals[reason]++
+	if apiClass(name, identity, kind) == "" {
+		f.RefusalsRealAPI[reason]++
+		if len(f.Examples[reason]) < f.examples {
+			f.Examples[reason] = append(f.Examples[reason], identity)
+		}
+	}
 }
 
 // Report renders the family section. The refusal histogram is first-blocker
@@ -126,9 +195,12 @@ func (f *familyReport) Report() string {
 		fmt.Fprintf(&b, "    %4d  %s\n", p.count, p.name)
 	}
 
-	b.WriteString("\n  first-blocker refusals (investigation size, not unlockable count):\n")
+	b.WriteString("\n  first-blocker refusals, real API of all (investigation size, not unlockable count):\n")
 	for _, p := range sortedCounts(f.Refusals) {
-		fmt.Fprintf(&b, "    %4d  %s\n", p.count, p.name)
+		fmt.Fprintf(&b, "    %4d of %4d  %s\n", f.RefusalsRealAPI[p.name], p.count, p.name)
+		for _, id := range f.Examples[p.name] {
+			fmt.Fprintf(&b, "                  %s\n", id)
+		}
 	}
 	return b.String()
 }

@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftinterface"
 )
 
 // urlFamilyPin is the committed denominator TestURLFamilyCensus maintains in
@@ -121,5 +123,35 @@ func TestURLFamilyUnknownNameIsRejected(t *testing.T) {
 	}
 	if _, ok := families["URL"]; !ok {
 		t.Fatal("URL is not a registered family")
+	}
+}
+
+// TestAPIClassNamesTheBridgingHooks holds the rule that made the refusal
+// histogram readable. "member of extension Foundation.URL; extension has
+// conformance" is 8 refused declarations and none is callable API: four ObjC
+// bridging hooks, customPlaygroundQuickLook, encode, init(from:) and the
+// file-reference literal witness. A reader ranking levers off the unsplit
+// count sizes that group at 8 and gets zero.
+func TestAPIClassNamesTheBridgingHooks(t *testing.T) {
+	tests := []struct {
+		name     string
+		identity string
+		kind     swiftinterface.DeclKind
+		want     string
+	}{
+		{"_bridgeToObjectiveC", "Foundation.ext:URL._bridgeToObjectiveC->Foundation.NSURL", swiftinterface.KindFunc, "objc-bridging"},
+		{"_nsError", "Foundation.ext:URL._nsError", swiftinterface.KindVar, "objc-bridging"},
+		{"customPlaygroundQuickLook", "Foundation.ext:URL.customPlaygroundQuickLook", swiftinterface.KindVar, "playground"},
+		{"encode", "Foundation.ext:URL.encode:to=any Swift.Encoder#false", swiftinterface.KindFunc, "protocol-witness"},
+		{"", "Foundation.ext:URL.init(from: any Swift.Decoder)", swiftinterface.KindInit, "protocol-witness"},
+		{"", "Foundation.ext:URL.init(fileReferenceLiteralResourceName: Swift.String)", swiftinterface.KindInit, "protocol-witness"},
+		{"appending", "Foundation.ext:URL.appending:path=S#false->Foundation.URL", swiftinterface.KindFunc, ""},
+		{"", "Foundation.URL.init?(string: Swift.String)", swiftinterface.KindInit, ""},
+		{"absoluteString", "Foundation.URL.absoluteString", swiftinterface.KindVar, ""},
+	}
+	for _, tt := range tests {
+		if got := apiClass(tt.name, tt.identity, tt.kind); got != tt.want {
+			t.Errorf("apiClass(%q, %q) = %q, want %q", tt.name, tt.identity, got, tt.want)
+		}
 	}
 }

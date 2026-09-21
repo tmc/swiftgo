@@ -57,6 +57,16 @@ type Detail struct {
 	// the declaration's parent type, so a member refused only for its own
 	// type would be admitted by a lowering of that type.
 	ReceiverBound bool `json:"receiver_bound,omitempty"`
+	// Family names the selected -family a declaration belongs to, empty
+	// when no family was selected or the declaration is outside it. It is
+	// written so a consumer can reproduce the family section from the
+	// stream rather than re-deriving membership with its own filter; a
+	// loose "URL appears in the identity" filter selects 647 declarations
+	// where the family is 220.
+	Family string `json:"family,omitempty"`
+	// APIClass names why no Go caller would call this declaration, empty
+	// when one might. See apiClass.
+	APIClass string `json:"api_class,omitempty"`
 	// Ledgered reports that a committed conformance.json lists this
 	// identity as accepted. That is a generation fact, not an execution
 	// one: the ledger records the verdict the generator reached, so a
@@ -242,11 +252,15 @@ type censusRun struct {
 	// Family, when non-empty, names a sub-population of one framework to
 	// report beside the whole-SDK numbers. It does not narrow the walk.
 	Family string
+	// Examples is how many real-API identities to list under each
+	// refusal reason in the family section. Zero lists none.
+	Examples int
 }
 
 func main() {
 	outPath := flag.String("o", "", "optional JSON summary output path")
 	detailPath := flag.String("detail", "", "optional JSON Lines output path, one Detail per declaration")
+	examples := flag.Int("examples", 0, "with -family, list this many real-API identities under each refusal reason")
 	target := flag.String("target", defaultTarget, "macOS deployment target the census classifies against")
 	only := flag.String("only", "", "restrict the census to one framework name")
 	family := flag.String("family", "", "also report one named declaration family: "+strings.Join(familyNames(), ", "))
@@ -260,7 +274,7 @@ func main() {
 		}
 	}
 
-	run := censusRun{Target: *target, Only: *only, Family: *family}
+	run := censusRun{Target: *target, Only: *only, Family: *family, Examples: *examples}
 	if *detailPath != "" {
 		f, err := os.Create(*detailPath)
 		if err != nil {
@@ -370,7 +384,7 @@ func (r censusRun) census() (Summary, error) {
 	var famReport *familyReport
 	fam, hasFamily := families[r.Family]
 	if hasFamily {
-		famReport = newFamilyReport(fam.Name)
+		famReport = newFamilyReport(fam.Name, r.Examples)
 	}
 
 	for _, iface := range lines {
@@ -474,7 +488,10 @@ func (r censusRun) census() (Summary, error) {
 				row := Detail{Framework: mod, Index: index, Identity: identity, Name: d.Name, Kind: string(d.Kind), Reason: reason,
 					ParentType: d.ParentType, ParentKind: string(d.ParentKind), ParentFrozen: d.ParentFrozen, ParentGeneric: d.ParentGeneric,
 					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType],
-					Ledgered: ledgered}
+					Ledgered: ledgered, APIClass: apiClass(d.Name, identity, d.Kind)}
+				if hasFamily && fam.Member(d.ParentType, identity) {
+					row.Family = fam.Name
+				}
 				addDetailFacts(&row, d)
 				if d.Kind == swiftinterface.KindVar && len(d.Results) == 1 {
 					row.Type = strings.TrimSpace(d.Results[0])
