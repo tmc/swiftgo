@@ -155,7 +155,15 @@ func goIdentifier(name string) bool {
 }
 
 // exportedName upper-cases the first letter of a Swift declaration name.
+//
+// An empty name reports empty. The callers that compose a disambiguated
+// constructor name pass receiverGoType's answer, which is "" for every type it
+// does not lower, so this is reachable the moment a parameter shape is admitted
+// without a lowering; see docs/specs/formatstyle-three-gates-2026-09-21.md.
 func exportedName(name string) string {
+	if name == "" {
+		return ""
+	}
 	r := []rune(name)
 	r[0] = unicode.ToUpper(r[0])
 	return string(r)
