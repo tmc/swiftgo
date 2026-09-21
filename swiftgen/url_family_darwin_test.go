@@ -69,9 +69,22 @@ func urlFamilyDecl(d *swiftinterface.Decl) bool {
 	return strings.HasPrefix(id, "Foundation.URL.") || strings.HasPrefix(id, "Foundation.ext:URL.")
 }
 
-// boilerplateDecoderInit is the one exclusion entry that is not a bare name.
-// An initializer has no name to match, so it is recognised by its identity.
-const boilerplateDecoderInit = "init(from: any Swift.Decoder)"
+// The two exclusion entries that are not bare names. An initializer has no
+// name to match, so each is recognised by its identity.
+const (
+	boilerplateDecoderInit       = "init(from: any Swift.Decoder)"
+	boilerplateFileReferenceInit = "init(fileReferenceLiteralResourceName: Swift.String)"
+)
+
+// boilerplateObjCBridging is the entry for the whole underscore-prefixed
+// class rather than one entry per name. Foundation writes
+// _bridgeToObjectiveC, _forceBridgeFromObjectiveC,
+// _conditionallyBridgeFromObjectiveC, _unconditionallyBridgeFromObjectiveC,
+// _toCustomAnyHashable, _getObjectiveCType and _nsError onto its bridged
+// value types and adds more over time; enumerating them would put the
+// per-entry guard below in the position of failing every time the SDK grows
+// a hook URL happens not to have.
+const boilerplateObjCBridging = "objc-bridging"
 
 // urlFamilyBoilerplateEntries is every entry of the exclusion, listed once so
 // that the matcher below and the per-entry guard in the test cannot drift
@@ -80,18 +93,25 @@ const boilerplateDecoderInit = "init(from: any Swift.Decoder)"
 // matches nothing.
 var urlFamilyBoilerplateEntries = []string{
 	"==", "hash", "hashValue", "encode", "description", "debugDescription",
+	"customPlaygroundQuickLook",
+	boilerplateObjCBridging,
 	boilerplateDecoderInit,
+	boilerplateFileReferenceInit,
 }
 
 // urlFamilyBoilerplateEntry reports which exclusion entry a row matches, and
 // "" for a row that is URL's own API.
 //
-// A row matches because URL conforms to a standard-library protocol rather
-// than because URL has that API. Binding one expresses nothing about URL:
-// Equatable, Hashable and Codable say the same thing on every type that
-// conforms, and description and debugDescription are
-// CustomStringConvertible's. They are excluded from the real-API denominator
-// and counted separately, never silently dropped.
+// A row matches because no Go caller would ever call it. Two kinds qualify.
+// A row can be there because URL conforms to a standard-library protocol
+// rather than because URL has that API: Equatable, Hashable and Codable say
+// the same thing on every type that conforms, description and
+// debugDescription are CustomStringConvertible's, customPlaygroundQuickLook
+// is the playground protocol's, and init(fileReferenceLiteralResourceName:)
+// is the witness the compiler calls for a #fileReference literal. Or a row
+// can be an ObjC bridging hook, which the runtime calls and nothing else
+// does. They are excluded from the real-API denominator and counted
+// separately, never silently dropped.
 //
 // It reports the entry rather than a bool so that the test can require every
 // entry to match at least one row. An exclusion is a list of independent
@@ -100,13 +120,21 @@ var urlFamilyBoilerplateEntries = []string{
 // as 84 of 185 rather than 82 of 169. An aggregate "did anything match"
 // check does not see that; only a per-entry one does.
 func urlFamilyBoilerplateEntry(d *swiftinterface.Decl) string {
+	if strings.HasPrefix(d.Name, "_") {
+		return boilerplateObjCBridging
+	}
 	switch d.Name {
-	case "==", "hash", "hashValue", "encode", "description", "debugDescription":
+	case "==", "hash", "hashValue", "encode", "description", "debugDescription",
+		"customPlaygroundQuickLook":
 		return d.Name
 	}
-	if d.Kind == swiftinterface.KindInit &&
-		strings.Contains(declIdentity(d), "from: any Swift.Decoder") {
-		return boilerplateDecoderInit
+	if d.Kind == swiftinterface.KindInit {
+		switch id := declIdentity(d); {
+		case strings.Contains(id, "from: any Swift.Decoder"):
+			return boilerplateDecoderInit
+		case strings.Contains(id, "fileReferenceLiteralResourceName:"):
+			return boilerplateFileReferenceInit
+		}
 	}
 	return ""
 }

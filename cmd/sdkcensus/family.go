@@ -44,28 +44,14 @@ var urlFamily = family{
 		return strings.HasPrefix(identity, "Foundation.URL.") ||
 			strings.HasPrefix(identity, "Foundation.ext:URL.")
 	},
-	Boilerplate: func(name, identity string, kind swiftinterface.DeclKind) string {
-		switch name {
-		case "==", "hash", "hashValue", "encode", "description", "debugDescription":
-			return name
-		}
-		if kind == swiftinterface.KindInit && strings.Contains(identity, "from: any Swift.Decoder") {
-			return "init(from: any Swift.Decoder)"
-		}
-		return ""
-	},
+	Boilerplate: boilerplateEntry,
 }
 
 // apiClass names why no Go caller would ever call a declaration, empty when
-// one might. It is deliberately broader than family.Boilerplate and answers a
-// different question: Boilerplate is the pinned set of protocol witnesses the
-// committed gate excludes from its denominator, while apiClass covers
-// everything a reader would skip when ranking work, bridging hooks included.
-//
-// The two are kept apart rather than merged because Boilerplate's size is
-// pinned in swiftgen/testdata/url-family.json and shared with the generator;
-// widening it moves a committed number, which is a decision and not a
-// refactor.
+// one might. It is the coarse half of one rule: boilerplateEntry below names
+// the same rows individually, for the report's breakdown and for the
+// per-entry guard the generator's census keeps, and the two must not be able
+// to disagree, so boilerplateEntry is written in terms of this.
 //
 // The underscore rule carries the weight here. Foundation writes
 // _bridgeToObjectiveC, _forceBridgeFromObjectiveC,
@@ -95,6 +81,29 @@ func apiClass(name, identity string, kind swiftinterface.DeclKind) string {
 		}
 	}
 	return ""
+}
+
+// boilerplateEntry names the exclusion entry a declaration matches, at the
+// granularity swiftgen/testdata/url-family.json pins: one entry per witness
+// name, and one entry for the whole ObjC bridging class. The strings are the
+// generator's urlFamilyBoilerplateEntries verbatim, because the pin compares
+// the breakdown entry by entry.
+func boilerplateEntry(name, identity string, kind swiftinterface.DeclKind) string {
+	switch apiClass(name, identity, kind) {
+	case "":
+		return ""
+	case "objc-bridging":
+		return "objc-bridging"
+	}
+	if kind == swiftinterface.KindInit {
+		switch {
+		case strings.Contains(identity, "from: any Swift.Decoder"):
+			return "init(from: any Swift.Decoder)"
+		case strings.Contains(identity, "fileReferenceLiteralResourceName:"):
+			return "init(fileReferenceLiteralResourceName: Swift.String)"
+		}
+	}
+	return name
 }
 
 var families = map[string]family{"URL": urlFamily}

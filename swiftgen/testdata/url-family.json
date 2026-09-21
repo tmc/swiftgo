@@ -3,17 +3,20 @@
 	"total": 220,
 	"accepted": 96,
 	"refused": 124,
-	"boilerplate": 51,
-	"real_api": 169,
+	"boilerplate": 57,
+	"real_api": 163,
 	"real_api_accepted": 82,
 	"boilerplate_by_entry": {
 		"==": 10,
+		"customPlaygroundQuickLook": 1,
 		"debugDescription": 1,
 		"description": 8,
 		"encode": 6,
 		"hash": 10,
 		"hashValue": 10,
-		"init(from: any Swift.Decoder)": 6
+		"init(fileReferenceLiteralResourceName: Swift.String)": 1,
+		"init(from: any Swift.Decoder)": 6,
+		"objc-bridging": 4
 	},
 	"accepted_identities": [
 		"Foundation.URL.==:lhs=Foundation.URL#false:rhs=Foundation.URL#false->Swift.Bool",
