@@ -241,15 +241,27 @@ together imply the second. Measured by running each gate and reading its own
 output rather than the suite's exit code: 17 of the 19 are compared against an
 oracle that can disagree -- Swift on this host, `path/filepath`, or the
 filesystem -- and six carry a mutation arm measured to kill. `URL.Append` and
-`URL.Appending`, the pair taking `[]*URLQueryItem`, are the only URL members
-with no caller in any test here.
+`URL.Appending`, the pair taking `[]*URLQueryItem`, were the last two with no
+caller in any test here; `963cfacf` closed them, so the repository now compares
+all 19.
 
-The covering gates are `pathcomposition_gate_darwin_test.go` and
+The covering gates are `pathcomposition_gate_darwin_test.go`,
+`queryappend_gate_darwin_test.go` and
 `removeall_cached_resource_values_darwin_test.go` in localefacts, and
 `urlchain_oracle`, `foundationurl_mutating_direct`,
 `foundationurlresourcevalues_teeth` and `foundationurlresourcekey_single_teeth`
-in `swiftgen/`. The last four are behind `-tags swiftgenmutation`, which a
-default `go test` does not build, so a default run exercises two of the six.
+in `swiftgen/`. Four of the seven are behind `-tags swiftgenmutation`, which a
+default `go test` does not build, so a default run exercises three of the seven.
+
+`queryappend_gate_darwin_test.go` compares both members against live Swift and
+against `net/url`, with Foundation's own encoding of the mixed value pinned as
+a literal (`space%20%26+%3D%C3%A9`) because `net/url` disagrees with it. Its
+teeth were re-measured independently on 2026-09-21, not taken on report: a
+`return nil` at the top of `Append` and an `a0 = nil` at the top of `Appending`
+each redden it by name against both oracles. A third mutant, `Appending`
+returning its own receiver, reds with `foundation: URL: handle closed` -- an
+aliasing diagnostic, not a semantic kill, and the reason the argument-dropping
+form is the one to use.
 
 So arming the value-result half buys uniformity, not coverage: it moves seven
 members from bespoke gates into the differential. That is worth doing and it is
