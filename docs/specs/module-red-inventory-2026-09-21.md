@@ -105,3 +105,36 @@ It does not say the repository is one red away from green. `./...` runs what is
 built by default, and this project's second suite is behind
 `-tags swiftgenmutation` (105 files), which this sweep never compiled. A
 tagged module sweep has not been run and is the obvious next measurement.
+
+## MEASURED 2026-09-21 — the `TestHashIntoDifferential` question above is answered
+
+The section on `TestHashIntoDifferential` left it UNMEASURED whether the fix is
+to skip absent rows or to treat an absent value as evidence of a different
+defect. Measured from the same run, and from the tagged run, which agree:
+
+| population | count |
+| --- | --- |
+| `hashValue` references in `foundation.gen_test.go` | 430 |
+| rows red | 3 |
+| of those, `Go = nil equals Swift = nil` | 3 |
+| of those, a genuine agreement on a present value | **0** |
+| distinct members red | 1, `homeDirectory.hashValue` |
+
+So the assertion is satisfied by 427 rows, which disagree as it requires, and
+the entire red is the one absent-valued member. No real defect is hiding under
+it.
+
+The member is not broken. `homeDirectory` appears in 133 rows of the generated
+test and only 3 reach the failure log, so its other 130 rows agree with Swift.
+Swift answers nil for `homeDirectory.hashValue` too, so Go is agreeing with the
+oracle; the binding is right and the instrument cannot express that.
+
+The fix is therefore to skip rows where BOTH sides are absent, and only those:
+two absences are not a hash agreement, and no seed can separate them, so the
+assertion is unsatisfiable for that shape rather than failing on it. Skipping
+absent rows costs nothing here because zero present-valued rows agree.
+
+Two cautions for whoever lands it. Do not widen the skip to "Go is absent" or
+"Swift is absent" alone -- a one-sided absence IS a real disagreement and must
+stay red. And the emitter for this assertion is in `swiftgen/emit_verify.go`,
+which another lane holds dirty; this was measured, not fixed, for that reason.
