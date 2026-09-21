@@ -18,8 +18,8 @@ import (
 // TestFoundationReceiverCoverage is a report over every receiver emitted by
 // the Foundation fixture. It deliberately does not fail on uncovered members:
 // the table is measurement for roadmap selection, not an admission policy.
-// The caller column is currently UNFIXED and untrusted: its constructor
-// attribution is being replaced by an exact generated return-type map.
+// Caller attribution uses the generated function return types, rather than
+// guessing constructor names.
 func TestFoundationReceiverCoverage(t *testing.T) {
 	const generated = "../example/localefacts/internal/foundation/foundation.gen.go"
 	const differential = "../example/localefacts/internal/foundation/foundation.gen_test.go"
@@ -32,12 +32,13 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 	}
 	var rows []row
 	var totalBound, totalCompared, totalGaps int
+	returnTypes := receiverCoverageReturnTypes(t, generated)
 	for _, name := range names {
 		bound := receiverCoverageBound(t, generated, name)
 		compared := receiverCoverageCompared(t, differential, name)
 		callers := map[string]bool{}
 		for _, root := range []string{".", "../example/localefacts/internal/foundation"} {
-			for member := range receiverCoverageRepoCalls(t, root, name) {
+			for member := range receiverCoverageRepoCalls(t, root, name, returnTypes) {
 				callers[member] = true
 			}
 		}
@@ -61,6 +62,18 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 		totalGaps += len(gaps)
 	}
 	sort.Slice(rows, func(i, j int) bool {
+		uncalled := func(r row) int {
+			n := 0
+			for _, member := range r.gaps {
+				if !r.callers[member] {
+					n++
+				}
+			}
+			return n
+		}
+		if uncalled(rows[i]) != uncalled(rows[j]) {
+			return uncalled(rows[i]) > uncalled(rows[j])
+		}
 		if len(rows[i].gaps) != len(rows[j].gaps) {
 			return len(rows[i].gaps) > len(rows[j].gaps)
 		}
@@ -77,14 +90,17 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 			t.Fatalf("coverage receiver=%s has empty bound population", r.name)
 		}
 		var gaps []string
+		uncalled := 0
 		for _, member := range r.gaps {
 			status := "none"
 			if r.callers[member] {
 				status = "called"
+			} else {
+				uncalled++
 			}
 			gaps = append(gaps, member+"("+status+")")
 		}
-		t.Logf("coverage receiver=%s bound=%d compared=%d uncovered=%d gaps=%s", r.name, r.bound, r.compared, len(r.gaps), strings.Join(gaps, ","))
+		t.Logf("coverage receiver=%s bound=%d compared=%d uncovered=%d uncalled=%d gaps=%s", r.name, r.bound, r.compared, len(r.gaps), uncalled, strings.Join(gaps, ","))
 	}
 	zeroCompared := 0
 	for _, r := range rows {
@@ -208,7 +224,7 @@ func receiverCoverageConstructor(name, selector string) bool {
 	return true
 }
 
-func receiverCoverageRepoCalls(t *testing.T, root, name string) map[string]bool {
+func receiverCoverageRepoCalls(t *testing.T, root, name string, returnTypes map[string]string) map[string]bool {
 	t.Helper()
 	out := map[string]bool{}
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
@@ -221,7 +237,7 @@ func receiverCoverageRepoCalls(t *testing.T, root, name string) map[string]bool 
 			}
 			return nil
 		}
-		if !strings.HasSuffix(path, "_test.go") || strings.HasSuffix(path, "foundation.gen_test.go") {
+		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "foundation.gen.go") {
 			return nil
 		}
 		data, err := os.ReadFile(path)
@@ -232,7 +248,7 @@ func receiverCoverageRepoCalls(t *testing.T, root, name string) map[string]bool 
 		for _, source := range sources {
 			file, err := parser.ParseFile(token.NewFileSet(), path, source, 0)
 			if err == nil {
-				for member := range receiverCoverageRepoAST(t, file, name) {
+				for member := range receiverCoverageRepoAST(t, file, name, returnTypes) {
 					out[member] = true
 				}
 			}
@@ -249,7 +265,7 @@ func receiverCoverageRepoCalls(t *testing.T, root, name string) map[string]bool 
 // the differential gate. Repository callers may obtain values from Open,
 // parameters, fields, or another receiver method; constructor-only anchoring
 // silently turns those real callers into false gaps.
-func receiverCoverageRepoAST(t *testing.T, file *ast.File, name string) map[string]bool {
+func receiverCoverageRepoAST(t *testing.T, file *ast.File, name string, returnTypes map[string]string) map[string]bool {
 	t.Helper()
 	out := map[string]bool{}
 	for _, decl := range file.Decls {
@@ -279,19 +295,44 @@ func receiverCoverageRepoAST(t *testing.T, file *ast.File, name string) map[stri
 			}
 			if id, ok := a.Lhs[0].(*ast.Ident); ok {
 				if call, ok := a.Rhs[0].(*ast.CallExpr); ok {
-					isSource := false
+					callee := ""
 					if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-						isSource = receiverCoverageConstructor(name, sel.Sel.Name) || (name == "Handle" && sel.Sel.Name == "Open")
+						callee = sel.Sel.Name
 					} else if ident, ok := call.Fun.(*ast.Ident); ok {
-						isSource = name == "Handle" && ident.Name == "Open"
+						callee = ident.Name
 					}
-					if isSource {
+					if returnTypes[callee] == name {
 						locals[id.Name] = true
 					}
 				}
 			}
 			return true
 		})
+		// Propagate receiver-typed aliases until no new locals appear.
+		for changed := true; changed; {
+			changed = false
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				a, ok := n.(*ast.AssignStmt)
+				if !ok || len(a.Rhs) == 0 {
+					return true
+				}
+				id, ok := a.Lhs[0].(*ast.Ident)
+				if !ok {
+					return true
+				}
+				call, ok := a.Rhs[0].(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+					if x, ok := sel.X.(*ast.Ident); ok && locals[x.Name] && returnTypes[sel.Sel.Name] == name && !locals[id.Name] {
+						locals[id.Name] = true
+						changed = true
+					}
+				}
+				return true
+			})
+		}
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
@@ -306,6 +347,30 @@ func receiverCoverageRepoAST(t *testing.T, file *ast.File, name string) map[stri
 			}
 			return true
 		})
+	}
+	return out
+}
+
+func receiverCoverageReturnTypes(t *testing.T, path string) map[string]string {
+	t.Helper()
+	file := receiverCoverageParse(t, path, nil)
+	out := map[string]string{}
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Type.Results == nil {
+			continue
+		}
+		for _, field := range fn.Type.Results.List {
+			star, ok := field.Type.(*ast.StarExpr)
+			if !ok {
+				continue
+			}
+			id, ok := star.X.(*ast.Ident)
+			if ok {
+				out[fn.Name.Name] = id.Name
+				break
+			}
+		}
 	}
 	return out
 }
