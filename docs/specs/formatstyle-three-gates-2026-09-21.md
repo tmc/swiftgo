@@ -138,3 +138,61 @@ shape and this record is wrong. Score with
 directions and the reason histogram, and keep the vacuity and over-binding
 guards: a lift with zero acceptance delta and zero reason delta has not been
 shown to have been applied.
+
+## The falsifier fired: there are five gates, and the fifth is the mangler
+
+Added 2026-09-21, same session, after the section above was written. The
+falsifier directly above says: if the option enums are lowered on both axes and
+the eight builders still do not appear in `accepted_identities`, the third gate
+is not the method shape. That is what happened, measured in
+`~/tmp/wt-g3-FCF3C337` at HEAD `94f9b0da` under the joint arm.
+
+Every failure return in `methodBinding` was tagged with its own line number.
+All eight builders print `MB enter` with `valueChain=true results=1`, produce no
+drop at `receiverMethodParamShapes` or `receiverCallbackMethodAllowed`, and all
+eight leave at the `!ok` return under `result, ok = goType(swiftResult)`
+(`swiftgen/bind_receiver.go:849`, returning at `:853-854`). Each builder answers
+`Foundation.URL.FormatStyle`, which `goType` does not lower.
+
+That site was then lifted for exactly that one spelling. The lift was applied,
+not merely written: the tagged return went from 776 hits to 0. Acceptance did
+not move -- the same ten rows, the same eight builders, still refused at
+`generate.go:260`. A reason delta with zero acceptance delta names a live gate
+that is not the last one.
+
+With that gate lifted the eight fall to a fifth site, `swiftmangle.MangleFunc`,
+which returns an error for all eight and states its own cause:
+
+    mangle func Foundation.scheme: receiver: type "Foundation.URL" needs a nominal kind
+
+The receiver it reports is `Foundation.URL`, while `typeName` at `MB enter` is
+`URL.FormatStyle`. The mangler resolves the dotted nominal, reaches the
+ENCLOSING type and finds no nominal kind for it; `gr.kind` carries the innermost
+kind only. This is a nested-type mangling gap. It is not a result-lowering gap
+and not a parameter gap, and no amount of either will reach it.
+
+So the series for these eight is five deep: the parser dot gate
+(`swiftinterface/swiftinterface.go:1680`), receiver-parameter admission, the
+`goType` result admission at `bind_receiver.go:853-854`, nothing between, and
+the mangler. A result lowering to `*URLFormatStyle` paired with the option
+parameter lowering would still produce zero accepted rows, because the symbol
+cannot be spelled.
+
+### The process error, recorded rather than smoothed over
+
+This record's previous section, and a message sent to the peer session
+670602E5, called `bind_receiver.go:853-854` the terminal gate. It is not. The
+instrument showed the last INSTRUMENTED return, and an instrument only proves
+that a site fires. Lifting it is what shows whether anything stands behind it.
+The peer had already redirected a delegated run onto that claim before the lift
+refuted it; the correction was sent immediately.
+
+### The next falsifier
+
+If the enclosing nominal's kind is supplied to `MangleFunc` and the eight
+builders still do not appear in `accepted_identities`, there is a sixth gate and
+this record is wrong about the depth. Score with
+`go run ./cmd/sdkcensus -only Foundation -family URL`, diff identities in both
+directions and diff the reason histogram, and keep the vacuity guard: check that
+the mangler's error count for these rows goes to zero before reading anything
+into an unchanged acceptance number.
