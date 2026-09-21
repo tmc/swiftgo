@@ -245,15 +245,17 @@ filesystem -- and six carry a mutation arm measured to kill. `URL.Append` and
 caller in any test here; `963cfacf` closed them, so the repository now compares
 all 19.
 
-The covering gates are `pathcomposition_gate_darwin_test.go`,
-`queryappend_gate_darwin_test.go` and
-`removeall_cached_resource_values_darwin_test.go` in localefacts, and
-`urlchain_oracle`, `foundationurl_mutating_direct`,
+The covering gates are
+`example/localefacts/internal/foundation/pathcomposition_gate_darwin_test.go`,
+`example/localefacts/internal/foundation/queryappend_gate_darwin_test.go`,
+`example/localefacts/internal/foundation/removeall_cached_resource_values_darwin_test.go`,
+and `urlchain_oracle`, `foundationurl_mutating_direct`,
 `foundationurlresourcevalues_teeth` and `foundationurlresourcekey_single_teeth`
 in `swiftgen/`. Four of the seven are behind `-tags swiftgenmutation`, which a
 default `go test` does not build, so a default run exercises three of the seven.
 
-`queryappend_gate_darwin_test.go` compares both members against live Swift and
+`example/localefacts/internal/foundation/queryappend_gate_darwin_test.go`
+compares both members against live Swift and
 against `net/url`, with Foundation's own encoding of the mixed value pinned as
 a literal (`space%20%26+%3D%C3%A9`) because `net/url` disagrees with it. Its
 teeth were re-measured independently on 2026-09-21, not taken on report: a
