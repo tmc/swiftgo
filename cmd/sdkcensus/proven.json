@@ -1,0 +1,85 @@
+{
+ "comment": "Adjudicated PROVEN counts. Source of truth: ~/tmp/agent-collab/swiftgo/GOAL-coverage-2026-09-05.md. Proven means an executed differential against Swift with a non-echo witness, not merely emitted.",
+ "updated": "2026-09-05",
+ "reachable": 42840,
+ "buckets": [
+  {
+   "name": "pre-existing path",
+   "proven": 102,
+   "scoped": 174,
+   "note": "CORRECTED 2026-09-05 from 167 under the cross-type collision rule, screened per-module against the frozen 174-identity cohort (CryptoKit 94 + LightweightCodeRequirements 47 + Foundation 23 + CoreVideo 10). CryptoKit 93->71: the 58 k-gate rows all stand (NIST published vectors, a host-compiled Swift oracle and Go's own crypto/sha256; K6's four HPKE ciphersuite storages verified mutually distinct) and E204's 6 public-PEM initializers stand (fresh Go-minted EC key per run, CRLF input, an explicit anti-echo assertion), but of the 29 gen_test.go static Int getters only 3 have a value unique in the cross-type pool (72, 104, 136) -- 32/48/64/128/16/20 are each shared by 2 to 7 nominal types; plus SymmetricKeySize.bits128/192/256 and .bitCount = 7 total. Arms CK-A GREEN (SHA256.byteCount := SHA256Digest.byteCount, both 32) and CK-B RED (:= SHA384.byteCount, Go=48 Swift=32). LightweightCodeRequirements 45->9: regenerated 47 accepted, matching the cohort exactly; all 45 rows observe a rawValue, and pooling the 41 statics across all four nominal types leaves only 9 unique values, while all 4 rawValue getters are refused (two rest solely on ValueSet(rawValue: 3).rawValue readback, two are stored-field getters of the SK-C/SK-D class). Arms LW-A GREEN (Process.ValueSet.isAdhocSigned := OnDisk.ValueSet.isAdhocSigned, both 2), LW-B RED (:= isDebuggable, Go=4 Swift=2), LW-C GREEN (PlatformType.Value.macOS := ValidationCategory.Value.platform, both 1 -- unrelated type families swapping freely). Foundation 19: relativeString refused (its only rows read URL.currentDirectory(), which has no base URL, so relativeString is byte-identical to absoluteString there), offset by relativePath which D7841813 proved with a trailing-slash input; the urlpropchain fixture already carries in-fixture sibling-swap RED arms, which is this screen done correctly by its author. CoreVideo 2 CARRIED FORWARD UNSCREENED -- the baseline audit marks all 10 unproven and the 2 were scored later; flagged, not endorsed. 2026-09-05 +1: Foundation 19 -> 20, D7841813 landed the relativeString witness at commit 7abdbc6 (URL(fileURLWithPath: \"foo/bar/\").relativeString = \"foo/bar/\", asserted != absoluteString)."
+  },
+  {
+   "name": "SwiftUICore newly-executable",
+   "proven": 41,
+   "scoped": 59,
+   "note": "CORRECTED 2026-09-05 from 51. Regenerated with -swiftimports SwiftUI: 149 accepted. IMPORTANT NEGATIVE RESULT: the cross-type pool does NOT apply across return-ABI classes here. Arms SU-A (EventModifiers.shift := ContentShapeKinds.dragPreview, both rawValue 2) and SU-C (Font.Weight.regular := Font.Width.standard, both 0.0) CRASHED rather than going green -- EventModifiers and Font.Weight return their value directly in a register while ContentShapeKinds and Font.Width return a runtime-managed box, and the binding passes the declaring type's metatype in self, so a bare symbol swap is a broken call, not a sibling substitution. No cross-type refusal is claimed in this package. Pooling WITHIN each nominal type instead: UnitPoint.topLeading and UnitPoint.zero are both (0.0, 0.0) and swap green (SU-D), so both refused; the four RasterizationOptions Bools pool to true x2 / false x2 on one receiver and all four are refused (SU-E GREEN isOpaque := drawsPlatformViews, SU-F RED := rendersAsynchronously, Go=false Swift=true); ContentShapeKinds.rawValue and RedactionReasons.rawValue rest only on (rawValue: 3).rawValue readback; EnvironmentValues().description is the constant \"[]\", which takes its init with it. Everything else survives: EventModifiers 8/8 (63,1,16,4,64,32,8,2 all distinct), Font.Weight 9/9, Font.Width 4 statics + .value, ContentShapeKinds 4 statics, RedactionReasons 3 statics, UnitPoint 8/10, the two TextSelectability statics (false vs true), RasterizationOptions.maxDrawableCount (3) and its init."
+  },
+  {
+   "name": "seven C frameworks",
+   "proven": 56,
+   "scoped": 208,
+   "note": "CORRECTED 2026-09-05 from 97 under the cross-type collision rule plus re-run of the echo/reachability/readback screens. StoreKit 55->40 (13 rawValue getters refused, arms SK-C and SK-D GREEN cross-type; 2 Int statics collide at 1, SK-A GREEN). AppIntents 14->5 (3 rawValue getters, 3 statics colliding at 1 -- AI-A GREEN; canContinueInForeground false for both siblings; 2 String(reflecting: type(of:)) type-name echoes). AppKit 2->0 (count(3).text = \"3\", numeric readback echo). FoundationModels 6->4 (CORRECTED AGAIN 2026-09-05 after E204BC89 challenged the receipt: five of the six cite supplemental.log, not verify.log, and that execution logs 24 ok / 24 threw over owned_property_inputs_test.go, whose four VALID json inputs do reach the accessors. My throw-only reason was wrong. Re-screened on the values: jsonString proven ([1,2] -> \"[1, 2]\", \"{\" -> \"{}\"), debugDescription proven (\"{\" -> \"{}\", and it splits from jsonString on the array input), isComplete proven (true/false varying with the receiver), init(json:) proven (the 4-ok/4-threw partition keyed on json validity is an observable no constant can fake); refused: generatedContent.getter returns Self, so x.generatedContent.P equals x.P for all three P and all four inputs -- indistinguishable from a no-op; and ext:SystemLanguageModel.default observes String(reflecting: type(of:)), an echo). TabularData 10->4 (200/50/20 distinct; 5 Bools pool to true x3 / false x2 and all collide, TD-A GREEN, TD-B RED; JSONWritingOptions.init has no surviving observable). TipKit 6->3 (description and errorDescription return identical values for all three cases; resetDatastore's \"ok\" cannot move). Combine 4->0 (magnitude(3)=3 echo; CombineIdentifier() is a process-local counter printing 0x0,0x1,0x2 -- it agrees cross-process only because both are the first allocation)."
+  },
+  {
+   "name": "CoreVideo newly-selected",
+   "proven": 3,
+   "scoped": 3
+  },
+  {
+   "name": "alias-enabled new emissions",
+   "proven": 21,
+   "scoped": 21
+  },
+  {
+   "name": "Foundation hash(into:) repair",
+   "proven": 1,
+   "scoped": 1
+  },
+  {
+   "name": "nested extension resolution",
+   "proven": 54,
+   "scoped": 154
+  },
+  {
+   "name": "hidden-parent visibility",
+   "proven": 5,
+   "scoped": 6
+  },
+  {
+   "name": "Foundation owned-value hashValue",
+   "proven": 22,
+   "scoped": 30
+  },
+  {
+   "name": "SwiftUICore owned-value hashValue",
+   "proven": 9,
+   "scoped": 9
+  },
+  {
+   "name": "same-module extension properties",
+   "proven": 21,
+   "scoped": 52
+  },
+  {
+   "name": "Symbols oracle-factory configuration route",
+   "proven": 14,
+   "scoped": 119,
+   "note": "CAVEAT 2026-09-05: not reproducible from a default swiftgo gen -- a clean regeneration at b6bc5fb yields zero differential cases and a non-compiling hash oracle. Rides on E204 fixture configuration_hash_test.go plus explicit SwiftReceiverFactories. Teeth re-verified independently: swap-sdk26.test reddens with Scale hash; ZERO_RESULT reddens; the collision screen passes (13 distinct configuration hashes)."
+  },
+  {
+   "name": "Charts static-property descriptions",
+   "proven": 21,
+   "scoped": 65,
+   "note": "CORRECTED 2026-09-05 from 27. Cross-type arm CH-A (AxisMarkPreset.automatic := AxisMarkPosition.automatic) stayed GREEN: 'automatic' is the description of a static in all six types, so those 6 statics are impersonable and refused. Arm CH-B (cross-type description getter swap) was RED, so the 6 per-type description getters stand. 15 unique-valued statics + 6 description getters."
+  },
+  {
+   "name": "SwiftUI math-unblock differential",
+   "proven": 8,
+   "scoped": 403,
+   "note": "171 rows -> 67 distinct -> 43 non-echo. Cross-type sibling arms C,E,G stayed GREEN, refuting 7 shared rawValue accessors and 20 colliding OptionSet statics. Survivors: DropOperation.Set.cancel(0)/delete(8), NSHostingSizingOptions.standardBounds(7), InterfaceOrientation.{portrait,portraitUpsideDown,landscapeLeft,landscapeRight}, __DesignTimeSelectionIdentifier.hash(into:). Arms A,B,H,I,J,K,L RED; hash polarity two-sided."
+  }
+ ],
+ "total_proven": 378,
+ "total_scoped": 1304
+}

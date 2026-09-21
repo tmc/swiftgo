@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swiftinterface"
@@ -261,6 +262,7 @@ func main() {
 	outPath := flag.String("o", "", "optional JSON summary output path")
 	detailPath := flag.String("detail", "", "optional JSON Lines output path, one Detail per declaration")
 	examples := flag.Int("examples", 0, "with -family, list this many real-API identities under each refusal reason")
+	progress := flag.Bool("progress", false, "print accepted beside the adjudicated proven count instead of the refusal report")
 	target := flag.String("target", defaultTarget, "macOS deployment target the census classifies against")
 	only := flag.String("only", "", "restrict the census to one framework name")
 	family := flag.String("family", "", "also report one named declaration family: "+strings.Join(familyNames(), ", "))
@@ -272,6 +274,16 @@ func main() {
 				*family, strings.Join(familyNames(), ", "))
 			os.Exit(2)
 		}
+	}
+
+	// The proven ledger is a whole-SDK adjudication with no per-framework
+	// breakdown, so under -only it would be printed beside one framework's
+	// accepted count as though the two were scoped alike. That reads as
+	// "378 proven of this framework's 123 accepted", which is not a
+	// smaller truth but a false one.
+	if *progress && *only != "" {
+		fmt.Fprintln(os.Stderr, "census: -progress is a whole-SDK statement; the proven ledger has no per-framework breakdown to scope with -only")
+		os.Exit(2)
 	}
 
 	run := censusRun{Target: *target, Only: *only, Family: *family, Examples: *examples}
@@ -302,6 +314,21 @@ func main() {
 	sort.Slice(pairs, func(i, j int) bool {
 		return pairs[i].Count > pairs[j].Count
 	})
+
+	// -progress answers how far along the project is, which the refusal
+	// report cannot: it counts what the generator emitted, and emitting is
+	// not verifying. It replaces the rollup rather than appending to it so
+	// that the accepted count is never printed without the proven count
+	// beside it.
+	if *progress {
+		ledger, err := loadProvenLedger()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "census: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Print(progressReport(summary, ledger, time.Now()))
+		return
+	}
 
 	// -family asks about one family, so the whole-framework rollup is noise:
 	// its numbers are the denominator the family was cut out of, not an answer
