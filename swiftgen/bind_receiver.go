@@ -890,6 +890,15 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		// function: AexThrower.fallible(_: Int) throws -> Int is
 		// $s12swiftfixture10AexThrowerV8fallibleyS2iKF.
 		Throws: d.IsThrows,
+		// A nested receiver such as URL.FormatStyle is written as an
+		// entity under its enclosing declaration, so the mangler needs
+		// the kind of each enclosing type and a type spelling does not
+		// carry one. Without this the mangler refuses the row naming
+		// the ENCLOSING type -- `type "Foundation.URL" needs a nominal
+		// kind` for a method on URL.FormatStyle. Pass the unqualified
+		// typeName: manglingTypeKinds prefixes the module to each
+		// prefix of the nominal itself.
+		TypeKinds: g.manglingTypeKinds(gr.manglingModule, typeName, append(append([]string{}, swiftParamTypes(d.Params)...), swiftResult)),
 	})
 	if err != nil {
 		return MethodBinding{}, false
