@@ -63,7 +63,7 @@ the same clause. That earlier entry's own closing sentence anticipated this:
 "Neither result says the modern path API is unreachable. Each says the thing
 that was assumed to stand in front of it does not."
 
-## URL.FormatStyle's dependencies are already satisfied
+## What URL.FormatStyle's dependencies are, and what is still open
 
 This is the part that makes it a slice rather than a wish, and it was checked
 rather than assumed.
@@ -76,20 +76,20 @@ non-failable designated initializer:
                 user: ComponentDisplayOption = .never, ...)
 
 All eight of its parameters are `URL.FormatStyle.ComponentDisplayOption` or
-`URL.FormatStyle.HostDisplayOption`, and **both of those are already bound
-receivers today** -- six methods each in the generated package, and 11 accepted
-identities between them in the pinned baseline. So the init's parameter
-lowering is not the blocker, and neither is a witness table, a nested enum, nor
-a throwing `Decoder`; those belong to `encode`/`init(from:)`, which are
-boilerplate and excluded from the real-API denominator anyway.
+`URL.FormatStyle.HostDisplayOption`, and both are already bound RECEIVERS --
+six methods each, 11 accepted identities in the pinned baseline. CORRECTED
+2026-09-21: an earlier version of this section read that as "the init's
+parameter lowering is not the blocker". It does not follow. Bound as a receiver
+is not the same property as a measured lowering as a PARAMETER, and nothing in
+the generated package passes either type as one. That was my overreach.
 
 What is accepted in FormatStyle today is exactly the two option enums. The
 type itself -- its initializer, its ten builder methods, and `format()` -- is
 entirely unbound.
 
-Every default argument in that initializer is a defaulted parameter, which is
-its own unmeasured question and is named here as the first thing to check
-rather than a solved one.
+Defaulted parameters are NOT the blocker, measured after this was written:
+`Param.Default` stores them and the generator emits explicit arguments
+(reported by 670602E5, not independently re-run here). Lowering is next.
 
 ## ParseStrategy is not the same slice
 
