@@ -78,13 +78,13 @@ Agreement between two derivations can describe a shared instrument rather than
 the world; the Probe run against the SDK's own exports is what makes these more
 than that.
 
-## Why this is not committed here
+## Why this is committed on a branch, not on main
 
-`swiftgen/bind_receiver.go` carries 69 insertions and 53 deletions of another
-lane's uncommitted work in `buildReceiverBinding` and around it. A
-`git commit -o swiftgen/bind_receiver.go` confines by file, not by hunk, so it
-would sweep all of it. The change is recorded here with its exact text and its
-measurements so it can be applied in one edit when that file is clean.
+LANDED 2026-09-21 as `1ba5baa7` on `claude/FCF3C337-methodbinding-typekinds`,
+with a go/ast tooth calibrated red three ways. Not on main: that tree carries
+69 insertions of another lane's uncommitted work in this file, and `-o`
+confines by file, not by hunk. Merge the branch once the file is clean; the
+full swiftgen suite is identical on both sides of the change.
 
 ## The other three omitting sites are NOT cleared by this
 
