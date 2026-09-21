@@ -18,6 +18,8 @@ import (
 // TestFoundationReceiverCoverage is a report over every receiver emitted by
 // the Foundation fixture. It deliberately does not fail on uncovered members:
 // the table is measurement for roadmap selection, not an admission policy.
+// The caller column is currently UNFIXED and untrusted: its constructor
+// attribution is being replaced by an exact generated return-type map.
 func TestFoundationReceiverCoverage(t *testing.T) {
 	const generated = "../example/localefacts/internal/foundation/foundation.gen.go"
 	const differential = "../example/localefacts/internal/foundation/foundation.gen_test.go"
@@ -29,7 +31,7 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 		callers         map[string]bool
 	}
 	var rows []row
-	var totalBound, totalCompared int
+	var totalBound, totalCompared, totalGaps int
 	for _, name := range names {
 		bound := receiverCoverageBound(t, generated, name)
 		compared := receiverCoverageCompared(t, differential, name)
@@ -40,6 +42,13 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 			}
 		}
 		var gaps []string
+		// compared is the set of bound members that the differential actually
+		// exercised. Keep the populations identical before reporting totals.
+		for member := range compared {
+			if !bound[member] {
+				delete(compared, member)
+			}
+		}
 		for member := range bound {
 			if !compared[member] {
 				gaps = append(gaps, member)
@@ -49,6 +58,7 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 		rows = append(rows, row{name, len(bound), len(compared), gaps, callers})
 		totalBound += len(bound)
 		totalCompared += len(compared)
+		totalGaps += len(gaps)
 	}
 	sort.Slice(rows, func(i, j int) bool {
 		if len(rows[i].gaps) != len(rows[j].gaps) {
@@ -59,7 +69,13 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 	if len(rows) == 0 || totalBound < 50 || totalCompared < 20 {
 		t.Fatalf("coverage population too small: receivers=%d bound=%d compared=%d", len(rows), totalBound, totalCompared)
 	}
+	if totalBound-totalCompared != totalGaps {
+		t.Fatalf("coverage totals inconsistent: bound=%d compared=%d gaps=%d", totalBound, totalCompared, totalGaps)
+	}
 	for _, r := range rows {
+		if r.bound == 0 {
+			t.Fatalf("coverage receiver=%s has empty bound population", r.name)
+		}
 		var gaps []string
 		for _, member := range r.gaps {
 			status := "none"
@@ -70,7 +86,13 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 		}
 		t.Logf("coverage receiver=%s bound=%d compared=%d uncovered=%d gaps=%s", r.name, r.bound, r.compared, len(r.gaps), strings.Join(gaps, ","))
 	}
-	t.Logf("coverage table: receivers=%d bound=%d compared=%d uncovered=%d", len(rows), totalBound, totalCompared, totalBound-totalCompared)
+	zeroCompared := 0
+	for _, r := range rows {
+		if r.compared == 0 {
+			zeroCompared++
+		}
+	}
+	t.Logf("coverage table: receivers=%d bound=%d compared=%d uncovered=%d zero-compared=%d", len(rows), totalBound, totalCompared, totalGaps, zeroCompared)
 }
 
 func receiverCoverageNames(t *testing.T, path string) []string {
@@ -137,7 +159,7 @@ func receiverCoverageAST(t *testing.T, file *ast.File, name string) map[string]b
 		locals := map[string]bool{}
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			a, ok := n.(*ast.AssignStmt)
-			if !ok || len(a.Rhs) != 1 {
+			if !ok || len(a.Rhs) == 0 {
 				return true
 			}
 			call, ok := a.Rhs[0].(*ast.CallExpr)
@@ -206,14 +228,11 @@ func receiverCoverageRepoCalls(t *testing.T, root, name string) map[string]bool 
 		if err != nil {
 			return err
 		}
-		if !strings.Contains(string(data), "New"+name) {
-			return nil
-		}
 		sources := append([][]byte{data}, receiverCoverageRawSources(string(data))...)
 		for _, source := range sources {
 			file, err := parser.ParseFile(token.NewFileSet(), path, source, 0)
 			if err == nil {
-				for member := range receiverCoverageAST(t, file, name) {
+				for member := range receiverCoverageRepoAST(t, file, name) {
 					out[member] = true
 				}
 			}
@@ -222,6 +241,71 @@ func receiverCoverageRepoCalls(t *testing.T, root, name string) map[string]bool 
 	})
 	if err != nil {
 		t.Fatalf("walk %s: %v", root, err)
+	}
+	return out
+}
+
+// receiverCoverageRepoAST intentionally uses broader source attribution than
+// the differential gate. Repository callers may obtain values from Open,
+// parameters, fields, or another receiver method; constructor-only anchoring
+// silently turns those real callers into false gaps.
+func receiverCoverageRepoAST(t *testing.T, file *ast.File, name string) map[string]bool {
+	t.Helper()
+	out := map[string]bool{}
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		locals := map[string]bool{}
+		if fn.Type.Params != nil {
+			for _, field := range fn.Type.Params.List {
+				star, ok := field.Type.(*ast.StarExpr)
+				if !ok {
+					continue
+				}
+				id, isID := star.X.(*ast.Ident)
+				if isID && id.Name == name {
+					for _, n := range field.Names {
+						locals[n.Name] = true
+					}
+				}
+			}
+		}
+		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			a, ok := n.(*ast.AssignStmt)
+			if !ok || len(a.Rhs) == 0 {
+				return true
+			}
+			if id, ok := a.Lhs[0].(*ast.Ident); ok {
+				if call, ok := a.Rhs[0].(*ast.CallExpr); ok {
+					isSource := false
+					if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+						isSource = receiverCoverageConstructor(name, sel.Sel.Name) || (name == "Handle" && sel.Sel.Name == "Open")
+					} else if ident, ok := call.Fun.(*ast.Ident); ok {
+						isSource = name == "Handle" && ident.Name == "Open"
+					}
+					if isSource {
+						locals[id.Name] = true
+					}
+				}
+			}
+			return true
+		})
+		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+			sel, ok := call.Fun.(*ast.SelectorExpr)
+			if !ok {
+				return true
+			}
+			if id, ok := sel.X.(*ast.Ident); ok && locals[id.Name] {
+				out[sel.Sel.Name] = true
+			}
+			return true
+		})
 	}
 	return out
 }
