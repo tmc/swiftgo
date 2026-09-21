@@ -104,3 +104,46 @@ gate and this record is wrong. Score with
 directions, diff the reason histogram, and keep the vacuity guard that caught
 the previous claim: check the mangler's error count for these rows goes to zero
 before reading anything into an unchanged acceptance number.
+
+## The falsifier fired positively: the four-way arm is +10, +9 real API
+
+Added the same day. The falsifier above asks what happens when the parameter
+and result lowerings land with this argument supplied. Scored with
+`go run ./cmd/sdkcensus -only Foundation -family URL` in `~/tmp/wt-g3-FCF3C337`:
+
+| arm | declarations | accepted | refused | real API |
+| --- | --- | --- | --- | --- |
+| baseline | 220 | 96 | 124 | 82 of 163 (50.31%) |
+| dot + params + result + TypeKinds | 220 | 106 | 114 | 91 of 163 (55.83%) |
+
+The +10 decomposes exactly and was not inferred from the total: the parameter
+arm alone measured 98, gaining `init` and `hashValue.getter`, and the eight
+builder methods are the remaining 8. Real API moves 9 rather than 10 because
+`hashValue.getter` is boilerplate.
+
+**All four are required.** Drop any one and the eight are refused. That is what
+makes the peer session 670602E5's independent "zero delta" runs consistent with
+this rather than contradicting it: the TypeKinds patch alone is inert, because
+`methodBinding` returns at `:853-854` on the result gate and never reaches the
+mangler at all. Reaching the mangler is a precondition for the argument to
+decide anything.
+
+### This sizes the work; it does not do the work
+
+Three of the four arms are env-gated measurement scaffolding, not changes
+anyone could ship: the parser dot gate lift, two hardcoded option spellings
+admitted as parameters, and a result lift keyed on one exact type spelling.
+Only the TypeKinds argument is a real fix.
+
+So the honest reading is: **9 real-API URL rows are worth an option-enum
+parameter lowering plus an owned-value method result lowering.** That is a
+size, measured, replacing an estimate. It is not a claim that the rows are
+reachable today.
+
+The sample path is the unresolved part and it is not cosmetic. An unscoped
+version of the parameter lift panicked the sample path on `*LocaleComponents`
+-- the over-binding guard firing as designed. Owned-value construction from Go
+is fallible (`lib.URLFormatStyleComponentDisplayOptionAlways()` returns
+`(*T, error)`) and the sample grammar has no room for an error. A shippable
+lowering needs a sample representation for an owned-value parameter, not only
+an admission. Until that exists these 9 rows are sized, not reachable.
