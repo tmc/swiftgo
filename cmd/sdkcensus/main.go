@@ -16,11 +16,11 @@ import (
 )
 
 type FrameworkSummary struct {
-	TotalDecls             int            `json:"total_declarations"`
-	Accepted               int            `json:"accepted"`
-	DifferentiallyExecuted int            `json:"differentially_executed"`
-	Refused                int            `json:"refused"`
-	Refusals               map[string]int `json:"refusals,omitempty"`
+	TotalDecls int            `json:"total_declarations"`
+	Accepted   int            `json:"accepted"`
+	Ledgered   int            `json:"ledgered"`
+	Refused    int            `json:"refused"`
+	Refusals   map[string]int `json:"refusals,omitempty"`
 }
 
 // A Detail is one declaration's verdict, written when -detail is set. It
@@ -57,9 +57,13 @@ type Detail struct {
 	// the declaration's parent type, so a member refused only for its own
 	// type would be admitted by a lowering of that type.
 	ReceiverBound bool `json:"receiver_bound,omitempty"`
-	// DifferentiallyExecuted reports whether an accepted declaration was
-	// differentially executed and passing on this host.
-	DifferentiallyExecuted bool `json:"differentially_executed,omitempty"`
+	// Ledgered reports that a committed conformance.json lists this
+	// identity as accepted. That is a generation fact, not an execution
+	// one: the ledger records the verdict the generator reached, so a
+	// ledgered declaration has a frozen binding, not a passing oracle
+	// comparison. Whether it was ever run against Swift is not recorded
+	// here and must not be read off this field.
+	Ledgered bool `json:"ledgered,omitempty"`
 }
 
 // DetailParam is the part of a parsed parameter needed by an offline selector.
@@ -130,16 +134,16 @@ func reachabilityFor(reason string) (bool, string) {
 const defaultTarget = "26.0"
 
 type Summary struct {
-	Commit                 string `json:"commit,omitempty"`
-	Dirty                  int    `json:"dirty_paths,omitempty"`
-	SDK                    string `json:"sdk"`
-	SDKVersion             string `json:"sdk_version,omitempty"`
-	Target                 string `json:"target"`
-	TotalFrameworks        int    `json:"total_frameworks"`
-	TotalDecls             int    `json:"total_declarations"`
-	Accepted               int    `json:"accepted"`
-	DifferentiallyExecuted int    `json:"differentially_executed"`
-	Refused                int    `json:"refused"`
+	Commit          string `json:"commit,omitempty"`
+	Dirty           int    `json:"dirty_paths,omitempty"`
+	SDK             string `json:"sdk"`
+	SDKVersion      string `json:"sdk_version,omitempty"`
+	Target          string `json:"target"`
+	TotalFrameworks int    `json:"total_frameworks"`
+	TotalDecls      int    `json:"total_declarations"`
+	Accepted        int    `json:"accepted"`
+	Ledgered        int    `json:"ledgered"`
+	Refused         int    `json:"refused"`
 	// Unreachable counts the refused declarations whose reason is marked
 	// unreachable; ReachableDenominator is TotalDecls minus that, and
 	// ReachablePct is Accepted over it. The naive Accepted/TotalDecls ratio
@@ -150,6 +154,66 @@ type Summary struct {
 	ByFramework          map[string]FrameworkSummary `json:"by_framework"`
 	Refusals             map[string]int              `json:"refusals"`
 	Reachability         map[string]Reachability     `json:"reachability"`
+}
+
+// conformanceLedgers returns, for each module, the identities its committed
+// conformance.json froze as accepted. A module with a ledger has a generated
+// package under version control; a module without one has only whatever this
+// walk accepts in memory.
+//
+// The count this feeds is deliberately named ledgered and not executed. The
+// ledger's accepted list is [swiftgen.VerdictAccepted] -- the verdict the
+// generator reached -- so counting an accepted declaration against it compares
+// acceptance with acceptance and every module holding a ledger reports very
+// near 100%. It was called differentially executed until 2026-09-21 and was
+// never measuring execution. For the stricter question -- an executed
+// differential against Swift with a non-echo witness -- there is no mechanical
+// source; that adjudication is kept by hand.
+//
+// The ledgers are enumerated with git rather than by walking, and routed by
+// the module each one names rather than by the directory it sits in. Both
+// choices are load-bearing. A walk of this checkout finds 54 conformance.json
+// files and 51 of them are stale copies under .claude/worktrees, which git
+// does not track; and the generated packages do not share a parent -- CryptoKit
+// is at internal/cryptokit but Foundation is at example/localefacts/internal/
+// foundation -- so the directory list this replaced reported Foundation as
+// zero ledgered while 772 identities sat in its ledger.
+func conformanceLedgers() map[string]map[string]bool {
+	ledgers := make(map[string]map[string]bool)
+	// ls-files lists only what is under the working directory, so it is run
+	// from the top level and the paths are joined back onto it. The census
+	// is run from the repository root and from cmd/sdkcensus both.
+	root := gitOutput("rev-parse", "--show-toplevel")
+	if root == "" {
+		return ledgers
+	}
+	for _, name := range strings.Split(gitOutput("-C", root, "ls-files", "*conformance.json"), "\n") {
+		if filepath.Base(name) != "conformance.json" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(root, name))
+		if err != nil {
+			continue
+		}
+		var conf struct {
+			Module   string `json:"module"`
+			Accepted []struct {
+				Identity string `json:"identity"`
+			} `json:"accepted"`
+		}
+		if json.Unmarshal(data, &conf) != nil || conf.Module == "" {
+			continue
+		}
+		identities := ledgers[conf.Module]
+		if identities == nil {
+			identities = make(map[string]bool)
+			ledgers[conf.Module] = identities
+		}
+		for _, acc := range conf.Accepted {
+			identities[acc.Identity] = true
+		}
+	}
+	return ledgers
 }
 
 func gitOutput(args ...string) string {
@@ -212,8 +276,8 @@ func main() {
 		return pairs[i].Count > pairs[j].Count
 	})
 
-	fmt.Printf("%d frameworks | %d declarations | %d accepted (%d differentially executed) | %d refused | %d unreachable\n",
-		summary.TotalFrameworks, summary.TotalDecls, summary.Accepted, summary.DifferentiallyExecuted, summary.Refused, summary.Unreachable)
+	fmt.Printf("%d frameworks | %d declarations | %d accepted (%d ledgered) | %d refused | %d unreachable\n",
+		summary.TotalFrameworks, summary.TotalDecls, summary.Accepted, summary.Ledgered, summary.Refused, summary.Unreachable)
 	fmt.Printf("reachable: %d accepted of %d reachable declarations (%.2f%%)\n",
 		summary.Accepted, summary.ReachableDenominator, summary.ReachablePct)
 
@@ -279,6 +343,8 @@ func (r censusRun) census() (Summary, error) {
 		summary.Dirty = len(strings.Split(dirty, "\n"))
 	}
 
+	ledgers := conformanceLedgers()
+
 	for _, iface := range lines {
 		if iface == "" {
 			continue
@@ -341,39 +407,18 @@ func (r censusRun) census() (Summary, error) {
 			summary.Refusals[ref.Reason]++
 			fwRefusals[ref.Reason]++
 		}
-		// executedIdentities are the accepted identities the committed
-		// conformance.json for this framework records as differentially
-		// executed against the Swift oracle. A framework with no committed
-		// bindings has none, and every accepted declaration there counts as
-		// unexecuted.
-		executedIdentities := make(map[string]bool)
-		for _, candidateDir := range []string{
-			filepath.Join("internal", strings.ToLower(mod)),
-			filepath.Join("..", "internal", strings.ToLower(mod)),
-		} {
-			confPath := filepath.Join(candidateDir, "conformance.json")
-			if data, err := os.ReadFile(confPath); err == nil {
-				var conf struct {
-					Accepted []struct {
-						Identity string `json:"identity"`
-					} `json:"accepted"`
-				}
-				if json.Unmarshal(data, &conf) == nil {
-					for _, acc := range conf.Accepted {
-						executedIdentities[acc.Identity] = true
-					}
-				}
-				break
-			}
-		}
+		// ledgeredIdentities are the identities the committed
+		// conformance.json for this framework froze as accepted. A
+		// framework with no committed bindings has none.
+		ledgeredIdentities := ledgers[mod]
 
-		fwExecuted := 0
+		fwLedgered := 0
 		for _, acc := range res.Accepted {
-			if executedIdentities[acc.Identity] {
-				fwExecuted++
+			if ledgeredIdentities[acc.Identity] {
+				fwLedgered++
 			}
 		}
-		summary.DifferentiallyExecuted += fwExecuted
+		summary.Ledgered += fwLedgered
 
 		if r.Detail != nil {
 			bound := make(map[string]bool, len(res.Receivers))
@@ -381,12 +426,12 @@ func (r censusRun) census() (Summary, error) {
 				bound[rb.TypeName] = true
 			}
 			enc := json.NewEncoder(r.Detail)
-			write := func(index int, identity, reason string, executed bool) error {
+			write := func(index int, identity, reason string, ledgered bool) error {
 				d := &parsed.Decls[index]
 				row := Detail{Framework: mod, Index: index, Identity: identity, Name: d.Name, Kind: string(d.Kind), Reason: reason,
 					ParentType: d.ParentType, ParentKind: string(d.ParentKind), ParentFrozen: d.ParentFrozen, ParentGeneric: d.ParentGeneric,
 					Scope: string(d.Scope), Accessors: d.Accessors, IsLet: d.IsLet, ReceiverBound: bound[d.ParentType],
-					DifferentiallyExecuted: executed}
+					Ledgered: ledgered}
 				addDetailFacts(&row, d)
 				if d.Kind == swiftinterface.KindVar && len(d.Results) == 1 {
 					row.Type = strings.TrimSpace(d.Results[0])
@@ -394,7 +439,7 @@ func (r censusRun) census() (Summary, error) {
 				return enc.Encode(row)
 			}
 			for _, acc := range res.Accepted {
-				if err := write(acc.Index, acc.Identity, "", executedIdentities[acc.Identity]); err != nil {
+				if err := write(acc.Index, acc.Identity, "", ledgeredIdentities[acc.Identity]); err != nil {
 					return summary, fmt.Errorf("writing detail: %w", err)
 				}
 			}
@@ -406,11 +451,11 @@ func (r censusRun) census() (Summary, error) {
 		}
 
 		summary.ByFramework[mod] = FrameworkSummary{
-			TotalDecls:             nAcc + nRef,
-			Accepted:               nAcc,
-			DifferentiallyExecuted: fwExecuted,
-			Refused:                nRef,
-			Refusals:               fwRefusals,
+			TotalDecls: nAcc + nRef,
+			Accepted:   nAcc,
+			Ledgered:   fwLedgered,
+			Refused:    nRef,
+			Refusals:   fwRefusals,
 		}
 	}
 

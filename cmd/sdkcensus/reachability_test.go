@@ -67,16 +67,18 @@ func TestDetailSignatureSerialization(t *testing.T) {
 	}
 }
 
-// TestDifferentiallyExecutedCountReportsWithoutDrift verifies that committed
-// packages with differential test execution report their verified accepted declarations
-// and that this count does not silently drift downward.
-func TestDifferentiallyExecutedCountReportsWithoutDrift(t *testing.T) {
+// TestLedgeredCountReportsWithoutDrift verifies that the committed packages
+// still carry their frozen conformance ledgers and that the count does not
+// silently drift downward. A ledger entry is a generation verdict, not an
+// oracle comparison, so this holds the census's ledgered column and says
+// nothing about what has been differentially executed.
+func TestLedgeredCountReportsWithoutDrift(t *testing.T) {
 	committedDirs := []string{
 		"../../internal/cryptokit",
 		"../../internal/coreaidelegates",
 	}
 
-	totalCommittedExecuted := 0
+	totalLedgered := 0
 	for _, dir := range committedDirs {
 		confPath := filepath.Join(dir, "conformance.json")
 		data, err := os.ReadFile(confPath)
@@ -95,27 +97,27 @@ func TestDifferentiallyExecutedCountReportsWithoutDrift(t *testing.T) {
 		if len(conf.Accepted) == 0 {
 			t.Errorf("%s has 0 accepted declarations", confPath)
 		}
-		totalCommittedExecuted += len(conf.Accepted)
+		totalLedgered += len(conf.Accepted)
 	}
 
 	// CryptoKit has 115 accepted and CoreAIDelegates has 4 accepted (119 total).
 	const wantFloor = 119
-	if totalCommittedExecuted < wantFloor {
-		t.Errorf("total committed executed declarations = %d, want at least %d", totalCommittedExecuted, wantFloor)
+	if totalLedgered < wantFloor {
+		t.Errorf("total ledgered declarations = %d, want at least %d", totalLedgered, wantFloor)
 	}
-	t.Logf("committed conformance packages report %d differentially verified declarations", totalCommittedExecuted)
+	t.Logf("committed conformance packages freeze %d accepted declarations", totalLedgered)
 
 	// Verify Detail field serialization
 	d := Detail{
-		Framework:              "CryptoKit",
-		Identity:               "CryptoKit.SHA256.byteCount.getter",
-		DifferentiallyExecuted: true,
+		Framework: "CryptoKit",
+		Identity:  "CryptoKit.SHA256.byteCount.getter",
+		Ledgered:  true,
 	}
 	data, err := json.Marshal(d)
 	if err != nil {
 		t.Fatalf("marshal Detail: %v", err)
 	}
-	if !strings.Contains(string(data), `"differentially_executed":true`) {
-		t.Errorf("serialized Detail missing differentially_executed: %s", string(data))
+	if !strings.Contains(string(data), `"ledgered":true`) {
+		t.Errorf("serialized Detail missing ledgered: %s", string(data))
 	}
 }
