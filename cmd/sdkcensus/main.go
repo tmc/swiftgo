@@ -154,6 +154,7 @@ type Summary struct {
 	ByFramework          map[string]FrameworkSummary `json:"by_framework"`
 	Refusals             map[string]int              `json:"refusals"`
 	Reachability         map[string]Reachability     `json:"reachability"`
+	Family               *familyReport               `json:"family,omitempty"`
 }
 
 // conformanceLedgers returns, for each module, the identities its committed
@@ -238,6 +239,9 @@ type censusRun struct {
 	Target string
 	Detail io.Writer
 	Only   string
+	// Family, when non-empty, names a sub-population of one framework to
+	// report beside the whole-SDK numbers. It does not narrow the walk.
+	Family string
 }
 
 func main() {
@@ -245,9 +249,18 @@ func main() {
 	detailPath := flag.String("detail", "", "optional JSON Lines output path, one Detail per declaration")
 	target := flag.String("target", defaultTarget, "macOS deployment target the census classifies against")
 	only := flag.String("only", "", "restrict the census to one framework name")
+	family := flag.String("family", "", "also report one named declaration family: "+strings.Join(familyNames(), ", "))
 	flag.Parse()
 
-	run := censusRun{Target: *target, Only: *only}
+	if *family != "" {
+		if _, ok := families[*family]; !ok {
+			fmt.Fprintf(os.Stderr, "census: unknown family %q; known families are %s\n",
+				*family, strings.Join(familyNames(), ", "))
+			os.Exit(2)
+		}
+	}
+
+	run := censusRun{Target: *target, Only: *only, Family: *family}
 	if *detailPath != "" {
 		f, err := os.Create(*detailPath)
 		if err != nil {
@@ -276,22 +289,32 @@ func main() {
 		return pairs[i].Count > pairs[j].Count
 	})
 
-	fmt.Printf("%d frameworks | %d declarations | %d accepted (%d ledgered) | %d refused | %d unreachable\n",
-		summary.TotalFrameworks, summary.TotalDecls, summary.Accepted, summary.Ledgered, summary.Refused, summary.Unreachable)
-	fmt.Printf("reachable: %d accepted of %d reachable declarations (%.2f%%)\n",
-		summary.Accepted, summary.ReachableDenominator, summary.ReachablePct)
+	// -family asks about one family, so the whole-framework rollup is noise:
+	// its numbers are the denominator the family was cut out of, not an answer
+	// to what was asked. The partition is still computed, because its
+	// unclassified check below is a gate and not a report.
+	if summary.Family != nil {
+		fmt.Print(strings.TrimPrefix(summary.Family.Report(), "\n"))
+	} else {
+		fmt.Printf("%d frameworks | %d declarations | %d accepted (%d ledgered) | %d refused | %d unreachable\n",
+			summary.TotalFrameworks, summary.TotalDecls, summary.Accepted, summary.Ledgered, summary.Refused, summary.Unreachable)
+		fmt.Printf("reachable: %d accepted of %d reachable declarations (%.2f%%)\n",
+			summary.Accepted, summary.ReachableDenominator, summary.ReachablePct)
 
-	fmt.Println("\nTop Refusals:")
-	for i, p := range pairs {
-		if i >= 30 {
-			break
+		fmt.Println("\nTop Refusals:")
+		for i, p := range pairs {
+			if i >= 30 {
+				break
+			}
+			fmt.Printf("  %6d  %s\n", p.Count, p.Reason)
 		}
-		fmt.Printf("  %6d  %s\n", p.Count, p.Reason)
 	}
 
 	partition := PartitionRefusals(summary.Refusals)
-	fmt.Println("\nTractability partition:")
-	fmt.Print(partition.Report())
+	if summary.Family == nil {
+		fmt.Println("\nTractability partition:")
+		fmt.Print(partition.Report())
+	}
 	if len(partition.Unclassified) != 0 {
 		fmt.Fprintln(os.Stderr, "census: unclassified refusal reasons")
 		os.Exit(1)
@@ -344,6 +367,11 @@ func (r censusRun) census() (Summary, error) {
 	}
 
 	ledgers := conformanceLedgers()
+	var famReport *familyReport
+	fam, hasFamily := families[r.Family]
+	if hasFamily {
+		famReport = newFamilyReport(fam.Name)
+	}
 
 	for _, iface := range lines {
 		if iface == "" {
@@ -418,6 +446,21 @@ func (r censusRun) census() (Summary, error) {
 				fwLedgered++
 			}
 		}
+
+		if hasFamily {
+			for _, acc := range res.Accepted {
+				d := &parsed.Decls[acc.Index]
+				if fam.Member(d.ParentType, acc.Identity) {
+					famReport.add(fam, d.Name, acc.Identity, "", d.Kind)
+				}
+			}
+			for _, ref := range res.Refused {
+				d := &parsed.Decls[ref.Index]
+				if fam.Member(d.ParentType, ref.Identity) {
+					famReport.add(fam, d.Name, ref.Identity, ref.Reason, d.Kind)
+				}
+			}
+		}
 		summary.Ledgered += fwLedgered
 
 		if r.Detail != nil {
@@ -458,6 +501,8 @@ func (r censusRun) census() (Summary, error) {
 			Refusals:   fwRefusals,
 		}
 	}
+
+	summary.Family = famReport
 
 	for reason, count := range summary.Refusals {
 		reachable, basis := reachabilityFor(reason)
