@@ -147,3 +147,18 @@ is fallible (`lib.URLFormatStyleComponentDisplayOptionAlways()` returns
 `(*T, error)`) and the sample grammar has no room for an error. A shippable
 lowering needs a sample representation for an owned-value parameter, not only
 an admission. Until that exists these 9 rows are sized, not reachable.
+
+## Declared relationship
+
+Appended 2026-09-22. The parent record poses this gate as open; a reader who
+starts there has no way to reach this one, because citations point backward
+only. `cmd/specfollow` inverts the declaration below into a forward link in the
+parent. The relationship is `follows-up-on`, not `supersedes`: this record
+answers one question the parent left open and settles nothing else about it.
+The parent's own WITHDRAWN banner, dated the same day, retires the individual
+claim that was wrong.
+
+<!-- relationship:begin -->
+follows-up-on: docs/specs/formatstyle-three-gates-2026-09-21.md
+question: is the fifth gate a nested-type mangling gap, or a TypeKinds table the caller never supplied?
+<!-- relationship:end -->
