@@ -196,3 +196,46 @@ this record is wrong about the depth. Score with
 directions and diff the reason histogram, and keep the vacuity guard: check that
 the mangler's error count for these rows goes to zero before reading anything
 into an unchanged acceptance number.
+
+### The fifth gate has an address: symbol.go:1071, not function.go:758
+
+Added 2026-09-22, session FCF3C337. The section above names `swiftmangle.MangleFunc`
+and stops there. `MangleFunc` is not where the error is raised, and the message it
+reports exists at two sites, so "supply the enclosing nominal's kind to MangleFunc"
+does not name an edit. Resolved by reading the code, and every offset below was
+re-derived with `grep -n` at HEAD rather than taken on report:
+
+    appendReceiver      symbol.go:1173   called from function.go:214, which is
+                                         what wraps the error "receiver: %w"
+    appendNominalDecl   symbol.go:1096   reached from :1182
+    t.parent()          symbol.go:1100   URL.FormatStyle -> Foundation.URL
+    appendKnownNominal  symbol.go:1052   looks up s.kinds, then foreignNominals
+    the error           symbol.go:1071   "type %q needs a nominal kind"
+
+So the failure is the PARENT lookup at `:1100-1101`, not the receiver's own kind:
+`gr.kind` carries `URL.FormatStyle`'s kind and arrives intact, and the miss is
+`Foundation.URL` being absent from `s.kinds`. `function.go:758` carries the same
+message from inside `EncodeType` and is not on this path at all; a fix aimed there
+would change nothing and would look like a dead lever.
+
+The next falsifier above should therefore be scored with a vacuity guard that can
+fail: count the errors raised at `symbol.go:1071` for these rows, not the errors
+returned by `MangleFunc`. The two are not the same number, and the second cannot
+distinguish this gate from `EncodeType`.
+
+### Where that came from, and the check that caught it lying
+
+The trace was produced by a NotebookLM probe against a line-numbered sync of
+`swiftgen/`, `swiftmangle/` and `swiftinterface/`, then verified locally. The
+mechanism was right and is the finding above. Two of its claims were false at a
+reported confidence of 0.97: it quoted an eight-line block as `function.go:220-227`
+with the wrapper at `:226` -- the wrapper is `:214` and `:226` is `appendLabels` --
+and it called that the only site attaching a `receiver: ` prefix, where there are
+two (`function.go:214` and `accessor.go:182`).
+
+Numbering the lines of a synced source does not stop a model inventing line
+numbers; it only makes the invention cheap to refute. The confidence score was
+anti-correlated with correctness here: the fabricated quotation scored higher than
+the correct call chain. This is the project's standing rule arriving through a new
+door -- verify cited offsets, not content -- and the reason this section carries
+the grep rather than the citation.
