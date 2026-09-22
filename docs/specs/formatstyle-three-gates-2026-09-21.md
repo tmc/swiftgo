@@ -79,7 +79,7 @@ CORRECTED same day: this named `valueChainUndifferentiated`
 at `emit_verify.go:429` and `:731` -- it gates differential emission, never
 binding acceptance, so it cannot move a census identity by construction. A lift
 of it measured 0 identities, as it must. The parameter axis is the arm measured
-here; the value-result axis has no located decider yet.
+here; the value-result axis is LOCATED 2026-09-21 and IS the decider --
 
 That third label is not a gate, and this matters for anyone reading the table
 above as a lead. `refuse.go:279` is the fall-through default of the refusal
@@ -87,7 +87,7 @@ EXPLAINER: `extensionMethodRefusal` has already been told the row failed and is
 only choosing a string, and 279 is what it says when no earlier case matched.
 So "method of extension URL.FormatStyle is ambiguous or unsupported" records
 that the explainer ran out of cases, not that a decision was taken there. The
-decision is upstream and is still unlocated.
+decision is upstream. LOCATED 2026-09-21: `valuechain.go:294` + the result.
 
 CLAUDE.md's standing warning says the same thing from the other side: "method
 of extension URL is ambiguous" is one of the two strings it records as

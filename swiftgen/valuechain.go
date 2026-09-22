@@ -252,7 +252,7 @@ func valueChainPlacements(params []string) []swiftcall.ArgSpec {
 // valueChainMethodBinding builds one method of an opted-in value chain, or
 // reports that it could not.
 //
-// It is reached only for a type named in [Generator.ValueChains], and it
+// It is reached only for a type [Generator.valueChain] admits by shape, and it
 // refuses every shape K2 did not measure: a parameter that is neither a whole
 // integer word nor an UnsafeRawBufferPointer, a result that is neither Void
 // nor a resilient struct of this module, and any declaration whose symbol does
