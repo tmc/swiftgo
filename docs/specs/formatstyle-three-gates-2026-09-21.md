@@ -239,3 +239,37 @@ anti-correlated with correctness here: the fabricated quotation scored higher th
 the correct call chain. This is the project's standing rule arriving through a new
 door -- verify cited offsets, not content -- and the reason this section carries
 the grep rather than the citation.
+
+### WITHDRAWN, 2026-09-22: the section above re-derived a solved problem
+
+The section immediately above opens by saying this record "names
+`swiftmangle.MangleFunc` and stops there", and that supplying the enclosing
+nominal's kind "does not name an edit". Both are false, and the error is mine.
+
+`docs/specs/formatstyle-mangler-typekinds-2026-09-21.md` was written the day
+before, from the same session, and is strictly stronger. It names the lookup
+(`symbol.go:1066`), the helper that exists for exactly this
+(`manglingTypeKinds`, `swiftgen/bind.go:556`), the one call site missing it
+(`swiftgen/bind_receiver.go:903`, found by a `go/ast` scan of all 18
+`swiftmangle` literals, 14 of which already supply `TypeKinds`), and the
+one-line change. It then measured the result: under the joint arm the
+`URL.FormatStyle` refusals go 10 -> 2 and **all eight builders are accepted**,
+with the emitted symbols verified against live Foundation exports via
+`Generator.Probe`. It landed as `1ba5baa7` on
+`claude/FCF3C337-methodbinding-typekinds`.
+
+So the fifth gate was not open when I described it as open. What made this
+possible is that this record carried no cross-reference to its own sibling --
+still true of the sections above, which is why this one is appended rather than
+edited in place.
+
+What survives from the section above is narrower, and is the part that spec
+does not state: the message `type %q needs a nominal kind` exists at TWO sites,
+`symbol.go:1071` and `function.go:758`, and only the first is on the receiver
+path (`function.go:758` is inside `EncodeType`). The `receiver: ` prefix comes
+from `function.go:214`, and `accessor.go:182` carries the same prefix for the
+property path. Anyone instrumenting this gate should count `symbol.go:1071`,
+not errors out of `MangleFunc`.
+
+This is the project's own recorded class, arriving again: grep for the
+instrument first. The cost of not doing so was an hour and a commit.
