@@ -200,10 +200,43 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// non-frozen enum, or this gate lifting client-visibility as well as
 	// @frozen. Repinning it to 1 by weakening b3c9e6e would be wrong: the
 	// declaration is SPI and the refusal is correct.
+	//
+	// 0 -> 1, and the site is a parameter rather than a result. e1e1ae7e
+	// stopped reporting every extension initializer as "the initializer
+	// mangler carries one module and an extension member needs the extended
+	// type's as well" and asks the constructor contract in order, so
+	// SwiftUI.ext:DropProposal.init(withinApplication:outsideApplication:)
+	// now names this gate first. Measured by generating SwiftUI at
+	// 28423f3c and at e1e1ae7e: at the parent it refuses on the mangler
+	// string and no refusal carries the frozen reason; at e1e1ae7e it
+	// refuses as
+	//
+	//	parameter 0 has type "SwiftUI.DropOperation": enum DropOperation
+	//	is not frozen; its cases are not part of its ABI
+	//
+	// and it is the only row that does. Accepted is 437 at both commits;
+	// this is a first-blocker reclassification, not an acceptance move, and
+	// this gate was red from e1e1ae7e onward.
+	//
+	// The family still yields nothing: lifting @frozen on DropOperation
+	// leaves SwiftUI accepted at 437 and moves the row to the receiver
+	// wrapper the extended type does not have. That is a measured zero
+	// rather than an empty population, so the frozen gate is no longer
+	// UNMEASURED here. The want below carries no frozen reason, so a lift
+	// that failed to apply -- which is what reading the enum off Results
+	// did on this row -- fails instead of reporting its own gate back.
 	t.Run("resilient enum", func(t *testing.T) {
-		target, _ := b3LiftEnumFrozenGate(t, g, base)
-		if len(target) != 0 {
-			t.Fatalf("population = %d, want 0 (UNMEASURED)", len(target))
+		target, after := b3LiftEnumFrozenGate(t, g, base)
+		if len(target) != 1 {
+			t.Fatalf("population = %d, want 1", len(target))
+		}
+		got := b3FrameworkDiff(t, target, base, after)
+		if got.Sole != 0 || got.Lost != 0 || got.Changed != 0 {
+			t.Fatalf("sole/lost/changed = %d/%d/%d, want 0/0/0", got.Sole, got.Lost, got.Changed)
+		}
+		want := map[string]int{"member of extension DropProposal; no receiver wrapper is built for that type": 1}
+		if !reflect.DeepEqual(got.Next, want) {
+			t.Fatalf("next blockers = %#v, want %#v", got.Next, want)
 		}
 	})
 }
@@ -324,6 +357,26 @@ func b3LiftClassifierGate(t *testing.T, g Generator, pick func(string) bool) (ma
 	return target, res
 }
 
+// b3FrozenEnumName reads the enum out of the refusal shape.go:801 writes. The
+// reason is "enum <name> is not frozen; its cases are not part of its ABI",
+// optionally behind a "parameter N has type ..." or "result type ..." prefix.
+func b3FrozenEnumName(reason string) (string, bool) {
+	const (
+		head = "enum "
+		tail = " is not frozen;"
+	)
+	i := strings.Index(reason, head)
+	if i < 0 {
+		return "", false
+	}
+	rest := reason[i+len(head):]
+	j := strings.Index(rest, tail)
+	if j <= 0 {
+		return "", false
+	}
+	return rest[:j], true
+}
+
 func b3LiftEnumFrozenGate(t *testing.T, g Generator, base *Result) (map[int]bool, *Result) {
 	t.Helper()
 	target := make(map[int]bool)
@@ -334,9 +387,17 @@ func b3LiftEnumFrozenGate(t *testing.T, g Generator, base *Result) (map[int]bool
 			continue
 		}
 		target[r.Index] = true
-		if len(g.Decls[r.Index].Results) == 1 {
-			enumNames = append(enumNames, typeBaseName(g.Decls[r.Index].Results[0]))
+		// The enum comes from the refusal itself, not from the
+		// declaration's result: shape.go:801 reports this reason for a
+		// parameter as readily as for a result, and reading Results[0]
+		// lifted nothing on a row whose enum is an argument. A lift
+		// that names no enum re-reports the reason it was meant to
+		// remove, which this project counts as not applied.
+		name, ok := b3FrozenEnumName(r.Reason)
+		if !ok {
+			t.Fatalf("no enum name in frozen refusal %q", r.Reason)
 		}
+		enumNames = append(enumNames, name)
 	}
 	for i := range g.Decls {
 		for _, name := range enumNames {
