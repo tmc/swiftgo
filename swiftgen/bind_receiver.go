@@ -827,6 +827,9 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 			return mb, true
 		}
 	}
+	if mb, ok := g.formatStyleBuilderBinding(d, gr, typeName, goName); ok {
+		return mb, true
+	}
 	if isHashInto(d) {
 		// hash(into:) is a Void method with an inout parameter, which
 		// neither the receiver path nor the value chain admits; its

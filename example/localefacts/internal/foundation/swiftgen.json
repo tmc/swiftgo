@@ -28,13 +28,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 791,
-		"refused": 5945
+		"accepted": 799,
+		"refused": 5937
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "aa490a5313ed01f8f4d4574b1995f9dee2662285a920850eb5557be45fbf87d6"
+			"sha256": "5b2e2e5b9b934d781d8f50c93096192a92fe41ebf7c7effaa8cb68d22cde4ef3"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -46,11 +46,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "9b845280dd97e6ed27c6cd5619e39e85dd48073fcea62db9cf0ceb22d70217ee"
+			"sha256": "cfcea314b3acf5be99adaea23272da4483f76a96775026afbde88fbe75b60751"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "8717d7d84da606627bc2ea5e15258814401ffddf033ceb1def5b52619394efe3"
+			"sha256": "5f774d5ca73fa9609cf8fd7bef5464edbfacc088ac237eafd770d343eaace591"
 		}
 	],
 	"routes": [
@@ -693,8 +693,16 @@
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionVMa",
 				"$s10Foundation3URLV11FormatStyleV4hash4intoys6HasherVz_tF",
+				"$s10Foundation3URLV11FormatStyleV4hostyA2E17HostDisplayOptionVF",
+				"$s10Foundation3URLV11FormatStyleV4pathyA2E22ComponentDisplayOptionVF",
+				"$s10Foundation3URLV11FormatStyleV4portyA2E22ComponentDisplayOptionVF",
+				"$s10Foundation3URLV11FormatStyleV4useryA2E22ComponentDisplayOptionVF",
+				"$s10Foundation3URLV11FormatStyleV5queryyA2E22ComponentDisplayOptionVF",
 				"$s10Foundation3URLV11FormatStyleV6formatySSACF",
 				"$s10Foundation3URLV11FormatStyleV6scheme4user8password4host4port4path5query8fragmentA2E22ComponentDisplayOptionV_A2oE04HostnO0VA4OtcfC",
+				"$s10Foundation3URLV11FormatStyleV6schemeyA2E22ComponentDisplayOptionVF",
+				"$s10Foundation3URLV11FormatStyleV8fragmentyA2E22ComponentDisplayOptionVF",
+				"$s10Foundation3URLV11FormatStyleV8passwordyA2E22ComponentDisplayOptionVF",
 				"$s10Foundation3URLV11FormatStyleV9hashValueSivg",
 				"$s10Foundation3URLV11FormatStyleVMa",
 				"$s10Foundation3URLV11descriptionSSvg",

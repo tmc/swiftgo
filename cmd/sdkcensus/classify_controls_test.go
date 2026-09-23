@@ -176,8 +176,8 @@ func TestRefusalRuleControls(t *testing.T) {
 	// stay as they were frozen. Every rule added since the freeze is
 	// appended after the lineage, because a control names its rule by index
 	// and an insertion would renumber the rules below it.
-	if len(rules) != 106 {
-		t.Fatalf("rules=%d, want106 including opaque foreign rule and the nineteen live post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
+	if len(rules) != 107 {
+		t.Fatalf("rules=%d, want107 including opaque foreign rule and the twenty live post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -403,6 +403,23 @@ func TestRefusalSupplementalControls(t *testing.T) {
 	}
 	if got, ok := Classify("format(_:) of Date.FormatStyle is verified on URLs built by Foundation.URL.init?(string: Swift.String), which is not admitted"); ok {
 		t.Errorf("format-style negative accepted as %s", got.Name)
+	}
+
+	// The clause a URL.FormatStyle component builder is refused with when
+	// format(_:) is. The negatives differ from the positive only in the
+	// member and the receiver, so a rule widened to any member or any
+	// FormatStyle would accept one of them.
+	builder := "host(_:) of URL.FormatStyle is verified through format(_:), which is not bound"
+	if got, ok := Classify(builder); !ok || got.Name != "oracle-witness" {
+		t.Errorf("format-style builder positive %q classified as %s,%v; want oracle-witness,true", builder, got.Name, ok)
+	}
+	for _, reason := range []string{
+		"format(_:) of URL.FormatStyle is verified through format(_:), which is not bound",
+		"host(_:) of Date.FormatStyle is verified through format(_:), which is not bound",
+	} {
+		if got, ok := Classify(reason); ok {
+			t.Errorf("format-style builder negative %q accepted as %s", reason, got.Name)
+		}
 	}
 }
 

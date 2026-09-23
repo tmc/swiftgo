@@ -291,6 +291,7 @@ type Handle struct {
 	symTimeZoneIdentifierGetter                                                                                                     uintptr
 	symOwnedMetadataURL                                                                                                             uintptr
 	symOwnedMetadataURLErrorCode                                                                                                    uintptr
+	symOwnedMetadataURLFormatStyle                                                                                                  uintptr
 	symOwnedMetadataURLFormatStyleComponentDisplayOption                                                                            uintptr
 	symURLFormatStyleComponentDisplayOptionDescriptionGetter                                                                        uintptr
 	symURLFormatStyleComponentDisplayOptionHashValueGetter                                                                          uintptr
@@ -974,7 +975,15 @@ type Handle struct {
 	symURLFormatStyleMetadata                                                                                                       uintptr
 	symURLFormatStyleInit                                                                                                           uintptr
 	symURLFormatStyleFormat                                                                                                         uintptr
+	symURLFormatStyleFragment                                                                                                       uintptr
 	symURLFormatStyleHash                                                                                                           uintptr
+	symURLFormatStyleHost                                                                                                           uintptr
+	symURLFormatStylePassword                                                                                                       uintptr
+	symURLFormatStylePath                                                                                                           uintptr
+	symURLFormatStylePort                                                                                                           uintptr
+	symURLFormatStyleQuery                                                                                                          uintptr
+	symURLFormatStyleScheme                                                                                                         uintptr
+	symURLFormatStyleUser                                                                                                           uintptr
 	symURLFormatStyleHashValueGetter                                                                                                uintptr
 	symURLQueryItemMetadata                                                                                                         uintptr
 	symURLQueryItemInit                                                                                                             uintptr
@@ -1337,6 +1346,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8TimeZoneV10identifierSSvg", &lib.symTimeZoneIdentifierGetter},
 		{"$s10Foundation3URLVMa", &lib.symOwnedMetadataURL},
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symOwnedMetadataURLErrorCode},
+		{"$s10Foundation3URLV11FormatStyleVMa", &lib.symOwnedMetadataURLFormatStyle},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleComponentDisplayOption},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg", &lib.symURLFormatStyleComponentDisplayOptionDescriptionGetter},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV9hashValueSivg", &lib.symURLFormatStyleComponentDisplayOptionHashValueGetter},
@@ -2020,7 +2030,15 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11FormatStyleVMa", &lib.symURLFormatStyleMetadata},
 		{"$s10Foundation3URLV11FormatStyleV6scheme4user8password4host4port4path5query8fragmentA2E22ComponentDisplayOptionV_A2oE04HostnO0VA4OtcfC", &lib.symURLFormatStyleInit},
 		{"$s10Foundation3URLV11FormatStyleV6formatySSACF", &lib.symURLFormatStyleFormat},
+		{"$s10Foundation3URLV11FormatStyleV8fragmentyA2E22ComponentDisplayOptionVF", &lib.symURLFormatStyleFragment},
 		{"$s10Foundation3URLV11FormatStyleV4hash4intoys6HasherVz_tF", &lib.symURLFormatStyleHash},
+		{"$s10Foundation3URLV11FormatStyleV4hostyA2E17HostDisplayOptionVF", &lib.symURLFormatStyleHost},
+		{"$s10Foundation3URLV11FormatStyleV8passwordyA2E22ComponentDisplayOptionVF", &lib.symURLFormatStylePassword},
+		{"$s10Foundation3URLV11FormatStyleV4pathyA2E22ComponentDisplayOptionVF", &lib.symURLFormatStylePath},
+		{"$s10Foundation3URLV11FormatStyleV4portyA2E22ComponentDisplayOptionVF", &lib.symURLFormatStylePort},
+		{"$s10Foundation3URLV11FormatStyleV5queryyA2E22ComponentDisplayOptionVF", &lib.symURLFormatStyleQuery},
+		{"$s10Foundation3URLV11FormatStyleV6schemeyA2E22ComponentDisplayOptionVF", &lib.symURLFormatStyleScheme},
+		{"$s10Foundation3URLV11FormatStyleV4useryA2E22ComponentDisplayOptionVF", &lib.symURLFormatStyleUser},
 		{"$s10Foundation3URLV11FormatStyleV9hashValueSivg", &lib.symURLFormatStyleHashValueGetter},
 		{"$s10Foundation12URLQueryItemVMa", &lib.symURLQueryItemMetadata},
 		{"$s10Foundation12URLQueryItemV4name5valueACSSh_SSSghtcfC", &lib.symURLQueryItemInit},
@@ -3028,6 +3046,11 @@ var planOwnedMetadataURL = swiftcall.Plan{
 
 var planOwnedMetadataURLErrorCode = swiftcall.Plan{
 	Symbol: "$s10Foundation8URLErrorV4CodeVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataURLFormatStyle = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -7871,9 +7894,89 @@ var planURLFormatStyleFormat = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
 }
 
+var planURLFormatStyleFragment = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV8fragmentyA2E22ComponentDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLFormatStyleHash = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV11FormatStyleV4hash4intoys6HasherVz_tF",
 	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleHost = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV4hostyA2E17HostDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStylePassword = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV8passwordyA2E22ComponentDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStylePath = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV4pathyA2E22ComponentDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStylePort = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV4portyA2E22ComponentDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleQuery = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV5queryyA2E22ComponentDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleScheme = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV6schemeyA2E22ComponentDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleUser = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV4useryA2E22ComponentDisplayOptionVF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
@@ -34070,6 +34173,43 @@ func (v *URLFormatStyle) Format(a0 *URL) (string, error) {
 	return text, nil
 }
 
+// Fragment calls URL.FormatStyle.fragment(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Fragment(a0 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleFragment.Execute(v.lib.symURLFormatStyleFragment, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
 // Hash calls URL.FormatStyle.hash(into:) with a Hasher this method owns and answers
 // Hasher.finalize(): the same Int Swift's own hashValue reads for this value
 // in this process. The seed is per process; two processes agree only when
@@ -34097,6 +34237,265 @@ func (v *URLFormatStyle) Hash() (int, error) {
 		return 0, err
 	}
 	return int(result.R1), nil
+}
+
+// Host calls URL.FormatStyle.host(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Host(a0 *URLFormatStyleHostDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleHost.Execute(v.lib.symURLFormatStyleHost, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Password calls URL.FormatStyle.password(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Password(a0 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStylePassword.Execute(v.lib.symURLFormatStylePassword, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Path calls URL.FormatStyle.path(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Path(a0 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStylePath.Execute(v.lib.symURLFormatStylePath, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Port calls URL.FormatStyle.port(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Port(a0 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStylePort.Execute(v.lib.symURLFormatStylePort, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Query calls URL.FormatStyle.query(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Query(a0 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleQuery.Execute(v.lib.symURLFormatStyleQuery, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Scheme calls URL.FormatStyle.scheme(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Scheme(a0 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleScheme.Execute(v.lib.symURLFormatStyleScheme, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// User calls URL.FormatStyle.user(_:).
+// It answers a Foundation.URL.FormatStyle by value, through the indirect-result register,
+// into storage sized from that type's own value witness table. The
+// caller owns the answer and must Close it.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) User(a0 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	meta, err := planOwnedMetadataURLFormatStyle.Execute(v.lib.symOwnedMetadataURLFormatStyle, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleUser.Execute(v.lib.symURLFormatStyleUser, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLFormatStyle{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
 func (v *URLFormatStyle) HashValue() (int, error) {
@@ -41024,7 +41423,6 @@ func swiftOptionalArrayString(v []string) string {
 //	fractionLength: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	fractional: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.SecondFraction; extension target is missing or ambiguous
 //	fractionalPartDisplay: unsupported-shape: member of extension Swift.Duration; nested extension
-//	fragment: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	fragment: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	france: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	french: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -41417,7 +41815,6 @@ func swiftOptionalArrayString(v []string) string {
 //	hiragana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	honduras: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hongKong: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	host: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	host: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	hour: property accessor is unresolved or unsupported
 //	hour: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
@@ -42389,9 +42786,7 @@ func swiftOptionalArrayString(v []string) string {
 //	parseStrategy: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance
 //	partOfSpeech: unsupported property type
 //	pashto: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	password: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	password: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
-//	path: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	path: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	pattern: unsupported-shape: member of extension Swift.Duration; nested extension
 //	percent: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -42427,7 +42822,6 @@ func swiftOptionalArrayString(v []string) string {
 //	policyLimit: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	policyStatic: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	polish: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	port: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	port: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	portugal: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	portuguese: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -42491,7 +42885,6 @@ func swiftOptionalArrayString(v []string) string {
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
 //	quarterSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
-//	query: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	query: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	quietNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	radix: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
@@ -42778,7 +43171,6 @@ func swiftOptionalArrayString(v []string) string {
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
-//	scheme: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	scheme: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	script: unsupported property type
 //	script: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
@@ -43171,7 +43563,6 @@ func swiftOptionalArrayString(v []string) string {
 //	url: unsupported-shape: member of extension _StringProcessing.RegexComponent; extension target is foreign module
 //	uruguay: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	usage: generic: generic signature
-//	user: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous
 //	user: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	userActivityConnectionUnavailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	userActivityConnectionUnavailableError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous

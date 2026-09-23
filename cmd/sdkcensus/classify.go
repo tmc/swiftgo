@@ -541,6 +541,11 @@ var rules = []partitionRule{
 	// constructor or its sample rows are missing: a format with nothing to
 	// format has no oracle. Control: TestRefusalSupplementalControls.
 	{Mechanism: "oracle-witness", All: []string{"format(_:) of URL.FormatStyle is verified on"}, Not: nil, Pattern: `^format\(_:\) of URL\.FormatStyle is verified on (URLs built by [^;\n]+, which is not admitted|the verify-sample string rows of [^;\n]+, and there are none)$`},
+
+	// A component builder of URL.FormatStyle answers a style no row can
+	// read except through format(_:), so the builder is refused by name
+	// whenever format(_:) is. Control: TestRefusalSupplementalControls.
+	{Mechanism: "oracle-witness", All: []string{"of URL.FormatStyle is verified through format(_:)"}, Not: nil, Pattern: `^(scheme|user|password|host|port|path|query|fragment)\(_:\) of URL\.FormatStyle is verified through format\(_:\), which is not bound$`},
 }
 
 // ownedOrBare is the optional prefix [swiftgen.Generator.ownedValueRefusal]

@@ -121,15 +121,7 @@
 		"Foundation.ext:URL.userDirectory.getter"
 	],
 	"extension_shape": {
-		"Foundation.ext:URL.FormatStyle.fragment:=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
-		"Foundation.ext:URL.FormatStyle.host:=Foundation.URL.FormatStyle.HostDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
 		"Foundation.ext:URL.FormatStyle.parseStrategy.getter": "unsupported property type Foundation.URL.ParseStrategy",
-		"Foundation.ext:URL.FormatStyle.password:=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
-		"Foundation.ext:URL.FormatStyle.path:=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
-		"Foundation.ext:URL.FormatStyle.port:=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
-		"Foundation.ext:URL.FormatStyle.query:=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
-		"Foundation.ext:URL.FormatStyle.scheme:=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
-		"Foundation.ext:URL.FormatStyle.user:=Foundation.URL.FormatStyle.ComponentDisplayOption#false->Foundation.URL.FormatStyle": "method of extension URL.FormatStyle is ambiguous or unsupported",
 		"Foundation.ext:URL.ParseStrategy.==:a=Foundation.URL.ParseStrategy.ComponentParseStrategy<Component>#false:b=Foundation.URL.ParseStrategy.ComponentParseStrategy<Component>#false->Swift.Bool": "name is not spellable as a Go identifier",
 		"Foundation.ext:URL.ParseStrategy.ComponentParseStrategy<Component>": "generic-runtime: conformance requirement Component : Swift.Decodable; no witness table is acquired",
 		"Foundation.ext:URL.ParseStrategy.consuming:=Swift.String#false:startingAt=Swift.String.Index#false:in=Swift.Range<Swift.String.Index>#false->(upperBound: Swift.String.Index, output: Foundation.URL)?": "member of extension URL.ParseStrategy; no receiver wrapper is built for that type",

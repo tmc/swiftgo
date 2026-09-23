@@ -4582,6 +4582,62 @@
       ]
     },
     {
+      "index": 5573,
+      "identity": "Foundation.ext:URL.FormatStyle.scheme:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV6schemeyA2E22ComponentDisplayOptionVF"
+      ]
+    },
+    {
+      "index": 5574,
+      "identity": "Foundation.ext:URL.FormatStyle.user:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV4useryA2E22ComponentDisplayOptionVF"
+      ]
+    },
+    {
+      "index": 5575,
+      "identity": "Foundation.ext:URL.FormatStyle.password:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV8passwordyA2E22ComponentDisplayOptionVF"
+      ]
+    },
+    {
+      "index": 5576,
+      "identity": "Foundation.ext:URL.FormatStyle.host:=Foundation.URL.FormatStyle.HostDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV4hostyA2E17HostDisplayOptionVF"
+      ]
+    },
+    {
+      "index": 5577,
+      "identity": "Foundation.ext:URL.FormatStyle.port:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV4portyA2E22ComponentDisplayOptionVF"
+      ]
+    },
+    {
+      "index": 5578,
+      "identity": "Foundation.ext:URL.FormatStyle.path:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV4pathyA2E22ComponentDisplayOptionVF"
+      ]
+    },
+    {
+      "index": 5579,
+      "identity": "Foundation.ext:URL.FormatStyle.query:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV5queryyA2E22ComponentDisplayOptionVF"
+      ]
+    },
+    {
+      "index": 5580,
+      "identity": "Foundation.ext:URL.FormatStyle.fragment:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV8fragmentyA2E22ComponentDisplayOptionVF"
+      ]
+    },
+    {
       "index": 5582,
       "identity": "Foundation.ext:URL.FormatStyle.format:=Foundation.URL#false-\u003eSwift.String",
       "symbols": [
@@ -51571,78 +51627,6 @@
       "receiver_reasons": [
         "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5573,
-      "identity": "Foundation.ext:URL.FormatStyle.scheme:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "scheme",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 5574,
-      "identity": "Foundation.ext:URL.FormatStyle.user:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "user",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 5575,
-      "identity": "Foundation.ext:URL.FormatStyle.password:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "password",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 5576,
-      "identity": "Foundation.ext:URL.FormatStyle.host:=Foundation.URL.FormatStyle.HostDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "host",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 5577,
-      "identity": "Foundation.ext:URL.FormatStyle.port:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "port",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 5578,
-      "identity": "Foundation.ext:URL.FormatStyle.path:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "path",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 5579,
-      "identity": "Foundation.ext:URL.FormatStyle.query:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "query",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 5580,
-      "identity": "Foundation.ext:URL.FormatStyle.fragment:=Foundation.URL.FormatStyle.ComponentDisplayOption#false-\u003eFoundation.URL.FormatStyle",
-      "name": "fragment",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension target is missing or ambiguous"
       ]
     },
     {

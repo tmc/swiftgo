@@ -819,6 +819,10 @@ type MethodBinding struct {
 	// formats; see [Generator.formatStyleURLParam]. Empty for every other
 	// method.
 	formatURLRows []string
+	// builderURLRows are the URL strings a row of one of URL.FormatStyle's
+	// component builders formats its answer on; see
+	// [Generator.formatStyleBuilderBinding]. Empty for every other method.
+	builderURLRows []string
 	// GoName is the Go method name. It is unique within the receiver, which
 	// SwiftName is not: an overload set is one Swift name and several
 	// signatures, and Go has no overloading to spend on it. See

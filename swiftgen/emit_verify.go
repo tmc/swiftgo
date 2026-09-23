@@ -424,6 +424,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		// it too. See differentialArms.
 		for _, receiver := range differentialArms(receiver) {
 			for _, method := range receiver.Methods {
+				if len(method.builderURLRows) > 0 {
+					if err := g.emitFormatStyleBuilderCases(&b, receiver, method); err != nil {
+						return nil, err
+					}
+					continue
+				}
 				if valueChainUndifferentiated(method) {
 					continue
 				}
@@ -734,6 +740,10 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		// it too. See differentialArms.
 		for _, receiver := range differentialArms(receiver) {
 			for _, method := range receiver.Methods {
+				if len(method.builderURLRows) > 0 {
+					emitFormatStyleBuilderHelper(&b, receiver, method)
+					continue
+				}
 				if valueChainUndifferentiated(method) {
 					continue
 				}

@@ -1625,6 +1625,26 @@ func nestedFormatStyleFormat(d *Decl) bool {
 		len(d.Results) == 1 && d.Results[0] == "Swift.String"
 }
 
+// nestedFormatStyleBuilder is one of URL.FormatStyle's component builders,
+// scheme(_:) through fragment(_:): a display option in, a new style out. Each
+// takes the option and the style @in_guaranteed and answers the style @out
+// (SIL, measured for all eight), and the extension declaring them states no
+// conformance. The generator binds them only where format(_:) is bound, since
+// that is the one member that can read the style they answer.
+func nestedFormatStyleBuilder(d *Decl) bool {
+	if d.Kind != KindFunc || d.IsStatic || d.IsAsync || d.IsThrows || d.IsMutating ||
+		d.ExtensionNominal != "URL.FormatStyle" || d.ExtensionConformance ||
+		len(d.Params) != 1 || d.Params[0].InOut ||
+		len(d.Results) != 1 || d.Results[0] != "Foundation.URL.FormatStyle" {
+		return false
+	}
+	switch d.Params[0].Type {
+	case "Foundation.URL.FormatStyle.ComponentDisplayOption", "Foundation.URL.FormatStyle.HostDisplayOption":
+		return true
+	}
+	return false
+}
+
 func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module string) {
 	type nominal struct {
 		kind                   DeclKind
@@ -1692,7 +1712,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 		// members keep the boundary until their own receiver and context
 		// contracts are measured; resolving them here would widen the
 		// census merely because a nominal happened to be declared.
-		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) && !nestedFormatStyleFormat(d) {
+		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) && !nestedFormatStyleFormat(d) && !nestedFormatStyleBuilder(d) {
 			d.ExtensionResolutionWhy = "extension target is missing or ambiguous"
 			continue
 		}

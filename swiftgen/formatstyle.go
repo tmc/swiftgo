@@ -1,10 +1,14 @@
 package swiftgen
 
 import (
+	"bytes"
+	"fmt"
 	"strconv"
 	"strings"
 
+	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftinterface"
+	"github.com/tmc/swiftgo/swiftmangle"
 )
 
 // An optionFactory is one nullary static getter that answers a value of an
@@ -229,4 +233,192 @@ func formatURLSample(method MethodBinding, row int) (swift, goExpr string) {
 func ownedOptionSample(fs []optionFactory, row, pos int) (swift, goExpr string) {
 	f := fs[(row+pos)%len(fs)]
 	return "." + f.swiftName, "func() *" + f.valueGo + " { v, err := lib." + f.goName + "(); if err != nil { panic(err) }; return v }()"
+}
+
+// formatStyleBuilderBinding binds one of URL.FormatStyle's component
+// builders -- scheme(_:), user(_:), password(_:), host(_:), port(_:),
+// path(_:), query(_:), fragment(_:) -- or reports that it could not.
+//
+// Each takes its display option and self @in_guaranteed and answers a new
+// URL.FormatStyle @out (SIL, measured for all eight), which is the value-chain
+// call shape: the option is lent the wrapper's own storage, self is the
+// address of the receiver's, and the answer is written into storage sized
+// from URL.FormatStyle's value witness table and handed back as a new wrapper
+// the caller must Close. Nothing is copied and nothing is consumed.
+//
+// A style has no printed form, so the differential reads the answer through
+// format(_:) ([Generator.emitFormatStyleBuilderCases]), and a builder is bound
+// only where that witness is: see [Generator.formatStyleBuilderRows].
+func (g *Generator) formatStyleBuilderBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
+	param, rows, why := g.formatStyleBuilderRows(typeName, d)
+	if why != "" {
+		return MethodBinding{}, false
+	}
+	result := g.resolveAlias(d.Results[0])
+	owned, ok := g.ownedValueFor(result)
+	if !ok {
+		return MethodBinding{}, false
+	}
+	fromExtension := d.Scope == swiftinterface.ScopeExtension
+	module := g.manglingModuleOf(d)
+	if fromExtension {
+		module = g.extensionManglingModuleOf(d)
+	}
+	if module == "" {
+		return MethodBinding{}, false
+	}
+	labels := []string{d.Params[0].Label}
+	symbol, err := swiftmangle.MangleFunc(swiftmangle.Func{
+		Module:        module,
+		NominalModule: gr.manglingModule,
+		Name:          d.Name,
+		Nominal:       typeName,
+		NominalKind:   gr.kind,
+		Params:        swiftParamTypes(d.Params),
+		Labels:        labels,
+		Result:        result,
+		TypeKinds:     g.manglingTypeKinds(gr.manglingModule, typeName, append(swiftParamTypes(d.Params), result)),
+	})
+	if err != nil || g.Probe(symbol) != nil {
+		return MethodBinding{}, false
+	}
+	params := []string{param}
+	return MethodBinding{
+		GoName: goName, SwiftName: d.Name, Symbol: symbol,
+		Params: params, Labels: labels, Result: "*" + owned.GoName,
+		ManglingModule: module,
+		FromExtension:  fromExtension,
+		ValueResult:    owned.TypeName,
+		ValueResultGo:  owned.GoName,
+		OwnedValue:     owned,
+		builderURLRows: rows,
+		Plan: swiftcall.Plan{
+			Symbol:         symbol,
+			Self:           swiftcall.SelfPointer,
+			Args:           valueChainPlacements(params),
+			IndirectResult: true,
+		},
+	}, true
+}
+
+// formatStyleBuilderRefusal is the reason a component builder of
+// URL.FormatStyle was not bound when its shape is the measured one, and
+// empty otherwise.
+func (g *Generator) formatStyleBuilderRefusal(d *swiftinterface.Decl) string {
+	_, _, why := g.formatStyleBuilderRows(d.ExtensionNominal, d)
+	if why == "shape" {
+		return ""
+	}
+	return why
+}
+
+// formatStyleBuilderRows answers the Go type of a builder's option and the
+// URL rows its differential formats, which are format(_:)'s own.
+//
+// The shape is a synchronous, non-throwing, non-mutating instance method of
+// URL.FormatStyle taking one owned display option
+// ([Generator.receiverOwnedOptionParam], which names the receiver) and
+// answering URL.FormatStyle. A builder whose format(_:) is not bound is
+// refused by name: its answer would be a value no row could read, and a
+// binding that returned its receiver unchanged, or ignored its option, would
+// be indistinguishable from a correct one.
+func (g *Generator) formatStyleBuilderRows(typeName string, d *swiftinterface.Decl) (param string, rows []string, why string) {
+	if typeName != "URL.FormatStyle" || d.Kind != swiftinterface.KindFunc || d.IsStatic ||
+		d.IsMutating || d.IsThrows || d.IsAsync || len(d.Params) != 1 || len(d.Results) != 1 ||
+		g.resolveAlias(d.Results[0]) != g.Module+"."+typeName {
+		return "", nil, "shape"
+	}
+	param, ok := g.receiverOwnedOptionParam(typeName, 0, d.Params[0])
+	if !ok {
+		return "", nil, "shape"
+	}
+	notBound := d.Name + "(_:) of URL.FormatStyle is verified through format(_:), which is not bound"
+	for i := range g.Decls {
+		f := &g.Decls[i]
+		if f.Kind != swiftinterface.KindFunc || f.Name != "format" {
+			continue
+		}
+		rows, why := g.formatStyleURLRows(typeName, f)
+		if why == "shape" {
+			continue
+		}
+		if why != "" {
+			return param, nil, notBound
+		}
+		return param, rows, ""
+	}
+	return param, nil, notBound
+}
+
+// formatStyleBuilderSampleRows is how many differential rows one builder
+// has: every row format(_:) has, which pairs each URL with each rotation of
+// the receiver's options, once for each value of the builder's own option.
+// On every URL the builder's option therefore both differs from and equals
+// the one the receiver already holds for that component, and a binding that
+// returned its receiver unchanged or passed a fixed option disagrees
+// wherever the URL makes the difference visible.
+func (g *Generator) formatStyleBuilderSampleRows(receiver ReceiverBinding, method MethodBinding) int {
+	return g.receiverSampleRows(receiver) * len(g.ownedOptionFactoriesGo(method.Params[0]))
+}
+
+// formatStyleFormatMethod answers the receiver's bound format(_:).
+func formatStyleFormatMethod(receiver ReceiverBinding) (MethodBinding, bool) {
+	for _, m := range receiver.Methods {
+		if len(m.formatURLRows) > 0 {
+			return m, true
+		}
+	}
+	return MethodBinding{}, false
+}
+
+// emitFormatStyleBuilderCases writes a builder's differential rows: Swift's
+// style.builder(.option).format(url) against the same chain through the
+// binding.
+func (g *Generator) emitFormatStyleBuilderCases(b *bytes.Buffer, receiver ReceiverBinding, method MethodBinding) error {
+	format, ok := formatStyleFormatMethod(receiver)
+	if !ok {
+		return fmt.Errorf("emit verify: %s.%s is bound without format(_:), its only witness", receiver.TypeName, method.SwiftName)
+	}
+	fs := g.ownedOptionFactoriesGo(method.Params[0])
+	base := g.receiverSampleRows(receiver)
+	for row := 0; row < g.formatStyleBuilderSampleRows(receiver, method); row++ {
+		r, opt := row%base, fs[row/base]
+		urlSwift, urlGo := formatURLSample(format, r)
+		optSwift, optGo := ownedOptionSample([]optionFactory{opt}, 0, 0)
+		swiftExpr := g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, r)) + "." + method.SwiftName + "(" + optSwift + ")." + format.SwiftName + "(" + urlSwift + ")"
+		fmt.Fprintf(b, "\t\t{\n")
+		fmt.Fprintf(b, "\t\t\tName: %q,\n", fmt.Sprintf("%s/%d", receiver.caseName(method.SwiftName+"(_:)."+format.SwiftName+"(_:)"), row))
+		fmt.Fprintf(b, "\t\t\tSwift: %q,\n", swiftExpr)
+		fmt.Fprintf(b, "\t\t\tGo: func() string { return verify%s%s%s(%s, %s, %s) },\n", receiver.GoName, receiver.arm, method.GoName, g.receiverPropertyGoArgs(receiver, r), optGo, urlGo)
+		fmt.Fprintf(b, "\t\t},\n")
+	}
+	return nil
+}
+
+// emitFormatStyleBuilderHelper writes the Go side of a builder's rows. The
+// receiver and the option are closed as soon as the builder has answered, so
+// the answer is read only after everything it could have aliased is gone.
+func emitFormatStyleBuilderHelper(b *bytes.Buffer, receiver ReceiverBinding, method MethodBinding) {
+	format, _ := formatStyleFormatMethod(receiver)
+	fmt.Fprintf(b, "\nfunc verify%s%s%s(", receiver.GoName, receiver.arm, method.GoName)
+	for i, typ := range receiver.InitParams {
+		fmt.Fprintf(b, "init%d %s, ", i, typ)
+	}
+	fmt.Fprintf(b, "method0 %s, url *URL) string {\n", method.Params[0])
+	fmt.Fprintf(b, "\tv, err := lib.%s(", receiver.primaryConstructor())
+	for i := range receiver.InitParams {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(b, "init%d", i)
+	}
+	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	emitCloseValueArgs(b, receiver, receiver.InitParams, "init")
+	fmt.Fprintf(b, "\tstyle, err := v.%s(method0)\n\tif err != nil { panic(err) }\n", method.GoName)
+	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+	emitCloseValueArgs(b, receiver, method.Params, "method")
+	fmt.Fprintf(b, "\tgot, err := style.%s(url)\n\tif err != nil { panic(err) }\n", format.GoName)
+	b.WriteString("\tif err := style.Close(); err != nil { panic(err) }\n")
+	b.WriteString("\tif err := url.Close(); err != nil { panic(err) }\n")
+	fmt.Fprintf(b, "\treturn %s\n}\n", verifyRender(format.Result))
 }

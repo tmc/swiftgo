@@ -279,6 +279,9 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 	if why := g.formatStyleURLRefusal(d); why != "" {
 		return why
 	}
+	if why := g.formatStyleBuilderRefusal(d); why != "" {
+		return why
+	}
 	return "method of extension " + nominal + " is ambiguous or unsupported"
 }
 
