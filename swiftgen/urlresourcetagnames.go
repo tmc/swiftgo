@@ -102,5 +102,12 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
  if err := array.Release(); err != nil { return nil, err }
  return out, nil
 }
+
+// swiftOptionalArrayString renders a [String]? the way Swift's print does:
+// nil for a nil slice, which is .none, and Optional([...]) for any other.
+func swiftOptionalArrayString(v []string) string {
+ if v == nil { return "nil" }
+ return "Optional(" + swiftArrayString(v) + ")"
+}
 `)
 }

@@ -1524,7 +1524,7 @@ func emitOwnedPropertyVerifyHelper(b *bytes.Buffer, receiver ReceiverBinding, pr
 	fmt.Fprintf(b, "\tgot, err := p.%s()\n\tif err != nil { panic(err) }\n", witness.GoName)
 	b.WriteString("\tif err := p.Close(); err != nil { panic(err) }\n")
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(witness.Type))
+	fmt.Fprintf(b, "\treturn %s\n}\n\n", propertyRender(witness, "got"))
 }
 
 // emitOptionalOwnedResultTail copies a present payload and destroys the temporary.

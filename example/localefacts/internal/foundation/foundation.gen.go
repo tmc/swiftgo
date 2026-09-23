@@ -37043,6 +37043,15 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 	return out, nil
 }
 
+// swiftOptionalArrayString renders a [String]? the way Swift's print does:
+// nil for a nil slice, which is .none, and Optional([...]) for any other.
+func swiftOptionalArrayString(v []string) string {
+	if v == nil {
+		return "nil"
+	}
+	return "Optional(" + swiftArrayString(v) + ")"
+}
+
 // Declarations this package does not bind, and why. Each is a
 // declaration the generator understood well enough to decline; a call
 // for one of them would be a guess.

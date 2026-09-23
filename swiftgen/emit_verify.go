@@ -179,7 +179,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
 					b.WriteString("\t\treturn \"threw\"\n\t}\n")
 					emitCloseValueArgs(&b, arm, arm.InitParams, "a")
-					fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn \"ok:\" + %s\n}\n\n", property.GoName, verifyRender(property.Type))
+					fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn \"ok:\" + %s\n}\n\n", property.GoName, propertyRender(property, "got"))
 					continue
 				}
 				b.WriteString(")\n\tif err != nil { panic(err) }\n")
@@ -187,7 +187,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				if arm.differentialInitializer().Failable {
 					b.WriteString("\tif v == nil { return \"nil\" }\n")
 				}
-				fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn %s\n}\n\n", property.GoName, verifyRender(property.Type))
+				fmt.Fprintf(&b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n\tif err := v.Close(); err != nil { panic(err) }\n\treturn %s\n}\n\n", property.GoName, propertyRender(property, "got"))
 			}
 		}
 	}
@@ -981,7 +981,7 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 	}
 	fmt.Fprintf(b, "\tgot, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-	fmt.Fprintf(b, "\treturn %s\n}\n\n", verifyRender(property.Type))
+	fmt.Fprintf(b, "\treturn %s\n}\n\n", propertyRender(property, "got"))
 }
 
 // emitValueResultCloseVerifyHelper emits the ownership-only helper for a
@@ -1060,7 +1060,7 @@ func emitVoidVerifyTail(b *bytes.Buffer, witnesses []PropertyBinding, method Met
 	for i, w := range witnesses {
 		name := fmt.Sprintf("w%d", i)
 		fmt.Fprintf(b, "\t%s, err := v.%s()\n\tif err != nil { panic(err) }\n", name, w.GoName)
-		parts = append(parts, renderValue(w.Type, name))
+		parts = append(parts, propertyRender(w, name))
 	}
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
 	state := strings.Join(parts, " + \"|\" + ")
@@ -1076,6 +1076,19 @@ func emitVoidVerifyTail(b *bytes.Buffer, witnesses []PropertyBinding, method Met
 // through the package's swiftFloat renderer.
 func verifyRender(goType string) string {
 	return renderValue(goType, "got")
+}
+
+// propertyRender is [renderValue] for the value a property answers.
+//
+// URLResourceValues.tagNames is [String]? and its Go getter answers a nil
+// slice for .none and a nonnil one for .some. Swift prints the two as nil
+// and Optional([...]); rendering the slice as a bare array printed .none as
+// [], so the Go side answered a value Swift never prints.
+func propertyRender(p PropertyBinding, expr string) string {
+	if p.resourceTagNames {
+		return "swiftOptionalArrayString(" + expr + ")"
+	}
+	return renderValue(p.Type, expr)
 }
 
 // renderValue is [verifyRender] for a named Go expression.

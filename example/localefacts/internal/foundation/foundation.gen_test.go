@@ -23727,7 +23727,7 @@ func swiftVerifyURLResourceValuesTagNames() string {
 	if err := v.Close(); err != nil {
 		panic(err)
 	}
-	return swiftArrayString(got)
+	return swiftOptionalArrayString(got)
 }
 
 func swiftVerifyURLResourceValuesPath() string {
