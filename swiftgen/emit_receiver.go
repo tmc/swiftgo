@@ -361,6 +361,12 @@ func emitVoidMethod(b *bytes.Buffer, receiver ReceiverBinding, method MethodBind
 // of the receiver's own type, empty for a member that takes none. Only an
 // initializer passes it: the .none arm reads the payload's metadata from meta,
 // which the initializer has already executed and a method has not.
+//
+// Every admission that reaches it -- receiverParamWhy's scalar list, the
+// func(string) callback, and an initializer's Optional<Self> -- names only
+// types with a case here, so the default panics: reaching it means an
+// admission let through a type this switch cannot pass, and falling through
+// would emit a call that compiles and never appends the argument.
 func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, callerDestroys []bool, selfOptional string) {
 	ret := "return " + fail + ", err"
 	if fail == "" {
@@ -422,6 +428,8 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: pay%d, Hi: tag%d, Kind: swiftcall.KindInt})\n", i, i)
 		case "*CallbackStringVoid":
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: %s.esc.Function(), Hi: %s.esc.Context(), Kind: swiftcall.KindInt})\n", name, name)
+		default:
+			panic(fmt.Sprintf("unhandled receiver argument type: %s", typ))
 		}
 	}
 }
