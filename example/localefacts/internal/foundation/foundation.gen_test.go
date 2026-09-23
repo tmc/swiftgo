@@ -44296,17 +44296,8 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "currentDirectory.hashValue", Swift: "Foundation.URL.currentDirectory().hashValue", Go: func() string { return swiftVerifyURLCurrentDirectoryHashValue() }},
 		{Name: "homeDirectory.hashValue", Swift: "Foundation.URL.homeDirectory.hashValue", Go: func() string { return swiftVerifyURLHomeDirectoryHashValue() }},
 		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHashValue("root") }},
-		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string {
-			return swiftVerifyURLHomeDirectoryForUserHashValue("swiftgo-user-that-does-not-exist-20260912")
-		}},
 		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHashValue("root") }},
-		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string {
-			return swiftVerifyURLHomeDirectoryForUserHashValue("swiftgo-user-that-does-not-exist-20260912")
-		}},
 		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"root\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string { return swiftVerifyURLHomeDirectoryForUserHashValue("root") }},
-		{Name: "homeDirectory.hashValue", Swift: "({ () -> String in guard let v = Foundation.URL.homeDirectory(forUser: \"swiftgo-user-that-does-not-exist-20260912\") else { return \"nil\" }; return String(describing: v.hashValue) })()", Go: func() string {
-			return swiftVerifyURLHomeDirectoryForUserHashValue("swiftgo-user-that-does-not-exist-20260912")
-		}},
 		{Name: "temporaryDirectory.hashValue", Swift: "Foundation.URL.temporaryDirectory.hashValue", Go: func() string { return swiftVerifyURLTemporaryDirectoryHashValue() }},
 		{Name: "cachesDirectory.hashValue", Swift: "Foundation.URL.cachesDirectory.hashValue", Go: func() string { return swiftVerifyURLCachesDirectoryHashValue() }},
 		{Name: "applicationDirectory.hashValue", Swift: "Foundation.URL.applicationDirectory.hashValue", Go: func() string { return swiftVerifyURLApplicationDirectoryHashValue() }},

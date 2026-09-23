@@ -153,12 +153,25 @@ func receiverSampleGo(typ string, row, i int) string {
 	}
 }
 
+func isHomeDirectoryForUser(bind Binding) bool {
+	return bind.OptionalValue && bind.GoName == "URLHomeDirectoryForUser"
+}
+
+// sampleArgsAbsent reports whether sampleArgs chose row so that bind answers
+// nil: URL.homeDirectory(forUser:) is asked about a user that does not exist
+// on odd rows, so that the absent branch of the optional is compared too.
+// Such a row has no value, so a witness read through it compares the
+// rendering "nil" on both sides and nothing else.
+func sampleArgsAbsent(bind Binding, row int) bool {
+	return isHomeDirectoryForUser(bind) && row%2 != 0
+}
+
 // sampleArgs renders one argument row twice: as Swift spells the call, with
 // argument labels, and as Go spells it, without them.
 func sampleArgs(bind Binding, row int) (swift, goCall string) {
-	if bind.OptionalValue && bind.GoName == "URLHomeDirectoryForUser" {
+	if isHomeDirectoryForUser(bind) {
 		user := "root"
-		if row%2 != 0 {
+		if sampleArgsAbsent(bind, row) {
 			user = "swiftgo-user-that-does-not-exist-20260912"
 		}
 		return "forUser: " + strconv.Quote(user), strconv.Quote(user)

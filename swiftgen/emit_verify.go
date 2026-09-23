@@ -311,6 +311,15 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					continue
 				}
 				for row := 0; row < rows; row++ {
+					if property.Name == "hashValue" && sampleArgsAbsent(bind, row) {
+						// A row chosen to answer nil has no value to
+						// hash: both sides render "nil" under any seed,
+						// so it cannot disagree and the negative control
+						// fails on it rather than on a shared seed.
+						// Its absence is compared in TestDifferential,
+						// by every other witness of the same row.
+						continue
+					}
 					swiftArgs, goArgs := sampleArgs(bind, row)
 					swiftExpr := bind.SwiftName + "(" + swiftArgs + ")"
 					if bind.SelfMetatype {
