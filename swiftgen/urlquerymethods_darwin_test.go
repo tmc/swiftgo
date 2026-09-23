@@ -161,10 +161,15 @@ func TestURLQueryMethodsOwnership(t *testing.T) {
  lib.symURLAPPENDING,lib.symURLAPPEND=appending,appendTarget
  leakBefore:=live();leaks:=make([]swiftarray.Value,n);for i:=range leaks {leaks[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};leakPeak:=live();leaked:=leakPeak-leakBefore
  for _,array:=range leaks {if err:=array.Release();err!=nil {t.Fatal(err)}}
- recovered:=live()-leakBefore
  if leaked<n/2 {t.Fatalf("invisible leak control:%d",leaked)}
- if recovered>n/10 {t.Fatalf("leak control did not recover: peak=%d recovered=%d",leaked,recovered)}
- t.Logf("query methods ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d recovered=%d",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked,recovered)
+ // Recovery is judged on the floor as well: one window after the release
+ // against n/10 reports a 512-block chunk as a control that did not recover.
+ // Making then releasing the control is a cycle whose floor is zero.
+ recoveredFloor,recoveredWindows:=swiftgen.Footprint(t,n,func(cycles int){arrays:=make([]swiftarray.Value,cycles);for i:=range arrays {arrays[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};for _,array:=range arrays {if err:=array.Release();err!=nil {t.Fatal(err)}}})
+ t.Logf("query methods ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d recovered_floor=%d recovered_windows=%v",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked,recoveredFloor,recoveredWindows)
+ // Footprint reports in its own words; the teeth arms score a caught mutant
+ // by this marker, so a floor over the bound has to say it too.
+ if t.Failed() {t.Errorf("semantic mismatch: query methods footprint balanced_floor=%d rejected_floor=%d recovered_floor=%d",balancedFloor,rejectedFloor,recoveredFloor)}
  t.Log("query methods ownership complete")
 }
 `

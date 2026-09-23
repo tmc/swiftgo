@@ -88,30 +88,24 @@ public func name(_ k: URLResourceKey) -> String { k.rawValue }
 	}
 
 	// Ownership, measured the same way the Set constructor's is: a loop
-	// that closes every key against the process-wide block count, with the
-	// rejected key interleaved so a leak on the error path would show too.
-	before, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for i := 0; i < 256; i++ {
-		if _, err := swifthashed.NewURLResourceKey(string([]byte{0xff})); err == nil {
-			t.Fatal("invalid key accepted")
+	// that closes every key, with the rejected key interleaved so a leak on
+	// the error path would show too, against a control that keeps each key.
+	cycles := func(n int, close bool) {
+		for range n {
+			if _, err := swifthashed.NewURLResourceKey(string([]byte{0xff})); err == nil {
+				t.Fatal("invalid key accepted")
+			}
+			k, err := swifthashed.NewURLResourceKey("unknown-世界-\x00-resource-key-long-string")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !close {
+				continue
+			}
+			if err := k.Close(); err != nil {
+				t.Fatal(err)
+			}
 		}
-		k, err := swifthashed.NewURLResourceKey("unknown-世界-\x00-resource-key-long-string")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := k.Close(); err != nil {
-			t.Fatal(err)
-		}
 	}
-	after, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if after-before > 64 {
-		t.Fatalf("standalone key ownership leak: %d", after-before)
-	}
-	t.Logf("standalone key balanced malloc delta: %d", after-before)
+	swiftgen.Balance(t, 4096, func(n int) { cycles(n, true) }, func(n int) { cycles(n, false) })
 }

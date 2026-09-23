@@ -54,19 +54,15 @@ func TestURLFailableRelativeOwnership(t *testing.T) {
  base,err:=lib.@CTOR@( "/base/", nil);if err!=nil||base==nil{t.Fatal(err)}
  if got,err:=base.AbsoluteString();err!=nil||got!="/base/"{t.Fatalf("base=%q: %v",got,err)}
  for _,text:=range []string{"child","nested/path","https://example.com/a"} {v,err:=lib.@CTOR@(text,base);if err!=nil||v==nil{t.Fatal(err)};if _,err:=v.AbsoluteString();err!=nil{t.Fatal(err)};if err:=v.Close();err!=nil{t.Fatal(err)}}
- before,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)}
- for range n {v,err:=lib.@CTOR@( "child",base);if err!=nil||v==nil{t.Fatal(err)};if err:=v.Close();err!=nil{t.Fatal(err)}}
- balanced,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)};if balanced-before>n/4{t.Fatalf("balanced relative values left %d blocks",balanced-before)}
- heldBefore,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)};held:=make([]*URL,0,n)
- for range n {v,err:=lib.@CTOR@( "child",base);if err!=nil||v==nil{t.Fatal(err)};held=append(held,v)}
- heldAfter,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)};if heldAfter-heldBefore<n{t.Fatalf("held relative values grew only %d blocks",heldAfter-heldBefore)}
- for _,v:=range held {if err:=v.Close();err!=nil{t.Fatal(err)}}
- recovered,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)};t.Logf("relative failable ownership balanced=%d held=%d recovered=%d",balanced-before,heldAfter-heldBefore,recovered-heldBefore);if recovered-heldBefore>n/4{t.Fatalf("relative values left %d blocks",recovered-heldBefore)}
+ // The floor over eight windows, not one window against a fixed bound:
+ // ambient allocator growth arrives in chunks larger than n/4. The control
+ // leaks each value's Swift storage, not a pinned Go pointer.
+ cycle:=func(leak bool){v,err:=lib.@CTOR@( "child",base);if err!=nil||v==nil{t.Fatal(err)};if leak{v.value.Discard();return};if err:=v.Close();err!=nil{t.Fatal(err)}}
+ swiftgen.Balance(t,4096,func(n int){for range n {cycle(false)}},func(n int){for range n {cycle(true)}})
  for range n {v,err:=lib.@CTOR@( "child",nil);if err!=nil||v==nil{t.Fatal(err)};v.Close()}
  v,err:=lib.@CTOR@( "child",base);if err!=nil||v==nil{t.Fatal(err)};v.Close();if _,err:=v.AbsoluteString();!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed result: %v",err)}
  if err:=base.Close();err!=nil{t.Fatal(err)}
  if _,err:=lib.@CTOR@( "child",base);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed base accepted: %v",err)}
  other,err:=Open(libraryPath);if err!=nil{t.Fatal(err)};defer other.Close();foreign,err:=other.@CTOR@( "/other/",nil);if err!=nil||foreign==nil{t.Fatal(err)};defer foreign.Close();if _,err:=lib.@CTOR@( "child",foreign);!errors.Is(err,swiftcall.ErrForeignHandle){t.Fatalf("foreign base accepted: %v",err)}
- _ = held
 }
 `

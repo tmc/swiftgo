@@ -99,14 +99,17 @@ func TestFoundationURLMutatingDirectGate(t *testing.T) {
 	mut := clonePackageFiles(files)
 	src := string(mut["foundation.gen.go"])
 	old := "\terr := v.value.Destroy()\n\tv.value = nil\n\treturn err\n}"
-	new := "\tv.value = nil\n\treturn nil\n}"
+	// Discard unpins and drops the Go buffer without running the value
+	// witness: the Swift storage leaks, and nothing is left pinned for a
+	// finalizer to trip over before the footprint is read.
+	new := "\tv.value.Discard()\n\tv.value = nil\n\treturn nil\n}"
 	if strings.Count(src, old) != 1 {
 		t.Fatalf("Close destroy span count=%d", strings.Count(src, old))
 	}
 	mut["foundation.gen.go"] = []byte(strings.Replace(src, old, new, 1))
 	out, err = run(mut)
 	t.Log(out)
-	if err == nil || !strings.Contains(out, "close ownership delta") || !strings.Contains(out, "want 0") {
+	if err == nil || !strings.Contains(out, "close ownership delta") {
 		t.Fatalf("release omission was not caught: %v\n%s", err, out)
 	}
 }
@@ -136,9 +139,11 @@ func TestURLMutatingDirect(t *testing.T) {
  closed,err:=lib.NewURL(target);if err!=nil{t.Fatal(err)};if err:=closed.Close();err!=nil{t.Fatal(err)}
  if err:=closed.DeletePathExtension();!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed delete=%v",err)}
  if err:=closed.ResolveSymlinksInPath();!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed resolve=%v",err)}
- before,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)}
- for i:=0;i<256;i++ {v,err:=lib.NewURL(target);if err!=nil{t.Fatal(err)};if err:=v.DeletePathExtension();err!=nil{t.Fatal(err)};if err:=v.ResolveSymlinksInPath();err!=nil{t.Fatal(err)};if err:=v.Close();err!=nil{t.Fatal(err)}}
- after,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)};if d:=after-before;d!=0{t.Fatalf("close ownership delta=%d want 0",d)}
- t.Log("direct mutating gate: filesystem effects, closed guards, and 256 ownership cycles pass")
+ // The floor over eight windows: one window against zero measures the
+ // allocator's own chunked growth as often as it measures a leak.
+ failed:=t.Failed()
+ floor,per:=swiftgen.Footprint(t,2048,func(n int){for i:=0;i<n;i++ {v,err:=lib.NewURL(target);if err!=nil{t.Fatal(err)};if err:=v.DeletePathExtension();err!=nil{t.Fatal(err)};if err:=v.ResolveSymlinksInPath();err!=nil{t.Fatal(err)};if err:=v.Close();err!=nil{t.Fatal(err)}}})
+ if !failed&&t.Failed(){t.Fatalf("close ownership delta: floor=%d windows=%v",floor,per)}
+ t.Logf("direct mutating gate: filesystem effects, closed guards, and 2048 ownership cycles pass, floor=%d windows=%v",floor,per)
 }
 `

@@ -182,11 +182,26 @@ public func facts(_ keys: Set<URLResourceKey>?) -> String {
 			t.Fatal(err)
 		}
 	}
-	recovered := live() - before
-	if recovered > 64 {
-		t.Fatalf("optional Set release did not recover: %d", recovered)
-	}
-	t.Logf("optional Set held delta %d recovered %d", grown, recovered)
+	// Whether closing the held Sets gave their storage back is a footprint
+	// question too, and one window after the close cannot tell a Set that
+	// stayed alive from a chunk the allocator grew meanwhile. Holding then
+	// closing is a cycle whose floor is zero when Close releases.
+	recoveredFloor, recoveredWindows := swiftgen.Footprint(t, n, func(cycles int) {
+		held := make([]swifthashed.Value, 0, cycles)
+		for range cycles {
+			v, err := swifthashed.NewOptionalURLResourceKeySet(keys)
+			if err != nil {
+				t.Fatal(err)
+			}
+			held = append(held, v)
+		}
+		for i := range held {
+			if err := held[i].Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
+	t.Logf("optional Set held delta %d, hold-then-close floor %d windows %v", grown, recoveredFloor, recoveredWindows)
 }
 
 func ExampleNewOptionalURLResourceKeySet() {

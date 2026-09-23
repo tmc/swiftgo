@@ -100,7 +100,6 @@ const urlFailableTwoArgGate = `package foundation
 import (
  "errors"
  "fmt"
- "runtime"
  "strings"
  "testing"
  "github.com/tmc/swiftgo/swiftcall"
@@ -120,22 +119,15 @@ func TestURLTwoArgOwnership(t *testing.T) {
  requireImage(t)
  const n=256
  text:="https://example.com/"+strings.Repeat("a b世界",50)
- blocks:=func()int{v,err:=swiftgen.LiveBlocks();if err!=nil{t.Fatal(err)};return v}
- for range 8 {v,err:=lib.@CTOR@(text,true);if err!=nil||v==nil{t.Fatal(err)};if err:=v.Close();err!=nil{t.Fatal(err)}}
- before:=blocks()
- for range n {v,err:=lib.@CTOR@(text,true);if err!=nil||v==nil{t.Fatal(err)};if err:=v.Close();err!=nil{t.Fatal(err)}}
- balanced:=blocks()-before;if balanced>n/4{t.Fatalf("balanced ownership delta=%d",balanced)}
- heldBefore:=blocks();held:=make([]*URL,0,n)
- for range n {v,err:=lib.@CTOR@(text,true);if err!=nil||v==nil{t.Fatal(err)};held=append(held,v)}
- heldAfter:=blocks();if heldAfter-heldBefore<n{t.Fatalf("held allocation delta=%d",heldAfter-heldBefore)}
- for _,v:=range held {if err:=v.Close();err!=nil{t.Fatal(err)}}
- recovered:=blocks();t.Logf("URL two-arg ownership balanced=%d held=%d recovered=%d",balanced,heldAfter-heldBefore,recovered-heldBefore)
- if recovered-heldBefore>n/4{t.Fatalf("held values left %d blocks",recovered-heldBefore)}
+ // The floor over eight windows, not one window against a fixed bound:
+ // ambient allocator growth arrives in chunks larger than n/4. The control
+ // leaks each value's Swift storage, not a pinned Go pointer.
+ cycle:=func(leak bool){v,err:=lib.@CTOR@(text,true);if err!=nil||v==nil{t.Fatal(err)};if leak{v.value.Discard();return};if err:=v.Close();err!=nil{t.Fatal(err)}}
+ swiftgen.Balance(t,4096,func(n int){for range n {cycle(false)}},func(n int){for range n {cycle(true)}})
  for range n {v,err:=lib.@CTOR@("http://[",false);if err!=nil{t.Fatal(err)};if v!=nil{v.Close();t.Fatal("invalid URL returned some")}}
  if _,err:=lib.@CTOR@(text,true);err!=nil{t.Fatal(err)}
  var closed *URL
  v,err:=lib.@CTOR@(text,true);if err!=nil||v==nil{t.Fatal(err)};closed=v;v.Close();if _,err:=closed.AbsoluteString();!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed value: %v",err)}
  h2,err:=Open(libraryPath);if err!=nil{t.Fatal(err)};h2.Close();if _,err:=h2.@CTOR@(text,true);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed handle: %v",err)}
- runtime.KeepAlive(held)
 }
 `

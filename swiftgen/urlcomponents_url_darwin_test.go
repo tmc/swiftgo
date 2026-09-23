@@ -176,12 +176,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 
-	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftgen"
 )
 
 func TestURLComponentsURL(t *testing.T) {
@@ -361,34 +360,18 @@ print(String(data: data, encoding: .utf8)!)
 		t.Errorf("semantic mismatch: foreign base err = %v, want ErrForeignHandle", err)
 	}
 
-	// Step 3: Allocation balance
-	h, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer purego.Dlclose(h)
-	type statistics struct {
-		blocks, padding            uint32
-		size, max, allocated uint64
-	}
-	var stats func(uintptr, *statistics)
-	purego.RegisterLibFunc(&stats, h, "malloc_zone_statistics")
-	live := func() int {
-		runtime.GC()
-		var s statistics
-		stats(0, &s)
-		return int(s.blocks)
-	}
-
+	// Step 3: Allocation balance, judged on the floor over eight windows:
+	// one window against a fixed bound measures the allocator's own
+	// chunked growth as often as it measures a leak.
 	benchComp, err := lib.NewURLComponents("https://example.com/test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer benchComp.Close()
 
-	const n = 5000
-	runLoop := func() {
-		for i := 0; i < n; i++ {
+	const n = 8000
+	runLoop := func(cycles int) {
+		for i := 0; i < cycles; i++ {
 			u, err := benchComp.UrlRelativeTo(nil)
 			if err != nil {
 				t.Fatal(err)
@@ -398,14 +381,11 @@ print(String(data: data, encoding: .utf8)!)
 			}
 		}
 	}
-	runLoop() // warmup
-	before := live()
-	runLoop()
-	after := live()
-	diff := after - before
-	t.Logf("malloc zone blocks diff over %d iterations: %d", n, diff)
-	if diff > 100 {
-		t.Errorf("semantic mismatch: possible leak: block growth %d over %d iterations", diff, n)
+	failed := t.Failed()
+	floor, per := swiftgen.Footprint(t, n, runLoop)
+	t.Logf("malloc zone blocks floor over %d iterations: %d windows=%v", n, floor, per)
+	if !failed && t.Failed() {
+		t.Errorf("semantic mismatch: possible leak: block growth floor %d over %d iterations", floor, n)
 	}
 
 	t.Log("url(relativeTo:) complete")

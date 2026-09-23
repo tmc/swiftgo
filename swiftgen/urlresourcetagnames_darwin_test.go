@@ -57,10 +57,9 @@ const tagNamesGate = `package foundation
 
 import (
  "errors"
- "runtime"
  "testing"
- "github.com/ebitengine/purego"
  "github.com/tmc/swiftgo/swiftcall"
+ "github.com/tmc/swiftgo/swiftgen"
 )
 
 func TestURLResourceTagNames(t *testing.T) {
@@ -85,14 +84,14 @@ func TestURLResourceTagNames(t *testing.T) {
  if _, err := nilV.TagNames(); !errors.Is(err, swiftcall.ErrClosed) { t.Fatalf("nil getter=%v", err) }
  if err := nilV.SetTagNames(nil); !errors.Is(err, swiftcall.ErrClosed) { t.Fatalf("nil setter=%v", err) }
 
- h2, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL); if err != nil { t.Fatal(err) }; defer purego.Dlclose(h2)
- type stats struct { blocks, padding uint32; size, max, allocated uint64 }
- var stat func(uintptr, *stats); purego.RegisterLibFunc(&stat, h2, "malloc_zone_statistics")
- live := func() int { runtime.GC(); var s stats; stat(0, &s); return int(s.blocks) }
  v, err = lib.NewURLResourceValues(); if err != nil { t.Fatal(err) }
  defer v.Close()
  cycle := func(n int) { for i:=0; i<n; i++ { if err:=v.SetTagNames(values); err!=nil {t.Fatal(err)}; x,err:=v.TagNames(); if err!=nil || len(x)!=len(values) {t.Fatalf("cycle: %v %v",x,err)}; if err:=v.SetTagNames(nil);err!=nil{t.Fatal(err)} } }
- cycle(50); before:=live(); cycle(1000); diff:=live()-before; t.Logf("tag-name ownership cycles=1000 malloc-zone delta=%d", diff); if diff>100 { t.Fatalf("tag-name ownership leak=%d", diff) }
+ // The floor over eight windows: one window against a fixed bound measures
+ // the allocator's own chunked growth as often as it measures a leak.
+ failed := t.Failed()
+ floor, per := swiftgen.Footprint(t, 4000, cycle); t.Logf("tag-name ownership cycles=4000 floor=%d windows=%v", floor, per)
+ if !failed && t.Failed() { t.Fatalf("tag-name ownership leak: floor=%d windows=%v", floor, per) }
  t.Log("tag names complete")
 }
 `

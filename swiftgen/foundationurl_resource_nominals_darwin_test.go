@@ -189,18 +189,18 @@ func TestResourceNominals(t *testing.T) {
   {"ubiquitousSharedItemCurrentUserPermissions","NSURLUbiquitousSharedItemPermissionsReadWrite",v.UbiquitousSharedItemCurrentUserPermissions},
  } {
   for i:=0;i<8;i++ {got,err:=tc.get();if err!=nil||!got.Some||got.Value!=tc.want {t.Fatalf("factory %s=%q %v, want %q",tc.name,got.Value,err,tc.want)}}
-  before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
-  for i:=0;i<256;i++ {got,err:=tc.get();if err!=nil||got.Value!=tc.want {t.Fatal("factory lifetime mismatch")}}
-  after,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
-  t.Logf("%s imported getter balanced malloc delta: %d",tc.name,after-before)
-  if after-before>64 {t.Fatalf("imported getter ownership leak: %d",after-before)}
+  // The floor over eight windows: one window against a fixed bound
+  // measures the allocator's own chunked growth as often as a leak.
+  failed:=t.Failed()
+  floor,per:=swiftgen.Footprint(t,2048,func(n int){for i:=0;i<n;i++ {got,err:=tc.get();if err!=nil||got.Value!=tc.want {t.Fatal("factory lifetime mismatch")}}})
+  t.Logf("%s imported getter balanced floor: %d windows=%v",tc.name,floor,per)
+  if !failed&&t.Failed() {t.Fatalf("imported getter ownership leak: floor=%d windows=%v",floor,per)}
  }
  for i:=0;i<8;i++ {got,err:=v.UbiquitousItemIsSyncPaused();if err!=nil||!got.Some||!got.Value {t.Fatalf("factory paused=%v %v",got,err)}}
- before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
- for i:=0;i<256;i++ {got,err:=v.UbiquitousItemIsSyncPaused();if err!=nil||!got.Some||!got.Value {t.Fatal("factory paused lifetime mismatch")}}
- after,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
- t.Logf("ubiquitousItemIsSyncPaused balanced malloc delta: %d",after-before)
- if after-before>64 {t.Fatalf("optional bool getter ownership leak: %d",after-before)}
+ failed:=t.Failed()
+ floor,per:=swiftgen.Footprint(t,2048,func(n int){for i:=0;i<n;i++ {got,err:=v.UbiquitousItemIsSyncPaused();if err!=nil||!got.Some||!got.Value {t.Fatal("factory paused lifetime mismatch")}}})
+ t.Logf("ubiquitousItemIsSyncPaused balanced floor: %d windows=%v",floor,per)
+ if !failed&&t.Failed() {t.Fatalf("optional bool getter ownership leak: floor=%d windows=%v",floor,per)}
 }
 func ExampleURLResourceValues_FileResourceType() {
  v,err:=lib.NewURLResourceValues();if err!=nil {panic(err)};defer v.Close()

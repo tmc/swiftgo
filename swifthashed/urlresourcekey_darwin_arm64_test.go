@@ -87,28 +87,24 @@ public func facts(_ keys: Set<URLResourceKey>) -> String { keys.map { $0.rawValu
 		}
 	}
 
-	before, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for i := 0; i < 256; i++ {
-		if _, err := swifthashed.NewURLResourceKeySet([]string{keys[0], string([]byte{0xff})}); err == nil {
-			t.Fatal("invalid key accepted")
+	// The leaking control keeps each set instead of closing it: a Swift
+	// allocation left alive, which is what a dropped release would leave.
+	cycles := func(n int, close bool) {
+		for range n {
+			if _, err := swifthashed.NewURLResourceKeySet([]string{keys[0], string([]byte{0xff})}); err == nil {
+				t.Fatal("invalid key accepted")
+			}
+			set, err := swifthashed.NewURLResourceKeySet(keys)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !close {
+				continue
+			}
+			if err := set.Close(); err != nil {
+				t.Fatal(err)
+			}
 		}
-		set, err := swifthashed.NewURLResourceKeySet(keys)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := set.Close(); err != nil {
-			t.Fatal(err)
-		}
 	}
-	after, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if after-before > 64 {
-		t.Fatalf("key set ownership leak: %d", after-before)
-	}
-	t.Logf("standalone key-set balanced malloc delta: %d", after-before)
+	swiftgen.Balance(t, 4096, func(n int) { cycles(n, true) }, func(n int) { cycles(n, false) })
 }

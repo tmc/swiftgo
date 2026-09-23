@@ -177,12 +177,12 @@ func TestResourceKeys(t *testing.T) {
  swiftgen.Verify(t,swiftgen.Config{Module:"Foundation"},cases)
  const n=256
  for _,path:=range []string{file,missing} {
-  for i:=0;i<8;i++ {_=read(path,keys[3])}
-  before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
-  for i:=0;i<n;i++ {_=read(path,keys[3])}
-  after,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
-  t.Logf("%s balanced blocks: %d",filepath.Base(path),after-before)
-  if after-before>n/4 {t.Fatalf("lookup ownership leak: %d",after-before)}
+  // The floor over eight windows: one window against a fixed bound
+  // measures the allocator's own chunked growth as often as a leak.
+  failed:=t.Failed()
+  floor,per:=swiftgen.Footprint(t,8*n,func(cycles int){for i:=0;i<cycles;i++ {_=read(path,keys[3])}})
+  t.Logf("%s balanced floor: %d windows=%v",filepath.Base(path),floor,per)
+  if !failed&&t.Failed() {t.Fatalf("lookup ownership leak: floor=%d windows=%v",floor,per)}
  }
  before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
  var held []swifthashed.Value
