@@ -101,7 +101,13 @@ func TestURLComponentsMutatingCoverage(t *testing.T) {
 					t.Fatal(e)
 				}
 				defer base.Close()
-				_, setErr = v.UrlRelativeTo(base)
+				// The result is owned: a dropped *URL keeps its buffer
+				// pinned, and the next collection panics the process.
+				var u *URL
+				u, setErr = v.UrlRelativeTo(base)
+				if u != nil {
+					defer u.Close()
+				}
 			}
 			if setErr != nil {
 				t.Fatal(setErr)
