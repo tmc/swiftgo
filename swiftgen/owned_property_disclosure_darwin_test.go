@@ -24,7 +24,7 @@ type ownedPropertyDisclosure struct {
 // that gets repinned goes stale silently and in the direction that flatters:
 // that comment read "89 of 96" against a real 88 of 122 until 2026-09-15.
 const (
-	ownedPropertyAdmitted       = 122
+	ownedPropertyAdmitted       = 123
 	ownedPropertyDifferentiated = 34
 )
 
@@ -54,7 +54,13 @@ func TestOwnedValuePropertyDifferentiationIsDisclosed(t *testing.T) {
 		// .contentModificationDate and .creationDate, admitted at b8addf87
 		// and differentiated by the predicate already in place. No getter
 		// is lost and the predicate is not widened.
-		"Foundation": {34, 28},
+		// 34/28 -> 35/28: URL.FormatStyle.parseStrategy is admitted with
+		// no scalar witness on its answer. Its rows compare it through
+		// URL.ParseStrategy.parse(_:) instead, which this predicate does
+		// not count, and those rows redden by name when Parse drops its
+		// input or swallows a throw; nothing here measured a getter that
+		// answers the wrong strategy.
+		"Foundation": {35, 28},
 		"Symbols":    {68, 0},
 		// 8/0 on the slice's own branch. On the integration branch the
 		// throwing-initializer slice admits the four ML-DSA/ML-KEM

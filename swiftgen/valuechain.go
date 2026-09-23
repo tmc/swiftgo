@@ -75,6 +75,9 @@ type OwnedValue struct {
 	// getter here is the same call with the same plan. Every one is
 	// getter-only: see [Generator.ownedValueProperties].
 	Properties []PropertyBinding
+	// Methods are the methods bound on this value; see
+	// [OwnedValueMethod].
+	Methods []OwnedValueMethod
 }
 
 // valueChainParamType maps a Swift parameter spelling to the Go type a value
@@ -464,7 +467,7 @@ func (g *Generator) ownedValues(bound []Binding, receivers []ReceiverBinding) []
 		}
 		out[i].Properties = g.ownedValueProperties(out[i])
 	}
-	return out
+	return g.ownedValueMethods(out, receivers)
 }
 
 // receiverNamed reports whether a receiver wrapper of that Go name exists.
@@ -861,6 +864,9 @@ func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
 	for _, property := range v.Properties {
 		g.emitOwnedValueGetter(b, v, property)
 	}
+	for _, m := range v.Methods {
+		g.emitOwnedValueMethod(b, pkg, v, m)
+	}
 
 	fmt.Fprintf(b, "// Close ends this value's life, exactly once, through the type's own\n")
 	fmt.Fprintf(b, "// destroy witness. A value that holds nothing reports nothing.\n")
@@ -1164,6 +1170,9 @@ func (g *Generator) ownedValuePropertyBinding(d *swiftinterface.Decl, kind swift
 	if isClass {
 		return PropertyBinding{}, "unsupported property type " + strings.TrimSpace(d.Results[0]) + " on a class receiver"
 	}
+	if g.urlParseStrategyGetter(d) {
+		return g.urlParseStrategyGetterBinding(d, kind)
+	}
 	if d.Scope != swiftinterface.ScopeType || !g.valueChain(d.ParentType) {
 		return PropertyBinding{}, "unsupported property type " + strings.TrimSpace(d.Results[0])
 	}
@@ -1416,23 +1425,24 @@ func packageUsesOptionalOwnedResult(res *Result) bool {
 // population and no count. Measured instead, on this host's SDK:
 //
 //	framework           admitted  differentiated
-//	Foundation                34              28
+//	Foundation                35              28
 //	Symbols                   68               0
 //	CryptoKit                 12               6
 //	RealityFoundation          4               0
 //	SwiftData                  2               0
 //	SwiftUI                    2               0
-//	total                    122              34
+//	total                    123              34
 //
-// Foundation's 34 include the two Foundation.Data answers --
+// Foundation's 35 include the two Foundation.Data answers --
 // URL.dataRepresentation and CharacterSet.bitmapRepresentation -- and both
 // are differentiated, because the Data receiver generated beside them
-// carries a scalar count for the row to compare. Its six undifferentiated
-// are IndexSet.RangeView, .StartIndex and .EndIndex, and Locale.Calendar,
-// .Language and .TimeZone. CryptoKit's six differentiated are the NIST
+// carries a scalar count for the row to compare. Its seven undifferentiated
+// are IndexSet.RangeView, .StartIndex and .EndIndex, Locale.Calendar,
+// .Language and .TimeZone, and URL.FormatStyle.parseStrategy, whose rows
+// compare it through URL.ParseStrategy.parse(_:) rather than a witness. CryptoKit's six differentiated are the NIST
 // publicKey getters, whose answer type carries a pemRepresentation witness.
 //
-// So 88 of the 122 owned-value property getters this generator admits from
+// So 89 of the 123 owned-value property getters this generator admits from
 // the SDK carry no differential row of their own. They rest on the
 // mechanism measured on the fixture (swiftfixture.AccS2.point/.swapped)
 // and on Foundation.URL, and on nothing else.

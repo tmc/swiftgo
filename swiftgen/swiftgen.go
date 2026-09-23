@@ -908,6 +908,9 @@ type PropertyBinding struct {
 	ImportedRawType string
 	// queryItems is the qualified Foundation Optional<Array<URLQueryItem>> route.
 	queryItems bool
+	// urlParseStrategy is URL.FormatStyle.parseStrategy, whose answer
+	// carries parse(_:) and is compared through it.
+	urlParseStrategy bool
 	// resourceTagNames is the qualified Foundation Optional<Array<String>> route.
 	resourceTagNames bool
 	// resourceDateSetter is the consuming Optional<Date> URLResourceValues route.

@@ -137,6 +137,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
 						emitOwnedPropertyVerifyHelper(&b, arm, property, witness)
 					}
+					if property.urlParseStrategy && ownedValueHasMethod(g.ownedValues(bound, receivers), property.ValueResultGo, "Parse") {
+						emitParseStrategyVerifyHelper(&b, arm, property)
+					}
 					continue
 				}
 				if property.queryItems {
@@ -636,6 +639,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					// One row per scalar witness of the answered value:
 					// Swift's own value.prop.witness against Go's read
 					// of the same through the owned value.
+					if property.urlParseStrategy && ownedValueHasMethod(owned, property.ValueResultGo, "Parse") {
+						g.emitParseStrategyRows(&b, arm, property)
+					}
 					for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
 						for row := 0; row < g.receiverSampleRows(arm); row++ {
 							args := g.receiverPropertyGoArgs(arm, row)

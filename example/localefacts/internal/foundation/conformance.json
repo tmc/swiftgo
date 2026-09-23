@@ -38,6 +38,20 @@
       ]
     },
     {
+      "index": 126,
+      "identity": "Foundation.URL.ParseStrategy.hashValue.getter",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV9hashValueSivg"
+      ]
+    },
+    {
+      "index": 143,
+      "identity": "Foundation.ext:URL.ParseStrategy.parse:=Swift.String#false-\u003eFoundation.URL",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV5parseyACSSKF"
+      ]
+    },
+    {
       "index": 158,
       "identity": "Foundation.CharacterSet.init()",
       "symbols": [
@@ -4638,6 +4652,13 @@
       ]
     },
     {
+      "index": 5581,
+      "identity": "Foundation.ext:URL.FormatStyle.parseStrategy.getter",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV13parseStrategyAC05ParseF0Vvg"
+      ]
+    },
+    {
       "index": 5582,
       "identity": "Foundation.ext:URL.FormatStyle.format:=Foundation.URL#false-\u003eSwift.String",
       "symbols": [
@@ -6794,16 +6815,6 @@
       ]
     },
     {
-      "index": 126,
-      "identity": "Foundation.URL.ParseStrategy.hashValue.getter",
-      "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 127,
       "identity": "Foundation.URL.ParseStrategy.init(from: any Swift.Decoder)",
       "name": "(unnamed init)",
@@ -6946,15 +6957,6 @@
       "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
       "receiver_reasons": [
         "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 143,
-      "identity": "Foundation.ext:URL.ParseStrategy.parse:=Swift.String#false-\u003eFoundation.URL",
-      "name": "parse",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension has conformance",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension has conformance"
       ]
     },
     {
@@ -51627,15 +51629,6 @@
       "receiver_reasons": [
         "initializer is ambiguous or unsupported",
         "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5581,
-      "identity": "Foundation.ext:URL.FormatStyle.parseStrategy.getter",
-      "name": "parseStrategy",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance"
       ]
     },
     {

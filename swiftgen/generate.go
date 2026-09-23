@@ -390,6 +390,7 @@ func (g *Generator) Generate() (*Result, error) {
 	}
 	res.OwnedValues = g.ownedValues(res.Bound, res.Receivers)
 	g.acceptOwnedValueProperties(res)
+	g.acceptOwnedValueMethods(res)
 	g.relabelReceiverlessScalarProperties(res)
 	g.nameDerivedPropertyRefusals(res, receivers)
 	// Plans in emission order: top-level bindings first, then each receiver's
@@ -407,6 +408,9 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 		for _, p := range v.Properties {
 			res.Plans = append(res.Plans, p.GetterPlan)
+		}
+		for _, m := range v.Methods {
+			res.Plans = append(res.Plans, m.Plan)
 		}
 	}
 	for _, bind := range res.Bound {

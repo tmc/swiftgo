@@ -218,6 +218,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		for _, property := range v.Properties {
 			emitPlan(&b, planVar(v.GoName+property.GoName+"Getter"), property.GetterPlan)
 		}
+		for _, m := range v.Methods {
+			emitPlan(&b, planVar(v.GoName+m.GoName), m.Plan)
+		}
 	}
 	for _, bind := range res.Bound {
 		if bind.Async {
@@ -344,6 +347,9 @@ func handleSymbols(res *Result) []handleSymbol {
 		}
 		for _, property := range v.Properties {
 			out = append(out, handleSymbol{property.Getter, symbolVar(v.GoName + property.GoName + "Getter")})
+		}
+		for _, m := range v.Methods {
+			out = append(out, handleSymbol{m.Symbol, symbolVar(v.GoName + m.GoName)})
 		}
 	}
 	for _, bind := range res.Bound {

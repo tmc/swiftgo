@@ -227,7 +227,11 @@ func TestInitializerCensus(t *testing.T) {
 			// and hashValue with it. The initializer is the one row that
 			// leaves the population, from "receiver method is ambiguous or
 			// unsupported" (122 -> 121); no other blocker moved.
-			total: 6736, accepted: 785, refused: 5951, population: 168,
+			// 785/5951 -> 788/5948: URL.FormatStyle.parseStrategy, the
+			// URL.ParseStrategy.hashValue getter it brings, and
+			// URL.ParseStrategy.parse(_:). None is an initializer, and the
+			// population and every blocker are unchanged.
+			total: 6736, accepted: 788, refused: 5948, population: 168,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,

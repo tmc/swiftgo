@@ -298,6 +298,9 @@ type Handle struct {
 	symOwnedMetadataURLFormatStyleHostDisplayOption                                                                                 uintptr
 	symURLFormatStyleHostDisplayOptionDescriptionGetter                                                                             uintptr
 	symURLFormatStyleHostDisplayOptionHashValueGetter                                                                               uintptr
+	symOwnedMetadataURLParseStrategy                                                                                                uintptr
+	symURLParseStrategyHashValueGetter                                                                                              uintptr
+	symURLParseStrategyParse                                                                                                        uintptr
 	symOwnedMetadataURLResourceValues                                                                                               uintptr
 	symOwnedMetadataURLTemplateValue                                                                                                uintptr
 	symURLTemplateValueDescriptionGetter                                                                                            uintptr
@@ -985,6 +988,7 @@ type Handle struct {
 	symURLFormatStyleScheme                                                                                                         uintptr
 	symURLFormatStyleUser                                                                                                           uintptr
 	symURLFormatStyleHashValueGetter                                                                                                uintptr
+	symURLFormatStyleParseStrategyGetter                                                                                            uintptr
 	symURLQueryItemMetadata                                                                                                         uintptr
 	symURLQueryItemInit                                                                                                             uintptr
 	symURLQueryItemHash                                                                                                             uintptr
@@ -1353,6 +1357,9 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleHostDisplayOption},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11descriptionSSvg", &lib.symURLFormatStyleHostDisplayOptionDescriptionGetter},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV9hashValueSivg", &lib.symURLFormatStyleHostDisplayOptionHashValueGetter},
+		{"$s10Foundation3URLV13ParseStrategyVMa", &lib.symOwnedMetadataURLParseStrategy},
+		{"$s10Foundation3URLV13ParseStrategyV9hashValueSivg", &lib.symURLParseStrategyHashValueGetter},
+		{"$s10Foundation3URLV13ParseStrategyV5parseyACSSKF", &lib.symURLParseStrategyParse},
 		{"$s10Foundation17URLResourceValuesVMa", &lib.symOwnedMetadataURLResourceValues},
 		{"$s10Foundation3URLV8TemplateV5ValueVMa", &lib.symOwnedMetadataURLTemplateValue},
 		{"$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg", &lib.symURLTemplateValueDescriptionGetter},
@@ -2040,6 +2047,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11FormatStyleV6schemeyA2E22ComponentDisplayOptionVF", &lib.symURLFormatStyleScheme},
 		{"$s10Foundation3URLV11FormatStyleV4useryA2E22ComponentDisplayOptionVF", &lib.symURLFormatStyleUser},
 		{"$s10Foundation3URLV11FormatStyleV9hashValueSivg", &lib.symURLFormatStyleHashValueGetter},
+		{"$s10Foundation3URLV11FormatStyleV13parseStrategyAC05ParseF0Vvg", &lib.symURLFormatStyleParseStrategyGetter},
 		{"$s10Foundation12URLQueryItemVMa", &lib.symURLQueryItemMetadata},
 		{"$s10Foundation12URLQueryItemV4name5valueACSSh_SSSghtcfC", &lib.symURLQueryItemInit},
 		{"$s10Foundation12URLQueryItemV4hash4intoys6HasherVz_tF", &lib.symURLQueryItemHash},
@@ -3086,6 +3094,28 @@ var planURLFormatStyleHostDisplayOptionHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataURLParseStrategy = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV13ParseStrategyVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLParseStrategyHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV13ParseStrategyV9hashValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLParseStrategyParse = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV5parseyACSSKF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planOwnedMetadataURLResourceValues = swiftcall.Plan{
@@ -7989,6 +8019,13 @@ var planURLFormatStyleHashValueGetter = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planURLFormatStyleParseStrategyGetter = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV13parseStrategyAC05ParseF0Vvg",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLQueryItemMetadata = swiftcall.Plan{
 	Symbol: "$s10Foundation12URLQueryItemVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -12038,6 +12075,140 @@ func (v *URLFormatStyleHostDisplayOption) HashValue() (int, error) {
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *URLFormatStyleHostDisplayOption) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// URLParseStrategy owns one Foundation.URL.ParseStrategy a call answered. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [URLParseStrategy.Close] destroys it through the same table.
+//
+// The type declares no initializer this package can call, so there is no
+// constructor for it: a value of this type exists only because a call
+// produced one.
+type URLParseStrategy struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *URLParseStrategy) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLParseStrategy: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLParseStrategy: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLParseStrategy: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *URLParseStrategy) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. URL.ParseStrategy is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *URLParseStrategy) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("foundation: URLParseStrategy: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("foundation: URLParseStrategy: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// HashValue reads URL.ParseStrategy.hashValue from this value's own storage.
+func (v *URLParseStrategy) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planURLParseStrategyHashValueGetter.Execute(v.lib.symURLParseStrategyHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+// Parse calls URL.ParseStrategy.parse(_:). It answers a Foundation.URL
+// by value, through the indirect-result register, and the caller owns
+// it and must Close it. A Swift throw is returned as an error wrapping
+// a *swiftruntime.SwiftError, with a nil value.
+func (v *URLParseStrategy) Parse(a0 string) (*URL, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = swiftString0.Release() }()
+	args := []swiftcall.Arg{{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt}}
+	meta, err := planOwnedMetadataURL.Execute(v.lib.symOwnedMetadataURL, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	r, err := planURLParseStrategyParse.Execute(v.lib.symURLParseStrategyParse, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	if r.Err != 0 {
+		result.Discard()
+		thrown := swiftruntime.ExtractError(r.Err)
+		v.lib.runtime.ErrorRelease(r.Err)
+		return nil, fmt.Errorf("foundation: URLParseStrategy.Parse: %w", thrown)
+	}
+	result.SetInitialized()
+	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *URLParseStrategy) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -34510,6 +34681,36 @@ func (v *URLFormatStyle) HashValue() (int, error) {
 	return int(result.R1), nil
 }
 
+// ParseStrategy reads URL.FormatStyle.parseStrategy. It answers a
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, into storage sized from that type's own value witness
+// table. The caller owns the answer and must Close it.
+func (v *URLFormatStyle) ParseStrategy() (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleParseStrategyGetter.Execute(v.lib.symURLFormatStyleParseStrategyGetter, uintptr(v.value.Pointer()), uintptr(result.Pointer()), nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
 // Close ends this value's life, exactly once. Destruction is the one
 // operation exempt from the generation check every other method makes:
 // a value whose handle was closed first still owns a live Swift object,
@@ -41718,7 +41919,6 @@ func swiftOptionalArrayString(v []string) string {
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
-//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: unsupported-shape: member of extension Foundation.AttributeContainer; extension has conformance
 //	hashValue: unsupported-shape: member of extension Foundation.AttributedString; extension has conformance
 //	hashValue: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
@@ -42765,7 +42965,6 @@ func swiftOptionalArrayString(v []string) string {
 //	parse: unsupported-shape: member of extension Foundation.Decimal.ParseStrategy; extension target is missing or ambiguous
 //	parse: unsupported-shape: member of extension Foundation.FloatingPointParseStrategy; extension has conformance
 //	parse: unsupported-shape: member of extension Foundation.IntegerParseStrategy; extension has conformance
-//	parse: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension has conformance
 //	parseStrategy: generic: generic signature
 //	parseStrategy: generic: generic signature
 //	parseStrategy: generic: generic signature
@@ -42783,7 +42982,6 @@ func swiftOptionalArrayString(v []string) string {
 //	parseStrategy: unsupported-shape: member of extension Foundation.DateComponents.HTTPFormatStyle; extension has conformance
 //	parseStrategy: unsupported-shape: member of extension Foundation.DateComponents.ISO8601FormatStyle; extension has conformance
 //	parseStrategy: unsupported-shape: member of extension Foundation.PersonNameComponents.FormatStyle; extension has conformance
-//	parseStrategy: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance
 //	partOfSpeech: unsupported property type
 //	pashto: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	password: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous

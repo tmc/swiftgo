@@ -1693,7 +1693,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 			d.ExtensionResolutionWhy = "extension target is foreign module"
 			continue
 		}
-		if d.ExtensionConformance && !descriptionGetter(d) && !nestedFormatStyleFormat(d) {
+		if d.ExtensionConformance && !descriptionGetter(d) && !nestedFormatStyleFormat(d) && !nestedParseStrategyMember(d) {
 			d.ExtensionResolutionWhy = "extension has conformance"
 			continue
 		}
@@ -1712,7 +1712,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 		// members keep the boundary until their own receiver and context
 		// contracts are measured; resolving them here would widen the
 		// census merely because a nominal happened to be declared.
-		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) && !nestedFormatStyleFormat(d) && !nestedFormatStyleBuilder(d) {
+		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) && !nestedFormatStyleFormat(d) && !nestedFormatStyleBuilder(d) && !nestedParseStrategyMember(d) {
 			d.ExtensionResolutionWhy = "extension target is missing or ambiguous"
 			continue
 		}

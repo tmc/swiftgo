@@ -361,6 +361,16 @@
 	},
 	{
 		"framework": "Foundation",
+		"identity": "Foundation.URL.ParseStrategy.hashValue.getter",
+		"nominal": "URL.ParseStrategy",
+		"scope": "body",
+		"goName": "HashValue",
+		"result": "Swift.Int",
+		"getter": "$s10Foundation3URLV13ParseStrategyV9hashValueSivg",
+		"inits": 1
+	},
+	{
+		"framework": "Foundation",
 		"identity": "Foundation.ext:Calendar.debugDescription.getter",
 		"nominal": "Calendar",
 		"scope": "extension",

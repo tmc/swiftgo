@@ -301,6 +301,9 @@ func resultRoutes(res *Result) []Route {
 	// storage.
 	for _, v := range res.OwnedValues {
 		receivers = append(receivers, v.Metadata)
+		for _, m := range v.Methods {
+			receivers = append(receivers, m.Symbol)
+		}
 	}
 	routes := []Route{{Capability: "call", Runtime: runtimeCall, Symbols: sortedUnique(calls)}}
 	if len(res.Receivers) > 0 || len(res.OwnedValues) > 0 {
