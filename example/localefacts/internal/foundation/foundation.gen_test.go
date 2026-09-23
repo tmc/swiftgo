@@ -44404,6 +44404,36 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "AffineTransform.hashValue/3", Swift: "AffineTransform().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformHashValue()) }},
 		{Name: "AffineTransform.hashValue/4", Swift: "AffineTransform().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformHashValue()) }},
 		{Name: "AffineTransform.hashValue/5", Swift: "AffineTransform().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformHashValue()) }},
+		{
+			Name:  "AttributedString.MarkdownSourcePosition.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); AttributedString.MarkdownSourcePosition(startLine: 3, startColumn: 10, endLine: 17, endColumn: 24).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyAttributedStringMarkdownSourcePositionHash(3, 10, 17, 24) },
+		},
+		{
+			Name:  "AttributedString.MarkdownSourcePosition.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); AttributedString.MarkdownSourcePosition(startLine: -3, startColumn: -10, endLine: -17, endColumn: -24).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyAttributedStringMarkdownSourcePositionHash(-3, -10, -17, -24) },
+		},
+		{
+			Name:  "AttributedString.MarkdownSourcePosition.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); AttributedString.MarkdownSourcePosition(startLine: 3, startColumn: 10, endLine: 17, endColumn: 24).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyAttributedStringMarkdownSourcePositionHash(3, 10, 17, 24) },
+		},
+		{
+			Name:  "AttributedString.MarkdownSourcePosition.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); AttributedString.MarkdownSourcePosition(startLine: 3, startColumn: 10, endLine: 17, endColumn: 24).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyAttributedStringMarkdownSourcePositionHash(3, 10, 17, 24) },
+		},
+		{
+			Name:  "AttributedString.MarkdownSourcePosition.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); AttributedString.MarkdownSourcePosition(startLine: 3, startColumn: 10, endLine: 17, endColumn: 24).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyAttributedStringMarkdownSourcePositionHash(3, 10, 17, 24) },
+		},
+		{
+			Name:  "AttributedString.MarkdownSourcePosition.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); AttributedString.MarkdownSourcePosition(startLine: 3, startColumn: 10, endLine: 17, endColumn: 24).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyAttributedStringMarkdownSourcePositionHash(3, 10, 17, 24) },
+		},
 		{Name: "AttributedString.MarkdownSourcePosition.hashValue/0", Swift: "AttributedString.MarkdownSourcePosition(startLine: 3, startColumn: 10, endLine: 17, endColumn: 24).hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyAttributedStringMarkdownSourcePositionHashValue(3, 10, 17, 24))
 		}},
@@ -44588,12 +44618,72 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Date[WithTimeIntervalSinceReferenceDate].hashValue/5", Swift: "Date(timeIntervalSinceReferenceDate: Double.nan).hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceReferenceDateHashValue(math.Float64frombits(0x7ff8000000000000)))
 		}},
+		{
+			Name:  "DateComponents.HTTPFormatStyle.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); DateComponents.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateComponentsHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "DateComponents.HTTPFormatStyle.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); DateComponents.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateComponentsHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "DateComponents.HTTPFormatStyle.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); DateComponents.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateComponentsHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "DateComponents.HTTPFormatStyle.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); DateComponents.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateComponentsHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "DateComponents.HTTPFormatStyle.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); DateComponents.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateComponentsHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "DateComponents.HTTPFormatStyle.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); DateComponents.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateComponentsHTTPFormatStyleHash() },
+		},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/0", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/1", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/2", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/3", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/4", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
 		{Name: "DateComponents.HTTPFormatStyle.hashValue/5", Swift: "DateComponents.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateComponentsHTTPFormatStyleHashValue()) }},
+		{
+			Name:  "Date.HTTPFormatStyle.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "Date.HTTPFormatStyle.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "Date.HTTPFormatStyle.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "Date.HTTPFormatStyle.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "Date.HTTPFormatStyle.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateHTTPFormatStyleHash() },
+		},
+		{
+			Name:  "Date.HTTPFormatStyle.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date.HTTPFormatStyle().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateHTTPFormatStyleHash() },
+		},
 		{Name: "Date.HTTPFormatStyle.hashValue/0", Swift: "Date.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateHTTPFormatStyleHashValue()) }},
 		{Name: "Date.HTTPFormatStyle.hashValue/1", Swift: "Date.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateHTTPFormatStyleHashValue()) }},
 		{Name: "Date.HTTPFormatStyle.hashValue/2", Swift: "Date.HTTPFormatStyle().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateHTTPFormatStyleHashValue()) }},
@@ -44712,6 +44802,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.hashValue/5", Swift: "Locale(identifier: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.Collation.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Collation.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Collation.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Collation.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Collation.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Collation.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Collation[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Collation[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleCollationWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.Collation[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Collation[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Collation[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCollationWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Collation[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Collation(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleCollationWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.Collation.hashValue/0", Swift: "Locale.Collation(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleCollationHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Collation.hashValue/1", Swift: "Locale.Collation(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleCollationHashValue("/usr/share/a long component name/file.txt"))
@@ -44740,6 +44894,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.Collation[WithStringLiteral].hashValue/5", Swift: "Locale.Collation(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleCollationWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.Currency.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Currency.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Currency.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Currency.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Currency.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Currency.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Currency[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Currency[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleCurrencyWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.Currency[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Currency[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Currency[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleCurrencyWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Currency[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Currency(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleCurrencyWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.Currency.hashValue/0", Swift: "Locale.Currency(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleCurrencyHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Currency.hashValue/1", Swift: "Locale.Currency(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleCurrencyHashValue("/usr/share/a long component name/file.txt"))
@@ -44768,6 +44986,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.Currency[WithStringLiteral].hashValue/5", Swift: "Locale.Currency(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleCurrencyWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.LanguageCode.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.LanguageCode.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.LanguageCode.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.LanguageCode.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.LanguageCode.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.LanguageCode.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.LanguageCode[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.LanguageCode[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleLanguageCodeWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.LanguageCode[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.LanguageCode[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.LanguageCode[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleLanguageCodeWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.LanguageCode[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.LanguageCode(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleLanguageCodeWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.LanguageCode.hashValue/0", Swift: "Locale.LanguageCode(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleLanguageCodeHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.LanguageCode.hashValue/1", Swift: "Locale.LanguageCode(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleLanguageCodeHashValue("/usr/share/a long component name/file.txt"))
@@ -44796,6 +45078,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.LanguageCode[WithStringLiteral].hashValue/5", Swift: "Locale.LanguageCode(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleLanguageCodeWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.MeasurementSystem.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleMeasurementSystemWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.MeasurementSystem[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleMeasurementSystemWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.MeasurementSystem[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.MeasurementSystem(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleMeasurementSystemWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.MeasurementSystem.hashValue/0", Swift: "Locale.MeasurementSystem(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleMeasurementSystemHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.MeasurementSystem.hashValue/1", Swift: "Locale.MeasurementSystem(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleMeasurementSystemHashValue("/usr/share/a long component name/file.txt"))
@@ -44824,6 +45170,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.MeasurementSystem[WithStringLiteral].hashValue/5", Swift: "Locale.MeasurementSystem(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleMeasurementSystemWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.NumberingSystem.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.NumberingSystem.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.NumberingSystem.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.NumberingSystem.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.NumberingSystem.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.NumberingSystem.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.NumberingSystem[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.NumberingSystem[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleNumberingSystemWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.NumberingSystem[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.NumberingSystem[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.NumberingSystem[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleNumberingSystemWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.NumberingSystem[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.NumberingSystem(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleNumberingSystemWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.NumberingSystem.hashValue/0", Swift: "Locale.NumberingSystem(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleNumberingSystemHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.NumberingSystem.hashValue/1", Swift: "Locale.NumberingSystem(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleNumberingSystemHashValue("/usr/share/a long component name/file.txt"))
@@ -44852,6 +45262,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.NumberingSystem[WithStringLiteral].hashValue/5", Swift: "Locale.NumberingSystem(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleNumberingSystemWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.Region.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Region.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Region.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Region.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Region.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Region.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Region[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Region[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleRegionWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.Region[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Region[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Region[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleRegionWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Region[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Region(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleRegionWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.Region.hashValue/0", Swift: "Locale.Region(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleRegionHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Region.hashValue/1", Swift: "Locale.Region(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleRegionHashValue("/usr/share/a long component name/file.txt"))
@@ -44874,6 +45348,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.Region[WithStringLiteral].hashValue/5", Swift: "Locale.Region(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleRegionWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.Script.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Script.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Script.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Script.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Script.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Script.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Script[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Script[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleScriptWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.Script[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Script[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Script[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleScriptWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Script[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Script(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleScriptWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.Script.hashValue/0", Swift: "Locale.Script(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleScriptHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Script.hashValue/1", Swift: "Locale.Script(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleScriptHashValue("/usr/share/a long component name/file.txt"))
@@ -44896,6 +45434,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.Script[WithStringLiteral].hashValue/5", Swift: "Locale.Script(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleScriptWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.Subdivision.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Subdivision.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Subdivision.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Subdivision.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Subdivision.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Subdivision.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Subdivision[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Subdivision[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleSubdivisionWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.Subdivision[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Subdivision[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Subdivision[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleSubdivisionWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Subdivision[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Subdivision(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleSubdivisionWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.Subdivision.hashValue/0", Swift: "Locale.Subdivision(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleSubdivisionHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Subdivision.hashValue/1", Swift: "Locale.Subdivision(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleSubdivisionHashValue("/usr/share/a long component name/file.txt"))
@@ -44924,6 +45526,70 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.Subdivision[WithStringLiteral].hashValue/5", Swift: "Locale.Subdivision(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleSubdivisionWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Locale.Variant.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Variant.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Variant.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Variant.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Variant.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Variant.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "Locale.Variant[WithStringLiteral].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Variant[WithStringLiteral].hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleVariantWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "Locale.Variant[WithStringLiteral].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(stringLiteral: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantWithStringLiteralHash("/private/var/tmp") },
+		},
+		{
+			Name:  "Locale.Variant[WithStringLiteral].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(stringLiteral: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantWithStringLiteralHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "Locale.Variant[WithStringLiteral].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(stringLiteral: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyLocaleVariantWithStringLiteralHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "Locale.Variant[WithStringLiteral].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Locale.Variant(stringLiteral: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyLocaleVariantWithStringLiteralHash("/usr/share/a long component name/file.txt")
+			},
+		},
 		{Name: "Locale.Variant.hashValue/0", Swift: "Locale.Variant(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyLocaleVariantHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "Locale.Variant.hashValue/1", Swift: "Locale.Variant(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleVariantHashValue("/usr/share/a long component name/file.txt"))
@@ -44952,6 +45618,36 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Locale.Variant[WithStringLiteral].hashValue/5", Swift: "Locale.Variant(stringLiteral: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyLocaleVariantWithStringLiteralHashValue("/usr/share/a long component name/file.txt"))
 		}},
+		{
+			Name:  "Morphology.CustomPronoun.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); Morphology.CustomPronoun().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyMorphologyCustomPronounHash() },
+		},
+		{
+			Name:  "Morphology.CustomPronoun.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); Morphology.CustomPronoun().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyMorphologyCustomPronounHash() },
+		},
+		{
+			Name:  "Morphology.CustomPronoun.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); Morphology.CustomPronoun().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyMorphologyCustomPronounHash() },
+		},
+		{
+			Name:  "Morphology.CustomPronoun.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); Morphology.CustomPronoun().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyMorphologyCustomPronounHash() },
+		},
+		{
+			Name:  "Morphology.CustomPronoun.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Morphology.CustomPronoun().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyMorphologyCustomPronounHash() },
+		},
+		{
+			Name:  "Morphology.CustomPronoun.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Morphology.CustomPronoun().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyMorphologyCustomPronounHash() },
+		},
 		{Name: "Morphology.CustomPronoun.hashValue/0", Swift: "Morphology.CustomPronoun().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyMorphologyCustomPronounHashValue()) }},
 		{Name: "Morphology.CustomPronoun.hashValue/1", Swift: "Morphology.CustomPronoun().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyMorphologyCustomPronounHashValue()) }},
 		{Name: "Morphology.CustomPronoun.hashValue/2", Swift: "Morphology.CustomPronoun().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyMorphologyCustomPronounHashValue()) }},
@@ -45028,6 +45724,36 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "PersonNameComponents.hashValue/3", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
 		{Name: "PersonNameComponents.hashValue/4", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
 		{Name: "PersonNameComponents.hashValue/5", Swift: "PersonNameComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsHashValue()) }},
+		{
+			Name:  "PersonNameComponents.ParseStrategy.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents.ParseStrategy().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsParseStrategyHash() },
+		},
+		{
+			Name:  "PersonNameComponents.ParseStrategy.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents.ParseStrategy().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsParseStrategyHash() },
+		},
+		{
+			Name:  "PersonNameComponents.ParseStrategy.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents.ParseStrategy().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsParseStrategyHash() },
+		},
+		{
+			Name:  "PersonNameComponents.ParseStrategy.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents.ParseStrategy().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsParseStrategyHash() },
+		},
+		{
+			Name:  "PersonNameComponents.ParseStrategy.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents.ParseStrategy().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsParseStrategyHash() },
+		},
+		{
+			Name:  "PersonNameComponents.ParseStrategy.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); PersonNameComponents.ParseStrategy().hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyPersonNameComponentsParseStrategyHash() },
+		},
 		{Name: "PersonNameComponents.ParseStrategy.hashValue/0", Swift: "PersonNameComponents.ParseStrategy().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsParseStrategyHashValue()) }},
 		{Name: "PersonNameComponents.ParseStrategy.hashValue/1", Swift: "PersonNameComponents.ParseStrategy().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsParseStrategyHashValue()) }},
 		{Name: "PersonNameComponents.ParseStrategy.hashValue/2", Swift: "PersonNameComponents.ParseStrategy().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsParseStrategyHashValue()) }},
@@ -45568,6 +46294,36 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "URLQueryItem.hashValue/5", Swift: "URLQueryItem(name: \"/usr/share/a long component name/file.txt\", value: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLQueryItemHashValue("/usr/share/a long component name/file.txt", OptionalString{Some: true, Value: "/usr/share/a long component name/file.txt"}))
 		}},
+		{
+			Name:  "URL.Template.VariableName.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.Template.VariableName(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLTemplateVariableNameHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL.Template.VariableName.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.Template.VariableName(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLTemplateVariableNameHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "URL.Template.VariableName.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.Template.VariableName(\"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLTemplateVariableNameHash("/private/var/tmp") },
+		},
+		{
+			Name:  "URL.Template.VariableName.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.Template.VariableName(\"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLTemplateVariableNameHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "URL.Template.VariableName.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.Template.VariableName(\"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLTemplateVariableNameHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL.Template.VariableName.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.Template.VariableName(\"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLTemplateVariableNameHash("/usr/share/a long component name/file.txt") },
+		},
 		{Name: "URL.Template.VariableName.hashValue/0", Swift: "URL.Template.VariableName(\"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLTemplateVariableNameHashValue("/tmp/swiftgo-v1")) }},
 		{Name: "URL.Template.VariableName.hashValue/1", Swift: "URL.Template.VariableName(\"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLTemplateVariableNameHashValue("/usr/share/a long component name/file.txt"))
@@ -57291,6 +58047,21 @@ func verifyAffineTransformHash() string {
 	return fmt.Sprint(got)
 }
 
+func verifyAttributedStringMarkdownSourcePositionHash(init0 int, init1 int, init2 int, init3 int) string {
+	v, err := lib.NewAttributedStringMarkdownSourcePosition(init0, init1, init2, init3)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func verifyCharacterSetHash() string {
 	v, err := lib.NewCharacterSet()
 	if err != nil {
@@ -57381,6 +58152,36 @@ func verifyDateWithTimeIntervalSinceReferenceDateHash(init0 float64) string {
 	return fmt.Sprint(got)
 }
 
+func verifyDateComponentsHTTPFormatStyleHash() string {
+	v, err := lib.NewDateComponentsHTTPFormatStyle()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyDateHTTPFormatStyleHash() string {
+	v, err := lib.NewDateHTTPFormatStyle()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func verifyDateIntervalHash() string {
 	v, err := lib.NewDateInterval()
 	if err != nil {
@@ -57441,6 +58242,291 @@ func verifyLocaleHash(init0 string) string {
 	return fmt.Sprint(got)
 }
 
+func verifyLocaleCollationHash(init0 string) string {
+	v, err := lib.NewLocaleCollationWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleCollationWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleCollationWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleCurrencyHash(init0 string) string {
+	v, err := lib.NewLocaleCurrencyWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleCurrencyWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleCurrencyWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleLanguageCodeHash(init0 string) string {
+	v, err := lib.NewLocaleLanguageCodeWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleLanguageCodeWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleLanguageCodeWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleMeasurementSystemHash(init0 string) string {
+	v, err := lib.NewLocaleMeasurementSystemWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleMeasurementSystemWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleMeasurementSystemWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleNumberingSystemHash(init0 string) string {
+	v, err := lib.NewLocaleNumberingSystemWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleNumberingSystemWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleNumberingSystemWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleRegionHash(init0 string) string {
+	v, err := lib.NewLocaleRegionWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleRegionWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleRegionWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleScriptHash(init0 string) string {
+	v, err := lib.NewLocaleScriptWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleScriptWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleScriptWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleSubdivisionHash(init0 string) string {
+	v, err := lib.NewLocaleSubdivisionWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleSubdivisionWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleSubdivisionWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleVariantHash(init0 string) string {
+	v, err := lib.NewLocaleVariantWithArg0(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyLocaleVariantWithStringLiteralHash(init0 string) string {
+	v, err := lib.NewLocaleVariantWithStringLiteral(init0)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyMorphologyCustomPronounHash() string {
+	v, err := lib.NewMorphologyCustomPronoun()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func verifyPersonNameComponentsHash() string {
 	v, err := lib.NewPersonNameComponents()
 	if err != nil {
@@ -57480,6 +58566,21 @@ func verifyPersonNameComponentsWithArg0Hash(init0 string) string {
 		panic(err)
 	}
 	return "ok:" + fmt.Sprint(got)
+}
+
+func verifyPersonNameComponentsParseStrategyHash() string {
+	v, err := lib.NewPersonNameComponentsParseStrategy()
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
 }
 
 func verifyURLCheckPromisedItemIsReachable(init0 string) string {
@@ -59678,6 +60779,21 @@ func verifyURLComponentsWithStringEncodingInvalidCharactersHash(init0 string, in
 
 func verifyURLQueryItemHash(init0 string, init1 OptionalString) string {
 	v, err := lib.NewURLQueryItem(init0, init1)
+	if err != nil {
+		panic(err)
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLTemplateVariableNameHash(init0 string) string {
+	v, err := lib.NewURLTemplateVariableName(init0)
 	if err != nil {
 		panic(err)
 	}

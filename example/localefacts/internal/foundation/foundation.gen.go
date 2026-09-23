@@ -667,6 +667,7 @@ type Handle struct {
 	symAttributedStringLocalizationOptionsApplyReplacementIndexAttributeSetter                                                      uintptr
 	symAttributedStringMarkdownSourcePositionMetadata                                                                               uintptr
 	symAttributedStringMarkdownSourcePositionInit                                                                                   uintptr
+	symAttributedStringMarkdownSourcePositionHash                                                                                   uintptr
 	symAttributedStringMarkdownSourcePositionStartLineGetter                                                                        uintptr
 	symAttributedStringMarkdownSourcePositionStartColumnGetter                                                                      uintptr
 	symAttributedStringMarkdownSourcePositionEndLineGetter                                                                          uintptr
@@ -715,9 +716,11 @@ type Handle struct {
 	symDateDescriptionGetter                                                                                                        uintptr
 	symDateComponentsHTTPFormatStyleMetadata                                                                                        uintptr
 	symDateComponentsHTTPFormatStyleInit                                                                                            uintptr
+	symDateComponentsHTTPFormatStyleHash                                                                                            uintptr
 	symDateComponentsHTTPFormatStyleHashValueGetter                                                                                 uintptr
 	symDateHTTPFormatStyleMetadata                                                                                                  uintptr
 	symDateHTTPFormatStyleInit                                                                                                      uintptr
+	symDateHTTPFormatStyleHash                                                                                                      uintptr
 	symDateHTTPFormatStyleHashValueGetter                                                                                           uintptr
 	symDateIntervalMetadata                                                                                                         uintptr
 	symDateIntervalInit                                                                                                             uintptr
@@ -783,46 +786,55 @@ type Handle struct {
 	symLocaleCollationMetadata                                                                                                      uintptr
 	symNewLocaleCollationWithArg0                                                                                                   uintptr
 	symNewLocaleCollationWithStringLiteral                                                                                          uintptr
+	symLocaleCollationHash                                                                                                          uintptr
 	symLocaleCollationDebugDescriptionGetter                                                                                        uintptr
 	symLocaleCollationHashValueGetter                                                                                               uintptr
 	symLocaleCurrencyMetadata                                                                                                       uintptr
 	symNewLocaleCurrencyWithArg0                                                                                                    uintptr
 	symNewLocaleCurrencyWithStringLiteral                                                                                           uintptr
+	symLocaleCurrencyHash                                                                                                           uintptr
 	symLocaleCurrencyDebugDescriptionGetter                                                                                         uintptr
 	symLocaleCurrencyHashValueGetter                                                                                                uintptr
 	symLocaleLanguageCodeMetadata                                                                                                   uintptr
 	symNewLocaleLanguageCodeWithArg0                                                                                                uintptr
 	symNewLocaleLanguageCodeWithStringLiteral                                                                                       uintptr
+	symLocaleLanguageCodeHash                                                                                                       uintptr
 	symLocaleLanguageCodeDebugDescriptionGetter                                                                                     uintptr
 	symLocaleLanguageCodeHashValueGetter                                                                                            uintptr
 	symLocaleMeasurementSystemMetadata                                                                                              uintptr
 	symNewLocaleMeasurementSystemWithArg0                                                                                           uintptr
 	symNewLocaleMeasurementSystemWithStringLiteral                                                                                  uintptr
+	symLocaleMeasurementSystemHash                                                                                                  uintptr
 	symLocaleMeasurementSystemDebugDescriptionGetter                                                                                uintptr
 	symLocaleMeasurementSystemHashValueGetter                                                                                       uintptr
 	symLocaleNumberingSystemMetadata                                                                                                uintptr
 	symNewLocaleNumberingSystemWithArg0                                                                                             uintptr
 	symNewLocaleNumberingSystemWithStringLiteral                                                                                    uintptr
+	symLocaleNumberingSystemHash                                                                                                    uintptr
 	symLocaleNumberingSystemDebugDescriptionGetter                                                                                  uintptr
 	symLocaleNumberingSystemHashValueGetter                                                                                         uintptr
 	symLocaleRegionMetadata                                                                                                         uintptr
 	symNewLocaleRegionWithArg0                                                                                                      uintptr
 	symNewLocaleRegionWithStringLiteral                                                                                             uintptr
+	symLocaleRegionHash                                                                                                             uintptr
 	symLocaleRegionDebugDescriptionGetter                                                                                           uintptr
 	symLocaleRegionHashValueGetter                                                                                                  uintptr
 	symLocaleScriptMetadata                                                                                                         uintptr
 	symNewLocaleScriptWithArg0                                                                                                      uintptr
 	symNewLocaleScriptWithStringLiteral                                                                                             uintptr
+	symLocaleScriptHash                                                                                                             uintptr
 	symLocaleScriptDebugDescriptionGetter                                                                                           uintptr
 	symLocaleScriptHashValueGetter                                                                                                  uintptr
 	symLocaleSubdivisionMetadata                                                                                                    uintptr
 	symNewLocaleSubdivisionWithArg0                                                                                                 uintptr
 	symNewLocaleSubdivisionWithStringLiteral                                                                                        uintptr
+	symLocaleSubdivisionHash                                                                                                        uintptr
 	symLocaleSubdivisionDebugDescriptionGetter                                                                                      uintptr
 	symLocaleSubdivisionHashValueGetter                                                                                             uintptr
 	symLocaleVariantMetadata                                                                                                        uintptr
 	symNewLocaleVariantWithArg0                                                                                                     uintptr
 	symNewLocaleVariantWithStringLiteral                                                                                            uintptr
+	symLocaleVariantHash                                                                                                            uintptr
 	symLocaleVariantDebugDescriptionGetter                                                                                          uintptr
 	symLocaleVariantHashValueGetter                                                                                                 uintptr
 	symLocalizedStringResourceMetadata                                                                                              uintptr
@@ -832,6 +844,7 @@ type Handle struct {
 	symLocalizedStringResourceLocalizedStringResourceGetter                                                                         uintptr
 	symMorphologyCustomPronounMetadata                                                                                              uintptr
 	symMorphologyCustomPronounInit                                                                                                  uintptr
+	symMorphologyCustomPronounHash                                                                                                  uintptr
 	symMorphologyCustomPronounHashValueGetter                                                                                       uintptr
 	symPersonNameComponentsMetadata                                                                                                 uintptr
 	symNewPersonNameComponents                                                                                                      uintptr
@@ -842,6 +855,7 @@ type Handle struct {
 	symPersonNameComponentsDebugDescriptionGetter                                                                                   uintptr
 	symPersonNameComponentsParseStrategyMetadata                                                                                    uintptr
 	symPersonNameComponentsParseStrategyInit                                                                                        uintptr
+	symPersonNameComponentsParseStrategyHash                                                                                        uintptr
 	symPersonNameComponentsParseStrategyHashValueGetter                                                                             uintptr
 	symPredicateCodableConfigurationMetadata                                                                                        uintptr
 	symPredicateCodableConfigurationInit                                                                                            uintptr
@@ -1092,6 +1106,7 @@ type Handle struct {
 	symURLResourceValuesUbiquitousItemIsSyncPausedGetter                                                                            uintptr
 	symURLTemplateVariableNameMetadata                                                                                              uintptr
 	symURLTemplateVariableNameInit                                                                                                  uintptr
+	symURLTemplateVariableNameHash                                                                                                  uintptr
 	symURLTemplateVariableNameHashValueGetter                                                                                       uintptr
 	symURLTemplateVariableNameDescriptionGetter                                                                                     uintptr
 	symUUIDMetadata                                                                                                                 uintptr
@@ -1693,6 +1708,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation16AttributedStringV19LocalizationOptionsV30applyReplacementIndexAttributeSbvs", &lib.symAttributedStringLocalizationOptionsApplyReplacementIndexAttributeSetter},
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionVMa", &lib.symAttributedStringMarkdownSourcePositionMetadata},
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV9startLine0G6Column03endH00jI0AESi_S3itcfC", &lib.symAttributedStringMarkdownSourcePositionInit},
+		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV4hash4intoys6HasherVz_tF", &lib.symAttributedStringMarkdownSourcePositionHash},
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV9startLineSivg", &lib.symAttributedStringMarkdownSourcePositionStartLineGetter},
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV11startColumnSivg", &lib.symAttributedStringMarkdownSourcePositionStartColumnGetter},
 		{"$s10Foundation16AttributedStringV22MarkdownSourcePositionV7endLineSivg", &lib.symAttributedStringMarkdownSourcePositionEndLineGetter},
@@ -1741,9 +1757,11 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation4DateV11descriptionSSvg", &lib.symDateDescriptionGetter},
 		{"$s10Foundation14DateComponentsV15HTTPFormatStyleVMa", &lib.symDateComponentsHTTPFormatStyleMetadata},
 		{"$s10Foundation14DateComponentsV15HTTPFormatStyleVAEycfC", &lib.symDateComponentsHTTPFormatStyleInit},
+		{"$s10Foundation14DateComponentsV15HTTPFormatStyleV4hash4intoys6HasherVz_tF", &lib.symDateComponentsHTTPFormatStyleHash},
 		{"$s10Foundation14DateComponentsV15HTTPFormatStyleV9hashValueSivg", &lib.symDateComponentsHTTPFormatStyleHashValueGetter},
 		{"$s10Foundation4DateV15HTTPFormatStyleVMa", &lib.symDateHTTPFormatStyleMetadata},
 		{"$s10Foundation4DateV15HTTPFormatStyleVAEycfC", &lib.symDateHTTPFormatStyleInit},
+		{"$s10Foundation4DateV15HTTPFormatStyleV4hash4intoys6HasherVz_tF", &lib.symDateHTTPFormatStyleHash},
 		{"$s10Foundation4DateV15HTTPFormatStyleV9hashValueSivg", &lib.symDateHTTPFormatStyleHashValueGetter},
 		{"$s10Foundation12DateIntervalVMa", &lib.symDateIntervalMetadata},
 		{"$s10Foundation12DateIntervalVACycfC", &lib.symDateIntervalInit},
@@ -1809,46 +1827,55 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV9CollationVMa", &lib.symLocaleCollationMetadata},
 		{"$s10Foundation6LocaleV9CollationVyAESScfC", &lib.symNewLocaleCollationWithArg0},
 		{"$s10Foundation6LocaleV9CollationV13stringLiteralAESS_tcfC", &lib.symNewLocaleCollationWithStringLiteral},
+		{"$s10Foundation6LocaleV9CollationV4hash4intoys6HasherVz_tF", &lib.symLocaleCollationHash},
 		{"$s10Foundation6LocaleV9CollationV16debugDescriptionSSvg", &lib.symLocaleCollationDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV9CollationV9hashValueSivg", &lib.symLocaleCollationHashValueGetter},
 		{"$s10Foundation6LocaleV8CurrencyVMa", &lib.symLocaleCurrencyMetadata},
 		{"$s10Foundation6LocaleV8CurrencyVyAESScfC", &lib.symNewLocaleCurrencyWithArg0},
 		{"$s10Foundation6LocaleV8CurrencyV13stringLiteralAESS_tcfC", &lib.symNewLocaleCurrencyWithStringLiteral},
+		{"$s10Foundation6LocaleV8CurrencyV4hash4intoys6HasherVz_tF", &lib.symLocaleCurrencyHash},
 		{"$s10Foundation6LocaleV8CurrencyV16debugDescriptionSSvg", &lib.symLocaleCurrencyDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV8CurrencyV9hashValueSivg", &lib.symLocaleCurrencyHashValueGetter},
 		{"$s10Foundation6LocaleV12LanguageCodeVMa", &lib.symLocaleLanguageCodeMetadata},
 		{"$s10Foundation6LocaleV12LanguageCodeVyAESScfC", &lib.symNewLocaleLanguageCodeWithArg0},
 		{"$s10Foundation6LocaleV12LanguageCodeV13stringLiteralAESS_tcfC", &lib.symNewLocaleLanguageCodeWithStringLiteral},
+		{"$s10Foundation6LocaleV12LanguageCodeV4hash4intoys6HasherVz_tF", &lib.symLocaleLanguageCodeHash},
 		{"$s10Foundation6LocaleV12LanguageCodeV16debugDescriptionSSvg", &lib.symLocaleLanguageCodeDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV12LanguageCodeV9hashValueSivg", &lib.symLocaleLanguageCodeHashValueGetter},
 		{"$s10Foundation6LocaleV17MeasurementSystemVMa", &lib.symLocaleMeasurementSystemMetadata},
 		{"$s10Foundation6LocaleV17MeasurementSystemVyAESScfC", &lib.symNewLocaleMeasurementSystemWithArg0},
 		{"$s10Foundation6LocaleV17MeasurementSystemV13stringLiteralAESS_tcfC", &lib.symNewLocaleMeasurementSystemWithStringLiteral},
+		{"$s10Foundation6LocaleV17MeasurementSystemV4hash4intoys6HasherVz_tF", &lib.symLocaleMeasurementSystemHash},
 		{"$s10Foundation6LocaleV17MeasurementSystemV16debugDescriptionSSvg", &lib.symLocaleMeasurementSystemDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV17MeasurementSystemV9hashValueSivg", &lib.symLocaleMeasurementSystemHashValueGetter},
 		{"$s10Foundation6LocaleV15NumberingSystemVMa", &lib.symLocaleNumberingSystemMetadata},
 		{"$s10Foundation6LocaleV15NumberingSystemVyAESScfC", &lib.symNewLocaleNumberingSystemWithArg0},
 		{"$s10Foundation6LocaleV15NumberingSystemV13stringLiteralAESS_tcfC", &lib.symNewLocaleNumberingSystemWithStringLiteral},
+		{"$s10Foundation6LocaleV15NumberingSystemV4hash4intoys6HasherVz_tF", &lib.symLocaleNumberingSystemHash},
 		{"$s10Foundation6LocaleV15NumberingSystemV16debugDescriptionSSvg", &lib.symLocaleNumberingSystemDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV15NumberingSystemV9hashValueSivg", &lib.symLocaleNumberingSystemHashValueGetter},
 		{"$s10Foundation6LocaleV6RegionVMa", &lib.symLocaleRegionMetadata},
 		{"$s10Foundation6LocaleV6RegionVyAESScfC", &lib.symNewLocaleRegionWithArg0},
 		{"$s10Foundation6LocaleV6RegionV13stringLiteralAESS_tcfC", &lib.symNewLocaleRegionWithStringLiteral},
+		{"$s10Foundation6LocaleV6RegionV4hash4intoys6HasherVz_tF", &lib.symLocaleRegionHash},
 		{"$s10Foundation6LocaleV6RegionV16debugDescriptionSSvg", &lib.symLocaleRegionDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV6RegionV9hashValueSivg", &lib.symLocaleRegionHashValueGetter},
 		{"$s10Foundation6LocaleV6ScriptVMa", &lib.symLocaleScriptMetadata},
 		{"$s10Foundation6LocaleV6ScriptVyAESScfC", &lib.symNewLocaleScriptWithArg0},
 		{"$s10Foundation6LocaleV6ScriptV13stringLiteralAESS_tcfC", &lib.symNewLocaleScriptWithStringLiteral},
+		{"$s10Foundation6LocaleV6ScriptV4hash4intoys6HasherVz_tF", &lib.symLocaleScriptHash},
 		{"$s10Foundation6LocaleV6ScriptV16debugDescriptionSSvg", &lib.symLocaleScriptDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV6ScriptV9hashValueSivg", &lib.symLocaleScriptHashValueGetter},
 		{"$s10Foundation6LocaleV11SubdivisionVMa", &lib.symLocaleSubdivisionMetadata},
 		{"$s10Foundation6LocaleV11SubdivisionVyAESScfC", &lib.symNewLocaleSubdivisionWithArg0},
 		{"$s10Foundation6LocaleV11SubdivisionV13stringLiteralAESS_tcfC", &lib.symNewLocaleSubdivisionWithStringLiteral},
+		{"$s10Foundation6LocaleV11SubdivisionV4hash4intoys6HasherVz_tF", &lib.symLocaleSubdivisionHash},
 		{"$s10Foundation6LocaleV11SubdivisionV16debugDescriptionSSvg", &lib.symLocaleSubdivisionDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV11SubdivisionV9hashValueSivg", &lib.symLocaleSubdivisionHashValueGetter},
 		{"$s10Foundation6LocaleV7VariantVMa", &lib.symLocaleVariantMetadata},
 		{"$s10Foundation6LocaleV7VariantVyAESScfC", &lib.symNewLocaleVariantWithArg0},
 		{"$s10Foundation6LocaleV7VariantV13stringLiteralAESS_tcfC", &lib.symNewLocaleVariantWithStringLiteral},
+		{"$s10Foundation6LocaleV7VariantV4hash4intoys6HasherVz_tF", &lib.symLocaleVariantHash},
 		{"$s10Foundation6LocaleV7VariantV16debugDescriptionSSvg", &lib.symLocaleVariantDebugDescriptionGetter},
 		{"$s10Foundation6LocaleV7VariantV9hashValueSivg", &lib.symLocaleVariantHashValueGetter},
 		{"$s10Foundation23LocalizedStringResourceVMa", &lib.symLocalizedStringResourceMetadata},
@@ -1858,6 +1885,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation23LocalizedStringResourceV09localizedcD0ACvg", &lib.symLocalizedStringResourceLocalizedStringResourceGetter},
 		{"$s10Foundation10MorphologyV13CustomPronounVMa", &lib.symMorphologyCustomPronounMetadata},
 		{"$s10Foundation10MorphologyV13CustomPronounVAEycfC", &lib.symMorphologyCustomPronounInit},
+		{"$s10Foundation10MorphologyV13CustomPronounV4hash4intoys6HasherVz_tF", &lib.symMorphologyCustomPronounHash},
 		{"$s10Foundation10MorphologyV13CustomPronounV9hashValueSivg", &lib.symMorphologyCustomPronounHashValueGetter},
 		{"$s10Foundation20PersonNameComponentsVMa", &lib.symPersonNameComponentsMetadata},
 		{"$s10Foundation20PersonNameComponentsVACycfC", &lib.symNewPersonNameComponents},
@@ -1868,6 +1896,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation20PersonNameComponentsV16debugDescriptionSSvg", &lib.symPersonNameComponentsDebugDescriptionGetter},
 		{"$s10Foundation20PersonNameComponentsV13ParseStrategyVMa", &lib.symPersonNameComponentsParseStrategyMetadata},
 		{"$s10Foundation20PersonNameComponentsV13ParseStrategyVAEycfC", &lib.symPersonNameComponentsParseStrategyInit},
+		{"$s10Foundation20PersonNameComponentsV13ParseStrategyV4hash4intoys6HasherVz_tF", &lib.symPersonNameComponentsParseStrategyHash},
 		{"$s10Foundation20PersonNameComponentsV13ParseStrategyV9hashValueSivg", &lib.symPersonNameComponentsParseStrategyHashValueGetter},
 		{"$s10Foundation29PredicateCodableConfigurationVMa", &lib.symPredicateCodableConfigurationMetadata},
 		{"$s10Foundation29PredicateCodableConfigurationVACycfC", &lib.symPredicateCodableConfigurationInit},
@@ -2118,6 +2147,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation17URLResourceValuesV26ubiquitousItemIsSyncPausedSbSgvg", &lib.symURLResourceValuesUbiquitousItemIsSyncPausedGetter},
 		{"$s10Foundation3URLV8TemplateV12VariableNameVMa", &lib.symURLTemplateVariableNameMetadata},
 		{"$s10Foundation3URLV8TemplateV12VariableNameVyAGSScfC", &lib.symURLTemplateVariableNameInit},
+		{"$s10Foundation3URLV8TemplateV12VariableNameV4hash4intoys6HasherVz_tF", &lib.symURLTemplateVariableNameHash},
 		{"$s10Foundation3URLV8TemplateV12VariableNameV9hashValueSivg", &lib.symURLTemplateVariableNameHashValueGetter},
 		{"$s10Foundation3URLV8TemplateV12VariableNameV11descriptionSSvg", &lib.symURLTemplateVariableNameDescriptionGetter},
 		{"$s10Foundation4UUIDVMa", &lib.symUUIDMetadata},
@@ -5600,6 +5630,15 @@ var planAttributedStringMarkdownSourcePositionInit = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planAttributedStringMarkdownSourcePositionHash = swiftcall.Plan{
+	Symbol: "$s10Foundation16AttributedStringV22MarkdownSourcePositionV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planAttributedStringMarkdownSourcePositionStartLineGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation16AttributedStringV22MarkdownSourcePositionV9startLineSivg",
 	Self:   swiftcall.SelfPointer,
@@ -5943,6 +5982,15 @@ var planDateComponentsHTTPFormatStyleInit = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planDateComponentsHTTPFormatStyleHash = swiftcall.Plan{
+	Symbol: "$s10Foundation14DateComponentsV15HTTPFormatStyleV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planDateComponentsHTTPFormatStyleHashValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation14DateComponentsV15HTTPFormatStyleV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
@@ -5959,6 +6007,15 @@ var planDateHTTPFormatStyleInit = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planDateHTTPFormatStyleHash = swiftcall.Plan{
+	Symbol: "$s10Foundation4DateV15HTTPFormatStyleV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planDateHTTPFormatStyleHashValueGetter = swiftcall.Plan{
@@ -6391,6 +6448,15 @@ var planNewLocaleCollationWithStringLiteral = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planLocaleCollationHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV9CollationV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planLocaleCollationDebugDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV9CollationV16debugDescriptionSSvg",
 	Self:   swiftcall.SelfPointer,
@@ -6424,6 +6490,15 @@ var planNewLocaleCurrencyWithStringLiteral = swiftcall.Plan{
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleCurrencyHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV8CurrencyV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -6465,6 +6540,15 @@ var planNewLocaleLanguageCodeWithStringLiteral = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planLocaleLanguageCodeHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV12LanguageCodeV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planLocaleLanguageCodeDebugDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV12LanguageCodeV16debugDescriptionSSvg",
 	Self:   swiftcall.SelfPointer,
@@ -6498,6 +6582,15 @@ var planNewLocaleMeasurementSystemWithStringLiteral = swiftcall.Plan{
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleMeasurementSystemHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV17MeasurementSystemV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -6539,6 +6632,15 @@ var planNewLocaleNumberingSystemWithStringLiteral = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planLocaleNumberingSystemHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV15NumberingSystemV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planLocaleNumberingSystemDebugDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV15NumberingSystemV16debugDescriptionSSvg",
 	Self:   swiftcall.SelfPointer,
@@ -6572,6 +6674,15 @@ var planNewLocaleRegionWithStringLiteral = swiftcall.Plan{
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleRegionHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV6RegionV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -6613,6 +6724,15 @@ var planNewLocaleScriptWithStringLiteral = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planLocaleScriptHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV6ScriptV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planLocaleScriptDebugDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV6ScriptV16debugDescriptionSSvg",
 	Self:   swiftcall.SelfPointer,
@@ -6650,6 +6770,15 @@ var planNewLocaleSubdivisionWithStringLiteral = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planLocaleSubdivisionHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV11SubdivisionV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planLocaleSubdivisionDebugDescriptionGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV11SubdivisionV16debugDescriptionSSvg",
 	Self:   swiftcall.SelfPointer,
@@ -6683,6 +6812,15 @@ var planNewLocaleVariantWithStringLiteral = swiftcall.Plan{
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planLocaleVariantHash = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV7VariantV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -6743,6 +6881,15 @@ var planMorphologyCustomPronounInit = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planMorphologyCustomPronounHash = swiftcall.Plan{
+	Symbol: "$s10Foundation10MorphologyV13CustomPronounV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planMorphologyCustomPronounHashValueGetter = swiftcall.Plan{
@@ -6811,6 +6958,15 @@ var planPersonNameComponentsParseStrategyInit = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planPersonNameComponentsParseStrategyHash = swiftcall.Plan{
+	Symbol: "$s10Foundation20PersonNameComponentsV13ParseStrategyV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planPersonNameComponentsParseStrategyHashValueGetter = swiftcall.Plan{
@@ -8546,6 +8702,15 @@ var planURLTemplateVariableNameInit = swiftcall.Plan{
 	IndirectResult: true,
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLTemplateVariableNameHash = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV8TemplateV12VariableNameV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -25266,6 +25431,35 @@ func (lib *Handle) NewAttributedStringMarkdownSourcePosition(a0 int, a1 int, a2 
 	return &AttributedStringMarkdownSourcePosition{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls AttributedString.MarkdownSourcePosition.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *AttributedStringMarkdownSourcePosition) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planAttributedStringMarkdownSourcePositionHash.Execute(v.lib.symAttributedStringMarkdownSourcePositionHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *AttributedStringMarkdownSourcePosition) StartLine() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
@@ -26410,6 +26604,35 @@ func (lib *Handle) NewDateComponentsHTTPFormatStyle() (*DateComponentsHTTPFormat
 	return &DateComponentsHTTPFormatStyle{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls DateComponents.HTTPFormatStyle.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *DateComponentsHTTPFormatStyle) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planDateComponentsHTTPFormatStyleHash.Execute(v.lib.symDateComponentsHTTPFormatStyleHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *DateComponentsHTTPFormatStyle) HashValue() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
@@ -26487,6 +26710,35 @@ func (lib *Handle) NewDateHTTPFormatStyle() (*DateHTTPFormatStyle, error) {
 	}
 	value.SetInitialized()
 	return &DateHTTPFormatStyle{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls Date.HTTPFormatStyle.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *DateHTTPFormatStyle) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planDateHTTPFormatStyleHash.Execute(v.lib.symDateHTTPFormatStyleHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 func (v *DateHTTPFormatStyle) HashValue() (int, error) {
@@ -28350,6 +28602,35 @@ func (lib *Handle) NewLocaleCollationWithStringLiteral(a0 string) (*LocaleCollat
 	return &LocaleCollation{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls Locale.Collation.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleCollation) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleCollationHash.Execute(v.lib.symLocaleCollationHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *LocaleCollation) DebugDescription() (string, error) {
 	if err := v.check(nil); err != nil {
 		return "", err
@@ -28483,6 +28764,35 @@ func (lib *Handle) NewLocaleCurrencyWithStringLiteral(a0 string) (*LocaleCurrenc
 	}
 	value.SetInitialized()
 	return &LocaleCurrency{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls Locale.Currency.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleCurrency) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleCurrencyHash.Execute(v.lib.symLocaleCurrencyHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 func (v *LocaleCurrency) DebugDescription() (string, error) {
@@ -28620,6 +28930,35 @@ func (lib *Handle) NewLocaleLanguageCodeWithStringLiteral(a0 string) (*LocaleLan
 	return &LocaleLanguageCode{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls Locale.LanguageCode.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleLanguageCode) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleLanguageCodeHash.Execute(v.lib.symLocaleLanguageCodeHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *LocaleLanguageCode) DebugDescription() (string, error) {
 	if err := v.check(nil); err != nil {
 		return "", err
@@ -28753,6 +29092,35 @@ func (lib *Handle) NewLocaleMeasurementSystemWithStringLiteral(a0 string) (*Loca
 	}
 	value.SetInitialized()
 	return &LocaleMeasurementSystem{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls Locale.MeasurementSystem.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleMeasurementSystem) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleMeasurementSystemHash.Execute(v.lib.symLocaleMeasurementSystemHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 func (v *LocaleMeasurementSystem) DebugDescription() (string, error) {
@@ -28890,6 +29258,35 @@ func (lib *Handle) NewLocaleNumberingSystemWithStringLiteral(a0 string) (*Locale
 	return &LocaleNumberingSystem{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls Locale.NumberingSystem.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleNumberingSystem) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleNumberingSystemHash.Execute(v.lib.symLocaleNumberingSystemHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *LocaleNumberingSystem) DebugDescription() (string, error) {
 	if err := v.check(nil); err != nil {
 		return "", err
@@ -29023,6 +29420,35 @@ func (lib *Handle) NewLocaleRegionWithStringLiteral(a0 string) (*LocaleRegion, e
 	}
 	value.SetInitialized()
 	return &LocaleRegion{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls Locale.Region.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleRegion) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleRegionHash.Execute(v.lib.symLocaleRegionHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 func (v *LocaleRegion) DebugDescription() (string, error) {
@@ -29160,6 +29586,35 @@ func (lib *Handle) NewLocaleScriptWithStringLiteral(a0 string) (*LocaleScript, e
 	return &LocaleScript{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls Locale.Script.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleScript) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleScriptHash.Execute(v.lib.symLocaleScriptHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *LocaleScript) DebugDescription() (string, error) {
 	if err := v.check(nil); err != nil {
 		return "", err
@@ -29295,6 +29750,35 @@ func (lib *Handle) NewLocaleSubdivisionWithStringLiteral(a0 string) (*LocaleSubd
 	return &LocaleSubdivision{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls Locale.Subdivision.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleSubdivision) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleSubdivisionHash.Execute(v.lib.symLocaleSubdivisionHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *LocaleSubdivision) DebugDescription() (string, error) {
 	if err := v.check(nil); err != nil {
 		return "", err
@@ -29428,6 +29912,35 @@ func (lib *Handle) NewLocaleVariantWithStringLiteral(a0 string) (*LocaleVariant,
 	}
 	value.SetInitialized()
 	return &LocaleVariant{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls Locale.Variant.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *LocaleVariant) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planLocaleVariantHash.Execute(v.lib.symLocaleVariantHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 func (v *LocaleVariant) DebugDescription() (string, error) {
@@ -29673,6 +30186,35 @@ func (lib *Handle) NewMorphologyCustomPronoun() (*MorphologyCustomPronoun, error
 	}
 	value.SetInitialized()
 	return &MorphologyCustomPronoun{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls Morphology.CustomPronoun.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *MorphologyCustomPronoun) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planMorphologyCustomPronounHash.Execute(v.lib.symMorphologyCustomPronounHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 func (v *MorphologyCustomPronoun) HashValue() (int, error) {
@@ -29937,6 +30479,35 @@ func (lib *Handle) NewPersonNameComponentsParseStrategy() (*PersonNameComponents
 	}
 	value.SetInitialized()
 	return &PersonNameComponentsParseStrategy{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Hash calls PersonNameComponents.ParseStrategy.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *PersonNameComponentsParseStrategy) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planPersonNameComponentsParseStrategyHash.Execute(v.lib.symPersonNameComponentsParseStrategyHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
 }
 
 func (v *PersonNameComponentsParseStrategy) HashValue() (int, error) {
@@ -36117,6 +36688,35 @@ func (lib *Handle) NewURLTemplateVariableName(a0 string) (*URLTemplateVariableNa
 	return &URLTemplateVariableName{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// Hash calls URL.Template.VariableName.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *URLTemplateVariableName) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planURLTemplateVariableNameHash.Execute(v.lib.symURLTemplateVariableNameHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
 func (v *URLTemplateVariableName) HashValue() (int, error) {
 	if err := v.check(nil); err != nil {
 		return 0, err
@@ -40131,21 +40731,6 @@ func (lib *Handle) readURLResourceTagNames(word uintptr) ([]string, error) {
 //	hash: generic receiver parent
 //	hash: generic receiver parent
 //	hash: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage

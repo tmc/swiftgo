@@ -28,13 +28,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 772,
-		"refused": 5964
+		"accepted": 787,
+		"refused": 5949
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "699b450402cabc96d96fa550d352cb8702cdc06e56e8b9dd9784a40956d19065"
+			"sha256": "995648fe46cb52d8d9ae6284179477d3c9c1313ca9c30b4d808d3928965c9edb"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -46,11 +46,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "06750ac86cd8000e0fbaea847d801a8a65bd9582076912ad9cf283740d72e021"
+			"sha256": "e2a2c53fe1baedcbc441789576c49a3b92d9d6bd3b58f11e20ddbc6358ea2c3a"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "8722bb1cd45ce1c817bd53a3cf21ff2bc339c4ca069b426d6210b99146886242"
+			"sha256": "03077f4d07dd8db4bdb0a4da25c310146e408e6e1155b60ba9cda95ad1593c77"
 		}
 	],
 	"routes": [
@@ -423,6 +423,7 @@
 				"$s10Foundation10CocoaErrorV4CodeV8rawValueAESi_tcfC",
 				"$s10Foundation10CocoaErrorV4CodeV8rawValueSivg",
 				"$s10Foundation10CocoaErrorV4CodeVMa",
+				"$s10Foundation10MorphologyV13CustomPronounV4hash4intoys6HasherVz_tF",
 				"$s10Foundation10MorphologyV13CustomPronounV9hashValueSivg",
 				"$s10Foundation10MorphologyV13CustomPronounVAEycfC",
 				"$s10Foundation10MorphologyV13CustomPronounVMa",
@@ -498,6 +499,7 @@
 				"$s10Foundation13URLComponentsV9hashValueSivg",
 				"$s10Foundation13URLComponentsVACycfC",
 				"$s10Foundation13URLComponentsVMa",
+				"$s10Foundation14DateComponentsV15HTTPFormatStyleV4hash4intoys6HasherVz_tF",
 				"$s10Foundation14DateComponentsV15HTTPFormatStyleV9hashValueSivg",
 				"$s10Foundation14DateComponentsV15HTTPFormatStyleVAEycfC",
 				"$s10Foundation14DateComponentsV15HTTPFormatStyleVMa",
@@ -519,6 +521,7 @@
 				"$s10Foundation16AttributedStringV19LocalizationOptionsVMa",
 				"$s10Foundation16AttributedStringV20InterpolationOptionsVMa",
 				"$s10Foundation16AttributedStringV22MarkdownSourcePositionV11startColumnSivg",
+				"$s10Foundation16AttributedStringV22MarkdownSourcePositionV4hash4intoys6HasherVz_tF",
 				"$s10Foundation16AttributedStringV22MarkdownSourcePositionV7endLineSivg",
 				"$s10Foundation16AttributedStringV22MarkdownSourcePositionV9endColumnSivg",
 				"$s10Foundation16AttributedStringV22MarkdownSourcePositionV9hashValueSivg",
@@ -658,6 +661,7 @@
 				"$s10Foundation19AttributedSubstringVMa",
 				"$s10Foundation20ByteCountFormatStyleV5UnitsVMa",
 				"$s10Foundation20PersonNameComponentsV11descriptionSSvg",
+				"$s10Foundation20PersonNameComponentsV13ParseStrategyV4hash4intoys6HasherVz_tF",
 				"$s10Foundation20PersonNameComponentsV13ParseStrategyV9hashValueSivg",
 				"$s10Foundation20PersonNameComponentsV13ParseStrategyVAEycfC",
 				"$s10Foundation20PersonNameComponentsV13ParseStrategyVMa",
@@ -734,6 +738,7 @@
 				"$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF",
 				"$s10Foundation3URLV6schemeSSSgvg",
 				"$s10Foundation3URLV8TemplateV12VariableNameV11descriptionSSvg",
+				"$s10Foundation3URLV8TemplateV12VariableNameV4hash4intoys6HasherVz_tF",
 				"$s10Foundation3URLV8TemplateV12VariableNameV9hashValueSivg",
 				"$s10Foundation3URLV8TemplateV12VariableNameVMa",
 				"$s10Foundation3URLV8TemplateV12VariableNameVyAGSScfC",
@@ -752,6 +757,7 @@
 				"$s10Foundation4DataVMa",
 				"$s10Foundation4DateV026timeIntervalSinceReferenceB0Sdvg",
 				"$s10Foundation4DateV11descriptionSSvg",
+				"$s10Foundation4DateV15HTTPFormatStyleV4hash4intoys6HasherVz_tF",
 				"$s10Foundation4DateV15HTTPFormatStyleV9hashValueSivg",
 				"$s10Foundation4DateV15HTTPFormatStyleVAEycfC",
 				"$s10Foundation4DateV15HTTPFormatStyleVMa",
@@ -778,6 +784,7 @@
 				"$s10Foundation6LocaleV10regionCodeSSSgvg",
 				"$s10Foundation6LocaleV10scriptCodeSSSgvg",
 				"$s10Foundation6LocaleV11SubdivisionV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV11SubdivisionV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV11SubdivisionV9hashValueSivg",
 				"$s10Foundation6LocaleV11SubdivisionVMa",
 				"$s10Foundation6LocaleV11SubdivisionVyAESScfC",
@@ -785,6 +792,7 @@
 				"$s10Foundation6LocaleV11subdivisionAC11SubdivisionVSgvg",
 				"$s10Foundation6LocaleV11variantCodeSSSgvg",
 				"$s10Foundation6LocaleV12LanguageCodeV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV12LanguageCodeV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV12LanguageCodeV9hashValueSivg",
 				"$s10Foundation6LocaleV12LanguageCodeVMa",
 				"$s10Foundation6LocaleV12LanguageCodeVyAESScfC",
@@ -792,6 +800,7 @@
 				"$s10Foundation6LocaleV12languageCodeSSSgvg",
 				"$s10Foundation6LocaleV14currencySymbolSSSgvg",
 				"$s10Foundation6LocaleV15NumberingSystemV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV15NumberingSystemV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV15NumberingSystemV9hashValueSivg",
 				"$s10Foundation6LocaleV15NumberingSystemVMa",
 				"$s10Foundation6LocaleV15NumberingSystemVyAESScfC",
@@ -800,6 +809,7 @@
 				"$s10Foundation6LocaleV16decimalSeparatorSSSgvg",
 				"$s10Foundation6LocaleV16usesMetricSystemSbvg",
 				"$s10Foundation6LocaleV17MeasurementSystemV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV17MeasurementSystemV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV17MeasurementSystemV9hashValueSivg",
 				"$s10Foundation6LocaleV17MeasurementSystemVMa",
 				"$s10Foundation6LocaleV17MeasurementSystemVyAESScfC",
@@ -814,21 +824,25 @@
 				"$s10Foundation6LocaleV32alternateQuotationBeginDelimiterSSSgvg",
 				"$s10Foundation6LocaleV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV6RegionV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV6RegionV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV6RegionV8CategoryVMa",
 				"$s10Foundation6LocaleV6RegionV9hashValueSivg",
 				"$s10Foundation6LocaleV6RegionVMa",
 				"$s10Foundation6LocaleV6RegionVyAESScfC",
 				"$s10Foundation6LocaleV6ScriptV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV6ScriptV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV6ScriptV9hashValueSivg",
 				"$s10Foundation6LocaleV6ScriptVMa",
 				"$s10Foundation6LocaleV6ScriptVyAESScfC",
 				"$s10Foundation6LocaleV6regionAC6RegionVSgvg",
 				"$s10Foundation6LocaleV7VariantV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV7VariantV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV7VariantV9hashValueSivg",
 				"$s10Foundation6LocaleV7VariantVMa",
 				"$s10Foundation6LocaleV7VariantVyAESScfC",
 				"$s10Foundation6LocaleV7variantAC7VariantVSgvg",
 				"$s10Foundation6LocaleV8CurrencyV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV8CurrencyV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV8CurrencyV9hashValueSivg",
 				"$s10Foundation6LocaleV8CurrencyVMa",
 				"$s10Foundation6LocaleV8CurrencyVyAESScfC",
@@ -838,6 +852,7 @@
 				"$s10Foundation6LocaleV8languageAC8LanguageVvg",
 				"$s10Foundation6LocaleV8timeZoneAA04TimeD0VSgvg",
 				"$s10Foundation6LocaleV9CollationV16debugDescriptionSSvg",
+				"$s10Foundation6LocaleV9CollationV4hash4intoys6HasherVz_tF",
 				"$s10Foundation6LocaleV9CollationV9hashValueSivg",
 				"$s10Foundation6LocaleV9CollationVMa",
 				"$s10Foundation6LocaleV9CollationVyAESScfC",

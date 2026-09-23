@@ -315,6 +315,15 @@
       ]
     },
     {
+      "index": 501,
+      "identity": "Foundation.Morphology.CustomPronoun.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation10MorphologyV13CustomPronounV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 503,
       "identity": "Foundation.Morphology.CustomPronoun.hashValue.getter",
       "symbols": [
@@ -1257,6 +1266,15 @@
       ]
     },
     {
+      "index": 2149,
+      "identity": "Foundation.Date.HTTPFormatStyle.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation4DateV15HTTPFormatStyleV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 2150,
       "identity": "Foundation.Date.HTTPFormatStyle.hashValue.getter",
       "symbols": [
@@ -1268,6 +1286,15 @@
       "identity": "Foundation.DateComponents.HTTPFormatStyle.init()",
       "symbols": [
         "$s10Foundation14DateComponentsV15HTTPFormatStyleVAEycfC"
+      ]
+    },
+    {
+      "index": 2165,
+      "identity": "Foundation.DateComponents.HTTPFormatStyle.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation14DateComponentsV15HTTPFormatStyleV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
       ]
     },
     {
@@ -1588,6 +1615,15 @@
       ]
     },
     {
+      "index": 2402,
+      "identity": "Foundation.Locale.LanguageCode.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV12LanguageCodeV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 2406,
       "identity": "Foundation.Locale.LanguageCode.hashValue.getter",
       "symbols": [
@@ -1623,6 +1659,15 @@
       ]
     },
     {
+      "index": 2413,
+      "identity": "Foundation.Locale.Script.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV6ScriptV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 2417,
       "identity": "Foundation.Locale.Script.hashValue.getter",
       "symbols": [
@@ -1655,6 +1700,15 @@
       "identity": "Foundation.Locale.Region.unknown.getter",
       "symbols": [
         "$s10Foundation6LocaleV6RegionV7unknownAEvgZ"
+      ]
+    },
+    {
+      "index": 2424,
+      "identity": "Foundation.Locale.Region.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV6RegionV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
       ]
     },
     {
@@ -1700,6 +1754,15 @@
       ]
     },
     {
+      "index": 2436,
+      "identity": "Foundation.Locale.Collation.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV9CollationV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 2440,
       "identity": "Foundation.Locale.Collation.hashValue.getter",
       "symbols": [
@@ -1728,6 +1791,15 @@
       ]
     },
     {
+      "index": 2446,
+      "identity": "Foundation.Locale.Currency.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV8CurrencyV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 2450,
       "identity": "Foundation.Locale.Currency.hashValue.getter",
       "symbols": [
@@ -1753,6 +1825,15 @@
       "identity": "Foundation.Locale.NumberingSystem.init(_: Swift.String)",
       "symbols": [
         "$s10Foundation6LocaleV15NumberingSystemVyAESScfC"
+      ]
+    },
+    {
+      "index": 2456,
+      "identity": "Foundation.Locale.NumberingSystem.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV15NumberingSystemV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
       ]
     },
     {
@@ -1805,6 +1886,15 @@
       ]
     },
     {
+      "index": 2476,
+      "identity": "Foundation.Locale.MeasurementSystem.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV17MeasurementSystemV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 2480,
       "identity": "Foundation.Locale.MeasurementSystem.hashValue.getter",
       "symbols": [
@@ -1830,6 +1920,15 @@
       "identity": "Foundation.Locale.Subdivision.init(_: Swift.String)",
       "symbols": [
         "$s10Foundation6LocaleV11SubdivisionVyAESScfC"
+      ]
+    },
+    {
+      "index": 2487,
+      "identity": "Foundation.Locale.Subdivision.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV11SubdivisionV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
       ]
     },
     {
@@ -1865,6 +1964,15 @@
       "identity": "Foundation.Locale.Variant.posix.getter",
       "symbols": [
         "$s10Foundation6LocaleV7VariantV5posixAEvgZ"
+      ]
+    },
+    {
+      "index": 2498,
+      "identity": "Foundation.Locale.Variant.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation6LocaleV7VariantV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
       ]
     },
     {
@@ -4111,6 +4219,15 @@
       ]
     },
     {
+      "index": 5165,
+      "identity": "Foundation.URL.Template.VariableName.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation3URLV8TemplateV12VariableNameV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 5166,
       "identity": "Foundation.URL.Template.VariableName.hashValue.getter",
       "symbols": [
@@ -5335,6 +5452,15 @@
       ]
     },
     {
+      "index": 6447,
+      "identity": "Foundation.AttributedString.MarkdownSourcePosition.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation16AttributedStringV22MarkdownSourcePositionV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
       "index": 6448,
       "identity": "Foundation.AttributedString.MarkdownSourcePosition.hashValue.getter",
       "symbols": [
@@ -5353,6 +5479,15 @@
       "identity": "Foundation.PersonNameComponents.ParseStrategy.init()",
       "symbols": [
         "$s10Foundation20PersonNameComponentsV13ParseStrategyVAEycfC"
+      ]
+    },
+    {
+      "index": 6578,
+      "identity": "Foundation.PersonNameComponents.ParseStrategy.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation20PersonNameComponentsV13ParseStrategyV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
       ]
     },
     {
@@ -9687,16 +9822,6 @@
       "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
         "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 501,
-      "identity": "Foundation.Morphology.CustomPronoun.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -23999,16 +24124,6 @@
       ]
     },
     {
-      "index": 2149,
-      "identity": "Foundation.Date.HTTPFormatStyle.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2151,
       "identity": "Foundation.ext:Date.HTTPFormatStyle.consuming:=Swift.String#false:startingAt=Swift.String.Index#false:in=Swift.Range\u003cSwift.String.Index\u003e#false-\u003e(upperBound: Swift.String.Index, output: Foundation.Date)?",
       "name": "consuming",
@@ -24127,16 +24242,6 @@
       "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
         "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2165,
-      "identity": "Foundation.DateComponents.HTTPFormatStyle.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -25963,16 +26068,6 @@
       ]
     },
     {
-      "index": 2402,
-      "identity": "Foundation.Locale.LanguageCode.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2403,
       "identity": "Foundation.Locale.LanguageCode.==:lhs=Foundation.Locale.LanguageCode#false:rhs=Foundation.Locale.LanguageCode#false-\u003eSwift.Bool",
       "name": "==",
@@ -26019,16 +26114,6 @@
       "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2413,
-      "identity": "Foundation.Locale.Script.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -26083,16 +26168,6 @@
       ]
     },
     {
-      "index": 2424,
-      "identity": "Foundation.Locale.Region.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2425,
       "identity": "Foundation.Locale.Region.==:lhs=Foundation.Locale.Region#false:rhs=Foundation.Locale.Region#false-\u003eSwift.Bool",
       "name": "==",
@@ -26139,16 +26214,6 @@
       "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2436,
-      "identity": "Foundation.Locale.Collation.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -26203,16 +26268,6 @@
       ]
     },
     {
-      "index": 2446,
-      "identity": "Foundation.Locale.Currency.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2447,
       "identity": "Foundation.Locale.Currency.==:lhs=Foundation.Locale.Currency#false:rhs=Foundation.Locale.Currency#false-\u003eSwift.Bool",
       "name": "==",
@@ -26259,16 +26314,6 @@
       "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2456,
-      "identity": "Foundation.Locale.NumberingSystem.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -26391,16 +26436,6 @@
       ]
     },
     {
-      "index": 2476,
-      "identity": "Foundation.Locale.MeasurementSystem.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2477,
       "identity": "Foundation.Locale.MeasurementSystem.==:lhs=Foundation.Locale.MeasurementSystem#false:rhs=Foundation.Locale.MeasurementSystem#false-\u003eSwift.Bool",
       "name": "==",
@@ -26462,16 +26497,6 @@
       ]
     },
     {
-      "index": 2487,
-      "identity": "Foundation.Locale.Subdivision.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 2488,
       "identity": "Foundation.Locale.Subdivision.==:lhs=Foundation.Locale.Subdivision#false:rhs=Foundation.Locale.Subdivision#false-\u003eSwift.Bool",
       "name": "==",
@@ -26518,16 +26543,6 @@
       "reason": "property accessor is unresolved or unsupported",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2498,
-      "identity": "Foundation.Locale.Variant.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -48174,16 +48189,6 @@
       ]
     },
     {
-      "index": 5165,
-      "identity": "Foundation.URL.Template.VariableName.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5167,
       "identity": "Foundation.ext:String.init(_: Foundation.URL.Template.VariableName)",
       "name": "(unnamed init)",
@@ -58474,16 +58479,6 @@
       ]
     },
     {
-      "index": 6447,
-      "identity": "Foundation.AttributedString.MarkdownSourcePosition.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 6449,
       "identity": "Foundation.AttributedString.MarkdownSourcePosition.init(from: any Swift.Decoder)",
       "name": "(unnamed init)",
@@ -59672,16 +59667,6 @@
       "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
         "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 6578,
-      "identity": "Foundation.PersonNameComponents.ParseStrategy.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
         "receiver parent has inheritance or conformance"
       ]
     },
