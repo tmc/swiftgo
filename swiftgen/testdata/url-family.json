@@ -1,8 +1,8 @@
 {
 	"sdk": "26.5",
 	"total": 220,
-	"accepted": 96,
-	"refused": 124,
+	"accepted": 97,
+	"refused": 123,
 	"boilerplate": 57,
 	"real_api": 163,
 	"real_api_accepted": 82,
@@ -33,6 +33,7 @@
 		"Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set<Swift.String>#false:includeMultiLevelSubdomains=Swift.Bool#false->Foundation.URL.FormatStyle.HostDisplayOption",
 		"Foundation.URL.Template.Value.hashValue.getter",
 		"Foundation.URL.Template.VariableName.==:a=Foundation.URL.Template.VariableName#false:b=Foundation.URL.Template.VariableName#false->Swift.Bool",
+		"Foundation.URL.Template.VariableName.hash:into=Swift.Hasher#true",
 		"Foundation.URL.Template.VariableName.hashValue.getter",
 		"Foundation.URL.Template.VariableName.init(_: Swift.String)",
 		"Foundation.URL.absoluteString.getter",

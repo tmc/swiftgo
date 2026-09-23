@@ -108,6 +108,9 @@ func (g *Generator) hashIntoMethodBinding(d *swiftinterface.Decl, gr *receiverGr
 		NominalKind:   gr.kind,
 		Params:        []string{"inout " + swiftinterface.HasherInOutPointee},
 		Labels:        []string{"into"},
+		// Reached from methodBinding with the same typeName, so it sees
+		// the same nested receivers -- see the note on the literal there.
+		TypeKinds: g.manglingTypeKinds(gr.manglingModule, typeName, []string{"inout " + swiftinterface.HasherInOutPointee}),
 	})
 	if err != nil || g.Probe(symbol) != nil {
 		return MethodBinding{}, false
