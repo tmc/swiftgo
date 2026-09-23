@@ -249,6 +249,9 @@ type Generator struct {
 	// initializer. receiverBindings fills it; ownedValueProperties reads
 	// it for a type a call hands back as an owned value.
 	initlessGroups map[string]*receiverGroup
+	// optionFactories is [Generator.ownedOptionFactories]'s answer per
+	// option type, computed on first use.
+	optionFactories map[string][]optionFactory
 	// unwrappedGroups holds every group that formed and built no
 	// receiver, init-less or not, so a refusal on a member of an owned
 	// value can say which of the two it is.
@@ -812,6 +815,10 @@ type MethodBinding struct {
 	URLResourceKey bool
 	// URLComponentsURL selects the qualified URLComponents.url(relativeTo:) route.
 	URLComponentsURL bool
+	// formatURLRows are the URL strings a URL.FormatStyle.format(_:) row
+	// formats; see [Generator.formatStyleURLParam]. Empty for every other
+	// method.
+	formatURLRows []string
 	// GoName is the Go method name. It is unique within the receiver, which
 	// SwiftName is not: an overload set is one Swift name and several
 	// signatures, and Go has no overloading to spend on it. See

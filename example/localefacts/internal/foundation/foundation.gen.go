@@ -971,6 +971,11 @@ type Handle struct {
 	symURLErrorCodeMetadata                                                                                                         uintptr
 	symURLErrorCodeInit                                                                                                             uintptr
 	symURLErrorCodeRawValueGetter                                                                                                   uintptr
+	symURLFormatStyleMetadata                                                                                                       uintptr
+	symURLFormatStyleInit                                                                                                           uintptr
+	symURLFormatStyleFormat                                                                                                         uintptr
+	symURLFormatStyleHash                                                                                                           uintptr
+	symURLFormatStyleHashValueGetter                                                                                                uintptr
 	symURLQueryItemMetadata                                                                                                         uintptr
 	symURLQueryItemInit                                                                                                             uintptr
 	symURLQueryItemHash                                                                                                             uintptr
@@ -2012,6 +2017,11 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symURLErrorCodeMetadata},
 		{"$s10Foundation8URLErrorV4CodeV8rawValueAESi_tcfC", &lib.symURLErrorCodeInit},
 		{"$s10Foundation8URLErrorV4CodeV8rawValueSivg", &lib.symURLErrorCodeRawValueGetter},
+		{"$s10Foundation3URLV11FormatStyleVMa", &lib.symURLFormatStyleMetadata},
+		{"$s10Foundation3URLV11FormatStyleV6scheme4user8password4host4port4path5query8fragmentA2E22ComponentDisplayOptionV_A2oE04HostnO0VA4OtcfC", &lib.symURLFormatStyleInit},
+		{"$s10Foundation3URLV11FormatStyleV6formatySSACF", &lib.symURLFormatStyleFormat},
+		{"$s10Foundation3URLV11FormatStyleV4hash4intoys6HasherVz_tF", &lib.symURLFormatStyleHash},
+		{"$s10Foundation3URLV11FormatStyleV9hashValueSivg", &lib.symURLFormatStyleHashValueGetter},
 		{"$s10Foundation12URLQueryItemVMa", &lib.symURLQueryItemMetadata},
 		{"$s10Foundation12URLQueryItemV4name5valueACSSh_SSSghtcfC", &lib.symURLQueryItemInit},
 		{"$s10Foundation12URLQueryItemV4hash4intoys6HasherVz_tF", &lib.symURLQueryItemHash},
@@ -7826,6 +7836,52 @@ var planURLErrorCodeInit = swiftcall.Plan{
 
 var planURLErrorCodeRawValueGetter = swiftcall.Plan{
 	Symbol: "$s10Foundation8URLErrorV4CodeV8rawValueSivg",
+	Self:   swiftcall.SelfPointer,
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLFormatStyleMetadata = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLFormatStyleInit = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV6scheme4user8password4host4port4path5query8fragmentA2E22ComponentDisplayOptionV_A2oE04HostnO0VA4OtcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 5, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 6, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 7, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleFormat = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV6formatySSACF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLFormatStyleHash = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV4hash4intoys6HasherVz_tF",
+	Self:   swiftcall.SelfPointer,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleHashValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV9hashValueSivg",
 	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
@@ -33758,6 +33814,319 @@ func (v *URLErrorCode) Close() error {
 	return err
 }
 
+// URLFormatStyle owns one initialized URL.FormatStyle value. It belongs to the handle that
+// created it, and it is not safe for concurrent use.
+type URLFormatStyle struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+// check is the handle rule applied to this value. A binding handed the
+// value passes its own handle, which is how a value from another handle
+// is refused; a method of the value passes nil, which asks only that the
+// handle that created it still holds the generation it was created in.
+func (v *URLFormatStyle) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLFormatStyle: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLFormatStyle: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLFormatStyle: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+func (lib *Handle) NewURLFormatStyle(a0 *URLFormatStyleComponentDisplayOption, a1 *URLFormatStyleComponentDisplayOption, a2 *URLFormatStyleComponentDisplayOption, a3 *URLFormatStyleHostDisplayOption, a4 *URLFormatStyleComponentDisplayOption, a5 *URLFormatStyleComponentDisplayOption, a6 *URLFormatStyleComponentDisplayOption, a7 *URLFormatStyleComponentDisplayOption) (*URLFormatStyle, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLFormatStyleMetadata.Execute(lib.symURLFormatStyleMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 8)
+	if err := a0.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg0, err := swiftruntime.NewManagedValue(a0.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg0.InitializeCopy(a0.value.Pointer()); err != nil {
+		ownedArg0.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a0)
+	consumed0 := false
+	defer func() {
+		if consumed0 {
+			ownedArg0.Discard()
+		} else {
+			_ = ownedArg0.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg0.Pointer())))
+	if err := a1.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg1, err := swiftruntime.NewManagedValue(a1.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg1.InitializeCopy(a1.value.Pointer()); err != nil {
+		ownedArg1.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a1)
+	consumed1 := false
+	defer func() {
+		if consumed1 {
+			ownedArg1.Discard()
+		} else {
+			_ = ownedArg1.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg1.Pointer())))
+	if err := a2.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg2, err := swiftruntime.NewManagedValue(a2.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg2.InitializeCopy(a2.value.Pointer()); err != nil {
+		ownedArg2.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a2)
+	consumed2 := false
+	defer func() {
+		if consumed2 {
+			ownedArg2.Discard()
+		} else {
+			_ = ownedArg2.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg2.Pointer())))
+	if err := a3.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg3, err := swiftruntime.NewManagedValue(a3.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg3.InitializeCopy(a3.value.Pointer()); err != nil {
+		ownedArg3.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a3)
+	consumed3 := false
+	defer func() {
+		if consumed3 {
+			ownedArg3.Discard()
+		} else {
+			_ = ownedArg3.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg3.Pointer())))
+	if err := a4.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg4, err := swiftruntime.NewManagedValue(a4.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg4.InitializeCopy(a4.value.Pointer()); err != nil {
+		ownedArg4.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a4)
+	consumed4 := false
+	defer func() {
+		if consumed4 {
+			ownedArg4.Discard()
+		} else {
+			_ = ownedArg4.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg4.Pointer())))
+	if err := a5.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg5, err := swiftruntime.NewManagedValue(a5.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg5.InitializeCopy(a5.value.Pointer()); err != nil {
+		ownedArg5.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a5)
+	consumed5 := false
+	defer func() {
+		if consumed5 {
+			ownedArg5.Discard()
+		} else {
+			_ = ownedArg5.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg5.Pointer())))
+	if err := a6.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg6, err := swiftruntime.NewManagedValue(a6.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg6.InitializeCopy(a6.value.Pointer()); err != nil {
+		ownedArg6.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a6)
+	consumed6 := false
+	defer func() {
+		if consumed6 {
+			ownedArg6.Discard()
+		} else {
+			_ = ownedArg6.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg6.Pointer())))
+	if err := a7.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg7, err := swiftruntime.NewManagedValue(a7.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg7.InitializeCopy(a7.value.Pointer()); err != nil {
+		ownedArg7.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a7)
+	consumed7 := false
+	defer func() {
+		if consumed7 {
+			ownedArg7.Discard()
+		} else {
+			_ = ownedArg7.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg7.Pointer())))
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleInit.Execute(lib.symURLFormatStyleInit, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	consumed0 = true
+	consumed1 = true
+	consumed2 = true
+	consumed3 = true
+	consumed4 = true
+	consumed5 = true
+	consumed6 = true
+	consumed7 = true
+	value.SetInitialized()
+	return &URLFormatStyle{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Format calls URL.FormatStyle.format(_:).
+// It is declared in an extension of URL.FormatStyle.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Format(a0 *URL) (string, error) {
+	if err := v.check(nil); err != nil {
+		return "", err
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	if err := a0.check(v.lib); err != nil {
+		return "", err
+	}
+	defer runtime.KeepAlive(a0)
+	args = append(args, swiftcall.Int(uintptr(a0.value.Pointer())))
+	result, err := planURLFormatStyleFormat.Execute(v.lib.symURLFormatStyleFormat, uintptr(v.value.Pointer()), 0, args)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return "", err
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", err
+	}
+	if err := ret.Release(); err != nil {
+		return "", err
+	}
+	return text, nil
+}
+
+// Hash calls URL.FormatStyle.hash(into:) with a Hasher this method owns and answers
+// Hasher.finalize(): the same Int Swift's own hashValue reads for this value
+// in this process. The seed is per process; two processes agree only when
+// both were started with SWIFT_DETERMINISTIC_HASHING set.
+// Its symbol is mangled in module Foundation.
+func (v *URLFormatStyle) Hash() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	hasher := new([9]uintptr)
+	var pinner runtime.Pinner
+	pinner.Pin(hasher)
+	defer pinner.Unpin()
+	hasherAddr := uintptr(unsafe.Pointer(hasher))
+	if _, err := planHasherInit.Execute(v.lib.symHasherInit, 0, hasherAddr, nil); err != nil {
+		return 0, err
+	}
+	if _, err := planURLFormatStyleHash.Execute(v.lib.symURLFormatStyleHash, uintptr(v.value.Pointer()), 0, []swiftcall.Arg{swiftcall.Int(hasherAddr)}); err != nil {
+		return 0, err
+	}
+	result, err := planHasherFinalize.Execute(v.lib.symHasherFinalize, hasherAddr, 0, nil)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(hasher)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+func (v *URLFormatStyle) HashValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planURLFormatStyleHashValueGetter.Execute(v.lib.symURLFormatStyleHashValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+// Close ends this value's life, exactly once. Destruction is the one
+// operation exempt from the generation check every other method makes:
+// a value whose handle was closed first still owns a live Swift object,
+// and the image stays mapped for the life of the process, so the entry
+// point that ends it is still callable. Close in either order therefore
+// ends the value; ordinary calls on it stay [swiftcall.ErrClosed].
+// A value that holds nothing — closed once before — reports nothing.
+func (v *URLFormatStyle) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
 // URLQueryItem owns one initialized URLQueryItem value. It belongs to the handle that
 // created it, and it is not safe for concurrent use.
 type URLQueryItem struct {
@@ -37472,7 +37841,6 @@ func swiftOptionalArrayString(v []string) string {
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
@@ -40617,7 +40985,6 @@ func swiftOptionalArrayString(v []string) string {
 //	format: unsupported-shape: member of extension Foundation.Measurement.FormatStyle; nested extension
 //	format: unsupported-shape: member of extension Foundation.Measurement; nested extension
 //	format: unsupported-shape: member of extension Foundation.Measurement; nested extension
-//	format: unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance
 //	format: unsupported-shape: member of extension Swift.Duration.TimeFormatStyle; nested extension
 //	format: unsupported-shape: member of extension Swift.Duration.UnitsFormatStyle; nested extension
 //	format: unsupported-shape: member of extension Swift.Duration; nested extension
@@ -40790,7 +41157,6 @@ func swiftOptionalArrayString(v []string) string {
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	hash: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
 //	hash: receiver parent is not a resilient struct
@@ -40893,7 +41259,6 @@ func swiftOptionalArrayString(v []string) string {
 //	hash: unsupported-shape: member of extension Swift.String; nested extension
 //	hash: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	hashValue: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported

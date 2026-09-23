@@ -1610,6 +1610,21 @@ func nestedValueTextFactory(d *Decl) bool {
 		len(d.Results) == 1 && d.Results[0] == "Foundation.URL.Template.Value"
 }
 
+// nestedFormatStyleFormat is URL.FormatStyle's FormatStyle witness,
+// format(_: URL) -> String. It is declared in a conformance extension of a
+// nested target, but its concrete entry point takes the URL and the style
+// @in_guaranteed and answers an owned String (SIL, measured), and its mangling
+// carries no conformance component, so neither the witness table nor the
+// nested path is an input to the call. Keep it as narrow as
+// descriptionGetter: the parse strategy and the component builders in the
+// same extensions have their own unmeasured shapes.
+func nestedFormatStyleFormat(d *Decl) bool {
+	return d.Kind == KindFunc && !d.IsStatic && !d.IsAsync && !d.IsThrows && !d.IsMutating &&
+		d.Name == "format" && d.ExtensionNominal == "URL.FormatStyle" &&
+		len(d.Params) == 1 && d.Params[0].Type == "Foundation.URL" && !d.Params[0].InOut &&
+		len(d.Results) == 1 && d.Results[0] == "Swift.String"
+}
+
 func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module string) {
 	type nominal struct {
 		kind                   DeclKind
@@ -1658,7 +1673,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 			d.ExtensionResolutionWhy = "extension target is foreign module"
 			continue
 		}
-		if d.ExtensionConformance && !descriptionGetter(d) {
+		if d.ExtensionConformance && !descriptionGetter(d) && !nestedFormatStyleFormat(d) {
 			d.ExtensionResolutionWhy = "extension has conformance"
 			continue
 		}
@@ -1677,7 +1692,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 		// members keep the boundary until their own receiver and context
 		// contracts are measured; resolving them here would widen the
 		// census merely because a nominal happened to be declared.
-		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) {
+		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) && !nestedFormatStyleFormat(d) {
 			d.ExtensionResolutionWhy = "extension target is missing or ambiguous"
 			continue
 		}

@@ -810,6 +810,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				b.WriteString(")\n\tif err != nil { panic(err) }\n")
 				b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
+				emitCloseValueArgs(&b, receiver, method.Params, "method")
 				fmt.Fprintf(&b, "\treturn %s\n}\n", verifyRender(method.Result))
 			}
 		}
@@ -1178,7 +1179,7 @@ func ownedPropertySwiftExpr(receiver ReceiverBinding, property, witness Property
 // differential's ownership balanced over its rows.
 func emitCloseValueArgs(b *bytes.Buffer, receiver ReceiverBinding, params []string, prefix string) {
 	for i, typ := range params {
-		if typ != "*"+receiver.GoName {
+		if !strings.HasPrefix(typ, "*") || typ == "*CallbackStringVoid" {
 			continue
 		}
 		fmt.Fprintf(b, "\tif %s%d != nil { if err := %s%d.Close(); err != nil { panic(err) } }\n", prefix, i, prefix, i)

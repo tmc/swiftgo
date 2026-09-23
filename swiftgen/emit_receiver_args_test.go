@@ -17,9 +17,6 @@ func TestEmitReceiverArgsRefusesUnhandledType(t *testing.T) {
 		typ          string
 		selfOptional string
 	}{
-		{name: "pointer to another receiver", typ: "*URL"},
-		{name: "pointer to self without selfOptional", typ: "*URLComponents"},
-		{name: "pointer to a type other than self", typ: "*URL", selfOptional: "URLComponents"},
 		{name: "unhandled optional", typ: "OptionalBool"},
 		{name: "unhandled slice", typ: "[]string"},
 		{name: "unhandled integer width", typ: "int32"},
@@ -37,18 +34,20 @@ func TestEmitReceiverArgsRefusesUnhandledType(t *testing.T) {
 					t.Fatalf("panic %q does not name type %q", msg, test.typ)
 				}
 			}()
-			emitReceiverArgs(&b, []string{"int", test.typ}, "a", "", []bool{true, true}, test.selfOptional)
+			emitReceiverArgs(&b, []string{"int", test.typ}, "a", "", []bool{true, true}, test.selfOptional, "lib")
 		})
 	}
 }
 
 // TestEmitReceiverArgsAppendsEveryHandledType is the other side of the
 // lockstep: every type with a case appends exactly one argument, so the
-// panic above is reached only by a type no case covers.
+// panic above is reached only by a type no case covers. A pointer to an
+// owned value wrapper is handled ahead of the switch, borrowed or consumed.
 func TestEmitReceiverArgsAppendsEveryHandledType(t *testing.T) {
 	for _, test := range []struct {
 		typ          string
 		selfOptional string
+		consumed     bool
 	}{
 		{typ: "string"},
 		{typ: "OptionalString"},
@@ -61,10 +60,13 @@ func TestEmitReceiverArgsAppendsEveryHandledType(t *testing.T) {
 		{typ: "OptionalInt"},
 		{typ: "*CallbackStringVoid"},
 		{typ: "*URL", selfOptional: "URL"},
+		{typ: "*URL"},
+		{typ: "*URL", selfOptional: "URLComponents"},
+		{typ: "*URL", consumed: true},
 	} {
-		t.Run(test.typ, func(t *testing.T) {
+		t.Run(fmt.Sprintf("%s/%s/consumed=%v", test.typ, test.selfOptional, test.consumed), func(t *testing.T) {
 			var b bytes.Buffer
-			emitReceiverArgs(&b, []string{test.typ}, "a", "", []bool{true}, test.selfOptional)
+			emitReceiverArgs(&b, []string{test.typ}, "a", "", []bool{!test.consumed}, test.selfOptional, "lib")
 			// A Bool picks one of two appends on one line, so count
 			// lines rather than occurrences.
 			n := 0

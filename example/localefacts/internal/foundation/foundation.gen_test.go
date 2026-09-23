@@ -21697,6 +21697,61 @@ func swiftVerifyURLErrorCodeRawValue(a0 int) string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLFormatStyleHashValue(a0 *URLFormatStyleComponentDisplayOption, a1 *URLFormatStyleComponentDisplayOption, a2 *URLFormatStyleComponentDisplayOption, a3 *URLFormatStyleHostDisplayOption, a4 *URLFormatStyleComponentDisplayOption, a5 *URLFormatStyleComponentDisplayOption, a6 *URLFormatStyleComponentDisplayOption, a7 *URLFormatStyleComponentDisplayOption) string {
+	v, err := lib.NewURLFormatStyle(a0, a1, a2, a3, a4, a5, a6, a7)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a3 != nil {
+		if err := a3.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a4 != nil {
+		if err := a4.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a5 != nil {
+		if err := a5.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a6 != nil {
+		if err := a6.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a7 != nil {
+		if err := a7.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyURLQueryItemName(a0 string, a1 OptionalString) string {
 	v, err := lib.NewURLQueryItem(a0, a1)
 	if err != nil {
@@ -42563,6 +42618,738 @@ func TestDifferential(t *testing.T) {
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
 		{Name: "URLError.Code.rawValue", Swift: "URLError.Code(rawValue: 3).rawValue", Go: func() string { return fmt.Sprint(swiftVerifyURLErrorCodeRawValue(3)) }},
+		{
+			Name:  "URL.FormatStyle.format(_:)/0",
+			Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).format(URL(string: \"https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/1",
+			Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).format(URL(string: \"http://example.org/path\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("http://example.org/path")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/2",
+			Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).format(URL(string: \"mailto:someone@example.com\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("mailto:someone@example.com")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/3",
+			Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).format(URL(string: \"/relative/reference\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("/relative/reference")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/4",
+			Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).format(URL(string: \"https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/5",
+			Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).format(URL(string: \"http://example.org/path\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("http://example.org/path")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/6",
+			Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).format(URL(string: \"mailto:someone@example.com\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("mailto:someone@example.com")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/7",
+			Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).format(URL(string: \"/relative/reference\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("/relative/reference")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/8",
+			Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).format(URL(string: \"https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/9",
+			Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).format(URL(string: \"http://example.org/path\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("http://example.org/path")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/10",
+			Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).format(URL(string: \"mailto:someone@example.com\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("mailto:someone@example.com")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.format(_:)/11",
+			Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).format(URL(string: \"/relative/reference\")!)",
+			Go: func() string {
+				return verifyURLFormatStyleFormat(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URL {
+					v, err := lib.NewURLWithString("/relative/reference")
+					if err != nil || v == nil {
+						panic(fmt.Sprint("URL(string:) ", err))
+					}
+					return v
+				}())
+			},
+		},
 		{Name: "URLQueryItem.name", Swift: "URLQueryItem(name: \"/tmp/swiftgo-v1\", value: \"/tmp/swiftgo-v1\").name", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLQueryItemName("/tmp/swiftgo-v1", OptionalString{Some: true, Value: "/tmp/swiftgo-v1"}))
 		}},
@@ -46240,6 +47027,1278 @@ func TestHashIntoDifferential(t *testing.T) {
 		}},
 		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/5", Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringEncodingInvalidCharactersHashValue("/usr/share/a long component name/file.txt", true))
+		}},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/1",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/6",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/7",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/8",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/9",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/10",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.hash(into:)/11",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLFormatStyleHash(func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleHostDisplayOption {
+					v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), func() *URLFormatStyleComponentDisplayOption {
+					v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}())
+			},
+		},
+		{Name: "URL.FormatStyle.hashValue/0", Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/1", Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/2", Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/3", Swift: "URL.FormatStyle(scheme: .always, user: .never, password: .omitIfHTTPFamily, host: .always, port: .never, path: .omitIfHTTPFamily, query: .always, fragment: .never).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/4", Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/5", Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/6", Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/7", Swift: "URL.FormatStyle(scheme: .never, user: .omitIfHTTPFamily, password: .always, host: .never, port: .omitIfHTTPFamily, path: .always, query: .never, fragment: .omitIfHTTPFamily).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/8", Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/9", Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/10", Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
+		}},
+		{Name: "URL.FormatStyle.hashValue/11", Swift: "URL.FormatStyle(scheme: .omitIfHTTPFamily, user: .always, password: .never, host: .omitIfHTTPFamily, port: .always, path: .never, query: .omitIfHTTPFamily, fragment: .always).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFormatStyleHashValue(func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleHostDisplayOption {
+				v, err := lib.URLFormatStyleHostDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionNever()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), func() *URLFormatStyleComponentDisplayOption {
+				v, err := lib.URLFormatStyleComponentDisplayOptionAlways()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}()))
 		}},
 		{
 			Name:  "URLQueryItem.hash(into:)/0",
@@ -60757,6 +62816,121 @@ func verifyURLComponentsWithStringEncodingInvalidCharactersHash(init0 string, in
 	}
 	if v == nil {
 		return "nil"
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLFormatStyleFormat(init0 *URLFormatStyleComponentDisplayOption, init1 *URLFormatStyleComponentDisplayOption, init2 *URLFormatStyleComponentDisplayOption, init3 *URLFormatStyleHostDisplayOption, init4 *URLFormatStyleComponentDisplayOption, init5 *URLFormatStyleComponentDisplayOption, init6 *URLFormatStyleComponentDisplayOption, init7 *URLFormatStyleComponentDisplayOption, method0 *URL) string {
+	v, err := lib.NewURLFormatStyle(init0, init1, init2, init3, init4, init5, init6, init7)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init3 != nil {
+		if err := init3.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init4 != nil {
+		if err := init4.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init5 != nil {
+		if err := init5.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init6 != nil {
+		if err := init6.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init7 != nil {
+		if err := init7.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Format(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	if method0 != nil {
+		if err := method0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLFormatStyleHash(init0 *URLFormatStyleComponentDisplayOption, init1 *URLFormatStyleComponentDisplayOption, init2 *URLFormatStyleComponentDisplayOption, init3 *URLFormatStyleHostDisplayOption, init4 *URLFormatStyleComponentDisplayOption, init5 *URLFormatStyleComponentDisplayOption, init6 *URLFormatStyleComponentDisplayOption, init7 *URLFormatStyleComponentDisplayOption) string {
+	v, err := lib.NewURLFormatStyle(init0, init1, init2, init3, init4, init5, init6, init7)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init3 != nil {
+		if err := init3.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init4 != nil {
+		if err := init4.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init5 != nil {
+		if err := init5.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init6 != nil {
+		if err := init6.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init7 != nil {
+		if err := init7.Close(); err != nil {
+			panic(err)
+		}
 	}
 	got, err := v.Hash()
 	if err != nil {

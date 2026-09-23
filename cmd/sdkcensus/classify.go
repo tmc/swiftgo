@@ -13,7 +13,7 @@ import (
 // because a total written into prose is checked by nothing and goes stale in
 // the flattering direction. TestPartitionCoversTheCensus asserts it against
 // the live census, so the sentence reddens with the number.
-const acceptedDeclarations = 3226
+const acceptedDeclarations = 3229
 
 // A Class is the tractability verdict on a refusal reason. The census counts
 // what the generator refuses; this partition says which of those refusals a
@@ -535,6 +535,12 @@ var rules = []partitionRule{
 	// exist only on the owned-value route, so they carry no bare form.
 	{Mechanism: "property-accessor", All: []string{"an owned value carries no value-chain property"}, Not: nil, Pattern: `^owned value property: result [^;\n]+ is a resilient struct; an owned value carries no value-chain property$`},
 	{Mechanism: "property-accessor", All: []string{"is already bound by another property"}, Not: nil, Pattern: `^owned value property: Go name [A-Za-z_][A-Za-z_0-9]* is already bound by another property$`},
+
+	// format(_:) of URL.FormatStyle is verified on URLs the differential
+	// builds with URL(string:), so the binding is refused when that
+	// constructor or its sample rows are missing: a format with nothing to
+	// format has no oracle. Control: TestRefusalSupplementalControls.
+	{Mechanism: "oracle-witness", All: []string{"format(_:) of URL.FormatStyle is verified on"}, Not: nil, Pattern: `^format\(_:\) of URL\.FormatStyle is verified on (URLs built by [^;\n]+, which is not admitted|the verify-sample string rows of [^;\n]+, and there are none)$`},
 }
 
 // ownedOrBare is the optional prefix [swiftgen.Generator.ownedValueRefusal]

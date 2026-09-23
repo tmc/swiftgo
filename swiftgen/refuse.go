@@ -276,6 +276,9 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 		// rather than bound against a receiver that was assumed.
 		return "member of extension " + nominal + "; no receiver wrapper is built for that type"
 	}
+	if why := g.formatStyleURLRefusal(d); why != "" {
+		return why
+	}
 	return "method of extension " + nominal + " is ambiguous or unsupported"
 }
 

@@ -8,16 +8,14 @@
 		"no initializer of its own lowers: CreateML.MLTextClassifier.ModelParameters": 3,
 		"no initializer of its own lowers: CreateML.MLWordTagger.ModelParameters": 3,
 		"no initializer of its own lowers: Foundation.Locale.Language.Components": 8,
-		"no initializer of its own lowers: Foundation.URL.FormatStyle.ComponentDisplayOption": 1,
-		"no initializer of its own lowers: Foundation.URL.FormatStyle.HostDisplayOption": 1,
 		"no initializer of its own lowers: FoundationModels.GenerationSchema": 1,
 		"no initializer of its own lowers: FoundationModels.SystemLanguageModel.Adapter": 2,
 		"no initializer of its own lowers: FoundationModels.SystemLanguageModel.Guardrails": 2,
 		"no initializer of its own lowers: FoundationModels.SystemLanguageModel.UseCase": 2,
 		"no initializer of its own lowers: Module___CoreVideo.CVPixelBufferCreationAttributes": 4
 	},
-	"blocked": 327,
-	"blockedNominals": 108,
+	"blocked": 326,
+	"blockedNominals": 107,
 	"crossModuleCrossOnly": 13,
 	"crossModuleRows": {
 		"CreateML.MLClassifierMetrics": 3,
@@ -44,11 +42,11 @@
 		"Foundation.NSError": 21,
 		"Foundation.PersonNameComponents.FormatStyle.Style": 1,
 		"Foundation.URLRequest.CachePolicy": 3,
-		"any Swift.Decoder": 15
+		"any Swift.Decoder": 14
 	},
 	"foundationDepth1": {},
 	"foundationDistance": {
-		"1 unsatisfiable arguments": 60,
+		"1 unsatisfiable arguments": 59,
 		"2 unsatisfiable arguments": 3,
 		"3 unsatisfiable arguments": 1,
 		"4 unsatisfiable arguments": 4,
@@ -57,7 +55,7 @@
 	"foundationNeeds": {
 		"Array (Optional)": 1,
 		"Optional nominal": 43,
-		"existential": 15,
+		"existential": 14,
 		"nominal Foundation.Calendar": 31,
 		"nominal Foundation.Calendar.Identifier": 21,
 		"nominal Foundation.Date.FormatString": 4,
@@ -73,11 +71,9 @@
 		"nominal Foundation.PersonNameComponents.FormatStyle.Style": 1,
 		"nominal Foundation.TimeZone": 34,
 		"nominal Foundation.URL": 3,
-		"nominal Foundation.URL.FormatStyle.ComponentDisplayOption": 1,
-		"nominal Foundation.URL.FormatStyle.HostDisplayOption": 1,
 		"nominal Foundation.URLRequest.CachePolicy": 3
 	},
-	"foundationOneAway": 60,
+	"foundationOneAway": 59,
 	"foundationOneAwayRows": {
 		"Calendar needs Foundation.Calendar.Identifier": 21,
 		"CocoaError needs Foundation.NSError": 14,
@@ -87,7 +83,6 @@
 		"Locale.Language needs any Swift.Decoder": 8,
 		"PersonNameComponents.FormatStyle needs Foundation.PersonNameComponents.FormatStyle.Style": 1,
 		"PersonNameComponents.FormatStyle needs any Swift.Decoder": 1,
-		"URL.FormatStyle needs any Swift.Decoder": 1,
 		"URL.ParseStrategy needs any Swift.Decoder": 2,
 		"URLError needs Foundation.NSError": 7,
 		"URLRequest needs Foundation.URLRequest.CachePolicy": 3
@@ -103,7 +98,6 @@
 		"Locale.Language": 8,
 		"Notification": 1,
 		"PersonNameComponents.FormatStyle": 1,
-		"URL.FormatStyle": 1,
 		"URL.ParseStrategy": 2,
 		"URLError": 7,
 		"URLRequest": 3
@@ -126,14 +120,14 @@
 		"Foundation.TimeZone?": 3,
 		"Foundation.URLRequest.CachePolicy": 3,
 		"[Swift.AnyHashable : Any]?": 1,
-		"any Swift.Decoder": 6
+		"any Swift.Decoder": 5
 	},
 	"population": 3980,
 	"reach": {
 		"parameter type Array": 4,
 		"parameter type Array (Optional)": 1,
 		"parameter type Optional nominal": 109,
-		"parameter type existential": 39,
+		"parameter type existential": 38,
 		"parameter type generic nominal": 12,
 		"parameter type nominal AVFAudio.AVAudioFormat": 1,
 		"parameter type nominal AVFoundation.AVPlayer": 1,
@@ -225,8 +219,6 @@
 		"parameter type nominal Foundation.PersonNameComponents.FormatStyle.Style": 1,
 		"parameter type nominal Foundation.TimeZone": 34,
 		"parameter type nominal Foundation.URL": 14,
-		"parameter type nominal Foundation.URL.FormatStyle.ComponentDisplayOption": 1,
-		"parameter type nominal Foundation.URL.FormatStyle.HostDisplayOption": 1,
 		"parameter type nominal Foundation.URLRequest": 1,
 		"parameter type nominal Foundation.URLRequest.CachePolicy": 3,
 		"parameter type nominal FoundationModels.GeneratedContent": 2,
@@ -280,13 +272,13 @@
 		"FoundationModels.Transcript.StructuredSegment": 1,
 		"FoundationModels.Transcript.ToolCall": 1
 	},
-	"resilientStructShaped": 76,
+	"resilientStructShaped": 75,
 	"resilientStructUnlocks": 5,
 	"sdk": "26.5",
 	"unlocks": {
 		"parameter type Array": 4,
 		"parameter type Optional nominal": 47,
-		"parameter type existential": 27,
+		"parameter type existential": 26,
 		"parameter type generic nominal": 4,
 		"parameter type nominal AVFAudio.AVAudioFormat": 1,
 		"parameter type nominal AVFoundation.AVPlayer": 1,
@@ -338,8 +330,8 @@
 	},
 	"wideReach": {
 		"dictionary": 3,
-		"refused": 288,
-		"struct": 155
+		"refused": 287,
+		"struct": 154
 	},
 	"wideUnlockTypes": {
 		"parameter type Array": 3,
@@ -350,8 +342,6 @@
 		"parameter type nominal CreateML.MLTextClassifier.ModelParameters": 3,
 		"parameter type nominal CreateML.MLWordTagger.ModelParameters": 3,
 		"parameter type nominal Foundation.Locale.Language.Components": 8,
-		"parameter type nominal Foundation.URL.FormatStyle.ComponentDisplayOption": 1,
-		"parameter type nominal Foundation.URL.FormatStyle.HostDisplayOption": 1,
 		"parameter type nominal FoundationModels.GeneratedContent": 2,
 		"parameter type nominal FoundationModels.GenerationSchema": 1,
 		"parameter type nominal FoundationModels.SystemLanguageModel.Adapter": 2,
@@ -359,5 +349,5 @@
 		"parameter type nominal FoundationModels.SystemLanguageModel.UseCase": 2,
 		"parameter type nominal Module___CoreVideo.CVPixelBufferCreationAttributes": 4
 	},
-	"wideUnlocks": 79
+	"wideUnlocks": 78
 }

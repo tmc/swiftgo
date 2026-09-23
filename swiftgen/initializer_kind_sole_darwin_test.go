@@ -220,7 +220,14 @@ func TestInitializerCensus(t *testing.T) {
 			// accepted symbol changed. No initializer moved; population
 			// is unchanged at 169. See
 			// docs/specs/receiverpath-typekinds-2026-09-21.md.
-			total: 6736, accepted: 782, refused: 5954, population: 169,
+			// 782/5954 -> 785/5951, population 169 -> 168: URL.FormatStyle's
+			// init(scheme:user:password:host:port:path:query:fragment:)
+			// binds, its eight option parameters admitted by
+			// receiverOwnedOptionParam, and brings hash(into:)
+			// and hashValue with it. The initializer is the one row that
+			// leaves the population, from "receiver method is ambiguous or
+			// unsupported" (122 -> 121); no other blocker moved.
+			total: 6736, accepted: 785, refused: 5951, population: 168,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -228,7 +235,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
 				"method of extension URL is ambiguous or unsupported":                                                          2,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  122,
+				"receiver method is ambiguous or unsupported":                                                                  121,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    11,
 			},

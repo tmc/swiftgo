@@ -834,6 +834,10 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		return g.hashIntoMethodBinding(d, gr, typeName, goName)
 	}
 	params, labels, paramShapes, ok := g.receiverMethodParamShapes(d.Params)
+	formatURLRows, formatStyle := g.formatStyleURLParam(typeName, d)
+	if formatStyle {
+		params, labels, paramShapes, ok = []string{"*URL"}, []string{d.Params[0].Label}, make([]shape, 1), true
+	}
 	if !ok || len(d.Results) > 1 {
 		return MethodBinding{}, false
 	}
@@ -847,7 +851,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 	if len(d.Results) == 1 {
 		swiftResult = d.Results[0]
 		result, ok = goType(swiftResult)
-		if urlEncodedStringMethod(d) || g.urlFormattedStringMethod(d) {
+		if urlEncodedStringMethod(d) || g.urlFormattedStringMethod(d) || formatStyle {
 			result, ok = propertyGoType(swiftResult)
 		}
 		if !ok {
@@ -918,7 +922,8 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		GoName: goName, SwiftName: d.Name, Symbol: symbol,
 		Params: params, Labels: labels, ParamShapes: paramShapes, Result: result,
 		FromExtension: fromExtension, ManglingModule: module,
-		Throws: d.IsThrows,
+		Throws:        d.IsThrows,
+		formatURLRows: formatURLRows,
 		Plan: swiftcall.Plan{
 			Symbol: symbol,
 			Self:   swiftcall.SelfPointer,
@@ -1461,6 +1466,9 @@ func (g *Generator) receiverParamWhy(nominal string, i int, p swiftinterface.Par
 		t, ok = "OptionalString", true
 	}
 	if !ok {
+		if t, ok := g.receiverOwnedOptionParam(nominal, i, p); ok {
+			return t, ""
+		}
 		// An Optional of the receiver's own type: one integer word
 		// holding the address of a caller-owned buffer, borrowed for
 		// the call. The interface has to spell the borrow, because the

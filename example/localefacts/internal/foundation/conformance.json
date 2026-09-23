@@ -4482,6 +4482,29 @@
       ]
     },
     {
+      "index": 5537,
+      "identity": "Foundation.URL.FormatStyle.init(scheme: Foundation.URL.FormatStyle.ComponentDisplayOption, user: Foundation.URL.FormatStyle.ComponentDisplayOption, password: Foundation.URL.FormatStyle.ComponentDisplayOption, host: Foundation.URL.FormatStyle.HostDisplayOption, port: Foundation.URL.FormatStyle.ComponentDisplayOption, path: Foundation.URL.FormatStyle.ComponentDisplayOption, query: Foundation.URL.FormatStyle.ComponentDisplayOption, fragment: Foundation.URL.FormatStyle.ComponentDisplayOption)",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV6scheme4user8password4host4port4path5query8fragmentA2E22ComponentDisplayOptionV_A2oE04HostnO0VA4OtcfC"
+      ]
+    },
+    {
+      "index": 5540,
+      "identity": "Foundation.URL.FormatStyle.hash:into=Swift.Hasher#true",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV4hash4intoys6HasherVz_tF",
+        "$ss6HasherVABycfC",
+        "$ss6HasherV8finalizeSiyF"
+      ]
+    },
+    {
+      "index": 5541,
+      "identity": "Foundation.URL.FormatStyle.hashValue.getter",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV9hashValueSivg"
+      ]
+    },
+    {
       "index": 5548,
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.description.getter",
       "symbols": [
@@ -4556,6 +4579,13 @@
       "identity": "Foundation.URL.FormatStyle.HostDisplayOption.hashValue.getter",
       "symbols": [
         "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV9hashValueSivg"
+      ]
+    },
+    {
+      "index": 5582,
+      "identity": "Foundation.ext:URL.FormatStyle.format:=Foundation.URL#false-\u003eSwift.String",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV6formatySSACF"
       ]
     },
     {
@@ -51319,16 +51349,6 @@
       ]
     },
     {
-      "index": 5537,
-      "identity": "Foundation.URL.FormatStyle.init(scheme: Foundation.URL.FormatStyle.ComponentDisplayOption, user: Foundation.URL.FormatStyle.ComponentDisplayOption, password: Foundation.URL.FormatStyle.ComponentDisplayOption, host: Foundation.URL.FormatStyle.HostDisplayOption, port: Foundation.URL.FormatStyle.ComponentDisplayOption, path: Foundation.URL.FormatStyle.ComponentDisplayOption, query: Foundation.URL.FormatStyle.ComponentDisplayOption, fragment: Foundation.URL.FormatStyle.ComponentDisplayOption)",
-      "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
-      "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5538,
       "identity": "Foundation.URL.FormatStyle.==:a=Foundation.URL.FormatStyle#false:b=Foundation.URL.FormatStyle#false-\u003eSwift.Bool",
       "name": "==",
@@ -51346,26 +51366,6 @@
       "reason": "receiver method is ambiguous or unsupported",
       "receiver_reasons": [
         "receiver method is ambiguous or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5540,
-      "identity": "Foundation.URL.FormatStyle.hash:into=Swift.Hasher#true",
-      "name": "hash",
-      "reason": "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-      "receiver_reasons": [
-        "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 5541,
-      "identity": "Foundation.URL.FormatStyle.hashValue.getter",
-      "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -51649,15 +51649,6 @@
       "index": 5581,
       "identity": "Foundation.ext:URL.FormatStyle.parseStrategy.getter",
       "name": "parseStrategy",
-      "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance"
-      ]
-    },
-    {
-      "index": 5582,
-      "identity": "Foundation.ext:URL.FormatStyle.format:=Foundation.URL#false-\u003eSwift.String",
-      "name": "format",
       "reason": "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance",
       "receiver_reasons": [
         "unsupported-shape: member of extension Foundation.URL.FormatStyle; extension has conformance"

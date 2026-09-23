@@ -238,6 +238,9 @@ func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
 		}
 		return len(sample.Rows)
 	}
+	if n := g.formatStyleSampleRows(receiver); n > sampleRows {
+		return n
+	}
 	return sampleRows
 }
 
@@ -256,6 +259,9 @@ func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (stri
 		// .none, and the String rows are relative paths so that the
 		// base is read at all. See receiverBaseSample.
 		return g.receiverBaseSample(receiver, row, pos)
+	}
+	if fs := g.ownedOptionFactoriesGo(receiver.InitParams[pos]); len(fs) > 0 {
+		return ownedOptionSample(fs, row/formatStyleURLCount(receiver), pos)
 	}
 	if receiver.InitThrows && (receiver.InitParams[pos] == "int" || receiver.InitParams[pos] == "int64") {
 		// A throwing initializer's integer arguments come from the
