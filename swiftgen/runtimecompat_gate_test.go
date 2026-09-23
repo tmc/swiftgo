@@ -42,18 +42,21 @@ type g2Member struct {
 // swiftcall.Open.
 func g2Population(t *testing.T) []g2Member {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-f", "{{.Dir}}", "github.com/tmc/swiftgo/...")
+	cmd := exec.Command("go", "list", "-f", "{{.Dir}}\t{{.ImportPath}}", "github.com/tmc/swiftgo/...")
 	out, err := cmd.Output()
 	if err != nil {
 		t.Fatalf("go list module packages: %v: %s", err, out)
 	}
 	var members []g2Member
 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		dir := strings.TrimSpace(line)
+		fields := strings.SplitN(strings.TrimSpace(line), "\t", 2)
+		if len(fields) != 2 {
+			t.Fatalf("go list returned malformed package row %q", line)
+		}
+		dir, importPath := strings.TrimSpace(fields[0]), strings.TrimSpace(fields[1])
 		if dir == "" {
 			continue
 		}
-		importPath := g2ImportPath(dir)
 		entries, err := os.ReadDir(dir)
 		if err != nil {
 			continue // not a directory of Go sources
@@ -74,15 +77,6 @@ func g2Population(t *testing.T) []g2Member {
 		}
 	}
 	return members
-}
-
-func g2ImportPath(dir string) string {
-	cmd := exec.Command("go", "list", "-f", "{{.ImportPath}}", dir)
-	out, err := cmd.Output()
-	if err != nil {
-		return dir
-	}
-	return strings.TrimSpace(string(out))
 }
 
 // g2FileDeclaresEnforcedOpen reports whether the file declares an Open
