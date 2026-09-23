@@ -53,10 +53,11 @@ func (g *Generator) receiverPropertyGoArgs(receiver ReceiverBinding, row int) st
 }
 
 // receiverSampleSwift and receiverSampleGo render one sample value twice, as
-// Swift spells it and as Go spells it. Every type [receiverGoType] admits has a
-// case here; the default is unreachable, and it is "0" rather than a panic
-// because a generator that crashed on an unexpected type would be worse than
-// one whose differential disagrees.
+// Swift spells it and as Go spells it. Every admission that reaches them --
+// receiverParamWhy's scalar list, the func(string) callback, and
+// substitutedValue -- names only types with a case here, so the default
+// panics: reaching it means an admission let through a type no sample can
+// render, and no literal written in its place would compile on both sides.
 func receiverSampleSwift(typ string, row, i int) string {
 	switch typ {
 	case "int", "int64":

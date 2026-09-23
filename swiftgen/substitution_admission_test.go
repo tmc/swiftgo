@@ -325,6 +325,14 @@ func TestT1bRefusals(t *testing.T) {
 			want: "which is not bound",
 		},
 		{
+			// A whole word, but no sample renders a uint64: admitting it
+			// crashed Generate instead of refusing the row.
+			name: "a substituted UInt64",
+			src:  "public func layout<A>(_ a: A) -> Swift.Int",
+			decl: "layout", types: []string{"Swift.UInt64"},
+			want: "no measured indirect form",
+		},
+		{
 			name: "the metadata accessor does not resolve",
 			src:  "public func layout<A>(_ a: A) -> Swift.Int",
 			decl: "layout", types: []string{"Swift.Int"},

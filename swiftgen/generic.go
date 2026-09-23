@@ -624,20 +624,24 @@ func genericParamNames(d *swiftinterface.Decl) []string {
 // that the generated package can produce storage holding the value. Two shapes
 // can. A whole-word integer is laid out into a buffer the caller pins. A
 // resilient struct exists only as storage Swift initialized, which its wrapper
-// owns, so its pointer is the argument. Everything else is refused: a Bool
-// occupies one byte of its storage rather than a word, a Double and a Float
-// have no measured indirect form here, and a String, an Array or a hashed
-// collection would hand the callee a borrowed reference whose ownership across
-// an indirect parameter nothing here has measured. A bound generic nominal is
-// refused here too: its metadata instantiates, but a value of it can only come
-// from its own initializer, which no generic nominal has bound.
+// owns, so its pointer is the argument. The integer is Int or Int64 and no
+// other: a UInt64 has the same word, but no sample renders one, so admitting it
+// crashed the differential's emission rather than refusing the row.
+//
+// Everything else is refused: a Bool occupies one byte of its storage rather
+// than a word, a Double and a Float have no measured indirect form here, and
+// a String, an Array or a hashed collection would hand the callee a borrowed
+// reference whose ownership across an indirect parameter nothing here has
+// measured. A bound generic nominal is refused here too: its metadata
+// instantiates, but a value of it can only come from its own initializer,
+// which no generic nominal has bound.
 func (g *Generator) substitutedValue(typ string) (shape, Constructor, string) {
 	s, reason := g.shapeOf(typ)
 	if reason != "" {
 		return shape{}, Constructor{}, reason
 	}
 	switch {
-	case s.kind == shapeScalar && s.width == 8 && s.words == 1 && s.goType != "bool":
+	case s.kind == shapeScalar && (s.goType == "int" || s.goType == "int64"):
 		return s, Constructor{}, ""
 	case s.kind == shapeStruct && !s.frozen:
 		c, ok := g.constructorFor(s.structName)
