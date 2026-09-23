@@ -18,7 +18,7 @@
 	],
 	"verify_samples": {
 		"path": "example/localefacts/internal/foundation/verify_samples.json",
-		"sha256": "cb63867ef24318f7f9326ccbcba9e13605460b1fe6c152948bafc3c3fba7e678"
+		"sha256": "5d748c0b6d4ff9551174e5628bd75a9b96c095160a57aed6291546d9d98525d1"
 	},
 	"compatibility": {
 		"generator": "swiftgen",
@@ -50,7 +50,7 @@
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "e29c2a47888e55c881b0869c80970b75392492ca7543f506fbed2600d8567890"
+			"sha256": "23aa6d0efabfc98e1484bf0820fc0ed9b830ba6240f14e9fe2111f011e67cac1"
 		}
 	],
 	"routes": [
