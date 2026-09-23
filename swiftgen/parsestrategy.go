@@ -12,8 +12,9 @@ import (
 )
 
 // An OwnedValueMethod is one method bound on an owned value that no receiver
-// wrapper stands for. There is exactly one: URL.ParseStrategy.parse(_:),
-// reached from [Generator.urlParseStrategyParse]. It is a field of its own
+// wrapper stands for. They are URL.ParseStrategy.parse(_:), reached from
+// [Generator.urlParseStrategyParse], and the component builders beside it,
+// from [Generator.urlParseStrategyBuilders]. It is a field of its own
 // rather than a [MethodBinding] because the receiver method emitters assume a
 // constructor the owned value does not have.
 type OwnedValueMethod struct {
@@ -30,6 +31,10 @@ type OwnedValueMethod struct {
 	// Result is the owned value the call answers through the
 	// indirect-result register.
 	Result OwnedValue
+	// Component is set on a component builder, scheme(_:) through
+	// fragment(_:), and names the component strategy it takes; see
+	// [Generator.urlParseStrategyBuilders]. It is nil on parse(_:).
+	Component *ParseComponent
 }
 
 // urlParseStrategyGetter reports whether d is Foundation's
@@ -168,6 +173,9 @@ func (g *Generator) ownedValueMethods(out []OwnedValue, receivers []ReceiverBind
 		if m, ok := g.urlParseStrategyParse(out[i]); ok {
 			out[i].Methods = append(out[i].Methods, m)
 			results = append(results, m.Result)
+			// A builder's answer is read only through parse(_:),
+			// so the builders are bound only beside it.
+			out[i].Methods = append(out[i].Methods, g.urlParseStrategyBuilders(out[i])...)
 		}
 	}
 	for _, r := range results {
@@ -379,17 +387,7 @@ func emitParseStrategyVerifyHelper(b *bytes.Buffer, arm ReceiverBinding, propert
 	emitCloseValueArgs(b, arm, arm.InitParams, "o")
 	fmt.Fprintf(b, "\tps, err := v.%s()\n\tif err != nil { panic(err) }\n", property.GoName)
 	b.WriteString("\tif err := v.Close(); err != nil { panic(err) }\n")
-	b.WriteString("\tu, err := ps.Parse(input)\n")
-	b.WriteString("\tif cerr := ps.Close(); cerr != nil { panic(cerr) }\n")
-	b.WriteString("\tif err != nil {\n")
-	b.WriteString("\t\tvar thrown *swiftruntime.SwiftError\n")
-	b.WriteString("\t\tif !errors.As(err, &thrown) { panic(err) }\n")
-	b.WriteString("\t\tif u != nil { return \"threw and answered a value\" }\n")
-	b.WriteString("\t\treturn \"threw\"\n\t}\n")
-	b.WriteString("\tif u == nil { return \"no error and no value\" }\n")
-	b.WriteString("\ts, err := u.AbsoluteString()\n\tif err != nil { panic(err) }\n")
-	b.WriteString("\tif err := u.Close(); err != nil { panic(err) }\n")
-	b.WriteString("\treturn \"ok:\" + s\n}\n\n")
+	emitParseRender(b)
 }
 
 // emitParseStrategyRows writes one differential row per style and input:

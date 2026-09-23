@@ -130,6 +130,8 @@ type Handle struct {
 	runtime                                                                                                                         *swiftruntime.Runtime
 	queryItemsBuilder                                                                                                               *swiftarray.Builder
 	queryItemType                                                                                                                   swiftruntime.Type
+	typeURLParseStrategyComponentParseStrategyInt                                                                                   swiftruntime.Type
+	typeURLParseStrategyComponentParseStrategyString                                                                                swiftruntime.Type
 	gen                                                                                                                             uint64
 	symImportedStringRawBridge                                                                                                      uintptr
 	symHasherInit                                                                                                                   uintptr
@@ -301,10 +303,24 @@ type Handle struct {
 	symOwnedMetadataURLParseStrategy                                                                                                uintptr
 	symURLParseStrategyHashValueGetter                                                                                              uintptr
 	symURLParseStrategyParse                                                                                                        uintptr
+	symURLParseStrategyScheme                                                                                                       uintptr
+	symURLParseStrategyUser                                                                                                         uintptr
+	symURLParseStrategyPassword                                                                                                     uintptr
+	symURLParseStrategyHost                                                                                                         uintptr
+	symURLParseStrategyPort                                                                                                         uintptr
+	symURLParseStrategyPath                                                                                                         uintptr
+	symURLParseStrategyQuery                                                                                                        uintptr
+	symURLParseStrategyFragment                                                                                                     uintptr
 	symOwnedMetadataURLResourceValues                                                                                               uintptr
 	symOwnedMetadataURLTemplateValue                                                                                                uintptr
 	symURLTemplateValueDescriptionGetter                                                                                            uintptr
 	symURLTemplateValueHashValueGetter                                                                                              uintptr
+	symCaseURLParseStrategyComponentParseStrategyIntRequired                                                                        uintptr
+	symCaseURLParseStrategyComponentParseStrategyIntOptional                                                                        uintptr
+	symCaseURLParseStrategyComponentParseStrategyIntDefaultValue                                                                    uintptr
+	symCaseURLParseStrategyComponentParseStrategyStringRequired                                                                     uintptr
+	symCaseURLParseStrategyComponentParseStrategyStringOptional                                                                     uintptr
+	symCaseURLParseStrategyComponentParseStrategyStringDefaultValue                                                                 uintptr
 	symTermOfAddressNeutral                                                                                                         uintptr
 	symTermOfAddressFeminine                                                                                                        uintptr
 	symTermOfAddressMasculine                                                                                                       uintptr
@@ -1186,6 +1202,14 @@ func Open(path string) (*Handle, error) {
 	if err != nil {
 		return nil, err
 	}
+	lib.typeURLParseStrategyComponentParseStrategyInt, err = lib.runtime.TypeByMangledName("10Foundation3URLV13ParseStrategyV09ComponentcD0Oy__SiG")
+	if err != nil {
+		return nil, fmt.Errorf("foundation: open Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.Int>: %w", err)
+	}
+	lib.typeURLParseStrategyComponentParseStrategyString, err = lib.runtime.TypeByMangledName("10Foundation3URLV13ParseStrategyV09ComponentcD0Oy__SSG")
+	if err != nil {
+		return nil, fmt.Errorf("foundation: open Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>: %w", err)
+	}
 	for _, s := range []struct {
 		name string
 		addr *uintptr
@@ -1360,10 +1384,24 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV13ParseStrategyVMa", &lib.symOwnedMetadataURLParseStrategy},
 		{"$s10Foundation3URLV13ParseStrategyV9hashValueSivg", &lib.symURLParseStrategyHashValueGetter},
 		{"$s10Foundation3URLV13ParseStrategyV5parseyACSSKF", &lib.symURLParseStrategyParse},
+		{"$s10Foundation3URLV13ParseStrategyV6schemeyA2E09ComponentcD0Oy__SSGF", &lib.symURLParseStrategyScheme},
+		{"$s10Foundation3URLV13ParseStrategyV4useryA2E09ComponentcD0Oy__SSGF", &lib.symURLParseStrategyUser},
+		{"$s10Foundation3URLV13ParseStrategyV8passwordyA2E09ComponentcD0Oy__SSGF", &lib.symURLParseStrategyPassword},
+		{"$s10Foundation3URLV13ParseStrategyV4hostyA2E09ComponentcD0Oy__SSGF", &lib.symURLParseStrategyHost},
+		{"$s10Foundation3URLV13ParseStrategyV4portyA2E09ComponentcD0Oy__SiGF", &lib.symURLParseStrategyPort},
+		{"$s10Foundation3URLV13ParseStrategyV4pathyA2E09ComponentcD0Oy__SSGF", &lib.symURLParseStrategyPath},
+		{"$s10Foundation3URLV13ParseStrategyV5queryyA2E09ComponentcD0Oy__SSGF", &lib.symURLParseStrategyQuery},
+		{"$s10Foundation3URLV13ParseStrategyV8fragmentyA2E09ComponentcD0Oy__SSGF", &lib.symURLParseStrategyFragment},
 		{"$s10Foundation17URLResourceValuesVMa", &lib.symOwnedMetadataURLResourceValues},
 		{"$s10Foundation3URLV8TemplateV5ValueVMa", &lib.symOwnedMetadataURLTemplateValue},
 		{"$s10Foundation3URLV8TemplateV5ValueV11descriptionSSvg", &lib.symURLTemplateValueDescriptionGetter},
 		{"$s10Foundation3URLV8TemplateV5ValueV04hashD0Sivg", &lib.symURLTemplateValueHashValueGetter},
+		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O8requiredyAGy__xGAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyIntRequired},
+		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O8optionalyAGy__xGAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyIntOptional},
+		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O12defaultValueyAGy__xGxcAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyIntDefaultValue},
+		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O8requiredyAGy__xGAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyStringRequired},
+		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O8optionalyAGy__xGAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyStringOptional},
+		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O12defaultValueyAGy__xGxcAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyStringDefaultValue},
 		{"$s10Foundation13TermOfAddressV7neutralACvgZ", &lib.symTermOfAddressNeutral},
 		{"$s10Foundation13TermOfAddressV8feminineACvgZ", &lib.symTermOfAddressFeminine},
 		{"$s10Foundation13TermOfAddressV9masculineACvgZ", &lib.symTermOfAddressMasculine},
@@ -3116,6 +3154,86 @@ var planURLParseStrategyParse = swiftcall.Plan{
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 	Throws: true,
+}
+
+var planURLParseStrategyScheme = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV6schemeyA2E09ComponentcD0Oy__SSGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLParseStrategyUser = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV4useryA2E09ComponentcD0Oy__SSGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLParseStrategyPassword = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV8passwordyA2E09ComponentcD0Oy__SSGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLParseStrategyHost = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV4hostyA2E09ComponentcD0Oy__SSGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLParseStrategyPort = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV4portyA2E09ComponentcD0Oy__SiGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLParseStrategyPath = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV4pathyA2E09ComponentcD0Oy__SSGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLParseStrategyQuery = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV5queryyA2E09ComponentcD0Oy__SSGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLParseStrategyFragment = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV13ParseStrategyV8fragmentyA2E09ComponentcD0Oy__SSGF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planOwnedMetadataURLResourceValues = swiftcall.Plan{
@@ -12206,6 +12324,286 @@ func (v *URLParseStrategy) Parse(a0 string) (*URL, error) {
 	return &URL{lib: v.lib, gen: v.lib.gen, value: result}, nil
 }
 
+// Scheme calls URL.ParseStrategy.scheme(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) Scheme(a0 *URLParseStrategyComponentParseStrategyString) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyScheme.Execute(v.lib.symURLParseStrategyScheme, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// User calls URL.ParseStrategy.user(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) User(a0 *URLParseStrategyComponentParseStrategyString) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyUser.Execute(v.lib.symURLParseStrategyUser, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Password calls URL.ParseStrategy.password(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) Password(a0 *URLParseStrategyComponentParseStrategyString) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyPassword.Execute(v.lib.symURLParseStrategyPassword, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Host calls URL.ParseStrategy.host(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) Host(a0 *URLParseStrategyComponentParseStrategyString) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyHost.Execute(v.lib.symURLParseStrategyHost, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Port calls URL.ParseStrategy.port(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) Port(a0 *URLParseStrategyComponentParseStrategyInt) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyPort.Execute(v.lib.symURLParseStrategyPort, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Path calls URL.ParseStrategy.path(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) Path(a0 *URLParseStrategyComponentParseStrategyString) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyPath.Execute(v.lib.symURLParseStrategyPath, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Query calls URL.ParseStrategy.query(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) Query(a0 *URLParseStrategyComponentParseStrategyString) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyQuery.Execute(v.lib.symURLParseStrategyQuery, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
+// Fragment calls URL.ParseStrategy.fragment(_:). It answers a new
+// Foundation.URL.ParseStrategy by value, through the indirect-result
+// register, and the caller owns it and must Close it. a0 is borrowed,
+// not consumed: the caller still owns it.
+func (v *URLParseStrategy) Fragment(a0 *URLParseStrategyComponentParseStrategyString) (*URLParseStrategy, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	if err := a0.check(v.lib); err != nil {
+		return nil, err
+	}
+	args := []swiftcall.Arg{swiftcall.Int(uintptr(a0.value.Pointer()))}
+	meta, err := planOwnedMetadataURLParseStrategy.Execute(v.lib.symOwnedMetadataURLParseStrategy, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	result, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLParseStrategyFragment.Execute(v.lib.symURLParseStrategyFragment, uintptr(v.value.Pointer()), uintptr(result.Pointer()), args)
+	runtime.KeepAlive(v)
+	runtime.KeepAlive(a0)
+	if err != nil {
+		result.Discard()
+		return nil, err
+	}
+	result.SetInitialized()
+	return &URLParseStrategy{lib: v.lib, gen: v.lib.gen, value: result}, nil
+}
+
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *URLParseStrategy) Close() error {
@@ -12322,6 +12720,228 @@ func (v *URLTemplateValue) HashValue() (int, error) {
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *URLTemplateValue) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// URLParseStrategyComponentParseStrategyInt owns one
+// Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.Int>: how a
+// URL.ParseStrategy treats one URL component. A value exists only
+// because one of the URLParseStrategyComponentParseStrategyInt
+// factories below built it, in storage sized from the type's own value
+// witness table, and Close destroys it through the same table. The
+// builders borrow it; the caller still owns it after the call and must
+// Close it.
+type URLParseStrategyComponentParseStrategyInt struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *URLParseStrategyComponentParseStrategyInt) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLParseStrategyComponentParseStrategyInt: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLParseStrategyComponentParseStrategyInt: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLParseStrategyComponentParseStrategyInt: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// URLParseStrategyComponentParseStrategyIntRequired builds .required.
+func (lib *Handle) URLParseStrategyComponentParseStrategyIntRequired() (*URLParseStrategyComponentParseStrategyInt, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLParseStrategyComponentParseStrategyIntRequired)
+	if err != nil {
+		return nil, err
+	}
+	typ := lib.typeURLParseStrategyComponentParseStrategyInt
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLParseStrategyComponentParseStrategyInt{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLParseStrategyComponentParseStrategyIntOptional builds .optional.
+func (lib *Handle) URLParseStrategyComponentParseStrategyIntOptional() (*URLParseStrategyComponentParseStrategyInt, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLParseStrategyComponentParseStrategyIntOptional)
+	if err != nil {
+		return nil, err
+	}
+	typ := lib.typeURLParseStrategyComponentParseStrategyInt
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLParseStrategyComponentParseStrategyInt{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLParseStrategyComponentParseStrategyIntDefaultValue builds
+// .defaultValue(a0). The payload is moved into the value, which owns it
+// until Close.
+func (lib *Handle) URLParseStrategyComponentParseStrategyIntDefaultValue(a0 int) (*URLParseStrategyComponentParseStrategyInt, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLParseStrategyComponentParseStrategyIntDefaultValue)
+	if err != nil {
+		return nil, err
+	}
+	typ := lib.typeURLParseStrategyComponentParseStrategyInt
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	*(*int)(value.Pointer()) = a0
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLParseStrategyComponentParseStrategyInt{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness.
+func (v *URLParseStrategyComponentParseStrategyInt) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// URLParseStrategyComponentParseStrategyString owns one
+// Foundation.URL.ParseStrategy.ComponentParseStrategy<Swift.String>:
+// how a URL.ParseStrategy treats one URL component. A value exists only
+// because one of the URLParseStrategyComponentParseStrategyString
+// factories below built it, in storage sized from the type's own value
+// witness table, and Close destroys it through the same table. The
+// builders borrow it; the caller still owns it after the call and must
+// Close it.
+type URLParseStrategyComponentParseStrategyString struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *URLParseStrategyComponentParseStrategyString) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLParseStrategyComponentParseStrategyString: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLParseStrategyComponentParseStrategyString: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLParseStrategyComponentParseStrategyString: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// URLParseStrategyComponentParseStrategyStringRequired builds
+// .required.
+func (lib *Handle) URLParseStrategyComponentParseStrategyStringRequired() (*URLParseStrategyComponentParseStrategyString, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLParseStrategyComponentParseStrategyStringRequired)
+	if err != nil {
+		return nil, err
+	}
+	typ := lib.typeURLParseStrategyComponentParseStrategyString
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLParseStrategyComponentParseStrategyString{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLParseStrategyComponentParseStrategyStringOptional builds
+// .optional.
+func (lib *Handle) URLParseStrategyComponentParseStrategyStringOptional() (*URLParseStrategyComponentParseStrategyString, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLParseStrategyComponentParseStrategyStringOptional)
+	if err != nil {
+		return nil, err
+	}
+	typ := lib.typeURLParseStrategyComponentParseStrategyString
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLParseStrategyComponentParseStrategyString{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLParseStrategyComponentParseStrategyStringDefaultValue builds
+// .defaultValue(a0). The payload is moved into the value, which owns it
+// until Close.
+func (lib *Handle) URLParseStrategyComponentParseStrategyStringDefaultValue(a0 string) (*URLParseStrategyComponentParseStrategyString, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLParseStrategyComponentParseStrategyStringDefaultValue)
+	if err != nil {
+		return nil, err
+	}
+	typ := lib.typeURLParseStrategyComponentParseStrategyString
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	s, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	*(*swiftstring.String)(value.Pointer()) = s
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		_ = s.Release()
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLParseStrategyComponentParseStrategyString{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness.
+func (v *URLParseStrategyComponentParseStrategyString) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -41624,7 +42244,6 @@ func swiftOptionalArrayString(v []string) string {
 //	fractionLength: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	fractional: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.SecondFraction; extension target is missing or ambiguous
 //	fractionalPartDisplay: unsupported-shape: member of extension Swift.Duration; nested extension
-//	fragment: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	france: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	french: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	frenchGuiana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -42015,7 +42634,6 @@ func swiftOptionalArrayString(v []string) string {
 //	hiragana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	honduras: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hongKong: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	host: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	hour: property accessor is unresolved or unsupported
 //	hour: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	hour: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
@@ -42984,8 +43602,6 @@ func swiftOptionalArrayString(v []string) string {
 //	parseStrategy: unsupported-shape: member of extension Foundation.PersonNameComponents.FormatStyle; extension has conformance
 //	partOfSpeech: unsupported property type
 //	pashto: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	password: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
-//	path: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	pattern: unsupported-shape: member of extension Swift.Duration; nested extension
 //	percent: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	percent: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -43020,7 +43636,6 @@ func swiftOptionalArrayString(v []string) string {
 //	policyLimit: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	policyStatic: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	polish: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	port: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	portugal: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	portuguese: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	possessiveAdjectiveForm: property accessor is unresolved or unsupported
@@ -43083,7 +43698,6 @@ func swiftOptionalArrayString(v []string) string {
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	quarter: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
 //	quarterSymbols: owned value property: property of a local extension; only a get-only description or debugDescription String getter is measured on one
-//	query: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	quietNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	radix: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	rainfall: generic: generic signature
@@ -43369,7 +43983,6 @@ func swiftOptionalArrayString(v []string) string {
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
 //	schedule: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
-//	scheme: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	script: unsupported property type
 //	script: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
 //	second: property accessor is unresolved or unsupported
@@ -43761,7 +44374,6 @@ func swiftOptionalArrayString(v []string) string {
 //	url: unsupported-shape: member of extension _StringProcessing.RegexComponent; extension target is foreign module
 //	uruguay: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	usage: generic: generic signature
-//	user: unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous
 //	userActivityConnectionUnavailable: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	userActivityConnectionUnavailableError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	userActivityHandoffFailed: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous

@@ -127,6 +127,20 @@ func encodeNominal(module, typeName string, kind Nominal, kinds map[string]Nomin
 	return s.body(), nil
 }
 
+// MangleTypeName returns the mangled name of a type spelled as an interface
+// spells it, without the $s prefix: the form a runtime resolves to metadata
+// with swift_getTypeByMangledNameInContext. It is how a bound generic type,
+// which has no metadata accessor of its own to call without arguments, is
+// named to the runtime. kinds gives the nominal kind of every module type the
+// spelling names; see [Func.TypeKinds].
+func MangleTypeName(spelling string, kinds map[string]Nominal) (string, error) {
+	s := newSymbol(kinds)
+	if err := s.appendTypeSpelling(spelling); err != nil {
+		return "", fmt.Errorf("type name %s: %w", spelling, err)
+	}
+	return s.body(), nil
+}
+
 // MangleMetadataAccessor returns the type metadata accessor symbol for the
 // named nominal type.
 func MangleMetadataAccessor(module, typeName string, kind Nominal, kinds map[string]Nominal) (string, error) {

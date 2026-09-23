@@ -545,6 +545,7 @@ const (
 	isNonPOD            = 0x00010000
 	isNonInline         = 0x00020000
 	isNonBitwiseTakable = 0x00100000
+	hasEnumWitnesses    = 0x00200000
 )
 
 type VWT struct {
@@ -709,6 +710,74 @@ func (t Type) Take(dst, src unsafe.Pointer) error {
 	args := [7]uintptr{uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr))}
 	swiftcall.Call(vwt.InitializeWithTake, 0, &args, 3)
 	return nil
+}
+
+// enumVWT is the tail an enum's value witness table carries past [VWT],
+// present only when the flags set hasEnumWitnesses. From
+// EnumValueWitnessTable in include/swift/ABI/ValueWitnessTable.h.
+type enumVWT struct {
+	VWT
+	GetEnumTag                 uintptr
+	DestructiveProjectEnumData uintptr
+	DestructiveInjectEnumTag   uintptr
+}
+
+func (t Type) enumVWT() (enumVWT, error) {
+	vwt, ok := t.VWT()
+	if !ok {
+		return enumVWT{}, errors.New("no VWT")
+	}
+	if vwt.Flags&hasEnumWitnesses == 0 {
+		return enumVWT{}, fmt.Errorf("%s has no enum witnesses", t)
+	}
+	vwtPtrPtr := (*unsafe.Pointer)(unsafe.Add(unsafe.Pointer(t.ptr), -int(unsafe.Sizeof(uintptr(0)))))
+	return *(*enumVWT)(*vwtPtrPtr), nil
+}
+
+// EnumTag runs the enum's getEnumTag witness over the initialized value at p.
+// Cases are numbered payload cases first, in declaration order, then the
+// cases with no payload, in declaration order; an enum case's WC symbol holds
+// its number, and [EnumCaseTag] reads it.
+//
+// The caller owns the buffer and must pin it as [Type.Copy] requires.
+func (t Type) EnumTag(p unsafe.Pointer) (uint32, error) {
+	vwt, err := t.enumVWT()
+	if err != nil {
+		return 0, err
+	}
+	args := [7]uintptr{uintptr(p), uintptr(unsafe.Pointer(t.ptr))}
+	r1, _, _, _, err := swiftcall.Call(vwt.GetEnumTag, 0, &args, 2)
+	if err != nil {
+		return 0, err
+	}
+	return uint32(r1), nil
+}
+
+// InjectEnumTag runs the enum's destructiveInjectEnumTag witness, turning the
+// storage at p into the case numbered tag, as [Type.EnumTag] numbers them. A
+// payload case's payload must already be initialized at offset zero of p; the
+// witness writes only the tag.
+//
+// The caller owns the buffer and must pin it as [Type.Copy] requires.
+func (t Type) InjectEnumTag(p unsafe.Pointer, tag uint32) error {
+	vwt, err := t.enumVWT()
+	if err != nil {
+		return err
+	}
+	args := [7]uintptr{uintptr(p), uintptr(tag), uintptr(unsafe.Pointer(t.ptr))}
+	_, _, _, _, err = swiftcall.Call(vwt.DestructiveInjectEnumTag, 0, &args, 3)
+	return err
+}
+
+// EnumCaseTag answers the case number held at addr, the resolved address of
+// an enum case's WC symbol: the tag [Type.InjectEnumTag] takes for that case.
+// A generic enum's case symbols are shared by every specialization, so one
+// symbol answers for them all.
+func EnumCaseTag(addr uintptr) (uint32, error) {
+	if addr == 0 {
+		return 0, errors.New("enum case symbol is not resolved")
+	}
+	return *(*uint32)(unsafe.Pointer(toBytePtr(addr))), nil
 }
 
 func toBytePtr(p uintptr) *byte {

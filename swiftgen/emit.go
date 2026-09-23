@@ -352,6 +352,7 @@ func handleSymbols(res *Result) []handleSymbol {
 			out = append(out, handleSymbol{m.Symbol, symbolVar(v.GoName + m.GoName)})
 		}
 	}
+	out = append(out, parseComponentHandleSymbols(res)...)
 	for _, bind := range res.Bound {
 		out = append(out, handleSymbol{bind.Symbol, symbolVar(bind.GoName)})
 		if bind.Async {
@@ -436,6 +437,7 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	if packageUsesQueryItems(res) {
 		b.WriteString("\tqueryItemsBuilder *swiftarray.Builder\n\tqueryItemType swiftruntime.Type\n")
 	}
+	emitParseComponentFields(b, res)
 	b.WriteString("\tgen uint64\n")
 	if packageUsesCallbackValue(res) {
 		b.WriteString("\t// callbacks are the callback values this handle issued: escaping\n")
@@ -538,6 +540,7 @@ func (g *Generator) emitHandle(b *bytes.Buffer, pkg string, res *Result) {
 	if packageUsesQueryItems(res) {
 		b.WriteString("\tlib.queryItemsBuilder, err = swiftarray.NewBuilder(\"10Foundation12URLQueryItemV\")\n\tif err != nil {return nil, err}\n\tlib.queryItemType, err = lib.runtime.TypeByMangledName(\"10Foundation12URLQueryItemV\")\n\tif err != nil {return nil, err}\n")
 	}
+	emitParseComponentOpen(b, pkg, res)
 	// The existential type's own metadata, resolved once per protocol. The
 	// builder checks the container's shape against the forty-byte opaque
 	// form, so a protocol whose container is a different shape is an error

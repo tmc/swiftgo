@@ -1194,7 +1194,7 @@ func (s *symbol) appendReceiver(nominalModule, nominal string, kind Nominal, dec
 
 func (s *symbol) appendBoundGeneric(t stype, key string) error {
 	if t.module != "Swift" {
-		return fmt.Errorf("unmeasured generic type %q", t.String())
+		return s.appendModuleBoundGeneric(t, key)
 	}
 	switch {
 	case t.name == "Optional":
@@ -1229,10 +1229,35 @@ func (s *symbol) appendBoundGeneric(t stype, key string) error {
 	return s.appendGenericArguments(t, key)
 }
 
+// appendModuleBoundGeneric writes a generic type declared outside the standard
+// library, bound to its arguments: the unbound declaration, then y, then one
+// argument list per level of nesting, outermost first, separated by _, then G.
+// A level that binds no arguments writes an empty list, so a generic type
+// nested two levels inside non-generic ones writes two separators before its
+// own arguments. Measured against Foundation.tbd, one declaration per row:
+//
+//	URL.ParseStrategy.host(_: ComponentParseStrategy<String>)
+//	  $s10Foundation3URLV13ParseStrategyV4hostyA2E09ComponentcD0Oy__SSGF
+//	URL.ParseStrategy.port(_: ComponentParseStrategy<Int>)
+//	  $s10Foundation3URLV13ParseStrategyV4portyA2E09ComponentcD0Oy__SiGF
+//
+// The enclosing types are named without arguments, which is only right when
+// they bind none; nest cannot spell an enclosing type's arguments, so a type
+// nested in a generic one never reaches here with them.
+func (s *symbol) appendModuleBoundGeneric(t stype, key string) error {
+	unbound := stype{module: t.module, nest: t.nest, name: t.name}
+	if err := s.appendKnownNominal(unbound, "ty:"+unbound.String()); err != nil {
+		return err
+	}
+	return s.appendGenericArguments(t, key)
+}
+
 // appendGenericArguments writes the y ... G argument list and gives the bound
-// type its entity index, which follows the indices its arguments took.
+// type its entity index, which follows the indices its arguments took. Each
+// enclosing type contributes an empty argument list ahead of the type's own;
+// see [symbol.appendModuleBoundGeneric].
 func (s *symbol) appendGenericArguments(t stype, key string) error {
-	s.raw("y")
+	s.raw("y" + strings.Repeat("_", len(t.nest)))
 	for _, a := range t.args {
 		if err := s.appendType(a); err != nil {
 			return err

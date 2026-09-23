@@ -87,6 +87,13 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 	}
 	for _, r := range rows {
 		if r.bound == 0 {
+			// A value built only to be lent to a builder, such as
+			// URL.ParseStrategy's ComponentParseStrategy, binds Close
+			// and nothing else: there is no member to compare.
+			if receiverCoverageHasClose(t, generated, r.name) {
+				t.Logf("coverage receiver=%s binds only Close", r.name)
+				continue
+			}
 			t.Fatalf("coverage receiver=%s has empty bound population", r.name)
 		}
 		var gaps []string
@@ -157,6 +164,27 @@ func receiverCoverageBound(t *testing.T, path, name string) map[string]bool {
 		out[fn.Name.Name] = true
 	}
 	return out
+}
+
+// receiverCoverageHasClose reports whether name has a Close method, the one
+// exported member receiverCoverageBound leaves out.
+func receiverCoverageHasClose(t *testing.T, path, name string) bool {
+	t.Helper()
+	file := receiverCoverageParse(t, path, nil)
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Recv == nil || len(fn.Recv.List) != 1 || fn.Name.Name != "Close" {
+			continue
+		}
+		star, ok := fn.Recv.List[0].Type.(*ast.StarExpr)
+		if !ok {
+			continue
+		}
+		if id, ok := star.X.(*ast.Ident); ok && id.Name == name {
+			return true
+		}
+	}
+	return false
 }
 
 func receiverCoverageCompared(t *testing.T, path, name string) map[string]bool {

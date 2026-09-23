@@ -792,6 +792,7 @@ func (g *Generator) emitOwnedValues(b *bytes.Buffer, pkg string, res *Result) {
 		}
 		g.emitOwnedValue(b, pkg, v)
 	}
+	g.emitParseComponents(b, pkg, res)
 }
 
 // ownedValueUsesReceiver reports whether v uses an existing receiver wrapper
@@ -865,6 +866,10 @@ func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
 		g.emitOwnedValueGetter(b, v, property)
 	}
 	for _, m := range v.Methods {
+		if m.Component != nil {
+			g.emitParseStrategyBuilder(b, v, m)
+			continue
+		}
 		g.emitOwnedValueMethod(b, pkg, v, m)
 	}
 

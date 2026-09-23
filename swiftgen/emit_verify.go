@@ -137,8 +137,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
 						emitOwnedPropertyVerifyHelper(&b, arm, property, witness)
 					}
-					if property.urlParseStrategy && ownedValueHasMethod(g.ownedValues(bound, receivers), property.ValueResultGo, "Parse") {
+					if owned := g.ownedValues(bound, receivers); property.urlParseStrategy && ownedValueHasMethod(owned, property.ValueResultGo, "Parse") {
 						emitParseStrategyVerifyHelper(&b, arm, property)
+						emitParseBuilderVerifyHelpers(&b, arm, property, owned)
 					}
 					continue
 				}
@@ -641,6 +642,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					// of the same through the owned value.
 					if property.urlParseStrategy && ownedValueHasMethod(owned, property.ValueResultGo, "Parse") {
 						g.emitParseStrategyRows(&b, arm, property)
+						g.emitParseBuilderRows(&b, arm, property, owned)
 					}
 					for _, witness := range g.ownedPropertyWitnesses(receivers, property) {
 						for row := 0; row < g.receiverSampleRows(arm); row++ {

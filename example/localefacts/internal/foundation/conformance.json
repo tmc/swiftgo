@@ -45,6 +45,62 @@
       ]
     },
     {
+      "index": 135,
+      "identity": "Foundation.ext:URL.ParseStrategy.scheme:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV6schemeyA2E09ComponentcD0Oy__SSGF"
+      ]
+    },
+    {
+      "index": 136,
+      "identity": "Foundation.ext:URL.ParseStrategy.user:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV4useryA2E09ComponentcD0Oy__SSGF"
+      ]
+    },
+    {
+      "index": 137,
+      "identity": "Foundation.ext:URL.ParseStrategy.password:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV8passwordyA2E09ComponentcD0Oy__SSGF"
+      ]
+    },
+    {
+      "index": 138,
+      "identity": "Foundation.ext:URL.ParseStrategy.host:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV4hostyA2E09ComponentcD0Oy__SSGF"
+      ]
+    },
+    {
+      "index": 139,
+      "identity": "Foundation.ext:URL.ParseStrategy.port:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.Int\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV4portyA2E09ComponentcD0Oy__SiGF"
+      ]
+    },
+    {
+      "index": 140,
+      "identity": "Foundation.ext:URL.ParseStrategy.path:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV4pathyA2E09ComponentcD0Oy__SSGF"
+      ]
+    },
+    {
+      "index": 141,
+      "identity": "Foundation.ext:URL.ParseStrategy.query:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV5queryyA2E09ComponentcD0Oy__SSGF"
+      ]
+    },
+    {
+      "index": 142,
+      "identity": "Foundation.ext:URL.ParseStrategy.fragment:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
+      "symbols": [
+        "$s10Foundation3URLV13ParseStrategyV8fragmentyA2E09ComponentcD0Oy__SSGF"
+      ]
+    },
+    {
       "index": 143,
       "identity": "Foundation.ext:URL.ParseStrategy.parse:=Swift.String#false-\u003eFoundation.URL",
       "symbols": [
@@ -6885,78 +6941,6 @@
       "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; nested extension",
       "receiver_reasons": [
         "unsupported-shape: member of extension Foundation.URL.ParseStrategy; nested extension"
-      ]
-    },
-    {
-      "index": 135,
-      "identity": "Foundation.ext:URL.ParseStrategy.scheme:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "scheme",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 136,
-      "identity": "Foundation.ext:URL.ParseStrategy.user:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "user",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 137,
-      "identity": "Foundation.ext:URL.ParseStrategy.password:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "password",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 138,
-      "identity": "Foundation.ext:URL.ParseStrategy.host:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "host",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 139,
-      "identity": "Foundation.ext:URL.ParseStrategy.port:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.Int\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "port",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 140,
-      "identity": "Foundation.ext:URL.ParseStrategy.path:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "path",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 141,
-      "identity": "Foundation.ext:URL.ParseStrategy.query:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "query",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
-      ]
-    },
-    {
-      "index": 142,
-      "identity": "Foundation.ext:URL.ParseStrategy.fragment:=Foundation.URL.ParseStrategy.ComponentParseStrategy\u003cSwift.String\u003e#false-\u003eFoundation.URL.ParseStrategy",
-      "name": "fragment",
-      "reason": "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous",
-      "receiver_reasons": [
-        "unsupported-shape: member of extension Foundation.URL.ParseStrategy; extension target is missing or ambiguous"
       ]
     },
     {

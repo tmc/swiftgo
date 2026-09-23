@@ -231,7 +231,11 @@ func TestInitializerCensus(t *testing.T) {
 			// URL.ParseStrategy.hashValue getter it brings, and
 			// URL.ParseStrategy.parse(_:). None is an initializer, and the
 			// population and every blocker are unchanged.
-			total: 6736, accepted: 788, refused: 5948, population: 168,
+			// 788/5948 -> 796/5940: URL.ParseStrategy's eight component
+			// builders, scheme(_:) through fragment(_:). None is an
+			// initializer; the memberwise init stays refused, and the
+			// population and every blocker are unchanged.
+			total: 6736, accepted: 796, refused: 5940, population: 168,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
