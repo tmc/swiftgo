@@ -121,6 +121,21 @@ func (g *Generator) receiverIsProcessLocal(receiver ReceiverBinding) bool {
 	return false
 }
 
+// hashRowIsProcessLocal reports whether a hash row of receiver, called with
+// goArgs, hashes a value that differs between two processes, and so must
+// disagree with the oracle however the Hasher was seeded.
+//
+// The routing above is per receiver, and a hash row is stricter than a
+// liveness row: it asserts disagreement even under one seed. A non-finite
+// argument absorbs the clock. Date(timeIntervalSinceNow: .infinity) is the
+// same infinite date in every process, and a NaN offset the same NaN date,
+// so under SWIFT_DETERMINISTIC_HASHING their hashes agree -- measured
+// 2026-09-22, rows 4 and 5 of Date[WithTimeIntervalSinceNow]. Those rows
+// hash a shared value and belong with the rows that do.
+func (g *Generator) hashRowIsProcessLocal(receiver ReceiverBinding, goArgs string) bool {
+	return g.receiverIsProcessLocal(receiver) && !nonFiniteGoArgs(goArgs)
+}
+
 // staticPropertyIsUndifferentiated reports whether the row reading property
 // off the static member name of receiver compares two unshared inputs.
 func staticPropertyIsUndifferentiated(receiver, name, property string) bool {

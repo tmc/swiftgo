@@ -428,16 +428,17 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					continue
 				}
 				if method.HashInto {
-					target := &hashCases
-					if g.receiverIsProcessLocal(receiver) {
-						target = &nondetHashCases
-					}
 					for row := 0; row < g.receiverSampleRows(receiver); row++ {
 						swiftArgs := g.receiverSwiftArgs(receiver, row)
+						goArgs := g.receiverGoArgs(receiver, method, row)
+						target := &hashCases
+						if g.hashRowIsProcessLocal(receiver, goArgs) {
+							target = &nondetHashCases
+						}
 						fmt.Fprintf(target, "\t\t{\n")
 						fmt.Fprintf(target, "\t\t\tName: %q,\n", fmt.Sprintf("%s/%d", receiver.caseName("hash(into:)"), row))
 						fmt.Fprintf(target, "\t\t\tSwift: %q,\n", hashIntoSwiftValueExpr(receiver, g.receiverSwiftExpr(receiver, swiftArgs)))
-						fmt.Fprintf(target, "\t\t\tGo: func() string { return verify%s%s%s(%s) },\n", receiver.GoName, receiver.arm, method.GoName, g.receiverGoArgs(receiver, method, row))
+						fmt.Fprintf(target, "\t\t\tGo: func() string { return verify%s%s%s(%s) },\n", receiver.GoName, receiver.arm, method.GoName, goArgs)
 						fmt.Fprintf(target, "\t\t},\n")
 					}
 					continue
@@ -566,12 +567,12 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					// A arm built from the clock or from process
 					// randomness is a different value in each process, so
 					// its hash must differ however the Hasher was seeded.
-					target := &hashCases
-					if g.receiverIsProcessLocal(arm) {
-						target = &nondetHashCases
-					}
 					for row := 0; row < g.receiverSampleRows(arm); row++ {
 						args := g.receiverPropertyGoArgs(arm, row)
+						target := &hashCases
+						if g.hashRowIsProcessLocal(arm, args) {
+							target = &nondetHashCases
+						}
 						recv := g.receiverSwiftExpr(arm, g.receiverSwiftArgs(arm, row))
 						swiftExpr := recv + "." + property.Name
 						if arm.differentialInitializer().Failable {

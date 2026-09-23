@@ -44556,6 +44556,16 @@ func TestHashIntoDifferential(t *testing.T) {
 			},
 		},
 		{
+			Name:  "Date[WithTimeIntervalSinceNow].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date(timeIntervalSinceNow: Double.infinity).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateWithTimeIntervalSinceNowHash(math.Inf(1)) },
+		},
+		{
+			Name:  "Date[WithTimeIntervalSinceNow].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); Date(timeIntervalSinceNow: Double.nan).hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyDateWithTimeIntervalSinceNowHash(math.Float64frombits(0x7ff8000000000000)) },
+		},
+		{
 			Name:  "Date[WithTimeIntervalSinceReferenceDate].hash(into:)/0",
 			Swift: "{ () -> Int in var hasher = Hasher(); Date(timeIntervalSinceReferenceDate: 1.25).hash(into: &hasher); return hasher.finalize() }()",
 			Go:    func() string { return verifyDateWithTimeIntervalSinceReferenceDateHash(1.25) },
@@ -44596,6 +44606,10 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Date[WithTimeIntervalSince1970].hashValue/4", Swift: "Date(timeIntervalSince1970: Double.infinity).hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSince1970HashValue(math.Inf(1))) }},
 		{Name: "Date[WithTimeIntervalSince1970].hashValue/5", Swift: "Date(timeIntervalSince1970: Double.nan).hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSince1970HashValue(math.Float64frombits(0x7ff8000000000000)))
+		}},
+		{Name: "Date[WithTimeIntervalSinceNow].hashValue/4", Swift: "Date(timeIntervalSinceNow: Double.infinity).hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowHashValue(math.Inf(1))) }},
+		{Name: "Date[WithTimeIntervalSinceNow].hashValue/5", Swift: "Date(timeIntervalSinceNow: Double.nan).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowHashValue(math.Float64frombits(0x7ff8000000000000)))
 		}},
 		{Name: "Date[WithTimeIntervalSinceReferenceDate].hashValue/0", Swift: "Date(timeIntervalSinceReferenceDate: 1.25).hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceReferenceDateHashValue(1.25)) }},
 		{Name: "Date[WithTimeIntervalSinceReferenceDate].hashValue/1", Swift: "Date(timeIntervalSinceReferenceDate: -2.5).hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceReferenceDateHashValue(-2.5)) }},
@@ -46386,16 +46400,6 @@ func TestHashIntoDifferential(t *testing.T) {
 			Swift: "{ () -> Int in var hasher = Hasher(); Date(timeIntervalSinceNow: -0.0).hash(into: &hasher); return hasher.finalize() }()",
 			Go:    func() string { return verifyDateWithTimeIntervalSinceNowHash(math.Copysign(0, -1)) },
 		},
-		{
-			Name:  "Date[WithTimeIntervalSinceNow].hash(into:)/4",
-			Swift: "{ () -> Int in var hasher = Hasher(); Date(timeIntervalSinceNow: Double.infinity).hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyDateWithTimeIntervalSinceNowHash(math.Inf(1)) },
-		},
-		{
-			Name:  "Date[WithTimeIntervalSinceNow].hash(into:)/5",
-			Swift: "{ () -> Int in var hasher = Hasher(); Date(timeIntervalSinceNow: Double.nan).hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyDateWithTimeIntervalSinceNowHash(math.Float64frombits(0x7ff8000000000000)) },
-		},
 		{Name: "Date.hashValue/0", Swift: "Date().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateHashValue()) }},
 		{Name: "Date.hashValue/1", Swift: "Date().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateHashValue()) }},
 		{Name: "Date.hashValue/2", Swift: "Date().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateHashValue()) }},
@@ -46407,10 +46411,6 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "Date[WithTimeIntervalSinceNow].hashValue/2", Swift: "Date(timeIntervalSinceNow: 0.0).hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowHashValue(0.0)) }},
 		{Name: "Date[WithTimeIntervalSinceNow].hashValue/3", Swift: "Date(timeIntervalSinceNow: -0.0).hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowHashValue(math.Copysign(0, -1)))
-		}},
-		{Name: "Date[WithTimeIntervalSinceNow].hashValue/4", Swift: "Date(timeIntervalSinceNow: Double.infinity).hashValue", Go: func() string { return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowHashValue(math.Inf(1))) }},
-		{Name: "Date[WithTimeIntervalSinceNow].hashValue/5", Swift: "Date(timeIntervalSinceNow: Double.nan).hashValue", Go: func() string {
-			return fmt.Sprint(swiftVerifyDateWithTimeIntervalSinceNowHashValue(math.Float64frombits(0x7ff8000000000000)))
 		}},
 		{
 			Name:  "DateInterval.hash(into:)/0",
