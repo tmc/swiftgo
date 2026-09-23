@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -162,6 +163,11 @@ func foundationSDKVersion() string {
 // the field the resolver writes, not on the composed refusal sentence. A
 // predicate keyed to a refusal string breaks silently the next time someone
 // rewords one, and several already have been.
+// dlsymHandle matches the library handle a failed probe prints. The handle
+// is a runtime address that nothing holds fixed across boots or hosts, so a
+// pinned reason carrying it would pin one machine's address space.
+var dlsymHandle = regexp.MustCompile(`dlsym\(0x[0-9a-f]+,`)
+
 var extensionShapeClauses = map[string]bool{
 	"nested extension":                         true,
 	"extension has conformance":                true,
@@ -284,7 +290,7 @@ func TestURLFamilyCensus(t *testing.T) {
 	for _, r := range cres.Refused {
 		id := declIdentity(&cf.Decls[r.Index])
 		if _, ok := got.ExtensionShape[id]; ok {
-			got.ExtensionShape[id] = r.Reason
+			got.ExtensionShape[id] = dlsymHandle.ReplaceAllString(r.Reason, "dlsym(HANDLE,")
 		}
 	}
 	binds := 0
