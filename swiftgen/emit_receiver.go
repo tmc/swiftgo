@@ -469,7 +469,9 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 // emitConsumed marks the consumed arguments [emitReceiverArgs] copied as
 // taken by the callee. It is written directly after the Execute error check:
 // a plan that returned no error made the call, and the callee owns an @in
-// argument from its entry, whatever it answers.
+// argument from its entry, whatever it answers. That includes a throw, so the
+// mark precedes the x21 check (TestOwnedArgumentConsumedOnThrow,
+// TestConsumedMarkedBeforeThrowCheck).
 func emitConsumed(b *bytes.Buffer, consumed []string) {
 	for _, flag := range consumed {
 		fmt.Fprintf(b, "\t%s = true\n", flag)
