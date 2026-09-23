@@ -572,7 +572,14 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					}
 					for row := 0; row < g.receiverSampleRows(arm); row++ {
 						args := g.receiverPropertyGoArgs(arm, row)
-						fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", fmt.Sprintf("%s/%d", arm.caseName(property.Name), row), g.receiverSwiftExpr(arm, g.receiverSwiftArgs(arm, row))+"."+property.Name, arm.verifyPrefix(), property.GoName, args)
+						recv := g.receiverSwiftExpr(arm, g.receiverSwiftArgs(arm, row))
+						swiftExpr := recv + "." + property.Name
+						if arm.differentialInitializer().Failable {
+							// Optional's own hashValue is not the
+							// wrapped value's; see hashIntoSwiftValueExpr.
+							swiftExpr = "{ () -> String in guard let v = " + recv + " else { return \"nil\" }; return \"\\(v." + property.Name + ")\" }()"
+						}
+						fmt.Fprintf(target, "\t\t{ Name: %q, Swift: %q, Go: func() string { return fmt.Sprint(%s%s(%s)) } },\n", fmt.Sprintf("%s/%d", arm.caseName(property.Name), row), swiftExpr, arm.verifyPrefix(), property.GoName, args)
 					}
 					continue
 				}

@@ -178,7 +178,19 @@ func hashIntoSwiftExpr(receiver ReceiverBinding, swiftArgs string) string {
 	return hashIntoSwiftValueExpr(receiver, receiver.TypeName+"("+swiftArgs+")")
 }
 
+// A failable initializer's value is an Optional, and Optional is Hashable in
+// its own right: its hash(into:) feeds a discriminator before the wrapped
+// value, so it answers a different Int from the one the Go binding computes
+// on the unwrapped receiver, under every seed. The row unwraps first and
+// spells "nil" where there is no value, as the Go helper does.
 func hashIntoSwiftValueExpr(receiver ReceiverBinding, value string) string {
+	failable := receiver.differentialInitializer().Failable
+	if failable && receiver.InitThrows {
+		return "{ () -> String in do { guard let v = try " + value + " else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()"
+	}
+	if failable {
+		return "{ () -> String in guard let v = " + value + " else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()"
+	}
 	if receiver.InitThrows {
 		return "{ () -> String in do { var hasher = Hasher(); let v = try " + value + "; v.hash(into: &hasher); return \"ok:\\(hasher.finalize())\" } catch { return \"threw\" } }()"
 	}

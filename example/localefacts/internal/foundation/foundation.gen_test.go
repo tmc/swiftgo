@@ -45899,94 +45899,94 @@ func TestHashIntoDifferential(t *testing.T) {
 		},
 		{
 			Name:  "URL[WithString].hash(into:)/0",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringHash("https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag") },
 		},
 		{
 			Name:  "URL[WithString].hash(into:)/1",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"http://example.org/path\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"http://example.org/path\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringHash("http://example.org/path") },
 		},
 		{
 			Name:  "URL[WithString].hash(into:)/2",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"mailto:someone@example.com\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"mailto:someone@example.com\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringHash("mailto:someone@example.com") },
 		},
 		{
 			Name:  "URL[WithString].hash(into:)/3",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"/relative/reference\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"/relative/reference\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringHash("/relative/reference") },
 		},
 		{
 			Name:  "URL[WithStringEncodingInvalidCharacters].hash(into:)/0",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringEncodingInvalidCharactersHash("/tmp/swiftgo-v1", false) },
 		},
 		{
 			Name:  "URL[WithStringEncodingInvalidCharacters].hash(into:)/1",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLWithStringEncodingInvalidCharactersHash("/usr/share/a long component name/file.txt", true)
 			},
 		},
 		{
 			Name:  "URL[WithStringEncodingInvalidCharacters].hash(into:)/2",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"/private/var/tmp\", encodingInvalidCharacters: false).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"/private/var/tmp\", encodingInvalidCharacters: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringEncodingInvalidCharactersHash("/private/var/tmp", false) },
 		},
 		{
 			Name:  "URL[WithStringEncodingInvalidCharacters].hash(into:)/3",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringEncodingInvalidCharactersHash("/tmp/3/leaf.dat", true) },
 		},
 		{
 			Name:  "URL[WithStringEncodingInvalidCharacters].hash(into:)/4",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringEncodingInvalidCharactersHash("/tmp/swiftgo-v1", false) },
 		},
 		{
 			Name:  "URL[WithStringEncodingInvalidCharacters].hash(into:)/5",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLWithStringEncodingInvalidCharactersHash("/usr/share/a long component name/file.txt", true)
 			},
 		},
 		{
 			Name:  "URL[WithStringRelativeTo].hash(into:)/0",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLWithStringRelativeToHash("swiftgo-v1", sampleBaseURLWithStringRelativeTo())
 			},
 		},
 		{
 			Name:  "URL[WithStringRelativeTo].hash(into:)/1",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLWithStringRelativeToHash("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo())
 			},
 		},
 		{
 			Name:  "URL[WithStringRelativeTo].hash(into:)/2",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"private/var/tmp/\", relativeTo: nil).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"private/var/tmp/\", relativeTo: nil) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLWithStringRelativeToHash("private/var/tmp/", nil) },
 		},
 		{
 			Name:  "URL[WithStringRelativeTo].hash(into:)/3",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"3/leaf.dat\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"3/leaf.dat\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLWithStringRelativeToHash("3/leaf.dat", sampleBaseURLWithStringRelativeTo())
 			},
 		},
 		{
 			Name:  "URL[WithStringRelativeTo].hash(into:)/4",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLWithStringRelativeToHash("swiftgo-v1", sampleBaseURLWithStringRelativeTo())
 			},
 		},
 		{
 			Name:  "URL[WithStringRelativeTo].hash(into:)/5",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLWithStringRelativeToHash("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo())
 			},
@@ -46051,44 +46051,44 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "URL[WithFileURLWithPathRelativeTo].hashValue/5", Swift: "URL(fileURLWithPath: \"share/a long component name/file.txt\", relativeTo: URL(fileURLWithPath: \"/base/\", relativeTo: nil)).hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativeToHashValue("share/a long component name/file.txt", sampleBaseURLWithFileURLWithPathRelativeTo()))
 		}},
-		{Name: "URL[WithString].hashValue/0", Swift: "URL(string: \"https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag\").hashValue", Go: func() string {
+		{Name: "URL[WithString].hashValue/0", Swift: "{ () -> String in guard let v = URL(string: \"https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringHashValue("https://jane:s3cr3t@example.com:8443/a/b?q=1&r=2#frag"))
 		}},
-		{Name: "URL[WithString].hashValue/1", Swift: "URL(string: \"http://example.org/path\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringHashValue("http://example.org/path")) }},
-		{Name: "URL[WithString].hashValue/2", Swift: "URL(string: \"mailto:someone@example.com\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringHashValue("mailto:someone@example.com")) }},
-		{Name: "URL[WithString].hashValue/3", Swift: "URL(string: \"/relative/reference\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringHashValue("/relative/reference")) }},
-		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/0", Swift: "URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hashValue", Go: func() string {
+		{Name: "URL[WithString].hashValue/1", Swift: "{ () -> String in guard let v = URL(string: \"http://example.org/path\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringHashValue("http://example.org/path")) }},
+		{Name: "URL[WithString].hashValue/2", Swift: "{ () -> String in guard let v = URL(string: \"mailto:someone@example.com\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringHashValue("mailto:someone@example.com")) }},
+		{Name: "URL[WithString].hashValue/3", Swift: "{ () -> String in guard let v = URL(string: \"/relative/reference\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringHashValue("/relative/reference")) }},
+		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/0", Swift: "{ () -> String in guard let v = URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringEncodingInvalidCharactersHashValue("/tmp/swiftgo-v1", false))
 		}},
-		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/1", Swift: "URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hashValue", Go: func() string {
+		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/1", Swift: "{ () -> String in guard let v = URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringEncodingInvalidCharactersHashValue("/usr/share/a long component name/file.txt", true))
 		}},
-		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/2", Swift: "URL(string: \"/private/var/tmp\", encodingInvalidCharacters: false).hashValue", Go: func() string {
+		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/2", Swift: "{ () -> String in guard let v = URL(string: \"/private/var/tmp\", encodingInvalidCharacters: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringEncodingInvalidCharactersHashValue("/private/var/tmp", false))
 		}},
-		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/3", Swift: "URL(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true).hashValue", Go: func() string {
+		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/3", Swift: "{ () -> String in guard let v = URL(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringEncodingInvalidCharactersHashValue("/tmp/3/leaf.dat", true))
 		}},
-		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/4", Swift: "URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hashValue", Go: func() string {
+		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/4", Swift: "{ () -> String in guard let v = URL(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringEncodingInvalidCharactersHashValue("/tmp/swiftgo-v1", false))
 		}},
-		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/5", Swift: "URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hashValue", Go: func() string {
+		{Name: "URL[WithStringEncodingInvalidCharacters].hashValue/5", Swift: "{ () -> String in guard let v = URL(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringEncodingInvalidCharactersHashValue("/usr/share/a long component name/file.txt", true))
 		}},
-		{Name: "URL[WithStringRelativeTo].hashValue/0", Swift: "URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hashValue", Go: func() string {
+		{Name: "URL[WithStringRelativeTo].hashValue/0", Swift: "{ () -> String in guard let v = URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("swiftgo-v1", sampleBaseURLWithStringRelativeTo()))
 		}},
-		{Name: "URL[WithStringRelativeTo].hashValue/1", Swift: "URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hashValue", Go: func() string {
+		{Name: "URL[WithStringRelativeTo].hashValue/1", Swift: "{ () -> String in guard let v = URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo()))
 		}},
-		{Name: "URL[WithStringRelativeTo].hashValue/2", Swift: "URL(string: \"private/var/tmp/\", relativeTo: nil).hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("private/var/tmp/", nil)) }},
-		{Name: "URL[WithStringRelativeTo].hashValue/3", Swift: "URL(string: \"3/leaf.dat\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hashValue", Go: func() string {
+		{Name: "URL[WithStringRelativeTo].hashValue/2", Swift: "{ () -> String in guard let v = URL(string: \"private/var/tmp/\", relativeTo: nil) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("private/var/tmp/", nil)) }},
+		{Name: "URL[WithStringRelativeTo].hashValue/3", Swift: "{ () -> String in guard let v = URL(string: \"3/leaf.dat\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("3/leaf.dat", sampleBaseURLWithStringRelativeTo()))
 		}},
-		{Name: "URL[WithStringRelativeTo].hashValue/4", Swift: "URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hashValue", Go: func() string {
+		{Name: "URL[WithStringRelativeTo].hashValue/4", Swift: "{ () -> String in guard let v = URL(string: \"swiftgo-v1\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("swiftgo-v1", sampleBaseURLWithStringRelativeTo()))
 		}},
-		{Name: "URL[WithStringRelativeTo].hashValue/5", Swift: "URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)).hashValue", Go: func() string {
+		{Name: "URL[WithStringRelativeTo].hashValue/5", Swift: "{ () -> String in guard let v = URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo()))
 		}},
 		{
@@ -46123,72 +46123,72 @@ func TestHashIntoDifferential(t *testing.T) {
 		},
 		{
 			Name:  "URLComponents[WithString].hash(into:)/0",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLComponentsWithStringHash("/tmp/swiftgo-v1") },
 		},
 		{
 			Name:  "URLComponents[WithString].hash(into:)/1",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLComponentsWithStringHash("/usr/share/a long component name/file.txt") },
 		},
 		{
 			Name:  "URLComponents[WithString].hash(into:)/2",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/private/var/tmp\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLComponentsWithStringHash("/private/var/tmp") },
 		},
 		{
 			Name:  "URLComponents[WithString].hash(into:)/3",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/3/leaf.dat\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLComponentsWithStringHash("/tmp/3/leaf.dat") },
 		},
 		{
 			Name:  "URLComponents[WithString].hash(into:)/4",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLComponentsWithStringHash("/tmp/swiftgo-v1") },
 		},
 		{
 			Name:  "URLComponents[WithString].hash(into:)/5",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\") else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go:    func() string { return verifyURLComponentsWithStringHash("/usr/share/a long component name/file.txt") },
 		},
 		{
 			Name:  "URLComponents[WithStringEncodingInvalidCharacters].hash(into:)/0",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLComponentsWithStringEncodingInvalidCharactersHash("/tmp/swiftgo-v1", false)
 			},
 		},
 		{
 			Name:  "URLComponents[WithStringEncodingInvalidCharacters].hash(into:)/1",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLComponentsWithStringEncodingInvalidCharactersHash("/usr/share/a long component name/file.txt", true)
 			},
 		},
 		{
 			Name:  "URLComponents[WithStringEncodingInvalidCharacters].hash(into:)/2",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/private/var/tmp\", encodingInvalidCharacters: false).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/private/var/tmp\", encodingInvalidCharacters: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLComponentsWithStringEncodingInvalidCharactersHash("/private/var/tmp", false)
 			},
 		},
 		{
 			Name:  "URLComponents[WithStringEncodingInvalidCharacters].hash(into:)/3",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLComponentsWithStringEncodingInvalidCharactersHash("/tmp/3/leaf.dat", true)
 			},
 		},
 		{
 			Name:  "URLComponents[WithStringEncodingInvalidCharacters].hash(into:)/4",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLComponentsWithStringEncodingInvalidCharactersHash("/tmp/swiftgo-v1", false)
 			},
 		},
 		{
 			Name:  "URLComponents[WithStringEncodingInvalidCharacters].hash(into:)/5",
-			Swift: "{ () -> Int in var hasher = Hasher(); URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hash(into: &hasher); return hasher.finalize() }()",
+			Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
 				return verifyURLComponentsWithStringEncodingInvalidCharactersHash("/usr/share/a long component name/file.txt", true)
 			},
@@ -46199,32 +46199,32 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "URLComponents.hashValue/3", Swift: "URLComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHashValue()) }},
 		{Name: "URLComponents.hashValue/4", Swift: "URLComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHashValue()) }},
 		{Name: "URLComponents.hashValue/5", Swift: "URLComponents().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsHashValue()) }},
-		{Name: "URLComponents[WithString].hashValue/0", Swift: "URLComponents(string: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/tmp/swiftgo-v1")) }},
-		{Name: "URLComponents[WithString].hashValue/1", Swift: "URLComponents(string: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
+		{Name: "URLComponents[WithString].hashValue/0", Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/tmp/swiftgo-v1")) }},
+		{Name: "URLComponents[WithString].hashValue/1", Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/usr/share/a long component name/file.txt"))
 		}},
-		{Name: "URLComponents[WithString].hashValue/2", Swift: "URLComponents(string: \"/private/var/tmp\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/private/var/tmp")) }},
-		{Name: "URLComponents[WithString].hashValue/3", Swift: "URLComponents(string: \"/tmp/3/leaf.dat\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/tmp/3/leaf.dat")) }},
-		{Name: "URLComponents[WithString].hashValue/4", Swift: "URLComponents(string: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/tmp/swiftgo-v1")) }},
-		{Name: "URLComponents[WithString].hashValue/5", Swift: "URLComponents(string: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
+		{Name: "URLComponents[WithString].hashValue/2", Swift: "{ () -> String in guard let v = URLComponents(string: \"/private/var/tmp\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/private/var/tmp")) }},
+		{Name: "URLComponents[WithString].hashValue/3", Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/3/leaf.dat\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/tmp/3/leaf.dat")) }},
+		{Name: "URLComponents[WithString].hashValue/4", Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string { return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/tmp/swiftgo-v1")) }},
+		{Name: "URLComponents[WithString].hashValue/5", Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\") else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringHashValue("/usr/share/a long component name/file.txt"))
 		}},
-		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/0", Swift: "URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hashValue", Go: func() string {
+		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/0", Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringEncodingInvalidCharactersHashValue("/tmp/swiftgo-v1", false))
 		}},
-		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/1", Swift: "URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hashValue", Go: func() string {
+		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/1", Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringEncodingInvalidCharactersHashValue("/usr/share/a long component name/file.txt", true))
 		}},
-		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/2", Swift: "URLComponents(string: \"/private/var/tmp\", encodingInvalidCharacters: false).hashValue", Go: func() string {
+		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/2", Swift: "{ () -> String in guard let v = URLComponents(string: \"/private/var/tmp\", encodingInvalidCharacters: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringEncodingInvalidCharactersHashValue("/private/var/tmp", false))
 		}},
-		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/3", Swift: "URLComponents(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true).hashValue", Go: func() string {
+		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/3", Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/3/leaf.dat\", encodingInvalidCharacters: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringEncodingInvalidCharactersHashValue("/tmp/3/leaf.dat", true))
 		}},
-		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/4", Swift: "URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false).hashValue", Go: func() string {
+		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/4", Swift: "{ () -> String in guard let v = URLComponents(string: \"/tmp/swiftgo-v1\", encodingInvalidCharacters: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringEncodingInvalidCharactersHashValue("/tmp/swiftgo-v1", false))
 		}},
-		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/5", Swift: "URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true).hashValue", Go: func() string {
+		{Name: "URLComponents[WithStringEncodingInvalidCharacters].hashValue/5", Swift: "{ () -> String in guard let v = URLComponents(string: \"/usr/share/a long component name/file.txt\", encodingInvalidCharacters: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLComponentsWithStringEncodingInvalidCharactersHashValue("/usr/share/a long component name/file.txt", true))
 		}},
 		{
