@@ -5040,6 +5040,12 @@ func (lib *Handle) NewP256KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5054,6 +5060,7 @@ func (lib *Handle) NewP256KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -5168,6 +5175,12 @@ func (lib *Handle) NewP256KeyAgreementPublicKey(a0 string) (*P256KeyAgreementPub
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5182,6 +5195,7 @@ func (lib *Handle) NewP256KeyAgreementPublicKey(a0 string) (*P256KeyAgreementPub
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -5297,6 +5311,12 @@ func (lib *Handle) NewP256SigningPrivateKeyWithPemRepresentation(a0 string) (*P2
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5311,6 +5331,7 @@ func (lib *Handle) NewP256SigningPrivateKeyWithPemRepresentation(a0 string) (*P2
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -5425,6 +5446,12 @@ func (lib *Handle) NewP256SigningPublicKey(a0 string) (*P256SigningPublicKey, er
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5439,6 +5466,7 @@ func (lib *Handle) NewP256SigningPublicKey(a0 string) (*P256SigningPublicKey, er
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -5554,6 +5582,12 @@ func (lib *Handle) NewP384KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5568,6 +5602,7 @@ func (lib *Handle) NewP384KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -5682,6 +5717,12 @@ func (lib *Handle) NewP384KeyAgreementPublicKey(a0 string) (*P384KeyAgreementPub
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5696,6 +5737,7 @@ func (lib *Handle) NewP384KeyAgreementPublicKey(a0 string) (*P384KeyAgreementPub
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -5811,6 +5853,12 @@ func (lib *Handle) NewP384SigningPrivateKeyWithPemRepresentation(a0 string) (*P3
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5825,6 +5873,7 @@ func (lib *Handle) NewP384SigningPrivateKeyWithPemRepresentation(a0 string) (*P3
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -5939,6 +5988,12 @@ func (lib *Handle) NewP384SigningPublicKey(a0 string) (*P384SigningPublicKey, er
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -5953,6 +6008,7 @@ func (lib *Handle) NewP384SigningPublicKey(a0 string) (*P384SigningPublicKey, er
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -6068,6 +6124,12 @@ func (lib *Handle) NewP521KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -6082,6 +6144,7 @@ func (lib *Handle) NewP521KeyAgreementPrivateKeyWithPemRepresentation(a0 string)
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -6196,6 +6259,12 @@ func (lib *Handle) NewP521KeyAgreementPublicKey(a0 string) (*P521KeyAgreementPub
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -6210,6 +6279,7 @@ func (lib *Handle) NewP521KeyAgreementPublicKey(a0 string) (*P521KeyAgreementPub
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -6325,6 +6395,12 @@ func (lib *Handle) NewP521SigningPrivateKeyWithPemRepresentation(a0 string) (*P5
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -6339,6 +6415,7 @@ func (lib *Handle) NewP521SigningPrivateKeyWithPemRepresentation(a0 string) (*P5
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -6453,6 +6530,12 @@ func (lib *Handle) NewP521SigningPublicKey(a0 string) (*P521SigningPublicKey, er
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -6467,6 +6550,7 @@ func (lib *Handle) NewP521SigningPublicKey(a0 string) (*P521SigningPublicKey, er
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)

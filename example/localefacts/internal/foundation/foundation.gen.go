@@ -28396,6 +28396,12 @@ func (lib *Handle) NewLocale(a0 string) (*Locale, error) {
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -28410,6 +28416,7 @@ func (lib *Handle) NewLocale(a0 string) (*Locale, error) {
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &Locale{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -29503,6 +29510,12 @@ func (lib *Handle) NewLocaleCollationWithArg0(a0 string) (*LocaleCollation, erro
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -29517,6 +29530,7 @@ func (lib *Handle) NewLocaleCollationWithArg0(a0 string) (*LocaleCollation, erro
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleCollation{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -29534,6 +29548,12 @@ func (lib *Handle) NewLocaleCollationWithStringLiteral(a0 string) (*LocaleCollat
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -29548,6 +29568,7 @@ func (lib *Handle) NewLocaleCollationWithStringLiteral(a0 string) (*LocaleCollat
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleCollation{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -29667,6 +29688,12 @@ func (lib *Handle) NewLocaleCurrencyWithArg0(a0 string) (*LocaleCurrency, error)
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -29681,6 +29708,7 @@ func (lib *Handle) NewLocaleCurrencyWithArg0(a0 string) (*LocaleCurrency, error)
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleCurrency{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -29698,6 +29726,12 @@ func (lib *Handle) NewLocaleCurrencyWithStringLiteral(a0 string) (*LocaleCurrenc
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -29712,6 +29746,7 @@ func (lib *Handle) NewLocaleCurrencyWithStringLiteral(a0 string) (*LocaleCurrenc
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleCurrency{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -29831,6 +29866,12 @@ func (lib *Handle) NewLocaleLanguageCodeWithArg0(a0 string) (*LocaleLanguageCode
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -29845,6 +29886,7 @@ func (lib *Handle) NewLocaleLanguageCodeWithArg0(a0 string) (*LocaleLanguageCode
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleLanguageCode{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -29862,6 +29904,12 @@ func (lib *Handle) NewLocaleLanguageCodeWithStringLiteral(a0 string) (*LocaleLan
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -29876,6 +29924,7 @@ func (lib *Handle) NewLocaleLanguageCodeWithStringLiteral(a0 string) (*LocaleLan
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleLanguageCode{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -29995,6 +30044,12 @@ func (lib *Handle) NewLocaleMeasurementSystemWithArg0(a0 string) (*LocaleMeasure
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30009,6 +30064,7 @@ func (lib *Handle) NewLocaleMeasurementSystemWithArg0(a0 string) (*LocaleMeasure
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleMeasurementSystem{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30026,6 +30082,12 @@ func (lib *Handle) NewLocaleMeasurementSystemWithStringLiteral(a0 string) (*Loca
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30040,6 +30102,7 @@ func (lib *Handle) NewLocaleMeasurementSystemWithStringLiteral(a0 string) (*Loca
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleMeasurementSystem{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30159,6 +30222,12 @@ func (lib *Handle) NewLocaleNumberingSystemWithArg0(a0 string) (*LocaleNumbering
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30173,6 +30242,7 @@ func (lib *Handle) NewLocaleNumberingSystemWithArg0(a0 string) (*LocaleNumbering
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleNumberingSystem{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30190,6 +30260,12 @@ func (lib *Handle) NewLocaleNumberingSystemWithStringLiteral(a0 string) (*Locale
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30204,6 +30280,7 @@ func (lib *Handle) NewLocaleNumberingSystemWithStringLiteral(a0 string) (*Locale
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleNumberingSystem{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30323,6 +30400,12 @@ func (lib *Handle) NewLocaleRegionWithArg0(a0 string) (*LocaleRegion, error) {
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30337,6 +30420,7 @@ func (lib *Handle) NewLocaleRegionWithArg0(a0 string) (*LocaleRegion, error) {
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleRegion{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30354,6 +30438,12 @@ func (lib *Handle) NewLocaleRegionWithStringLiteral(a0 string) (*LocaleRegion, e
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30368,6 +30458,7 @@ func (lib *Handle) NewLocaleRegionWithStringLiteral(a0 string) (*LocaleRegion, e
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleRegion{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30487,6 +30578,12 @@ func (lib *Handle) NewLocaleScriptWithArg0(a0 string) (*LocaleScript, error) {
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30501,6 +30598,7 @@ func (lib *Handle) NewLocaleScriptWithArg0(a0 string) (*LocaleScript, error) {
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleScript{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30518,6 +30616,12 @@ func (lib *Handle) NewLocaleScriptWithStringLiteral(a0 string) (*LocaleScript, e
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30532,6 +30636,7 @@ func (lib *Handle) NewLocaleScriptWithStringLiteral(a0 string) (*LocaleScript, e
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleScript{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30651,6 +30756,12 @@ func (lib *Handle) NewLocaleSubdivisionWithArg0(a0 string) (*LocaleSubdivision, 
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30665,6 +30776,7 @@ func (lib *Handle) NewLocaleSubdivisionWithArg0(a0 string) (*LocaleSubdivision, 
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleSubdivision{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30682,6 +30794,12 @@ func (lib *Handle) NewLocaleSubdivisionWithStringLiteral(a0 string) (*LocaleSubd
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30696,6 +30814,7 @@ func (lib *Handle) NewLocaleSubdivisionWithStringLiteral(a0 string) (*LocaleSubd
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleSubdivision{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30815,6 +30934,12 @@ func (lib *Handle) NewLocaleVariantWithArg0(a0 string) (*LocaleVariant, error) {
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30829,6 +30954,7 @@ func (lib *Handle) NewLocaleVariantWithArg0(a0 string) (*LocaleVariant, error) {
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleVariant{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30846,6 +30972,12 @@ func (lib *Handle) NewLocaleVariantWithStringLiteral(a0 string) (*LocaleVariant,
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30860,6 +30992,7 @@ func (lib *Handle) NewLocaleVariantWithStringLiteral(a0 string) (*LocaleVariant,
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocaleVariant{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -30979,6 +31112,12 @@ func (lib *Handle) NewLocalizedStringResource(a0 string) (*LocalizedStringResour
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -30993,6 +31132,7 @@ func (lib *Handle) NewLocalizedStringResource(a0 string) (*LocalizedStringResour
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &LocalizedStringResource{lib: lib, gen: lib.gen, value: value}, nil
 }
@@ -31259,6 +31399,12 @@ func (lib *Handle) NewPersonNameComponentsWithArg0(a0 string) (*PersonNameCompon
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -31273,6 +31419,7 @@ func (lib *Handle) NewPersonNameComponentsWithArg0(a0 string) (*PersonNameCompon
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	if result.Err != 0 {
 		value.Discard()
 		thrown := swiftruntime.ExtractError(result.Err)
@@ -38259,6 +38406,12 @@ func (lib *Handle) NewURLTemplateVariableName(a0 string) (*URLTemplateVariableNa
 	if err != nil {
 		return nil, err
 	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
 	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
 	typ, err := lib.runtime.TypeFromPointer(meta.R1)
 	if err != nil {
@@ -38273,6 +38426,7 @@ func (lib *Handle) NewURLTemplateVariableName(a0 string) (*URLTemplateVariableNa
 		value.Discard()
 		return nil, err
 	}
+	consumed0 = true
 	value.SetInitialized()
 	return &URLTemplateVariableName{lib: lib, gen: lib.gen, value: value}, nil
 }

@@ -374,7 +374,8 @@ func emitVoidMethod(b *bytes.Buffer, receiver ReceiverBinding, method MethodBind
 // are the flags the caller sets once Execute has made the call, after which
 // that buffer is only discarded, because the callee has destroyed or moved
 // the value in it. Until then the deferred cleanup destroys the copy, so a
-// call that never happened neither leaks it nor strands its pin.
+// call that never happened neither leaks it nor strands its pin. A consumed
+// String or String? returns a flag on the same terms ([emitStringRelease]).
 //
 // Every other admission that reaches it -- receiverParamWhy's scalar list,
 // the func(string) callback, and an initializer's Optional<Self> -- names
@@ -429,15 +430,13 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 		case "string":
 			fmt.Fprintf(b, "\t%s, err := swiftstring.FromUTF8(%s)\n", stringVar(i), name)
 			fmt.Fprintf(b, "\tif err != nil { %s }\n", ret)
-			if i < len(callerDestroys) && callerDestroys[i] {
-				fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
-			}
+			consumed = append(consumed, emitStringRelease(b, i, callerDestroys)...)
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n",
 				stringVar(i), stringVar(i))
 		case "OptionalString":
 			fmt.Fprintf(b, "\tvar %s swiftstring.String\n", stringVar(i))
 			fmt.Fprintf(b, "\tif %s.Some {\n\t\tvar err error\n\t\t%s, err = swiftstring.FromUTF8(%s.Value)\n\t\tif err != nil { %s }\n\t}\n", name, stringVar(i), name, ret)
-			fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
+			consumed = append(consumed, emitStringRelease(b, i, callerDestroys)...)
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Arg{Lo: uintptr(%s.CountAndFlags), Hi: %s.Object, Kind: swiftcall.KindInt})\n", stringVar(i), stringVar(i))
 
 		case "int", "int64", "uint8":
@@ -464,6 +463,25 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 		}
 	}
 	return consumed
+}
+
+// emitStringRelease writes the release owed on the String built for
+// parameter i and returns the flag, if any, the caller must set once Execute
+// has made the call. A borrowed String is the caller's for good and is
+// released on every exit. A consumed one is the callee's from the call on,
+// but only from the call on: every exit before Execute -- a metadata or
+// buffer failure, or Execute refusing before it calls -- still holds the +1
+// FromUTF8 answered, and releases it here
+// (TestOwnedStringReleasedBeforeCall).
+func emitStringRelease(b *bytes.Buffer, i int, callerDestroys []bool) []string {
+	if i < len(callerDestroys) && callerDestroys[i] {
+		fmt.Fprintf(b, "\tdefer func() { _ = %s.Release() }()\n", stringVar(i))
+		return nil
+	}
+	flag := fmt.Sprintf("consumed%d", i)
+	fmt.Fprintf(b, "\t%s := false\n", flag)
+	fmt.Fprintf(b, "\tdefer func() {\n\t\tif !%s {\n\t\t\t_ = %s.Release()\n\t\t}\n\t}()\n", flag, stringVar(i))
+	return []string{flag}
 }
 
 // emitConsumed marks the consumed arguments [emitReceiverArgs] copied as

@@ -63,7 +63,7 @@ func TestConsumedMarkedBeforeThrowCheck(t *testing.T) {
 			if execute < 0 || failed < 0 {
 				t.Fatalf("NewStyle has no StyleInit call followed by its error check:\n%s", b.String())
 			}
-			for _, flag := range []string{"consumed0", "consumed2"} {
+			for _, flag := range []string{"consumed0", "consumed1", "consumed2"} {
 				at, ok := marked[flag]
 				if !ok {
 					t.Errorf("NewStyle never marks %s taken", flag)
@@ -78,9 +78,6 @@ func TestConsumedMarkedBeforeThrowCheck(t *testing.T) {
 				if test.throws && at > thrown {
 					t.Errorf("NewStyle marks %s at statement %d, after the throw check at %d: a thrown call's copy is destroyed twice", flag, at, thrown)
 				}
-			}
-			if _, ok := marked["consumed1"]; ok {
-				t.Errorf("NewStyle marks consumed1, but a string argument has no copy to mark")
 			}
 			if test.throws && thrown < 0 {
 				t.Fatalf("throwing NewStyle has no .Err check:\n%s", b.String())

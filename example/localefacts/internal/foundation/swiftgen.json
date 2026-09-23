@@ -46,7 +46,7 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "a73dcb88da3c910e55585483fdc8c1c45a61f21ab0964662dde8cb54d4f67be3"
+			"sha256": "3ce489fd84b4b27a7ad4a00f921ff49426314081292380993967af10fc10a03d"
 		},
 		{
 			"name": "foundation.gen_test.go",
