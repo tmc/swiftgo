@@ -20,6 +20,18 @@ import (
 // the table is measurement for roadmap selection, not an admission policy.
 // Caller attribution uses the generated function return types, rather than
 // guessing constructor names.
+//
+// A member counts as compared for the receiver whose value the differential
+// actually calls it on: a builder chain such as
+// NewURLParseStrategy().Scheme(...) credits Scheme to URLParseStrategy, and a
+// value handed back through a helper's func-typed parameter is typed by that
+// parameter. Before this, members were credited by a New<Name> prefix on the
+// helper, which credited nothing to URLParseStrategy and credited
+// LocaleLanguage with LocaleLanguageCode's HashValue.
+//
+// A receiver that binds only Close is still allowed an empty population, but
+// only if some differential row builds one and closes it; otherwise it is a
+// lent argument no row varies, and the test fails.
 func TestFoundationReceiverCoverage(t *testing.T) {
 	const generated = "../example/localefacts/internal/foundation/foundation.gen.go"
 	const differential = "../example/localefacts/internal/foundation/foundation.gen_test.go"
@@ -33,9 +45,13 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 	var rows []row
 	var totalBound, totalCompared, totalGaps int
 	returnTypes := receiverCoverageReturnTypes(t, generated)
+	reached := receiverCoverageCompared(t, generated, differential)
 	for _, name := range names {
 		bound := receiverCoverageBound(t, generated, name)
-		compared := receiverCoverageCompared(t, differential, name)
+		compared := map[string]bool{}
+		for member := range reached[name] {
+			compared[member] = true
+		}
 		callers := map[string]bool{}
 		for _, root := range []string{".", "../example/localefacts/internal/foundation"} {
 			for member := range receiverCoverageRepoCalls(t, root, name, returnTypes) {
@@ -89,9 +105,16 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 		if r.bound == 0 {
 			// A value built only to be lent to a builder, such as
 			// URL.ParseStrategy's ComponentParseStrategy, binds Close
-			// and nothing else: there is no member to compare.
+			// and nothing else: there is no member to compare. What
+			// there is to check is that the differential builds one
+			// and hands it back -- a lent value no row reaches is an
+			// argument no row varies, and that is not an empty
+			// population but an untested one.
 			if receiverCoverageHasClose(t, generated, r.name) {
-				t.Logf("coverage receiver=%s binds only Close", r.name)
+				if !reached[r.name]["Close"] {
+					t.Fatalf("coverage receiver=%s binds only Close, and no differential row builds and closes one", r.name)
+				}
+				t.Logf("coverage receiver=%s binds only Close; the differential builds and closes it", r.name)
 				continue
 			}
 			t.Fatalf("coverage receiver=%s has empty bound population", r.name)
@@ -116,6 +139,75 @@ func TestFoundationReceiverCoverage(t *testing.T) {
 		}
 	}
 	t.Logf("coverage table: receivers=%d bound=%d compared=%d uncovered=%d zero-compared=%d", len(rows), totalBound, totalCompared, totalGaps, zeroCompared)
+}
+
+// TestReceiverCoverageAttribution pins the typing rule the coverage table
+// rests on. A URL.ParseStrategy is reachable only as the result of a builder
+// called on another one, so a rule that types values by constructor name
+// counted it compared=0. The same rule credited LocaleLanguage with the
+// members of LocaleLanguageCode, because one name is a prefix of the other.
+func TestReceiverCoverageAttribution(t *testing.T) {
+	const generated = `package p
+type Handle struct{}
+type Strategy struct{}
+type Component struct{}
+type LocaleLanguage struct{}
+type LocaleLanguageCode struct{}
+func (lib *Handle) NewStrategy() (*Strategy, error)
+func (lib *Handle) NewComponent() (*Component, error)
+func (lib *Handle) NewLocaleLanguageCode() (*LocaleLanguageCode, error)
+func (v *Strategy) Scheme(c *Component) (*Strategy, error)
+func (v *Strategy) Parse(s string) (string, error)
+func (v *Strategy) Format() (string, error)
+func (v *Strategy) Inner() (string, error)
+func (v *Component) Close() error
+func (v *Component) Reset() error
+func (v *LocaleLanguageCode) HashValue() (int, error)
+func (v *LocaleLanguage) HashValue() (int, error)
+`
+	const differential = `package p
+func chain() {
+	base, _ := lib.NewStrategy()
+	c, _ := lib.NewComponent()
+	defer c.Close()
+	v, _ := base.Scheme(c)
+	v.Parse("chain")
+}
+func param(build func() (*Strategy, error)) {
+	v, _ := build()
+	v.Format()
+}
+func prefix() {
+	v, _ := lib.NewLocaleLanguageCode()
+	v.HashValue()
+}
+func shadow() {
+	v, _ := lib.NewComponent()
+	func() {
+		v, _ := lib.NewStrategy()
+		v.Inner()
+	}()
+	v.Reset()
+}
+`
+	sigs := receiverCoverageSignatures(receiverCoverageParse(t, "generated.go", []byte(generated)))
+	got := receiverCoverageAST(receiverCoverageParse(t, "differential_test.go", []byte(differential)), sigs)
+	want := map[string][]string{
+		"Handle":             {"NewComponent", "NewLocaleLanguageCode", "NewStrategy"},
+		"Strategy":           {"Format", "Inner", "Parse", "Scheme"},
+		"Component":          {"Close", "Reset"},
+		"LocaleLanguageCode": {"HashValue"},
+	}
+	for _, name := range []string{"Handle", "Strategy", "Component", "LocaleLanguage", "LocaleLanguageCode"} {
+		var members []string
+		for m := range got[name] {
+			members = append(members, m)
+		}
+		sort.Strings(members)
+		if strings.Join(members, ",") != strings.Join(want[name], ",") {
+			t.Errorf("%s compared %v, want %v", name, members, want[name])
+		}
+	}
 }
 
 func receiverCoverageNames(t *testing.T, path string) []string {
@@ -187,69 +279,175 @@ func receiverCoverageHasClose(t *testing.T, path, name string) bool {
 	return false
 }
 
-func receiverCoverageCompared(t *testing.T, path, name string) map[string]bool {
+// receiverCoverageCompared answers, per receiver type, the members the
+// differential calls on a value of that type. A value is typed by where it
+// came from, not by what it is named: a Handle constructor, a method of
+// another typed value -- the builder chain base.Scheme(option) that is the
+// only way a URL.ParseStrategy is reached -- or a parameter, including a
+// func parameter that answers one. Each function literal is its own scope,
+// because the differential reuses v and u for different types row by row.
+func receiverCoverageCompared(t *testing.T, generated, differential string) map[string]map[string]bool {
 	t.Helper()
-	return receiverCoverageAST(t, receiverCoverageParse(t, path, nil), name)
+	sigs := receiverCoverageSignatures(receiverCoverageParse(t, generated, nil))
+	file := receiverCoverageParse(t, differential, nil)
+	for k, v := range receiverCoverageSignatures(file) {
+		if _, ok := sigs[k]; !ok {
+			sigs[k] = v
+		}
+	}
+	return receiverCoverageAST(file, sigs)
 }
 
-func receiverCoverageAST(t *testing.T, file *ast.File, name string) map[string]bool {
-	t.Helper()
-	out := map[string]bool{}
+// receiverCoverageSignatures maps "Recv.Method", or ".Func" for a function,
+// to the receiver type named by its first *T result.
+func receiverCoverageSignatures(file *ast.File) map[string]string {
+	out := map[string]string{}
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Body == nil {
+		if !ok || fn.Type.Results == nil {
 			continue
 		}
-		locals := map[string]bool{}
-		ast.Inspect(fn.Body, func(n ast.Node) bool {
-			a, ok := n.(*ast.AssignStmt)
-			if !ok || len(a.Rhs) == 0 {
-				return true
+		result := ""
+		for _, field := range fn.Type.Results.List {
+			if name := receiverCoveragePointee(field.Type); name != "" {
+				result = name
+				break
 			}
-			call, ok := a.Rhs[0].(*ast.CallExpr)
-			if !ok {
-				return true
-			}
-			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok || !receiverCoverageConstructor(name, sel.Sel.Name) {
-				return true
-			}
-			if id, ok := a.Lhs[0].(*ast.Ident); ok {
-				locals[id.Name] = true
-			}
-			return true
-		})
-		ast.Inspect(fn.Body, func(n ast.Node) bool {
-			call, ok := n.(*ast.CallExpr)
-			if !ok {
-				return true
-			}
-			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok {
-				return true
-			}
-			id, ok := sel.X.(*ast.Ident)
-			if ok && locals[id.Name] {
-				out[sel.Sel.Name] = true
-			}
-			return true
-		})
+		}
+		if result == "" {
+			continue
+		}
+		recv := ""
+		if fn.Recv != nil && len(fn.Recv.List) == 1 {
+			recv = receiverCoveragePointee(fn.Recv.List[0].Type)
+		}
+		out[recv+"."+fn.Name.Name] = result
 	}
 	return out
 }
 
-func receiverCoverageConstructor(name, selector string) bool {
-	if !strings.HasPrefix(selector, "New"+name) {
-		return false
+// receiverCoveragePointee answers T for *T and "" for anything else.
+func receiverCoveragePointee(e ast.Expr) string {
+	star, ok := e.(*ast.StarExpr)
+	if !ok {
+		return ""
 	}
-	if name == "URL" {
-		for _, other := range []string{"Components", "Query", "Resource"} {
-			if strings.HasPrefix(selector, "NewURL"+other) {
-				return false
+	if id, ok := star.X.(*ast.Ident); ok {
+		return id.Name
+	}
+	return ""
+}
+
+// receiverCoverageAST attributes every x.M(...) call in file to the type of
+// x. A func-typed binding is recorded as "func:T", so calling it answers T.
+func receiverCoverageAST(file *ast.File, sigs map[string]string) map[string]map[string]bool {
+	out := map[string]map[string]bool{}
+	typeOf := func(env map[string]string, call *ast.CallExpr) string {
+		switch fun := call.Fun.(type) {
+		case *ast.SelectorExpr:
+			if x, ok := fun.X.(*ast.Ident); ok {
+				if recv := env[x.Name]; recv != "" && !strings.HasPrefix(recv, "func:") {
+					return sigs[recv+"."+fun.Sel.Name]
+				}
+			}
+		case *ast.Ident:
+			if bound := env[fun.Name]; strings.HasPrefix(bound, "func:") {
+				return strings.TrimPrefix(bound, "func:")
+			}
+			return sigs["."+fun.Name]
+		}
+		return ""
+	}
+	bind := func(env map[string]string, names []*ast.Ident, typ ast.Expr) {
+		kind := receiverCoveragePointee(typ)
+		if ft, ok := typ.(*ast.FuncType); ok && ft.Results != nil && len(ft.Results.List) > 0 {
+			if r := receiverCoveragePointee(ft.Results.List[0].Type); r != "" {
+				kind = "func:" + r
+			}
+		}
+		for _, n := range names {
+			if kind == "" {
+				delete(env, n.Name)
+			} else {
+				env[n.Name] = kind
 			}
 		}
 	}
-	return true
+	var scope func(ftype *ast.FuncType, body *ast.BlockStmt, outer map[string]string)
+	scope = func(ftype *ast.FuncType, body *ast.BlockStmt, outer map[string]string) {
+		env := map[string]string{}
+		for k, v := range outer {
+			env[k] = v
+		}
+		if ftype != nil && ftype.Params != nil {
+			for _, field := range ftype.Params.List {
+				bind(env, field.Names, field.Type)
+			}
+		}
+		var visit func(n ast.Node) bool
+		visit = func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.FuncLit:
+				scope(n.Type, n.Body, env)
+				return false
+			case *ast.ValueSpec:
+				if n.Type != nil {
+					bind(env, n.Names, n.Type)
+				}
+			case *ast.AssignStmt:
+				if len(n.Rhs) != 1 || len(n.Lhs) == 0 {
+					return true
+				}
+				id, ok := n.Lhs[0].(*ast.Ident)
+				if !ok || id.Name == "_" {
+					return true
+				}
+				kind := ""
+				switch rhs := n.Rhs[0].(type) {
+				case *ast.CallExpr:
+					kind = typeOf(env, rhs)
+				case *ast.Ident:
+					kind = env[rhs.Name]
+				}
+				// The right side is attributed under the bindings it
+				// was written against, before v, err := v.M() rebinds v.
+				ast.Inspect(n.Rhs[0], visit)
+				if kind != "" {
+					env[id.Name] = kind
+				} else if n.Tok == token.DEFINE {
+					delete(env, id.Name)
+				}
+				return false
+			case *ast.CallExpr:
+				sel, ok := n.Fun.(*ast.SelectorExpr)
+				if !ok {
+					return true
+				}
+				x, ok := sel.X.(*ast.Ident)
+				if !ok {
+					return true
+				}
+				recv := env[x.Name]
+				if recv == "" || strings.HasPrefix(recv, "func:") {
+					return true
+				}
+				if out[recv] == nil {
+					out[recv] = map[string]bool{}
+				}
+				out[recv][sel.Sel.Name] = true
+			}
+			return true
+		}
+		ast.Inspect(body, visit)
+	}
+	// lib is the package's handle, declared once at file scope.
+	global := map[string]string{"lib": "Handle"}
+	for _, decl := range file.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Body != nil {
+			scope(fn.Type, fn.Body, global)
+		}
+	}
+	return out
 }
 
 func receiverCoverageRepoCalls(t *testing.T, root, name string, returnTypes map[string]string) map[string]bool {
