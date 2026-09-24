@@ -17,6 +17,7 @@ func (g *Generator) Generate() (*Result, error) {
 	g.valueChainStructParams = nil
 	g.optionFactories = nil
 	g.dataBinding, g.dataBindingDone = nil, false
+	g.selectedReceivers = nil
 	if g.Module == "" {
 		return nil, fmt.Errorf("generate: no module")
 	}
@@ -82,6 +83,11 @@ func (g *Generator) Generate() (*Result, error) {
 				res.Accepted = append(res.Accepted, acceptedDeclaration(i, &g.Decls[i], receiverDeclSymbols(p.binding, &g.Decls[i])...))
 			}
 		}
+		g.selectedReceivers = receivers
+		// The groups that built no receiver describe owned values, which
+		// a selection still emits where a call hands one back. They are
+		// recorded by the full pass; its receivers are not this package's.
+		g.allReceiverBindings()
 	} else {
 		receivers, naming = g.receiverBindings()
 	}

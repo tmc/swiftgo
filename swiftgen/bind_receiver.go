@@ -118,12 +118,28 @@ func (g *Generator) extensionManglingModuleOf(d *swiftinterface.Decl) string {
 	return g.Module
 }
 
-// receiverBindings builds every receiver wrapper this module supports, and
+// receiverBindings reports the receiver wrappers the generated package
+// declares, and which member declarations no Go name could be found for.
+//
+// Under a [Selection] the package carries the selected receivers and no
+// others, so the answer is those: every caller is asking which wrapper the
+// package it is binding into will have, and a static method, operator or
+// bookmark call admitted against a wrapper the selection left out names a
+// type the package does not declare.
+func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.Decl]string) {
+	if g.Selection != nil {
+		return g.selectedReceivers, nil
+	}
+	return g.allReceiverBindings()
+}
+
+// allReceiverBindings builds every receiver wrapper this module supports, and
 // reports which member declarations no Go name could be found for. The two
 // come out of one pass because they are one decision: a member the naming
 // scheme could not separate from another is a member the wrapper does not
-// carry, and the refusal has to say so by name.
-func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.Decl]string) {
+// carry, and the refusal has to say so by name. It also records the groups
+// that formed and built no receiver, which the owned-value path reads.
+func (g *Generator) allReceiverBindings() ([]ReceiverBinding, map[*swiftinterface.Decl]string) {
 	groups := make(map[string]*receiverGroup)
 	naming := make(map[*swiftinterface.Decl]string)
 	nominalModules := g.nominalManglingModules()

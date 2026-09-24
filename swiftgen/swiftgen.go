@@ -241,6 +241,10 @@ type Generator struct {
 	// "asked, and the answer was no".
 	dataBinding     *ReceiverBinding
 	dataBindingDone bool
+	// selectedReceivers are the receiver wrappers a [Selection] planned,
+	// which are the only wrappers its package declares. Generate sets it
+	// before any binding is admitted; receiverBindings answers it.
+	selectedReceivers []ReceiverBinding
 	// valueChainStructParams is [Generator.valueChainStructParam]'s answer
 	// per nominal, the empty string for a refusal, computed on first use.
 	valueChainStructParams map[string]string

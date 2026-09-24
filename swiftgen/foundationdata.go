@@ -112,7 +112,14 @@ func (g *Generator) foundationDataBinding() (ReceiverBinding, bool) {
 // cachedFoundationDataBinding is [Generator.foundationDataBinding] asked at
 // most once per generation. The walk is over every declaration, and the
 // result-direction admission asks about it once per candidate property.
+//
+// A [Selection] never emits the Data wrapper: receiverBindings appends it
+// only on the unselected path. So under one there is no Data for a bookmark
+// call or a Data-valued result to name, and the answer is no.
 func (g *Generator) cachedFoundationDataBinding() (ReceiverBinding, bool) {
+	if g.Selection != nil {
+		return ReceiverBinding{}, false
+	}
 	if !g.dataBindingDone {
 		g.dataBindingDone = true
 		if r, ok := g.foundationDataBinding(); ok {

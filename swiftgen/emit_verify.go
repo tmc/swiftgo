@@ -346,6 +346,11 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			// rows would be six copies of one comparison.
 			rows = 1
 		}
+		if bind.equalityReceiver != nil {
+			// Each operand is a row of the receiver's own samples, and a
+			// verify-sample table may carry fewer than sampleRows.
+			rows = min(rows, g.receiverSampleRows(*bind.equalityReceiver))
+		}
 		for row := 0; row < rows; row++ {
 			if len(bind.Substitution) > 0 {
 				swiftCall, goCall := substitutedCase(bind, row)
