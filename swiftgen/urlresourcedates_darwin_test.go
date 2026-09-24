@@ -148,6 +148,9 @@ func TestResourceDatesOwnership(t *testing.T) {
  // than the n/10 this gate used to allow. swiftgen.Footprint judges the
  // floor over eight windows instead: a leak is paid for by the cycles and
  // so cannot miss a window, while a chunk misses most of them.
+ // Footprint reports a floor in its own words; the mutation arms score a
+ // kill by the semantic-mismatch marker, so a new floor failure carries one.
+ footprintFailed:=t.Failed()
  balancedFloor,balancedWindows:=swiftgen.Footprint(t,n,cycle)
  v,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};defer v.Close()
  targets:=[]uintptr{lib.symURLResourceValuesCreationDateSetter,lib.symURLResourceValuesContentAccessDateSetter,lib.symURLResourceValuesContentModificationDateSetter}
@@ -161,6 +164,7 @@ func TestResourceDatesOwnership(t *testing.T) {
  leaks:=make([]*swiftruntime.ManagedValue,n);before:=live();for i:=range leaks {x,err:=lib.NewURLResourceValues();if err!=nil {t.Fatal(err)};fill(x);leaks[i]=x.value};leaked:=live()-before
  for _,value:=range leaks {if err:=value.Destroy();err!=nil {t.Fatal(err)}}
  if leaked<n/2 {t.Fatalf("invisible resource-owner leak control:%d",leaked)}
+ if !footprintFailed&&t.Failed() {t.Errorf("semantic mismatch: resource date ownership floor balanced=%d windows=%v rejected=%d windows=%v",balancedFloor,balancedWindows,rejectedFloor,rejectedWindows)}
  t.Logf("resource date ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked)
  t.Log("resource date ownership complete")
 }

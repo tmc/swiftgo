@@ -175,6 +175,9 @@ func TestURLQueryArrayOwnership(t *testing.T) {
  // than the n/10 this gate used to allow. swiftgen.Footprint judges the
  // floor over eight windows instead: a leak is paid for by the cycles and
  // so cannot miss a window, while a chunk misses most of them.
+ // Footprint reports a floor in its own words; the mutation arms score a
+ // kill by the semantic-mismatch marker, so a new floor failure carries one.
+ footprintFailed:=t.Failed()
  balancedFloor,balancedWindows:=swiftgen.Footprint(t,n,cycle)
  target:=lib.symURLComponentsQueryItemsSetter;lib.symURLComponentsQueryItemsSetter=0
  // The rejected path is measured the same way and for the same reason: a
@@ -186,6 +189,7 @@ func TestURLQueryArrayOwnership(t *testing.T) {
  leaks:=make([]swiftarray.Value,n);before:=live();for i:=range leaks {leaks[i],err=lib.makeQueryItems([]*URLQueryItem{item});if err!=nil {t.Fatal(err)}};leaked:=live()-before
  for _,array:=range leaks {if err:=array.Release();err!=nil {t.Fatal(err)}}
  if leaked<n/2 {t.Fatalf("invisible array leak control: %d",leaked)}
+ if !footprintFailed&&t.Failed() {t.Errorf("semantic mismatch: query array ownership floor balanced=%d windows=%v rejected=%d windows=%v",balancedFloor,balancedWindows,rejectedFloor,rejectedWindows)}
  t.Logf("query array ownership cycles=%d balanced_floor=%d balanced_windows=%v rejected_floor=%d rejected_windows=%v leaked=%d",n,balancedFloor,balancedWindows,rejectedFloor,rejectedWindows,leaked)
  t.Log("query array ownership complete")
 }
