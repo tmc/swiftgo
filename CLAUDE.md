@@ -138,8 +138,8 @@ the run that measured a claim, so the next reader re-runs instead of trusting.
 
 ## Levers already measured to be worth zero
 
-Both measured 2026-09-18, by lifting the gate and diffing accepted identities
-in both directions. Neither is a prediction.
+The first two measured 2026-09-18, all by lifting the gate and diffing
+accepted identities in both directions. None is a prediction.
 
 - **URL.FormatStyle / ParseStrategy**, sized at 17 rows off a reason string
   with zero rows: accepted 767 -> 767, gained `[]`, lost `[]`.
@@ -150,6 +150,24 @@ in both directions. Neither is a prediction.
   lines later in `Classify`, so acquiring the witness frees nothing. The
   second blockers are elsewhere: mutating-self, variadic-through-Array,
   "method of extension URL is ambiguous", and `T.ParseInput` lowering.
+- **The "unmeasured: String parameter" refusal in front of
+  `URL.ParseStrategy.init(scheme:user:password:host:port:path:query:fragment:)`**,
+  measured 2026-09-23. `unmeasuredStdlibType` scans identifiers, so
+  `ComponentParseStrategy<Swift.String>` reads as a String. Lifted for
+  `ComponentParseStrategy<` spellings in the parameter loop of `Classify`, and
+  Foundation regenerated from one scratch copy of HEAD, where the baseline was
+  byte-identical to the committed output. `conformance.json` accepted
+  805 -> 805, gained `[]`,
+  lost `[]`. One reason moved, and it was this row: `unmeasured: String
+  parameter` 13 -> 12, and `initializer is ambiguous or unsupported`
+  120 -> 121. So the lift was applied, and the lever is dead. The new label
+  is the constructor path's default (`receiverRefusalKind`, reached with
+  verdict `direct`). It names none of the three things measured behind it,
+  and all three are closed: `paramShapeOf` answers "has no measured Go
+  lowering" for all eight `ComponentParseStrategy<T>` parameters,
+  `receiverBound("URL.ParseStrategy")` is false because the type is an owned
+  value and not a receiver, and `receiverParamShapesOf` refuses. Admitting
+  the conformance does not change that answer.
 
 Neither result says the modern path API is unreachable. Each says the thing
 that was assumed to stand in front of it does not. Append to this list rather

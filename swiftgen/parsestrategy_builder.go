@@ -138,8 +138,10 @@ func (g *Generator) parseComponentKinds() (map[string]swiftmangle.Nominal, bool)
 // URL.ParseStrategy a receiver with a constructor rather than an owned value
 // reached through URL.FormatStyle, a second shape for the same type. Its
 // symbol mangles; the census reports it as "unmeasured: String parameter",
-// a first-reported reason that has not been lifted to see what stands
-// behind it. And the
+// and lifting that frees nothing: the eight ComponentParseStrategy<T>
+// parameters have no measured Go lowering, and URL.ParseStrategy has no
+// receiver wrapper (see "Levers already measured to be worth zero" in
+// CLAUDE.md). And the
 // members of ComponentParseStrategy itself (description, ==, hash(into:),
 // the Codable pair) are declared in the body of an enum that is itself
 // declared in an extension of URL.ParseStrategy, which the parser refuses
