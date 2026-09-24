@@ -132,10 +132,14 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 			pick: func(s string) bool {
 				return !strings.Contains(s, "variadic") && (strings.Contains(s, "Array") || strings.Contains(s, "array of"))
 			},
+			// The two DropInfo methods said "receiver method is ambiguous or
+			// unsupported" until the refusal path read the cause the receiver
+			// pass recorded: the group has no initializer to build its storage
+			// with. A relabel, 2 -> 2; no row changed state.
 			next: map[string]int{
-				"member of extension DropInfo; no receiver wrapper is built for that type": 2,
-				"receiver method is ambiguous or unsupported":                              2,
-				"unavailable: unavailable on macOS":                                        1,
+				"member of extension DropInfo; no receiver wrapper is built for that type":        2,
+				"receiver DropInfo has no initializer the wrapper can construct its storage with": 2,
+				"unavailable: unavailable on macOS":                                               1,
 				"parameter 0 has type \"[[Swift.String : Any]]\": array element [Swift.String : Any]: dictionary value Any: type \"Any\" is not one swifthashed can build":                1,
 				"result type \"[SwiftUI.FrameResizeDirection]\": array of SwiftUI.FrameResizeDirection has no measured element layout; Int, Int64, Double and Float are what is measured": 1,
 				"result type \"[SwiftUI.FrameResizePosition]\": array of SwiftUI.FrameResizePosition has no measured element layout; Int, Int64, Double and Float are what is measured":   1,
@@ -155,7 +159,10 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 			pick: func(s string) bool {
 				return !strings.Contains(s, "Array") && !strings.Contains(s, "array of") && strings.Contains(s, "String parameter")
 			},
-			next: map[string]int{"initializer is ambiguous or unsupported": 2, "unavailable: unavailable on macOS": 2},
+			// The TextEditor pair said "initializer is ambiguous or
+			// unsupported" until the refusal path read the parameter refusal
+			// the receiver pass recorded. A relabel, 2 -> 2.
+			next: map[string]int{`parameter 0 has type "SwiftUICore.Binding<Swift.String>": parameter type generic nominal`: 2, "unavailable: unavailable on macOS": 2},
 		},
 	}
 	for _, tt := range tests {

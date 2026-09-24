@@ -196,19 +196,37 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// ("receiver inout storage" 1 -> 40).
 		"inout parameter storage": 10,
 		"macOS unavailable":       203,
-		// 21 -> 20: the value chain admits a String parameter, so
-		// SwiftUI.TabViewCustomization.resetSectionOrder(for:) is no
-		// longer blocked on its mutating self storage; it binds.
-		"mutating self storage":             20,
+		// "mutating self storage" was 21 -> 20 when the value chain
+		// admitted a String parameter and
+		// SwiftUI.TabViewCustomization.resetSectionOrder(for:) bound.
+		// Its other 20 are relabelled below.
 		"nested extension":                  21,
 		"nested receiver kind":              8,
 		"non-final class metatype dispatch": 3,
-		"parameter type lowering":           64,
-		"protocol witness dispatch":         25,
-		"receiver inheritance":              3,
-		"receiver initializer selection":    158,
-		"receiver inout storage":            40,
-		"receiver method selection":         54,
+		// The refusal path reports the cause the receiver pass recorded
+		// instead of a default, and the three default families empty.
+		// Measured by dumping (identity, reason) at 1376d176 and after,
+		// accepted 437 -> 437 with no identity gained or lost:
+		//
+		//	receiver initializer selection -> parameter type lowering        45
+		//	receiver initializer selection -> receiver wraps no member      113
+		//	receiver method selection      -> parameter type lowering        27
+		//	receiver method selection      -> receiver storage construction  27
+		//	mutating self storage          -> mutating value result          10
+		//	mutating self storage          -> value chain lowering            6
+		//	mutating self storage          -> receiver storage construction   4
+		//
+		// 158 + 54 + 20 = 232 rows, all relabels. The three keys are
+		// dropped rather than pinned at 0 because the map records the
+		// families that fire.
+		"mutating value result":         10,
+		"parameter type lowering":       136,
+		"protocol witness dispatch":     25,
+		"receiver inheritance":          3,
+		"receiver inout storage":        40,
+		"receiver storage construction": 31,
+		"receiver wraps no member":      113,
+		"value chain lowering":          6,
 		// 38 -> 40: 2 SwiftUI failable inits on enum parents now visible.
 		"receiver parent kind": 40,
 		// K8 (docs/specs/owned-value-props-2026-09-03.md): 28 rows left
@@ -523,6 +541,22 @@ func swiftUIFirstBlockerFamily(reason string) (string, bool) {
 		return "nested receiver kind", true
 	case strings.HasPrefix(reason, "member of extension ") && strings.HasSuffix(reason, "; no receiver wrapper is built for that type"):
 		return "extension receiver wrapper", true
+	// The receiver pass's own causes, reported where "initializer is
+	// ambiguous or unsupported" and "receiver method is ambiguous or
+	// unsupported" used to stand. A group that could bind nothing builds
+	// no wrapper, and so has nothing to carry an initializer on.
+	case strings.HasPrefix(reason, "receiver ") && strings.HasSuffix(reason, " binds no member, so no wrapper is built"):
+		return "receiver wraps no member", true
+	case strings.HasPrefix(reason, "receiver ") && (strings.HasSuffix(reason, " has no initializer the wrapper can construct its storage with") ||
+		strings.HasSuffix(reason, " has no initializer whose parameters and symbol the wrapper can call")):
+		return "receiver storage construction", true
+	// Where the mutating-self verdict used to stand. The receiver pass
+	// binds a Void mutation of a value-chain type that carries the
+	// verdict, so what it recorded is the clause that refused the row.
+	case reason == "mutating method that answers a value; only a Void mutation is measured":
+		return "mutating value result", true
+	case strings.HasPrefix(reason, "value chain: "):
+		return "value chain lowering", true
 	case strings.HasPrefix(reason, "initializer of extension "):
 		return "extension initializer mangling", true
 	case strings.HasPrefix(reason, "unsupported-type: "):

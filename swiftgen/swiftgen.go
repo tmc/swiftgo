@@ -255,7 +255,11 @@ type Generator struct {
 	// unwrappedGroups holds every group that formed and built no
 	// receiver, init-less or not, so a refusal on a member of an owned
 	// value can say which of the two it is.
-	unwrappedGroups      map[string]*receiverGroup
+	unwrappedGroups map[string]*receiverGroup
+	// declined holds, per member a receiver group was offered and did not
+	// carry, the check that turned it down. receiverBindings fills it; the
+	// refusal path reads it where it would otherwise report a default.
+	declined             map[*swiftinterface.Decl]string
 	measureClassDispatch classDispatchSole
 	measureClassReceiver bool
 	// measureReceiverPropertyType lifts only receiverRefusalKind's

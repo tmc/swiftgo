@@ -204,9 +204,13 @@ func TestTopLevelCallableKindSoleCounterfactual(t *testing.T) {
 		// 273 until the main-pi-session merge named unavailable
 		// receiver members ahead of method selection: 115 of the
 		// 273 are out of reach at macOS 26.0.
-		"macOS unavailable":         114,
-		"receiver method selection": 158,
-		"receiver parent kind":      1,
+		"macOS unavailable": 114,
+		// "receiver method selection" 158 -> 0 when the refusal path
+		// began reporting the cause the receiver pass recorded: the kind
+		// lift makes each initializer a method named init, which Go
+		// cannot spell. The same 158 rows; a relabel.
+		"Go identifier spelling": 158,
+		"receiver parent kind":   1,
 		// "static member metatype" until the static surface
 		// (docs/specs/static-surface-by-metadata-2026-09-02.md): the one
 		// static member here is a class's, which the static-method

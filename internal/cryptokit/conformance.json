@@ -1012,9 +1012,9 @@
       "index": 30,
       "identity": "CryptoKit.KEM.EncapsulationResult.init(sharedSecret: CryptoKit.SymmetricKey, encapsulated: Foundation.Data)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"CryptoKit.SymmetricKey\": parameter type nominal CryptoKit.SymmetricKey",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"CryptoKit.SymmetricKey\": parameter type nominal CryptoKit.SymmetricKey",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -1151,9 +1151,9 @@
       "index": 49,
       "identity": "CryptoKit.HPKE.Ciphersuite.init(kem: CryptoKit.HPKE.KEM, kdf: CryptoKit.HPKE.KDF, aead: CryptoKit.HPKE.AEAD)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"CryptoKit.HPKE.KEM\": parameter type nominal CryptoKit.HPKE.KEM",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"CryptoKit.HPKE.KEM\": parameter type nominal CryptoKit.HPKE.KEM",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -1857,9 +1857,9 @@
       "index": 142,
       "identity": "CryptoKit.SymmetricKey.init(size: CryptoKit.SymmetricKeySize)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"CryptoKit.SymmetricKeySize\": parameter type nominal CryptoKit.SymmetricKeySize",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"CryptoKit.SymmetricKeySize\": parameter type nominal CryptoKit.SymmetricKeySize",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2052,9 +2052,9 @@
       "index": 162,
       "identity": "CryptoKit.AES.GCM.SealedBox.init(combined: Foundation.Data)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"Foundation.Data\": parameter type nominal Foundation.Data",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"Foundation.Data\": parameter type nominal Foundation.Data",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2403,9 +2403,9 @@
       "index": 211,
       "identity": "CryptoKit.Curve25519.KeyAgreement.PrivateKey.sharedSecretFromKeyAgreement:with=CryptoKit.Curve25519.KeyAgreement.PublicKey#false-\u003eCryptoKit.SharedSecret",
       "name": "sharedSecretFromKeyAgreement",
-      "reason": "receiver method is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"CryptoKit.Curve25519.KeyAgreement.PublicKey\": parameter type nominal CryptoKit.Curve25519.KeyAgreement.PublicKey",
       "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
+        "parameter 0 has type \"CryptoKit.Curve25519.KeyAgreement.PublicKey\": parameter type nominal CryptoKit.Curve25519.KeyAgreement.PublicKey",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2779,9 +2779,9 @@
       "index": 250,
       "identity": "CryptoKit.XWingMLKEM768X25519.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "receiver method is ambiguous or unsupported",
+      "reason": "receiver XWingMLKEM768X25519.PublicKey has no initializer the wrapper can construct its storage with",
       "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
+        "receiver XWingMLKEM768X25519.PublicKey has no initializer the wrapper can construct its storage with",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -2829,9 +2829,9 @@
       "index": 255,
       "identity": "CryptoKit.XWingMLKEM768X25519.PrivateKey.decapsulate:=Foundation.Data#false-\u003eCryptoKit.SymmetricKey",
       "name": "decapsulate",
-      "reason": "receiver method is ambiguous or unsupported",
+      "reason": "receiver XWingMLKEM768X25519.PrivateKey has no initializer the wrapper can construct its storage with",
       "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
+        "receiver XWingMLKEM768X25519.PrivateKey has no initializer the wrapper can construct its storage with",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3002,9 +3002,9 @@
       "index": 275,
       "identity": "CryptoKit.SecureEnclave.MLDSA65.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3081,9 +3081,9 @@
       "index": 283,
       "identity": "CryptoKit.SecureEnclave.MLDSA87.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3413,9 +3413,9 @@
       "index": 321,
       "identity": "CryptoKit.MLKEM768.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "receiver method is ambiguous or unsupported",
+      "reason": "receiver MLKEM768.PublicKey has no initializer the wrapper can construct its storage with",
       "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
+        "receiver MLKEM768.PublicKey has no initializer the wrapper can construct its storage with",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3531,9 +3531,9 @@
       "index": 335,
       "identity": "CryptoKit.MLKEM1024.PublicKey.encapsulate-\u003eCryptoKit.KEM.EncapsulationResult",
       "name": "encapsulate",
-      "reason": "receiver method is ambiguous or unsupported",
+      "reason": "receiver MLKEM1024.PublicKey has no initializer the wrapper can construct its storage with",
       "receiver_reasons": [
-        "receiver method is ambiguous or unsupported",
+        "receiver MLKEM1024.PublicKey has no initializer the wrapper can construct its storage with",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3620,9 +3620,9 @@
       "index": 346,
       "identity": "CryptoKit.AES.GCM.Nonce.init()",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "receiver AES.GCM.Nonce binds no member, so no wrapper is built",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "receiver AES.GCM.Nonce binds no member, so no wrapper is built",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3669,9 +3669,9 @@
       "index": 351,
       "identity": "CryptoKit.ChaChaPoly.Nonce.init()",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "receiver ChaChaPoly.Nonce binds no member, so no wrapper is built",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "receiver ChaChaPoly.Nonce binds no member, so no wrapper is built",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3983,9 +3983,9 @@
       "index": 410,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"Foundation.Data\": parameter type nominal Foundation.Data",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"Foundation.Data\": parameter type nominal Foundation.Data",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -3993,9 +3993,9 @@
       "index": 411,
       "identity": "CryptoKit.SecureEnclave.P256.Signing.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 1 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 1 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4043,9 +4043,9 @@
       "index": 416,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(dataRepresentation: Foundation.Data, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"Foundation.Data\": parameter type nominal Foundation.Data",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"Foundation.Data\": parameter type nominal Foundation.Data",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4053,9 +4053,9 @@
       "index": 417,
       "identity": "CryptoKit.SecureEnclave.P256.KeyAgreement.PrivateKey.init(compactRepresentable: Swift.Bool, accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 1 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 1 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4113,9 +4113,9 @@
       "index": 423,
       "identity": "CryptoKit.SecureEnclave.MLKEM768.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
         "receiver parent has inheritance or conformance"
       ]
     },
@@ -4193,9 +4193,9 @@
       "index": 431,
       "identity": "CryptoKit.SecureEnclave.MLKEM1024.PrivateKey.init(accessControl: Security.SecAccessControl, authenticationContext: LocalAuthentication.LAContext?)",
       "name": "(unnamed init)",
-      "reason": "initializer is ambiguous or unsupported",
+      "reason": "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
       "receiver_reasons": [
-        "initializer is ambiguous or unsupported",
+        "parameter 0 has type \"Security.SecAccessControl\": parameter type nominal Security.SecAccessControl",
         "receiver parent has inheritance or conformance"
       ]
     },

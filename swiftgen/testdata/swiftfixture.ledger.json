@@ -185,7 +185,7 @@
       "index": 30,
       "identity": "swiftfixture.DestroyTracker.init()",
       "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "reason": "receiver DestroyTracker binds no member, so no wrapper is built"
     },
     {
       "index": 31,
@@ -1281,25 +1281,25 @@
       "index": 232,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret2-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "method answers more than one result"
     },
     {
       "index": 233,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret3-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "method answers more than one result"
     },
     {
       "index": 234,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret4-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "method answers more than one result"
     },
     {
       "index": 235,
       "identity": "swiftfixture.SwiftwitnessyImpl.ret5-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "method answers more than one result"
     },
     {
       "index": 236,
@@ -1427,7 +1427,7 @@
       "index": 257,
       "identity": "swiftfixture.PackedSubword.init(a: Swift.Int8, b: Swift.Int16, c: Swift.Int32, d: Swift.Int)",
       "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "reason": "parameter 0 has type \"Swift.Int8\": narrow scalar parameter int8"
     },
     {
       "index": 258,
@@ -1657,13 +1657,13 @@
       "index": 300,
       "identity": "swiftfixture.G1mHolder.combine:=swiftfixture.G1mHolder#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "parameter 0 has type \"swiftfixture.G1mHolder\": parameter type nominal swiftfixture.G1mHolder"
     },
     {
       "index": 301,
       "identity": "swiftfixture.G1mHolder.scale:=swiftfixture.AccF2#false-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "receiver method is ambiguous or unsupported"
+      "reason": "parameter 0 has type \"swiftfixture.AccF2\": parameter type nominal swiftfixture.AccF2"
     },
     {
       "index": 302,
@@ -2287,7 +2287,7 @@
       "index": 416,
       "identity": "swiftfixture.T2axAnchor.init()",
       "verdict": "refused",
-      "reason": "initializer is ambiguous or unsupported"
+      "reason": "receiver T2axAnchor binds no member, so no wrapper is built"
     },
     {
       "index": 417,
@@ -3327,7 +3327,7 @@
       "index": 604,
       "identity": "swiftfixture.D1xStructImpl.exchange:=Swift.Int#true-\u003eSwift.Int",
       "verdict": "refused",
-      "reason": "mutating-self: mutating method; self is inout and its storage is unmeasured"
+      "reason": "mutating method that answers a value; only a Void mutation is measured"
     },
     {
       "index": 605,
@@ -4940,7 +4940,6 @@
     "generic-runtime: conformance requirement H : swiftfixture.T3xRooted; no witness table is acquired": 1,
     "generic-runtime: conformance requirement T : swiftfixture.CustomValueProtocol; no witness table is acquired": 1,
     "generic: generic signature": 3,
-    "initializer is ambiguous or unsupported": 3,
     "key-path: erased key path parameter; the root and value types are not in the type": 2,
     "key-path: key path parameter; the value is a runtime-built class instance no binding constructs": 5,
     "key-path: key path result; the value is a runtime-built class instance no binding constructs": 5,
@@ -4950,13 +4949,16 @@
     "metatype-self: static property of non-final class DestroyTracker; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured": 1,
     "metatype-self: static property of non-final class SwiftarrayxTracker; the self register is measured for a non-generic struct and for a non-generic final class, and an overridable type's static member is not measured": 1,
     "metatype-self: static property of protocol T2bxOrder; the self register is measured for a non-generic struct, a non-generic enum and a non-generic final class, and a protocol is none of them": 1,
-    "mutating-self: mutating method; self is inout and its storage is unmeasured": 3,
+    "method answers more than one result": 4,
+    "mutating method that answers a value; only a Void mutation is measured": 1,
+    "mutating-self: mutating method; self is inout and its storage is unmeasured": 2,
     "name is not spellable as a Go identifier": 3,
     "nested receiver SrxHost.Mode is not a resilient struct": 1,
     "non-final class function; metatype dispatch is unmeasured": 4,
     "not a function; only functions are bound": 106,
     "not a top-level function; an async member is bound by the member path when it is a static member of a struct or an instance member of a final class, and refused there otherwise, because a member reached through the dispatch thunk pair Tj and TjTu declares only the thunk's own frame": 1,
     "objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0": 1,
+    "parameter 0 has type \"Swift.Int8\": narrow scalar parameter int8": 1,
     "parameter 0 has type \"[Swift.Double : Swift.Int]\": dictionary key Swift.Double is not a measured key; Int and String are": 1,
     "parameter 0 has type \"any Swift.Error\": protocol Swift.Error is declared in module Swift, whose protocol declarations this interface does not print": 1,
     "parameter 0 has type \"any swiftfixture.T2axAssoc\": protocol swiftfixture.T2axAssoc has associated type Element; the container is the same size and nothing here derives the associated type, which needs the associated-type walk": 1,
@@ -4965,18 +4967,21 @@
     "parameter 0 has type \"any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue\": existential any swiftfixture.T2axOther \u0026 swiftfixture.T2axValue is a composition; it carries one witness table per protocol and the order they take in the container is unmeasured": 1,
     "parameter 0 has type \"any swiftfixture.T2axRefined\": protocol swiftfixture.T2axRefined refines swiftfixture.T2axValue; a refined protocol's own constraints are not read here, so neither the container's shape nor how many witness tables it carries is known": 1,
     "parameter 0 has type \"swiftfixture.AccClass\": type \"swiftfixture.AccClass\" has no measured Go lowering": 2,
+    "parameter 0 has type \"swiftfixture.AccF2\": parameter type nominal swiftfixture.AccF2": 1,
     "parameter 0 has type \"swiftfixture.AccF2?\": optional of swiftfixture.AccF2 has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured": 1,
     "parameter 0 has type \"swiftfixture.B3aEmpty\": enum B3aEmpty declares no case the interface printed": 1,
     "parameter 0 has type \"swiftfixture.B3aPayload\": enum B3aPayload case value(Swift.Int) carries a payload, whose layout is unmeasured": 1,
     "parameter 0 has type \"swiftfixture.B3aResilientChoice\": enum B3aResilientChoice is not frozen; its cases are not part of its ABI": 1,
     "parameter 0 has type \"swiftfixture.B3fList\": enum B3fList is indirect, so case node(Swift.Int, swiftfixture.B3fList) is boxed and the value is one refcounted word; the layout is measured but no owning representation is generated for it": 2,
     "parameter 0 has type \"swiftfixture.DestroyTracker?\": optional payload swiftfixture.DestroyTracker: type \"swiftfixture.DestroyTracker\" has no measured Go lowering": 1,
+    "parameter 0 has type \"swiftfixture.G1mHolder\": parameter type nominal swiftfixture.G1mHolder": 1,
     "parameter 0 has type \"swiftfixture.T2bxAnyValue\": T2bxAnyValue is an erasing box: a frozen struct whose one stored property is the class reference swiftfixture.T2bxAnyValueStorage, so the value is returned directly in one register at +1 and nothing here runs the release it owes": 1,
     "parameter 0 type PackedSubword cannot be constructed; its initializer is not bound": 1,
     "property accessor is unresolved or unsupported": 32,
     "property is not callable as a top-level function": 13,
     "protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 27,
-    "receiver method is ambiguous or unsupported": 6,
+    "receiver DestroyTracker binds no member, so no wrapper is built": 1,
+    "receiver T2axAnchor binds no member, so no wrapper is built": 1,
     "receiver parent has inheritance or conformance": 15,
     "receiver parent is not a resilient struct": 4,
     "result element 0 is the opaque type \"some swiftfixture.CustomValueProtocol\"; a tuple of opaque results shares one descriptor and its element placement is unmeasured": 1,

@@ -77,11 +77,17 @@ func TestInitializerCensus(t *testing.T) {
 			// of the same eight init-less Digest structs whose description
 			// getter K8 bound, named in c265c39. The population and the
 			// blocker map are unchanged: no initializer moved.
+			// "receiver method is ambiguous or unsupported" 14 -> 0 and
+			// "name is not spellable as a Go identifier" 0 -> 14: the
+			// refusal path now reports the cause the receiver pass
+			// recorded. The kind lift turns each initializer into a
+			// method named init, which Go cannot spell. A relabel; no
+			// row changed state.
 			total: 617, accepted: 123, refused: 494, population: 18,
 			blockers: map[string]int{
 				"generic receiver parent": 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 3,
-				"receiver method is ambiguous or unsupported":                                                                  14,
+				"name is not spellable as a Go identifier": 14,
 			},
 		},
 		{
@@ -235,15 +241,17 @@ func TestInitializerCensus(t *testing.T) {
 			// builders, scheme(_:) through fragment(_:). None is an
 			// initializer; the memberwise init stays refused, and the
 			// population and every blocker are unchanged.
+			// "receiver method is ambiguous or unsupported" 121, "method of
+			// extension URL ..." 2 and "method of extension
+			// AttributeContainer ..." 1 -> "name is not spellable as a Go
+			// identifier" 124: the same relabel as CryptoKit above.
 			total: 6736, accepted: 796, refused: 5940, population: 168,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
-				"method of extension AttributeContainer is ambiguous or unsupported":                                           1,
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
-				"method of extension URL is ambiguous or unsupported":                                                          2,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  121,
+				"name is not spellable as a Go identifier":                                                                     124,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    11,
 			},
@@ -293,6 +301,8 @@ func TestInitializerCensus(t *testing.T) {
 			// 436/5616 -> 437/5615: SwiftUI.ext:DragDropPreviewsFormation.description,
 			// an already-emitted owned value getter the refusal ledger
 			// still listed. Same accounting fix as Foundation above.
+			// "receiver method is ambiguous or unsupported" 158 -> "name is
+			// not spellable as a Go identifier" 158: the same relabel.
 			total: 6052, accepted: 437, refused: 5615, population: 232,
 			blockers: map[string]int{
 				"frozen receiver":         13,
@@ -300,7 +310,7 @@ func TestInitializerCensus(t *testing.T) {
 				"member of extension AttributedTextSelection; no receiver wrapper is built for that type":                      4,
 				"member of extension DropProposal; no receiver wrapper is built for that type":                                 1,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"receiver method is ambiguous or unsupported":                                                                  158,
+				"name is not spellable as a Go identifier":                                                                     158,
 				"receiver parent is not a resilient struct":                                                                    1,
 				"unavailable: introduced in macOS 26.1; the target is macOS 26.0":                                              1,
 				"unavailable: unavailable on macOS":                                                                            34,

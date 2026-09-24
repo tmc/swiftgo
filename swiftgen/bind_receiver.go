@@ -33,6 +33,36 @@ type receiverGroup struct {
 	// admitted this type's value chain. Before K2 the group had no need to
 	// know what it was called.
 	name string
+	// declined holds, per member this group was offered and did not
+	// carry, the check that turned it down, in the words of the check.
+	// The refusal path reads it where it would otherwise fall through to
+	// a default sentence; it decides nothing.
+	declined map[*swiftinterface.Decl]string
+}
+
+// decline records why the group did not carry d. The first check to refuse a
+// member is the one recorded: a later check of the same member saw a
+// declaration that was already out.
+func (gr *receiverGroup) decline(d *swiftinterface.Decl, why string) {
+	if why == "" {
+		return
+	}
+	if gr.declined == nil {
+		gr.declined = make(map[*swiftinterface.Decl]string)
+	}
+	if _, ok := gr.declined[d]; !ok {
+		gr.declined[d] = why
+	}
+}
+
+// declineAll records why for every member the group was offered, for a check
+// that refuses the whole wrapper.
+func (gr *receiverGroup) declineAll(why string) {
+	for _, list := range [][]*swiftinterface.Decl{gr.inits, gr.methods, gr.properties, gr.subscripts} {
+		for _, d := range list {
+			gr.decline(d, why)
+		}
+	}
 }
 
 // nominalManglingModules maps each nominal of this module to the module its
@@ -175,10 +205,14 @@ func (g *Generator) receiverBindings() ([]ReceiverBinding, map[*swiftinterface.D
 	var out []ReceiverBinding
 	g.initlessGroups = make(map[string]*receiverGroup)
 	g.unwrappedGroups = make(map[string]*receiverGroup)
+	g.declined = make(map[*swiftinterface.Decl]string)
 	for _, gr := range groups {
 		r, refused, ok := g.buildReceiverBinding(gr)
 		for d, why := range refused {
 			naming[d] = why
+		}
+		for d, why := range gr.declined {
+			g.declined[d] = why
 		}
 		if ok {
 			out = append(out, r)
@@ -210,8 +244,16 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.inits = append(gr.inits, d)
 		} else if d.InitFailability == swiftinterface.FailableOptional && g.failableInitializerAdmitted(d) {
 			gr.inits = append(gr.inits, d)
+		} else {
+			gr.decline(d, initNotFiledReason(d))
 		}
 	case swiftinterface.KindFunc:
+		filed := len(gr.methods)
+		defer func() {
+			if len(gr.methods) == filed {
+				gr.decline(d, g.methodNotFiledReason(gr, d))
+			}
+		}()
 		// A throwing method is admitted on the same terms as a
 		// non-throwing one. Its receiver travels in x20 and its error
 		// in x21, and the aex fixture measured both on one call: the
@@ -269,6 +311,52 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 			gr.subscripts = append(gr.subscripts, d)
 		}
 	}
+}
+
+// initNotFiledReason says which clause of addReceiverMember kept an
+// initializer out of its group. The clauses are asked in the order they are
+// written there.
+func initNotFiledReason(d *swiftinterface.Decl) string {
+	switch {
+	case d.Verdict != swiftinterface.VerdictDirect:
+		return verdictReason(d)
+	case d.InitFailability == swiftinterface.FailableOptional:
+		return "failable initializer; admitted only by exact identity with a measured parameter contract"
+	case d.InitFailability != swiftinterface.FailableNone:
+		return "implicitly unwrapped failable initializer; only init and init? are measured"
+	}
+	return ""
+}
+
+// methodNotFiledReason says which clause of addReceiverMember kept a method
+// out of its group, asked in the order the clauses are written there.
+func (g *Generator) methodNotFiledReason(gr *receiverGroup, d *swiftinterface.Decl) string {
+	switch {
+	case unsupportedNonFinalClassFunction(d):
+		return "non-final class function; metatype dispatch is unmeasured"
+	case d.IsStatic:
+		return "static method; a receiver wrapper carries instance members"
+	case !goIdentifier(d.Name):
+		return "name is not spellable as a Go identifier"
+	case d.Verdict == swiftinterface.VerdictMutatingSelf && d.IsMutating:
+		switch {
+		case !g.valueChain(gr.name):
+			return "mutating method of " + gr.name + "; a mutation is bound only on a type whose value chain is admitted"
+		case d.IsAsync:
+			return "async mutating method; only a synchronous mutation is measured"
+		case len(d.Results) != 0:
+			return "mutating method that answers a value; only a Void mutation is measured"
+		}
+	case d.Verdict == swiftinterface.VerdictAsync && d.IsAsync:
+		return "async method not admitted by -async"
+	case d.IsMutating:
+		return "mutating method; only a Void mutation of a value-chain type is measured"
+	case nonFinalClassThrowingMethod(d):
+		return "throwing method of a non-final class; whether the dispatch thunk relays x21 is unmeasured"
+	case d.Verdict != swiftinterface.VerdictDirect:
+		return verdictReason(d)
+	}
+	return ""
 }
 
 // namesInitializer reports whether some initializer of the interface has this
@@ -611,18 +699,26 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	inits := gr.inits
 	if len(inits) > 1 && len(g.ReceiverInitializers) > 0 {
 		inits = selectInitializer(inits, g.ReceiverInitializers[receiverNominalName(inits[0])])
+		for _, in := range gr.inits {
+			if !containsDecl(inits, in) {
+				gr.decline(in, "initializer not selected for the receiver by its argument labels")
+			}
+		}
 	}
 	if len(inits) == 0 {
+		gr.declineAll("receiver " + gr.name + " has no initializer the wrapper can construct its storage with")
 		return ReceiverBinding{}, nil, false
 	}
 	typeName := receiverNominalName(inits[0])
 	module := gr.manglingModule
 	if module == "" {
+		gr.declineAll("receiver " + gr.name + "; the module its symbols mangle in is unread")
 		return ReceiverBinding{}, nil, false
 	}
 	kinds := g.manglingTypeKinds(module, typeName, nil)
 	metadata, err := swiftmangle.MangleMetadataAccessor(module, typeName, gr.kind, kinds)
 	if err != nil || g.Probe(metadata) != nil {
+		gr.declineAll("receiver " + gr.name + "; its metadata accessor is not mangled or does not resolve")
 		return ReceiverBinding{}, nil, false
 	}
 
@@ -639,6 +735,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	for _, in := range inits {
 		initParams, initLabels, _, why := g.receiverParamShapeWhy(typeName, in.Params)
 		if why != "" {
+			gr.decline(in, g.receiverParamIndexedWhy(typeName, in.Params))
 			if receiverInitTrace != nil {
 				// Every refused parameter, not just the first:
 				// the detail is what a widening is sized off.
@@ -649,6 +746,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		}
 		initModule := g.manglingModuleOf(in)
 		if initModule == "" {
+			gr.decline(in, "initializer; the module its symbol mangles in is unread")
 			receiverInitDropped(typeName, in, "init mangling module unread", "")
 			continue
 		}
@@ -661,10 +759,12 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			Failable:  isFailable,
 		})
 		if err != nil {
+			gr.decline(in, "initializer symbol not mangled: "+err.Error())
 			receiverInitDropped(typeName, in, "initializer symbol not mangled", err.Error())
 			continue
 		}
 		if g.Probe(initializer) != nil {
+			gr.decline(in, "initializer symbol does not resolve in the image")
 			receiverInitDropped(typeName, in, "initializer symbol does not resolve", "")
 			continue
 		}
@@ -681,6 +781,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		}
 		result, indirect, refuse := initResult(gr.isClass, in.ParentFrozen, initParams)
 		if refuse != "" {
+			gr.decline(in, "initializer result: "+refuse)
 			receiverInitDropped(typeName, in, "init result refused", refuse)
 			continue
 		}
@@ -701,6 +802,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	}
 
 	if len(validInits) == 0 {
+		gr.declineAll("receiver " + gr.name + " has no initializer whose parameters and symbol the wrapper can call")
 		return ReceiverBinding{}, nil, false
 	}
 
@@ -732,6 +834,7 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	}
 
 	if len(initializers) == 0 {
+		gr.declineAll("receiver " + gr.name + " has no initializer with a unique Go name")
 		return ReceiverBinding{}, namingRefused, false
 	}
 
@@ -760,20 +863,23 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		if !ok {
 			continue
 		}
-		mb, ok := g.methodBinding(method, gr, typeName, goName)
-		if !ok {
+		mb, why := g.methodBindingWhy(method, gr, typeName, goName)
+		if why != "" {
+			gr.decline(method, why)
 			continue
 		}
 		if voidMethod(mb) && len(g.voidWitnesses(properties)) == 0 {
 			// A Void method with nothing to read back after the
 			// call would be bound on the evidence that it did not
 			// crash; see [voidMethod].
+			gr.decline(method, "Void method; "+gr.name+" has no property to read its effect back through")
 			continue
 		}
 		methods = append(methods, mb)
 	}
 	sort.Slice(methods, func(i, j int) bool { return methods[i].GoName < methods[j].GoName })
 	if len(methods) == 0 && len(properties) == 0 && len(subscripts) == 0 && !gr.iterator {
+		gr.declineAll("receiver " + gr.name + " binds no member, so no wrapper is built")
 		return ReceiverBinding{}, naming, false
 	}
 
@@ -817,35 +923,62 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 // loses it, so neither "always emit it" nor "never emit it" names a symbol
 // that exists.
 func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
+	mb, why := g.methodBindingWhy(d, gr, typeName, goName)
+	return mb, why == ""
+}
+
+// methodBindingWhy is [Generator.methodBinding] with the refusal spelled out:
+// it reports "" where that reports true, and otherwise the check that
+// stopped the method, in the order the checks are made.
+func (g *Generator) methodBindingWhy(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, string) {
 	// A type the caller admitted takes the value-chain path, which is the
 	// only path that admits a Void result, an UnsafeRawBufferPointer
 	// parameter or a resilient struct answer. It is tried first and falls
 	// through: a member of an admitted type that is none of those three is
 	// still an ordinary method and must be bound as one.
+	var valueChainWhy string
 	if g.valueChain(gr.name) {
-		if mb, ok := g.valueChainMethodBinding(d, gr, typeName, goName); ok {
-			return mb, true
+		mb, why := g.valueChainMethodWhy(d, gr, typeName, goName)
+		if why == "" {
+			return mb, ""
 		}
+		valueChainWhy = "value chain: " + why
 	}
 	if mb, ok := g.formatStyleBuilderBinding(d, gr, typeName, goName); ok {
-		return mb, true
+		return mb, ""
 	}
 	if isHashInto(d) {
 		// hash(into:) is a Void method with an inout parameter, which
 		// neither the receiver path nor the value chain admits; its
 		// own arm is in hasher.go.
-		return g.hashIntoMethodBinding(d, gr, typeName, goName)
+		mb, ok := g.hashIntoMethodBinding(d, gr, typeName, goName)
+		if !ok {
+			return mb, "hash(into:) binding refused"
+		}
+		return mb, ""
+	}
+	// A mutation that the value chain turned down is reported for what
+	// the value chain said: the ordinary path below is not a route for a
+	// mutating Void method, and names only its own clause.
+	fail := func(why string) (MethodBinding, string) {
+		if d.IsMutating && valueChainWhy != "" {
+			return MethodBinding{}, valueChainWhy
+		}
+		return MethodBinding{}, why
 	}
 	params, labels, paramShapes, ok := g.receiverMethodParamShapes(d.Params)
 	formatURLRows, formatStyle := g.formatStyleURLParam(typeName, d)
 	if formatStyle {
 		params, labels, paramShapes, ok = []string{"*URL"}, []string{d.Params[0].Label}, make([]shape, 1), true
 	}
-	if !ok || len(d.Results) > 1 {
-		return MethodBinding{}, false
+	if !ok {
+		return fail(g.receiverMethodParamIndexedWhy(d.Params))
+	}
+	if len(d.Results) > 1 {
+		return fail("method answers more than one result")
 	}
 	if !receiverCallbackMethodAllowed(d) {
-		return MethodBinding{}, false
+		return fail("method with an escaping callback; only a synchronous, non-throwing one answering Swift.Int is measured")
 	}
 	// A Void result is the empty spelling, which the mangler writes as
 	// the bare y before the argument tuple (valueChainMethodBinding
@@ -858,7 +991,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 			result, ok = propertyGoType(swiftResult)
 		}
 		if !ok {
-			return MethodBinding{}, false
+			return fail(fmt.Sprintf("result type %q has no receiver-method Go lowering", swiftResult))
 		}
 	} else if d.IsThrows || d.IsAsync || d.IsMutating {
 		// A Void method answers with what it did to the receiver, and
@@ -871,10 +1004,14 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		// value-chain route above, which records Mutating on the
 		// binding; falling through here would bind it as a plain
 		// method and misdescribe what the callee does with x20.
-		return MethodBinding{}, false
+		return fail("Void method that throws, suspends or mutates; the readback is measured for the plain convention only")
 	}
 	if d.IsAsync {
-		return g.asyncMethodBinding(d, gr, typeName, goName, params, labels, result)
+		mb, ok := g.asyncMethodBinding(d, gr, typeName, goName, params, labels, result)
+		if !ok {
+			return fail("async method binding refused")
+		}
+		return mb, ""
 	}
 	fromExtension := d.Scope == swiftinterface.ScopeExtension
 	module := g.manglingModuleOf(d)
@@ -882,7 +1019,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		module = g.extensionManglingModuleOf(d)
 	}
 	if module == "" {
-		return MethodBinding{}, false
+		return fail("method; the module its symbol mangles in is unread")
 	}
 	symbol, err := swiftmangle.MangleFunc(swiftmangle.Func{
 		Module:        module,
@@ -908,18 +1045,18 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 		TypeKinds: g.manglingTypeKinds(gr.manglingModule, typeName, append(append([]string{}, swiftParamTypes(d.Params)...), swiftResult)),
 	})
 	if err != nil {
-		return MethodBinding{}, false
+		return fail("method symbol not mangled: " + err.Error())
 	}
 	if d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal {
 		symbol = swiftdispatch.ThunkSymbol(symbol)
 	}
 	admittedThrowingThunk := g.nonFinalThrowingMethodAdmitted(d)
 	if admittedThrowingThunk && g.Probe(symbol) != nil {
-		return MethodBinding{}, false
+		return fail("method dispatch thunk does not resolve in the image")
 	}
 	if !admittedThrowingThunk && g.Probe(symbol) != nil &&
 		!(d.ParentKind == swiftinterface.KindClass && !d.IsFinal && !d.ParentFinal) {
-		return MethodBinding{}, false
+		return fail("method symbol does not resolve in the image")
 	}
 	return MethodBinding{
 		GoName: goName, SwiftName: d.Name, Symbol: symbol,
@@ -936,7 +1073,7 @@ func (g *Generator) methodBinding(d *swiftinterface.Decl, gr *receiverGroup, typ
 			// an error there.
 			Throws: d.IsThrows,
 		},
-	}, true
+	}, ""
 }
 
 // methodPlanResult is the result convention of a receiver method: the one
@@ -1505,6 +1642,55 @@ func (g *Generator) receiverParamWhy(nominal string, i int, p swiftinterface.Par
 		return "", "ownership: " + why
 	}
 	return t, ""
+}
+
+// receiverParamIndexedWhy names the first parameter of a receiver
+// constructor that [Generator.receiverParamWhy] refuses. It never answers ""
+// because it is asked only of a list already refused.
+func (g *Generator) receiverParamIndexedWhy(nominal string, params []swiftinterface.Param) string {
+	for i, p := range params {
+		if _, why := g.receiverParamWhy(nominal, i, p); why != "" {
+			return fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, why)
+		}
+	}
+	return "parameter list has no receiver lowering"
+}
+
+// receiverMethodParamIndexedWhy names the first parameter
+// [Generator.receiverMethodParamShapes] refuses, asking what it asks in the
+// order it asks it.
+func (g *Generator) receiverMethodParamIndexedWhy(params []swiftinterface.Param) string {
+	for i, p := range params {
+		if p.Escaping {
+			s, why := g.paramShapeOf(p)
+			switch {
+			case why != "":
+				return fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, why)
+			case s.kind != shapeEscaping || s.callbackFunc != "func(string)":
+				return fmt.Sprintf("parameter %d has type %q: escaping closure other than func(string)", i, p.Type)
+			case p.InOut:
+				return fmt.Sprintf("parameter %d has type %q: inout escaping closure", i, p.Type)
+			case paramOwnershipReason(i, p) != "":
+				return fmt.Sprintf("parameter %d has type %q: ownership: %s", i, p.Type, paramOwnershipReason(i, p))
+			}
+			continue
+		}
+		// receiverMethodParamShapes asks each parameter alone, as the
+		// first of a one-element list; ask it the same way.
+		if _, why := g.receiverParamWhy("", 0, p); why != "" {
+			return fmt.Sprintf("parameter %d has type %q: %s", i, p.Type, why)
+		}
+	}
+	return "parameter list has no receiver-method lowering"
+}
+
+func containsDecl(list []*swiftinterface.Decl, d *swiftinterface.Decl) bool {
+	for _, x := range list {
+		if x == d {
+			return true
+		}
+	}
+	return false
 }
 
 // paramShapeFamily buckets a parameter spelling receiverParamType does not

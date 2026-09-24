@@ -261,14 +261,22 @@ func valueChainPlacements(params []string) []swiftcall.ArgSpec {
 // nor a resilient struct of this module, and any declaration whose symbol does
 // not resolve.
 func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, bool) {
+	mb, why := g.valueChainMethodWhy(d, gr, typeName, goName)
+	return mb, why == ""
+}
+
+// valueChainMethodWhy is [Generator.valueChainMethodBinding] with the refusal
+// spelled out: "" where that reports true, and otherwise the check that
+// stopped the method.
+func (g *Generator) valueChainMethodWhy(d *swiftinterface.Decl, gr *receiverGroup, typeName, goName string) (MethodBinding, string) {
 	if m, ok := g.urlResourceValuesMethodBinding(d, gr, goName); ok {
-		return m, true
+		return m, ""
 	}
 	if m, ok := g.urlResourceKeySingleMethodBinding(d, gr, goName); ok {
-		return m, true
+		return m, ""
 	}
 	if m, ok := g.urlComponentsURLMethodBinding(d, gr, goName); ok {
-		return m, true
+		return m, ""
 	}
 	params, labels, ok := g.valueChainParams(d.Params)
 	queryItems := g.urlQueryMethod(d)
@@ -276,7 +284,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		params, labels, ok = []string{"[]*URLQueryItem"}, []string{"queryItems"}, true
 	}
 	if !ok {
-		return MethodBinding{}, false
+		return MethodBinding{}, g.valueChainParamIndexedWhy(d.Params)
 	}
 	// A throwing method is admitted on the same terms as a non-throwing
 	// one, and the terms are what the caller does differently: nothing but
@@ -290,11 +298,11 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 	// Other methods need their own argument samples and execution witness.
 	for _, typ := range params {
 		if strings.HasPrefix(typ, "*") && (!d.IsMutating || !d.IsThrows || len(d.Results) != 0) {
-			return MethodBinding{}, false
+			return MethodBinding{}, "struct argument; measured only on a throwing mutation with no result"
 		}
 	}
 	if d.IsAsync || d.IsStatic || (d.Scope != swiftinterface.ScopeType && !queryItems) {
-		return MethodBinding{}, false
+		return MethodBinding{}, valueChainScopeWhy(d)
 	}
 	// Throwing is admitted on the Void path ONLY. A throwing call that also
 	// answers a resilient struct spends x8 and x21 on the same call, and
@@ -303,7 +311,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 	// half was measured here. So that pairing stays refused, and the
 	// refusal is narrower than the one it replaces rather than wider.
 	if d.IsThrows && len(d.Results) != 0 {
-		return MethodBinding{}, false
+		return MethodBinding{}, "throwing method that answers a value; x8 and x21 on one call are unmeasured"
 	}
 	var goResult, swiftResult string
 	var owned *OwnedValue
@@ -315,7 +323,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		// not crash, which is the same rule [Generator.bind] applies to
 		// a top-level one.
 		if !d.IsMutating {
-			return MethodBinding{}, false
+			return MethodBinding{}, "non-mutating Void method; its only evidence would be that it did not crash"
 		}
 		// A Void result is the empty spelling, which the mangler
 		// writes as the bare y before the argument tuple. Measured on
@@ -326,17 +334,17 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 			// measured: the write through x20 and the answer in
 			// the result register are two effects and only the
 			// first was gated.
-			return MethodBinding{}, false
+			return MethodBinding{}, "mutating method that answers a value; only a Void mutation is measured"
 		}
 		swiftResult = g.resolveAlias(d.Results[0])
 		v, ok := g.ownedValueFor(swiftResult)
 		if !ok {
-			return MethodBinding{}, false
+			return MethodBinding{}, fmt.Sprintf("result type %q is not an owned value this hands back", swiftResult)
 		}
 		owned = &v
 		goResult = "*" + v.GoName
 	default:
-		return MethodBinding{}, false
+		return MethodBinding{}, "method answers more than one result"
 	}
 	// The kind map has to name every module type the SYMBOL mentions, and
 	// with a resilient-struct parameter admitted that is no longer the
@@ -346,7 +354,7 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 
 	module := g.manglingModuleOf(d)
 	if module == "" {
-		return MethodBinding{}, false
+		return MethodBinding{}, "method; the module its symbol mangles in is unread"
 	}
 	symbol, err := swiftmangle.MangleFunc(swiftmangle.Func{
 		Module:        module,
@@ -360,8 +368,11 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		TypeKinds:     kinds,
 		Throws:        d.IsThrows,
 	})
-	if err != nil || g.Probe(symbol) != nil {
-		return MethodBinding{}, false
+	if err != nil {
+		return MethodBinding{}, "method symbol not mangled: " + err.Error()
+	}
+	if g.Probe(symbol) != nil {
+		return MethodBinding{}, "method symbol does not resolve in the image"
 	}
 	mb := MethodBinding{
 		GoName: goName, SwiftName: d.Name, Symbol: symbol,
@@ -383,7 +394,38 @@ func (g *Generator) valueChainMethodBinding(d *swiftinterface.Decl, gr *receiver
 		mb.OwnedValue = *owned
 		mb.Plan.IndirectResult = true
 	}
-	return mb, true
+	return mb, ""
+}
+
+// valueChainScopeWhy names the clause of the value chain's scope test a
+// method failed, asked in the order the test is written.
+func valueChainScopeWhy(d *swiftinterface.Decl) string {
+	switch {
+	case d.IsAsync:
+		return "async method"
+	case d.IsStatic:
+		return "static method"
+	}
+	return "extension member; only a member of the type's own body, or the query-item append, is measured"
+}
+
+// valueChainParamIndexedWhy names the first parameter [Generator.valueChainParams]
+// refuses, in its terms.
+func (g *Generator) valueChainParamIndexedWhy(params []swiftinterface.Param) string {
+	for i, p := range params {
+		if _, ok := valueChainParamType(p.Type); !ok {
+			if why := paramOwnershipReason(i, p); why != "" {
+				return fmt.Sprintf("parameter %d has type %q: ownership: %s", i, p.Type, why)
+			}
+			if _, ok := g.valueChainStructParam(p.Type); !ok {
+				return fmt.Sprintf("parameter %d has type %q: no value-chain lowering", i, p.Type)
+			}
+		}
+		if p.InOut {
+			return fmt.Sprintf("parameter %d has type %q: inout", i, p.Type)
+		}
+	}
+	return "parameter list has no value-chain lowering"
 }
 
 // ownedValueFor answers the owned-value description for a Swift type

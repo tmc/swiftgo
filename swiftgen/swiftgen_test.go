@@ -408,24 +408,53 @@ func TestReceiverRefusesAmbiguousInitializers(t *testing.T) {
 		Params: []swiftinterface.Param{{Label: "", Type: "Swift.Int"}}, Results: []string{"Swift.Int"},
 		Verdict: swiftinterface.VerdictDirect,
 	}
+	// This test asserted two "ambiguous" initializer refusals, and it passed
+	// on a default label. Once the refusal path reported what the receiver
+	// pass recorded (2026-09-24), both rows said "receiver R; the module its
+	// symbols mangle in is unread": the fixture declares no nominal R, so
+	// the group never reached initializer selection, and "ambiguous" named
+	// nothing that was decided. Adding the nominal refutes the premise
+	// outright -- the pass builds R with both initializers, because
+	// init(a:) and init(b:) get distinct Go names. So the test pins both
+	// halves: the cause the fixture really hits, and that two initializers
+	// differing only in label are not refused as ambiguous.
+	decls := []swiftinterface.Decl{initDecl("a"), initDecl("b"), method}
 	g := Generator{Module: "mp", Header: testHeader("mp"),
 		MinimumMacOS: "26.0", Library: "libmp.dylib", Probe: resolveAll,
-		Decls: []swiftinterface.Decl{initDecl("a"), initDecl("b"), method}}
+		Decls: decls}
 	res, err := g.Generate()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(res.Receivers) != 0 {
-		t.Fatalf("generated %d receivers with ambiguous initializers", len(res.Receivers))
+		t.Fatalf("generated %d receivers for a type whose mangling module is unread", len(res.Receivers))
 	}
+	const unread = "receiver R; the module its symbols mangle in is unread"
 	count := 0
 	for _, refusal := range res.Refused {
-		if refusal.Name == "(unnamed init)" && strings.Contains(refusal.Reason, "ambiguous") {
+		if refusal.Name == "(unnamed init)" && refusal.Reason == unread {
 			count++
 		}
 	}
 	if count != 2 {
-		t.Fatalf("ambiguous initializer refusals = %d, want 2: %+v", count, res.Refused)
+		t.Fatalf("initializer refusals naming the unread module = %d, want 2: %+v", count, res.Refused)
+	}
+
+	g.Decls = append(decls, swiftinterface.Decl{Module: "mp", Kind: swiftinterface.KindStruct, Name: "R"})
+	res, err = g.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Receivers) != 1 {
+		t.Fatalf("with the nominal declared, generated %d receivers, want 1: %+v", len(res.Receivers), res.Refused)
+	}
+	if n := len(res.Receivers[0].Initializers); n != 2 {
+		t.Errorf("with the nominal declared, receiver R carries %d initializers, want 2", n)
+	}
+	for _, refusal := range res.Refused {
+		if refusal.Name == "(unnamed init)" {
+			t.Errorf("with the nominal declared, initializer %s refused: %s", refusal.Identity, refusal.Reason)
+		}
 	}
 }
 

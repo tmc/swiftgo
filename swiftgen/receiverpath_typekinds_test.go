@@ -25,9 +25,13 @@ import (
 // first. A behavioural test cannot reach it until they lift, so the shape of
 // the call is what is pinned here.
 //
-// The population is not "the functions that looked similar". methodBinding
-// dispatches to hashIntoMethodBinding (bind_receiver.go:834) and
-// asyncMethodBinding (bind_receiver.go:870) by returning their result, handing
+// methodBinding's body is now methodBindingWhy, which reports the check that
+// refused a method instead of false; methodBinding is a one-line wrapper and
+// holds no literal, so the body is what is pinned.
+//
+// The population is not "the functions that looked similar". methodBindingWhy
+// dispatches to hashIntoMethodBinding (bind_receiver.go:954) and
+// asyncMethodBinding (bind_receiver.go:1010) and returns what they answer, handing
 // each the SAME typeName and the same *receiverGroup. They are not siblings of
 // the fixed call; they are two early exits out of it, taken before the literal
 // that was fixed is reached. So whatever nested receiver methodBinding can
@@ -45,7 +49,7 @@ import (
 // entry.
 func TestReceiverPathSuppliesTypeKinds(t *testing.T) {
 	sites := []struct{ file, fn string }{
-		{"bind_receiver.go", "methodBinding"},
+		{"bind_receiver.go", "methodBindingWhy"},
 		{"hasher.go", "hashIntoMethodBinding"},
 		{"asyncmember.go", "asyncMethodBinding"},
 	}

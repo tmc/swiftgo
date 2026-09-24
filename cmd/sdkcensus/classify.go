@@ -546,6 +546,26 @@ var rules = []partitionRule{
 	// read except through format(_:), so the builder is refused by name
 	// whenever format(_:) is. Control: TestRefusalSupplementalControls.
 	{Mechanism: "oracle-witness", All: []string{"of URL.FormatStyle is verified through format(_:)"}, Not: nil, Pattern: `^(scheme|user|password|host|port|path|query|fragment)\(_:\) of URL\.FormatStyle is verified through format\(_:\), which is not bound$`},
+
+	// The clauses the receiver pass records when it turns a member down.
+	// Until 2026-09-24 the refusal path discarded them and printed a default
+	// -- "initializer is ambiguous or unsupported", "receiver method is
+	// ambiguous or unsupported", "method of extension X is ambiguous or
+	// unsupported" or the mutating-self verdict -- so the census never saw
+	// them; the rules for those defaults stay, because a member with no
+	// recorded cause still gets one. Every clause below was measured in the
+	// live census the day it was added; accepted identities were
+	// byte-identical before and after. Controls:
+	// TestRefusalSupplementalControls.
+	{Mechanism: "type-lowering", All: []string{"\": parameter type "}, Not: nil, Pattern: `^parameter [0-9]+ has type "[^"\n]+": parameter type ((Array|function|tuple|existential|generic nominal|floating point)( \(Optional\))?|Optional nominal|Optional of [^;\n]+|nominal [^;\n]+)$`},
+	{Mechanism: "type-lowering", All: []string{"\": narrow scalar parameter "}, Not: nil, Pattern: `^parameter [0-9]+ has type "[^"\n]+": narrow scalar parameter (u?int(8|16|32)?|uint64)$`},
+	{Mechanism: "type-lowering", All: []string{"has no receiver-method Go lowering"}, Not: nil, Pattern: `^result type "[^"\n]+" has no receiver-method Go lowering$`},
+	{Mechanism: "type-lowering", All: []string{"method answers more than one result"}, Not: nil, Pattern: `^method answers more than one result$`},
+	{Mechanism: "type-lowering", All: []string{"no value-chain lowering"}, Not: nil, Pattern: `^value chain: parameter [0-9]+ has type "[^"\n]+": no value-chain lowering$`},
+	{Mechanism: "receiver-shape", All: []string{"receiver "}, Not: nil, Pattern: `^receiver [\pL_][\pL\pN_.]* (has no initializer the wrapper can construct its storage with|has no initializer whose parameters and symbol the wrapper can call|has no initializer with a unique Go name|binds no member, so no wrapper is built)$`},
+	{Mechanism: "receiver-shape", All: []string{"is measured"}, Not: nil, Pattern: `^(mutating method that answers a value; only a Void mutation is measured|value chain: extension member; only a member of the type's own body, or the query-item append, is measured)$`},
+	{Mechanism: "symbol-resolution", All: []string{"does not resolve"}, Not: nil, Pattern: `^(receiver [\pL_][\pL\pN_.]*; its metadata accessor is not mangled or does not resolve|initializer symbol does not resolve in the image)$`},
+	{Mechanism: "oracle-witness", All: []string{"the readback is measured for the plain convention only"}, Not: nil, Pattern: `^Void method that throws, suspends or mutates; the readback is measured for the plain convention only$`},
 }
 
 // ownedOrBare is the optional prefix [swiftgen.Generator.ownedValueRefusal]

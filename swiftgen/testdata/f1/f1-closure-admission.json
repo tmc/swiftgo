@@ -74,7 +74,7 @@
           "identity": "CryptoKit.SHA256.finalize-\u003eCryptoKit.SHA256.Digest",
           "index": 117,
           "status": "refused",
-          "reason": "receiver method is ambiguous or unsupported"
+          "reason": "result type \"CryptoKit.SHA256.Digest\" has no receiver-method Go lowering"
         },
         {
           "identity": "CryptoKit..SymmetricKey",

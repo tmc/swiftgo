@@ -620,18 +620,24 @@ var k1TopRefusals = map[string]int{
 	"generic-runtime: conformance requirement D : CryptoKit.Digest; no witness table is acquired":                       7,
 	"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol":      8,
 	"generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired": 6,
-	"initializer is ambiguous or unsupported":                                                            14,
 	"unmeasured: Array parameter result":                                                                 5,
 	"name is not spellable as a Go identifier":                                                           6,
 	"metatype-self: static method; self is type metadata, which is not obtained":                         1,
 	"generic-runtime: conformance requirement S : Foundation.DataProtocol; no witness table is acquired": 5,
-	// The five throwing receiver methods (KEM encapsulate/decapsulate and
-	// sharedSecretFromKeyAgreement) were frozen under the B4 reason until
-	// throwing receiver methods were admitted
-	// (docs/specs/abi-edge-throwing-receiver-2026-09-02.md); their
-	// parameter and result types have no Go lowering, so they now stop at
-	// the ordinary method gate, whose reason crosses the freeze threshold.
-	"receiver method is ambiguous or unsupported": 5,
+	// "initializer is ambiguous or unsupported" (14) and "receiver method
+	// is ambiguous or unsupported" (5) are gone: the refusal path now
+	// reports the clause the receiver pass recorded. Measured by diffing
+	// (identity, reason) in conformance.json before and after, accepted
+	// 123 -> 123 with no identity gained or lost and 19 rows relabelled:
+	//
+	//	initializer -> parameter N has type "T": parameter type nominal     12
+	//	initializer -> receiver X binds no member, so no wrapper is built    2
+	//	method      -> receiver X has no initializer the wrapper can ...     4
+	//	method      -> parameter N has type "T": parameter type nominal      1
+	//
+	// The five methods were the throwing KEM encapsulate/decapsulate and
+	// sharedSecretFromKeyAgreement rows. The new reasons name a parameter
+	// type or a receiver each, so none reaches the freeze threshold.
 }
 
 // k1AcceptedIdentities is the exact identity list the generator bound, in the order

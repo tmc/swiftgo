@@ -322,11 +322,20 @@ func TestNoSymbolIsNotProofOfImpossibility(t *testing.T) {
 // on the whole clause the way a partition rule is. A spelling change in the
 // generator empties the bucket it renamed rather than silently rebucketing
 // it, and the total then disagrees with the recorded band.
+//
+// The symbol-absent bucket has two spellings. The record's two rows were
+// both "initializer is ambiguous or unsupported" when it was frozen; since
+// the refusal path reports what the receiver pass recorded before it falls
+// back, RealityFoundation.ext:UnlitMaterial.init(applyPostProcessToneMap:)
+// says "initializer symbol does not resolve in the image" -- the fact the
+// bucket is named for -- and OcclusionMaterial.init(), for which the pass
+// recorded nothing, keeps the default. Measured 2026-09-24: 2 -> 1 + 1,
+// every other bucket and the accepted count unchanged.
 var (
 	extInitParameterLowering = regexp.MustCompile(`^parameter \d+ has type "[^"]+": `)
 	extInitNoReceiverWrapper = regexp.MustCompile(`^member of extension [^;\n]+; no receiver wrapper is built for that type$`)
 	extInitConstructorArgs   = regexp.MustCompile(`^initializer of extension [^;\n]+; a receiver constructor's arguments are `)
-	extInitSymbolAbsent      = regexp.MustCompile(`^initializer is ambiguous or unsupported$`)
+	extInitSymbolAbsent      = regexp.MustCompile(`^(initializer is ambiguous or unsupported|initializer symbol does not resolve in the image)$`)
 )
 
 // TestExtensionInitializerSplitIsRecorded re-derives the decomposition of the

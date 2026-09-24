@@ -7525,24 +7525,24 @@ func (v *SymmetricKeySize) Close() error {
 //	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEDiffieHellmanPrivateKey; no witness table is acquired
 //	(unnamed init): generic-runtime: conformance requirement SK : CryptoKit.HPKEKEMPrivateKey; no witness table is acquired
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
+//	(unnamed init): parameter 0 has type "CryptoKit.HPKE.KEM": parameter type nominal CryptoKit.HPKE.KEM
+//	(unnamed init): parameter 0 has type "CryptoKit.SymmetricKey": parameter type nominal CryptoKit.SymmetricKey
+//	(unnamed init): parameter 0 has type "CryptoKit.SymmetricKeySize": parameter type nominal CryptoKit.SymmetricKeySize
+//	(unnamed init): parameter 0 has type "Foundation.Data": parameter type nominal Foundation.Data
+//	(unnamed init): parameter 0 has type "Foundation.Data": parameter type nominal Foundation.Data
+//	(unnamed init): parameter 0 has type "Foundation.Data": parameter type nominal Foundation.Data
+//	(unnamed init): parameter 0 has type "Security.SecAccessControl": parameter type nominal Security.SecAccessControl
+//	(unnamed init): parameter 0 has type "Security.SecAccessControl": parameter type nominal Security.SecAccessControl
+//	(unnamed init): parameter 0 has type "Security.SecAccessControl": parameter type nominal Security.SecAccessControl
+//	(unnamed init): parameter 0 has type "Security.SecAccessControl": parameter type nominal Security.SecAccessControl
+//	(unnamed init): parameter 1 has type "Security.SecAccessControl": parameter type nominal Security.SecAccessControl
+//	(unnamed init): parameter 1 has type "Security.SecAccessControl": parameter type nominal Security.SecAccessControl
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
+//	(unnamed init): receiver AES.GCM.Nonce binds no member, so no wrapper is built
+//	(unnamed init): receiver ChaChaPoly.Nonce binds no member, so no wrapper is built
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance
 //	(unnamed init): unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance
@@ -7704,7 +7704,7 @@ func (v *SymmetricKeySize) Close() error {
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: generic-runtime: conformance requirement D : Foundation.DataProtocol; no witness table is acquired
 //	decapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	decapsulate: receiver method is ambiguous or unsupported
+//	decapsulate: receiver XWingMLKEM768X25519.PrivateKey has no initializer the wrapper can construct its storage with
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
 //	derRepresentation: unsupported property type
@@ -7729,9 +7729,9 @@ func (v *SymmetricKeySize) Close() error {
 //	description: unsupported-shape: member of extension CryptoKit.Digest; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	description: unsupported-shape: member of extension CryptoKit.MessageAuthenticationCode; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	encapsulate: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	encapsulate: receiver method is ambiguous or unsupported
-//	encapsulate: receiver method is ambiguous or unsupported
-//	encapsulate: receiver method is ambiguous or unsupported
+//	encapsulate: receiver MLKEM1024.PublicKey has no initializer the wrapper can construct its storage with
+//	encapsulate: receiver MLKEM768.PublicKey has no initializer the wrapper can construct its storage with
+//	encapsulate: receiver XWingMLKEM768X25519.PublicKey has no initializer the wrapper can construct its storage with
 //	encapsulated: unsupported property type
 //	encapsulatedKey: unsupported property type
 //	expand: generic receiver parent
@@ -7860,8 +7860,8 @@ func (v *SymmetricKeySize) Close() error {
 //	seedRepresentation: unsupported property type
 //	seedRepresentation: unsupported property type
 //	sharedSecret: unsupported property type
+//	sharedSecretFromKeyAgreement: parameter 0 has type "CryptoKit.Curve25519.KeyAgreement.PublicKey": parameter type nominal CryptoKit.Curve25519.KeyAgreement.PublicKey
 //	sharedSecretFromKeyAgreement: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	sharedSecretFromKeyAgreement: receiver method is ambiguous or unsupported
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P256.KeyAgreement.PrivateKey; extension has conformance
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P384.KeyAgreement.PrivateKey; extension has conformance
 //	sharedSecretFromKeyAgreement: unsupported-shape: member of extension CryptoKit.P521.KeyAgreement.PrivateKey; extension has conformance

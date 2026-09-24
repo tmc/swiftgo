@@ -176,8 +176,8 @@ func TestRefusalRuleControls(t *testing.T) {
 	// stay as they were frozen. Every rule added since the freeze is
 	// appended after the lineage, because a control names its rule by index
 	// and an insertion would renumber the rules below it.
-	if len(rules) != 107 {
-		t.Fatalf("rules=%d, want107 including opaque foreign rule and the twenty live post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
+	if len(rules) != 116 {
+		t.Fatalf("rules=%d, want116 including opaque foreign rule and the twenty-nine live post-freeze rules controlled in TestRefusalSupplementalControls", len(rules))
 	}
 	reached := map[int]bool{}
 	positives, negatives, retired := 0, 0, 0
@@ -419,6 +419,92 @@ func TestRefusalSupplementalControls(t *testing.T) {
 	} {
 		if got, ok := Classify(reason); ok {
 			t.Errorf("format-style builder negative %q accepted as %s", reason, got.Name)
+		}
+	}
+
+	// The clauses the receiver pass records when it declines a member,
+	// which the refusal path now reports in place of its defaults. Every
+	// positive is a reason the live census printed on 2026-09-24. Each
+	// negative keeps the rule's keyword and breaks the grammar -- an
+	// unmeasured family, a measured scalar, a second sentence, a different
+	// subject -- so a rule widened to its keyword accepts it.
+	for _, c := range []struct{ positive, negative, mechanism string }{
+		{
+			`parameter 0 has type "Foundation.Data": parameter type nominal Foundation.Data`,
+			`parameter 0 has type "Foundation.Data": parameter type borrowed nominal Foundation.Data`,
+			"type-lowering",
+		},
+		{
+			`parameter 0 has type "any Swift.Decoder": parameter type existential`,
+			`parameter type existential`,
+			"type-lowering",
+		},
+		{
+			`parameter 1 has type "Swift.Bool?": parameter type Optional of Swift.Bool`,
+			`parameter 1 has type "Swift.Bool?": parameter type Optional of Swift.Bool; a future clause`,
+			"type-lowering",
+		},
+		{
+			`parameter 0 has type "Swift.UInt32": narrow scalar parameter uint32`,
+			`parameter 0 has type "Swift.Int": narrow scalar parameter int64`,
+			"type-lowering",
+		},
+		{
+			`result type "CoreML.MLTensor" has no receiver-method Go lowering`,
+			`result type "CoreML.MLTensor" has no receiver-property Go lowering`,
+			"type-lowering",
+		},
+		{
+			"method answers more than one result",
+			"method answers more than one result; a tuple is measured",
+			"type-lowering",
+		},
+		{
+			`value chain: parameter 0 has type "CoreFoundation.CGFloat": no value-chain lowering`,
+			`value chain: parameter 0 has type "CoreFoundation.CGFloat": inout`,
+			"type-lowering",
+		},
+		{
+			"receiver Calendar has no initializer whose parameters and symbol the wrapper can call",
+			"receiver Calendar has no initializer the caller can construct",
+			"receiver-shape",
+		},
+		{
+			"receiver __Downsampling.Factor binds no member, so no wrapper is built",
+			"receiver binds no member, so no wrapper is built",
+			"receiver-shape",
+		},
+		{
+			"mutating method that answers a value; only a Void mutation is measured",
+			"mutating method that answers a value; only a Void mutation is measured on a class",
+			"receiver-shape",
+		},
+		{
+			"value chain: extension member; only a member of the type's own body, or the query-item append, is measured",
+			"value chain: static method",
+			"receiver-shape",
+		},
+		{
+			"receiver ConcentricRectangle; its metadata accessor is not mangled or does not resolve",
+			"receiver ConcentricRectangle; its witness table is not mangled or does not resolve",
+			"symbol-resolution",
+		},
+		{
+			"initializer symbol does not resolve in the image",
+			"method symbol does not resolve in the image",
+			"symbol-resolution",
+		},
+		{
+			"Void method that throws, suspends or mutates; the readback is measured for the plain convention only",
+			"Void method; the readback is measured for the plain convention only",
+			"oracle-witness",
+		},
+	} {
+		if got, ok := Classify(c.positive); !ok || got.Name != c.mechanism {
+			t.Errorf("declined-cause positive %q classified as %s,%v; want %s,true", c.positive, got.Name, ok, c.mechanism)
+		}
+		if got, ok := Classify(c.negative); ok {
+			t.Errorf("declined-cause negative %q accepted as %s", c.negative, got.Name)
 		}
 	}
 }

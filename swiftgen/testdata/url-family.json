@@ -146,12 +146,12 @@
 		"Foundation.ext:URL.Template.Value.init(stringLiteral: Swift.String)": "",
 		"Foundation.ext:URL.Template.Value.list:=some Sequence<String>#false->Foundation.URL.Template.Value": "parameter 0 has type \"some Sequence<String>\": type \"some Sequence<String>\" has no measured Go lowering",
 		"Foundation.ext:URL.Template.init?(_: Swift.String)": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
-		"Foundation.ext:URL._bridgeToObjectiveC->Foundation.NSURL": "method of extension URL is ambiguous or unsupported",
+		"Foundation.ext:URL._bridgeToObjectiveC->Foundation.NSURL": "result type \"Foundation.NSURL\" has no receiver-method Go lowering",
 		"Foundation.ext:URL._conditionallyBridgeFromObjectiveC:=Foundation.NSURL#false:result=Foundation.URL?#true->Swift.Bool": "parameter 0 has type \"Foundation.NSURL\": type \"Foundation.NSURL\" has no measured Go lowering",
 		"Foundation.ext:URL._forceBridgeFromObjectiveC:=Foundation.NSURL#false:result=Foundation.URL?#true": "parameter 0 has type \"Foundation.NSURL\": type \"Foundation.NSURL\" has no measured Go lowering",
 		"Foundation.ext:URL._unconditionallyBridgeFromObjectiveC:=Foundation.NSURL?#false->Foundation.URL": "parameter 0 has type \"Foundation.NSURL?\": optional payload Foundation.NSURL: type \"Foundation.NSURL\" has no measured Go lowering",
 		"Foundation.ext:URL.customPlaygroundQuickLook.getter": "unsupported property type Swift.PlaygroundQuickLook",
-		"Foundation.ext:URL.encode:to=any Swift.Encoder#false": "method of extension URL is ambiguous or unsupported",
+		"Foundation.ext:URL.encode:to=any Swift.Encoder#false": "parameter 0 has type \"any Swift.Encoder\": parameter type existential",
 		"Foundation.ext:URL.init(fileReferenceLiteralResourceName: Swift.String)": "",
 		"Foundation.ext:URL.init(from: any Swift.Decoder)": "parameter 0 has type \"any Swift.Decoder\": protocol Swift.Decoder is declared in module Swift, whose protocol declarations this interface does not print"
 	}

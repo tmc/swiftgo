@@ -253,6 +253,13 @@ func (g *Generator) receiverRefusalNamed(d *swiftinterface.Decl, naming map[*swi
 // provenance and from whether a wrapper for the extended type exists at all.
 func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 	nominal := d.ExtensionNominal
+	if d.Verdict == swiftinterface.VerdictMutatingSelf && d.IsMutating {
+		// As in [Generator.receiverRefusalKind]: the verdict is a shape
+		// the receiver pass binds past, and what it recorded is the cause.
+		if why := g.declined[d]; why != "" {
+			return why
+		}
+	}
 	if d.Verdict != swiftinterface.VerdictDirect {
 		return verdictReason(d)
 	}
@@ -266,6 +273,9 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 		return "static method of extension " + nominal + " is unsupported"
 	}
 	if d.IsMutating {
+		if why := g.declined[d]; why != "" {
+			return why
+		}
 		return "mutating method of extension " + nominal + " is unsupported"
 	}
 	if !g.receiverBound(nominal) {
@@ -280,6 +290,9 @@ func (g *Generator) extensionMemberRefusal(d *swiftinterface.Decl) string {
 		return why
 	}
 	if why := g.formatStyleBuilderRefusal(d); why != "" {
+		return why
+	}
+	if why := g.declined[d]; why != "" {
 		return why
 	}
 	return "method of extension " + nominal + " is ambiguous or unsupported"
@@ -322,6 +335,9 @@ func (g *Generator) extensionInitializerRefusal(d *swiftinterface.Decl, nominal 
 	// register, not every type that has a measured lowering.
 	if _, _, _, ok := g.receiverParamShapesOf(nominal, d.Params); !ok {
 		return "initializer of extension " + nominal + "; a receiver constructor's arguments are the scalars, Bool, String and Optionals of those, and this parameter list is not"
+	}
+	if why := g.declined[d]; why != "" {
+		return why
 	}
 	return "initializer is ambiguous or unsupported"
 }
@@ -514,6 +530,17 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 	if d.ParentHasClassInheritance || d.ParentHasInheritance && !conformanceAdmitted && d.ParentKind != swiftinterface.KindStruct {
 		return "receiver parent has inheritance or conformance"
 	}
+	if d.Verdict == swiftinterface.VerdictMutatingSelf && d.IsMutating {
+		// The mutating-self verdict does not refuse a member by itself:
+		// the receiver pass binds a Void mutation of a value-chain type
+		// that carries it. When the pass turned this one down it
+		// recorded which of its own clauses did, and that clause is the
+		// cause; the verdict is only the shape it shares with the ones
+		// that were bound.
+		if why := g.declined[d]; why != "" {
+			return why
+		}
+	}
 	if d.Verdict != swiftinterface.VerdictDirect {
 		// The same composition genericSignature uses, and the same
 		// function: a fourth site that spelled "verdict: reason" itself
@@ -521,6 +548,12 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 		return verdictReason(d)
 	}
 	if d.Kind == swiftinterface.KindInit {
+		// The receiver pass has already asked this initializer its
+		// own questions and recorded the one that turned it down; the
+		// default is for a member it never saw.
+		if why := g.declined[d]; why != "" {
+			return why
+		}
 		return "initializer is ambiguous or unsupported"
 	}
 	if nonFinalClassThrowingMethod(d) && !g.nonFinalThrowingMethodAdmitted(d) {
@@ -532,6 +565,9 @@ func (g *Generator) receiverRefusalKind(d *swiftinterface.Decl, conformanceAdmit
 				return "receiver method with an inout parameter; the receiver wrapper takes values, not caller storage"
 			}
 		}
+	}
+	if why := g.declined[d]; why != "" {
+		return why
 	}
 	return "receiver method is ambiguous or unsupported"
 }

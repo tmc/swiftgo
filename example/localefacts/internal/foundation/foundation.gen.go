@@ -39094,127 +39094,6 @@ func swiftOptionalArrayString(v []string) string {
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
 //	(unnamed init): generic: generic signature
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
-//	(unnamed init): initializer is ambiguous or unsupported
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	(unnamed init): inlinable: inlinable declaration; no function mangler names its symbol to resolve
@@ -39227,15 +39106,136 @@ func swiftOptionalArrayString(v []string) string {
 //	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
 //	(unnamed init): member of extension AttributedString; no receiver wrapper is built for that type
 //	(unnamed init): objc-entry: @objc declaration; the ObjC entry is a local symbol reached by selector, with self in x0
+//	(unnamed init): parameter 0 has type "Foundation.ByteCountFormatStyle.Style": parameter type nominal Foundation.ByteCountFormatStyle.Style
+//	(unnamed init): parameter 0 has type "Foundation.Calendar.Identifier": parameter type nominal Foundation.Calendar.Identifier
+//	(unnamed init): parameter 0 has type "Foundation.Calendar?": parameter type Optional nominal
+//	(unnamed init): parameter 0 has type "Foundation.Data": parameter type nominal Foundation.Data
+//	(unnamed init): parameter 0 has type "Foundation.Data": parameter type nominal Foundation.Data
+//	(unnamed init): parameter 0 has type "Foundation.Data": parameter type nominal Foundation.Data
 //	(unnamed init): parameter 0 has type "Foundation.Data": type "Foundation.Data" has no measured Go lowering
+//	(unnamed init): parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	(unnamed init): parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	(unnamed init): parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	(unnamed init): parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	(unnamed init): parameter 0 has type "Foundation.Date.ComponentsFormatStyle.Style": parameter type nominal Foundation.Date.ComponentsFormatStyle.Style
+//	(unnamed init): parameter 0 has type "Foundation.Date.FormatString": parameter type nominal Foundation.Date.FormatString
+//	(unnamed init): parameter 0 has type "Foundation.Date.FormatString": parameter type nominal Foundation.Date.FormatString
+//	(unnamed init): parameter 0 has type "Foundation.Date.FormatStyle.DateStyle?": parameter type Optional nominal
+//	(unnamed init): parameter 0 has type "Foundation.Date.ISO8601FormatStyle.DateSeparator": parameter type nominal Foundation.Date.ISO8601FormatStyle.DateSeparator
+//	(unnamed init): parameter 0 has type "Foundation.Date.ISO8601FormatStyle.DateSeparator": parameter type nominal Foundation.Date.ISO8601FormatStyle.DateSeparator
+//	(unnamed init): parameter 0 has type "Foundation.Date.ISO8601FormatStyle.DateSeparator": parameter type nominal Foundation.Date.ISO8601FormatStyle.DateSeparator
+//	(unnamed init): parameter 0 has type "Foundation.Date.IntervalFormatStyle.DateStyle?": parameter type Optional nominal
+//	(unnamed init): parameter 0 has type "Foundation.Date.RelativeFormatStyle.Presentation": parameter type nominal Foundation.Date.RelativeFormatStyle.Presentation
 //	(unnamed init): parameter 0 has type "Foundation.FileManager.SearchPathDirectory": type "Foundation.FileManager.SearchPathDirectory" has no measured Go lowering
+//	(unnamed init): parameter 0 has type "Foundation.IndexPath.Element": parameter type nominal Foundation.IndexPath.Element
+//	(unnamed init): parameter 0 has type "Foundation.IndexSet.Element": parameter type nominal Foundation.IndexSet.Element
+//	(unnamed init): parameter 0 has type "Foundation.Locale.Components": parameter type nominal Foundation.Locale.Components
+//	(unnamed init): parameter 0 has type "Foundation.Locale.Language.Components": parameter type nominal Foundation.Locale.Language.Components
+//	(unnamed init): parameter 0 has type "Foundation.Locale.Language.Components": parameter type nominal Foundation.Locale.Language.Components
+//	(unnamed init): parameter 0 has type "Foundation.Locale.LanguageCode?": parameter type Optional nominal
+//	(unnamed init): parameter 0 has type "Foundation.Locale.LanguageCode?": parameter type Optional nominal
+//	(unnamed init): parameter 0 has type "Foundation.Locale.LanguageCode?": parameter type Optional nominal
+//	(unnamed init): parameter 0 has type "Foundation.Locale.LanguageCode?": parameter type Optional nominal
 //	(unnamed init): parameter 0 has type "Foundation.NSAttributedString": type "Foundation.NSAttributedString" has no measured Go lowering
+//	(unnamed init): parameter 0 has type "Foundation.NSError": parameter type nominal Foundation.NSError
+//	(unnamed init): parameter 0 has type "Foundation.NSError": parameter type nominal Foundation.NSError
+//	(unnamed init): parameter 0 has type "Foundation.NSError": parameter type nominal Foundation.NSError
+//	(unnamed init): parameter 0 has type "Foundation.NSError": parameter type nominal Foundation.NSError
+//	(unnamed init): parameter 0 has type "Foundation.Notification.Name": parameter type nominal Foundation.Notification.Name
+//	(unnamed init): parameter 0 has type "Foundation.PersonNameComponents.FormatStyle.Style": parameter type nominal Foundation.PersonNameComponents.FormatStyle.Style
+//	(unnamed init): parameter 0 has type "Foundation.PersonNameComponents.FormatStyle.Style": parameter type nominal Foundation.PersonNameComponents.FormatStyle.Style
+//	(unnamed init): parameter 0 has type "Foundation.PresentationIntent.Kind": parameter type nominal Foundation.PresentationIntent.Kind
+//	(unnamed init): parameter 0 has type "Foundation.PresentationIntent.TableColumn.Alignment": parameter type nominal Foundation.PresentationIntent.TableColumn.Alignment
+//	(unnamed init): parameter 0 has type "Foundation.TimeZone?": parameter type Optional nominal
+//	(unnamed init): parameter 0 has type "Foundation.URL": parameter type nominal Foundation.URL
+//	(unnamed init): parameter 0 has type "Foundation.URL": parameter type nominal Foundation.URL
+//	(unnamed init): parameter 0 has type "Foundation.uuid_t": parameter type nominal Foundation.uuid_t
+//	(unnamed init): parameter 0 has type "Swift.ClosedRange<Swift.Unicode.Scalar>": parameter type generic nominal
+//	(unnamed init): parameter 0 has type "Swift.Range<Foundation.IndexSet.Element>": parameter type generic nominal
+//	(unnamed init): parameter 0 has type "Swift.Range<Swift.Unicode.Scalar>": parameter type generic nominal
+//	(unnamed init): parameter 0 has type "Swift.Set<Foundation.Date.RelativeFormatStyle.Field>": parameter type generic nominal
+//	(unnamed init): parameter 0 has type "Swift.String.LocalizationValue.StringInterpolation": parameter type nominal Swift.String.LocalizationValue.StringInterpolation
+//	(unnamed init): parameter 0 has type "Swift.UInt": narrow scalar parameter uint
+//	(unnamed init): parameter 0 has type "Swift.UInt": narrow scalar parameter uint
+//	(unnamed init): parameter 0 has type "Swift.UInt": narrow scalar parameter uint
+//	(unnamed init): parameter 0 has type "Swift.UInt": narrow scalar parameter uint
+//	(unnamed init): parameter 0 has type "Swift.UnsafePointer<Swift.Int8>": parameter type generic nominal
 //	(unnamed init): parameter 0 has type "[Foundation.NSAttributedString.Key : Any]": dictionary key Foundation.NSAttributedString.Key: type "Foundation.NSAttributedString.Key" is not one swifthashed can build
+//	(unnamed init): parameter 0 has type "any Foundation.NSFastEnumeration": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
+//	(unnamed init): parameter 1 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	(unnamed init): parameter 1 has type "Foundation.Morphology": parameter type nominal Foundation.Morphology
 //	(unnamed init): parameter 1 has type "Foundation.URL.DirectoryHint": type "Foundation.URL.DirectoryHint" has no measured Go lowering
 //	(unnamed init): parameter 2 has type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	(unnamed init): parameter 2 has type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
+//	(unnamed init): receiver AttributedString.CharacterView binds no member, so no wrapper is built
+//	(unnamed init): receiver AttributedString.UnicodeScalarView binds no member, so no wrapper is built
+//	(unnamed init): receiver Calendar.CalendarDayChangedMessage binds no member, so no wrapper is built
+//	(unnamed init): receiver Date.SystemClockDidChangeMessage binds no member, so no wrapper is built
+//	(unnamed init): receiver ErrorUserInfoKey binds no member, so no wrapper is built
+//	(unnamed init): receiver JSONDecoder binds no member, so no wrapper is built
+//	(unnamed init): receiver JSONEncoder binds no member, so no wrapper is built
+//	(unnamed init): receiver Locale.CurrentLocaleDidChangeMessage binds no member, so no wrapper is built
+//	(unnamed init): receiver Morphology binds no member, so no wrapper is built
+//	(unnamed init): receiver PropertyListDecoder binds no member, so no wrapper is built
+//	(unnamed init): receiver PropertyListEncoder binds no member, so no wrapper is built
 //	(unnamed init): receiver parent has inheritance or conformance
 //	(unnamed init): receiver parent has inheritance or conformance
 //	(unnamed init): receiver parent has inheritance or conformance
@@ -40335,7 +40335,7 @@ func swiftOptionalArrayString(v []string) string {
 //	Hour: not a function; only functions are bound
 //	HourCycle: not a function; only functions are bound
 //	HourCycle: not a function; only functions are bound
-//	ISO8601Format: method of extension Date is ambiguous or unsupported
+//	ISO8601Format: parameter 0 has type "Foundation.Date.ISO8601FormatStyle": parameter type nominal Foundation.Date.ISO8601FormatStyle
 //	ISO8601FormatStyle: not a function; only functions are bound
 //	ISO8601FormatStyle: not a function; only functions are bound
 //	Identifier: not a function; only functions are bound
@@ -40994,11 +40994,11 @@ func swiftOptionalArrayString(v []string) string {
 //	addObserver: generic-runtime: conformance requirement Identifier : Foundation.NotificationCenter.MessageIdentifier; no witness table is acquired
 //	addObserver: generic-runtime: conformance requirement Identifier : Foundation.NotificationCenter.MessageIdentifier; no witness table is acquired
 //	addObserver: generic-runtime: conformance requirement Message : Foundation.NotificationCenter.AsyncMessage; no witness table is acquired
-//	addTimeInterval: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	addValue: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	addTimeInterval: value chain: parameter 0 has type "Foundation.TimeInterval": no value-chain lowering
+//	addValue: receiver URLRequest has no initializer whose parameters and symbol the wrapper can call
 //	addingPercentEncoding: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	addingPercentEscapes: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
-//	addingTimeInterval: receiver method is ambiguous or unsupported
+//	addingTimeInterval: result type "Foundation.Date" has no receiver-method Go lowering
 //	additionalRange: unsupported-shape: enclosing scope unread
 //	additionalRange: unsupported-shape: enclosing scope unread
 //	additionalRange: unsupported-shape: enclosing scope unread
@@ -41006,7 +41006,7 @@ func swiftOptionalArrayString(v []string) string {
 //	adlam: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	advanced: frozen receiver
 //	advanced: frozen receiver
-//	advanced: method of extension Date is ambiguous or unsupported
+//	advanced: result type "Foundation.Date" has no receiver-method Go lowering
 //	advanced: unsupported-shape: member of extension Foundation.AttributedString.Runs.Index; extension has conformance
 //	advanced: unsupported-shape: member of extension Foundation.Decimal; extension has conformance
 //	advanced: unsupported-shape: member of extension Foundation.OperationQueue; nested extension
@@ -41027,12 +41027,12 @@ func swiftOptionalArrayString(v []string) string {
 //	allSystemTypes: unsupported-shape: member of extension Foundation.NSTextCheckingResult.CheckingType; extension target is missing or ambiguous
 //	allTypes: unsupported-shape: member of extension Foundation.NSTextCheckingResult.CheckingType; extension target is missing or ambiguous
 //	allValues: unsupported property type
-//	allow: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	allow: value chain: parameter 0 has type "Foundation.PredicateCodableConfiguration": no value-chain lowering
 //	allowKeyPath: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	allowKeyPath: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	allowKeyPath: value chain: parameter 0 has type "Swift.AnyKeyPath": no value-chain lowering
 //	allowKeyPathsForPropertiesProvided: generic-runtime: conformance requirement T : Foundation.PredicateCodableKeyPathProviding; no witness table is acquired
-//	allowPartialType: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	allowType: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	allowPartialType: value chain: parameter 0 has type "any Any.Type": no value-chain lowering
+//	allowType: value chain: parameter 0 has type "any Any.Type": no value-chain lowering
 //	allowedFields: unsupported property type
 //	allowedFields: unsupported property type
 //	allowedUnits: generic: generic signature
@@ -41085,11 +41085,11 @@ func swiftOptionalArrayString(v []string) string {
 //	append: generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
 //	append: generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
 //	append: generic-runtime: conformance requirement S : Swift.StringProtocol; no witness table is acquired
-//	append: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	append: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	append: receiver parent has inheritance or conformance
 //	append: receiver parent is not a resilient struct
 //	append: receiver parent is not a resilient struct
+//	append: value chain: parameter 0 has type "Foundation.AffineTransform": no value-chain lowering
+//	append: value chain: parameter 0 has type "some AttributedStringProtocol": no value-chain lowering
 //	appendFormat: unsupported-shape: member of extension Foundation.NSMutableString; extension target is missing or ambiguous
 //	appendInterpolation: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	appendInterpolation: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -41222,7 +41222,7 @@ func swiftOptionalArrayString(v []string) string {
 //	binding: generic: generic signature
 //	bodo: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	bolivia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	bookmarkData: receiver method is ambiguous or unsupported
+//	bookmarkData: parameter 0 has type "Foundation.URL.BookmarkCreationOptions": parameter type nominal Foundation.URL.BookmarkCreationOptions
 //	bosniaHerzegovina: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	botswana: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	bouvetIsland: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -41301,7 +41301,7 @@ func swiftOptionalArrayString(v []string) string {
 //	bytes: unsupported-shape: member of extension Foundation.FileHandle; extension target is missing or ambiguous
 //	cString: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	cachePolicy: unsupported property type
-//	calendar: receiver method is ambiguous or unsupported
+//	calendar: receiver Date.ComponentsFormatStyle has no initializer whose parameters and symbol the wrapper can call
 //	calendar: unsupported property type
 //	calendar: unsupported property type
 //	calendar: unsupported property type
@@ -41398,18 +41398,18 @@ func swiftOptionalArrayString(v []string) string {
 //	compare: generic receiver parent
 //	compare: generic-runtime: conformance requirement Comparator : Foundation.SortComparator; no witness table is acquired
 //	compare: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
+//	compare: parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	compare: parameter 0 has type "Foundation.DateInterval": parameter type nominal Foundation.DateInterval
+//	compare: parameter 0 has type "Foundation.IndexPath": parameter type nominal Foundation.IndexPath
 //	compare: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	compare: receiver method is ambiguous or unsupported
-//	compare: receiver method is ambiguous or unsupported
-//	compare: receiver method is ambiguous or unsupported
-//	compare: receiver method is ambiguous or unsupported
+//	compare: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	compare: unsupported-shape: member of extension Swift.Never; extension target is foreign module
 //	compare: unsupported-shape: member of extension Swift.String; nested extension
 //	compare: unsupported-shape: member of extension Swift.String; nested extension
 //	complete: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
 //	complete: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
 //	completePath: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
-//	component: receiver method is ambiguous or unsupported
+//	component: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	components: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
 //	components: result type [Swift.String : Swift.String] is a hashed collection; reading one back means decoding native storage whose bucket order comes from the per-process hash seed
 //	components: unsupported property type
@@ -41444,9 +41444,9 @@ func swiftOptionalArrayString(v []string) string {
 //	contains: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	contains: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
 //	contains: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	contains: receiver method is ambiguous or unsupported
-//	contains: receiver method is ambiguous or unsupported
-//	contains: receiver method is ambiguous or unsupported
+//	contains: parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	contains: parameter 0 has type "Foundation.IndexSet.Element": parameter type nominal Foundation.IndexSet.Element
+//	contains: parameter 0 has type "Swift.Unicode.Scalar": parameter type nominal Swift.Unicode.Scalar
 //	continent: unsupported-shape: member of extension Foundation.Locale.Region; extension target is missing or ambiguous
 //	conversational: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.DayPeriod; extension target is missing or ambiguous
 //	conversationalDefaultDigits: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Hour; extension target is missing or ambiguous
@@ -41564,28 +41564,28 @@ func swiftOptionalArrayString(v []string) string {
 //	dataNotAllowed: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	dataTaskPublisher: unsupported-shape: member of extension Foundation.URLSession; extension target is missing or ambiguous
 //	dataTaskPublisher: unsupported-shape: member of extension Foundation.URLSession; extension target is missing or ambiguous
-//	date: receiver method is ambiguous or unsupported
-//	date: receiver method is ambiguous or unsupported
-//	date: receiver method is ambiguous or unsupported
-//	date: receiver method is ambiguous or unsupported
-//	date: receiver method is ambiguous or unsupported
-//	date: receiver method is ambiguous or unsupported
+//	date: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	date: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	date: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	date: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	date: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	date: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	date: unsupported property type
 //	date: unsupported property type
 //	date: unsupported-shape: member of extension Foundation.OperationQueue; nested extension
 //	date: unsupported-shape: member of extension Foundation.RunLoop; nested extension
 //	date: unsupported-shape: member of extension _StringProcessing.RegexComponent; extension target is foreign module
 //	date: unsupported-shape: member of extension _StringProcessing.RegexComponent; extension target is foreign module
-//	dateComponents: receiver method is ambiguous or unsupported
-//	dateComponents: receiver method is ambiguous or unsupported
-//	dateComponents: receiver method is ambiguous or unsupported
-//	dateComponents: receiver method is ambiguous or unsupported
+//	dateComponents: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	dateComponents: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	dateComponents: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	dateComponents: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	dateDecodingStrategy: unsupported property type
 //	dateEncodingStrategy: unsupported property type
 //	dateField: unsupported property type
-//	dateInterval: receiver method is ambiguous or unsupported
+//	dateInterval: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	dateInterval: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	dateIntervalOfWeekend: receiver method is ambiguous or unsupported
+//	dateIntervalOfWeekend: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	dateIntervalOfWeekend: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	dateSeparator: unsupported property type
 //	dateSeparator: unsupported property type
@@ -41599,9 +41599,9 @@ func swiftOptionalArrayString(v []string) string {
 //	dateTimeSeparator: unsupported property type
 //	dateTimeSeparator: unsupported-shape: member of extension Foundation.Date.ISO8601FormatStyle; extension target is missing or ambiguous
 //	dateTimeSeparator: unsupported-shape: member of extension Foundation.DateComponents.ISO8601FormatStyle; extension target is missing or ambiguous
-//	dates: receiver method is ambiguous or unsupported
-//	dates: receiver method is ambiguous or unsupported
-//	dates: receiver method is ambiguous or unsupported
+//	dates: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	dates: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	dates: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	day: property accessor is unresolved or unsupported
 //	day: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	day: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
@@ -41611,7 +41611,7 @@ func swiftOptionalArrayString(v []string) string {
 //	dayOfYear: property accessor is unresolved or unsupported
 //	dayOfYear: unsupported-shape: member of extension Foundation.Date.FormatStyle.Attributed; extension target is missing or ambiguous
 //	dayOfYear: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension target is missing or ambiguous
-//	daylightSavingTimeOffset: receiver method is ambiguous or unsupported
+//	daylightSavingTimeOffset: receiver TimeZone has no initializer the wrapper can construct its storage with
 //	days: unsupported-shape: member of extension Swift.Duration; nested extension
 //	daysOfTheMonth: unsupported property type
 //	daysOfTheYear: unsupported property type
@@ -41792,10 +41792,10 @@ func swiftOptionalArrayString(v []string) string {
 //	difference: unsupported-shape: enclosing scope unread
 //	difference: unsupported-shape: enclosing scope unread
 //	disallowKeyPath: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	disallowKeyPath: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	disallowKeyPath: value chain: parameter 0 has type "Swift.AnyKeyPath": no value-chain lowering
 //	disallowKeyPathsForPropertiesProvided: generic-runtime: conformance requirement T : Foundation.PredicateCodableKeyPathProviding; no witness table is acquired
-//	disallowPartialType: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	disallowType: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	disallowPartialType: value chain: parameter 0 has type "any Any.Type": no value-chain lowering
+//	disallowType: value chain: parameter 0 has type "any Any.Type": no value-chain lowering
 //	discreteInput: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	discreteInput: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
 //	discreteInput: unsupported-shape: member of extension Foundation.Date.AnchoredRelativeFormatStyle; extension has conformance
@@ -41823,7 +41823,7 @@ func swiftOptionalArrayString(v []string) string {
 //	distance: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	distance: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	distance: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	distance: method of extension Date is ambiguous or unsupported
+//	distance: parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
 //	distance: unsupported-shape: member of extension Foundation.AttributedString.Runs.Index; extension has conformance
 //	distance: unsupported-shape: member of extension Foundation.AttributedString.UTF16View; extension has conformance
 //	distance: unsupported-shape: member of extension Foundation.AttributedString.UTF8View; extension has conformance
@@ -41872,63 +41872,63 @@ func swiftOptionalArrayString(v []string) string {
 //	encode: generic-runtime: conformance requirement T : Swift.Encodable; no witness table is acquired
 //	encode: generic-runtime: conformance requirement Value : Swift.Encodable; no witness table is acquired
 //	encode: metatype-self: static method; self is type metadata, which is not obtained
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
+//	encode: parameter 0 has type "any Swift.Encoder": parameter type existential
 //	encode: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
-//	encode: receiver method is ambiguous or unsupported
+//	encode: receiver AttributeScopes.FoundationAttributes.LocalizedNumberFormatAttribute.Value has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver ByteCountFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver ByteCountFormatStyle.Attributed has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver CurrencyFormatStyleConfiguration.Presentation has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver CurrencyFormatStyleConfiguration.SignDisplayStrategy has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.AnchoredRelativeFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.ComponentsFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.ComponentsFormatStyle.Field has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.ComponentsFormatStyle.Style has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.ISO8601FormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.IntervalFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.RelativeFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.RelativeFormatStyle.Presentation has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Date.RelativeFormatStyle.UnitsStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver DateComponents.ISO8601FormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver DescriptiveNumberFormatConfiguration.Presentation has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver FormatStyleCapitalizationContext has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Locale.Components has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Locale.Language has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Locale.Language.Components has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Locale.Region.Category has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver Morphology.Pronoun has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver NumberFormatStyleConfiguration.DecimalSeparatorDisplayStrategy has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver NumberFormatStyleConfiguration.Grouping has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver NumberFormatStyleConfiguration.Notation has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver NumberFormatStyleConfiguration.Precision has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver NumberFormatStyleConfiguration.SignDisplayStrategy has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver PersonNameComponents.AttributedStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver PersonNameComponents.FormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver PredicateExpressions.PredicateRegex has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver PredicateExpressions.VariableID has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver PresentationIntent has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver PresentationIntent.IntentType has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver PresentationIntent.TableColumn has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver StringStyle has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver URL.FormatStyle.ComponentDisplayOption has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver URL.FormatStyle.HostDisplayOption has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver URL.ParseStrategy has no initializer whose parameters and symbol the wrapper can call
+//	encode: receiver URLResource has no initializer whose parameters and symbol the wrapper can call
 //	encode: receiver parent is not a resilient struct
 //	encode: receiver parent is not a resilient struct
 //	encode: receiver parent is not a resilient struct
@@ -42291,8 +42291,8 @@ func swiftOptionalArrayString(v []string) string {
 //	fileWriteUnsupportedSchemeError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileWriteVolumeReadOnly: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
 //	fileWriteVolumeReadOnlyError: unsupported-shape: member of extension Foundation.CocoaError.Code; extension target is missing or ambiguous
-//	filter: method of extension AttributeContainer is ambiguous or unsupported
-//	filter: method of extension AttributeContainer is ambiguous or unsupported
+//	filter: parameter 0 has type "Foundation.AttributedString.AttributeRunBoundaries?": parameter type Optional nominal
+//	filter: result type "Foundation.AttributeContainer" has no receiver-method Go lowering
 //	filter: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	filter: unsupported-shape: member of extension Swift.Sequence; extension target is foreign module
 //	filteredIndexSet: callback-swift: function-type parameter; a Swift closure is a function pointer and a context, and no reverse trampoline exists
@@ -42314,30 +42314,30 @@ func swiftOptionalArrayString(v []string) string {
 //	food: generic: generic signature
 //	formIndex: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	formIndex: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
-//	formIntersection: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	formIntersection: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	formSymmetricDifference: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	formSymmetricDifference: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	formIntersection: value chain: parameter 0 has type "Foundation.CharacterSet": no value-chain lowering
+//	formIntersection: value chain: parameter 0 has type "Foundation.IndexSet": no value-chain lowering
+//	formSymmetricDifference: value chain: parameter 0 has type "Foundation.CharacterSet": no value-chain lowering
+//	formSymmetricDifference: value chain: parameter 0 has type "Foundation.IndexSet": no value-chain lowering
 //	formTruncatingRemainder: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	formUnion: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	formUnion: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	formUnion: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	formUnion: value chain: parameter 0 has type "Foundation.CharacterSet": no value-chain lowering
+//	formUnion: value chain: parameter 0 has type "Foundation.IndexSet": no value-chain lowering
 //	format: generic receiver parent
+//	format: parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
+//	format: parameter 0 has type "Foundation.DateComponents": parameter type nominal Foundation.DateComponents
 //	format: property accessor is unresolved or unsupported
 //	format: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
-//	format: receiver method is ambiguous or unsupported
+//	format: receiver ByteCountFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver ByteCountFormatStyle.Attributed has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver Date.AnchoredRelativeFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver Date.AttributedStyle has no initializer the wrapper can construct its storage with
+//	format: receiver Date.ComponentsFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver Date.IntervalFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver Date.RelativeFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver Date.VerbatimFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver PersonNameComponents.AttributedStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver PersonNameComponents.FormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	format: receiver StringStyle has no initializer whose parameters and symbol the wrapper can call
 //	format: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension has conformance
 //	format: unsupported-shape: member of extension Foundation.Date.FormatStyle; nested extension
 //	format: unsupported-shape: member of extension Foundation.Date.ISO8601FormatStyle; extension has conformance
@@ -42380,9 +42380,9 @@ func swiftOptionalArrayString(v []string) string {
 //	formatted: generic-runtime: same-type requirement Self == S.FormatInput; no substitution map is formed
 //	formatted: generic-runtime: same-type requirement Self == S.FormatInput; no substitution map is formed
 //	formatted: generic-runtime: same-type requirement Self == S.FormatInput; no substitution map is formed
-//	formatted: method of extension Date is ambiguous or unsupported
-//	formatted: method of extension Date is ambiguous or unsupported
-//	formatted: method of extension PersonNameComponents is ambiguous or unsupported
+//	formatted: parameter 0 has type "Foundation.Date.FormatStyle.DateStyle": parameter type nominal Foundation.Date.FormatStyle.DateStyle
+//	formatted: result type "Swift.String" has no receiver-method Go lowering
+//	formatted: result type "Swift.String" has no receiver-method Go lowering
 //	formatted: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	formatted: unsupported-shape: member of extension Foundation.Measurement; extension has conformance
 //	formatted: unsupported-shape: member of extension Swift.BinaryFloatingPoint; extension target is foreign module
@@ -42464,7 +42464,7 @@ func swiftOptionalArrayString(v []string) string {
 //	hanTraditional: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hanifiRohingya: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hasCommonParent: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
-//	hasMember: receiver method is ambiguous or unsupported
+//	hasMember: parameter 0 has type "Swift.UInt8": narrow scalar parameter uint8
 //	hash: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	hash: frozen receiver
 //	hash: frozen receiver
@@ -42855,12 +42855,12 @@ func swiftOptionalArrayString(v []string) string {
 //	index: frozen receiver
 //	index: frozen receiver
 //	index: frozen receiver
-//	index: receiver method is ambiguous or unsupported
-//	index: receiver method is ambiguous or unsupported
-//	index: receiver method is ambiguous or unsupported
-//	index: receiver method is ambiguous or unsupported
-//	index: receiver method is ambiguous or unsupported
-//	index: receiver method is ambiguous or unsupported
+//	index: parameter 0 has type "Foundation.IndexPath.Index": parameter type nominal Foundation.IndexPath.Index
+//	index: parameter 0 has type "Foundation.IndexPath.Index": parameter type nominal Foundation.IndexPath.Index
+//	index: parameter 0 has type "Foundation.IndexSet.Index": parameter type nominal Foundation.IndexSet.Index
+//	index: parameter 0 has type "Foundation.IndexSet.Index": parameter type nominal Foundation.IndexSet.Index
+//	index: receiver IndexSet.RangeView has no initializer the wrapper can construct its storage with
+//	index: receiver IndexSet.RangeView has no initializer the wrapper can construct its storage with
 //	index: unsupported-shape: member of extension Foundation.AttributedString.CharacterView; extension has conformance
 //	index: unsupported-shape: member of extension Foundation.AttributedString.CharacterView; extension has conformance
 //	index: unsupported-shape: member of extension Foundation.AttributedString.Runs; extension has conformance
@@ -42897,7 +42897,7 @@ func swiftOptionalArrayString(v []string) string {
 //	index: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	index: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	indexRange: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
-//	indexRange: receiver method is ambiguous or unsupported
+//	indexRange: parameter 0 has type "Swift.Range<Foundation.IndexSet.Element>": parameter type generic nominal
 //	indexes: unsupported property type
 //	india: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	indices: unsupported property type
@@ -42946,27 +42946,27 @@ func swiftOptionalArrayString(v []string) string {
 //	insert: Go name InsertCharactersIn does not distinguish the 3 declarations of insert on receiver CharacterSet; they differ in parameter types, which the label-suffix scheme does not spell
 //	insert: Go name InsertCharactersIn does not distinguish the 3 declarations of insert on receiver CharacterSet; they differ in parameter types, which the label-suffix scheme does not spell
 //	insert: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
-//	insert: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	insert: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	insert: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	insert: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	insert: mutating method that answers a value; only a Void mutation is measured
+//	insert: mutating method that answers a value; only a Void mutation is measured
+//	insert: value chain: parameter 0 has type "Swift.Range<Foundation.IndexSet.Element>": no value-chain lowering
+//	insert: value chain: parameter 0 has type "some AttributedStringProtocol": no value-chain lowering
 //	integerAndFractionLength: cannot be mangled: mangle func Foundation.integerAndFractionLength: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	integerAndFractionLength: generic-runtime: conformance requirement R1 : Swift.RangeExpression; no witness table is acquired
-//	integerGreaterThan: receiver method is ambiguous or unsupported
-//	integerGreaterThanOrEqualTo: receiver method is ambiguous or unsupported
+//	integerGreaterThan: parameter 0 has type "Foundation.IndexSet.Element": parameter type nominal Foundation.IndexSet.Element
+//	integerGreaterThanOrEqualTo: parameter 0 has type "Foundation.IndexSet.Element": parameter type nominal Foundation.IndexSet.Element
 //	integerLength: cannot be mangled: mangle func Foundation.integerLength: receiver: type "Foundation.NumberFormatStyleConfiguration" needs a nominal kind
 //	integerLength: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
-//	integerLessThan: receiver method is ambiguous or unsupported
-//	integerLessThanOrEqualTo: receiver method is ambiguous or unsupported
+//	integerLessThan: parameter 0 has type "Foundation.IndexSet.Element": parameter type nominal Foundation.IndexSet.Element
+//	integerLessThanOrEqualTo: parameter 0 has type "Foundation.IndexSet.Element": parameter type nominal Foundation.IndexSet.Element
 //	internationalRoamingOff: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	interpretedSyntax: unsupported property type
 //	intersection: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	intersection: receiver method is ambiguous or unsupported
-//	intersection: receiver method is ambiguous or unsupported
-//	intersection: receiver method is ambiguous or unsupported
+//	intersection: parameter 0 has type "Foundation.CharacterSet": parameter type nominal Foundation.CharacterSet
+//	intersection: parameter 0 has type "Foundation.DateInterval": parameter type nominal Foundation.DateInterval
+//	intersection: parameter 0 has type "Foundation.IndexSet": parameter type nominal Foundation.IndexSet
 //	intersects: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
-//	intersects: receiver method is ambiguous or unsupported
-//	intersects: receiver method is ambiguous or unsupported
+//	intersects: parameter 0 has type "Foundation.DateInterval": parameter type nominal Foundation.DateInterval
+//	intersects: parameter 0 has type "Swift.Range<Foundation.IndexSet.Element>": parameter type generic nominal
 //	interval: property accessor is unresolved or unsupported
 //	interval: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
 //	interval: unsupported-shape: member of extension Foundation.Timer; nested extension
@@ -42987,20 +42987,20 @@ func swiftOptionalArrayString(v []string) string {
 //	invalidate: objc selector: a void message has nothing to compare against Swift
 //	invalidationConditions: generic: generic signature
 //	invalidationConditions: generic: generic signature
-//	inverted: receiver method is ambiguous or unsupported
+//	inverted: result type "Foundation.AffineTransform?" has no receiver-method Go lowering
 //	iran: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	iraq: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	ireland: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	irish: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	isCanonical: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isCoderError: member of extension CocoaError; no receiver wrapper is built for that type
-//	isDate: receiver method is ambiguous or unsupported
-//	isDate: receiver method is ambiguous or unsupported
-//	isDateInToday: receiver method is ambiguous or unsupported
-//	isDateInTomorrow: receiver method is ambiguous or unsupported
-//	isDateInWeekend: receiver method is ambiguous or unsupported
-//	isDateInYesterday: receiver method is ambiguous or unsupported
-//	isDaylightSavingTime: receiver method is ambiguous or unsupported
+//	isDate: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	isDate: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	isDateInToday: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	isDateInTomorrow: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	isDateInWeekend: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	isDateInYesterday: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	isDaylightSavingTime: receiver TimeZone has no initializer the wrapper can construct its storage with
 //	isEqual: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isEquivalent: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
 //	isExecutableError: member of extension CocoaError; no receiver wrapper is built for that type
@@ -43027,7 +43027,7 @@ func swiftOptionalArrayString(v []string) string {
 //	isSignaling: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isSignalingNaN: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isSubnormal: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
-//	isSuperset: receiver method is ambiguous or unsupported
+//	isSuperset: parameter 0 has type "Foundation.CharacterSet": parameter type nominal Foundation.CharacterSet
 //	isSupported: cannot be mangled: mangle func Foundation.isSupported: receiver: type "Foundation.Morphology" needs a nominal kind
 //	isTotallyOrdered: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	isUbiquitousFileError: member of extension CocoaError; no receiver wrapper is built for that type
@@ -43041,7 +43041,7 @@ func swiftOptionalArrayString(v []string) string {
 //	isValid: unsupported-shape: member of extension Swift.RangeSet; extension target is foreign module
 //	isValid: unsupported-shape: member of extension Swift.RangeSet; extension target is foreign module
 //	isValidDate: property accessor is unresolved or unsupported
-//	isValidDate: receiver method is ambiguous or unsupported
+//	isValidDate: receiver DateComponents has no initializer whose parameters and symbol the wrapper can call
 //	isValidationError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isXPCConnectionError: member of extension CocoaError; no receiver wrapper is built for that type
 //	isZero: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
@@ -43178,16 +43178,16 @@ func swiftOptionalArrayString(v []string) string {
 //	localPort: unsupported-shape: member of extension Foundation.URLSessionTaskTransactionMetrics; extension target is missing or ambiguous
 //	locale: generic receiver parent
 //	locale: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
-//	locale: receiver method is ambiguous or unsupported
+//	locale: receiver ByteCountFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver ByteCountFormatStyle.Attributed has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver Date.AnchoredRelativeFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver Date.AttributedStyle has no initializer the wrapper can construct its storage with
+//	locale: receiver Date.ComponentsFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver Date.IntervalFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver Date.RelativeFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver Date.VerbatimFormatStyle has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver PersonNameComponents.AttributedStyle has no initializer whose parameters and symbol the wrapper can call
+//	locale: receiver PersonNameComponents.FormatStyle has no initializer whose parameters and symbol the wrapper can call
 //	locale: unsupported property type
 //	locale: unsupported property type
 //	locale: unsupported property type
@@ -43314,15 +43314,15 @@ func swiftOptionalArrayString(v []string) string {
 //	makeAsyncIterator: generic receiver parent
 //	makeAsyncIterator: generic receiver parent
 //	makeAsyncIterator: generic receiver parent
-//	makeAsyncIterator: receiver method is ambiguous or unsupported
+//	makeAsyncIterator: receiver URL.AsyncBytes has no initializer the wrapper can construct its storage with
 //	makeAsyncIterator: unsupported-shape: member of extension Foundation.FileHandle; nested extension
 //	makeAsyncIterator: unsupported-shape: member of extension Foundation.NotificationCenter; nested extension
 //	makeAsyncIterator: unsupported-shape: member of extension Foundation.URLSession; nested extension
 //	makeIterator: frozen receiver
 //	makeIterator: frozen receiver
-//	makeIterator: receiver method is ambiguous or unsupported
-//	makeIterator: receiver method is ambiguous or unsupported
-//	makeIterator: receiver method is ambiguous or unsupported
+//	makeIterator: receiver IndexSet.RangeView has no initializer the wrapper can construct its storage with
+//	makeIterator: result type "Swift.IndexingIterator<Foundation.IndexPath>" has no receiver-method Go lowering
+//	makeIterator: result type "Swift.IndexingIterator<Foundation.IndexSet>" has no receiver-method Go lowering
 //	makeIterator: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
 //	makeIterator: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
 //	makeIterator: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
@@ -43405,7 +43405,7 @@ func swiftOptionalArrayString(v []string) string {
 //	maximalIdentifier: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
 //	maximumLength: unsupported-shape: member of extension Swift.Duration; nested extension
 //	maximumLengthOfBytes: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
-//	maximumRange: receiver method is ambiguous or unsupported
+//	maximumRange: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	maximumUnitCount: unsupported-shape: member of extension Swift.Duration; nested extension
 //	mayotte: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	measurement: generic-runtime: same-type requirement Self == Foundation.Measurement<UnitType>.FormatStyle; no substitution map is formed
@@ -43419,12 +43419,12 @@ func swiftOptionalArrayString(v []string) string {
 //	memoryFailure: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	memoryPresent: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	memoryRestartCopy: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
-//	merge: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	mergeAttributes: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	merge: value chain: parameter 0 has type "Foundation.AttributeContainer": no value-chain lowering
 //	mergeAttributes: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	mergeAttributes: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
 //	mergeAttributes: unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance
-//	merging: method of extension AttributeContainer is ambiguous or unsupported
+//	mergeAttributes: value chain: parameter 0 has type "Foundation.AttributeContainer": no value-chain lowering
+//	merging: parameter 0 has type "Foundation.AttributeContainer": parameter type nominal Foundation.AttributeContainer
 //	mergingAttributes: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	messages: generic-runtime: conformance requirement Identifier : Foundation.NotificationCenter.MessageIdentifier; no witness table is acquired
 //	messages: generic-runtime: conformance requirement Identifier : Foundation.NotificationCenter.MessageIdentifier; no witness table is acquired
@@ -43441,7 +43441,7 @@ func swiftOptionalArrayString(v []string) string {
 //	milliseconds: unsupported-shape: member of extension Swift.Duration; nested extension
 //	minimalIdentifier: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
 //	minimumLength: unsupported-shape: member of extension Swift.Duration; nested extension
-//	minimumRange: receiver method is ambiguous or unsupported
+//	minimumRange: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	minimumTolerance: unsupported-shape: member of extension Foundation.OperationQueue; extension has conformance
 //	minimumTolerance: unsupported-shape: member of extension Foundation.RunLoop; extension has conformance
 //	minute: property accessor is unresolved or unsupported
@@ -43570,23 +43570,23 @@ func swiftOptionalArrayString(v []string) string {
 //	next: frozen receiver
 //	next: inlinable: inlinable declaration; no function mangler names its symbol to resolve
 //	next: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	next: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	next: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	next: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	next: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	next: mutating method that answers a value; only a Void mutation is measured
+//	next: mutating method that answers a value; only a Void mutation is measured
+//	next: mutating method that answers a value; only a Void mutation is measured
+//	next: mutating method that answers a value; only a Void mutation is measured
 //	next: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
 //	next: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
 //	next: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
 //	next: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
 //	next: unsupported-shape: member of extension Foundation.AttributedString.Runs; nested extension
 //	next: unsupported-shape: member of extension Foundation.NSDictionary; nested extension
-//	nextDate: receiver method is ambiguous or unsupported
-//	nextDaylightSavingTimeTransition: receiver method is ambiguous or unsupported
+//	nextDate: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
+//	nextDaylightSavingTimeTransition: receiver TimeZone has no initializer the wrapper can construct its storage with
 //	nextDaylightSavingTimeTransition: unsupported property type
 //	nextDown: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
 //	nextPointer: unsupported property type
 //	nextUp: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
-//	nextWeekend: receiver method is ambiguous or unsupported
+//	nextWeekend: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	nextWeekend: receiver method with an inout parameter; the receiver wrapper takes values, not caller storage
 //	nextstep: unsupported-shape: member of extension Swift.String; nested extension
 //	nicaragua: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -43708,7 +43708,7 @@ func swiftOptionalArrayString(v []string) string {
 //	order: unsupported-shape: member of extension Swift.String; nested extension
 //	order: unsupported-shape: member of extension Swift.String; nested extension
 //	ordinalOfDayInMonth: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Day; extension target is missing or ambiguous
-//	ordinality: receiver method is ambiguous or unsupported
+//	ordinality: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	other: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	other: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	other: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
@@ -43727,9 +43727,9 @@ func swiftOptionalArrayString(v []string) string {
 //	paraguay: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	parent: unsupported-shape: member of extension Foundation.Locale.Language; extension target is missing or ambiguous
 //	parse: protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
-//	parse: receiver method is ambiguous or unsupported
-//	parse: receiver method is ambiguous or unsupported
-//	parse: receiver method is ambiguous or unsupported
+//	parse: result type "Foundation.Date" has no receiver-method Go lowering
+//	parse: result type "Foundation.DateComponents" has no receiver-method Go lowering
+//	parse: result type "Foundation.PersonNameComponents" has no receiver-method Go lowering
 //	parse: unsupported-shape: member of extension Foundation.Date.FormatStyle; extension has conformance
 //	parse: unsupported-shape: member of extension Foundation.Date.ISO8601FormatStyle; extension has conformance
 //	parse: unsupported-shape: member of extension Foundation.Date.ParseStrategy; extension has conformance
@@ -43815,7 +43815,7 @@ func swiftOptionalArrayString(v []string) string {
 //	predicateCodableKeyPaths: generic: generic signature
 //	preferredLocales: unmeasured: array of the nominal Foundation.Locale: its element stride is not part of its ABI result
 //	prefix: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
-//	prepend: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	prepend: value chain: parameter 0 has type "Foundation.AffineTransform": no value-chain lowering
 //	presentation: unsupported property type
 //	presentation: unsupported property type
 //	presentation: unsupported-shape: member of extension Foundation.Decimal.FormatStyle; nested extension
@@ -43824,7 +43824,7 @@ func swiftOptionalArrayString(v []string) string {
 //	presentationIntent: unsupported property type
 //	prettyPrinted: unsupported-shape: parent type JSONEncoder.OutputFormatting is not client-visible
 //	previousTimeZone: unsupported property type
-//	promisedItemResourceValues: receiver method is ambiguous or unsupported
+//	promisedItemResourceValues: parameter 0 has type "Swift.Set<Foundation.URLResourceKey>": parameter type generic nominal
 //	pronoun: property accessor is unresolved or unsupported
 //	pronounType: unsupported property type
 //	pronouns: unsupported property type
@@ -43862,7 +43862,7 @@ func swiftOptionalArrayString(v []string) string {
 //	range: generic-runtime: conformance requirement T : Swift.StringProtocol; no witness table is acquired
 //	range: generic: generic signature
 //	range: generic: generic signature
-//	range: receiver method is ambiguous or unsupported
+//	range: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	range: unsupported property type
 //	range: unsupported property type
 //	range: unsupported property type
@@ -43933,7 +43933,7 @@ func swiftOptionalArrayString(v []string) string {
 //	recoveryOptions: property accessor is unresolved or unsupported
 //	recoverySuggestion: property accessor is unresolved or unsupported
 //	recoverySuggestion: unsupported-shape: member of extension Foundation.LocalizedError; extension target is a protocol; witness and conforming-self dispatch are unmeasured
-//	recurrences: receiver method is ambiguous or unsupported
+//	recurrences: receiver Calendar.RecurrenceRule has no initializer the wrapper can construct its storage with
 //	recurrences: unavailable: introduced in macOS 26.4; the target is macOS 26.0
 //	recurrences: unavailable: introduced in macOS 26.4; the target is macOS 26.0
 //	recurrences: unavailable: introduced in macOS 26.4; the target is macOS 26.0
@@ -43972,12 +43972,12 @@ func swiftOptionalArrayString(v []string) string {
 //	remove: Go name RemoveCharactersIn does not distinguish the 3 declarations of remove on receiver CharacterSet; they differ in parameter types, which the label-suffix scheme does not spell
 //	remove: Go name RemoveIntegersIn does not distinguish the 2 declarations of remove on receiver IndexSet; they differ in parameter types, which the label-suffix scheme does not spell
 //	remove: Go name RemoveIntegersIn does not distinguish the 2 declarations of remove on receiver IndexSet; they differ in parameter types, which the label-suffix scheme does not spell
-//	remove: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	remove: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	remove: mutating method that answers a value; only a Void mutation is measured
+//	remove: mutating method that answers a value; only a Void mutation is measured
 //	removeCachedResourceValue: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	removeObserver: unsupported-shape: member of extension Foundation.NotificationCenter; extension target is missing or ambiguous
-//	removeSubrange: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	removeSubranges: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	removeSubrange: value chain: parameter 0 has type "some RangeExpression<Index>": no value-chain lowering
+//	removeSubranges: value chain: parameter 0 has type "Swift.RangeSet<Foundation.AttributedString.Index>": no value-chain lowering
 //	removingPercentEncoding: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	rep: unsupported-shape: enclosing scope unread
 //	rep: unsupported-shape: enclosing scope unread
@@ -43985,9 +43985,9 @@ func swiftOptionalArrayString(v []string) string {
 //	replace: generic-runtime: conformance requirement U : Foundation.AttributedStringKey; no witness table is acquired
 //	replace: generic-runtime: conformance requirement U : Foundation.AttributedStringKey; no witness table is acquired
 //	replaceAttributes: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	replaceAttributes: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	replaceAttributes: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
 //	replaceAttributes: unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance
+//	replaceAttributes: value chain: parameter 0 has type "Foundation.AttributeContainer": no value-chain lowering
 //	replaceBytes: receiver parent has inheritance or conformance
 //	replaceBytes: unsupported-shape: member of extension Foundation.__DataStorage; extension target is not public
 //	replaceItemAt: unsupported-shape: member of extension Foundation.FileManager; extension target is missing or ambiguous
@@ -44007,11 +44007,11 @@ func swiftOptionalArrayString(v []string) string {
 //	replaceSubrange: frozen receiver
 //	replaceSubrange: frozen receiver
 //	replaceSubrange: frozen receiver
-//	replaceSubrange: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	replaceSubrange: receiver parent is not a resilient struct
 //	replaceSubrange: receiver parent is not a resilient struct
 //	replaceSubrange: unsupported-shape: member of extension Foundation.AttributedString.CharacterView; extension has conformance
 //	replaceSubrange: unsupported-shape: member of extension Foundation.AttributedString.UnicodeScalarView; extension has conformance
+//	replaceSubrange: value chain: parameter 0 has type "some RangeExpression<Index>": no value-chain lowering
 //	replacementIndex: unsupported property type
 //	replacements: unsupported property type
 //	replacements: unsupported-shape: member of extension Swift.String; nested extension
@@ -44067,8 +44067,8 @@ func swiftOptionalArrayString(v []string) string {
 //	root: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	root: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
 //	root: unsupported-shape: member of extension Foundation.PredicateExpressions; nested extension
-//	rotate: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	rotate: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	rotate: value chain: parameter 0 has type "CoreFoundation.CGFloat": no value-chain lowering
+//	rotate: value chain: parameter 0 has type "CoreFoundation.CGFloat": no value-chain lowering
 //	rounded: generic receiver parent
 //	rounded: generic receiver parent
 //	rounded: unsupported-shape: member of extension Foundation.Decimal.FormatStyle; nested extension
@@ -44110,8 +44110,6 @@ func swiftOptionalArrayString(v []string) string {
 //	saudiArabia: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	scale: generic receiver parent
 //	scale: generic receiver parent
-//	scale: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	scale: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	scale: unsupported-shape: member of extension Foundation.Decimal.FormatStyle; nested extension
 //	scale: unsupported-shape: member of extension Foundation.Decimal.FormatStyle; nested extension
 //	scale: unsupported-shape: member of extension Foundation.Decimal; nested extension
@@ -44119,6 +44117,8 @@ func swiftOptionalArrayString(v []string) string {
 //	scale: unsupported-shape: member of extension Foundation.FloatingPointFormatStyle; nested extension
 //	scale: unsupported-shape: member of extension Foundation.IntegerFormatStyle; nested extension
 //	scale: unsupported-shape: member of extension Foundation.IntegerFormatStyle; nested extension
+//	scale: value chain: parameter 0 has type "CoreFoundation.CGFloat": no value-chain lowering
+//	scale: value chain: parameter 0 has type "CoreFoundation.CGFloat": no value-chain lowering
 //	scanCharacter: unsupported-shape: member of extension Foundation.Scanner; extension target is missing or ambiguous
 //	scanCharacters: unsupported-shape: member of extension Foundation.Scanner; extension target is missing or ambiguous
 //	scanDecimal: unsupported-shape: member of extension Foundation.Scanner; extension target is missing or ambiguous
@@ -44151,7 +44151,7 @@ func swiftOptionalArrayString(v []string) string {
 //	seconds: unsupported-shape: member of extension Foundation.RunLoop; nested extension
 //	seconds: unsupported-shape: member of extension Foundation.RunLoop; nested extension
 //	seconds: unsupported-shape: member of extension Swift.Duration; nested extension
-//	secondsFromGMT: receiver method is ambiguous or unsupported
+//	secondsFromGMT: receiver TimeZone has no initializer the wrapper can construct its storage with
 //	secureConnectionFailed: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	seekToEnd: unsupported-shape: member of extension Foundation.FileHandle; extension target is missing or ambiguous
 //	semaphoreDestroyed: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
@@ -44172,18 +44172,18 @@ func swiftOptionalArrayString(v []string) string {
 //	set: receiver parent has inheritance or conformance
 //	setActionName: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	setAttributes: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	setAttributes: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	setAttributes: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
 //	setAttributes: unsupported-shape: member of extension Foundation.DiscontiguousAttributedSubstring; extension has conformance
-//	setCustomPronoun: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	setAttributes: value chain: parameter 0 has type "Foundation.AttributeContainer": no value-chain lowering
+//	setCustomPronoun: value chain: parameter 0 has type "Foundation.Morphology.CustomPronoun?": no value-chain lowering
 //	setLength: receiver parent has inheritance or conformance
 //	setPositions: unsupported property type
-//	setTemporaryResourceValue: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	setValue: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	setValue: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	setTemporaryResourceValue: value chain: parameter 0 has type "any Swift.Sendable": no value-chain lowering
+//	setValue: receiver DateComponents has no initializer whose parameters and symbol the wrapper can call
+//	setValue: receiver URLRequest has no initializer whose parameters and symbol the wrapper can call
 //	settingAttributes: unsupported-shape: member of extension Foundation.AttributedStringProtocol; extension target is a protocol; witness and conforming-self dispatch are unmeasured
 //	seychelles: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	shift: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	shift: value chain: parameter 0 has type "Foundation.IndexSet.Element": no value-chain lowering
 //	shiftJIS: unsupported-shape: member of extension Swift.String; nested extension
 //	short: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.StandaloneWeekday; extension target is missing or ambiguous
 //	short: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Weekday; extension target is missing or ambiguous
@@ -44294,7 +44294,7 @@ func swiftOptionalArrayString(v []string) string {
 //	startIndex: unsupported-shape: member of extension Foundation.AttributedString; extension has conformance
 //	startIndex: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
 //	startIndex: unsupported-shape: member of extension Foundation.NSData; extension has conformance
-//	startOfDay: receiver method is ambiguous or unsupported
+//	startOfDay: receiver Calendar has no initializer whose parameters and symbol the wrapper can call
 //	storage: unsupported property type
 //	storage: unsupported property type
 //	storage: unsupported property type
@@ -44326,9 +44326,9 @@ func swiftOptionalArrayString(v []string) string {
 //	substring: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	substring: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	substring: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
-//	subtract: mutating-self: mutating method; self is inout and its storage is unmeasured
 //	subtract: unsupported-shape: member of extension Foundation.Decimal; extension target is missing or ambiguous
-//	subtracting: receiver method is ambiguous or unsupported
+//	subtract: value chain: parameter 0 has type "Foundation.CharacterSet": no value-chain lowering
+//	subtracting: parameter 0 has type "Foundation.CharacterSet": parameter type nominal Foundation.CharacterSet
 //	success: result type "Foundation.MachError.Code": type "Foundation.MachError.Code" has no measured Go lowering
 //	suriname: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	svalbardJanMayen: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -44337,8 +44337,8 @@ func swiftOptionalArrayString(v []string) string {
 //	swedish: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	switzerland: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	symbol: unsupported-shape: member of extension Swift.String; nested extension
-//	symmetricDifference: receiver method is ambiguous or unsupported
-//	symmetricDifference: receiver method is ambiguous or unsupported
+//	symmetricDifference: parameter 0 has type "Foundation.CharacterSet": parameter type nominal Foundation.CharacterSet
+//	symmetricDifference: parameter 0 has type "Foundation.IndexSet": parameter type nominal Foundation.IndexSet
 //	syriac: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	systemClockDidChange: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	systemLanguages: unmeasured: Array parameter result
@@ -44374,7 +44374,7 @@ func swiftOptionalArrayString(v []string) string {
 //	timeDuration: unsupported-shape: member of extension Foundation.FormatStyle; extension has where clause
 //	timeInterval: unsupported-shape: member of extension Foundation.OperationQueue; nested extension
 //	timeInterval: unsupported-shape: member of extension Foundation.RunLoop; nested extension
-//	timeIntervalSince: receiver method is ambiguous or unsupported
+//	timeIntervalSince: parameter 0 has type "Foundation.Date": parameter type nominal Foundation.Date
 //	timeIntervalSinceReferenceDate: result type "Foundation.TimeInterval": type "Foundation.TimeInterval" has no measured Go lowering
 //	timeSeparator: unsupported property type
 //	timeSeparator: unsupported property type
@@ -44424,7 +44424,7 @@ func swiftOptionalArrayString(v []string) string {
 //	transformingAttributes: generic-runtime: conformance requirement K1 : Foundation.AttributedStringKey; no witness table is acquired
 //	transformingAttributes: generic-runtime: conformance requirement K1 : Foundation.AttributedStringKey; no witness table is acquired
 //	transformingAttributes: generic-runtime: conformance requirement K1 : Foundation.AttributedStringKey; no witness table is acquired
-//	translate: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	translate: value chain: parameter 0 has type "CoreFoundation.CGFloat": no value-chain lowering
 //	trimmingCharacters: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	trinidadTobago: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	tristanDaCunha: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -44490,8 +44490,8 @@ func swiftOptionalArrayString(v []string) string {
 //	unicodeScalars: unsupported property type
 //	unicodeScalars: unsupported-shape: member of extension Foundation.AttributedSubstring; extension has conformance
 //	union: inlinable: inlinable declaration; no function mangler names its symbol to resolve
-//	union: receiver method is ambiguous or unsupported
-//	union: receiver method is ambiguous or unsupported
+//	union: parameter 0 has type "Foundation.CharacterSet": parameter type nominal Foundation.CharacterSet
+//	union: parameter 0 has type "Foundation.IndexSet": parameter type nominal Foundation.IndexSet
 //	unit: unsupported property type
 //	unitWidth: unsupported-shape: member of extension Swift.Duration; nested extension
 //	unitedArabEmirates: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -44506,8 +44506,8 @@ func swiftOptionalArrayString(v []string) string {
 //	unknown: unsupported-shape: member of extension Foundation.Locale.Currency; extension target is missing or ambiguous
 //	unknown: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
 //	unsupportedURL: unsupported-shape: member of extension Foundation.URLError.Code; extension target is missing or ambiguous
-//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
-//	update: mutating-self: mutating method; self is inout and its storage is unmeasured
+//	update: mutating method that answers a value; only a Void mutation is measured
+//	update: mutating method that answers a value; only a Void mutation is measured
 //	upload: async: async signature
 //	upload: async: async signature
 //	upload: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -44567,7 +44567,7 @@ func swiftOptionalArrayString(v []string) string {
 //	value: generic: generic signature
 //	value: metatype-self: static method; self is type metadata, which is not obtained
 //	value: property accessor is unresolved or unsupported
-//	value: receiver method is ambiguous or unsupported
+//	value: receiver DateComponents has no initializer whose parameters and symbol the wrapper can call
 //	value: receiver parent is not a resilient struct
 //	value: receiver parent is not a resilient struct
 //	value: receiver parent is not a resilient struct

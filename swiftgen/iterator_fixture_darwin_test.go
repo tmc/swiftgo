@@ -90,14 +90,22 @@ func TestGeneratedIteratorAdmission(t *testing.T) {
 			t.Fatal("unconfigured conforming iterator was emitted")
 		}
 	}
-	refused := false
+	// The refusal names the receiver pass's own clause. It used to be the
+	// mutating-self verdict, which the pass binds past for a Void mutation
+	// of a value-chain type, so it was the shape of the member rather than
+	// the reason it was turned down. Predicted from source as "mutating
+	// method of RefusedIterator; a mutation is bound only on a type whose
+	// value chain is admitted" and measured otherwise: K2 admits the value
+	// chain by shape, so the clause that fires is the Optional result.
+	const wantNext = "mutating method that answers a value; only a Void mutation is measured"
+	var nextReasons []string
 	for _, refusal := range res.Refused {
-		if strings.Contains(refusal.Identity, "RefusedIterator.next") && strings.Contains(refusal.Reason, "mutating-self") {
-			refused = true
+		if strings.Contains(refusal.Identity, "RefusedIterator.next") {
+			nextReasons = append(nextReasons, refusal.Reason)
 		}
 	}
-	if !refused {
-		t.Fatal("unconfigured iterator next was not refused as mutating self")
+	if len(nextReasons) != 1 || nextReasons[0] != wantNext {
+		t.Fatalf("unconfigured iterator next refused as %q, want exactly [%q]", nextReasons, wantNext)
 	}
 	src := string(res.Files["iteratorfixture.gen.go"])
 	for _, want := range []string{"func (v *IntIterator) Iterator()", "func (r *IntIteratorNextResult) Int()", "func (r *ItemIteratorNextResult) Item()"} {
