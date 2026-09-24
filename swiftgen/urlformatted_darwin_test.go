@@ -151,25 +151,27 @@ func TestFormatted(t *testing.T){
  u:=makeURL("https://example.com/"+strings.Repeat("abcdefgh",100));defer u.Close()
  exercise:=func(){for i:=0;i<256;i++ {v,e:=u.Formatted();if e!=nil {t.Fatal(e)};if len(v)<100 {t.Fatal("short formatted result")}}}
 
- native,err:=purego.Dlopen("/usr/lib/libSystem.B.dylib",purego.RTLD_NOW|purego.RTLD_GLOBAL);if err!=nil {t.Fatal(err)};defer purego.Dlclose(native)
- type stats struct {blocks uint32;pad uint32;size,max,allocated uint64};var statistics func(uintptr,*stats);purego.RegisterLibFunc(&statistics,native,"malloc_zone_statistics")
- blocks:=func()int {var s stats;statistics(0,&s);return int(s.blocks)}
  helper,err:=purego.Dlopen("NATIVE_CONTROL_LIBRARY",purego.RTLD_NOW|purego.RTLD_LOCAL);if err!=nil {t.Fatal(err)};defer purego.Dlclose(helper)
  var nativeLoop func(uintptr);purego.RegisterLibFunc(&nativeLoop,helper,"swiftgoFormattedLoop")
  var nativeURLLoop func();purego.RegisterLibFunc(&nativeURLLoop,helper,"swiftgoNativeURLFormattedLoop")
- measure:=func(f func())int{f();before:=blocks();f();return blocks()-before}
- baseline:=measure(func(){nativeLoop(uintptr(u.value.Pointer()))})
- nativeURL:=measure(nativeURLLoop)
+ // Every loop is judged on its floor over eight windows of 256 calls. One
+ // window measures the allocator's own chunked growth as often as it
+ // measures a leak; a leak is paid for in every window. The native loops
+ // run 256 calls each, so a window is one of them.
+ const cycles=2048
+ per256:=func(f func())func(int){return func(n int){for i:=0;i<n/256;i++ {f()}}}
  wrapper,err:=purego.Dlsym(helper,"swiftgoFormattedWrapper");if err!=nil {t.Fatal(err)}
  wrapperLoop:=func(release bool){for i:=0;i<256;i++{err:=swiftruntime.WithAutoreleasePool(func()error{args:=[7]uintptr{uintptr(u.value.Pointer())};a,b,_,_,err:=swiftcall.Call(wrapper,0,&args,1);if err!=nil{return err};ret:=swiftstring.String{CountAndFlags:uint64(a),Object:b};text,err:=ret.GoString();if err!=nil{return err};if len(text)<100{return fmt.Errorf("short wrapper result")};if release{return ret.Release()};return nil});if err!=nil {t.Fatal(err)}}}
- wrapperGrowth:=measure(func(){wrapperLoop(true)})
- omittedGrowth:=measure(func(){wrapperLoop(false)})
- directGrowth:=measure(exercise)
- t.Logf("all-zone blocks/256 calls: native borrowed URL=%d; native constructed URL=%d; wrapper released=%d; wrapper omitted release=%d; direct=%d",baseline,nativeURL,wrapperGrowth,omittedGrowth,directGrowth)
- abs:=func(v int)int{if v<0{return -v};return v}
- if abs(nativeURL-baseline)>32||abs(wrapperGrowth-baseline)>32 {t.Fatal("native controls disagree")}
+ failed:=t.Failed()
+ baseline,baselinePer:=swiftgen.Footprint(t,cycles,per256(func(){nativeLoop(uintptr(u.value.Pointer()))}))
+ nativeURL,nativeURLPer:=swiftgen.Footprint(t,cycles,per256(nativeURLLoop))
+ wrapperGrowth,wrapperPer:=swiftgen.Footprint(t,cycles,per256(func(){wrapperLoop(true)}))
+ if !failed&&t.Failed() {t.Fatalf("native controls disagree: floors native borrowed URL=%d %v; native constructed URL=%d %v; wrapper released=%d %v",baseline,baselinePer,nativeURL,nativeURLPer,wrapperGrowth,wrapperPer)}
+ omittedGrowth,omittedPer:=swiftgen.Footprint(expectedLeak{t},cycles,per256(func(){wrapperLoop(false)}))
+ directGrowth,directPer:=swiftgen.Footprint(t,cycles,per256(exercise))
+ t.Logf("floor blocks/256 calls: native borrowed URL=%d %v; native constructed URL=%d %v; wrapper released=%d %v; wrapper omitted release=%d %v; direct=%d %v",baseline,baselinePer,nativeURL,nativeURLPer,wrapperGrowth,wrapperPer,omittedGrowth,omittedPer,directGrowth,directPer)
  if omittedGrowth-wrapperGrowth<224||omittedGrowth-wrapperGrowth>288 {t.Fatal("omitted-release control insensitive")}
- if directGrowth-baseline>32 {t.Fatalf("formatted excess retention: direct %d native %d",directGrowth,baseline)}
+ if !failed&&t.Failed() {t.Fatalf("formatted excess retention: direct floor %d windows %v, native floor %d",directGrowth,directPer,baseline)}
 
  saved,err:=u.Formatted();if err!=nil {t.Fatal(err)};u.Close();if len(saved)<100 {t.Fatal("copied String lost after receiver close")}
  for _,v:=range []*URL{nil,{},u}{if _,err:=v.Formatted();err==nil {t.Fatal("invalid receiver accepted")}}
@@ -178,6 +180,10 @@ func TestFormatted(t *testing.T){
 func ExampleURL_Formatted(){h,err:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if err!=nil {fmt.Println(err);return};defer h.Close();u,err:=h.NewURL("https://example.com/");if err!=nil||u==nil {fmt.Println(err);return};defer u.Close();s,err:=u.Formatted();if err!=nil {fmt.Println(err);return};fmt.Println(s)
 // Output: https://example.com
 }
+// expectedLeak reports to t except for the floor judgment, which a
+// deliberately leaking control is expected to fail.
+type expectedLeak struct{*testing.T}
+func (expectedLeak) Errorf(string, ...any) {}
 `
 
 const urlFormattedNativeControl = `import Foundation
