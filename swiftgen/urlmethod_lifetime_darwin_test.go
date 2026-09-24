@@ -83,7 +83,7 @@ func testURLMethodOwnership(t *testing.T, original, genPath, genDir string, run 
 	t.Log("method lifetime alias: ordinary ownership diagnostic, not valid semantic kill")
 
 	leak := mutateGenFunc(t, original, "func (v *URL) Close() error {", "err := v.value.Destroy()", "retainedMethodValues = append(retainedMethodValues, v.value); var err error") + "\nvar retainedMethodValues []*swiftruntime.ManagedValue\n"
-	const balanceWork = "URL method release work: balanced_pairs=1536 held_results=1536 closed_results=1536"
+	const balanceWork = "URL method release work: balanced_pairs=1728 held_results=1536 closed_results=1536"
 	for _, arm := range []struct{ name, source, want string }{
 		{"fixed", original, "PASS"}, {"omitted destroy", leak, "SEMANTIC-FAIL"}, {"null", original, "PASS"},
 	} {
@@ -95,7 +95,7 @@ func testURLMethodOwnership(t *testing.T, original, genPath, genDir string, run 
 		t.Logf("method release %s: %s", arm.name, arm.want)
 	}
 	child := filepath.Join(genDir, "urlchain_test.go")
-	write(child, urlChainChildTest+mutateGenSpan(t, urlMethodOwnershipChild, "before := blocks()\n\t\tfor i := 0; i < n; i++ {", "before := blocks()\n\t\tfor i := 0; i < 0; i++ {"))
+	write(child, urlChainChildTest+mutateGenSpan(t, urlMethodOwnershipChild, "for i := 0; i < balancedCycles; i++ {", "for i := 0; i < 0; i++ {"))
 	out, err = run("TestURLMethodReleaseBalance")
 	if got := mutationChildOutcome(out, err, "TestURLMethodReleaseBalance", balanceWork); got != "UNSCREENED" {
 		t.Fatalf("skipped balance work: %s: %v\n%s", got, err, out)
@@ -240,40 +240,25 @@ func TestURLMethodReleaseBalance(t *testing.T) {
 			read(a)
 			must(a.Close())
 		}
-		// n is the number of pairs each phase builds, and blockSlack is
-		// what the heap may retain across a phase without failing it.
-		//
-		// blockSlack is a CONSTANT, not a fraction of n, because the
-		// noise it absorbs is constant. Measured 2026-09-11: closing
-		// every held result left 102 native blocks at n=256 and 102
-		// again at n=1024, and the residue moved between operations and
-		// between phases across the two runs -- it landed on
-		// ResolvingSymlinksInPath's held phase once and on
-		// DeletingLastPathComponent's the next time. A per-call leak
+		// The balanced and recovered phases are judged on the floor over
+		// eight windows of n/8 pairs, not on one window against a slack.
+		// Measured 2026-09-11: closing every held result left 102 native
+		// blocks at n=256 and 102 again at n=1024, and the residue moved
+		// between operations and phases across runs. A per-call leak
 		// cannot do that; one-time growth landing in whichever window it
-		// falls in can.
-		//
-		// The old tolerance was n/4, which scales the allowance with the
-		// phase size while the noise stays put. At n=256 that allowed 64
-		// against 102 of noise, so this gate failed on correct output.
-		// Raising n instead of the fraction separates the two: a real
-		// leak is at least one block per held result, so it reads at
-		// least n, while the noise stays near 102. blockSlack sits
-		// between them with room on both sides.
+		// falls in can, and a leak is paid for in every window while
+		// that growth is in a few.
 		const n = 512
-		const blockSlack = 256
-		before := blocks()
-		for i := 0; i < n; i++ {
-			u, a := pair()
-			must(u.Close())
-			read(a)
-			must(a.Close())
-			balancedPairs++
-		}
-		balanced := blocks()
-		if balanced-before > blockSlack {
-			t.Errorf("semantic mismatch: %d balanced URL pairs left %d native blocks, tolerance %d", n, balanced-before, blockSlack)
-		}
+		failed := t.Failed()
+		balancedFloor, balancedWindows := swiftgen.Footprint(t, n, func(balancedCycles int) {
+			for i := 0; i < balancedCycles; i++ {
+				u, a := pair()
+				must(u.Close())
+				read(a)
+				must(a.Close())
+				balancedPairs++
+			}
+		})
 		held := make([]*URL, 0, n)
 		leakBefore := blocks()
 		for i := 0; i < n; i++ {
@@ -291,11 +276,26 @@ func TestURLMethodReleaseBalance(t *testing.T) {
 			must(a.Close())
 			closedResults++
 		}
-		recovered := blocks()
-		if recovered-leakBefore > blockSlack {
-			t.Errorf("semantic mismatch: closing held results left %d native blocks, tolerance %d", recovered-leakBefore, blockSlack)
+		// Recovery is a cycle too: hold a window of results past their
+		// receivers' Close, then close them. Its floor is zero.
+		recoveredFloor, recoveredWindows := swiftgen.Footprint(t, n, func(cycles int) {
+			held := make([]*URL, 0, cycles)
+			for i := 0; i < cycles; i++ {
+				u, a := pair()
+				must(u.Close())
+				read(a)
+				held = append(held, a)
+			}
+			for _, a := range held {
+				must(a.Close())
+			}
+		})
+		// Footprint reports in its own words; the release arms score a
+		// caught mutant by this marker.
+		if !failed && t.Failed() {
+			t.Errorf("semantic mismatch: %s footprint balanced_floor=%d recovered_floor=%d", operation.name, balancedFloor, recoveredFloor)
 		}
-		t.Logf("%s native blocks: balanced=%d held=%d recovered=%d tolerance=%d", operation.name, balanced-before, leaked-leakBefore, recovered-leakBefore, blockSlack)
+		t.Logf("%s native blocks: balanced_floor=%d balanced_windows=%v held=%d recovered_floor=%d recovered_windows=%v", operation.name, balancedFloor, balancedWindows, leaked-leakBefore, recoveredFloor, recoveredWindows)
 	}
 	t.Logf("URL method release work: balanced_pairs=%d held_results=%d closed_results=%d", balancedPairs, heldResults, closedResults)
 }

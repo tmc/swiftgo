@@ -321,7 +321,7 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 			t.Fatal(err)
 		}
 		out, err := run("TestURLReturnedValueReleaseBalance")
-		const work = "URL release work: balanced_pairs=768 held_results=768 closed_results=768"
+		const work = "URL release work: balanced_pairs=1728 held_results=1536 closed_results=1536"
 		got := mutationChildOutcome(out, err, "TestURLReturnedValueReleaseBalance", work)
 		if got != arm.want {
 			t.Fatalf("%s: outcome %s, want %s: %v\n%s", arm.name, got, arm.want, err, out)
@@ -333,15 +333,15 @@ func TestFoundationURLOwnedPropertySDKRoundTrip(t *testing.T) {
 	}
 	// A passing child that skipped the balanced workload must not qualify.
 	zeroWork := mutateGenSpan(t, urlPropChainChildTest,
-		"before := blocks()\n\t\tfor i := 0; i < n; i++ {",
-		"before := blocks()\n\t\tfor i := 0; i < 0; i++ {")
+		"for i := 0; i < balancedCycles; i++ {",
+		"for i := 0; i < 0; i++ {")
 	childPath := filepath.Join(genDir, "urlpropchain_test.go")
 	if err := os.WriteFile(childPath, []byte(zeroWork), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	out, err := run("TestURLReturnedValueReleaseBalance")
 	if got := mutationChildOutcome(out, err, "TestURLReturnedValueReleaseBalance",
-		"URL release work: balanced_pairs=768 held_results=768 closed_results=768"); got != "UNSCREENED" {
+		"URL release work: balanced_pairs=1728 held_results=1536 closed_results=1536"); got != "UNSCREENED" {
 		t.Fatalf("omitted balanced work: outcome %s, want UNSCREENED: %v\n%s", got, err, out)
 	}
 	t.Log("release omitted balanced work: UNSCREENED")
@@ -720,19 +720,22 @@ func TestURLReturnedValueReleaseBalance(t *testing.T) {
 			read(a)
 			must(a.Close())
 		}
-		const n = 256
-		before := blocks()
-		for i := 0; i < n; i++ {
-			u, a := pair()
-			must(u.Close())
-			read(a)
-			must(a.Close())
-			balancedPairs++
-		}
-		balanced := blocks()
-		if balanced-before > n/4 {
-			t.Errorf("semantic mismatch: %d balanced URL pairs left %d native blocks, tolerance %d", n, balanced-before, n/4)
-		}
+		// The balanced and recovered phases are judged on the floor over
+		// eight windows of n/8 pairs. One window against a fixed bound
+		// measures the allocator's own chunked growth as often as it
+		// measures a leak; a leak is paid for in every window. n is what
+		// the windows need, not what the loop needs to exercise.
+		const n = 512
+		failed := t.Failed()
+		balancedFloor, balancedWindows := swiftgen.Footprint(t, n, func(balancedCycles int) {
+			for i := 0; i < balancedCycles; i++ {
+				u, a := pair()
+				must(u.Close())
+				read(a)
+				must(a.Close())
+				balancedPairs++
+			}
+		})
 		held := make([]*URL, 0, n)
 		leakBefore := blocks()
 		for i := 0; i < n; i++ {
@@ -750,11 +753,26 @@ func TestURLReturnedValueReleaseBalance(t *testing.T) {
 			must(a.Close())
 			closedResults++
 		}
-		recovered := blocks()
-		if recovered-leakBefore > n/4 {
-			t.Errorf("semantic mismatch: closing held results left %d native blocks, tolerance %d", recovered-leakBefore, n/4)
+		// Recovery is a cycle too: hold a window of results past their
+		// receivers' Close, then close them. Its floor is zero.
+		recoveredFloor, recoveredWindows := swiftgen.Footprint(t, n, func(cycles int) {
+			held := make([]*URL, 0, cycles)
+			for i := 0; i < cycles; i++ {
+				u, a := pair()
+				must(u.Close())
+				read(a)
+				held = append(held, a)
+			}
+			for _, a := range held {
+				must(a.Close())
+			}
+		})
+		// Footprint reports in its own words; the release arms score a
+		// caught mutant by this marker.
+		if !failed && t.Failed() {
+			t.Errorf("semantic mismatch: %s footprint balanced_floor=%d recovered_floor=%d", operation.name, balancedFloor, recoveredFloor)
 		}
-		t.Logf("%s native blocks: balanced=%d held=%d recovered=%d tolerance=%d", operation.name, balanced-before, leaked-leakBefore, recovered-leakBefore, n/4)
+		t.Logf("%s native blocks: balanced_floor=%d balanced_windows=%v held=%d recovered_floor=%d recovered_windows=%v", operation.name, balancedFloor, balancedWindows, leaked-leakBefore, recoveredFloor, recoveredWindows)
 	}
 	t.Logf("URL release work: balanced_pairs=%d held_results=%d closed_results=%d", balancedPairs, heldResults, closedResults)
 }
