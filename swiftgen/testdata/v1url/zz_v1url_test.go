@@ -27,7 +27,15 @@ import (
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftgen"
+	"github.com/tmc/swiftgo/swiftruntime"
 )
+
+// retainedV1URLValues is where a mutation that skips a destroy parks the
+// value it dropped. A dropped value is still pinned, and a pinned pointer the
+// collector finds unreachable kills the process with "runtime.Pinner: found
+// leaking pinned pointer" before any gate reports; parked here, it leaks the
+// Swift allocation, which is what the gate counts, and nothing else.
+var retainedV1URLValues []*swiftruntime.ManagedValue
 
 // v1urlPath is a path long enough that its String is heap-backed rather than
 // held inline in the two words, so building a URL from it allocates.
@@ -92,40 +100,41 @@ func TestV1URLOwnershipBalances(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// No runtime.GC() anywhere in this file, deliberately. The generated
-	// package's own TestValueOutlivesItsHandle builds a value and never
-	// closes it, on purpose, so a pinned buffer is outstanding for the rest
-	// of the run; forcing a collection turns that into
-	// "runtime.Pinner: found leaking pinned pointer" and kills the process
-	// before this gate reports anything. LiveBlocks counts malloc blocks
-	// rather than the Go heap, so it needs no collection.
-	before, err := swiftgen.LiveBlocks()
-	if err != nil {
+	// Footprint forces a collection around every window. That was once
+	// avoided here because the generated TestValueOutlivesItsHandle left a
+	// pinned value unclosed for the rest of the run; ed0c03e9 gave it a
+	// deferred Close. The balanced and recovered directions are judged on
+	// the floor over eight windows, because one window against a fixed
+	// bound measures the allocator's own chunked growth as often as it
+	// measures a leak.
+	const cycles = 2048
+	if _, err := swiftgen.LiveBlocks(); err != nil {
 		t.Skipf("live block count unavailable: %v", err)
 	}
-	for i := 0; i < n; i++ {
-		u, err := lib.NewURL(v1urlPath)
-		if err != nil {
-			t.Fatal(err)
+	failed := t.Failed()
+	built := 0
+	floor, per := swiftgen.Footprint(t, cycles, func(n int) {
+		for i := 0; i < n; i++ {
+			built++
+			u, err := lib.NewURL(v1urlPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The property read is part of the balanced direction on
+			// purpose: a String result arrives at +1 and the getter owes
+			// exactly one release, so a getter that skipped it would leave
+			// one block behind per call and this loop is where that shows.
+			if _, err := u.Path(); err != nil {
+				t.Fatal(err)
+			}
+			if err := u.Close(); err != nil {
+				t.Fatal(err)
+			}
 		}
-		// The property read is part of the balanced direction on
-		// purpose: a String result arrives at +1 and the getter owes
-		// exactly one release, so a getter that skipped it would leave
-		// one block behind per call and this loop is where that shows.
-		if _, err := u.Path(); err != nil {
-			t.Fatal(err)
-		}
-		if err := u.Close(); err != nil {
-			t.Fatal(err)
-		}
-	}
-	balanced, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("balanced: %d built and closed moved the live block count by %d", n, balanced-before)
-	if balanced-before > n/4 {
-		t.Fatalf("%d URLs built and closed left %d live blocks behind; a destroyed value leaves none", n, balanced-before)
+	})
+	t.Logf("balanced: %d built and closed, floor %d windows %v", built, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("URLs built and closed left a floor of %d live blocks in every window %v; a destroyed value leaves none", floor, per)
 	}
 
 	// The direction that moves. These are deliberately not closed, and
@@ -158,13 +167,29 @@ func TestV1URLOwnershipBalances(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	after, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("recovered: closing the %d held values moved the count back to %+d of the leak baseline", n, after-leakBefore)
-	if after-leakBefore > n/4 {
-		t.Fatalf("closing the %d held URLs recovered only %d of %d blocks", n, leaked-after, leaked-leakBefore)
+	// Recovery is a cycle too: hold a window of values, then close them.
+	// Its floor is zero.
+	failed = t.Failed()
+	recovered := 0
+	floor, per = swiftgen.Footprint(t, cycles, func(n int) {
+		held := make([]*URL, 0, n)
+		for i := 0; i < n; i++ {
+			u, err := lib.NewURL(v1urlPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			held = append(held, u)
+		}
+		for _, u := range held {
+			if err := u.Close(); err != nil {
+				t.Fatal(err)
+			}
+			recovered++
+		}
+	})
+	t.Logf("recovered: holding then closing %d values, floor %d windows %v", recovered, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("closing held URLs left a floor of %d live blocks in every window %v", floor, per)
 	}
 }
 

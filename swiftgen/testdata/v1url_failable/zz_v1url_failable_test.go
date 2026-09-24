@@ -321,6 +321,11 @@ func TestURLFailableOwnershipBalances(t *testing.T) {
 		}
 	}
 
+	// The balanced, recovered and none directions are judged on the floor
+	// over eight windows of cycles/8: one window against a fixed bound
+	// measures the allocator's own chunked growth as often as it measures
+	// a leak, and a leak is paid for in every window.
+	const cycles = 2048
 	before, err := swiftgen.LiveBlocks()
 	if err != nil {
 		t.Skipf("live block count unavailable: %v", err)
@@ -335,29 +340,27 @@ func TestURLFailableOwnershipBalances(t *testing.T) {
 		}
 	}()
 
-	for i := 0; i < n; i++ {
-		u, err := lib.NewURL(v1urlLongString)
-		if err != nil {
-			t.Fatal(err)
+	failed := t.Failed()
+	floor, per := swiftgen.Footprint(t, cycles, func(cycles int) {
+		for i := 0; i < cycles; i++ {
+			u, err := lib.NewURL(v1urlLongString)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := u.Path(); err != nil {
+				t.Fatal(err)
+			}
+			balancedRetained = append(balancedRetained, u)
+			// balanced-close-point
+			if err := u.Close(); err != nil {
+				t.Fatal(err)
+			}
+			balancedRetained[len(balancedRetained)-1] = nil
 		}
-		if _, err := u.Path(); err != nil {
-			t.Fatal(err)
-		}
-		balancedRetained = append(balancedRetained, u)
-		// balanced-close-point
-		if err := u.Close(); err != nil {
-			t.Fatal(err)
-		}
-		balancedRetained[i] = nil
-	}
-
-	balanced, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("balanced: %d built and closed moved live blocks by %d", n, balanced-before)
-	if balanced-before > n/4 {
-		t.Errorf("semantic mismatch: ownership balance failure: %d URLs left %d live blocks; want balanced <= %d", n, balanced-before, n/4)
+	})
+	t.Logf("balanced: %d built and closed, floor %d windows %v", len(balancedRetained), floor, per)
+	if !failed && t.Failed() {
+		t.Errorf("semantic mismatch: ownership balance failure: %d URLs left a floor of %d live blocks in every window %v", len(balancedRetained), floor, per)
 		repairedCount := 0
 		for idx, u := range balancedRetained {
 			if u != nil {
@@ -383,7 +386,7 @@ func TestURLFailableOwnershipBalances(t *testing.T) {
 		if repairedBlocks-before > n/4 {
 			t.Errorf("repair failed to recover baseline blocks: %d remaining", repairedBlocks-before)
 		}
-		t.Log("URL failable ownership work: balanced=256 leaked=256 recovered=256 none=256")
+		t.Log("URL failable ownership work: balanced=2304 leaked=256 recovered=2304 none=2304")
 		return
 	}
 
@@ -415,39 +418,49 @@ func TestURLFailableOwnershipBalances(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	after, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("recovered: closing %d values brought live blocks to %+d of baseline", n, after-leakBefore)
-	if after-leakBefore > n/4 {
-		t.Fatalf("closing %d held URLs left %d unrecovered blocks", n, after-leakBefore)
+	// Recovery is a cycle too: hold a window of values, then close them.
+	recovered := 0
+	floor, per = swiftgen.Footprint(t, cycles, func(cycles int) {
+		held := make([]*URL, 0, cycles)
+		for i := 0; i < cycles; i++ {
+			u, err := lib.NewURL(v1urlLongString)
+			if err != nil {
+				t.Fatal(err)
+			}
+			held = append(held, u)
+		}
+		for _, u := range held {
+			if err := u.Close(); err != nil {
+				t.Fatal(err)
+			}
+			recovered++
+		}
+	})
+	t.Logf("recovered: holding then closing %d values, floor %d windows %v", recovered, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("closing held URLs left a floor of %d live blocks in every window %v", floor, per)
 	}
 
-	// None arm: 256 none calls must not leak temporary optional storage
-	noneBefore, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for i := 0; i < n; i++ {
-		u, err := lib.NewURL("http://[")
-		if err != nil {
-			t.Fatal(err)
+	// None arm: none calls must not leak temporary optional storage.
+	nones := 0
+	floor, per = swiftgen.Footprint(t, cycles, func(cycles int) {
+		for i := 0; i < cycles; i++ {
+			u, err := lib.NewURL("http://[")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if u != nil {
+				_ = u.Close()
+				t.Fatal("expected nil for none")
+			}
+			nones++
 		}
-		if u != nil {
-			_ = u.Close()
-			t.Fatal("expected nil for none")
-		}
+	})
+	t.Logf("none balance: %d none constructions, floor %d windows %v", nones, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("none constructions left a floor of %d live blocks in every window %v", floor, per)
 	}
-	noneAfter, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("none balance: %d none constructions moved live blocks by %d", n, noneAfter-noneBefore)
-	if noneAfter-noneBefore > n/4 {
-		t.Fatalf("%d none constructions left %d live blocks behind", n, noneAfter-noneBefore)
-	}
-	t.Log("URL failable ownership work: balanced=256 leaked=256 recovered=256 none=256")
+	t.Logf("URL failable ownership work: balanced=%d leaked=%d recovered=%d none=%d", len(balancedRetained), len(kept), recovered, nones)
 }
 
 // TestURLFailableDestroyedExactlyOnce verifies idempotent close and that method

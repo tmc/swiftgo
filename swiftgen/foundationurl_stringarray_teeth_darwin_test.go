@@ -103,22 +103,27 @@ func TestV1URLPathComponentsOwnershipBalances(t *testing.T) {
 		}
 	}
 
-	before, err := swiftgen.LiveBlocks()
-	if err != nil {
+	// The balanced and recovered directions are judged on the floor over
+	// eight windows of cycles/8. One window against a fixed bound measures
+	// the allocator's own chunked growth as often as it measures a leak; a
+	// leak is paid for in every window.
+	const cycles = 2048
+	if _, err := swiftgen.LiveBlocks(); err != nil {
 		t.Skipf("live block count unavailable: %v", err)
 	}
-	for i := 0; i < n; i++ {
-		if _, err := u.PathComponents(); err != nil {
-			t.Fatal(err)
+	failed := t.Failed()
+	reads := 0
+	floor, per := swiftgen.Footprint(t, cycles, func(n int) {
+		for i := 0; i < n; i++ {
+			if _, err := u.PathComponents(); err != nil {
+				t.Fatal(err)
+			}
+			reads++
 		}
-	}
-	balanced, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("balanced: %d reads moved the live block count by %d", n, balanced-before)
-	if balanced-before > n/4 {
-		t.Fatalf("%d PathComponents() calls left %d live blocks behind; the buffer arrives at +1 and the getter owes exactly one release", n, balanced-before)
+	})
+	t.Logf("balanced: %d reads, floor %d windows %v", reads, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("%d PathComponents() calls left a floor of %d live blocks behind in every window %v; the buffer arrives at +1 and the getter owes exactly one release", reads, floor, per)
 	}
 
 	// The direction that moves, and the reason the one above means
@@ -149,13 +154,29 @@ func TestV1URLPathComponentsOwnershipBalances(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	after, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("recovered: releasing the %d held buffers moved the count back to %+d of the leak baseline", n, after-leakBefore)
-	if after-leakBefore > n/4 {
-		t.Fatalf("releasing the %d held buffers recovered only %d of %d blocks", n, leaked-after, leaked-leakBefore)
+	// Recovery is a cycle too: hold a window of raw buffers, then release
+	// them. Its floor is zero.
+	failed = t.Failed()
+	released := 0
+	floor, per = swiftgen.Footprint(t, cycles, func(n int) {
+		held := make([]uintptr, 0, n)
+		for i := 0; i < n; i++ {
+			w, err := u.pathComponentsWordForGate()
+			if err != nil {
+				t.Fatal(err)
+			}
+			held = append(held, w)
+		}
+		for _, w := range held {
+			if err := lib.arrayBuilderString.Wrap(w).Release(); err != nil {
+				t.Fatal(err)
+			}
+			released++
+		}
+	})
+	t.Logf("recovered: holding then releasing %d buffers, floor %d windows %v", released, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("releasing held buffers left a floor of %d live blocks in every window %v", floor, per)
 	}
 }
 `

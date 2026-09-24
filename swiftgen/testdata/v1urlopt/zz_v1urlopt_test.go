@@ -194,73 +194,68 @@ func TestURLOptionalOwnershipBalances(t *testing.T) {
 		}
 	}
 
-	// No runtime.GC() in this file, for the reason testdata/v1url gives:
-	// the generated package leaves a pinned buffer outstanding on purpose,
-	// and forcing a collection kills the process before this gate reports.
-	noneBefore, err := swiftgen.LiveBlocks()
-	if err != nil {
+	// The balanced arms and the recovery are judged on the floor over
+	// eight windows: one window against a fixed bound measures the
+	// allocator's own chunked growth as often as it measures a leak.
+	// Footprint forces a collection around each window; the generated
+	// package no longer leaves a pinned value outstanding (ed0c03e9).
+	const cycles = 2048
+	if _, err := swiftgen.LiveBlocks(); err != nil {
 		t.Skipf("live block count unavailable: %v", err)
 	}
+	failed := t.Failed()
 	nones := 0
-	for i := 0; i < n; i++ {
-		u, err := lib.NewURL(v1urloptNonePath)
-		if err != nil {
-			t.Fatal(err)
+	floor, per := swiftgen.Footprint(t, cycles, func(cycles int) {
+		for i := 0; i < cycles; i++ {
+			u, err := lib.NewURL(v1urloptNonePath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err := u.BaseURL()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if b != nil {
+				_ = b.Close()
+				t.Fatalf("semantic mismatch: BaseURL(%q) answered a value", v1urloptNonePath)
+			}
+			nones++
+			if err := u.Close(); err != nil {
+				t.Fatal(err)
+			}
 		}
-		b, err := u.BaseURL()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if b != nil {
-			_ = b.Close()
-			t.Fatalf("semantic mismatch: BaseURL(%q) answered a value", v1urloptNonePath)
-		}
-		nones++
-		if err := u.Close(); err != nil {
-			t.Fatal(err)
-		}
-	}
-	noneAfter, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("none arm: %d optional reads answering .none moved the live block count by %d", nones, noneAfter-noneBefore)
-	if noneAfter-noneBefore > n/4 {
-		t.Fatalf("semantic mismatch: %d .none reads left %d live blocks behind; the optional buffer a .none read allocates owes one destroy", n, noneAfter-noneBefore)
+	})
+	t.Logf("none arm: %d optional reads answering .none, floor %d windows %v", nones, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("semantic mismatch: .none reads left a floor of %d live blocks in every window %v; the optional buffer a .none read allocates owes one destroy", floor, per)
 	}
 
-	someBefore, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
 	somes := 0
-	for i := 0; i < n; i++ {
-		c, err := lib.NewURLComponents(v1urloptSomeString)
-		if err != nil {
-			t.Fatal(err)
+	floor, per = swiftgen.Footprint(t, cycles, func(cycles int) {
+		for i := 0; i < cycles; i++ {
+			c, err := lib.NewURLComponents(v1urloptSomeString)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p, err := c.Url()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p == nil {
+				t.Fatalf("semantic mismatch: Url(%q) answered .none", v1urloptSomeString)
+			}
+			somes++
+			if err := p.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := c.Close(); err != nil {
+				t.Fatal(err)
+			}
 		}
-		p, err := c.Url()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if p == nil {
-			t.Fatalf("semantic mismatch: Url(%q) answered .none", v1urloptSomeString)
-		}
-		somes++
-		if err := p.Close(); err != nil {
-			t.Fatal(err)
-		}
-		if err := c.Close(); err != nil {
-			t.Fatal(err)
-		}
-	}
-	someAfter, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("some arm: %d optional reads answering .some moved the live block count by %d", somes, someAfter-someBefore)
-	if someAfter-someBefore > n/4 {
-		t.Fatalf("semantic mismatch: %d .some reads left %d live blocks behind; a .some read owes the payload copy and the optional buffer", n, someAfter-someBefore)
+	})
+	t.Logf("some arm: %d optional reads answering .some, floor %d windows %v", somes, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("semantic mismatch: .some reads left a floor of %d live blocks in every window %v; a .some read owes the payload copy and the optional buffer", floor, per)
 	}
 
 	// The direction that moves: the same .some reads with the answer held
@@ -302,13 +297,37 @@ func TestURLOptionalOwnershipBalances(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	recovered, err := swiftgen.LiveBlocks()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("recovered: closing the %d held answers moved the count to %+d of the leak baseline", n, recovered-leakBefore)
-	if recovered-leakBefore > n/4 {
-		t.Fatalf("semantic mismatch: closing the %d held answers recovered only %d of %d blocks", n, leaked-recovered, leaked-leakBefore)
+	// Recovery is a cycle too: hold a window of answers, then close them.
+	recovered := 0
+	floor, per = swiftgen.Footprint(t, cycles, func(cycles int) {
+		held := make([]*URL, 0, cycles)
+		for i := 0; i < cycles; i++ {
+			c, err := lib.NewURLComponents(v1urloptSomeString)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p, err := c.Url()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p == nil {
+				t.Fatalf("semantic mismatch: Url(%q) answered .none", v1urloptSomeString)
+			}
+			held = append(held, p)
+			if err := c.Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, p := range held {
+			if err := p.Close(); err != nil {
+				t.Fatal(err)
+			}
+			recovered++
+		}
+	})
+	t.Logf("recovered: holding then closing %d answers, floor %d windows %v", recovered, floor, per)
+	if !failed && t.Failed() {
+		t.Fatalf("semantic mismatch: closing held answers left a floor of %d live blocks in every window %v", floor, per)
 	}
 	t.Logf("URL optional ownership work: none=%d some=%d held=%d", nones, somes, len(kept))
 }

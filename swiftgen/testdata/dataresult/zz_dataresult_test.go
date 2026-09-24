@@ -185,21 +185,27 @@ func TestDataRepresentationOwnershipBalances(t *testing.T) {
 		}
 	}
 
-	before := blocks()
-	for i := 0; i < n; i++ {
-		if err := get().Close(); err != nil {
-			t.Fatal(err)
+	// The balanced direction is judged on the floor over eight windows:
+	// one window measures the allocator's own chunked growth as often as
+	// it measures a leak, and a leak is paid for in every window.
+	const cycles = 2048
+	failed := t.Failed()
+	floor, per := swiftgen.Footprint(t, cycles, func(cycles int) {
+		for i := 0; i < cycles; i++ {
+			if err := get().Close(); err != nil {
+				t.Fatal(err)
+			}
 		}
-	}
-	balanced := blocks() - before
+	})
+	balancedRed := !failed && t.Failed()
 
 	held := make([]*Data, 0, n)
-	before = blocks()
+	before := blocks()
 	for i := 0; i < n; i++ {
 		held = append(held, get())
 	}
 	leaked := blocks() - before
-	t.Logf("live block delta: closed=%+d leaked=%+d over n=%d", balanced, leaked, n)
+	t.Logf("live block delta: closed floor=%+d windows=%v leaked=%+d over n=%d", floor, per, leaked, n)
 	for _, d := range held {
 		if err := d.Close(); err != nil {
 			t.Fatal(err)
@@ -208,8 +214,8 @@ func TestDataRepresentationOwnershipBalances(t *testing.T) {
 	if leaked < n {
 		t.Errorf("semantic mismatch: %d answers never closed moved the live block count by %+d, want at least %d; the count cannot tell a destroyed answer from a leaked one, so the balance says nothing", n, leaked, n)
 	}
-	if balanced >= n {
-		t.Errorf("semantic mismatch: %d answers read and closed moved the live block count by %+d, want well under %d; the getter's +1 answer is not being destroyed", n, balanced, n)
+	if balancedRed {
+		t.Errorf("semantic mismatch: answers read and closed moved the live block count by a floor of %+d in every window %v; the getter's +1 answer is not being destroyed", floor, per)
 	}
 	t.Logf("DATA-RESULT-OWNERSHIP work: iterations=%d", n)
 }

@@ -126,12 +126,21 @@ func (v *URL) RelativePath() (string, error) {`,
 			// TestV1URLOwnershipBalances measures both directions
 			// off that count, so this mutation makes its BALANCED
 			// direction read what its LEAKED direction reads.
+			//
+			// The dropped value is parked rather than abandoned. It
+			// is still pinned, and the gate forces a collection
+			// around every window; an unreachable pinned value is
+			// "runtime.Pinner: found leaking pinned pointer", which
+			// kills the child before the gate reports and scores
+			// the arm as a fault. Parked, it leaks the Swift
+			// allocation alone, and the assertion catches it.
 			name: "the resilient aggregate never destroyed",
 			gate: "TestV1URLOwnershipBalances",
 			old: `	err := v.value.Destroy()
 	v.value = nil
 	return err`,
-			new: `	v.value = nil
+			new: `	retainedV1URLValues = append(retainedV1URLValues, v.value)
+	v.value = nil
 	return nil`,
 		},
 		{

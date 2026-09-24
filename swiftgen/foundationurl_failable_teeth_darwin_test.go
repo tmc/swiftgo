@@ -220,7 +220,7 @@ func TestV1FoundationURLFailableFromGo(t *testing.T) {
 
 	const (
 		someWork    = "URL failable some work: comparisons=40 cleanup=8"
-		balanceWork = "URL failable ownership work: balanced=256 leaked=256 recovered=256 none=256"
+		balanceWork = "URL failable ownership work: balanced=2304 leaked=256 recovered=2304 none=2304"
 	)
 
 	runFailable := func(pkgDir, test string) ([]byte, error) {
@@ -302,13 +302,13 @@ func TestV1FoundationURLFailableFromGo(t *testing.T) {
 
 	// 5. Calibrated omitted returned-wrapper destroy with retention, observed survival, and verified repair:
 	// Mutates zz_v1url_failable_test.go to omit u.Close() in the balanced loop.
-	// TestURLFailableOwnershipBalances detects live blocks > n/4, logs a semantic mismatch,
-	// repairs all 256 retained values, verifies baseline recovery, logs work, and fails.
+	// TestURLFailableOwnershipBalances detects a footprint floor, logs a semantic mismatch,
+	// repairs every retained value, verifies baseline recovery, logs work, and fails.
 	omitRetFiles := clonePackageFiles(files)
 	omitRetFiles["zz_v1url_failable_test.go"] = []byte(mutateFileOnce(t,
 		string(omitRetFiles["zz_v1url_failable_test.go"]),
-		"// balanced-close-point\n\t\tif err := u.Close(); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n\t\tbalancedRetained[i] = nil",
-		"// balanced-close-point: u.Close() deliberately omitted; retained in balancedRetained[i]"))
+		"// balanced-close-point\n\t\t\tif err := u.Close(); err != nil {\n\t\t\t\tt.Fatal(err)\n\t\t\t}\n\t\t\tbalancedRetained[len(balancedRetained)-1] = nil",
+		"// balanced-close-point: u.Close() deliberately omitted; retained in balancedRetained"))
 	omitRetDir := writeTempPackage(t, omitRetFiles)
 	out, err = runFailable(omitRetDir, "TestURLFailableOwnershipBalances")
 	if got := mutationChildOutcome(out, err, "TestURLFailableOwnershipBalances", balanceWork); got != "SEMANTIC-FAIL" {
@@ -479,7 +479,7 @@ func TestV1FoundationURLFailableManifestReplay(t *testing.T) {
 	}
 	const (
 		someWork    = "URL failable some work: comparisons=40 cleanup=8"
-		balanceWork = "URL failable ownership work: balanced=256 leaked=256 recovered=256 none=256"
+		balanceWork = "URL failable ownership work: balanced=2304 leaked=256 recovered=2304 none=2304"
 	)
 	runFailable := func(dir, test string) ([]byte, error) {
 		cmd := exec.Command("go", "test", "-json", "-count=1", "-run", "^"+test+"$", "-timeout=30s", ".")
