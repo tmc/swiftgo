@@ -14,8 +14,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swiftmangle"
 	"github.com/tmc/swiftgo/swiftruntime"
 	"github.com/tmc/swiftgo/swiftstring"
@@ -265,27 +265,18 @@ print("\(resolved.path == CommandLine.arguments[2]):\(stale):\(values?.fileSize 
 		for i := 0; i < 8; i++ {
 			call()
 		}
-		library, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer purego.Dlclose(library)
-		type statistics struct {
-			blocks               uint32
-			padding              uint32
-			size, max, allocated uint64
-		}
-		var stats func(uintptr, *statistics)
-		purego.RegisterLibFunc(&stats, library, "malloc_zone_statistics")
-		live := func() int { var s statistics; stats(0, &s); return int(s.blocks) }
-		before := live()
-		for i := 0; i < 256; i++ {
-			call()
-		}
-		after := live()
-		t.Logf("bookmark error all-zone allocator delta: %d", after-before)
-		if after-before > 64 {
-			t.Fatalf("bookmark error ownership leak: %d", after-before)
+		// Judged on the floor over eight windows. One window against a
+		// fixed bound measures the allocator's own chunked growth as often
+		// as it measures a leak; a leak is paid for in every window.
+		failed := t.Failed()
+		floor, per := swiftgen.Footprint(t, 2048, func(n int) {
+			for i := 0; i < n; i++ {
+				call()
+			}
+		})
+		t.Logf("bookmark error balanced floor: %d windows: %v", floor, per)
+		if !failed && t.Failed() {
+			t.Fatalf("bookmark error ownership leak: floor=%d windows=%v", floor, per)
 		}
 	}()
 	// Empty and malformed Data must produce Swift errors, not successful writes.

@@ -38,11 +38,11 @@
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
-			"sha256": "41ae562956c63be67ad73a9c088a4310d4fe12118fe4117c6b7987f37f57a2a4"
+			"sha256": "48aed0b2ef627753cb1f9d10a1b2d9868cdb83e1020c89de06a20cd3dc10b100"
 		},
 		{
 			"name": "foundation.bookmark_test.go",
-			"sha256": "0ef4873158ff7dd055add8e7c056d8412ec402364f98fdfb02b3d7f691a7ce4a"
+			"sha256": "c605c584005961ea50c6fef57c1f65c5fbd5ed3321a0909cdcd2d3ce95a9d1bc"
 		},
 		{
 			"name": "foundation.gen.go",
@@ -50,7 +50,7 @@
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "3a771365bb7439c01be7e7fcfc76a7b559dc0aac22c76bf8eb7ac7e83eb821a8"
+			"sha256": "3ef28fa3e7f7c61bdfcce6e3c3c8602811c6c5500109883656064b3e9131665b"
 		}
 	],
 	"routes": [

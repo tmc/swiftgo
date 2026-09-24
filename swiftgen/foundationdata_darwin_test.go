@@ -151,7 +151,7 @@ func TestFoundationDataSDKRoundTrip(t *testing.T) {
 		source := orig
 		testSource := originalTest
 		if arm.name == "skip-balance-work" {
-			testSource = strings.Replace(testSource, "before := blocks()\n\tfor i := 0; i < n; i++ {", "before := blocks()\n\tfor i := 0; i < 0; i++ {", 1)
+			testSource = strings.Replace(testSource, "for i := 0; i < balancedCycles; i++ {", "for i := 0; i < 0; i++ {", 1)
 			if testSource == originalTest {
 				t.Fatal("no balanced-work mutation")
 			}
@@ -233,7 +233,7 @@ func TestFoundationDataSDKRoundTrip(t *testing.T) {
 			if arm.name == "skip-balance-work" {
 				want = "UNSCREENED"
 			}
-			tests = append(tests, struct{ name, work, want string }{"TestDataReleaseBalance", "DATA-RELEASE balanced=256 held=256 closed=256", want})
+			tests = append(tests, struct{ name, work, want string }{"TestDataReleaseBalance", "DATA-RELEASE balanced=2304 held=256 closed=256", want})
 		}
 		for _, test := range tests {
 			cmd = exec.Command("go", "tool", "test2json", "-t", "-p", "foundationdata", "./"+arm.name+".test", "-test.v=test2json", "-test.count=1", "-test.timeout=2m", "-test.run=^"+test.name+"$")

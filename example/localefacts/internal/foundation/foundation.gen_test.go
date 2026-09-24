@@ -858,17 +858,21 @@ func TestDataReleaseBalance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// n is the window: the balanced and recovered loops are judged on the
+	// floor over eight windows of n, because one window against a fixed
+	// bound measures the allocator's own chunked growth as often as a leak.
 	const n = 256
 	balanced, heldCount, closed := 0, 0, 0
-	before := blocks()
-	for i := 0; i < n; i++ {
-		v := makePair()
-		if err := v.Close(); err != nil {
-			t.Fatal(err)
+	failed := t.Failed()
+	balancedFloor, balancedWindows := swiftgen.Footprint(t, 8*n, func(balancedCycles int) {
+		for i := 0; i < balancedCycles; i++ {
+			v := makePair()
+			if err := v.Close(); err != nil {
+				t.Fatal(err)
+			}
+			balanced++
 		}
-		balanced++
-	}
-	after := blocks()
+	})
 	held := make([]*Data, 0, n)
 	heldBefore := blocks()
 	for i := 0; i < n; i++ {
@@ -882,16 +886,36 @@ func TestDataReleaseBalance(t *testing.T) {
 		}
 		closed++
 	}
-	recovered := blocks()
-	t.Logf("DATA-BLOCKS balanced=%d held=%d recovered=%d", after-before, heldAfter-heldBefore, recovered-heldBefore)
-	if after-before > 64 || after-before < -64 {
-		t.Errorf("semantic mismatch: balanced Data allocation delta %d", after-before)
+	recoveredFloor, recoveredWindows := swiftgen.Footprint(t, 8*n, func(cycles int) {
+		held := make([]*Data, 0, cycles)
+		for i := 0; i < cycles; i++ {
+			held = append(held, makePair())
+		}
+		for _, v := range held {
+			if err := v.Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
+	t.Logf("DATA-BLOCKS balanced_floor=%d balanced_windows=%v held=%d recovered_floor=%d recovered_windows=%v", balancedFloor, balancedWindows, heldAfter-heldBefore, recoveredFloor, recoveredWindows)
+	if !failed && t.Failed() {
+		t.Errorf("semantic mismatch: Data footprint balanced_floor=%d recovered_floor=%d", balancedFloor, recoveredFloor)
+	}
+	// An over-release is paid for in every window too, so it is a ceiling
+	// below zero rather than a floor above it.
+	shrank := func(windows []int) bool {
+		for _, g := range windows {
+			if g >= -n/20 {
+				return false
+			}
+		}
+		return len(windows) > 0
+	}
+	if shrank(balancedWindows) || shrank(recoveredWindows) {
+		t.Errorf("semantic mismatch: Data footprint shrank in every window: balanced=%v recovered=%v", balancedWindows, recoveredWindows)
 	}
 	if heldAfter-heldBefore < n {
 		t.Errorf("semantic mismatch: held Data did not amplify allocation: %d", heldAfter-heldBefore)
-	}
-	if recovered-heldBefore > 64 || recovered-heldBefore < -64 {
-		t.Errorf("semantic mismatch: recovered Data allocation delta %d", recovered-heldBefore)
 	}
 	t.Logf("DATA-RELEASE balanced=%d held=%d closed=%d", balanced, heldCount, closed)
 }
