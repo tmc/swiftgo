@@ -30,7 +30,7 @@ believing a third.
 `accepted_identities`, a per-identity list -- so a join against it is a real
 join, not a count beside a count.
 
-**`urlFamilyDecl` (`swiftgen/url_family_darwin_test.go:63`) is the authoritative
+**`urlFamilyDecl` (`swiftgen/url_family_darwin_test.go:64`) is the authoritative
 scoping rule.** It is what "the URL family" means here. Read it before writing
 a filter of your own; if you need a different scope, say which rule you used.
 
@@ -70,7 +70,7 @@ The census prints the first refusal a declaration hit, which is frequently not
 the decision that actually blocks it. Measured on 2026-09-18: the
 URL.FormatStyle/ParseStrategy group was sized at 17 rows off a reason string
 that has **zero** rows; the real gate is in the parser
-(`swiftinterface/swiftinterface.go:1680` refuses any extension nominal
+(`swiftinterface/swiftinterface.go:1715` refuses any extension nominal
 containing a dot), three levels upstream. Lifting it moved accepted 767 -> 767,
 gained and lost both empty.
 
@@ -80,7 +80,7 @@ from source has been wrong for 44% of a population that was then measured.
 
 There is a known mechanism for this, not just a tendency. The same generator
 names a parameter refusal or does not, depending on where the member was
-written: `extensionInitializerRefusal` (`swiftgen/refuse.go:303`) loops
+written: `extensionInitializerRefusal` (`swiftgen/refuse.go:309`) loops
 `paramShapeOf` over the parameters first and reports the one that fails, while
 `receiverRefusalKind` never asks. Measured 2026-09-18: 12 of 14 URL rows
 labelled "method of extension URL is ambiguous or unsupported" had a nameable
@@ -128,9 +128,9 @@ other moved 0 and 0 -- which is not a result.
 
 An earlier version of this section blamed `Classify` for overwriting a pre-set
 `Verdict` and claimed `Attributes` was not an input to the generic verdict.
-Both were wrong. `generic_sig` (`swiftinterface/swiftinterface.go:3013`) is
+Both were wrong. `generic_sig` (`swiftinterface/swiftinterface.go:3048`) is
 tested inside a loop over `d.Attributes`, so `Attributes` is precisely the
-input; line 3031 is the fall-through underneath that test, not a separate
+input; line 3066 is the fall-through underneath that test, not a separate
 signature check. Every pointer in that paragraph resolved and the gate stayed
 green while the prose was false -- this project's own listed bug class,
 happening inside the document that lists it. Prose is not gated here. Carry
@@ -159,7 +159,7 @@ than re-mining an entry.
 
 Landed 2026-09-19. Until then the differential built every URL receiver from
 one constructor, and the reason was one index: `primaryConstructor`
-(`swiftgen/swiftgen.go:721`) returned `initializers()[0].GoName`. What makes an
+(`swiftgen/swiftgen.go:724`) returned `initializers()[0].GoName`. What makes an
 initializer first is `sort` (`swiftgen/bind_receiver.go:738`), alphabetical on
 the Go name. URL's seven constructors sort with `NewURLWithFileURLWithPath` at
 [0] and `NewURLWithString` at [4]: not a policy about failable inits, not a
@@ -168,10 +168,10 @@ policy at all. F sorts before S. On four POSIX paths `host`, `port`, `query`,
 `scheme` is the constant `"file"`, so half the URL cases compared against a
 value no binding change could move.
 
-`differentialArms` (`swiftgen/swiftgen.go:762`) now answers one view of the
+`differentialArms` (`swiftgen/swiftgen.go:765`) now answers one view of the
 receiver per constructor, and both the property and the method emitters loop
 over it. A view is not a second binding: `withInitializer`
-(`swiftgen/swiftgen.go:735`) copies the fields that come from the primary --
+(`swiftgen/swiftgen.go:738`) copies the fields that come from the primary --
 `InitParams`, `InitLabels`, `InitIdentity`, `Initializer`, `InitThrows`,
 `InitCallerDestroys` -- so the helper's parameter list, its failable shape and
 its Swift expression all follow the constructor the arm names. Case names and helper names carry the arm
@@ -273,7 +273,7 @@ tree with `go/ast` and carries the per-member table, so this paragraph is
 checkable rather than remembered.
 
 They are excluded by one predicate with two disjuncts.
-`valueChainUndifferentiated` (`swiftgen/valuechain.go:1086`) is
+`valueChainUndifferentiated` (`swiftgen/valuechain.go:1097`) is
 `method.Mutating || method.ValueResult != ""`, and the method-case loop in
 `swiftgen/emit_verify.go` skips on it before any arm or row is considered. So the 19
 are not 19 decisions; they are two, and the members divide along them:
@@ -286,7 +286,7 @@ The value-result half already has a working precedent on the property side,
 which is why it is the cheaper of the two: a value-result PROPERTY is chased
 into the witnesses of the value it answers, which is where the case names
 `absoluteURL.host` and `standardizedFileURL.host` come from
-(`ownedPropertyWitnesses`, `swiftgen/valuechain.go:1442`). A value-result
+(`ownedPropertyWitnesses`, `swiftgen/valuechain.go:1457`). A value-result
 METHOD has no such path. Arming it means giving methods the witness
 treatment properties already get, not inventing a comparison.
 
@@ -406,7 +406,7 @@ The baseline is a `t.Fatalf`, so while it is stale nothing under it runs.
 Measured 2026-09-19: the baseline pinned 436 against a generated 437, and
 repinning it exposed a second failure -- the census could not classify
 `"property is not callable as a top-level function"`, which
-`swiftgen/refuse.go:821` reports for a module-level var. At `7473db18` the
+`swiftgen/refuse.go:827` reports for a module-level var. At `7473db18` the
 same test pins 435 and generates 436, so it had been red continuously, and
 each repin had only moved the red one layer down.
 
@@ -414,7 +414,7 @@ The shape is general and it is not the same bug as a false green. Every
 assertion above a `Fatalf` is a lid: the test is honestly red the whole
 time, and the red it shows is the shallowest one, so a reader who fixes it
 has no reason to expect another. `requireAcceptedBaseline`
-(`swiftgen/framework_sole_darwin_test.go:525`) is the lid these censuses
+(`swiftgen/framework_sole_darwin_test.go:586`) is the lid these censuses
 share.
 
 So after repinning anything that aborts, re-run and expect a new failure
