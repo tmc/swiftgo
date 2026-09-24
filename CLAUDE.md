@@ -41,7 +41,8 @@ measurement records, not the living status.
 ### There are two URL numbers, and they answer different questions
 
 `swiftgen/testdata/url-family.json` measures the generator under **default
-policy**: 96 accepted, 82 of 163 real API. The shipped package measures higher
+policy**: 111 accepted, 93 of 163 real API as pinned on 2026-09-24 (96 and
+82 when this was written on 2026-09-18). The shipped package measures higher
 because `example/localefacts/internal/foundation/swiftgen.json` opts five
 identities in through `failableinits`, three of them `Foundation.URL.init?`.
 `blockerGenerator` sets no `FailableInits`, so the pinned baseline never sees
@@ -78,15 +79,36 @@ Before sizing a lever off a reason string: lift the gate, re-run, and diff the
 accepted identity set in **both** directions. Predicting the second blocker
 from source has been wrong for 44% of a population that was then measured.
 
-There is a known mechanism for this, not just a tendency. The same generator
-names a parameter refusal or does not, depending on where the member was
-written: `extensionInitializerRefusal` (`swiftgen/refuse.go:309`) loops
+There was a known mechanism for this, not just a tendency. The same generator
+named a parameter refusal or did not, depending on where the member was
+written: `extensionInitializerRefusal` (`swiftgen/refuse.go:322`) loops
 `paramShapeOf` over the parameters first and reports the one that fails, while
-`receiverRefusalKind` never asks. Measured 2026-09-18: 12 of 14 URL rows
+`receiverRefusalKind` never asked. Measured 2026-09-18: 12 of 14 URL rows
 labelled "method of extension URL is ambiguous or unsupported" had a nameable
 parameter refusal already available at the moment the default string was
-chosen. Two labels, "ambiguous" and "mutating-self", cover 16 URL rows and
-describe the cause of close to none of them.
+chosen. Two labels, "ambiguous" and "mutating-self", covered 16 URL rows and
+described the cause of close to none of them.
+
+Fixed 2026-09-24, as a label change only. The receiver pass now records the
+clause that turned each member down -- `decline`
+(`swiftgen/bind_receiver.go:46`), `declineAll`
+(`swiftgen/bind_receiver.go:60`), `initNotFiledReason`
+(`swiftgen/bind_receiver.go:319`), `methodNotFiledReason`
+(`swiftgen/bind_receiver.go:333`), `methodBindingWhy`
+(`swiftgen/bind_receiver.go:933`) -- into the Generator field `declined`
+(`swiftgen/swiftgen.go:262`), and every default in `extensionMemberRefusal`
+(`swiftgen/refuse.go:254`), `extensionInitializerRefusal` and
+`receiverRefusalKind` (`swiftgen/refuse.go:407`) reads that record first, as
+does the mutating-self verdict arm. Accepted identities were byte-identical
+before and after for Foundation, SwiftUI, CryptoKit and url-family.json; under
+`blockerGenerator` no Foundation or SwiftUI row is left on an "ambiguous"
+label. SDK-wide (`cmd/sdkcensus`, target 26.0): 3240 -> 3240 accepted, gained
+and lost both empty, and 2032 of 2086 default-labelled rows now carry a
+recorded cause; 50 mutating-self, 3 extension-method and 1 initializer row
+keep a default because the pass recorded nothing for them. `TestDefaultRefusalNamesDeclinedCause`
+(`swiftgen/default_refusal_label_darwin_test.go`) fails per identity if a row
+with a recorded cause gets a default label again. A reason string is still the
+first-reported refusal, not proof of the only one.
 
 ### A lift needs a null control, and the control must fit the row
 
@@ -104,7 +126,7 @@ written first:
 One cause, not two: the verdict gates are on the function path. `Verdict`
 (`swiftgen/bind.go:34`) is the first thing `bindFunction` checks, but a
 property of a non-class parent is admitted by `KindVar`
-(`swiftgen/bind_receiver.go:263`) without consulting `Verdict` at all. A
+(`swiftgen/bind_receiver.go:305`) without consulting `Verdict` at all. A
 property accessor never reaches the gate being lifted.
 
 So the rule is not "force an input `Classify` consumes" -- arm 3 did exactly
@@ -156,7 +178,8 @@ accepted identities in both directions. None is a prediction.
   `ComponentParseStrategy<Swift.String>` reads as a String. Lifted for
   `ComponentParseStrategy<` spellings in the parameter loop of `Classify`, and
   Foundation regenerated from one scratch copy of HEAD, where the baseline was
-  byte-identical to the committed output. `conformance.json` accepted
+  byte-identical to the committed output.
+  `example/localefacts/internal/foundation/conformance.json` accepted
   805 -> 805, gained `[]`,
   lost `[]`. One reason moved, and it was this row: `unmeasured: String
   parameter` 13 -> 12, and `initializer is ambiguous or unsupported`
@@ -167,7 +190,9 @@ accepted identities in both directions. None is a prediction.
   lowering" for all eight `ComponentParseStrategy<T>` parameters,
   `receiverBound("URL.ParseStrategy")` is false because the type is an owned
   value and not a receiver, and `receiverParamShapesOf` refuses. Admitting
-  the conformance does not change that answer.
+  the conformance does not change that answer. Since 2026-09-24 that
+  default reads what the receiver pass recorded before it falls back, so
+  the same lift would print a different label; it has not been re-run.
 
 Neither result says the modern path API is unreachable. Each says the thing
 that was assumed to stand in front of it does not. Append to this list rather
@@ -177,8 +202,8 @@ than re-mining an entry.
 
 Landed 2026-09-19. Until then the differential built every URL receiver from
 one constructor, and the reason was one index: `primaryConstructor`
-(`swiftgen/swiftgen.go:724`) returned `initializers()[0].GoName`. What makes an
-initializer first is `sort` (`swiftgen/bind_receiver.go:738`), alphabetical on
+(`swiftgen/swiftgen.go:728`) returned `initializers()[0].GoName`. What makes an
+initializer first is `sort` (`swiftgen/bind_receiver.go:841`), alphabetical on
 the Go name. URL's seven constructors sort with `NewURLWithFileURLWithPath` at
 [0] and `NewURLWithString` at [4]: not a policy about failable inits, not a
 policy at all. F sorts before S. On four POSIX paths `host`, `port`, `query`,
@@ -186,10 +211,10 @@ policy at all. F sorts before S. On four POSIX paths `host`, `port`, `query`,
 `scheme` is the constant `"file"`, so half the URL cases compared against a
 value no binding change could move.
 
-`differentialArms` (`swiftgen/swiftgen.go:765`) now answers one view of the
+`differentialArms` (`swiftgen/swiftgen.go:769`) now answers one view of the
 receiver per constructor, and both the property and the method emitters loop
 over it. A view is not a second binding: `withInitializer`
-(`swiftgen/swiftgen.go:738`) copies the fields that come from the primary --
+(`swiftgen/swiftgen.go:742`) copies the fields that come from the primary --
 `InitParams`, `InitLabels`, `InitIdentity`, `Initializer`, `InitThrows`,
 `InitCallerDestroys` -- so the helper's parameter list, its failable shape and
 its Swift expression all follow the constructor the arm names. Case names and helper names carry the arm
@@ -291,7 +316,7 @@ tree with `go/ast` and carries the per-member table, so this paragraph is
 checkable rather than remembered.
 
 They are excluded by one predicate with two disjuncts.
-`valueChainUndifferentiated` (`swiftgen/valuechain.go:1097`) is
+`valueChainUndifferentiated` (`swiftgen/valuechain.go:1139`) is
 `method.Mutating || method.ValueResult != ""`, and the method-case loop in
 `swiftgen/emit_verify.go` skips on it before any arm or row is considered. So the 19
 are not 19 decisions; they are two, and the members divide along them:
@@ -304,7 +329,7 @@ The value-result half already has a working precedent on the property side,
 which is why it is the cheaper of the two: a value-result PROPERTY is chased
 into the witnesses of the value it answers, which is where the case names
 `absoluteURL.host` and `standardizedFileURL.host` come from
-(`ownedPropertyWitnesses`, `swiftgen/valuechain.go:1457`). A value-result
+(`ownedPropertyWitnesses`, `swiftgen/valuechain.go:1499`). A value-result
 METHOD has no such path. Arming it means giving methods the witness
 treatment properties already get, not inventing a comparison.
 
@@ -424,7 +449,7 @@ The baseline is a `t.Fatalf`, so while it is stale nothing under it runs.
 Measured 2026-09-19: the baseline pinned 436 against a generated 437, and
 repinning it exposed a second failure -- the census could not classify
 `"property is not callable as a top-level function"`, which
-`swiftgen/refuse.go:827` reports for a module-level var. At `7473db18` the
+`swiftgen/refuse.go:863` reports for a module-level var. At `7473db18` the
 same test pins 435 and generates 436, so it had been red continuously, and
 each repin had only moved the red one layer down.
 
@@ -432,7 +457,7 @@ The shape is general and it is not the same bug as a false green. Every
 assertion above a `Fatalf` is a lid: the test is honestly red the whole
 time, and the red it shows is the shallowest one, so a reader who fixes it
 has no reason to expect another. `requireAcceptedBaseline`
-(`swiftgen/framework_sole_darwin_test.go:586`) is the lid these censuses
+(`swiftgen/framework_sole_darwin_test.go:593`) is the lid these censuses
 share.
 
 So after repinning anything that aborts, re-run and expect a new failure
@@ -440,7 +465,7 @@ rather than a pass, and budget for the chain rather than the line. And
 repin by measuring: dump the population at the old commit and the new one
 and diff it as a multiset, so each moved row is attributed to the commit
 that moved it. `swiftUIFirstBlockerFamily`
-(`swiftgen/swiftui_first_blocker_darwin_test.go:418`) turns a reason string
+(`swiftgen/swiftui_first_blocker_darwin_test.go:436`) turns a reason string
 into a family, so a dump of identity, family and reason at two commits
 names every mover and the leftover is the acceptance delta. Editing a want
 to match the run destroys exactly the evidence that would have shown the
