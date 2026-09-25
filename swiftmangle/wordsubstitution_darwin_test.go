@@ -151,12 +151,6 @@ func TestWordSubstitutionAgainstCompiler(t *testing.T) {
 			strings.Contains(decl, "hashValue"),
 			strings.Contains(decl, "== infix"):
 			continue
-		case decl == nestedEnumCaseDecl:
-			// Refused, not missed: MangleEnumCase takes a module
-			// and a top-level enum name and has nowhere to put the
-			// enclosing declarations' nominal kinds.
-			// TestMangleEnumCaseRefusesNestedEnum holds the refusal.
-			continue
 		}
 		found := false
 		for _, tt := range wordSubstitutionShapes {

@@ -555,19 +555,20 @@ var wordSubstitutionShapes = []struct {
 		got:  func() (string, error) { return MangleEnumCase("WordSub", "Kernel", "k") },
 		want: "$s7WordSub6KernelO1kyA2CmFWC",
 	},
+	{
+		name: "a case of an enum nested in a struct, whose constructor types back-reference the nested enum",
+		decl: "enum case for WordSub.NDArray.ScalarType.f32(WordSub.NDArray.ScalarType.Type) -> WordSub.NDArray.ScalarType",
+		got: func() (string, error) {
+			return MangleNestedEnumCase("WordSub", "NDArray.ScalarType", "f32", map[string]Nominal{"WordSub.NDArray": Struct})
+		},
+		want: "$s7WordSub7NDArrayV10ScalarTypeO3f32yA2EmFWC",
+	},
 }
 
-// nestedEnumCaseDecl is the one enum case the derivation fixture exports that
-// this package will not mangle. The symbol is
-// $s7WordSub7NDArrayV10ScalarTypeO3f32yA2EmFWC and the shape is a case of an
-// enum nested in a struct, which needs the enclosing declarations and their
-// nominal kinds -- neither of which MangleEnumCase's arguments carry.
-const nestedEnumCaseDecl = "enum case for WordSub.NDArray.ScalarType.f32(WordSub.NDArray.ScalarType.Type) -> WordSub.NDArray.ScalarType"
-
 // TestMangleEnumCaseRefusesNestedEnum keeps the boundary of MangleEnumCase a
-// refusal rather than a wrong symbol. A nested enum's case is a shape the
-// fixture compiles and this package declines, and declining is checked here so
-// the decline cannot quietly become a guess.
+// refusal rather than a wrong symbol. A nested enum needs its enclosing
+// declarations' nominal kinds, which MangleEnumCase's arguments do not carry;
+// [MangleNestedEnumCase] takes them.
 func TestMangleEnumCaseRefusesNestedEnum(t *testing.T) {
 	got, err := MangleEnumCase("WordSub", "NDArray.ScalarType", "f32")
 	if err == nil {

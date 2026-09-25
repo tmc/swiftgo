@@ -675,6 +675,45 @@ func MangleEnumCase(module, enumName, caseName string) (string, error) {
 	return s.build(), nil
 }
 
+// MangleNestedEnumCase is [MangleEnumCase] for an enum nested in other
+// declarations, "Outer.Inner". kinds gives the nominal kind of each enclosing
+// declaration, keyed by its module-qualified spelling, as [Func.TypeKinds]
+// does; the enum itself is written as an enum whatever kinds says.
+//
+// The shape is the top-level one with the enclosing declarations written
+// first, and both types of the constructor are back-references to the enum,
+// so the reference index grows with the nesting depth. Measured:
+//
+//	WordSub.NDArray.ScalarType.f32             $s7WordSub7NDArrayV10ScalarTypeO3f32yA2EmFWC
+//	Foundation.URL.FormatStyle.Component.host  $s10Foundation3URLV11FormatStyleV9ComponentO4hostyA2GmFWC
+//	Foundation.URL.DirectoryHint.isDirectory   $s10Foundation3URLV13DirectoryHintO02isC0yA2EmFWC
+func MangleNestedEnumCase(module, enumName, caseName string, kinds map[string]Nominal) (string, error) {
+	if module == "" || enumName == "" || caseName == "" {
+		return "", fmt.Errorf("mangle enum case: missing module, enum or case name")
+	}
+	t, err := nominalType(module, enumName)
+	if err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: %w", module, enumName, caseName, err)
+	}
+	s := newSymbol(kinds)
+	key := "ty:" + t.String()
+	if err := s.appendNominalDecl(t, Enum, key); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: %w", module, enumName, caseName, err)
+	}
+	if err := s.appendIdentifier(caseName); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: %w", module, enumName, caseName, err)
+	}
+	s.raw("y")
+	if err := s.appendType(t); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: result: %w", module, enumName, caseName, err)
+	}
+	if err := s.appendType(t); err != nil {
+		return "", fmt.Errorf("mangle enum case %s.%s.%s: metatype: %w", module, enumName, caseName, err)
+	}
+	s.raw("mFWC")
+	return s.build(), nil
+}
+
 // stdlibNominals are the standard-library types with no single-letter
 // abbreviation whose mangling a compiled fixture pins: swiftfixture's own
 // symbols spell Int8, Int16, Int32 and Int64 as s4Int8V, s5Int16V, s5Int32V
