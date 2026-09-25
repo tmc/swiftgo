@@ -529,11 +529,20 @@ func enumCaseNames(line string) []string {
 }
 
 // lastDeclIndex is the index of the most recent declaration of a kind and
-// name, or -1. An enum's cases are read after the enum itself, so the case
-// line attaches to the declaration the scope tracker says it stands inside.
+// qualified name, or -1. An enum's cases are read after the enum itself, so
+// the case line attaches to the declaration the scope tracker says it stands
+// inside.
+//
+// The scope tracker names a nested type by its full path, "URL.DirectoryHint",
+// while its declaration records Name "DirectoryHint" under ParentType "URL".
+// Matching the bare Name alone dropped the cases of every nested enum.
 func lastDeclIndex(decls []Decl, kind DeclKind, name string) int {
 	for i := len(decls) - 1; i >= 0; i-- {
-		if decls[i].Kind == kind && decls[i].Name == name {
+		d := &decls[i]
+		if d.Kind != kind {
+			continue
+		}
+		if d.ParentType == "" && d.Name == name || d.ParentType != "" && d.ParentType+"."+d.Name == name {
 			return i
 		}
 	}
