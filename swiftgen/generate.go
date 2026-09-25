@@ -507,12 +507,7 @@ func (g *Generator) Generate() (*Result, error) {
 		default:
 			continue
 		}
-		constructor := ""
-		for _, receiver := range res.Receivers {
-			if receiver.TypeName == "URL" {
-				constructor = receiver.primaryConstructor()
-			}
-		}
+		constructor := urlFileURLWithPathConstructor(res.Receivers)
 		if constructor == "" {
 			return nil, fmt.Errorf("bookmark test has no URL constructor")
 		}

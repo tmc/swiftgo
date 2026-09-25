@@ -270,5 +270,8 @@ func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (stri
 		v := strconv.Itoa(throwSampleInt(row, pos))
 		return v, v
 	}
+	if swift, goExpr, ok := g.ownedEnumReceiverSample(receiver.InitParams[pos], row, pos); ok {
+		return swift, goExpr
+	}
 	return receiverSampleSwift(receiver.InitParams[pos], row, pos), receiverSampleGo(receiver.InitParams[pos], row, pos)
 }

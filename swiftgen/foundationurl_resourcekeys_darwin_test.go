@@ -43,7 +43,7 @@ func TestFoundationURLResourceKeyLookup(t *testing.T) {
 		{"mutating", func(d *swiftinterface.Decl) { d.IsMutating = true }},
 		{"async", func(d *swiftinterface.Decl) { d.IsAsync = true }},
 		{"nonthrowing", func(d *swiftinterface.Decl) { d.IsThrows = false }},
-		{"promised-item", func(d *swiftinterface.Decl) { d.Name = "promisedItemResourceValues" }},
+		{"other-name", func(d *swiftinterface.Decl) { d.Name = "cachedResourceValues" }},
 		{"foreign-module", func(d *swiftinterface.Decl) { d.ManglingModule = "Other" }},
 		{"foreign-type", func(d *swiftinterface.Decl) { d.ParentType = "Other.URL" }},
 		{"other-label", func(d *swiftinterface.Decl) { d.Params[0].Label = "keys" }},
@@ -63,6 +63,24 @@ func TestFoundationURLResourceKeyLookup(t *testing.T) {
 			}
 		})
 	}
+	// promisedItemResourceValues(forKeys:) was an arm of the list above
+	// until its symbol was read from Foundation.tbd. Admitted, the risk is
+	// no longer the shape but the symbol: the same signature under
+	// resourceValues' mangling would call the wrong entry point and agree
+	// with it.
+	t.Run("promised-item", func(t *testing.T) {
+		d := control
+		d.Name = "promisedItemResourceValues"
+		promised, ok := g.urlResourceValuesMethodBinding(&d, gr, "PromisedItemResourceValues")
+		if !ok {
+			t.Fatal("promisedItemResourceValues refused")
+		}
+		base, _ := g.urlResourceValuesMethodBinding(&control, gr, "ResourceValues")
+		const want = "$s10Foundation3URLV26promisedItemResourceValues7forKeysAA011URLResourceF0VShySo16NSURLResourceKeyaG_tKF"
+		if promised.Symbol != want || promised.Plan.Symbol != want || promised.Symbol == base.Symbol {
+			t.Fatalf("promisedItemResourceValues symbol = %s (plan %s), want %s", promised.Symbol, promised.Plan.Symbol, want)
+		}
+	})
 
 	r, err := g.Generate()
 	if err != nil {

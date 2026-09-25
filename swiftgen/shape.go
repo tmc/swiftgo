@@ -99,6 +99,12 @@ type shape struct {
 	// delegate: the requirements a Go-realized Objective-C class must
 	// answer, in the protocol's printed order.
 	delegate []delegateMethod
+	// ownedEnum names, module-relative, the resilient enum an owned-enum
+	// parameter carries; see [Generator.ownedEnumFor]. Such a shape is a
+	// non-frozen shapeStruct in every other respect -- the address of
+	// storage the wrapper owns -- and enumCases lists the cases its
+	// factories build.
+	ownedEnum string
 	// variadic marks an Array the declaration spells T... rather than [T].
 	// The value and its lowering are the Array's; what differs is the
 	// mangling, which swiftmangle writes from the parameter spelling, and
@@ -184,6 +190,9 @@ func (g *Generator) paramShapeOf(p swiftinterface.Param) (shape, string) {
 	}
 	if s, ok := closureShape(p.Type); ok {
 		return s, ""
+	}
+	if e, ok := g.ownedEnumFor(p.Type); ok {
+		return e.paramShape(p.Type), ""
 	}
 	s, reason := g.shapeOf(p.Type)
 	if reason == "" && s.kind == shapeArray && s.elems[0].kind == shapeString {

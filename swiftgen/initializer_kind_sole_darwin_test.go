@@ -245,13 +245,21 @@ func TestInitializerCensus(t *testing.T) {
 			// extension URL ..." 2 and "method of extension
 			// AttributeContainer ..." 1 -> "name is not spellable as a Go
 			// identifier" 124: the same relabel as CryptoKit above.
-			total: 6736, accepted: 796, refused: 5940, population: 168,
+			// 796/5940 -> 803/5933: the url-family.json repin's seven.
+			// Six are not initializers: URL.FormatStyle.Component.rawValue,
+			// displayWhen/omitWhen on ComponentDisplayOption and on
+			// HostDisplayOption, and URL.promisedItemResourceValues(forKeys:).
+			// The seventh, URL.init(filePath:directoryHint:relativeTo:),
+			// was in this population, so it leaves it: 168 -> 167 and
+			// "name is not spellable as a Go identifier" 124 -> 123. No
+			// other blocker moved.
+			total: 6736, accepted: 803, refused: 5933, population: 167,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
 				"member of extension AttributedString; no receiver wrapper is built for that type":                             10,
 				"protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol": 2,
-				"name is not spellable as a Go identifier":                                                                     124,
+				"name is not spellable as a Go identifier":                                                                     123,
 				"receiver parent has inheritance or conformance":                                                               3,
 				"receiver parent is not a resilient struct":                                                                    11,
 			},

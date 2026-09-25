@@ -60,6 +60,7 @@ func TestEmitReceiverArgsAppendsEveryHandledType(t *testing.T) {
 		{typ: "OptionalInt"},
 		{typ: "*CallbackStringVoid"},
 		{typ: "*URL", selfOptional: "URL"},
+		{typ: "*URL", selfOptional: "URL", consumed: true},
 		{typ: "*URL"},
 		{typ: "*URL", selfOptional: "URLComponents"},
 		{typ: "*URL", consumed: true},

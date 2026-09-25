@@ -1625,19 +1625,26 @@ func (g *Generator) receiverParamWhy(nominal string, i int, p swiftinterface.Par
 		if t, ok := g.receiverOwnedOptionParam(nominal, i, p); ok {
 			return t, ""
 		}
+		if v, ok := g.ownedEnumFor(p.Type); ok {
+			// An owned enum travels as the address of its storage,
+			// borrowed or consumed as an owned value wrapper is; see
+			// [emitReceiverArgs].
+			if p.InOut || paramOwnershipReason(i, p) != "" {
+				return "", "owned enum parameter with an unsupported ownership"
+			}
+			return "*" + v.GoName, ""
+		}
 		// An Optional of the receiver's own type: one integer word
-		// holding the address of a caller-owned buffer, borrowed for
-		// the call. The interface has to spell the borrow, because the
-		// emitted code destroys the buffer after the call and a
-		// consumed argument would be destroyed twice.
+		// holding the address of a buffer the call builds. A borrowed
+		// one is destroyed after the call; a plain initializer
+		// parameter is consumed, and its buffer is only freed once the
+		// call is made, because the callee has destroyed or moved the
+		// value in it. See [emitReceiverArgs].
 		if t, ok = receiverSelfOptionalParamType(g.Module, nominal, p.Type); !ok {
 			return "", "parameter type " + paramShapeFamily(p.Type)
 		}
 		if !g.valueChain(nominal) {
 			return "", "self-Optional parameter on a nominal with no value chain"
-		}
-		if p.Ownership != "__shared" {
-			return "", "self-Optional parameter not borrowed"
 		}
 		if p.InOut || paramOwnershipReason(i, p) != "" {
 			return "", "self-Optional parameter with an unsupported ownership"

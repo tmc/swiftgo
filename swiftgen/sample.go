@@ -462,6 +462,9 @@ func sampleShape(s shape, row, i int) (swift, goLit string) {
 	case shapeSet:
 		return sampleSet(s, row, i)
 	case shapeStruct:
+		if s.ownedEnum != "" {
+			return ownedEnumSample(s, row, i)
+		}
 		if !s.frozen {
 			// The Swift side constructs the value; the Go side routes the
 			// same field values through the verify helper.
@@ -811,6 +814,9 @@ func (g *Generator) receiverBaseSample(receiver ReceiverBinding, row, pos int) (
 		s := receiverSampleRelativeText(row, pos)
 		return swiftStringLiteral(s), strconv.Quote(s)
 	}
+	if swift, goExpr, ok := g.ownedEnumReceiverSample(typ, row, pos); ok {
+		return swift, goExpr
+	}
 	return receiverSampleSwift(typ, row, pos), receiverSampleGo(typ, row, pos)
 }
 
@@ -826,7 +832,11 @@ func (g *Generator) receiverBaseSwiftExpr(receiver ReceiverBinding) string {
 		case "string":
 			lit = swiftStringLiteral(receiverBaseValueText)
 		default:
-			lit = receiverSampleSwift(typ, 0, i)
+			if swift, _, ok := g.ownedEnumReceiverSample(typ, 0, i); ok {
+				lit = swift
+			} else {
+				lit = receiverSampleSwift(typ, 0, i)
+			}
 		}
 		if label != "" {
 			lit = label + ": " + lit
@@ -847,19 +857,27 @@ func receiverBaseGoName(receiver ReceiverBinding) string {
 func (g *Generator) emitReceiverBaseSample(b *bytes.Buffer, receiver ReceiverBinding) {
 	fmt.Fprintf(b, "// %s builds the base value the differential's .some rows carry.\n", receiverBaseGoName(receiver))
 	fmt.Fprintf(b, "func %s() *%s {\n", receiverBaseGoName(receiver), receiver.GoName)
-	fmt.Fprintf(b, "\tv, err := lib.%s(", receiver.primaryConstructor())
+	// An owned enum argument is a value the caller owns. The initializer
+	// copies it, so it is closed here after the call; left inline, its
+	// storage stayed pinned until a finalizer found the leak and panicked.
+	args := make([]string, len(receiver.InitParams))
 	for i, typ := range receiver.InitParams {
-		if i > 0 {
-			b.WriteString(", ")
-		}
 		switch typ {
 		case "*" + receiver.GoName:
-			b.WriteString("nil")
+			args[i] = "nil"
 		case "string":
-			b.WriteString(strconv.Quote(receiverBaseValueText))
+			args[i] = strconv.Quote(receiverBaseValueText)
 		default:
-			b.WriteString(receiverSampleGo(typ, 0, i))
+			if _, goExpr, ok := g.ownedEnumReceiverSample(typ, 0, i); ok {
+				args[i] = fmt.Sprintf("a%d", i)
+				fmt.Fprintf(b, "\ta%d := %s\n", i, goExpr)
+				fmt.Fprintf(b, "\tdefer func() {\n\t\tif err := a%d.Close(); err != nil {\n\t\t\tpanic(err)\n\t\t}\n\t}()\n", i)
+				continue
+			}
+			args[i] = receiverSampleGo(typ, 0, i)
 		}
 	}
+	fmt.Fprintf(b, "\tv, err := lib.%s(", receiver.primaryConstructor())
+	b.WriteString(strings.Join(args, ", "))
 	b.WriteString(")\n\tif err != nil { panic(err) }\n\treturn v\n}\n\n")
 }

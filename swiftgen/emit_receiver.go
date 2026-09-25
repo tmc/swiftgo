@@ -411,17 +411,27 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 			// buffer this call owns. .some copies the payload in
 			// and writes the payload witness's tag 0; .none writes
 			// tag 1 into a buffer that is never otherwise
-			// initialized. The destroy after the call is the
-			// outlined destroy of Optional<Self> a Swift caller
-			// runs: the callee borrowed the buffer and did not
-			// consume it.
+			// initialized. For a borrowed parameter the destroy
+			// after the call is the outlined destroy of
+			// Optional<Self> a Swift caller runs. A consumed one
+			// (@in, measured in SIL for
+			// URL.init(filePath:directoryHint:relativeTo:)) is the
+			// callee's from the call on, so once Execute has made
+			// the call the buffer is only freed.
 			fmt.Fprintf(b, "\toptType%d, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { %s }\n", i, ret)
 			fmt.Fprintf(b, "\tvar optArg%d *swiftruntime.ManagedValue\n", i)
 			fmt.Fprintf(b, "\tif %s == nil {\n\t\toptArg%d, err = lib.runtime.NewOptionalNone(optType%d)\n\t} else {\n", name, i, i)
 			fmt.Fprintf(b, "\t\tif err := %s.check(lib); err != nil { %s }\n", name, ret)
 			fmt.Fprintf(b, "\t\toptArg%d, err = lib.runtime.NewOptionalSome(%s.value)\n\t}\n", i, name)
 			fmt.Fprintf(b, "\tif err != nil { %s }\n", ret)
-			fmt.Fprintf(b, "\tdefer func() { _ = optArg%d.Destroy() }()\n", i)
+			if i < len(callerDestroys) && !callerDestroys[i] {
+				flag := fmt.Sprintf("consumed%d", i)
+				fmt.Fprintf(b, "\t%s := false\n", flag)
+				fmt.Fprintf(b, "\tdefer func() {\n\t\tif %s {\n\t\t\toptArg%d.Discard()\n\t\t} else {\n\t\t\t_ = optArg%d.Destroy()\n\t\t}\n\t}()\n", flag, i, i)
+				consumed = append(consumed, flag)
+			} else {
+				fmt.Fprintf(b, "\tdefer func() { _ = optArg%d.Destroy() }()\n", i)
+			}
 			fmt.Fprintf(b, "\tdefer runtime.KeepAlive(%s)\n", name)
 			fmt.Fprintf(b, "\targs = append(args, swiftcall.Int(uintptr(optArg%d.Pointer())))\n", i)
 			continue

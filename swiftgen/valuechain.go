@@ -78,6 +78,9 @@ type OwnedValue struct {
 	// Methods are the methods bound on this value; see
 	// [OwnedValueMethod].
 	Methods []OwnedValueMethod
+	// Cases are set for an owned enum, a resilient enum a Go caller builds
+	// case by case: see [Generator.ownedEnumFor]. Nil for a struct.
+	Cases []OwnedEnumCase
 }
 
 // valueChainParamType maps a Swift parameter spelling to the Go type a value
@@ -509,6 +512,11 @@ func (g *Generator) ownedValues(bound []Binding, receivers []ReceiverBinding) []
 		}
 		out[i].Properties = g.ownedValueProperties(out[i])
 	}
+	for _, v := range g.ownedEnumValues(bound, receivers) {
+		v.Properties = g.ownedEnumProperties(v)
+		out = append(out, v)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
 	return g.ownedValueMethods(out, receivers)
 }
 
@@ -852,12 +860,20 @@ func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
 	name := v.GoName
 	closed := pkg + ": " + name + ": %w"
 
-	fmt.Fprintf(b, "// %s owns one %s.%s a call answered. Its storage is sized and\n", name, g.Module, v.TypeName)
-	fmt.Fprintf(b, "// aligned from the type's own value witness table at run time, and\n")
-	fmt.Fprintf(b, "// [%s.Close] destroys it through the same table.\n//\n", name)
-	fmt.Fprintf(b, "// The type declares no initializer this package can call, so there is no\n")
-	fmt.Fprintf(b, "// constructor for it: a value of this type exists only because a call\n")
-	fmt.Fprintf(b, "// produced one.\n")
+	if len(v.Cases) > 0 {
+		fmt.Fprintf(b, "// %s owns one %s.%s, a resilient enum. Its storage is sized and\n", name, g.Module, v.TypeName)
+		fmt.Fprintf(b, "// aligned from the type's own value witness table at run time, and\n")
+		fmt.Fprintf(b, "// [%s.Close] destroys it through the same table.\n//\n", name)
+		fmt.Fprintf(b, "// There is one factory per case, [Handle.%s%s] among them; a value\n", name, v.Cases[0].GoName)
+		fmt.Fprintf(b, "// is passed to a call by the address of its storage.\n")
+	} else {
+		fmt.Fprintf(b, "// %s owns one %s.%s a call answered. Its storage is sized and\n", name, g.Module, v.TypeName)
+		fmt.Fprintf(b, "// aligned from the type's own value witness table at run time, and\n")
+		fmt.Fprintf(b, "// [%s.Close] destroys it through the same table.\n//\n", name)
+		fmt.Fprintf(b, "// The type declares no initializer this package can call, so there is no\n")
+		fmt.Fprintf(b, "// constructor for it: a value of this type exists only because a call\n")
+		fmt.Fprintf(b, "// produced one.\n")
+	}
 	fmt.Fprintf(b, "type %s struct {\n\tlib *Handle\n\tgen uint64\n\tvalue *swiftruntime.ManagedValue\n}\n\n", name)
 
 	fmt.Fprintf(b, "func (v *%s) check(lib *Handle) error {\n", name)
@@ -904,6 +920,7 @@ func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
 	b.WriteString("\tcopy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))\n")
 	b.WriteString("\truntime.KeepAlive(v)\n\treturn out, nil\n}\n\n")
 
+	g.emitOwnedEnumFactories(b, v)
 	for _, property := range v.Properties {
 		g.emitOwnedValueGetter(b, v, property)
 	}

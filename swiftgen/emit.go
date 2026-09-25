@@ -353,6 +353,7 @@ func handleSymbols(res *Result) []handleSymbol {
 		}
 	}
 	out = append(out, parseComponentHandleSymbols(res)...)
+	out = append(out, ownedEnumHandleSymbols(res)...)
 	for _, bind := range res.Bound {
 		out = append(out, handleSymbol{bind.Symbol, symbolVar(bind.GoName)})
 		if bind.Async {

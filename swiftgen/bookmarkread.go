@@ -23,14 +23,7 @@ func (g *Generator) bindBookmarkRead(d *swiftinterface.Decl, context *staticCont
 	if _, ok := g.cachedFoundationDataBinding(); !ok {
 		return Binding{}, "", false
 	}
-	receivers, _ := g.receiverBindings()
-	found := false
-	for _, r := range receivers {
-		if r.TypeName == "URL" && !r.IsClass && len(r.InitParams) == 1 && r.InitParams[0] == "string" && r.InitLabels[0] == "fileURLWithPath" {
-			found = true
-		}
-	}
-	if !found {
+	if receivers, _ := g.receiverBindings(); urlFileURLWithPathConstructor(receivers) == "" {
 		return Binding{}, "", false
 	}
 	symbol, err := swiftmangle.MangleFunc(swiftmangle.Func{Module: "Foundation", Nominal: "URL", NominalKind: swiftmangle.Struct, Name: d.Name, Static: true, Throws: true, Params: []string{"Foundation.URL"}, Labels: []string{"withContentsOf"}, Result: "Foundation.Data", TypeKinds: g.typeKinds([]string{"Foundation.Data", "Foundation.URL"})})

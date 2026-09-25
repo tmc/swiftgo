@@ -418,6 +418,7 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			fmt.Fprintf(target, "\t\t},\n")
 		}
 	}
+	emitOwnedEnumCases(&b, g.Module, owned)
 	for _, receiver := range receivers {
 		if receiver.foundationData {
 			emitDataVerifyCases(&b)
@@ -1000,6 +1001,7 @@ func emitValueResultVerifyHelper(b *bytes.Buffer, bind Binding, property Propert
 		fmt.Fprintf(b, "a%d", i)
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	emitCloseValueArgs(b, ReceiverBinding{}, bind.Params, "a")
 	if bind.OptionalValue {
 		b.WriteString("\tif v == nil { return \"nil\" }\n")
 	}
@@ -1029,6 +1031,7 @@ func emitValueResultCloseVerifyHelper(b *bytes.Buffer, bind Binding) {
 		fmt.Fprintf(b, "a%d", i)
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	emitCloseValueArgs(b, ReceiverBinding{}, bind.Params, "a")
 	if bind.OptionalValue {
 		b.WriteString("\tif v != nil { if err := v.Close(); err != nil { panic(err) } }\n")
 	} else {
@@ -1059,6 +1062,7 @@ func emitValueResultHashedVerifyHelper(b *bytes.Buffer, bind Binding) {
 		fmt.Fprintf(b, "a%d", i)
 	}
 	b.WriteString(")\n\tif err != nil { panic(err) }\n")
+	emitCloseValueArgs(b, ReceiverBinding{}, bind.Params, "a")
 	if bind.OptionalValue {
 		b.WriteString("\tif v != nil { if err := v.Close(); err != nil { panic(err) } }\n")
 	} else {
@@ -1200,6 +1204,11 @@ func ownedPropertySwiftExpr(receiver ReceiverBinding, property, witness Property
 // nothing else will release; the initializer borrowed it, so it is dead as
 // soon as the receiver exists, and closing it here is what keeps the
 // differential's ownership balanced over its rows.
+//
+// A static value-result helper takes its arguments the same way, built
+// inline by the row, and closes them the same way. An owned enum argument
+// left open stays pinned, and the finalizer that finds it panics the test
+// binary with "found leaking pinned pointer".
 func emitCloseValueArgs(b *bytes.Buffer, receiver ReceiverBinding, params []string, prefix string) {
 	for i, typ := range params {
 		if !strings.HasPrefix(typ, "*") || typ == "*CallbackStringVoid" {

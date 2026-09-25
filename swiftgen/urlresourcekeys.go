@@ -33,6 +33,11 @@ func (g *Generator) urlResourceValuesMethodBinding(d *swiftinterface.Decl, gr *r
 	switch d.Name {
 	case "resourceValues":
 		symbol = "$s10Foundation3URLV14resourceValues7forKeysAA011URLResourceD0VShySo16NSURLResourceKeyaG_tKF"
+	case "promisedItemResourceValues":
+		// The same shape, read from the SDK's Foundation.tbd: the
+		// word substitution for URLResourceValues moves from D to F
+		// because the longer method name puts more words ahead of it.
+		symbol = "$s10Foundation3URLV26promisedItemResourceValues7forKeysAA011URLResourceF0VShySo16NSURLResourceKeyaG_tKF"
 	default:
 		return MethodBinding{}, false
 	}

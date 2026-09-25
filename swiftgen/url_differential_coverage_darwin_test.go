@@ -50,13 +50,18 @@ import (
 //	SetResourceValues                       resourcevalues teeth       PASS
 //	RemoveCachedResourceValue               resourcekey single teeth   per-key flush, mutation arms
 //	RemoveAllCachedResourceValues           removeall gate (untagged)  ownership and error only
+//	PromisedItemResourceValues              promiseditem (untagged)    PASS, mutant killed
 //	Append                                  NOTHING
 //	Appending                               NOTHING
 //
 // Those nineteen rows name six gates. Four -- urlchain oracle,
 // mutating-direct, resourcevalues teeth and resourcekey single teeth -- are
 // behind -tags swiftgenmutation, which a default go test does not build; the
-// two in example/localefacts are the only ones a default run exercises. The
+// two in example/localefacts are the only ones a default run exercises.
+// PromisedItemResourceValues, bound 2026-09-25, is a twentieth row and a
+// seventh gate: promised_item_resource_values_darwin_test.go in
+// example/localefacts compares it against Swift on a file, a directory and a
+// missing path, and a keys = nil mutant reddens all three rows by name. The
 // tag is the project's documented second suite (README), not a disabled one.
 //
 // So "the differential does not compare these" is not "these are untested".
@@ -101,6 +106,7 @@ func TestURLDifferentialMemberCoverage(t *testing.T) {
 		"DeletePathExtension",
 		"DeletingLastPathComponent",
 		"DeletingPathExtension",
+		"PromisedItemResourceValues",
 		"RemoveAllCachedResourceValues",
 		"RemoveCachedResourceValue",
 		"ResolveSymlinksInPath",

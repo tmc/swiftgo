@@ -9,6 +9,25 @@ import (
 	"github.com/tmc/swiftgo/swiftmangle"
 )
 
+// urlFileURLWithPathConstructor answers the Go name of the bound
+// URL.init(fileURLWithPath:), the constructor the bookmark gates build their
+// URL arguments with, or "". It asks every initializer, not the first: which
+// one sorts first is alphabetical on the Go name, and
+// init(filePath:directoryHint:relativeTo:) sorts ahead of it.
+func urlFileURLWithPathConstructor(receivers []ReceiverBinding) string {
+	for _, r := range receivers {
+		if r.TypeName != "URL" || r.IsClass {
+			continue
+		}
+		for _, in := range r.initializers() {
+			if len(in.Params) == 1 && in.Params[0] == "string" && in.Labels[0] == "fileURLWithPath" {
+				return in.GoName
+			}
+		}
+	}
+	return ""
+}
+
 // bindBookmarkWrite admits the measured direct Data argument alongside an
 // independently owned URL. Other Data parameters do not inherit this recipe.
 func (g *Generator) bindBookmarkWrite(d *swiftinterface.Decl, context *staticContext) (Binding, string, bool) {
@@ -23,14 +42,7 @@ func (g *Generator) bindBookmarkWrite(d *swiftinterface.Decl, context *staticCon
 	if _, ok := g.cachedFoundationDataBinding(); !ok {
 		return Binding{}, "", false
 	}
-	receivers, _ := g.receiverBindings()
-	found := false
-	for _, r := range receivers {
-		if r.TypeName == "URL" && !r.IsClass && len(r.InitParams) == 1 && r.InitParams[0] == "string" && r.InitLabels[0] == "fileURLWithPath" {
-			found = true
-		}
-	}
-	if !found {
+	if receivers, _ := g.receiverBindings(); urlFileURLWithPathConstructor(receivers) == "" {
 		return Binding{}, "", false
 	}
 	symbol, err := swiftmangle.MangleFunc(swiftmangle.Func{Module: "Foundation", Nominal: "URL", NominalKind: swiftmangle.Struct, Name: d.Name, Static: true, Throws: true, Params: []string{"Foundation.Data", "Foundation.URL"}, Labels: []string{"", "to"}, TypeKinds: g.typeKinds([]string{"Foundation.Data", "Foundation.URL"})})
