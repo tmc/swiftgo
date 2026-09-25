@@ -28,13 +28,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 810,
-		"refused": 5926
+		"accepted": 817,
+		"refused": 5919
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "fb54fe978bd7315e8d2a2036e0aafcd994e3801947bf8adada65080186d9a74a"
+			"sha256": "4084b4c0b8fbdf2418d3cfc76b2e9c63eebde26df0a6adaba63c0e9a160df402"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -46,11 +46,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "9044dea4c1615ccf87c172341eb447784a07e79e23b8028fb8858fa92502e869"
+			"sha256": "c808bddd5eeb77fc98db0df2a3681322a63a9c5b3581bbbe5ea4f7fb242765a2"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "3ef28fa3e7f7c61bdfcce6e3c3c8602811c6c5500109883656064b3e9131665b"
+			"sha256": "7592d6a117e269cb35fe612dc4380e48e957885b3e7b22849cf1eab1ad11e6c8"
 		}
 	],
 	"routes": [
@@ -274,13 +274,17 @@
 				"$s10Foundation32FormatStyleCapitalizationContextV8listItemACvgZ",
 				"$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationV7ordinalAEvgZ",
 				"$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationV8spellOutAEvgZ",
+				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11displayWhen_7matchesAgE9ComponentO_ShySSGtFZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV16omitIfHTTPFamilyAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ0AGShySSG_SbtFZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV5neverAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV6alwaysAGvgZ",
+				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV8omitWhen_7matchesAgE9ComponentO_ShySSGtFZ",
+				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11displayWhen_7matchesAgE0E0O_ShySSGtFZ",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV16omitIfHTTPFamilyAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV5neverAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV6alwaysAGvgZ",
+				"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV8omitWhen_7matchesAgE0E0O_ShySSGtFZ",
 				"$s10Foundation3URLV12bookmarkData14withContentsOfAA0D0VAC_tKFZ",
 				"$s10Foundation3URLV13homeDirectory7forUserACSgSS_tFZ",
 				"$s10Foundation3URLV13homeDirectoryACvgZ",
@@ -704,12 +708,14 @@
 				"$s10Foundation3URLV11FormatStyleV6schemeyA2E22ComponentDisplayOptionVF",
 				"$s10Foundation3URLV11FormatStyleV8fragmentyA2E22ComponentDisplayOptionVF",
 				"$s10Foundation3URLV11FormatStyleV8passwordyA2E22ComponentDisplayOptionVF",
+				"$s10Foundation3URLV11FormatStyleV9ComponentOMa",
 				"$s10Foundation3URLV11FormatStyleV9hashValueSivg",
 				"$s10Foundation3URLV11FormatStyleVMa",
 				"$s10Foundation3URLV11descriptionSSvg",
 				"$s10Foundation3URLV11standardizeyyF",
 				"$s10Foundation3URLV12relativePathSSvg",
 				"$s10Foundation3URLV12standardizedACvg",
+				"$s10Foundation3URLV13DirectoryHintOMa",
 				"$s10Foundation3URLV13ParseStrategyV4hostyA2E09ComponentcD0Oy__SSGF",
 				"$s10Foundation3URLV13ParseStrategyV4pathyA2E09ComponentcD0Oy__SSGF",
 				"$s10Foundation3URLV13ParseStrategyV4portyA2E09ComponentcD0Oy__SiGF",
@@ -725,7 +731,6 @@
 				"$s10Foundation3URLV14pathComponentsSaySSGvg",
 				"$s10Foundation3URLV14relativeStringSSvg",
 				"$s10Foundation3URLV14resourceValues7forKeysAA011URLResourceD0VShySo16NSURLResourceKeyaG_tKF",
-				"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 				"$s10Foundation3URLV16debugDescriptionSSvg",
 				"$s10Foundation3URLV16hasDirectoryPathSbvg",
 				"$s10Foundation3URLV17lastPathComponentSSvg",
@@ -745,6 +750,7 @@
 				"$s10Foundation3URLV24checkResourceIsReachableSbyKF",
 				"$s10Foundation3URLV25deletingLastPathComponentACyF",
 				"$s10Foundation3URLV25removeCachedResourceValue6forKeyySo013NSURLResourceH0a_tF",
+				"$s10Foundation3URLV26promisedItemResourceValues7forKeysAA011URLResourceF0VShySo16NSURLResourceKeyaG_tKF",
 				"$s10Foundation3URLV28checkPromisedItemIsReachableSbyKF",
 				"$s10Foundation3URLV29removeAllCachedResourceValuesyyF",
 				"$s10Foundation3URLV35stopAccessingSecurityScopedResourceyyF",
@@ -767,6 +773,7 @@
 				"$s10Foundation3URLV8TemplateV12VariableNameVMa",
 				"$s10Foundation3URLV8TemplateV12VariableNameVyAGSScfC",
 				"$s10Foundation3URLV8TemplateV5ValueVMa",
+				"$s10Foundation3URLV8filePath13directoryHint10relativeToACSS_AC09DirectoryF0OACSgtcfC",
 				"$s10Foundation3URLV8fragment14percentEncodedSSSgSb_tF",
 				"$s10Foundation3URLV8fragmentSSSgvg",
 				"$s10Foundation3URLV8password14percentEncodedSSSgSb_tF",

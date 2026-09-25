@@ -2845,7 +2845,2947 @@ func swiftVerifyPredicateCodableConfigurationDebugDescription() string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLDataRepresentationCount(a0 string) string {
+// sampleBaseURL builds the base value the differential's .some rows carry.
+func sampleBaseURL() *URL {
+	a1 := func() *URLDirectoryHint {
+		v, err := lib.URLDirectoryHintNotDirectory()
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}()
+	defer func() {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}()
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo("/base/", a1, nil)
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+func swiftVerifyOwnedPropertyURLDataRepresentationCount(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.DataRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Count()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLAbsoluteString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLRelativeString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLAbsoluteString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLRelativeString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLScheme(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLIsFileURL(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLHost(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPort(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLUser(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPassword(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLRelativePath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLQuery(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLFragment(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPathComponents(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLLastPathComponent(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLPathExtension(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLBaseURLDebugDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLScheme(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLHost(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLPort(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLUser(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLPassword(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLQuery(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLFragment(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLScheme(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLIsFileURL(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHost(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPort(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLUser(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPassword(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLRelativePath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLQuery(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFragment(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHasDirectoryPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPathComponents(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyURLLastPathComponent(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLPathExtension(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedAbsoluteString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedRelativeString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedScheme(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedIsFileURL(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedHost(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedPort(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedUser(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedPassword(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedRelativePath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedQuery(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFragment(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedPathComponents(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedLastPathComponent(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedPathExtension(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedDebugDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLScheme(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLHost(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLPort(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLUser(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLPassword(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLQuery(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLFragment(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLHashValue(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLDebugDescription(a0 string, a1 *URLDirectoryHint, a2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathDataRepresentationCount(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -2867,7 +5807,7 @@ func swiftVerifyOwnedPropertyURLDataRepresentationCount(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLAbsoluteString(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathAbsoluteString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -2882,7 +5822,7 @@ func swiftVerifyURLAbsoluteString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLRelativeString(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathRelativeString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -2897,7 +5837,7 @@ func swiftVerifyURLRelativeString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLAbsoluteString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLAbsoluteString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -2925,7 +5865,7 @@ func swiftVerifyOwnedPropertyURLBaseURLAbsoluteString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLRelativeString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativeString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -2953,7 +5893,7 @@ func swiftVerifyOwnedPropertyURLBaseURLRelativeString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLScheme(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLScheme(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -2981,7 +5921,7 @@ func swiftVerifyOwnedPropertyURLBaseURLScheme(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLIsFileURL(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLIsFileURL(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3009,7 +5949,7 @@ func swiftVerifyOwnedPropertyURLBaseURLIsFileURL(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLHost(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHost(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3037,7 +5977,7 @@ func swiftVerifyOwnedPropertyURLBaseURLHost(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLPort(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPort(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3065,7 +6005,7 @@ func swiftVerifyOwnedPropertyURLBaseURLPort(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLUser(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLUser(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3093,7 +6033,7 @@ func swiftVerifyOwnedPropertyURLBaseURLUser(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLPassword(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPassword(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3121,7 +6061,7 @@ func swiftVerifyOwnedPropertyURLBaseURLPassword(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3149,7 +6089,7 @@ func swiftVerifyOwnedPropertyURLBaseURLPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLRelativePath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativePath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3177,7 +6117,7 @@ func swiftVerifyOwnedPropertyURLBaseURLRelativePath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLQuery(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLQuery(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3205,7 +6145,7 @@ func swiftVerifyOwnedPropertyURLBaseURLQuery(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLFragment(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLFragment(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3233,7 +6173,7 @@ func swiftVerifyOwnedPropertyURLBaseURLFragment(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHasDirectoryPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3261,7 +6201,7 @@ func swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLPathComponents(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathComponents(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3289,7 +6229,7 @@ func swiftVerifyOwnedPropertyURLBaseURLPathComponents(a0 string) string {
 	return swiftArrayString(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLLastPathComponent(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLLastPathComponent(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3317,7 +6257,7 @@ func swiftVerifyOwnedPropertyURLBaseURLLastPathComponent(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLPathExtension(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathExtension(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3345,7 +6285,7 @@ func swiftVerifyOwnedPropertyURLBaseURLPathExtension(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3373,7 +6313,7 @@ func swiftVerifyOwnedPropertyURLBaseURLDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLBaseURLDebugDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDebugDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3401,7 +6341,7 @@ func swiftVerifyOwnedPropertyURLBaseURLDebugDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLAbsoluteString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3423,7 +6363,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativeString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3445,7 +6385,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLScheme(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLScheme(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3467,7 +6407,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLScheme(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLIsFileURL(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3489,7 +6429,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLHost(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHost(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3511,7 +6451,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLHost(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLPort(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPort(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3533,7 +6473,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLPort(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLUser(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLUser(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3555,7 +6495,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLUser(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLPassword(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPassword(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3577,7 +6517,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLPassword(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3599,7 +6539,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativePath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3621,7 +6561,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLQuery(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLQuery(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3643,7 +6583,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLQuery(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLFragment(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLFragment(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3665,7 +6605,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLFragment(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHasDirectoryPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3687,7 +6627,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathComponents(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3709,7 +6649,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents(a0 string) string {
 	return swiftArrayString(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLLastPathComponent(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3731,7 +6671,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathExtension(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3753,7 +6693,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3775,7 +6715,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDebugDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3797,7 +6737,7 @@ func swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLScheme(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathScheme(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3812,7 +6752,7 @@ func swiftVerifyURLScheme(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLIsFileURL(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathIsFileURL(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3827,7 +6767,7 @@ func swiftVerifyURLIsFileURL(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLHost(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathHost(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3842,7 +6782,7 @@ func swiftVerifyURLHost(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLPort(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathPort(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3857,7 +6797,7 @@ func swiftVerifyURLPort(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLUser(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathUser(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3872,7 +6812,7 @@ func swiftVerifyURLUser(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLPassword(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathPassword(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3887,7 +6827,7 @@ func swiftVerifyURLPassword(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLPath(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3902,7 +6842,7 @@ func swiftVerifyURLPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLRelativePath(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathRelativePath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3917,7 +6857,7 @@ func swiftVerifyURLRelativePath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLQuery(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathQuery(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3932,7 +6872,7 @@ func swiftVerifyURLQuery(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLFragment(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathFragment(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3947,7 +6887,7 @@ func swiftVerifyURLFragment(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLHasDirectoryPath(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathHasDirectoryPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3962,7 +6902,7 @@ func swiftVerifyURLHasDirectoryPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLPathComponents(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathPathComponents(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3977,7 +6917,7 @@ func swiftVerifyURLPathComponents(a0 string) string {
 	return swiftArrayString(got)
 }
 
-func swiftVerifyURLLastPathComponent(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathLastPathComponent(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -3992,7 +6932,7 @@ func swiftVerifyURLLastPathComponent(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLPathExtension(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathPathExtension(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4007,7 +6947,7 @@ func swiftVerifyURLPathExtension(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedAbsoluteString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedAbsoluteString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4029,7 +6969,7 @@ func swiftVerifyOwnedPropertyURLStandardizedAbsoluteString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedRelativeString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativeString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4051,7 +6991,7 @@ func swiftVerifyOwnedPropertyURLStandardizedRelativeString(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedScheme(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedScheme(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4073,7 +7013,7 @@ func swiftVerifyOwnedPropertyURLStandardizedScheme(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedIsFileURL(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedIsFileURL(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4095,7 +7035,7 @@ func swiftVerifyOwnedPropertyURLStandardizedIsFileURL(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedHost(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHost(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4117,7 +7057,7 @@ func swiftVerifyOwnedPropertyURLStandardizedHost(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedPort(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPort(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4139,7 +7079,7 @@ func swiftVerifyOwnedPropertyURLStandardizedPort(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedUser(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedUser(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4161,7 +7101,7 @@ func swiftVerifyOwnedPropertyURLStandardizedUser(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedPassword(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPassword(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4183,7 +7123,7 @@ func swiftVerifyOwnedPropertyURLStandardizedPassword(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4205,7 +7145,7 @@ func swiftVerifyOwnedPropertyURLStandardizedPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedRelativePath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativePath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4227,7 +7167,7 @@ func swiftVerifyOwnedPropertyURLStandardizedRelativePath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedQuery(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedQuery(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4249,7 +7189,7 @@ func swiftVerifyOwnedPropertyURLStandardizedQuery(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFragment(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFragment(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4271,7 +7211,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFragment(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHasDirectoryPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4293,7 +7233,7 @@ func swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedPathComponents(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathComponents(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4315,7 +7255,7 @@ func swiftVerifyOwnedPropertyURLStandardizedPathComponents(a0 string) string {
 	return swiftArrayString(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedLastPathComponent(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedLastPathComponent(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4337,7 +7277,7 @@ func swiftVerifyOwnedPropertyURLStandardizedLastPathComponent(a0 string) string 
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedPathExtension(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathExtension(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4359,7 +7299,7 @@ func swiftVerifyOwnedPropertyURLStandardizedPathExtension(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4381,7 +7321,7 @@ func swiftVerifyOwnedPropertyURLStandardizedDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedDebugDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDebugDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4403,7 +7343,7 @@ func swiftVerifyOwnedPropertyURLStandardizedDebugDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLAbsoluteString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4425,7 +7365,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString(a0 string) str
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativeString(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4447,7 +7387,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString(a0 string) str
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLScheme(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLScheme(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4469,7 +7409,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLScheme(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLIsFileURL(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4491,7 +7431,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLHost(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHost(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4513,7 +7453,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLHost(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLPort(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPort(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4535,7 +7475,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLPort(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLUser(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLUser(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4557,7 +7497,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLUser(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLPassword(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPassword(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4579,7 +7519,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLPassword(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4601,7 +7541,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLPath(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativePath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4623,7 +7563,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath(a0 string) strin
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLQuery(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLQuery(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4645,7 +7585,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLQuery(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLFragment(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLFragment(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4667,7 +7607,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLFragment(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHasDirectoryPath(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4689,7 +7629,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath(a0 string) s
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathComponents(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4711,7 +7651,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents(a0 string) str
 	return swiftArrayString(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLLastPathComponent(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4733,7 +7673,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent(a0 string) 
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathExtension(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4755,7 +7695,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension(a0 string) stri
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4777,7 +7717,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLDescription(a0 string) string
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription(a0 string) string {
+func swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDebugDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4799,7 +7739,7 @@ func swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription(a0 string) s
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLHashValue(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathHashValue(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4814,7 +7754,7 @@ func swiftVerifyURLHashValue(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLDescription(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -4829,7 +7769,7 @@ func swiftVerifyURLDescription(a0 string) string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLDebugDescription(a0 string) string {
+func swiftVerifyURLWithFileURLWithPathDebugDescription(a0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(a0)
 	if err != nil {
 		panic(err)
@@ -27559,15 +30499,95 @@ func TestDifferential(t *testing.T) {
 		{Name: "autoupdatingCurrent.debugDescription", Swift: "Foundation.TimeZone.autoupdatingCurrent.debugDescription", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentDebugDescription() }},
 		{Name: "autoupdatingCurrent.description", Swift: "Foundation.TimeZone.autoupdatingCurrent.description", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentDescription() }},
 		{Name: "autoupdatingCurrent.identifier", Swift: "Foundation.TimeZone.autoupdatingCurrent.identifier", Go: func() string { return swiftVerifyTimeZoneAutoupdatingCurrentIdentifier() }},
-		{Name: "URLEquals/0", Swift: "(URL(fileURLWithPath: \"/tmp/swiftgo-v1\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLEquals("/tmp/swiftgo-v1", "/tmp/swiftgo-v1") }},
-		{Name: "URLEquals/1", Swift: "(URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\")) == (URL(fileURLWithPath: \"/private/var/tmp\"))", Go: func() string {
-			return swiftVerifyURLEquals("/usr/share/a long component name/file.txt", "/private/var/tmp")
+		{Name: "URLEquals/0", Swift: "(URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil))) == (URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)))", Go: func() string {
+			return swiftVerifyURLEquals("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL(), "swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
 		}},
-		{Name: "URLEquals/2", Swift: "(URL(fileURLWithPath: \"/private/var/tmp\")) == (URL(fileURLWithPath: \"/private/var/tmp\"))", Go: func() string { return swiftVerifyURLEquals("/private/var/tmp", "/private/var/tmp") }},
-		{Name: "URLEquals/3", Swift: "(URL(fileURLWithPath: \"/tmp/3/leaf.dat\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLEquals("/tmp/3/leaf.dat", "/tmp/swiftgo-v1") }},
-		{Name: "URLEquals/4", Swift: "(URL(fileURLWithPath: \"/tmp/swiftgo-v1\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string { return swiftVerifyURLEquals("/tmp/swiftgo-v1", "/tmp/swiftgo-v1") }},
-		{Name: "URLEquals/5", Swift: "(URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\")) == (URL(fileURLWithPath: \"/tmp/swiftgo-v1\"))", Go: func() string {
-			return swiftVerifyURLEquals("/usr/share/a long component name/file.txt", "/tmp/swiftgo-v1")
+		{Name: "URLEquals/1", Swift: "(URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil)) == (URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)))", Go: func() string {
+			return swiftVerifyURLEquals("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil, "private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URLEquals/2", Swift: "(URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil))) == (URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)))", Go: func() string {
+			return swiftVerifyURLEquals("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL(), "private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URLEquals/3", Swift: "(URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil))) == (URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)))", Go: func() string {
+			return swiftVerifyURLEquals("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL(), "swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URLEquals/4", Swift: "(URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil))) == (URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)))", Go: func() string {
+			return swiftVerifyURLEquals("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL(), "swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URLEquals/5", Swift: "(URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil)) == (URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)))", Go: func() string {
+			return swiftVerifyURLEquals("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil, "swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
 		}},
 		{Name: "currentDirectory.absoluteString", Swift: "Foundation.URL.currentDirectory().absoluteString", Go: func() string { return swiftVerifyURLCurrentDirectoryAbsoluteString() }},
 		{Name: "currentDirectory.absoluteString", Swift: "Foundation.URL.currentDirectory().absoluteString", Go: func() string { return swiftVerifyURLCurrentDirectoryAbsoluteString() }},
@@ -28220,9 +31240,225 @@ func TestDifferential(t *testing.T) {
 		{Name: "distantPast.description", Swift: "Foundation.Date.distantPast.description", Go: func() string { return swiftVerifyDateDistantPastDescription() }},
 		{Name: "always.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.always.description", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionAlwaysDescription() }},
 		{Name: "never.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.never.description", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionNeverDescription() }},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
 		{Name: "omitIfHTTPFamily.description", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitIfHTTPFamily.description", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamilyDescription() }},
 		{Name: "always.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.always.description", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionAlwaysDescription() }},
 		{Name: "never.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.never.description", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionNeverDescription() }},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenDescription(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
 		{Name: "omitIfHTTPFamily.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitIfHTTPFamily.description", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamilyDescription() }},
 		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([], includeMultiLevelSubdomains: false).description", Go: func() string {
 			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{}, false)
@@ -28340,6 +31576,150 @@ func TestDifferential(t *testing.T) {
 		{Name: "backgroundSessionRequiresSharedContainer.rawValue", Swift: "Foundation.URLError.backgroundSessionRequiresSharedContainer.rawValue", Go: func() string { return swiftVerifyURLErrorBackgroundSessionRequiresSharedContainerRawValue() }},
 		{Name: "backgroundSessionInUseByAnotherProcess.rawValue", Swift: "Foundation.URLError.backgroundSessionInUseByAnotherProcess.rawValue", Go: func() string { return swiftVerifyURLErrorBackgroundSessionInUseByAnotherProcessRawValue() }},
 		{Name: "backgroundSessionWasDisconnected.rawValue", Swift: "Foundation.URLError.backgroundSessionWasDisconnected.rawValue", Go: func() string { return swiftVerifyURLErrorBackgroundSessionWasDisconnectedRawValue() }},
+		{
+			Name:  "URL.FormatStyle.Component.scheme.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.scheme.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.Component.user.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.user.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.Component.password.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.password.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentPassword()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.Component.host.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.host.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.Component.port.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.port.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.Component.path.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.path.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentPath()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.Component.query.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.query.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
+		{
+			Name:  "URL.FormatStyle.Component.fragment.rawValue",
+			Swift: "Foundation.URL.FormatStyle.Component.fragment.rawValue",
+			Go: func() string {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				got, err := v.RawValue()
+				if err != nil {
+					panic(err)
+				}
+				if err := v.Close(); err != nil {
+					panic(err)
+				}
+				return fmt.Sprint(got)
+			},
+		},
 		{Name: "AffineTransform.description", Swift: "AffineTransform().description", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDescription()) }},
 		{Name: "AffineTransform.description", Swift: "AffineTransform().description", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDescription()) }},
 		{Name: "AffineTransform.description", Swift: "AffineTransform().description", Go: func() string { return fmt.Sprint(swiftVerifyAffineTransformDescription()) }},
@@ -29567,353 +32947,1251 @@ func TestDifferential(t *testing.T) {
 		{Name: "PredicateCodableConfiguration.debugDescription", Swift: "PredicateCodableConfiguration().debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyPredicateCodableConfigurationDebugDescription()) }},
 		{
 			Name:  "URL.checkPromisedItemIsReachable()/0",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckPromisedItemIsReachable("/tmp/swiftgo-v1") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckPromisedItemIsReachable("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkPromisedItemIsReachable()/1",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
 			Go: func() string {
-				return verifyURLCheckPromisedItemIsReachable("/usr/share/a long component name/file.txt")
+				return verifyURLCheckPromisedItemIsReachable("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
 			},
 		},
 		{
 			Name:  "URL.checkPromisedItemIsReachable()/2",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/private/var/tmp\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckPromisedItemIsReachable("/private/var/tmp") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckPromisedItemIsReachable("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkPromisedItemIsReachable()/3",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/3/leaf.dat\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckPromisedItemIsReachable("/tmp/3/leaf.dat") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckPromisedItemIsReachable("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkPromisedItemIsReachable()/4",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckPromisedItemIsReachable("/tmp/swiftgo-v1") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckPromisedItemIsReachable("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkPromisedItemIsReachable()/5",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
 			Go: func() string {
-				return verifyURLCheckPromisedItemIsReachable("/usr/share/a long component name/file.txt")
+				return verifyURLCheckPromisedItemIsReachable("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
 			},
 		},
 		{
 			Name:  "URL.checkResourceIsReachable()/0",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckResourceIsReachable("/tmp/swiftgo-v1") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckResourceIsReachable("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkResourceIsReachable()/1",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckResourceIsReachable("/usr/share/a long component name/file.txt") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckResourceIsReachable("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
+			},
 		},
 		{
 			Name:  "URL.checkResourceIsReachable()/2",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/private/var/tmp\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckResourceIsReachable("/private/var/tmp") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckResourceIsReachable("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkResourceIsReachable()/3",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/3/leaf.dat\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckResourceIsReachable("/tmp/3/leaf.dat") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckResourceIsReachable("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkResourceIsReachable()/4",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckResourceIsReachable("/tmp/swiftgo-v1") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckResourceIsReachable("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.checkResourceIsReachable()/5",
-			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
-			Go:    func() string { return verifyURLCheckResourceIsReachable("/usr/share/a long component name/file.txt") },
+			Swift: "{ () -> String in do { let r = try URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLCheckResourceIsReachable("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
+			},
 		},
 		{
 			Name:  "URL.formatted()/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").formatted()",
-			Go:    func() string { return verifyURLFormatted("/tmp/swiftgo-v1") },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).formatted()",
+			Go: func() string {
+				return verifyURLFormatted("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.formatted()/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").formatted()",
-			Go:    func() string { return verifyURLFormatted("/usr/share/a long component name/file.txt") },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).formatted()",
+			Go: func() string {
+				return verifyURLFormatted("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
+			},
 		},
 		{
 			Name:  "URL.formatted()/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").formatted()",
-			Go:    func() string { return verifyURLFormatted("/private/var/tmp") },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).formatted()",
+			Go: func() string {
+				return verifyURLFormatted("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.formatted()/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").formatted()",
-			Go:    func() string { return verifyURLFormatted("/tmp/3/leaf.dat") },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).formatted()",
+			Go: func() string {
+				return verifyURLFormatted("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.formatted()/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").formatted()",
-			Go:    func() string { return verifyURLFormatted("/tmp/swiftgo-v1") },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).formatted()",
+			Go: func() string {
+				return verifyURLFormatted("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.formatted()/5",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").formatted()",
-			Go:    func() string { return verifyURLFormatted("/usr/share/a long component name/file.txt") },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).formatted()",
+			Go: func() string {
+				return verifyURLFormatted("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
+			},
 		},
 		{
 			Name:  "URL.fragment(percentEncoded:)/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment(percentEncoded: false)",
-			Go:    func() string { return verifyURLFragmentPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLFragmentPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.fragment(percentEncoded:)/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment(percentEncoded: true)",
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).fragment(percentEncoded: true)",
 			Go: func() string {
-				return verifyURLFragmentPercentEncoded("/usr/share/a long component name/file.txt", true)
+				return verifyURLFragmentPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
 			},
 		},
 		{
 			Name:  "URL.fragment(percentEncoded:)/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").fragment(percentEncoded: false)",
-			Go:    func() string { return verifyURLFragmentPercentEncoded("/private/var/tmp", false) },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLFragmentPercentEncoded("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.fragment(percentEncoded:)/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").fragment(percentEncoded: true)",
-			Go:    func() string { return verifyURLFragmentPercentEncoded("/tmp/3/leaf.dat", true) },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLFragmentPercentEncoded("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), true)
+			},
 		},
 		{
 			Name:  "URL.fragment(percentEncoded:)/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment(percentEncoded: false)",
-			Go:    func() string { return verifyURLFragmentPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLFragmentPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.fragment(percentEncoded:)/5",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment(percentEncoded: true)",
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).fragment(percentEncoded: true)",
 			Go: func() string {
-				return verifyURLFragmentPercentEncoded("/usr/share/a long component name/file.txt", true)
+				return verifyURLFragmentPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
 			},
 		},
 		{
 			Name:  "URL.host(percentEncoded:)/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host(percentEncoded: false)",
-			Go:    func() string { return verifyURLHostPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLHostPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.host(percentEncoded:)/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host(percentEncoded: true)",
-			Go:    func() string { return verifyURLHostPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).host(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLHostPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
 		},
 		{
 			Name:  "URL.host(percentEncoded:)/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").host(percentEncoded: false)",
-			Go:    func() string { return verifyURLHostPercentEncoded("/private/var/tmp", false) },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLHostPercentEncoded("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.host(percentEncoded:)/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").host(percentEncoded: true)",
-			Go:    func() string { return verifyURLHostPercentEncoded("/tmp/3/leaf.dat", true) },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLHostPercentEncoded("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), true)
+			},
 		},
 		{
 			Name:  "URL.host(percentEncoded:)/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host(percentEncoded: false)",
-			Go:    func() string { return verifyURLHostPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLHostPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.host(percentEncoded:)/5",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host(percentEncoded: true)",
-			Go:    func() string { return verifyURLHostPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).host(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLHostPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
 		},
 		{
 			Name:  "URL.password(percentEncoded:)/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password(percentEncoded: false)",
-			Go:    func() string { return verifyURLPasswordPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLPasswordPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.password(percentEncoded:)/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password(percentEncoded: true)",
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).password(percentEncoded: true)",
 			Go: func() string {
-				return verifyURLPasswordPercentEncoded("/usr/share/a long component name/file.txt", true)
+				return verifyURLPasswordPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
 			},
 		},
 		{
 			Name:  "URL.password(percentEncoded:)/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").password(percentEncoded: false)",
-			Go:    func() string { return verifyURLPasswordPercentEncoded("/private/var/tmp", false) },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLPasswordPercentEncoded("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.password(percentEncoded:)/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").password(percentEncoded: true)",
-			Go:    func() string { return verifyURLPasswordPercentEncoded("/tmp/3/leaf.dat", true) },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLPasswordPercentEncoded("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), true)
+			},
 		},
 		{
 			Name:  "URL.password(percentEncoded:)/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password(percentEncoded: false)",
-			Go:    func() string { return verifyURLPasswordPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLPasswordPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.password(percentEncoded:)/5",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password(percentEncoded: true)",
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).password(percentEncoded: true)",
 			Go: func() string {
-				return verifyURLPasswordPercentEncoded("/usr/share/a long component name/file.txt", true)
+				return verifyURLPasswordPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
 			},
 		},
 		{
 			Name:  "URL.path(percentEncoded:)/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path(percentEncoded: false)",
-			Go:    func() string { return verifyURLPathPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLPathPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.path(percentEncoded:)/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path(percentEncoded: true)",
-			Go:    func() string { return verifyURLPathPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).path(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLPathPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
 		},
 		{
 			Name:  "URL.path(percentEncoded:)/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").path(percentEncoded: false)",
-			Go:    func() string { return verifyURLPathPercentEncoded("/private/var/tmp", false) },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLPathPercentEncoded("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.path(percentEncoded:)/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").path(percentEncoded: true)",
-			Go:    func() string { return verifyURLPathPercentEncoded("/tmp/3/leaf.dat", true) },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLPathPercentEncoded("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), true)
+			},
 		},
 		{
 			Name:  "URL.path(percentEncoded:)/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path(percentEncoded: false)",
-			Go:    func() string { return verifyURLPathPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLPathPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.path(percentEncoded:)/5",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path(percentEncoded: true)",
-			Go:    func() string { return verifyURLPathPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).path(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLPathPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
 		},
 		{
 			Name:  "URL.query(percentEncoded:)/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query(percentEncoded: false)",
-			Go:    func() string { return verifyURLQueryPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLQueryPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.query(percentEncoded:)/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query(percentEncoded: true)",
-			Go:    func() string { return verifyURLQueryPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).query(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLQueryPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
 		},
 		{
 			Name:  "URL.query(percentEncoded:)/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").query(percentEncoded: false)",
-			Go:    func() string { return verifyURLQueryPercentEncoded("/private/var/tmp", false) },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLQueryPercentEncoded("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.query(percentEncoded:)/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").query(percentEncoded: true)",
-			Go:    func() string { return verifyURLQueryPercentEncoded("/tmp/3/leaf.dat", true) },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLQueryPercentEncoded("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), true)
+			},
 		},
 		{
 			Name:  "URL.query(percentEncoded:)/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query(percentEncoded: false)",
-			Go:    func() string { return verifyURLQueryPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLQueryPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.query(percentEncoded:)/5",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query(percentEncoded: true)",
-			Go:    func() string { return verifyURLQueryPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).query(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLQueryPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
 		},
 		{
 			Name:  "URL.startAccessingSecurityScopedResource()/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").startAccessingSecurityScopedResource()",
-			Go:    func() string { return verifyURLStartAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLStartAccessingSecurityScopedResource("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.startAccessingSecurityScopedResource()/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").startAccessingSecurityScopedResource()",
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).startAccessingSecurityScopedResource()",
 			Go: func() string {
-				return verifyURLStartAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+				return verifyURLStartAccessingSecurityScopedResource("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
 			},
 		},
 		{
 			Name:  "URL.startAccessingSecurityScopedResource()/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").startAccessingSecurityScopedResource()",
-			Go:    func() string { return verifyURLStartAccessingSecurityScopedResource("/private/var/tmp") },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLStartAccessingSecurityScopedResource("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.startAccessingSecurityScopedResource()/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").startAccessingSecurityScopedResource()",
-			Go:    func() string { return verifyURLStartAccessingSecurityScopedResource("/tmp/3/leaf.dat") },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLStartAccessingSecurityScopedResource("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.startAccessingSecurityScopedResource()/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").startAccessingSecurityScopedResource()",
-			Go:    func() string { return verifyURLStartAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLStartAccessingSecurityScopedResource("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.startAccessingSecurityScopedResource()/5",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").startAccessingSecurityScopedResource()",
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).startAccessingSecurityScopedResource()",
 			Go: func() string {
-				return verifyURLStartAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+				return verifyURLStartAccessingSecurityScopedResource("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
 			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/0",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
-			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
+			Swift: "{ () -> String in let v = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLStopAccessingSecurityScopedResource("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/1",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Swift: "{ () -> String in let v = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go: func() string {
-				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+				return verifyURLStopAccessingSecurityScopedResource("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
 			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/2",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/private/var/tmp\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
-			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/private/var/tmp") },
+			Swift: "{ () -> String in let v = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLStopAccessingSecurityScopedResource("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/3",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/3/leaf.dat\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
-			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/3/leaf.dat") },
+			Swift: "{ () -> String in let v = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLStopAccessingSecurityScopedResource("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/4",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
-			Go:    func() string { return verifyURLStopAccessingSecurityScopedResource("/tmp/swiftgo-v1") },
+			Swift: "{ () -> String in let v = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLStopAccessingSecurityScopedResource("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.stopAccessingSecurityScopedResource()/5",
-			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Swift: "{ () -> String in let v = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
 			Go: func() string {
-				return verifyURLStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+				return verifyURLStopAccessingSecurityScopedResource("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
 			},
 		},
 		{
 			Name:  "URL.user(percentEncoded:)/0",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user(percentEncoded: false)",
-			Go:    func() string { return verifyURLUserPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLUserPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.user(percentEncoded:)/1",
-			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user(percentEncoded: true)",
-			Go:    func() string { return verifyURLUserPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).user(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLUserPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
 		},
 		{
 			Name:  "URL.user(percentEncoded:)/2",
-			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").user(percentEncoded: false)",
-			Go:    func() string { return verifyURLUserPercentEncoded("/private/var/tmp", false) },
+			Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLUserPercentEncoded("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.user(percentEncoded:)/3",
-			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").user(percentEncoded: true)",
-			Go:    func() string { return verifyURLUserPercentEncoded("/tmp/3/leaf.dat", true) },
+			Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLUserPercentEncoded("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), true)
+			},
 		},
 		{
 			Name:  "URL.user(percentEncoded:)/4",
-			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user(percentEncoded: false)",
-			Go:    func() string { return verifyURLUserPercentEncoded("/tmp/swiftgo-v1", false) },
+			Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user(percentEncoded: false)",
+			Go: func() string {
+				return verifyURLUserPercentEncoded("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL(), false)
+			},
 		},
 		{
 			Name:  "URL.user(percentEncoded:)/5",
+			Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).user(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLUserPercentEncoded("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil, true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkPromisedItemIsReachable()/0",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckPromisedItemIsReachable("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkPromisedItemIsReachable()/1",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathCheckPromisedItemIsReachable("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkPromisedItemIsReachable()/2",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/private/var/tmp\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckPromisedItemIsReachable("/private/var/tmp") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkPromisedItemIsReachable()/3",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/3/leaf.dat\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckPromisedItemIsReachable("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkPromisedItemIsReachable()/4",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckPromisedItemIsReachable("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkPromisedItemIsReachable()/5",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathCheckPromisedItemIsReachable("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkResourceIsReachable()/0",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckResourceIsReachable("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkResourceIsReachable()/1",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathCheckResourceIsReachable("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkResourceIsReachable()/2",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/private/var/tmp\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckResourceIsReachable("/private/var/tmp") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkResourceIsReachable()/3",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/3/leaf.dat\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckResourceIsReachable("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkResourceIsReachable()/4",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/tmp/swiftgo-v1\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathCheckResourceIsReachable("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].checkResourceIsReachable()/5",
+			Swift: "{ () -> String in do { let r = try URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathCheckResourceIsReachable("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].formatted()/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").formatted()",
+			Go:    func() string { return verifyURLWithFileURLWithPathFormatted("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].formatted()/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").formatted()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathFormatted("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].formatted()/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").formatted()",
+			Go:    func() string { return verifyURLWithFileURLWithPathFormatted("/private/var/tmp") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].formatted()/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").formatted()",
+			Go:    func() string { return verifyURLWithFileURLWithPathFormatted("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].formatted()/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").formatted()",
+			Go:    func() string { return verifyURLWithFileURLWithPathFormatted("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].formatted()/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").formatted()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathFormatted("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].fragment(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathFragmentPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].fragment(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathFragmentPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].fragment(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").fragment(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathFragmentPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].fragment(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").fragment(percentEncoded: true)",
+			Go:    func() string { return verifyURLWithFileURLWithPathFragmentPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].fragment(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathFragmentPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].fragment(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathFragmentPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].host(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathHostPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].host(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathHostPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].host(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").host(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathHostPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].host(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").host(percentEncoded: true)",
+			Go:    func() string { return verifyURLWithFileURLWithPathHostPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].host(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathHostPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].host(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathHostPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].password(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPasswordPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].password(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathPasswordPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].password(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").password(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPasswordPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].password(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").password(percentEncoded: true)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPasswordPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].password(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPasswordPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].password(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathPasswordPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].path(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPathPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].path(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathPathPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].path(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").path(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPathPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].path(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").path(percentEncoded: true)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPathPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].path(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathPathPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].path(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathPathPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].query(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathQueryPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].query(percentEncoded:)/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathQueryPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].query(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").query(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathQueryPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].query(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").query(percentEncoded: true)",
+			Go:    func() string { return verifyURLWithFileURLWithPathQueryPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].query(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathQueryPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].query(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathQueryPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].startAccessingSecurityScopedResource()/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStartAccessingSecurityScopedResource("/tmp/swiftgo-v1")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].startAccessingSecurityScopedResource()/1",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStartAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].startAccessingSecurityScopedResource()/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStartAccessingSecurityScopedResource("/private/var/tmp")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].startAccessingSecurityScopedResource()/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStartAccessingSecurityScopedResource("/tmp/3/leaf.dat")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].startAccessingSecurityScopedResource()/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStartAccessingSecurityScopedResource("/tmp/swiftgo-v1")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].startAccessingSecurityScopedResource()/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").startAccessingSecurityScopedResource()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStartAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].stopAccessingSecurityScopedResource()/0",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStopAccessingSecurityScopedResource("/tmp/swiftgo-v1")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].stopAccessingSecurityScopedResource()/1",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].stopAccessingSecurityScopedResource()/2",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/private/var/tmp\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStopAccessingSecurityScopedResource("/private/var/tmp")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].stopAccessingSecurityScopedResource()/3",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/3/leaf.dat\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStopAccessingSecurityScopedResource("/tmp/3/leaf.dat")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].stopAccessingSecurityScopedResource()/4",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/tmp/swiftgo-v1\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStopAccessingSecurityScopedResource("/tmp/swiftgo-v1")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].stopAccessingSecurityScopedResource()/5",
+			Swift: "{ () -> String in let v = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\"); v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathStopAccessingSecurityScopedResource("/usr/share/a long component name/file.txt")
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].user(percentEncoded:)/0",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathUserPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].user(percentEncoded:)/1",
 			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user(percentEncoded: true)",
-			Go:    func() string { return verifyURLUserPercentEncoded("/usr/share/a long component name/file.txt", true) },
+			Go: func() string {
+				return verifyURLWithFileURLWithPathUserPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].user(percentEncoded:)/2",
+			Swift: "URL(fileURLWithPath: \"/private/var/tmp\").user(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathUserPercentEncoded("/private/var/tmp", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].user(percentEncoded:)/3",
+			Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").user(percentEncoded: true)",
+			Go:    func() string { return verifyURLWithFileURLWithPathUserPercentEncoded("/tmp/3/leaf.dat", true) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].user(percentEncoded:)/4",
+			Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user(percentEncoded: false)",
+			Go:    func() string { return verifyURLWithFileURLWithPathUserPercentEncoded("/tmp/swiftgo-v1", false) },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].user(percentEncoded:)/5",
+			Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user(percentEncoded: true)",
+			Go: func() string {
+				return verifyURLWithFileURLWithPathUserPercentEncoded("/usr/share/a long component name/file.txt", true)
+			},
 		},
 		{
 			Name:  "URL[WithFileURLWithPathIsDirectory].checkPromisedItemIsReachable()/0",
@@ -32522,903 +36800,6341 @@ func TestDifferential(t *testing.T) {
 				return verifyURLWithStringRelativeToUserPercentEncoded("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo(), false)
 			},
 		},
-		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/tmp/swiftgo-v1") }},
-		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").dataRepresentation.count", Go: func() string {
-			return swiftVerifyOwnedPropertyURLDataRepresentationCount("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/private/var/tmp") }},
-		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/tmp/3/leaf.dat") }},
-		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").dataRepresentation.count", Go: func() string { return swiftVerifyOwnedPropertyURLDataRepresentationCount("/tmp/swiftgo-v1") }},
-		{Name: "URL.dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").dataRepresentation.count", Go: func() string {
-			return swiftVerifyOwnedPropertyURLDataRepresentationCount("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLAbsoluteString("/tmp/swiftgo-v1")) }},
-		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteString", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLAbsoluteString("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLAbsoluteString("/private/var/tmp")) }},
-		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLAbsoluteString("/tmp/3/leaf.dat")) }},
-		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLAbsoluteString("/tmp/swiftgo-v1")) }},
-		{Name: "URL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteString", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLAbsoluteString("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativeString("/tmp/swiftgo-v1")) }},
-		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativeString", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLRelativeString("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativeString("/private/var/tmp")) }},
-		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativeString("/tmp/3/leaf.dat")) }},
-		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativeString("/tmp/swiftgo-v1")) }},
-		{Name: "URL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativeString", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLRelativeString("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/private/var/tmp") }},
-		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/private/var/tmp") }},
-		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/private/var/tmp") }},
-		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/private/var/tmp") }},
-		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/private/var/tmp") }},
-		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/private/var/tmp") }},
-		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/private/var/tmp") }},
-		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/private/var/tmp") }},
-		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/private/var/tmp") }},
-		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/private/var/tmp") }},
-		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/private/var/tmp") }},
-		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/private/var/tmp") }},
-		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/private/var/tmp") }},
-		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/private/var/tmp") }},
-		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/private/var/tmp") }},
-		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/private/var/tmp") }},
-		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/private/var/tmp") }},
-		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/private/var/tmp") }},
-		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/tmp/3/leaf.dat") }},
-		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
-			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.absoluteString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.absoluteString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativeString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativeString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.scheme", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.scheme", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.isFileURL", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.isFileURL", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.host", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHost("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHost("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.host", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.port", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPort("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPort("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.port", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.user", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLUser("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLUser("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.user", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.password", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.password", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.path", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPath("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPath("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.path", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativePath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativePath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.query", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.query", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.fragment", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.fragment", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathComponents", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathComponents", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathExtension", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathExtension", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.description", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.description", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/private/var/tmp") }},
-		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/tmp/3/leaf.dat") }},
-		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/tmp/swiftgo-v1")) }},
-		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/private/var/tmp")) }},
-		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/tmp/3/leaf.dat")) }},
-		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/tmp/swiftgo-v1")) }},
-		{Name: "URL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLScheme("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLIsFileURL("/tmp/swiftgo-v1")) }},
-		{Name: "URL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLIsFileURL("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLIsFileURL("/private/var/tmp")) }},
-		{Name: "URL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLIsFileURL("/tmp/3/leaf.dat")) }},
-		{Name: "URL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLIsFileURL("/tmp/swiftgo-v1")) }},
-		{Name: "URL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLIsFileURL("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLHost("/tmp/swiftgo-v1")) }},
-		{Name: "URL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLHost("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLHost("/private/var/tmp")) }},
-		{Name: "URL.host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLHost("/tmp/3/leaf.dat")) }},
-		{Name: "URL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLHost("/tmp/swiftgo-v1")) }},
-		{Name: "URL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLHost("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLPort("/tmp/swiftgo-v1")) }},
-		{Name: "URL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLPort("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLPort("/private/var/tmp")) }},
-		{Name: "URL.port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLPort("/tmp/3/leaf.dat")) }},
-		{Name: "URL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLPort("/tmp/swiftgo-v1")) }},
-		{Name: "URL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLPort("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLUser("/tmp/swiftgo-v1")) }},
-		{Name: "URL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLUser("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLUser("/private/var/tmp")) }},
-		{Name: "URL.user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLUser("/tmp/3/leaf.dat")) }},
-		{Name: "URL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLUser("/tmp/swiftgo-v1")) }},
-		{Name: "URL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLUser("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLPassword("/tmp/swiftgo-v1")) }},
-		{Name: "URL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLPassword("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLPassword("/private/var/tmp")) }},
-		{Name: "URL.password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLPassword("/tmp/3/leaf.dat")) }},
-		{Name: "URL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLPassword("/tmp/swiftgo-v1")) }},
-		{Name: "URL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLPassword("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLPath("/tmp/swiftgo-v1")) }},
-		{Name: "URL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLPath("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLPath("/private/var/tmp")) }},
-		{Name: "URL.path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLPath("/tmp/3/leaf.dat")) }},
-		{Name: "URL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLPath("/tmp/swiftgo-v1")) }},
-		{Name: "URL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLPath("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativePath("/tmp/swiftgo-v1")) }},
-		{Name: "URL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativePath", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLRelativePath("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativePath("/private/var/tmp")) }},
-		{Name: "URL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativePath("/tmp/3/leaf.dat")) }},
-		{Name: "URL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLRelativePath("/tmp/swiftgo-v1")) }},
-		{Name: "URL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativePath", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLRelativePath("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLQuery("/tmp/swiftgo-v1")) }},
-		{Name: "URL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLQuery("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLQuery("/private/var/tmp")) }},
-		{Name: "URL.query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLQuery("/tmp/3/leaf.dat")) }},
-		{Name: "URL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLQuery("/tmp/swiftgo-v1")) }},
-		{Name: "URL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLQuery("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLFragment("/tmp/swiftgo-v1")) }},
-		{Name: "URL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLFragment("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLFragment("/private/var/tmp")) }},
-		{Name: "URL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLFragment("/tmp/3/leaf.dat")) }},
-		{Name: "URL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLFragment("/tmp/swiftgo-v1")) }},
-		{Name: "URL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLFragment("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/tmp/swiftgo-v1")) }},
-		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hasDirectoryPath", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/private/var/tmp")) }},
-		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/tmp/3/leaf.dat")) }},
-		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/tmp/swiftgo-v1")) }},
-		{Name: "URL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hasDirectoryPath", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/tmp/swiftgo-v1")) }},
-		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathComponents", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLPathComponents("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/private/var/tmp")) }},
-		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/tmp/3/leaf.dat")) }},
-		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLPathComponents("/tmp/swiftgo-v1")) }},
-		{Name: "URL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathComponents", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLPathComponents("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").lastPathComponent", Go: func() string { return fmt.Sprint(swiftVerifyURLLastPathComponent("/tmp/swiftgo-v1")) }},
-		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").lastPathComponent", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLLastPathComponent("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").lastPathComponent", Go: func() string { return fmt.Sprint(swiftVerifyURLLastPathComponent("/private/var/tmp")) }},
-		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").lastPathComponent", Go: func() string { return fmt.Sprint(swiftVerifyURLLastPathComponent("/tmp/3/leaf.dat")) }},
-		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").lastPathComponent", Go: func() string { return fmt.Sprint(swiftVerifyURLLastPathComponent("/tmp/swiftgo-v1")) }},
-		{Name: "URL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").lastPathComponent", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLLastPathComponent("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLPathExtension("/tmp/swiftgo-v1")) }},
-		{Name: "URL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathExtension", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLPathExtension("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLPathExtension("/private/var/tmp")) }},
-		{Name: "URL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLPathExtension("/tmp/3/leaf.dat")) }},
-		{Name: "URL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLPathExtension("/tmp/swiftgo-v1")) }},
-		{Name: "URL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathExtension", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLPathExtension("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.absoluteString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("/private/var/tmp") }},
-		{Name: "URL.standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.absoluteString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativeString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativeString("/private/var/tmp") }},
-		{Name: "URL.standardized.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativeString("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativeString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.scheme", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedScheme("/private/var/tmp") }},
-		{Name: "URL.standardized.scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedScheme("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.scheme", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.isFileURL", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("/private/var/tmp") }},
-		{Name: "URL.standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.isFileURL", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.host", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHost("/private/var/tmp") }},
-		{Name: "URL.standardized.host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHost("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.host", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.port", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPort("/private/var/tmp") }},
-		{Name: "URL.standardized.port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPort("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.port", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.user", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedUser("/private/var/tmp") }},
-		{Name: "URL.standardized.user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedUser("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.user", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.password", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPassword("/private/var/tmp") }},
-		{Name: "URL.standardized.password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPassword("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.password", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.path", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPath("/private/var/tmp") }},
-		{Name: "URL.standardized.path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPath("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.path", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativePath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativePath("/private/var/tmp") }},
-		{Name: "URL.standardized.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativePath("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativePath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.query", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedQuery("/private/var/tmp") }},
-		{Name: "URL.standardized.query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedQuery("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.query", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.fragment", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFragment("/private/var/tmp") }},
-		{Name: "URL.standardized.fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFragment("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.fragment", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/private/var/tmp") }},
-		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.hasDirectoryPath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathComponents", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/private/var/tmp") }},
-		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathComponents", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("/private/var/tmp") }},
-		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.lastPathComponent", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathExtension", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathExtension("/private/var/tmp") }},
-		{Name: "URL.standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathExtension("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathExtension", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.description", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/private/var/tmp") }},
-		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.description", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/private/var/tmp") }},
-		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.debugDescription", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.absoluteString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.absoluteString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.absoluteString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativeString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativeString", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativeString", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.scheme", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.scheme", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.scheme", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.isFileURL", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.isFileURL", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.isFileURL", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.host", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.host", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.port", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.port", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.user", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.user", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.password", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.password", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.password", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.path", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.path", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativePath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativePath", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativePath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.query", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.query", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.query", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.fragment", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.fragment", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.fragment", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("/tmp/swiftgo-v1")
-		}},
-		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("/private/var/tmp")
-		}},
-		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("/tmp/3/leaf.dat")
-		}},
-		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("/tmp/swiftgo-v1")
-		}},
-		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.hasDirectoryPath", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathComponents", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathComponents", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathComponents", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("/tmp/swiftgo-v1")
-		}},
-		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("/private/var/tmp")
-		}},
-		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("/tmp/3/leaf.dat")
-		}},
-		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("/tmp/swiftgo-v1")
-		}},
-		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.lastPathComponent", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathExtension", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathExtension", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathExtension", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.description", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/private/var/tmp") }},
-		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/tmp/3/leaf.dat") }},
-		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.description", Go: func() string { return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/tmp/swiftgo-v1") }},
-		{Name: "URL.standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.description", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/tmp/swiftgo-v1")
-		}},
-		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/private/var/tmp")
-		}},
-		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/tmp/3/leaf.dat")
-		}},
-		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/tmp/swiftgo-v1")
-		}},
-		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.debugDescription", Go: func() string {
-			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("/usr/share/a long component name/file.txt")
-		}},
-		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/tmp/swiftgo-v1")) }},
-		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/private/var/tmp")) }},
-		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/tmp/3/leaf.dat")) }},
-		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLDescription("/tmp/swiftgo-v1")) }},
-		{Name: "URL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/tmp/swiftgo-v1")) }},
-		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLDebugDescription("/usr/share/a long component name/file.txt"))
-		}},
-		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/private/var/tmp")) }},
-		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/tmp/3/leaf.dat")) }},
-		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLDebugDescription("/tmp/swiftgo-v1")) }},
-		{Name: "URL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLDebugDescription("/usr/share/a long component name/file.txt"))
+		{Name: "URL.dataRepresentation.count", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.dataRepresentation.count", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLDataRepresentationCount("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.absoluteString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLAbsoluteString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.absoluteString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLAbsoluteString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.relativeString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativeString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativeString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativeString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativeString", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.scheme", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.host", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.port", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.user", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.password", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.path", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.relativePath", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.query", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.fragment", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.description", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLBaseURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.relativeString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativeString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.scheme", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.scheme", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.host", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.host", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.port", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.port", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.user", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.user", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.password", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.password", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.path", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.path", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.relativePath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativePath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.query", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.query", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.fragment", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.fragment", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.absoluteURL.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLAbsoluteURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.scheme", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLScheme("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.scheme", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLScheme("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.isFileURL", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLIsFileURL("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.isFileURL", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLIsFileURL("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.host", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHost("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.host", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHost("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.port", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPort("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.port", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPort("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.user", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLUser("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.user", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLUser("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.password", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPassword("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.password", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPassword("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.path", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.path", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.relativePath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativePath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativePath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativePath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.query", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQuery("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.query", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQuery("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.fragment", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFragment("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.fragment", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFragment("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.hasDirectoryPath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hasDirectoryPath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.lastPathComponent", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLLastPathComponent("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.lastPathComponent", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLLastPathComponent("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.pathExtension", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathExtension("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathExtension", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathExtension("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.standardized.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.absoluteString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.absoluteString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.relativeString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativeString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.scheme", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedScheme("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.scheme", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedScheme("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.isFileURL", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.isFileURL", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.host", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHost("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.host", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHost("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.port", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPort("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.port", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPort("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.user", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedUser("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.user", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedUser("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.password", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPassword("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.password", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPassword("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.path", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.path", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.relativePath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativePath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.query", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedQuery("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.query", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedQuery("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.fragment", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFragment("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.fragment", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFragment("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.lastPathComponent", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.lastPathComponent", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.pathExtension", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathExtension", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.description", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.description", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardized.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.absoluteString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLAbsoluteString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativeString", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativeString("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.scheme", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLScheme("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.isFileURL", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLIsFileURL("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.host", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.host", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.host", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.host", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHost("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.port", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.port", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.port", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.port", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPort("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.user", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.user", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.user", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.user", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLUser("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.password", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.password", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.password", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.password", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPassword("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.path", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.path", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.path", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.path", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.relativePath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLRelativePath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.query", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.query", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.query", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.query", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLQuery("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.fragment", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLFragment("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.hasDirectoryPath", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLHasDirectoryPath("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathComponents", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathComponents("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.lastPathComponent", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLLastPathComponent("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.pathExtension", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLPathExtension("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL())
+		}},
+		{Name: "URL.standardizedFileURL.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLStandardizedFileURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil)
+		}},
+		{Name: "URL.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.description", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.description", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.description", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.description", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.debugDescription", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLDebugDescription("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL[WithFileURLWithPath].dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathDataRepresentationCount("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathDataRepresentationCount("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathDataRepresentationCount("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathDataRepresentationCount("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathDataRepresentationCount("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").dataRepresentation.count", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathDataRepresentationCount("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathAbsoluteString("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathAbsoluteString("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathAbsoluteString("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathAbsoluteString("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathAbsoluteString("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathAbsoluteString("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativeString("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativeString("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativeString("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativeString("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativeString", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativeString("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativeString", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativeString("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLAbsoluteString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLAbsoluteString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.absoluteString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativeString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativeString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativeString", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLScheme("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLScheme("/private/var/tmp") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLScheme("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLScheme("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.scheme", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLIsFileURL("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLIsFileURL("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.isFileURL", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHost("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHost("/private/var/tmp") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHost("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHost("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.host", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPort("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPort("/private/var/tmp") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPort("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPort("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.port", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLUser("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLUser("/private/var/tmp") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLUser("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLUser("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.user", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPassword("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPassword("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPassword("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPassword("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.password", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPath("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPath("/private/var/tmp") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPath("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPath("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.path", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativePath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativePath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.relativePath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLQuery("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLQuery("/private/var/tmp") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLQuery("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLQuery("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.query", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLFragment("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLFragment("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLFragment("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLFragment("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].baseURL.fragment", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHasDirectoryPath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHasDirectoryPath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathComponents("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathComponents("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathComponents", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLLastPathComponent("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLLastPathComponent("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.lastPathComponent", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathExtension("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathExtension("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.pathExtension", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.description", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/private/var/tmp\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDebugDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/3/leaf.dat\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDebugDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/tmp/swiftgo-v1\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].baseURL.debugDescription", Swift: "{ () -> String in if let p = URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathBaseURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLAbsoluteString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLAbsoluteString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativeString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativeString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLScheme("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLScheme("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLScheme("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLScheme("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLIsFileURL("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLIsFileURL("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHost("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHost("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHost("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.host", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHost("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPort("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPort("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPort("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.port", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPort("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLUser("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLUser("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLUser("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.user", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLUser("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPassword("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPassword("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPassword("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPassword("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPath("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPath("/tmp/3/leaf.dat") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.path", Go: func() string { return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPath("/tmp/swiftgo-v1") }},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativePath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativePath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLQuery("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLQuery("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLQuery("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLQuery("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLFragment("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLFragment("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLFragment("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLFragment("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHasDirectoryPath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHasDirectoryPath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathComponents("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathComponents("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLLastPathComponent("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLLastPathComponent("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathExtension("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathExtension("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDebugDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDebugDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].absoluteURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").absoluteURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathAbsoluteURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathScheme("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathScheme("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathScheme("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathScheme("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").scheme", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathScheme("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").scheme", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathScheme("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathIsFileURL("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathIsFileURL("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathIsFileURL("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathIsFileURL("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").isFileURL", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathIsFileURL("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").isFileURL", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathIsFileURL("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHost("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHost("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHost("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHost("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").host", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHost("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").host", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHost("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPort("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPort("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPort("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPort("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").port", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPort("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").port", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPort("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathUser("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathUser("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathUser("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathUser("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").user", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathUser("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").user", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathUser("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPassword("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPassword("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPassword("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPassword("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").password", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPassword("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").password", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPassword("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPath("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPath("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPath("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPath("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").path", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPath("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").path", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPath("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativePath("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativePath("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativePath("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativePath("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").relativePath", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativePath("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").relativePath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathRelativePath("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathQuery("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathQuery("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathQuery("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathQuery("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").query", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathQuery("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").query", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathQuery("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathFragment("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathFragment("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathFragment("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathFragment("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").fragment", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathFragment("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").fragment", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathFragment("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHasDirectoryPath("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHasDirectoryPath("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHasDirectoryPath("/private/var/tmp"))
+		}},
+		{Name: "URL[WithFileURLWithPath].hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHasDirectoryPath("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hasDirectoryPath", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHasDirectoryPath("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hasDirectoryPath", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHasDirectoryPath("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathComponents("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathComponents("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathComponents("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathComponents("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathComponents", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathComponents("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathComponents", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathComponents("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathLastPathComponent("/tmp/swiftgo-v1"))
+		}},
+		{Name: "URL[WithFileURLWithPath].lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathLastPathComponent("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathLastPathComponent("/private/var/tmp"))
+		}},
+		{Name: "URL[WithFileURLWithPath].lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathLastPathComponent("/tmp/3/leaf.dat"))
+		}},
+		{Name: "URL[WithFileURLWithPath].lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathLastPathComponent("/tmp/swiftgo-v1"))
+		}},
+		{Name: "URL[WithFileURLWithPath].lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").lastPathComponent", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathLastPathComponent("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathExtension("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathExtension("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathExtension("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathExtension("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").pathExtension", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathExtension("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").pathExtension", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathPathExtension("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedAbsoluteString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedAbsoluteString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativeString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativeString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedScheme("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedScheme("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedScheme("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedScheme("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedIsFileURL("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedIsFileURL("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHost("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHost("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHost("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHost("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPort("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPort("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPort("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPort("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedUser("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedUser("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedUser("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedUser("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPassword("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPassword("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPassword("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPassword("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativePath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativePath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedQuery("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedQuery("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedQuery("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedQuery("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFragment("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFragment("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFragment("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFragment("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHasDirectoryPath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHasDirectoryPath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathComponents("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathComponents("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedLastPathComponent("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedLastPathComponent("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathExtension("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathExtension("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDebugDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDebugDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardized.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardized.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLAbsoluteString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLAbsoluteString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLAbsoluteString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.absoluteString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.absoluteString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLAbsoluteString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativeString("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativeString("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativeString("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativeString", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativeString", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativeString("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLScheme("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLScheme("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLScheme("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLScheme("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.scheme", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.scheme", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLScheme("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLIsFileURL("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLIsFileURL("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLIsFileURL("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.isFileURL", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.isFileURL", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLIsFileURL("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHost("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHost("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHost("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHost("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.host", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.host", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHost("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPort("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPort("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPort("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPort("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.port", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.port", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPort("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLUser("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLUser("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLUser("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLUser("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.user", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.user", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLUser("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPassword("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPassword("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPassword("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPassword("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.password", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.password", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPassword("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.path", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.path", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativePath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativePath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativePath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.relativePath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.relativePath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLRelativePath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLQuery("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLQuery("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLQuery("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLQuery("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.query", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.query", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLQuery("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLFragment("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLFragment("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLFragment("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLFragment("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.fragment", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.fragment", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLFragment("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHasDirectoryPath("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHasDirectoryPath("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHasDirectoryPath("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.hasDirectoryPath", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.hasDirectoryPath", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLHasDirectoryPath("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathComponents("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathComponents("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathComponents("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathComponents", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathComponents", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathComponents("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLLastPathComponent("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLLastPathComponent("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLLastPathComponent("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.lastPathComponent", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.lastPathComponent", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLLastPathComponent("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathExtension("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathExtension("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathExtension("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.pathExtension", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.pathExtension", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLPathExtension("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.description", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDebugDescription("/private/var/tmp")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDebugDescription("/tmp/3/leaf.dat")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDebugDescription("/tmp/swiftgo-v1")
+		}},
+		{Name: "URL[WithFileURLWithPath].standardizedFileURL.debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").standardizedFileURL.debugDescription", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithFileURLWithPathStandardizedFileURLDebugDescription("/usr/share/a long component name/file.txt")
+		}},
+		{Name: "URL[WithFileURLWithPath].description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].description", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDescription("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].description", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDescription("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].description", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").description", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].description", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").description", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDebugDescription("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].debugDescription", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDebugDescription("/private/var/tmp"))
+		}},
+		{Name: "URL[WithFileURLWithPath].debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDebugDescription("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].debugDescription", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").debugDescription", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDebugDescription("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].debugDescription", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").debugDescription", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathDebugDescription("/usr/share/a long component name/file.txt"))
 		}},
 		{Name: "URL[WithFileURLWithPathIsDirectory].dataRepresentation.count", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\", isDirectory: false).dataRepresentation.count", Go: func() string {
 			return swiftVerifyOwnedPropertyURLWithFileURLWithPathIsDirectoryDataRepresentationCount("/tmp/swiftgo-v1", false)
@@ -75651,9 +85367,225 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "distantPast.hashValue", Swift: "Foundation.Date.distantPast.hashValue", Go: func() string { return swiftVerifyDateDistantPastHashValue() }},
 		{Name: "always.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.always.hashValue", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionAlwaysHashValue() }},
 		{Name: "never.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.never.hashValue", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionNeverHashValue() }},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
 		{Name: "omitIfHTTPFamily.hashValue", Swift: "Foundation.URL.FormatStyle.ComponentDisplayOption.omitIfHTTPFamily.hashValue", Go: func() string { return swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamilyHashValue() }},
 		{Name: "always.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.always.hashValue", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionAlwaysHashValue() }},
 		{Name: "never.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.never.hashValue", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionNeverHashValue() }},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "displayWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.scheme, matches: []).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.host, matches: [\"k1-0\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.query, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.user, matches: [\"k1-0\", \"k1-1\", \"a key 1-2 comfortably past the inline limit\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "a key 1-2 comfortably past the inline limit", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.port, matches: [\"k1-0\", \"k1-1\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPort()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-0"})
+		}},
+		{Name: "omitWhen.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen(Foundation.URL.FormatStyle.Component.fragment, matches: [\"k1-0\", \"k1-1\", \"k1-2\", \"k1-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashValue(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+		}},
 		{Name: "omitIfHTTPFamily.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitIfHTTPFamily.hashValue", Go: func() string { return swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamilyHashValue() }},
 		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([], includeMultiLevelSubdomains: false).hashValue", Go: func() string {
 			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{}, false)
@@ -77094,33 +87026,111 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "PersonNameComponents.ParseStrategy.hashValue/5", Swift: "PersonNameComponents.ParseStrategy().hashValue", Go: func() string { return fmt.Sprint(swiftVerifyPersonNameComponentsParseStrategyHashValue()) }},
 		{
 			Name:  "URL.hash(into:)/0",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyURLHash("/tmp/swiftgo-v1") },
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLHash("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.hash(into:)/1",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyURLHash("/usr/share/a long component name/file.txt") },
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLHash("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
+			},
 		},
 		{
 			Name:  "URL.hash(into:)/2",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyURLHash("/private/var/tmp") },
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLHash("private/var/tmp/", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintInferFromPath()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.hash(into:)/3",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyURLHash("/tmp/3/leaf.dat") },
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLHash("3/leaf.dat", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintCheckFileSystem()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.hash(into:)/4",
-			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyURLHash("/tmp/swiftgo-v1") },
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLHash("swiftgo-v1", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintNotDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), sampleBaseURL())
+			},
 		},
 		{
 			Name:  "URL.hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).hash(into: &hasher); return hasher.finalize() }()",
+			Go: func() string {
+				return verifyURLHash("share/a long component name/file.txt", func() *URLDirectoryHint {
+					v, err := lib.URLDirectoryHintIsDirectory()
+					if err != nil {
+						panic(err)
+					}
+					return v
+				}(), nil)
+			},
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].hash(into:)/0",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].hash(into:)/1",
 			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
-			Go:    func() string { return verifyURLHash("/usr/share/a long component name/file.txt") },
+			Go:    func() string { return verifyURLWithFileURLWithPathHash("/usr/share/a long component name/file.txt") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].hash(into:)/2",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/private/var/tmp\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathHash("/private/var/tmp") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].hash(into:)/3",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/tmp/3/leaf.dat\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathHash("/tmp/3/leaf.dat") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].hash(into:)/4",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathHash("/tmp/swiftgo-v1") },
+		},
+		{
+			Name:  "URL[WithFileURLWithPath].hash(into:)/5",
+			Swift: "{ () -> Int in var hasher = Hasher(); URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hash(into: &hasher); return hasher.finalize() }()",
+			Go:    func() string { return verifyURLWithFileURLWithPathHash("/usr/share/a long component name/file.txt") },
 		},
 		{
 			Name:  "URL[WithFileURLWithPathIsDirectory].hash(into:)/0",
@@ -77339,12 +87349,70 @@ func TestHashIntoDifferential(t *testing.T) {
 				return verifyURLWithStringRelativeToHash("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo())
 			},
 		},
-		{Name: "URL.hashValue/0", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLHashValue("/tmp/swiftgo-v1")) }},
-		{Name: "URL.hashValue/1", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLHashValue("/usr/share/a long component name/file.txt")) }},
-		{Name: "URL.hashValue/2", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLHashValue("/private/var/tmp")) }},
-		{Name: "URL.hashValue/3", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLHashValue("/tmp/3/leaf.dat")) }},
-		{Name: "URL.hashValue/4", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLHashValue("/tmp/swiftgo-v1")) }},
-		{Name: "URL.hashValue/5", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLHashValue("/usr/share/a long component name/file.txt")) }},
+		{Name: "URL.hashValue/0", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHashValue("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hashValue/1", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHashValue("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL.hashValue/2", Swift: "URL(filePath: \"private/var/tmp/\", directoryHint: Foundation.URL.DirectoryHint.inferFromPath, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHashValue("private/var/tmp/", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintInferFromPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hashValue/3", Swift: "URL(filePath: \"3/leaf.dat\", directoryHint: Foundation.URL.DirectoryHint.checkFileSystem, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHashValue("3/leaf.dat", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintCheckFileSystem()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hashValue/4", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHashValue("swiftgo-v1", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintNotDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), sampleBaseURL()))
+		}},
+		{Name: "URL.hashValue/5", Swift: "URL(filePath: \"share/a long component name/file.txt\", directoryHint: Foundation.URL.DirectoryHint.isDirectory, relativeTo: nil).hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLHashValue("share/a long component name/file.txt", func() *URLDirectoryHint {
+				v, err := lib.URLDirectoryHintIsDirectory()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), nil))
+		}},
+		{Name: "URL[WithFileURLWithPath].hashValue/0", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHashValue("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].hashValue/1", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHashValue("/usr/share/a long component name/file.txt"))
+		}},
+		{Name: "URL[WithFileURLWithPath].hashValue/2", Swift: "URL(fileURLWithPath: \"/private/var/tmp\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHashValue("/private/var/tmp")) }},
+		{Name: "URL[WithFileURLWithPath].hashValue/3", Swift: "URL(fileURLWithPath: \"/tmp/3/leaf.dat\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHashValue("/tmp/3/leaf.dat")) }},
+		{Name: "URL[WithFileURLWithPath].hashValue/4", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\").hashValue", Go: func() string { return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHashValue("/tmp/swiftgo-v1")) }},
+		{Name: "URL[WithFileURLWithPath].hashValue/5", Swift: "URL(fileURLWithPath: \"/usr/share/a long component name/file.txt\").hashValue", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathHashValue("/usr/share/a long component name/file.txt"))
+		}},
 		{Name: "URL[WithFileURLWithPathIsDirectory].hashValue/0", Swift: "URL(fileURLWithPath: \"/tmp/swiftgo-v1\", isDirectory: false).hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithFileURLWithPathIsDirectoryHashValue("/tmp/swiftgo-v1", false))
 		}},
@@ -83661,17 +93729,37 @@ func swiftVerifyTimeZoneAutoupdatingCurrentIdentifier() string {
 	return fmt.Sprint(got)
 }
 
-func swiftVerifyURLEquals(a0 string, b0 string) string {
-	a, err := lib.NewURLWithFileURLWithPath(a0)
+func swiftVerifyURLEquals(a0 string, a1 *URLDirectoryHint, a2 *URL, b0 string, b1 *URLDirectoryHint, b2 *URL) string {
+	a, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(a0, a1, a2)
 	if err != nil {
 		panic(err)
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
 	}
 	if a != nil {
 		defer a.Close()
 	}
-	b, err := lib.NewURLWithFileURLWithPath(b0)
+	b, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(b0, b1, b2)
 	if err != nil {
 		panic(err)
+	}
+	if b1 != nil {
+		if err := b1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if b2 != nil {
+		if err := b2.Close(); err != nil {
+			panic(err)
+		}
 	}
 	if b != nil {
 		defer b.Close()
@@ -89031,6 +99119,118 @@ func swiftVerifyURLFormatStyleComponentDisplayOptionNeverHashValue() string {
 	return fmt.Sprint(got)
 }
 
+func swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenDescription(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionDisplayWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashValue(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionDisplayWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashed(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionDisplayWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenDescription(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionOmitWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashValue(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionOmitWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashed(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleComponentDisplayOptionOmitWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
 func swiftVerifyURLFormatStyleComponentDisplayOptionOmitIfHTTPFamilyDescription() string {
 	v, err := lib.URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily()
 	if err != nil {
@@ -89119,6 +99319,118 @@ func swiftVerifyURLFormatStyleHostDisplayOptionNeverHashValue() string {
 		panic(err)
 	}
 	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenDescription(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionDisplayWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashValue(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionDisplayWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashed(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionDisplayWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenDescription(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashValue(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashed(a0 *URLFormatStyleComponent, a1 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitWhen(a0, a1)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
 }
 
 func swiftVerifyURLFormatStyleHostDisplayOptionOmitIfHTTPFamilyDescription() string {
@@ -90902,6 +101214,34 @@ func TestHashedOwnershipBalance(t *testing.T) {
 	}
 	swiftgen.Balance(t, 5000, func(n int) {
 		for i := 0; i < n; i++ {
+			_ = swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashed(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+			_ = swiftVerifyURLFormatStyleComponentDisplayOptionOmitWhenHashed(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+			_ = swiftVerifyURLFormatStyleHostDisplayOptionDisplayWhenHashed(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
+			_ = swiftVerifyURLFormatStyleHostDisplayOptionOmitWhenHashed(func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentFragment()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
 			_ = swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashed([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
 		}
 	}, func(n int) {
@@ -91501,7 +101841,392 @@ func verifyPersonNameComponentsParseStrategyHash() string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLCheckPromisedItemIsReachable(init0 string) string {
+func verifyURLCheckPromisedItemIsReachable(init0 string, init1 *URLDirectoryHint, init2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.CheckPromisedItemIsReachable()
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "threw"
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func verifyURLCheckResourceIsReachable(init0 string, init1 *URLDirectoryHint, init2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.CheckResourceIsReachable()
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "threw"
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func verifyURLFormatted(init0 string, init1 *URLDirectoryHint, init2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Formatted()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLFragmentPercentEncoded(init0 string, init1 *URLDirectoryHint, init2 *URL, method0 bool) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.FragmentPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLHash(init0 string, init1 *URLDirectoryHint, init2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLHostPercentEncoded(init0 string, init1 *URLDirectoryHint, init2 *URL, method0 bool) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HostPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLPasswordPercentEncoded(init0 string, init1 *URLDirectoryHint, init2 *URL, method0 bool) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.PasswordPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLPathPercentEncoded(init0 string, init1 *URLDirectoryHint, init2 *URL, method0 bool) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.PathPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLQueryPercentEncoded(init0 string, init1 *URLDirectoryHint, init2 *URL, method0 bool) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.QueryPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLStartAccessingSecurityScopedResource(init0 string, init1 *URLDirectoryHint, init2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.StartAccessingSecurityScopedResource()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLStopAccessingSecurityScopedResource(init0 string, init1 *URLDirectoryHint, init2 *URL) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if err := v.StopAccessingSecurityScopedResource(); err != nil {
+		panic(err)
+	}
+	w0, err := v.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	w1, err := v.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	w2, err := v.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	w3, err := v.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	w4, err := v.Host()
+	if err != nil {
+		panic(err)
+	}
+	w5, err := v.Port()
+	if err != nil {
+		panic(err)
+	}
+	w6, err := v.User()
+	if err != nil {
+		panic(err)
+	}
+	w7, err := v.Password()
+	if err != nil {
+		panic(err)
+	}
+	w8, err := v.Path()
+	if err != nil {
+		panic(err)
+	}
+	w9, err := v.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	w10, err := v.Query()
+	if err != nil {
+		panic(err)
+	}
+	w11, err := v.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	w12, err := v.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	w13, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	w14, err := v.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	w15, err := v.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	w16, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	w17, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + swiftArrayString(w13) + "|" + fmt.Sprint(w14) + "|" + fmt.Sprint(w15) + "|" + fmt.Sprint(w16) + "|" + fmt.Sprint(w17)
+}
+
+func verifyURLUserPercentEncoded(init0 string, init1 *URLDirectoryHint, init2 *URL, method0 bool) string {
+	v, err := lib.NewURLWithFilePathDirectoryHintRelativeTo(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init2 != nil {
+		if err := init2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.UserPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithFileURLWithPathCheckPromisedItemIsReachable(init0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91523,7 +102248,7 @@ func verifyURLCheckPromisedItemIsReachable(init0 string) string {
 	return "ok:" + fmt.Sprint(got)
 }
 
-func verifyURLCheckResourceIsReachable(init0 string) string {
+func verifyURLWithFileURLWithPathCheckResourceIsReachable(init0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91545,7 +102270,7 @@ func verifyURLCheckResourceIsReachable(init0 string) string {
 	return "ok:" + fmt.Sprint(got)
 }
 
-func verifyURLFormatted(init0 string) string {
+func verifyURLWithFileURLWithPathFormatted(init0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91560,7 +102285,7 @@ func verifyURLFormatted(init0 string) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLFragmentPercentEncoded(init0 string, method0 bool) string {
+func verifyURLWithFileURLWithPathFragmentPercentEncoded(init0 string, method0 bool) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91575,7 +102300,7 @@ func verifyURLFragmentPercentEncoded(init0 string, method0 bool) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLHash(init0 string) string {
+func verifyURLWithFileURLWithPathHash(init0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91590,7 +102315,7 @@ func verifyURLHash(init0 string) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLHostPercentEncoded(init0 string, method0 bool) string {
+func verifyURLWithFileURLWithPathHostPercentEncoded(init0 string, method0 bool) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91605,7 +102330,7 @@ func verifyURLHostPercentEncoded(init0 string, method0 bool) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLPasswordPercentEncoded(init0 string, method0 bool) string {
+func verifyURLWithFileURLWithPathPasswordPercentEncoded(init0 string, method0 bool) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91620,7 +102345,7 @@ func verifyURLPasswordPercentEncoded(init0 string, method0 bool) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLPathPercentEncoded(init0 string, method0 bool) string {
+func verifyURLWithFileURLWithPathPathPercentEncoded(init0 string, method0 bool) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91635,7 +102360,7 @@ func verifyURLPathPercentEncoded(init0 string, method0 bool) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLQueryPercentEncoded(init0 string, method0 bool) string {
+func verifyURLWithFileURLWithPathQueryPercentEncoded(init0 string, method0 bool) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91650,7 +102375,7 @@ func verifyURLQueryPercentEncoded(init0 string, method0 bool) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLStartAccessingSecurityScopedResource(init0 string) string {
+func verifyURLWithFileURLWithPathStartAccessingSecurityScopedResource(init0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91665,7 +102390,7 @@ func verifyURLStartAccessingSecurityScopedResource(init0 string) string {
 	return fmt.Sprint(got)
 }
 
-func verifyURLStopAccessingSecurityScopedResource(init0 string) string {
+func verifyURLWithFileURLWithPathStopAccessingSecurityScopedResource(init0 string) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)
@@ -91751,7 +102476,7 @@ func verifyURLStopAccessingSecurityScopedResource(init0 string) string {
 	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + swiftArrayString(w13) + "|" + fmt.Sprint(w14) + "|" + fmt.Sprint(w15) + "|" + fmt.Sprint(w16) + "|" + fmt.Sprint(w17)
 }
 
-func verifyURLUserPercentEncoded(init0 string, method0 bool) string {
+func verifyURLWithFileURLWithPathUserPercentEncoded(init0 string, method0 bool) string {
 	v, err := lib.NewURLWithFileURLWithPath(init0)
 	if err != nil {
 		panic(err)

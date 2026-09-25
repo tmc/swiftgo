@@ -3781,6 +3781,13 @@
       ]
     },
     {
+      "index": 5029,
+      "identity": "Foundation.URL.promisedItemResourceValues:forKeys=Swift.Set\u003cFoundation.URLResourceKey\u003e#false-\u003eFoundation.URLResourceValues",
+      "symbols": [
+        "$s10Foundation3URLV26promisedItemResourceValues7forKeysAA011URLResourceF0VShySo16NSURLResourceKeyaG_tKF"
+      ]
+    },
+    {
       "index": 5032,
       "identity": "Foundation.URL.writeBookmarkData:=Foundation.Data#false:to=Foundation.URL#false",
       "symbols": [
@@ -3829,6 +3836,13 @@
       "identity": "Foundation.URL.hashValue.getter",
       "symbols": [
         "$s10Foundation3URLV9hashValueSivg"
+      ]
+    },
+    {
+      "index": 5039,
+      "identity": "Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)",
+      "symbols": [
+        "$s10Foundation3URLV8filePath13directoryHint10relativeToACSS_AC09DirectoryF0OACSgtcfC"
       ]
     },
     {
@@ -4575,6 +4589,13 @@
       ]
     },
     {
+      "index": 5546,
+      "identity": "Foundation.URL.FormatStyle.Component.rawValue.getter",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV9ComponentO8rawValueSivg"
+      ]
+    },
+    {
       "index": 5548,
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.description.getter",
       "symbols": [
@@ -4593,6 +4614,20 @@
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.never.getter",
       "symbols": [
         "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV5neverAGvgZ"
+      ]
+    },
+    {
+      "index": 5551,
+      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.ComponentDisplayOption",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11displayWhen_7matchesAgE0E0O_ShySSGtFZ"
+      ]
+    },
+    {
+      "index": 5552,
+      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.ComponentDisplayOption",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV8omitWhen_7matchesAgE0E0O_ShySSGtFZ"
       ]
     },
     {
@@ -4628,6 +4663,20 @@
       "identity": "Foundation.URL.FormatStyle.HostDisplayOption.never.getter",
       "symbols": [
         "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV5neverAGvgZ"
+      ]
+    },
+    {
+      "index": 5563,
+      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11displayWhen_7matchesAgE9ComponentO_ShySSGtFZ"
+      ]
+    },
+    {
+      "index": 5564,
+      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV8omitWhen_7matchesAgE9ComponentO_ShySSGtFZ"
       ]
     },
     {
@@ -47634,16 +47683,6 @@
       ]
     },
     {
-      "index": 5029,
-      "identity": "Foundation.URL.promisedItemResourceValues:forKeys=Swift.Set\u003cFoundation.URLResourceKey\u003e#false-\u003eFoundation.URLResourceValues",
-      "name": "promisedItemResourceValues",
-      "reason": "parameter 0 has type \"Swift.Set\u003cFoundation.URLResourceKey\u003e\": parameter type generic nominal",
-      "receiver_reasons": [
-        "parameter 0 has type \"Swift.Set\u003cFoundation.URLResourceKey\u003e\": parameter type generic nominal",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5030,
       "identity": "Foundation.URL.bookmarkData:options=Foundation.URL.BookmarkCreationOptions#false:includingResourceValuesForKeys=Swift.Set\u003cFoundation.URLResourceKey\u003e?#false:relativeTo=Foundation.URL?#false-\u003eFoundation.Data",
       "name": "bookmarkData",
@@ -47662,15 +47701,6 @@
         "parameter 0 has type \"Swift.Set\u003cFoundation.URLResourceKey\u003e\": set element Foundation.URLResourceKey: type \"Foundation.URLResourceKey\" is not one swifthashed can build",
         "receiver parent has inheritance or conformance",
         "metatype-self: static method; self is type metadata, which is not obtained"
-      ]
-    },
-    {
-      "index": 5039,
-      "identity": "Foundation.ext:URL.init(filePath: Swift.String, directoryHint: Foundation.URL.DirectoryHint, relativeTo: Foundation.URL?)",
-      "name": "(unnamed init)",
-      "reason": "parameter 1 has type \"Foundation.URL.DirectoryHint\": type \"Foundation.URL.DirectoryHint\" has no measured Go lowering",
-      "receiver_reasons": [
-        "parameter 1 has type \"Foundation.URL.DirectoryHint\": type \"Foundation.URL.DirectoryHint\" has no measured Go lowering"
       ]
     },
     {
@@ -47770,7 +47800,7 @@
       "index": 5069,
       "identity": "Foundation.URL.DirectoryHint.hashValue.getter",
       "name": "hashValue",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: the getter did not bind",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
@@ -51434,7 +51464,7 @@
       "index": 5544,
       "identity": "Foundation.URL.FormatStyle.Component.description.getter",
       "name": "description",
-      "reason": "property accessor is unresolved or unsupported",
+      "reason": "owned value property: the getter did not bind",
       "receiver_reasons": [
         "property accessor is unresolved or unsupported",
         "receiver parent has inheritance or conformance"
@@ -51451,44 +51481,12 @@
       ]
     },
     {
-      "index": 5546,
-      "identity": "Foundation.URL.FormatStyle.Component.rawValue.getter",
-      "name": "rawValue",
-      "reason": "property accessor is unresolved or unsupported",
-      "receiver_reasons": [
-        "property accessor is unresolved or unsupported",
-        "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
       "index": 5547,
       "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption",
       "name": "ComponentDisplayOption",
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 5551,
-      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.ComponentDisplayOption",
-      "name": "displayWhen",
-      "reason": "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-      "receiver_reasons": [
-        "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
-      ]
-    },
-    {
-      "index": 5552,
-      "identity": "Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.ComponentDisplayOption",
-      "name": "omitWhen",
-      "reason": "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-      "receiver_reasons": [
-        "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -51542,34 +51540,12 @@
       ]
     },
     {
-      "index": 5563,
-      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.displayWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
-      "name": "displayWhen",
-      "reason": "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-      "receiver_reasons": [
-        "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
-      ]
-    },
-    {
-      "index": 5564,
-      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.omitWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
-      "name": "omitWhen",
-      "reason": "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-      "receiver_reasons": [
-        "parameter 0 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
-      ]
-    },
-    {
       "index": 5567,
       "identity": "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set\u003cSwift.String\u003e#false:includeMultiLevelSubdomains=Swift.Bool#false:when=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
       "name": "omitSpecificSubdomains",
-      "reason": "parameter 2 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
+      "reason": "Go name URLFormatStyleHostDisplayOptionOmitSpecificSubdomains is already bound; an overload set needs a naming scheme this does not have",
       "receiver_reasons": [
-        "parameter 2 has type \"Foundation.URL.FormatStyle.Component\": type \"Foundation.URL.FormatStyle.Component\" has no measured Go lowering",
+        "Go name URLFormatStyleHostDisplayOptionOmitSpecificSubdomains is already bound; an overload set needs a naming scheme this does not have",
         "receiver parent has inheritance or conformance",
         "metatype-self: static method; self is type metadata, which is not obtained"
       ]

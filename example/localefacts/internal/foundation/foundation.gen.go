@@ -292,8 +292,11 @@ type Handle struct {
 	symTimeZoneHashValueGetter                                                                                                      uintptr
 	symTimeZoneIdentifierGetter                                                                                                     uintptr
 	symOwnedMetadataURL                                                                                                             uintptr
+	symOwnedMetadataURLDirectoryHint                                                                                                uintptr
 	symOwnedMetadataURLErrorCode                                                                                                    uintptr
 	symOwnedMetadataURLFormatStyle                                                                                                  uintptr
+	symOwnedMetadataURLFormatStyleComponent                                                                                         uintptr
+	symURLFormatStyleComponentRawValueGetter                                                                                        uintptr
 	symOwnedMetadataURLFormatStyleComponentDisplayOption                                                                            uintptr
 	symURLFormatStyleComponentDisplayOptionDescriptionGetter                                                                        uintptr
 	symURLFormatStyleComponentDisplayOptionHashValueGetter                                                                          uintptr
@@ -321,6 +324,18 @@ type Handle struct {
 	symCaseURLParseStrategyComponentParseStrategyStringRequired                                                                     uintptr
 	symCaseURLParseStrategyComponentParseStrategyStringOptional                                                                     uintptr
 	symCaseURLParseStrategyComponentParseStrategyStringDefaultValue                                                                 uintptr
+	symCaseURLDirectoryHintIsDirectory                                                                                              uintptr
+	symCaseURLDirectoryHintNotDirectory                                                                                             uintptr
+	symCaseURLDirectoryHintCheckFileSystem                                                                                          uintptr
+	symCaseURLDirectoryHintInferFromPath                                                                                            uintptr
+	symCaseURLFormatStyleComponentScheme                                                                                            uintptr
+	symCaseURLFormatStyleComponentUser                                                                                              uintptr
+	symCaseURLFormatStyleComponentPassword                                                                                          uintptr
+	symCaseURLFormatStyleComponentHost                                                                                              uintptr
+	symCaseURLFormatStyleComponentPort                                                                                              uintptr
+	symCaseURLFormatStyleComponentPath                                                                                              uintptr
+	symCaseURLFormatStyleComponentQuery                                                                                             uintptr
+	symCaseURLFormatStyleComponentFragment                                                                                          uintptr
 	symTermOfAddressNeutral                                                                                                         uintptr
 	symTermOfAddressFeminine                                                                                                        uintptr
 	symTermOfAddressMasculine                                                                                                       uintptr
@@ -547,9 +562,13 @@ type Handle struct {
 	symDateNow                                                                                                                      uintptr
 	symURLFormatStyleComponentDisplayOptionAlways                                                                                   uintptr
 	symURLFormatStyleComponentDisplayOptionNever                                                                                    uintptr
+	symURLFormatStyleComponentDisplayOptionDisplayWhen                                                                              uintptr
+	symURLFormatStyleComponentDisplayOptionOmitWhen                                                                                 uintptr
 	symURLFormatStyleComponentDisplayOptionOmitIfHTTPFamily                                                                         uintptr
 	symURLFormatStyleHostDisplayOptionAlways                                                                                        uintptr
 	symURLFormatStyleHostDisplayOptionNever                                                                                         uintptr
+	symURLFormatStyleHostDisplayOptionDisplayWhen                                                                                   uintptr
+	symURLFormatStyleHostDisplayOptionOmitWhen                                                                                      uintptr
 	symURLFormatStyleHostDisplayOptionOmitIfHTTPFamily                                                                              uintptr
 	symURLFormatStyleHostDisplayOptionOmitSpecificSubdomains                                                                        uintptr
 	symAffineTransformIdentity                                                                                                      uintptr
@@ -881,6 +900,7 @@ type Handle struct {
 	symPredicateCodableConfigurationInit                                                                                            uintptr
 	symPredicateCodableConfigurationDebugDescriptionGetter                                                                          uintptr
 	symURLMetadata                                                                                                                  uintptr
+	symNewURLWithFilePathDirectoryHintRelativeTo                                                                                    uintptr
 	symNewURLWithFileURLWithPath                                                                                                    uintptr
 	symNewURLWithFileURLWithPathIsDirectory                                                                                         uintptr
 	symNewURLWithFileURLWithPathIsDirectoryRelativeTo                                                                               uintptr
@@ -908,6 +928,7 @@ type Handle struct {
 	symURLHostPercentEncoded                                                                                                        uintptr
 	symURLPasswordPercentEncoded                                                                                                    uintptr
 	symURLPathPercentEncoded                                                                                                        uintptr
+	symURLPromisedItemResourceValues                                                                                                uintptr
 	symURLQueryPercentEncoded                                                                                                       uintptr
 	symURLRemoveAllCachedResourceValues                                                                                             uintptr
 	symURLRemoveCachedResourceValue                                                                                                 uintptr
@@ -1373,8 +1394,11 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation8TimeZoneV9hashValueSivg", &lib.symTimeZoneHashValueGetter},
 		{"$s10Foundation8TimeZoneV10identifierSSvg", &lib.symTimeZoneIdentifierGetter},
 		{"$s10Foundation3URLVMa", &lib.symOwnedMetadataURL},
+		{"$s10Foundation3URLV13DirectoryHintOMa", &lib.symOwnedMetadataURLDirectoryHint},
 		{"$s10Foundation8URLErrorV4CodeVMa", &lib.symOwnedMetadataURLErrorCode},
 		{"$s10Foundation3URLV11FormatStyleVMa", &lib.symOwnedMetadataURLFormatStyle},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentOMa", &lib.symOwnedMetadataURLFormatStyleComponent},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO8rawValueSivg", &lib.symURLFormatStyleComponentRawValueGetter},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionVMa", &lib.symOwnedMetadataURLFormatStyleComponentDisplayOption},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11descriptionSSvg", &lib.symURLFormatStyleComponentDisplayOptionDescriptionGetter},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV9hashValueSivg", &lib.symURLFormatStyleComponentDisplayOptionHashValueGetter},
@@ -1402,6 +1426,18 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O8requiredyAGy__xGAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyStringRequired},
 		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O8optionalyAGy__xGAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyStringOptional},
 		{"$s10Foundation3URLV13ParseStrategyV09ComponentcD0O12defaultValueyAGy__xGxcAImSeRzSERzSHRzs8SendableRzlFWC", &lib.symCaseURLParseStrategyComponentParseStrategyStringDefaultValue},
+		{"$s10Foundation3URLV13DirectoryHintO02isC0yA2EmFWC", &lib.symCaseURLDirectoryHintIsDirectory},
+		{"$s10Foundation3URLV13DirectoryHintO03notC0yA2EmFWC", &lib.symCaseURLDirectoryHintNotDirectory},
+		{"$s10Foundation3URLV13DirectoryHintO15checkFileSystemyA2EmFWC", &lib.symCaseURLDirectoryHintCheckFileSystem},
+		{"$s10Foundation3URLV13DirectoryHintO13inferFromPathyA2EmFWC", &lib.symCaseURLDirectoryHintInferFromPath},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO6schemeyA2GmFWC", &lib.symCaseURLFormatStyleComponentScheme},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO4useryA2GmFWC", &lib.symCaseURLFormatStyleComponentUser},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO8passwordyA2GmFWC", &lib.symCaseURLFormatStyleComponentPassword},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO4hostyA2GmFWC", &lib.symCaseURLFormatStyleComponentHost},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO4portyA2GmFWC", &lib.symCaseURLFormatStyleComponentPort},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO4pathyA2GmFWC", &lib.symCaseURLFormatStyleComponentPath},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO5queryyA2GmFWC", &lib.symCaseURLFormatStyleComponentQuery},
+		{"$s10Foundation3URLV11FormatStyleV9ComponentO8fragmentyA2GmFWC", &lib.symCaseURLFormatStyleComponentFragment},
 		{"$s10Foundation13TermOfAddressV7neutralACvgZ", &lib.symTermOfAddressNeutral},
 		{"$s10Foundation13TermOfAddressV8feminineACvgZ", &lib.symTermOfAddressFeminine},
 		{"$s10Foundation13TermOfAddressV9masculineACvgZ", &lib.symTermOfAddressMasculine},
@@ -1628,9 +1664,13 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation4DateV3nowACvgZ", &lib.symDateNow},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV6alwaysAGvgZ", &lib.symURLFormatStyleComponentDisplayOptionAlways},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV5neverAGvgZ", &lib.symURLFormatStyleComponentDisplayOptionNever},
+		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11displayWhen_7matchesAgE0E0O_ShySSGtFZ", &lib.symURLFormatStyleComponentDisplayOptionDisplayWhen},
+		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV8omitWhen_7matchesAgE0E0O_ShySSGtFZ", &lib.symURLFormatStyleComponentDisplayOptionOmitWhen},
 		{"$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV16omitIfHTTPFamilyAGvgZ", &lib.symURLFormatStyleComponentDisplayOptionOmitIfHTTPFamily},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV6alwaysAGvgZ", &lib.symURLFormatStyleHostDisplayOptionAlways},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV5neverAGvgZ", &lib.symURLFormatStyleHostDisplayOptionNever},
+		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11displayWhen_7matchesAgE9ComponentO_ShySSGtFZ", &lib.symURLFormatStyleHostDisplayOptionDisplayWhen},
+		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV8omitWhen_7matchesAgE9ComponentO_ShySSGtFZ", &lib.symURLFormatStyleHostDisplayOptionOmitWhen},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV16omitIfHTTPFamilyAGvgZ", &lib.symURLFormatStyleHostDisplayOptionOmitIfHTTPFamily},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ0AGShySSG_SbtFZ", &lib.symURLFormatStyleHostDisplayOptionOmitSpecificSubdomains},
 		{"$s10Foundation15AffineTransformV8identityACvgZ", &lib.symAffineTransformIdentity},
@@ -1962,6 +2002,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation29PredicateCodableConfigurationVACycfC", &lib.symPredicateCodableConfigurationInit},
 		{"$s10Foundation29PredicateCodableConfigurationV16debugDescriptionSSvg", &lib.symPredicateCodableConfigurationDebugDescriptionGetter},
 		{"$s10Foundation3URLVMa", &lib.symURLMetadata},
+		{"$s10Foundation3URLV8filePath13directoryHint10relativeToACSS_AC09DirectoryF0OACSgtcfC", &lib.symNewURLWithFilePathDirectoryHintRelativeTo},
 		{"$s10Foundation3URLV15fileURLWithPathACSSh_tcfC", &lib.symNewURLWithFileURLWithPath},
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectoryACSSh_SbtcfC", &lib.symNewURLWithFileURLWithPathIsDirectory},
 		{"$s10Foundation3URLV15fileURLWithPath11isDirectory10relativeToACSSh_SbACSghtcfC", &lib.symNewURLWithFileURLWithPathIsDirectoryRelativeTo},
@@ -1989,6 +2030,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV4host14percentEncodedSSSgSb_tF", &lib.symURLHostPercentEncoded},
 		{"$s10Foundation3URLV8password14percentEncodedSSSgSb_tF", &lib.symURLPasswordPercentEncoded},
 		{"$s10Foundation3URLV4path14percentEncodedSSSb_tF", &lib.symURLPathPercentEncoded},
+		{"$s10Foundation3URLV26promisedItemResourceValues7forKeysAA011URLResourceF0VShySo16NSURLResourceKeyaG_tKF", &lib.symURLPromisedItemResourceValues},
 		{"$s10Foundation3URLV5query14percentEncodedSSSgSb_tF", &lib.symURLQueryPercentEncoded},
 		{"$s10Foundation3URLV29removeAllCachedResourceValuesyyF", &lib.symURLRemoveAllCachedResourceValues},
 		{"$s10Foundation3URLV25removeCachedResourceValue6forKeyySo013NSURLResourceH0a_tF", &lib.symURLRemoveCachedResourceValue},
@@ -3090,6 +3132,11 @@ var planOwnedMetadataURL = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planOwnedMetadataURLDirectoryHint = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV13DirectoryHintOMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
 var planOwnedMetadataURLErrorCode = swiftcall.Plan{
 	Symbol: "$s10Foundation8URLErrorV4CodeVMa",
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
@@ -3097,6 +3144,17 @@ var planOwnedMetadataURLErrorCode = swiftcall.Plan{
 
 var planOwnedMetadataURLFormatStyle = swiftcall.Plan{
 	Symbol: "$s10Foundation3URLV11FormatStyleVMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planOwnedMetadataURLFormatStyleComponent = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV9ComponentOMa",
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+}
+
+var planURLFormatStyleComponentRawValueGetter = swiftcall.Plan{
+	Symbol: "$s10Foundation3URLV11FormatStyleV9ComponentO8rawValueSivg",
+	Self:   swiftcall.SelfPointer,
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
@@ -4819,6 +4877,28 @@ var planURLFormatStyleComponentDisplayOptionNever = swiftcall.Plan{
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
+var planURLFormatStyleComponentDisplayOptionDisplayWhen = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11displayWhen_7matchesAgE0E0O_ShySSGtFZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleComponentDisplayOptionOmitWhen = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV8omitWhen_7matchesAgE0E0O_ShySSGtFZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planURLFormatStyleComponentDisplayOptionOmitIfHTTPFamily = swiftcall.Plan{
 	Symbol:         "$s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV16omitIfHTTPFamilyAGvgZ",
 	Self:           swiftcall.SelfMetatype,
@@ -4838,6 +4918,28 @@ var planURLFormatStyleHostDisplayOptionNever = swiftcall.Plan{
 	Self:           swiftcall.SelfMetatype,
 	IndirectResult: true,
 	Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleHostDisplayOptionDisplayWhen = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11displayWhen_7matchesAgE9ComponentO_ShySSGtFZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleHostDisplayOptionOmitWhen = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV8omitWhen_7matchesAgE9ComponentO_ShySSGtFZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
 
 var planURLFormatStyleHostDisplayOptionOmitIfHTTPFamily = swiftcall.Plan{
@@ -7179,6 +7281,18 @@ var planURLMetadata = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planNewURLWithFilePathDirectoryHintRelativeTo = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV8filePath13directoryHint10relativeToACSS_AC09DirectoryF0OACSgtcfC",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
 var planNewURLWithFileURLWithPath = swiftcall.Plan{
 	Symbol:         "$s10Foundation3URLV15fileURLWithPathACSSh_tcfC",
 	Self:           swiftcall.SelfMetatype,
@@ -7419,6 +7533,17 @@ var planURLPathPercentEncoded = swiftcall.Plan{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
+var planURLPromisedItemResourceValues = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV26promisedItemResourceValues7forKeysAA011URLResourceF0VShySo16NSURLResourceKeyaG_tKF",
+	Self:           swiftcall.SelfPointer,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	Throws: true,
 }
 
 var planURLQueryPercentEncoded = swiftcall.Plan{
@@ -11967,6 +12092,571 @@ func (v *TimeZone) Identifier() (string, error) {
 // Close ends this value's life, exactly once, through the type's own
 // destroy witness. A value that holds nothing reports nothing.
 func (v *TimeZone) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// URLDirectoryHint owns one Foundation.URL.DirectoryHint, a resilient enum. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [URLDirectoryHint.Close] destroys it through the same table.
+//
+// There is one factory per case, [Handle.URLDirectoryHintIsDirectory] among them; a value
+// is passed to a call by the address of its storage.
+type URLDirectoryHint struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *URLDirectoryHint) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLDirectoryHint: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLDirectoryHint: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLDirectoryHint: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *URLDirectoryHint) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. URL.DirectoryHint is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *URLDirectoryHint) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("foundation: URLDirectoryHint: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("foundation: URLDirectoryHint: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// URLDirectoryHintIsDirectory builds
+// Foundation.URL.DirectoryHint.isDirectory in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLDirectoryHintIsDirectory() (*URLDirectoryHint, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLDirectoryHintIsDirectory)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLDirectoryHint.Execute(lib.symOwnedMetadataURLDirectoryHint, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLDirectoryHint{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLDirectoryHintNotDirectory builds
+// Foundation.URL.DirectoryHint.notDirectory in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLDirectoryHintNotDirectory() (*URLDirectoryHint, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLDirectoryHintNotDirectory)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLDirectoryHint.Execute(lib.symOwnedMetadataURLDirectoryHint, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLDirectoryHint{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLDirectoryHintCheckFileSystem builds
+// Foundation.URL.DirectoryHint.checkFileSystem in storage sized from
+// the type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLDirectoryHintCheckFileSystem() (*URLDirectoryHint, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLDirectoryHintCheckFileSystem)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLDirectoryHint.Execute(lib.symOwnedMetadataURLDirectoryHint, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLDirectoryHint{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLDirectoryHintInferFromPath builds
+// Foundation.URL.DirectoryHint.inferFromPath in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLDirectoryHintInferFromPath() (*URLDirectoryHint, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLDirectoryHintInferFromPath)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLDirectoryHint.Execute(lib.symOwnedMetadataURLDirectoryHint, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLDirectoryHint{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *URLDirectoryHint) Close() error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return nil
+	}
+	err := v.value.Destroy()
+	v.value = nil
+	return err
+}
+
+// URLFormatStyleComponent owns one Foundation.URL.FormatStyle.Component, a resilient enum. Its storage is sized and
+// aligned from the type's own value witness table at run time, and
+// [URLFormatStyleComponent.Close] destroys it through the same table.
+//
+// There is one factory per case, [Handle.URLFormatStyleComponentScheme] among them; a value
+// is passed to a call by the address of its storage.
+type URLFormatStyleComponent struct {
+	lib   *Handle
+	gen   uint64
+	value *swiftruntime.ManagedValue
+}
+
+func (v *URLFormatStyleComponent) check(lib *Handle) error {
+	if v == nil || v.lib == nil || v.value == nil {
+		return fmt.Errorf("foundation: URLFormatStyleComponent: %w", swiftcall.ErrClosed)
+	}
+	if lib != nil && v.lib != lib {
+		return fmt.Errorf("foundation: URLFormatStyleComponent: %w", swiftcall.ErrForeignHandle)
+	}
+	if v.lib.gen == 0 || v.gen != v.lib.gen {
+		return fmt.Errorf("foundation: URLFormatStyleComponent: %w", swiftcall.ErrClosed)
+	}
+	return nil
+}
+
+// Size reports the byte count the type's value witness table declares for
+// this value on this host, read at run time and never a constant.
+func (v *URLFormatStyleComponent) Size() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	return int(v.value.Type().Layout().Size), nil
+}
+
+// StorageBytes copies this value's own storage — the Size bytes at its
+// address — and returns the copy.
+//
+// IT IS NOT A LAYOUT GUARANTEE. URL.FormatStyle.Component is a resilient type in a module built
+// with library evolution, so the interface promises nothing about what is
+// at which offset inside those bytes, and a later build of the framework
+// may put something else there. What this method promises is exactly two
+// things: the byte count is the one the value witness table reports on
+// this host at this moment, and copying the storage is sound, which is
+// why it is refused for a non-trivial type — a value holding a reference
+// cannot be copied by reading its bytes.
+//
+// A caller that needs the value's MEANING must check these bytes against
+// something outside this package. The K2 gate does: it checks them
+// against a published NIST vector and against a Swift program run on the
+// same host.
+func (v *URLFormatStyleComponent) StorageBytes() ([]byte, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	layout := v.value.Type().Layout()
+	if !layout.Trivial {
+		return nil, fmt.Errorf("foundation: URLFormatStyleComponent: StorageBytes is refused for a non-trivial type: its storage holds a reference, not bytes")
+	}
+	if layout.Size == 0 {
+		return nil, fmt.Errorf("foundation: URLFormatStyleComponent: the value witness table reports size 0")
+	}
+	out := make([]byte, layout.Size)
+	copy(out, unsafe.Slice((*byte)(v.value.Pointer()), layout.Size))
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// URLFormatStyleComponentScheme builds
+// Foundation.URL.FormatStyle.Component.scheme in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentScheme() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentScheme)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentUser builds
+// Foundation.URL.FormatStyle.Component.user in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentUser() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentUser)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentPassword builds
+// Foundation.URL.FormatStyle.Component.password in storage sized from
+// the type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentPassword() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentPassword)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentHost builds
+// Foundation.URL.FormatStyle.Component.host in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentHost() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentHost)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentPort builds
+// Foundation.URL.FormatStyle.Component.port in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentPort() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentPort)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentPath builds
+// Foundation.URL.FormatStyle.Component.path in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentPath() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentPath)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentQuery builds
+// Foundation.URL.FormatStyle.Component.query in storage sized from the
+// type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentQuery() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentQuery)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentFragment builds
+// Foundation.URL.FormatStyle.Component.fragment in storage sized from
+// the type's own value witness table. The case number is read from the
+// case's symbol, not assumed, because a resilient enum's numbering is
+// not part of its ABI. The caller owns the value and must Close it.
+func (lib *Handle) URLFormatStyleComponentFragment() (*URLFormatStyleComponent, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	tag, err := swiftruntime.EnumCaseTag(lib.symCaseURLFormatStyleComponentFragment)
+	if err != nil {
+		return nil, err
+	}
+	meta, err := planOwnedMetadataURLFormatStyleComponent.Execute(lib.symOwnedMetadataURLFormatStyleComponent, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	if err := typ.InjectEnumTag(value.Pointer(), tag); err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponent{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// RawValue reads URL.FormatStyle.Component.rawValue from this value's own storage.
+func (v *URLFormatStyleComponent) RawValue() (int, error) {
+	if err := v.check(nil); err != nil {
+		return 0, err
+	}
+	result, err := planURLFormatStyleComponentRawValueGetter.Execute(v.lib.symURLFormatStyleComponentRawValueGetter, uintptr(v.value.Pointer()), 0, nil)
+	runtime.KeepAlive(v)
+	if err != nil {
+		return 0, err
+	}
+	return int(result.R1), nil
+}
+
+// Close ends this value's life, exactly once, through the type's own
+// destroy witness. A value that holds nothing reports nothing.
+func (v *URLFormatStyleComponent) Close() error {
 	if v == nil || v.lib == nil || v.value == nil {
 		return nil
 	}
@@ -21320,6 +22010,114 @@ func (lib *Handle) URLFormatStyleComponentDisplayOptionNever() (*URLFormatStyleC
 	return &URLFormatStyleComponentDisplayOption{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+// URLFormatStyleComponentDisplayOptionDisplayWhen calls the static method Foundation.URL.FormatStyle.ComponentDisplayOption.displayWhen.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV11displayWhen_7matchesAgE0E0O_ShySSGtFZ
+func (lib *Handle) URLFormatStyleComponentDisplayOptionDisplayWhen(a *URLFormatStyleComponent, b []string) (*URLFormatStyleComponentDisplayOption, error) {
+	if err := lib.check(); err != nil {
+		var zero *URLFormatStyleComponentDisplayOption
+		return zero, err
+	}
+	if err := a.check(lib); err != nil {
+		var zero *URLFormatStyleComponentDisplayOption
+		return zero, err
+	}
+	e1 := make([]any, 0, len(b))
+	for _, se := range b {
+		e1 = append(e1, se)
+	}
+	h1, err := swifthashed.NewSet(swifthashed.String, e1)
+	if err != nil {
+		var zero *URLFormatStyleComponentDisplayOption
+		return zero, fmt.Errorf("foundation: URLFormatStyleComponentDisplayOptionDisplayWhen: parameter 1: %w", err)
+	}
+	defer func() { _ = h1.Close() }()
+	m0, err := planMetadataFoundationURLFormatStyleComponentDisplayOption.Execute(lib.symMetadataFoundationURLFormatStyleComponentDisplayOption, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLFormatStyleComponentDisplayOptionDisplayWhen: metadata for Foundation.URL.FormatStyle.ComponentDisplayOption: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a.value.Pointer())))
+	args = append(args, swiftcall.Int(h1.Word()))
+	meta, err := planOwnedMetadataURLFormatStyleComponentDisplayOption.Execute(lib.symOwnedMetadataURLFormatStyleComponentDisplayOption, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleComponentDisplayOptionDisplayWhen.Execute(lib.symURLFormatStyleComponentDisplayOptionDisplayWhen, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponentDisplayOption{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleComponentDisplayOptionOmitWhen calls the static method Foundation.URL.FormatStyle.ComponentDisplayOption.omitWhen.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation3URLV11FormatStyleV22ComponentDisplayOptionV8omitWhen_7matchesAgE0E0O_ShySSGtFZ
+func (lib *Handle) URLFormatStyleComponentDisplayOptionOmitWhen(a *URLFormatStyleComponent, b []string) (*URLFormatStyleComponentDisplayOption, error) {
+	if err := lib.check(); err != nil {
+		var zero *URLFormatStyleComponentDisplayOption
+		return zero, err
+	}
+	if err := a.check(lib); err != nil {
+		var zero *URLFormatStyleComponentDisplayOption
+		return zero, err
+	}
+	e1 := make([]any, 0, len(b))
+	for _, se := range b {
+		e1 = append(e1, se)
+	}
+	h1, err := swifthashed.NewSet(swifthashed.String, e1)
+	if err != nil {
+		var zero *URLFormatStyleComponentDisplayOption
+		return zero, fmt.Errorf("foundation: URLFormatStyleComponentDisplayOptionOmitWhen: parameter 1: %w", err)
+	}
+	defer func() { _ = h1.Close() }()
+	m0, err := planMetadataFoundationURLFormatStyleComponentDisplayOption.Execute(lib.symMetadataFoundationURLFormatStyleComponentDisplayOption, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLFormatStyleComponentDisplayOptionOmitWhen: metadata for Foundation.URL.FormatStyle.ComponentDisplayOption: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a.value.Pointer())))
+	args = append(args, swiftcall.Int(h1.Word()))
+	meta, err := planOwnedMetadataURLFormatStyleComponentDisplayOption.Execute(lib.symOwnedMetadataURLFormatStyleComponentDisplayOption, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleComponentDisplayOptionOmitWhen.Execute(lib.symURLFormatStyleComponentDisplayOptionOmitWhen, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleComponentDisplayOption{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 // URLFormatStyleComponentDisplayOptionOmitIfHTTPFamily reads the static property Foundation.URL.FormatStyle.ComponentDisplayOption.omitIfHTTPFamily.
 //
 // A static member takes no receiver value. Its self register carries
@@ -21426,6 +22224,114 @@ func (lib *Handle) URLFormatStyleHostDisplayOptionNever() (*URLFormatStyleHostDi
 		return nil, err
 	}
 	_, err = planURLFormatStyleHostDisplayOptionNever.Execute(lib.symURLFormatStyleHostDisplayOptionNever, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleHostDisplayOption{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleHostDisplayOptionDisplayWhen calls the static method Foundation.URL.FormatStyle.HostDisplayOption.displayWhen.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11displayWhen_7matchesAgE9ComponentO_ShySSGtFZ
+func (lib *Handle) URLFormatStyleHostDisplayOptionDisplayWhen(a *URLFormatStyleComponent, b []string) (*URLFormatStyleHostDisplayOption, error) {
+	if err := lib.check(); err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, err
+	}
+	if err := a.check(lib); err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, err
+	}
+	e1 := make([]any, 0, len(b))
+	for _, se := range b {
+		e1 = append(e1, se)
+	}
+	h1, err := swifthashed.NewSet(swifthashed.String, e1)
+	if err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, fmt.Errorf("foundation: URLFormatStyleHostDisplayOptionDisplayWhen: parameter 1: %w", err)
+	}
+	defer func() { _ = h1.Close() }()
+	m0, err := planMetadataFoundationURLFormatStyleHostDisplayOption.Execute(lib.symMetadataFoundationURLFormatStyleHostDisplayOption, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLFormatStyleHostDisplayOptionDisplayWhen: metadata for Foundation.URL.FormatStyle.HostDisplayOption: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a.value.Pointer())))
+	args = append(args, swiftcall.Int(h1.Word()))
+	meta, err := planOwnedMetadataURLFormatStyleHostDisplayOption.Execute(lib.symOwnedMetadataURLFormatStyleHostDisplayOption, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleHostDisplayOptionDisplayWhen.Execute(lib.symURLFormatStyleHostDisplayOptionDisplayWhen, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleHostDisplayOption{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleHostDisplayOptionOmitWhen calls the static method Foundation.URL.FormatStyle.HostDisplayOption.omitWhen.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation3URLV11FormatStyleV17HostDisplayOptionV8omitWhen_7matchesAgE9ComponentO_ShySSGtFZ
+func (lib *Handle) URLFormatStyleHostDisplayOptionOmitWhen(a *URLFormatStyleComponent, b []string) (*URLFormatStyleHostDisplayOption, error) {
+	if err := lib.check(); err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, err
+	}
+	if err := a.check(lib); err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, err
+	}
+	e1 := make([]any, 0, len(b))
+	for _, se := range b {
+		e1 = append(e1, se)
+	}
+	h1, err := swifthashed.NewSet(swifthashed.String, e1)
+	if err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, fmt.Errorf("foundation: URLFormatStyleHostDisplayOptionOmitWhen: parameter 1: %w", err)
+	}
+	defer func() { _ = h1.Close() }()
+	m0, err := planMetadataFoundationURLFormatStyleHostDisplayOption.Execute(lib.symMetadataFoundationURLFormatStyleHostDisplayOption, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLFormatStyleHostDisplayOptionOmitWhen: metadata for Foundation.URL.FormatStyle.HostDisplayOption: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 2)
+	args = append(args, swiftcall.Int(uintptr(a.value.Pointer())))
+	args = append(args, swiftcall.Int(h1.Word()))
+	meta, err := planOwnedMetadataURLFormatStyleHostDisplayOption.Execute(lib.symOwnedMetadataURLFormatStyleHostDisplayOption, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleHostDisplayOptionOmitWhen.Execute(lib.symURLFormatStyleHostDisplayOptionOmitWhen, m0.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
@@ -31747,6 +32653,93 @@ func (v *URL) check(lib *Handle) error {
 	return nil
 }
 
+func (lib *Handle) NewURLWithFilePathDirectoryHintRelativeTo(a0 string, a1 *URLDirectoryHint, a2 *URL) (*URL, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLMetadata.Execute(lib.symURLMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 3)
+	swiftString0, err := swiftstring.FromUTF8(a0)
+	if err != nil {
+		return nil, err
+	}
+	consumed0 := false
+	defer func() {
+		if !consumed0 {
+			_ = swiftString0.Release()
+		}
+	}()
+	args = append(args, swiftcall.Arg{Lo: uintptr(swiftString0.CountAndFlags), Hi: swiftString0.Object, Kind: swiftcall.KindInt})
+	if err := a1.check(lib); err != nil {
+		return nil, err
+	}
+	ownedArg1, err := swiftruntime.NewManagedValue(a1.value.Type())
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedArg1.InitializeCopy(a1.value.Pointer()); err != nil {
+		ownedArg1.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a1)
+	consumed1 := false
+	defer func() {
+		if consumed1 {
+			ownedArg1.Discard()
+		} else {
+			_ = ownedArg1.Destroy()
+		}
+	}()
+	args = append(args, swiftcall.Int(uintptr(ownedArg1.Pointer())))
+	optType2, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	var optArg2 *swiftruntime.ManagedValue
+	if a2 == nil {
+		optArg2, err = lib.runtime.NewOptionalNone(optType2)
+	} else {
+		if err := a2.check(lib); err != nil {
+			return nil, err
+		}
+		optArg2, err = lib.runtime.NewOptionalSome(a2.value)
+	}
+	if err != nil {
+		return nil, err
+	}
+	consumed2 := false
+	defer func() {
+		if consumed2 {
+			optArg2.Discard()
+		} else {
+			_ = optArg2.Destroy()
+		}
+	}()
+	defer runtime.KeepAlive(a2)
+	args = append(args, swiftcall.Int(uintptr(optArg2.Pointer())))
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewURLWithFilePathDirectoryHintRelativeTo.Execute(lib.symNewURLWithFilePathDirectoryHintRelativeTo, meta.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	consumed0 = true
+	consumed1 = true
+	consumed2 = true
+	value.SetInitialized()
+	return &URL{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 func (lib *Handle) NewURLWithFileURLWithPath(a0 string) (*URL, error) {
 	if err := lib.check(); err != nil {
 		return nil, err
@@ -32748,6 +33741,50 @@ func (v *URL) PathPercentEncoded(a0 bool) (string, error) {
 		return "", err
 	}
 	return text, nil
+}
+
+// PromisedItemResourceValues reads raw resource keys. The caller owns the result and must Close it.
+// Unknown keys are passed through to Foundation.
+func (v *URL) PromisedItemResourceValues(keys []string) (*URLResourceValues, error) {
+	if err := v.check(nil); err != nil {
+		return nil, err
+	}
+	var out *URLResourceValues
+	err := swiftruntime.WithAutoreleasePool(func() error {
+		set, err := swifthashed.NewURLResourceKeySet(keys)
+		if err != nil {
+			return err
+		}
+		defer set.Close()
+		meta, err := planOwnedMetadataURLResourceValues.Execute(v.lib.symOwnedMetadataURLResourceValues, 0, 0, nil)
+		if err != nil {
+			return err
+		}
+		typ, err := v.lib.runtime.TypeFromPointer(meta.R1)
+		if err != nil {
+			return err
+		}
+		value, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			return err
+		}
+		result, err := planURLPromisedItemResourceValues.Execute(v.lib.symURLPromisedItemResourceValues, uintptr(v.value.Pointer()), uintptr(value.Pointer()), []swiftcall.Arg{swiftcall.Int(set.Word())})
+		runtime.KeepAlive(v)
+		if err != nil {
+			value.Discard()
+			return err
+		}
+		if result.Err != 0 {
+			value.Discard()
+			thrown := swiftruntime.ExtractError(result.Err)
+			v.lib.runtime.ErrorRelease(result.Err)
+			return thrown
+		}
+		value.SetInitialized()
+		out = &URLResourceValues{lib: v.lib, gen: v.lib.gen, value: value}
+		return nil
+	})
+	return out, err
 }
 
 // QueryPercentEncoded calls URL.query(percentEncoded:).
@@ -39220,7 +40257,6 @@ func swiftOptionalArrayString(v []string) string {
 //	(unnamed init): parameter 0 has type "any Swift.Decoder": parameter type existential
 //	(unnamed init): parameter 1 has type "Foundation.Date": parameter type nominal Foundation.Date
 //	(unnamed init): parameter 1 has type "Foundation.Morphology": parameter type nominal Foundation.Morphology
-//	(unnamed init): parameter 1 has type "Foundation.URL.DirectoryHint": type "Foundation.URL.DirectoryHint" has no measured Go lowering
 //	(unnamed init): parameter 2 has type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	(unnamed init): parameter 2 has type "Foundation.URL?": optional of Foundation.URL has no measured tag placement; a spare-bit payload (Bool or a no-payload enum) and a one-word payload (Int, Int64, UInt64 or a one-word frozen struct) are what is measured
 //	(unnamed init): protocol requirement; witness dispatch is unmeasured — the entry point is a witness table slot, not a symbol
@@ -41717,7 +42753,7 @@ func swiftOptionalArrayString(v []string) string {
 //	description: member of extension PredicateExpressions.PredicateEvaluate; no receiver wrapper is built for that type
 //	description: member of extension URL.Template; no receiver wrapper is built for that type
 //	description: member of extension URLRequest; no receiver wrapper is built for that type
-//	description: property accessor is unresolved or unsupported
+//	description: owned value property: the getter did not bind
 //	description: property accessor is unresolved or unsupported
 //	description: property accessor is unresolved or unsupported
 //	description: unsupported-shape: member of extension Foundation.AttributedStringKey; extension target is a protocol; witness and conforming-self dispatch are unmeasured
@@ -41818,8 +42854,6 @@ func swiftOptionalArrayString(v []string) string {
 //	discreteInput: unsupported-shape: member of extension Swift.Duration.UnitsFormatStyle.Attributed; extension target is foreign module
 //	discreteInput: unsupported-shape: member of extension Swift.Duration.UnitsFormatStyle; extension target is foreign module
 //	discreteInput: unsupported-shape: member of extension Swift.Duration.UnitsFormatStyle; extension target is foreign module
-//	displayWhen: parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering
-//	displayWhen: parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering
 //	distance: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	distance: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	distance: emit-into-client: body is emitted into the client; no ABI symbol exists to call
@@ -42631,7 +43665,7 @@ func swiftOptionalArrayString(v []string) string {
 //	hash: unsupported-shape: member of extension Swift.String; nested extension
 //	hash: unsupported-shape: member of extension Swift.StringProtocol; extension target is foreign module
 //	hashValue: emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	hashValue: property accessor is unresolved or unsupported
+//	hashValue: owned value property: the getter did not bind
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
 //	hashValue: property accessor is unresolved or unsupported
@@ -43667,9 +44701,7 @@ func swiftOptionalArrayString(v []string) string {
 //	oldValue: unsupported property type
 //	oman: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	omitPaddingCharacter: unsupported-shape: member of extension Foundation.NSData.Base64EncodingOptions; extension target is missing or ambiguous
-//	omitSpecificSubdomains: parameter 2 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering
-//	omitWhen: parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering
-//	omitWhen: parameter 0 has type "Foundation.URL.FormatStyle.Component": type "Foundation.URL.FormatStyle.Component" has no measured Go lowering
+//	omitSpecificSubdomains: Go name URLFormatStyleHostDisplayOptionOmitSpecificSubdomains is already bound; an overload set needs a naming scheme this does not have
 //	omitted: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.CyclicYear; extension target is missing or ambiguous
 //	omitted: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Day; extension target is missing or ambiguous
 //	omitted: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.DayOfYear; extension target is missing or ambiguous
@@ -43824,7 +44856,6 @@ func swiftOptionalArrayString(v []string) string {
 //	presentationIntent: unsupported property type
 //	prettyPrinted: unsupported-shape: parent type JSONEncoder.OutputFormatting is not client-visible
 //	previousTimeZone: unsupported property type
-//	promisedItemResourceValues: parameter 0 has type "Swift.Set<Foundation.URLResourceKey>": parameter type generic nominal
 //	pronoun: property accessor is unresolved or unsupported
 //	pronounType: unsupported property type
 //	pronouns: unsupported property type
@@ -43885,7 +44916,6 @@ func swiftOptionalArrayString(v []string) string {
 //	rangeView: Go name RangeView is already declared on receiver IndexSet; the method cannot be named without shadowing it
 //	rangeView: generic-runtime: conformance requirement R : Swift.RangeExpression; no witness table is acquired
 //	rawValue: owned value property: a setter on a String or Optional property is unmeasured, and propertyBinding refuses the pair before it could drop the setter
-//	rawValue: property accessor is unresolved or unsupported
 //	rawValue: property accessor is unresolved or unsupported
 //	rawValue: property accessor is unresolved or unsupported
 //	rawValue: property accessor is unresolved or unsupported
