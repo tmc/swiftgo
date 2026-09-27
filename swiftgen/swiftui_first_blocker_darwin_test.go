@@ -62,7 +62,12 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 	// 7473db18 and at HEAD against one live SDK and diffed in both
 	// directions -- one gained, none lost -- and git bisect over the 65
 	// revisions between them names dc5d9e50 as the first that admits it.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 437)
+	// 437 -> 439: SwiftUI.AccessibilitySystemRotor.links(visited:) and
+	// SwiftUI.ButtonBorderShape.roundedRectangle(radius:), static methods
+	// whose Go names a property held; overloadName now names them by their
+	// extra labels. Accepted but unverifiable: neither type has a public
+	// initializer, so no differential case can construct one.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(res.Accepted), len(res.Refused), 439)
 
 	type row struct {
 		reason string
@@ -338,7 +343,6 @@ func TestSwiftUIFirstBlockerCensus(t *testing.T) {
 		// 5615, so nothing landed outside the histogram.
 		"parent not client-visible": 16,
 		"Go identifier spelling":    105,
-		"Go name clash":             2,
 		"function mangling":         1,
 		"static property accessors": 3,
 		"static property metatype":  7,

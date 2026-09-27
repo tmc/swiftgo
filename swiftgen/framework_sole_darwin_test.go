@@ -69,7 +69,12 @@ func TestB3FrameworkSoleCounterfactual(t *testing.T) {
 	// refusal ledger still listed, because acceptOwnedValueProperties
 	// matched one of the two blanket strings. See
 	// docs/specs/receiver-construction-root-causes-2026-09-15.md.
-	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 437)
+	// 437 -> 439: SwiftUI.AccessibilitySystemRotor.links(visited:) and
+	// SwiftUI.ButtonBorderShape.roundedRectangle(radius:), static methods
+	// whose Go names a property held; overloadName now names them by their
+	// extra labels. Accepted but unverifiable: neither type has a public
+	// initializer, so no differential case can construct one.
+	requireAcceptedBaseline(t, len(parsed.Decls), len(base.Accepted), len(base.Refused), 439)
 
 	type familyCount = struct {
 		Population int
