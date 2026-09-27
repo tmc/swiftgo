@@ -2,7 +2,9 @@ package swiftgen
 
 import (
 	"fmt"
+	"sort"
 	"strconv"
+	"strings"
 )
 
 // VerifySamples records declaration-specific inputs for generated
@@ -23,6 +25,10 @@ type BindingSample struct {
 	Source     string     `json:"source"`
 	Rows       [][]int    `json:"rows,omitempty"`
 	StringRows [][]string `json:"string_rows,omitempty"`
+	// MapRows gives rows for a bound function or static method, rather
+	// than a receiver initializer, whose every parameter is a
+	// [String: String]: one map per argument.
+	MapRows [][]map[string]string `json:"map_rows,omitempty"`
 }
 
 // An ExternalPropertyOracle names an accepted receiver property whose result
@@ -108,6 +114,11 @@ func (g *Generator) validateVerifySamples(receivers []ReceiverBinding, bound []B
 		seen[sample.Identity] = true
 		if sample.Source == "" {
 			return fmt.Errorf("verify samples for %q have no source", sample.Identity)
+		}
+		if len(sample.MapRows) > 0 {
+			// attachMapSamples has matched these to a binding and
+			// checked their shape.
+			continue
 		}
 		receiver, ok := receiverByInit[sample.Identity]
 		if !ok {
@@ -209,6 +220,89 @@ func (g *Generator) validateVerifySamples(receivers []ReceiverBinding, bound []B
 		}
 	}
 	return nil
+}
+
+// attachMapSamples hands each map_rows sample to the binding it names, so the
+// differential compares it on those rows instead of the generic ones. A sample
+// that names no accepted binding, or a binding with a parameter that is not a
+// [String: String], is an error: a row that silently falls back to the generic
+// schedule reads as a comparison that was made.
+func (g *Generator) attachMapSamples(res *Result) error {
+	if g.VerifySamples == nil {
+		return nil
+	}
+	bySymbol := make(map[string]int, len(res.Bound))
+	for i, b := range res.Bound {
+		bySymbol[b.Symbol] = i
+	}
+	identity := make(map[string][]string, len(res.Accepted))
+	for _, a := range res.Accepted {
+		identity[a.Identity] = a.Symbols
+	}
+	for _, sample := range g.VerifySamples.Bindings {
+		if len(sample.MapRows) == 0 {
+			continue
+		}
+		if len(sample.Rows) > 0 || len(sample.StringRows) > 0 {
+			return fmt.Errorf("verify samples for %q mix map_rows with other rows", sample.Identity)
+		}
+		symbols, ok := identity[sample.Identity]
+		if !ok || len(symbols) != 1 {
+			return fmt.Errorf("verify samples for %q match no accepted binding", sample.Identity)
+		}
+		i, ok := bySymbol[symbols[0]]
+		if !ok {
+			return fmt.Errorf("verify samples for %q match no accepted binding", sample.Identity)
+		}
+		b := &res.Bound[i]
+		for j, s := range b.ParamShapes {
+			if s.kind != shapeDictionary || s.goType != "map[string]string" {
+				return fmt.Errorf("verify samples for %q argument %d have Go type %s, want map[string]string", sample.Identity, j, b.Params[j])
+			}
+		}
+		seen := make(map[string]bool, len(sample.MapRows))
+		for r, row := range sample.MapRows {
+			if len(row) != len(b.ParamShapes) {
+				return fmt.Errorf("verify samples for %q row %d have %d arguments, want %d", sample.Identity, r, len(row), len(b.ParamShapes))
+			}
+			key := fmt.Sprint(row)
+			if seen[key] {
+				return fmt.Errorf("verify samples for %q repeat row %s", sample.Identity, key)
+			}
+			seen[key] = true
+		}
+		b.mapRows = sample.MapRows
+	}
+	return nil
+}
+
+// mapSampleArgs renders row of a binding's map_rows sample the way sampleArgs
+// renders a generic row. Keys are written in sorted order so the generated
+// source does not depend on map iteration.
+func mapSampleArgs(bind Binding, row int) (swift, goCall string) {
+	var sw, gc []string
+	for i, m := range bind.mapRows[row%len(bind.mapRows)] {
+		keys := make([]string, 0, len(m))
+		for k := range m {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		var se, ge []string
+		for _, k := range keys {
+			se = append(se, swiftStringLiteral(k)+": "+swiftStringLiteral(m[k]))
+			ge = append(ge, strconv.Quote(k)+": "+strconv.Quote(m[k]))
+		}
+		lit := "[:]"
+		if len(se) > 0 {
+			lit = "[" + strings.Join(se, ", ") + "]"
+		}
+		gc = append(gc, "map[string]string{"+strings.Join(ge, ", ")+"}")
+		if label := bind.Labels[i]; label != "" {
+			lit = label + ": " + lit
+		}
+		sw = append(sw, lit)
+	}
+	return strings.Join(sw, ", "), strings.Join(gc, ", ")
 }
 
 // deinitObservers returns the recorded class-to-counter pairings, if any.

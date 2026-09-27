@@ -471,6 +471,9 @@ type Binding struct {
 	// Labels are the Swift argument labels, parallel to Params. An empty
 	// string is the wildcard label.
 	Labels []string
+	// mapRows are the differential's argument rows from a map_rows verify
+	// sample, replacing the generic schedule. See attachMapSamples.
+	mapRows [][]map[string]string
 	// InOut marks the parameters the callee writes through, parallel to
 	// Params. An inout parameter's Go type is a pointer to the pointee's Go
 	// type, and the generated binding copies the value into pinned storage,

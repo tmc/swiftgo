@@ -101,12 +101,19 @@ func (g *Generator) Generate() (*Result, error) {
 	// identifier(fromComponents:) method; both would be verified by one
 	// helper name, and the second is refused as the clash it is.
 	memberNames := make(map[string]bool)
+	// holderLabels records, for a name a static method may clash with,
+	// the argument labels of whatever holds it: none for a property or a
+	// static getter, the declaration's own for a static method. A name
+	// with no entry has a holder whose labels were not recorded, and a
+	// clash with it is refused as before. See overloadName.
+	holderLabels := make(map[string][]string)
 	for _, receiver := range receivers {
 		for _, m := range receiver.Methods {
 			memberNames[receiver.GoName+m.GoName] = true
 		}
 		for _, p := range receiver.Properties {
 			memberNames[receiver.GoName+p.GoName] = true
+			holderLabels[receiver.GoName+p.GoName] = nil
 		}
 		for _, s := range receiver.Subscripts {
 			memberNames[receiver.GoName+s.GoName] = true
@@ -124,6 +131,7 @@ func (g *Generator) Generate() (*Result, error) {
 		}
 		if nominal, _, _, why := g.staticGetterReceiver(d); why == "" {
 			memberNames[receiverGoName(nominal)+exportedName(d.Name)] = true
+			holderLabels[receiverGoName(nominal)+exportedName(d.Name)] = nil
 		}
 	}
 	if g.Selection == nil {
@@ -237,12 +245,22 @@ func (g *Generator) Generate() (*Result, error) {
 			case why != "":
 				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d), Name: declName(d), Reason: why})
 			case seen[b.GoName] || memberNames[b.GoName]:
-				res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
-					Name:   declName(d),
-					Reason: "Go name " + b.GoName + " is already bound; an overload set needs a naming scheme this does not have",
-				})
+				name, ok := overloadName(b.GoName, b.Labels, holderLabels)
+				if !ok || seen[name] || memberNames[name] {
+					res.Refused = append(res.Refused, Refusal{Index: i, Identity: declIdentity(d),
+						Name:   declName(d),
+						Reason: "Go name " + b.GoName + " is already bound; an overload set needs a naming scheme this does not have",
+					})
+					break
+				}
+				b.GoName = name
+				seen[b.GoName] = true
+				holderLabels[b.GoName] = b.Labels
+				res.Bound = append(res.Bound, b)
+				res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, b.Symbol))
 			default:
 				seen[b.GoName] = true
+				holderLabels[b.GoName] = b.Labels
 				res.Bound = append(res.Bound, b)
 				res.Accepted = append(res.Accepted, acceptedDeclaration(i, d, b.Symbol))
 			}
@@ -329,6 +347,9 @@ func (g *Generator) Generate() (*Result, error) {
 			return nil, fmt.Errorf("generate %s: failable initializer identity %q names no initializer of this interface",
 				g.Module, id)
 		}
+	}
+	if err := g.attachMapSamples(res); err != nil {
+		return nil, err
 	}
 	for _, b := range res.Bound {
 		if b.GoName == "" || b.Symbol == "" {
@@ -764,4 +785,41 @@ func (g *Generator) nameDerivedPropertyRefusals(res *Result, receivers []Receive
 		}
 		r.Reason = why
 	}
+}
+
+// overloadName names a static method whose Go name is already held by
+// another member of its overload set. The holder keeps its name exactly;
+// the newcomer takes the holder's name with the Go-cased argument labels
+// it has and the holder lacks appended, in declaration order, so
+// omitSpecificSubdomains(_:includeMultiLevelSubdomains:when:matches:)
+// beside omitSpecificSubdomains(_:includeMultiLevelSubdomains:) is
+// OmitSpecificSubdomainsWhenMatches. Which overload holds the plain name
+// is whichever was bound first; nothing else about the order matters.
+// A wildcard label names nothing and is not appended. ok is false when
+// the holder's labels were not recorded or no label is left to append;
+// the caller also refuses when the appended name is itself taken.
+func overloadName(held string, labels []string, holderLabels map[string][]string) (string, bool) {
+	holder, ok := holderLabels[held]
+	if !ok {
+		return "", false
+	}
+	has := make(map[string]int)
+	for _, l := range holder {
+		has[l]++
+	}
+	suffix := ""
+	for _, l := range labels {
+		if has[l] > 0 {
+			has[l]--
+			continue
+		}
+		if l == "" {
+			continue
+		}
+		suffix += exportedName(l)
+	}
+	if suffix == "" {
+		return "", false
+	}
+	return held + suffix, true
 }

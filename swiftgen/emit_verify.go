@@ -351,6 +351,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 			// verify-sample table may carry fewer than sampleRows.
 			rows = min(rows, g.receiverSampleRows(*bind.equalityReceiver))
 		}
+		if bind.mapRows != nil {
+			rows = len(bind.mapRows)
+		}
 		for row := 0; row < rows; row++ {
 			if len(bind.Substitution) > 0 {
 				swiftCall, goCall := substitutedCase(bind, row)

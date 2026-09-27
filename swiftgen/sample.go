@@ -169,6 +169,9 @@ func sampleArgsAbsent(bind Binding, row int) bool {
 // sampleArgs renders one argument row twice: as Swift spells the call, with
 // argument labels, and as Go spells it, without them.
 func sampleArgs(bind Binding, row int) (swift, goCall string) {
+	if bind.mapRows != nil {
+		return mapSampleArgs(bind, row)
+	}
 	if isHomeDirectoryForUser(bind) {
 		user := "root"
 		if sampleArgsAbsent(bind, row) {

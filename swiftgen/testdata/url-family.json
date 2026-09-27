@@ -1,11 +1,11 @@
 {
 	"sdk": "26.5",
 	"total": 220,
-	"accepted": 118,
-	"refused": 102,
+	"accepted": 119,
+	"refused": 101,
 	"boilerplate": 57,
 	"real_api": 163,
-	"real_api_accepted": 100,
+	"real_api_accepted": 101,
 	"boilerplate_by_entry": {
 		"==": 10,
 		"customPlaygroundQuickLook": 1,
@@ -35,6 +35,7 @@
 		"Foundation.URL.FormatStyle.HostDisplayOption.never.getter",
 		"Foundation.URL.FormatStyle.HostDisplayOption.omitIfHTTPFamily.getter",
 		"Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set<Swift.String>#false:includeMultiLevelSubdomains=Swift.Bool#false->Foundation.URL.FormatStyle.HostDisplayOption",
+		"Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set<Swift.String>#false:includeMultiLevelSubdomains=Swift.Bool#false:when=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set<Swift.String>#false->Foundation.URL.FormatStyle.HostDisplayOption",
 		"Foundation.URL.FormatStyle.HostDisplayOption.omitWhen:=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set<Swift.String>#false->Foundation.URL.FormatStyle.HostDisplayOption",
 		"Foundation.URL.FormatStyle.hash:into=Swift.Hasher#true",
 		"Foundation.URL.FormatStyle.hashValue.getter",

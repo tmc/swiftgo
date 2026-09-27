@@ -253,7 +253,11 @@ func TestInitializerCensus(t *testing.T) {
 			// was in this population, so it leaves it: 168 -> 167 and
 			// "name is not spellable as a Go identifier" 124 -> 123. No
 			// other blocker moved.
-			total: 6736, accepted: 803, refused: 5933, population: 167,
+			// 803/5933 -> 805/5931: overload naming (overloadName) binds
+			// URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains
+			// (_:includeMultiLevelSubdomains:when:matches:) and
+			// Locale.identifier(fromComponents:), both static methods.
+			total: 6736, accepted: 805, refused: 5931, population: 167,
 			blockers: map[string]int{
 				"frozen receiver":         3,
 				"generic receiver parent": 15,
@@ -311,7 +315,12 @@ func TestInitializerCensus(t *testing.T) {
 			// still listed. Same accounting fix as Foundation above.
 			// "receiver method is ambiguous or unsupported" 158 -> "name is
 			// not spellable as a Go identifier" 158: the same relabel.
-			total: 6052, accepted: 437, refused: 5615, population: 232,
+			// 437/5615 -> 439/5613: AccessibilitySystemRotor.links(visited:)
+			// and ButtonBorderShape.roundedRectangle(radius:) are accepted
+			// by the overload-naming rule but have no differential case:
+			// neither type has a public initializer, the same as the
+			// property overloads that hold their names.
+			total: 6052, accepted: 439, refused: 5613, population: 232,
 			blockers: map[string]int{
 				"frozen receiver":         13,
 				"generic receiver parent": 18,
