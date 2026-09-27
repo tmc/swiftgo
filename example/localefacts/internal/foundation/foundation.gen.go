@@ -458,6 +458,7 @@ type Handle struct {
 	symLocaleAutoupdatingCurrent                                                                                                    uintptr
 	symLocaleCurrent                                                                                                                uintptr
 	symLocalePreferredLanguages                                                                                                     uintptr
+	symLocaleIdentifierFromComponents                                                                                               uintptr
 	symLocaleCanonicalIdentifier                                                                                                    uintptr
 	symLocaleCanonicalLanguageIdentifier                                                                                            uintptr
 	symLocaleLanguageCodeUnidentified                                                                                               uintptr
@@ -571,6 +572,7 @@ type Handle struct {
 	symURLFormatStyleHostDisplayOptionOmitWhen                                                                                      uintptr
 	symURLFormatStyleHostDisplayOptionOmitIfHTTPFamily                                                                              uintptr
 	symURLFormatStyleHostDisplayOptionOmitSpecificSubdomains                                                                        uintptr
+	symURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches                                                             uintptr
 	symAffineTransformIdentity                                                                                                      uintptr
 	symErrorUserInfoKeyUnderlyingErrorKey                                                                                           uintptr
 	symErrorUserInfoKeyLocalizedDescriptionKey                                                                                      uintptr
@@ -1560,6 +1562,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation6LocaleV19autoupdatingCurrentACvgZ", &lib.symLocaleAutoupdatingCurrent},
 		{"$s10Foundation6LocaleV7currentACvgZ", &lib.symLocaleCurrent},
 		{"$s10Foundation6LocaleV18preferredLanguagesSaySSGvgZ", &lib.symLocalePreferredLanguages},
+		{"$s10Foundation6LocaleV10identifier14fromComponentsSSSDyS2SG_tFZ", &lib.symLocaleIdentifierFromComponents},
 		{"$s10Foundation6LocaleV19canonicalIdentifier4fromS2S_tFZ", &lib.symLocaleCanonicalIdentifier},
 		{"$s10Foundation6LocaleV27canonicalLanguageIdentifier4fromS2S_tFZ", &lib.symLocaleCanonicalLanguageIdentifier},
 		{"$s10Foundation6LocaleV12LanguageCodeV12unidentifiedAEvgZ", &lib.symLocaleLanguageCodeUnidentified},
@@ -1673,6 +1676,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV8omitWhen_7matchesAgE9ComponentO_ShySSGtFZ", &lib.symURLFormatStyleHostDisplayOptionOmitWhen},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV16omitIfHTTPFamilyAGvgZ", &lib.symURLFormatStyleHostDisplayOptionOmitIfHTTPFamily},
 		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ0AGShySSG_SbtFZ", &lib.symURLFormatStyleHostDisplayOptionOmitSpecificSubdomains},
+		{"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ04when7matchesAGShySSG_SbAE9ComponentOALtFZ", &lib.symURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches},
 		{"$s10Foundation15AffineTransformV8identityACvgZ", &lib.symAffineTransformIdentity},
 		{"$s10Foundation16ErrorUserInfoKeyV010underlyingbE0ACvgZ", &lib.symErrorUserInfoKeyUnderlyingErrorKey},
 		{"$s10Foundation16ErrorUserInfoKeyV020localizedDescriptionE0ACvgZ", &lib.symErrorUserInfoKeyLocalizedDescriptionKey},
@@ -4132,6 +4136,15 @@ var planLocalePreferredLanguages = swiftcall.Plan{
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
 }
 
+var planLocaleIdentifierFromComponents = swiftcall.Plan{
+	Symbol: "$s10Foundation6LocaleV10identifier14fromComponentsSSSDyS2SG_tFZ",
+	Self:   swiftcall.SelfMetatype,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+}
+
 var planLocaleCanonicalIdentifier = swiftcall.Plan{
 	Symbol: "$s10Foundation6LocaleV19canonicalIdentifier4fromS2S_tFZ",
 	Self:   swiftcall.SelfMetatype,
@@ -4956,6 +4969,19 @@ var planURLFormatStyleHostDisplayOptionOmitSpecificSubdomains = swiftcall.Plan{
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ04when7matchesAGShySSG_SbAE9ComponentOALtFZ",
+	Self:           swiftcall.SelfMetatype,
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -18047,6 +18073,51 @@ func (lib *Handle) LocalePreferredLanguages() ([]string, error) {
 	return out, nil
 }
 
+// LocaleIdentifierFromComponents calls the static method Foundation.Locale.identifier.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation6LocaleV10identifier14fromComponentsSSSDyS2SG_tFZ
+func (lib *Handle) LocaleIdentifierFromComponents(a map[string]string) (string, error) {
+	if err := lib.check(); err != nil {
+		var zero string
+		return zero, err
+	}
+	k0 := make([]any, 0, len(a))
+	v0 := make([]any, 0, len(a))
+	for mk, mv := range a {
+		k0 = append(k0, mk)
+		v0 = append(v0, mv)
+	}
+	h0, err := swifthashed.NewDictionary(swifthashed.String, swifthashed.String, k0, v0)
+	if err != nil {
+		var zero string
+		return zero, fmt.Errorf("foundation: LocaleIdentifierFromComponents: parameter 0: %w", err)
+	}
+	defer func() { _ = h0.Close() }()
+	m0, err := planMetadataFoundationLocale.Execute(lib.symMetadataFoundationLocale, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIdentifierFromComponents: metadata for Foundation.Locale: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 1)
+	args = append(args, swiftcall.Int(h0.Word()))
+	result, err := planLocaleIdentifierFromComponents.Execute(lib.symLocaleIdentifierFromComponents, m0.R1, 0, args)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: LocaleIdentifierFromComponents: %v", err))
+	}
+	ret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}
+	text, err := ret.GoString()
+	if err != nil {
+		return "", fmt.Errorf("foundation: LocaleIdentifierFromComponents: result: %w", err)
+	}
+	if err := ret.Release(); err != nil {
+		return "", fmt.Errorf("foundation: LocaleIdentifierFromComponents: release result: %w", err)
+	}
+	return text, nil
+}
+
 // LocaleCanonicalIdentifier calls the static method Foundation.Locale.canonicalIdentifier.
 //
 // A static method of a struct or an enum takes no receiver value and,
@@ -22424,6 +22495,76 @@ func (lib *Handle) URLFormatStyleHostDisplayOptionOmitSpecificSubdomains(a []str
 		return nil, err
 	}
 	_, err = planURLFormatStyleHostDisplayOptionOmitSpecificSubdomains.Execute(lib.symURLFormatStyleHostDisplayOptionOmitSpecificSubdomains, m0.R1, uintptr(value.Pointer()), args)
+	if err != nil {
+		value.Discard()
+		return nil, err
+	}
+	value.SetInitialized()
+	return &URLFormatStyleHostDisplayOption{lib: lib, gen: lib.gen, value: value}, nil
+}
+
+// URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches calls the static method Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains.
+//
+// A static method of a struct or an enum takes no receiver value and,
+// measured, no self register: its metatype is thin. The type's metadata
+// is placed in the register anyway, the way a static property's is.
+//
+// Symbol: $s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ04when7matchesAGShySSG_SbAE9ComponentOALtFZ
+func (lib *Handle) URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches(a []string, b bool, c *URLFormatStyleComponent, d []string) (*URLFormatStyleHostDisplayOption, error) {
+	if err := lib.check(); err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, err
+	}
+	if err := c.check(lib); err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, err
+	}
+	e0 := make([]any, 0, len(a))
+	for _, se := range a {
+		e0 = append(e0, se)
+	}
+	h0, err := swifthashed.NewSet(swifthashed.String, e0)
+	if err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, fmt.Errorf("foundation: URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches: parameter 0: %w", err)
+	}
+	defer func() { _ = h0.Close() }()
+	e3 := make([]any, 0, len(d))
+	for _, se := range d {
+		e3 = append(e3, se)
+	}
+	h3, err := swifthashed.NewSet(swifthashed.String, e3)
+	if err != nil {
+		var zero *URLFormatStyleHostDisplayOption
+		return zero, fmt.Errorf("foundation: URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches: parameter 3: %w", err)
+	}
+	defer func() { _ = h3.Close() }()
+	m0, err := planMetadataFoundationURLFormatStyleHostDisplayOption.Execute(lib.symMetadataFoundationURLFormatStyleHostDisplayOption, 0, 0, nil)
+	if err != nil {
+		panic(fmt.Sprintf("foundation: URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches: metadata for Foundation.URL.FormatStyle.HostDisplayOption: %v", err))
+	}
+	args := make([]swiftcall.Arg, 0, 4)
+	args = append(args, swiftcall.Int(h0.Word()))
+	if b {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	args = append(args, swiftcall.Int(uintptr(c.value.Pointer())))
+	args = append(args, swiftcall.Int(h3.Word()))
+	meta, err := planOwnedMetadataURLFormatStyleHostDisplayOption.Execute(lib.symOwnedMetadataURLFormatStyleHostDisplayOption, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches.Execute(lib.symURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches, m0.R1, uintptr(value.Pointer()), args)
 	if err != nil {
 		value.Discard()
 		return nil, err
@@ -43855,7 +43996,6 @@ func swiftOptionalArrayString(v []string) string {
 //	iceland: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	icelandic: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	identifier: Go name Identifier is already declared on receiver Locale; the method cannot be named without shadowing it
-//	identifier: Go name LocaleIdentifier is already bound; an overload set needs a naming scheme this does not have
 //	identifier: parameter 0 has type "Foundation.Locale.IdentifierType": type "Foundation.Locale.IdentifierType" has no measured Go lowering
 //	identifier: property accessor is unresolved or unsupported
 //	identifier: property accessor is unresolved or unsupported
@@ -44701,7 +44841,6 @@ func swiftOptionalArrayString(v []string) string {
 //	oldValue: unsupported property type
 //	oman: emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	omitPaddingCharacter: unsupported-shape: member of extension Foundation.NSData.Base64EncodingOptions; extension target is missing or ambiguous
-//	omitSpecificSubdomains: Go name URLFormatStyleHostDisplayOptionOmitSpecificSubdomains is already bound; an overload set needs a naming scheme this does not have
 //	omitted: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.CyclicYear; extension target is missing or ambiguous
 //	omitted: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.Day; extension target is missing or ambiguous
 //	omitted: unsupported-shape: member of extension Foundation.Date.FormatStyle.Symbol.DayOfYear; extension target is missing or ambiguous

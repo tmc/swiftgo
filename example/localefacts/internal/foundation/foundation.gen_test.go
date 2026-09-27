@@ -30326,6 +30326,25 @@ func TestDifferential(t *testing.T) {
 			Go:    func() string { return swiftVerifyLocalePreferredLanguages() },
 		},
 		{
+			Name:  "identifier/0",
+			Swift: "Foundation.Locale.identifier(fromComponents: [:])",
+			Go:    func() string { return swiftVerifyLocaleIdentifierFromComponents(map[string]string{}) },
+		},
+		{
+			Name:  "identifier/1",
+			Swift: "Foundation.Locale.identifier(fromComponents: [\"kCFLocaleCountryCodeKey\": \"US\", \"kCFLocaleLanguageCodeKey\": \"en\"])",
+			Go: func() string {
+				return swiftVerifyLocaleIdentifierFromComponents(map[string]string{"kCFLocaleCountryCodeKey": "US", "kCFLocaleLanguageCodeKey": "en"})
+			},
+		},
+		{
+			Name:  "identifier/2",
+			Swift: "Foundation.Locale.identifier(fromComponents: [\"kCFLocaleCountryCodeKey\": \"CH\", \"kCFLocaleLanguageCodeKey\": \"de\", \"kCFLocaleScriptCodeKey\": \"Latn\"])",
+			Go: func() string {
+				return swiftVerifyLocaleIdentifierFromComponents(map[string]string{"kCFLocaleCountryCodeKey": "CH", "kCFLocaleLanguageCodeKey": "de", "kCFLocaleScriptCodeKey": "Latn"})
+			},
+		},
+		{
 			Name:  "canonicalIdentifier/0",
 			Swift: "Foundation.Locale.canonicalIdentifier(from: \"\")",
 			Go:    func() string { return swiftVerifyLocaleCanonicalIdentifier("") },
@@ -31477,6 +31496,60 @@ func TestDifferential(t *testing.T) {
 		}},
 		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-2\", \"k0-0\"], includeMultiLevelSubdomains: true).description", Go: func() string {
 			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsDescription([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([], includeMultiLevelSubdomains: false, when: Foundation.URL.FormatStyle.Component.password, matches: []).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesDescription([]string{}, false, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPassword()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-0\"], includeMultiLevelSubdomains: true, when: Foundation.URL.FormatStyle.Component.path, matches: [\"k3-0\", \"k3-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesDescription([]string{"k0-0", "k0-0"}, true, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false, when: Foundation.URL.FormatStyle.Component.scheme, matches: [\"k3-0\", \"k3-1\", \"k3-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesDescription([]string{"k0-0", "k0-1", "k0-0"}, false, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"a key 0-2 comfortably past the inline limit\", \"k0-0\"], includeMultiLevelSubdomains: true, when: Foundation.URL.FormatStyle.Component.host, matches: [\"k3-0\", \"k3-1\", \"a key 3-2 comfortably past the inline limit\", \"k3-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesDescription([]string{"k0-0", "k0-1", "a key 0-2 comfortably past the inline limit", "k0-0"}, true, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "a key 3-2 comfortably past the inline limit", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false, when: Foundation.URL.FormatStyle.Component.query, matches: [\"k3-0\", \"k3-1\", \"k3-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesDescription([]string{"k0-0", "k0-1", "k0-0"}, false, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.description", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-2\", \"k0-0\"], includeMultiLevelSubdomains: true, when: Foundation.URL.FormatStyle.Component.user, matches: [\"k3-0\", \"k3-1\", \"k3-2\", \"k3-0\"]).description", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesDescription([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "k3-2", "k3-0"})
 		}},
 		{Name: "identity.description", Swift: "Foundation.AffineTransform.identity.description", Go: func() string { return swiftVerifyAffineTransformIdentityDescription() }},
 		{Name: "identity.debugDescription", Swift: "Foundation.AffineTransform.identity.debugDescription", Go: func() string { return swiftVerifyAffineTransformIdentityDebugDescription() }},
@@ -85605,6 +85678,60 @@ func TestHashIntoDifferential(t *testing.T) {
 		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-2\", \"k0-0\"], includeMultiLevelSubdomains: true).hashValue", Go: func() string {
 			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashValue([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
 		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([], includeMultiLevelSubdomains: false, when: Foundation.URL.FormatStyle.Component.password, matches: []).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashValue([]string{}, false, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPassword()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{})
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-0\"], includeMultiLevelSubdomains: true, when: Foundation.URL.FormatStyle.Component.path, matches: [\"k3-0\", \"k3-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashValue([]string{"k0-0", "k0-0"}, true, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentPath()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false, when: Foundation.URL.FormatStyle.Component.scheme, matches: [\"k3-0\", \"k3-1\", \"k3-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashValue([]string{"k0-0", "k0-1", "k0-0"}, false, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentScheme()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"a key 0-2 comfortably past the inline limit\", \"k0-0\"], includeMultiLevelSubdomains: true, when: Foundation.URL.FormatStyle.Component.host, matches: [\"k3-0\", \"k3-1\", \"a key 3-2 comfortably past the inline limit\", \"k3-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashValue([]string{"k0-0", "k0-1", "a key 0-2 comfortably past the inline limit", "k0-0"}, true, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentHost()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "a key 3-2 comfortably past the inline limit", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-0\"], includeMultiLevelSubdomains: false, when: Foundation.URL.FormatStyle.Component.query, matches: [\"k3-0\", \"k3-1\", \"k3-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashValue([]string{"k0-0", "k0-1", "k0-0"}, false, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentQuery()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "k3-0"})
+		}},
+		{Name: "omitSpecificSubdomains.hashValue", Swift: "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains([\"k0-0\", \"k0-1\", \"k0-2\", \"k0-0\"], includeMultiLevelSubdomains: true, when: Foundation.URL.FormatStyle.Component.user, matches: [\"k3-0\", \"k3-1\", \"k3-2\", \"k3-0\"]).hashValue", Go: func() string {
+			return swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashValue([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "k3-2", "k3-0"})
+		}},
 		{Name: "identity.hashValue", Swift: "Foundation.AffineTransform.identity.hashValue", Go: func() string { return swiftVerifyAffineTransformIdentityHashValue() }},
 		{Name: "year.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.year.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldYearHashValue() }},
 		{Name: "month.hashValue", Swift: "Foundation.Date.ComponentsFormatStyle.Field.month.hashValue", Go: func() string { return swiftVerifyDateComponentsFormatStyleFieldMonthHashValue() }},
@@ -92312,6 +92439,14 @@ func swiftVerifyLocalePreferredLanguages() string {
 		panic(err)
 	}
 	return swiftArrayString(got)
+}
+
+func swiftVerifyLocaleIdentifierFromComponents(a0 map[string]string) string {
+	got, err := lib.LocaleIdentifierFromComponents(a0)
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
 }
 
 func swiftVerifyLocaleCanonicalIdentifier(a0 string) string {
@@ -99504,6 +99639,62 @@ func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashed(a0 [
 	return "ok"
 }
 
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesDescription(a0 []string, a1 bool, a2 *URLFormatStyleComponent, a3 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches(a0, a1, a2, a3)
+	if err != nil {
+		panic(err)
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashValue(a0 []string, a1 bool, a2 *URLFormatStyleComponent, a3 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches(a0, a1, a2, a3)
+	if err != nil {
+		panic(err)
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashed(a0 []string, a1 bool, a2 *URLFormatStyleComponent, a3 []string) string {
+	v, err := lib.URLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatches(a0, a1, a2, a3)
+	if err != nil {
+		panic(err)
+	}
+	if a2 != nil {
+		if err := a2.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok"
+}
+
 func swiftVerifyAffineTransformIdentityDescription() string {
 	v, err := lib.AffineTransformIdentity()
 	if err != nil {
@@ -101156,6 +101347,7 @@ func TestStringOwnershipBalance(t *testing.T) {
 			_ = swiftVerifyAttributeScopesFoundationAttributesLocalizedStringArgumentAttributesLocalizedURLArgumentAttributeName()
 			_ = swiftVerifyCocoaErrorErrorDomain()
 			_ = swiftVerifyPOSIXErrorErrorDomain()
+			_ = swiftVerifyLocaleIdentifierFromComponents(map[string]string{"kCFLocaleCountryCodeKey": "CH", "kCFLocaleLanguageCodeKey": "de", "kCFLocaleScriptCodeKey": "Latn"})
 			_ = swiftVerifyLocaleCanonicalIdentifier("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
 			_ = swiftVerifyLocaleCanonicalLanguageIdentifier("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
 			_ = swiftVerifyLocaleWindowsLocaleCode("héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-héllo-😀-0")
@@ -101214,6 +101406,7 @@ func TestHashedOwnershipBalance(t *testing.T) {
 	}
 	swiftgen.Balance(t, 5000, func(n int) {
 		for i := 0; i < n; i++ {
+			_ = swiftVerifyLocaleIdentifierFromComponents(map[string]string{"kCFLocaleCountryCodeKey": "CH", "kCFLocaleLanguageCodeKey": "de", "kCFLocaleScriptCodeKey": "Latn"})
 			_ = swiftVerifyURLFormatStyleComponentDisplayOptionDisplayWhenHashed(func() *URLFormatStyleComponent {
 				v, err := lib.URLFormatStyleComponentFragment()
 				if err != nil {
@@ -101243,6 +101436,13 @@ func TestHashedOwnershipBalance(t *testing.T) {
 				return v
 			}(), []string{"k1-0", "k1-1", "k1-2", "k1-0"})
 			_ = swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsHashed([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true)
+			_ = swiftVerifyURLFormatStyleHostDisplayOptionOmitSpecificSubdomainsWhenMatchesHashed([]string{"k0-0", "k0-1", "k0-2", "k0-0"}, true, func() *URLFormatStyleComponent {
+				v, err := lib.URLFormatStyleComponentUser()
+				if err != nil {
+					panic(err)
+				}
+				return v
+			}(), []string{"k3-0", "k3-1", "k3-2", "k3-0"})
 		}
 	}, func(n int) {
 		// The control: build the same storage and never close it.

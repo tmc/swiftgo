@@ -11,6 +11,15 @@
         ["/relative/reference"],
         ["foo://jane:pw@example.com:8042/over/there?name=ferret#nose"]
       ]
+    },
+    {
+      "identity": "Foundation.Locale.identifier:fromComponents=[Swift.String : Swift.String]#false->Swift.String",
+      "source": "NSLocale.Key raw values: languageCode, scriptCode and countryCode are kCFLocaleLanguageCodeKey, kCFLocaleScriptCodeKey and kCFLocaleCountryCodeKey. Measured with swiftc on macOS 26, the last two rows answer en_US and de_Latn_CH. The generic schedule's keys name no locale component, so every row answered the empty string [:] does, and could not tell a binding that dropped the map from one that passed it.",
+      "map_rows": [
+        [{}],
+        [{"kCFLocaleLanguageCodeKey": "en", "kCFLocaleCountryCodeKey": "US"}],
+        [{"kCFLocaleLanguageCodeKey": "de", "kCFLocaleScriptCodeKey": "Latn", "kCFLocaleCountryCodeKey": "CH"}]
+      ]
     }
   ]
 }

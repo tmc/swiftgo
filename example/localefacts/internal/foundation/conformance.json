@@ -1592,6 +1592,13 @@
       ]
     },
     {
+      "index": 2359,
+      "identity": "Foundation.Locale.identifier:fromComponents=[Swift.String : Swift.String]#false-\u003eSwift.String",
+      "symbols": [
+        "$s10Foundation6LocaleV10identifier14fromComponentsSSSDyS2SG_tFZ"
+      ]
+    },
+    {
       "index": 2360,
       "identity": "Foundation.Locale.canonicalIdentifier:from=Swift.String#false-\u003eSwift.String",
       "symbols": [
@@ -4691,6 +4698,13 @@
       "identity": "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set\u003cSwift.String\u003e#false:includeMultiLevelSubdomains=Swift.Bool#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
       "symbols": [
         "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ0AGShySSG_SbtFZ"
+      ]
+    },
+    {
+      "index": 5567,
+      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set\u003cSwift.String\u003e#false:includeMultiLevelSubdomains=Swift.Bool#false:when=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
+      "symbols": [
+        "$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ04when7matchesAGShySSG_SbAE9ComponentOALtFZ"
       ]
     },
     {
@@ -25887,17 +25901,6 @@
       "receiver_reasons": [
         "unmeasured: array of the nominal Foundation.Locale: its element stride is not part of its ABI result",
         "receiver parent has inheritance or conformance"
-      ]
-    },
-    {
-      "index": 2359,
-      "identity": "Foundation.Locale.identifier:fromComponents=[Swift.String : Swift.String]#false-\u003eSwift.String",
-      "name": "identifier",
-      "reason": "Go name LocaleIdentifier is already bound; an overload set needs a naming scheme this does not have",
-      "receiver_reasons": [
-        "Go name LocaleIdentifier is already bound; an overload set needs a naming scheme this does not have",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {
@@ -51537,17 +51540,6 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 5567,
-      "identity": "Foundation.URL.FormatStyle.HostDisplayOption.omitSpecificSubdomains:=Swift.Set\u003cSwift.String\u003e#false:includeMultiLevelSubdomains=Swift.Bool#false:when=Foundation.URL.FormatStyle.Component#false:matches=Swift.Set\u003cSwift.String\u003e#false-\u003eFoundation.URL.FormatStyle.HostDisplayOption",
-      "name": "omitSpecificSubdomains",
-      "reason": "Go name URLFormatStyleHostDisplayOptionOmitSpecificSubdomains is already bound; an overload set needs a naming scheme this does not have",
-      "receiver_reasons": [
-        "Go name URLFormatStyleHostDisplayOptionOmitSpecificSubdomains is already bound; an overload set needs a naming scheme this does not have",
-        "receiver parent has inheritance or conformance",
-        "metatype-self: static method; self is type metadata, which is not obtained"
       ]
     },
     {

@@ -18,7 +18,7 @@
 	],
 	"verify_samples": {
 		"path": "example/localefacts/internal/foundation/verify_samples.json",
-		"sha256": "5d748c0b6d4ff9551174e5628bd75a9b96c095160a57aed6291546d9d98525d1"
+		"sha256": "c103f7ae94db293af831769aaffe2b7ebd48fbc4c5653852f591b9c96759f69c"
 	},
 	"compatibility": {
 		"generator": "swiftgen",
@@ -28,13 +28,13 @@
 		"library_evolution": true,
 		"interface_sha256": "576e8b754983055486e4e0d742bc67668b9396c47aa172f9cd1e37bc5e27b298",
 		"declarations": 6736,
-		"accepted": 817,
-		"refused": 5919
+		"accepted": 819,
+		"refused": 5917
 	},
 	"files": [
 		{
 			"name": "conformance.json",
-			"sha256": "4084b4c0b8fbdf2418d3cfc76b2e9c63eebde26df0a6adaba63c0e9a160df402"
+			"sha256": "111ebf656277a14cf0c790db728534d0f7c9d83b4f797725733d21d17651b0f7"
 		},
 		{
 			"name": "foundation.bookmark_read_test.go",
@@ -46,11 +46,11 @@
 		},
 		{
 			"name": "foundation.gen.go",
-			"sha256": "c808bddd5eeb77fc98db0df2a3681322a63a9c5b3581bbbe5ea4f7fb242765a2"
+			"sha256": "252345435aaf84254b31a3550648240fe454659ab719053e63835e99360d80fe"
 		},
 		{
 			"name": "foundation.gen_test.go",
-			"sha256": "7592d6a117e269cb35fe612dc4380e48e957885b3e7b22849cf1eab1ad11e6c8"
+			"sha256": "5d941010206b420da2437f1f8415816df7f5fcb75ed9733555c5bc2731efda89"
 		}
 	],
 	"routes": [
@@ -276,6 +276,7 @@
 				"$s10Foundation36DescriptiveNumberFormatConfigurationO12PresentationV8spellOutAEvgZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV11displayWhen_7matchesAgE9ComponentO_ShySSGtFZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV16omitIfHTTPFamilyAGvgZ",
+				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ04when7matchesAGShySSG_SbAE9ComponentOALtFZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV22omitSpecificSubdomains_017includeMultiLevelJ0AGShySSG_SbtFZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV5neverAGvgZ",
 				"$s10Foundation3URLV11FormatStyleV17HostDisplayOptionV6alwaysAGvgZ",
@@ -330,6 +331,7 @@
 				"$s10Foundation4DateV21ComponentsFormatStyleV5FieldV6secondAGvgZ",
 				"$s10Foundation4DateV3nowACvgZ",
 				"$s10Foundation6LocaleV07windowsB4Code14fromIdentifierSiSgSS_tFZ",
+				"$s10Foundation6LocaleV10identifier14fromComponentsSSSDyS2SG_tFZ",
 				"$s10Foundation6LocaleV12LanguageCodeV11unavailableAEvgZ",
 				"$s10Foundation6LocaleV12LanguageCodeV12unidentifiedAEvgZ",
 				"$s10Foundation6LocaleV12LanguageCodeV7uncodedAEvgZ",
