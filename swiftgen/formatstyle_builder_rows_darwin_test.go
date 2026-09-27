@@ -43,7 +43,8 @@ var (
 // non-HTTP URL with every component, is what separates them.
 //
 // It runs the Swift side of the rows, the way the documented measurement
-// does (CLAUDE.md, "The measurement, and how to redo it"): the answers are
+// does (docs/specs/claude-md-narratives-2026-09-26.md,
+// "The measurement, and how to redo it"): the answers are
 // the oracle's, not a prediction of them.
 func TestURLFormatStyleBuilderRowsSeparateOptions(t *testing.T) {
 	swiftc, err := exec.LookPath("swiftc")

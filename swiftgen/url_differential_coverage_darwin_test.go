@@ -27,7 +27,8 @@ import (
 // lib.NewURL* constructors, found by walking the AST rather than by grepping:
 // a grep for ".Append(" finds Foundation.Data.Append, a different receiver,
 // and a grep for a helper NAME mis-sizes the population because the helpers
-// are spelled by three different rules (see CLAUDE.md).
+// are spelled by three different rules (see
+// docs/specs/claude-md-narratives-2026-09-26.md).
 //
 // WHAT THE SKIPPED MEMBERS ARE COVERED BY, measured 2026-09-21 by running
 // each gate and reading its own output rather than the suite's exit code:

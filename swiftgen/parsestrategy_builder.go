@@ -141,7 +141,7 @@ func (g *Generator) parseComponentKinds() (map[string]swiftmangle.Nominal, bool)
 // and lifting that frees nothing: the eight ComponentParseStrategy<T>
 // parameters have no measured Go lowering, and URL.ParseStrategy has no
 // receiver wrapper (see "Levers already measured to be worth zero" in
-// CLAUDE.md). And the
+// docs/specs/claude-md-narratives-2026-09-26.md). And the
 // members of ComponentParseStrategy itself (description, ==, hash(into:),
 // the Codable pair) are declared in the body of an enum that is itself
 // declared in an extension of URL.ParseStrategy, which the parser refuses
