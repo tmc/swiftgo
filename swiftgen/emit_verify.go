@@ -454,6 +454,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				}
 				if method.HashInto {
 					for row := 0; row < g.receiverSampleRows(receiver); row++ {
+						if hashRowIsNil(receiver, row) {
+							continue
+						}
 						swiftArgs := g.receiverSwiftArgs(receiver, row)
 						goArgs := g.receiverGoArgs(receiver, method, row)
 						target := &hashCases
@@ -593,6 +596,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 					// randomness is a different value in each process, so
 					// its hash must differ however the Hasher was seeded.
 					for row := 0; row < g.receiverSampleRows(arm); row++ {
+						if hashRowIsNil(arm, row) {
+							continue
+						}
 						args := g.receiverPropertyGoArgs(arm, row)
 						target := &hashCases
 						if g.hashRowIsProcessLocal(arm, args) {

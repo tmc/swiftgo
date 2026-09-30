@@ -92835,13 +92835,6 @@ func TestHashIntoDifferential(t *testing.T) {
 			},
 		},
 		{
-			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/3",
-			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
-			Go: func() string {
-				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
-			},
-		},
-		{
 			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/4",
 			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
 			Go: func() string {
@@ -93024,9 +93017,6 @@ func TestHashIntoDifferential(t *testing.T) {
 		}},
 		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/2", Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
-		}},
-		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/3", Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
-			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
 		}},
 		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/4", Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))

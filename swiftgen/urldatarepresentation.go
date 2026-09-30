@@ -3,6 +3,7 @@ package swiftgen
 import (
 	"bytes"
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/tmc/swiftgo/swiftinterface"
@@ -93,6 +94,15 @@ func urlDataSwiftExpr(text string) string {
 // urlDataGoExpr is the Go spelling of the same argument.
 func urlDataGoExpr(text string) string {
 	return urlDataSampleName + "(" + strconv.Quote(text) + ")"
+}
+
+// hashRowIsNil reports whether row of receiver builds no value: the empty-Data
+// row of the dataRepresentation arm. Its hash rows answer "nil" on both sides
+// under every seed, so the unseeded negative control reads them as agreement,
+// and the seeded run checks no hash. TestDifferential already compares the
+// .none itself.
+func hashRowIsNil(receiver ReceiverBinding, row int) bool {
+	return slices.Contains(receiver.InitParams, "*Data") && urlDataRepresentationText(row) == ""
 }
 
 // urlDataSampleName is the generated helper that builds a Data argument.
