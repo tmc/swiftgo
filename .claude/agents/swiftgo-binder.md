@@ -12,6 +12,10 @@ reason in the brief does not match the tree, trust the tree and say so in the
 report. CLAUDE.md is already loaded; read
 only the sections the brief names.
 
+First command: `git reset --hard <brief commit> && git rev-parse --short HEAD`.
+The harness creates your worktree at origin/main, which trails local main by
+over a hundred commits because nothing here is pushed.
+
 Environment, every command:
 
 	export GOWORK=off TMPDIR=$HOME/tmp SWIFTUI_SIBLING_REPO=/Volumes/tmc/go/src/github.com/tmc/swiftui
