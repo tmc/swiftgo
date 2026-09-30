@@ -101,7 +101,7 @@ const urlDataSampleName = "sampleURLDataRepresentation"
 // emitURLDataSample writes the Go helper the Data rows call. It builds the
 // argument the way urlDataSwiftExpr does: through URL(string:) and the
 // dataRepresentation getter, both bound on receiver, or Data(count: 0).
-func emitURLDataSample(b *bytes.Buffer, receiver ReceiverBinding) {
+func emitURLDataSample(b *bytes.Buffer, receiver ReceiverBinding) error {
 	stringInit, getter := "", ""
 	for _, in := range receiver.initializers() {
 		if in.InitIdentity == urlStringInitIdentity {
@@ -114,7 +114,7 @@ func emitURLDataSample(b *bytes.Buffer, receiver ReceiverBinding) {
 		}
 	}
 	if stringInit == "" || getter == "" {
-		panic(fmt.Sprintf("URL.init?(dataRepresentation:) rows need URL(string:) and dataRepresentation; have %q and %q", stringInit, getter))
+		return fmt.Errorf("emit %s: URL.init?(dataRepresentation:) rows need URL(string:) and dataRepresentation bound; have %q and %q", urlDataSampleName, stringInit, getter)
 	}
 	fmt.Fprintf(b, "// %s builds the Data argument of a dataRepresentation row: the\n// dataRepresentation of URL(string: s), or an empty Data for \"\".\n", urlDataSampleName)
 	fmt.Fprintf(b, "func %s(s string) *Data {\n", urlDataSampleName)
@@ -122,6 +122,7 @@ func emitURLDataSample(b *bytes.Buffer, receiver ReceiverBinding) {
 	fmt.Fprintf(b, "\tu, err := lib.%s(s)\n\tif err != nil { panic(err) }\n\tif u == nil { panic(\"URL(string:) is nil for \" + s) }\n", stringInit)
 	fmt.Fprintf(b, "\td, err := u.%s()\n\tif err != nil { panic(err) }\n", getter)
 	b.WriteString("\tif err := u.Close(); err != nil { panic(err) }\n\treturn d\n}\n\n")
+	return nil
 }
 
 // emitDataArg writes the two words of a borrowed Data argument. The copy is

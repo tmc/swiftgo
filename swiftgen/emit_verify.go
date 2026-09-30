@@ -131,7 +131,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 				g.emitReceiverBaseSample(&b, arm)
 			}
 			if slices.Contains(arm.InitParams, "*Data") {
-				emitURLDataSample(&b, arm)
+				if err := emitURLDataSample(&b, arm); err != nil {
+					return nil, err
+				}
 			}
 			for _, property := range arm.Properties {
 				if !g.receiverPropertyIsEmitted(arm, property) {

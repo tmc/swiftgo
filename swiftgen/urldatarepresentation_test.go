@@ -1,6 +1,7 @@
 package swiftgen
 
 import (
+	"bytes"
 	"testing"
 
 	"github.com/tmc/swiftgo/swiftinterface"
@@ -49,5 +50,15 @@ func TestURLDataRepresentationParam(t *testing.T) {
 				t.Errorf("urlDataRepresentationParam(%q, %d, %+v) = %q, %v; want %q", tt.nominal, tt.i, tt.p, got, ok, tt.want)
 			}
 		})
+	}
+}
+
+// A generator admitting init?(dataRepresentation:) without URL(string:)
+// cannot build the rows' Data argument; it must say so, not panic.
+func TestEmitURLDataSampleNeedsStringInit(t *testing.T) {
+	var b bytes.Buffer
+	err := emitURLDataSample(&b, ReceiverBinding{TypeName: "URL"})
+	if err == nil {
+		t.Fatalf("emitURLDataSample with no URL(string:) = nil error; wrote %q", b.String())
 	}
 }
