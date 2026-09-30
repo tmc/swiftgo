@@ -84,10 +84,12 @@ func planPlacements(params []string) []swiftcall.ArgSpec {
 			} else {
 				spill(&spec, 2)
 			}
-		case "string", "OptionalString", "*CallbackStringVoid":
+		case "string", "OptionalString", "*CallbackStringVoid", "*Data":
 			// A String and an escaping String callback each occupy two
 			// consecutive integer words. The callback carries its function
 			// pointer first and its reference-counted context second.
+			// A borrowed Foundation.Data is its own two words, admitted
+			// only where [Generator.urlDataRepresentationParam] measured it.
 			spec.Kind = swiftcall.KindInt
 			spec.Count = 2
 			if ints+2 <= 8 {

@@ -389,6 +389,12 @@ func emitReceiverArgs(b *bytes.Buffer, params []string, prefix, fail string, cal
 	}
 	for i, typ := range params {
 		name := fmt.Sprintf("%s%d", prefix, i)
+		if selfOptional == "URL" && typ == "*Data" && i < len(callerDestroys) && callerDestroys[i] {
+			// Two direct words, borrowed: see
+			// [Generator.urlDataRepresentationParam].
+			emitDataArg(b, name, handle, i, ret)
+			continue
+		}
 		if strings.HasPrefix(typ, "*") && typ != "*CallbackStringVoid" && typ != "*"+selfOptional {
 			fmt.Fprintf(b, "\tif err := %s.check(%s); err != nil { %s }\n", name, handle, ret)
 			if i < len(callerDestroys) && callerDestroys[i] {

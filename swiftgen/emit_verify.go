@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"go/format"
+	"slices"
 	"strings"
 )
 
@@ -128,6 +129,9 @@ func (g *Generator) emitVerify(pkg string, bound []Binding, receivers []Receiver
 		for _, arm := range differentialArms(receiver) {
 			if _, ok := receiverSelfOptionalIndex(arm.InitParams, arm.GoName); ok {
 				g.emitReceiverBaseSample(&b, arm)
+			}
+			if slices.Contains(arm.InitParams, "*Data") {
+				emitURLDataSample(&b, arm)
 			}
 			for _, property := range arm.Properties {
 				if !g.receiverPropertyIsEmitted(arm, property) {

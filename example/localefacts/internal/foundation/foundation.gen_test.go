@@ -22013,6 +22013,3243 @@ func swiftVerifyURLWithStringRelativeToDebugDescription(a0 string, a1 *URL) stri
 	return fmt.Sprint(got)
 }
 
+// sampleBaseURLWithDataRepresentationRelativeToIsAbsolute builds the base value the differential's .some rows carry.
+func sampleBaseURLWithDataRepresentationRelativeToIsAbsolute() *URL {
+	a0 := sampleURLDataRepresentation("/base/")
+	defer func() {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}()
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, nil, true)
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// sampleURLDataRepresentation builds the Data argument of a dataRepresentation row: the
+// dataRepresentation of URL(string: s), or an empty Data for "".
+func sampleURLDataRepresentation(s string) *Data {
+	if s == "" {
+		d, err := lib.NewDataWithCount(0)
+		if err != nil {
+			panic(err)
+		}
+		return d
+	}
+	u, err := lib.NewURLWithString(s)
+	if err != nil {
+		panic(err)
+	}
+	if u == nil {
+		panic("URL(string:) is nil for " + s)
+	}
+	d, err := u.DataRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	if err := u.Close(); err != nil {
+		panic(err)
+	}
+	return d
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteDataRepresentationCount(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.DataRepresentation()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Count()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativeString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLAbsoluteString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativeString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLScheme(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLIsFileURL(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHost(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPort(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLUser(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPassword(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativePath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLQuery(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLFragment(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHasDirectoryPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathComponents(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLLastPathComponent(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathExtension(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDebugDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.BaseURL()
+	if err != nil {
+		panic(err)
+	}
+	if p == nil {
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "nil"
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLAbsoluteString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativeString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLScheme(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLIsFileURL(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHost(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPort(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLUser(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPassword(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativePath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLQuery(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLFragment(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHasDirectoryPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathComponents(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLLastPathComponent(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathExtension(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDebugDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.AbsoluteURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteScheme(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteIsFileURL(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHost(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePort(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteUser(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePassword(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativePath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteQuery(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteFragment(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHasDirectoryPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathComponents(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteLastPathComponent(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathExtension(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedAbsoluteString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativeString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedScheme(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedIsFileURL(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHost(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPort(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedUser(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPassword(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativePath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedQuery(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFragment(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHasDirectoryPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathComponents(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedLastPathComponent(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathExtension(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDebugDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.Standardized()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLAbsoluteString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativeString(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLScheme(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLIsFileURL(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHost(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Host()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPort(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Port()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLUser(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.User()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPassword(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Password()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Path()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativePath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLQuery(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Query()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLFragment(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHasDirectoryPath(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathComponents(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return swiftArrayString(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLLastPathComponent(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathExtension(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDebugDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	p, err := v.StandardizedFileURL()
+	if err != nil {
+		panic(err)
+	}
+	got, err := p.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := p.Close(); err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.HashValue()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDebugDescription(a0 *Data, a1 *URL, a2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(a0, a1, a2)
+	if err != nil {
+		panic(err)
+	}
+	if a0 != nil {
+		if err := a0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if a1 != nil {
+		if err := a1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
 func swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() string {
 	v, err := lib.NewURLComponents()
 	if err != nil {
@@ -36871,6 +40108,468 @@ func TestDifferential(t *testing.T) {
 			Swift: "{ () -> String in guard let v = URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; return \"\\(v.user(percentEncoded: false))\" }()",
 			Go: func() string {
 				return verifyURLWithStringRelativeToUserPercentEncoded("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkPromisedItemIsReachable()/0",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; let r = try v.checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckPromisedItemIsReachable(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkPromisedItemIsReachable()/1",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; let r = try v.checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckPromisedItemIsReachable(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkPromisedItemIsReachable()/2",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; let r = try v.checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckPromisedItemIsReachable(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkPromisedItemIsReachable()/3",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; let r = try v.checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckPromisedItemIsReachable(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkPromisedItemIsReachable()/4",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; let r = try v.checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckPromisedItemIsReachable(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkPromisedItemIsReachable()/5",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; let r = try v.checkPromisedItemIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckPromisedItemIsReachable(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkResourceIsReachable()/0",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; let r = try v.checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckResourceIsReachable(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkResourceIsReachable()/1",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; let r = try v.checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckResourceIsReachable(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkResourceIsReachable()/2",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; let r = try v.checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckResourceIsReachable(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkResourceIsReachable()/3",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; let r = try v.checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckResourceIsReachable(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkResourceIsReachable()/4",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; let r = try v.checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckResourceIsReachable(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].checkResourceIsReachable()/5",
+			Swift: "{ () -> String in do { guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; let r = try v.checkResourceIsReachable(); return \"ok:\\(r)\" } catch { return \"threw\" } }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckResourceIsReachable(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].formatted()/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.formatted())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFormatted(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].formatted()/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.formatted())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFormatted(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].formatted()/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.formatted())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFormatted(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].formatted()/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.formatted())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFormatted(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].formatted()/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.formatted())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFormatted(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].formatted()/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.formatted())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFormatted(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].fragment(percentEncoded:)/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.fragment(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFragmentPercentEncoded(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].fragment(percentEncoded:)/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.fragment(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFragmentPercentEncoded(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].fragment(percentEncoded:)/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.fragment(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFragmentPercentEncoded(sampleURLDataRepresentation("private/var/tmp/"), nil, true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].fragment(percentEncoded:)/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.fragment(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFragmentPercentEncoded(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].fragment(percentEncoded:)/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.fragment(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFragmentPercentEncoded(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].fragment(percentEncoded:)/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.fragment(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteFragmentPercentEncoded(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].host(percentEncoded:)/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.host(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHostPercentEncoded(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].host(percentEncoded:)/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.host(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHostPercentEncoded(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].host(percentEncoded:)/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.host(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHostPercentEncoded(sampleURLDataRepresentation("private/var/tmp/"), nil, true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].host(percentEncoded:)/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.host(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHostPercentEncoded(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].host(percentEncoded:)/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.host(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHostPercentEncoded(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].host(percentEncoded:)/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.host(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHostPercentEncoded(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].password(percentEncoded:)/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.password(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePasswordPercentEncoded(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].password(percentEncoded:)/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.password(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePasswordPercentEncoded(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].password(percentEncoded:)/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.password(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePasswordPercentEncoded(sampleURLDataRepresentation("private/var/tmp/"), nil, true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].password(percentEncoded:)/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.password(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePasswordPercentEncoded(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].password(percentEncoded:)/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.password(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePasswordPercentEncoded(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].password(percentEncoded:)/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.password(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePasswordPercentEncoded(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].path(percentEncoded:)/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.path(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePathPercentEncoded(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].path(percentEncoded:)/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.path(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePathPercentEncoded(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].path(percentEncoded:)/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.path(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePathPercentEncoded(sampleURLDataRepresentation("private/var/tmp/"), nil, true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].path(percentEncoded:)/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.path(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePathPercentEncoded(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].path(percentEncoded:)/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.path(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePathPercentEncoded(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].path(percentEncoded:)/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.path(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsolutePathPercentEncoded(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].query(percentEncoded:)/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.query(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteQueryPercentEncoded(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].query(percentEncoded:)/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.query(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteQueryPercentEncoded(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].query(percentEncoded:)/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.query(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteQueryPercentEncoded(sampleURLDataRepresentation("private/var/tmp/"), nil, true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].query(percentEncoded:)/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.query(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteQueryPercentEncoded(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].query(percentEncoded:)/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.query(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteQueryPercentEncoded(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].query(percentEncoded:)/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.query(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteQueryPercentEncoded(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].startAccessingSecurityScopedResource()/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.startAccessingSecurityScopedResource())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStartAccessingSecurityScopedResource(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].startAccessingSecurityScopedResource()/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.startAccessingSecurityScopedResource())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStartAccessingSecurityScopedResource(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].startAccessingSecurityScopedResource()/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.startAccessingSecurityScopedResource())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStartAccessingSecurityScopedResource(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].startAccessingSecurityScopedResource()/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.startAccessingSecurityScopedResource())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStartAccessingSecurityScopedResource(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].startAccessingSecurityScopedResource()/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.startAccessingSecurityScopedResource())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStartAccessingSecurityScopedResource(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].startAccessingSecurityScopedResource()/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.startAccessingSecurityScopedResource())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStartAccessingSecurityScopedResource(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].stopAccessingSecurityScopedResource()/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStopAccessingSecurityScopedResource(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].stopAccessingSecurityScopedResource()/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStopAccessingSecurityScopedResource(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].stopAccessingSecurityScopedResource()/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStopAccessingSecurityScopedResource(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].stopAccessingSecurityScopedResource()/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStopAccessingSecurityScopedResource(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].stopAccessingSecurityScopedResource()/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStopAccessingSecurityScopedResource(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].stopAccessingSecurityScopedResource()/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; v.stopAccessingSecurityScopedResource(); return \"\\(v.absoluteString)|\\(v.relativeString)|\\(v.scheme)|\\(v.isFileURL)|\\(v.host)|\\(v.port)|\\(v.user)|\\(v.password)|\\(v.path)|\\(v.relativePath)|\\(v.query)|\\(v.fragment)|\\(v.hasDirectoryPath)|\\(v.pathComponents)|\\(v.lastPathComponent)|\\(v.pathExtension)|\\(v.description)|\\(v.debugDescription)\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteStopAccessingSecurityScopedResource(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].user(percentEncoded:)/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.user(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteUserPercentEncoded(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].user(percentEncoded:)/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.user(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteUserPercentEncoded(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].user(percentEncoded:)/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.user(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteUserPercentEncoded(sampleURLDataRepresentation("private/var/tmp/"), nil, true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].user(percentEncoded:)/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.user(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteUserPercentEncoded(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].user(percentEncoded:)/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.user(percentEncoded: false))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteUserPercentEncoded(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true, false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].user(percentEncoded:)/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.user(percentEncoded: true))\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteUserPercentEncoded(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false, true)
 			},
 		},
 		{Name: "URL.dataRepresentation.count", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).dataRepresentation.count", Go: func() string {
@@ -52537,6 +56236,1644 @@ func TestDifferential(t *testing.T) {
 		}},
 		{Name: "URL[WithStringRelativeTo].debugDescription", Swift: "{ () -> String in if let v = URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) { return \"\\(v.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringRelativeToDebugDescription("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo()))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].dataRepresentation.count", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.dataRepresentation.count)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteDataRepresentationCount(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].dataRepresentation.count", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.dataRepresentation.count)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteDataRepresentationCount(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].dataRepresentation.count", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.dataRepresentation.count)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteDataRepresentationCount(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].dataRepresentation.count", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.dataRepresentation.count)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteDataRepresentationCount(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].dataRepresentation.count", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.dataRepresentation.count)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteDataRepresentationCount(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].dataRepresentation.count", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.dataRepresentation.count)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteDataRepresentationCount(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteString(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativeString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativeString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativeString(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativeString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativeString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativeString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLAbsoluteString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLAbsoluteString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLAbsoluteString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLAbsoluteString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLAbsoluteString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLAbsoluteString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativeString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativeString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativeString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativeString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativeString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativeString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLScheme(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLScheme(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLScheme(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLScheme(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLScheme(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLScheme(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLIsFileURL(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLIsFileURL(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLIsFileURL(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLIsFileURL(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLIsFileURL(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLIsFileURL(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHost(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHost(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHost(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHost(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHost(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHost(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPort(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPort(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPort(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPort(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPort(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPort(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLUser(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLUser(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLUser(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLUser(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLUser(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLUser(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPassword(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPassword(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPassword(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPassword(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPassword(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPassword(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativePath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativePath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativePath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativePath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativePath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLRelativePath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLQuery(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLQuery(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLQuery(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLQuery(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLQuery(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLQuery(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLFragment(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLFragment(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLFragment(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLFragment(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLFragment(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLFragment(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHasDirectoryPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHasDirectoryPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHasDirectoryPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHasDirectoryPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHasDirectoryPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLHasDirectoryPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathComponents(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathComponents(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathComponents(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathComponents(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathComponents(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathComponents(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLLastPathComponent(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLLastPathComponent(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLLastPathComponent(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLLastPathComponent(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLLastPathComponent(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLLastPathComponent(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathExtension(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathExtension(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathExtension(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathExtension(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathExtension(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLPathExtension(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDebugDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDebugDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), let p = v.baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDebugDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDebugDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true), let p = v.baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDebugDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].baseURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false), let p = v.baseURL { return \"\\(p.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteBaseURLDebugDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLAbsoluteString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLAbsoluteString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLAbsoluteString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLAbsoluteString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLAbsoluteString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLAbsoluteString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativeString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativeString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativeString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativeString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativeString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativeString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLScheme(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLScheme(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLScheme(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLScheme(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLScheme(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLScheme(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLIsFileURL(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLIsFileURL(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLIsFileURL(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLIsFileURL(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLIsFileURL(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLIsFileURL(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHost(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHost(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHost(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHost(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHost(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHost(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPort(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPort(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPort(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPort(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPort(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPort(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLUser(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLUser(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLUser(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLUser(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLUser(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLUser(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPassword(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPassword(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPassword(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPassword(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPassword(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPassword(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativePath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativePath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativePath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativePath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativePath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLRelativePath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLQuery(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLQuery(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLQuery(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLQuery(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLQuery(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLQuery(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLFragment(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLFragment(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLFragment(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLFragment(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLFragment(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLFragment(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHasDirectoryPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHasDirectoryPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHasDirectoryPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHasDirectoryPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHasDirectoryPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLHasDirectoryPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathComponents(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathComponents(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathComponents(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathComponents(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathComponents(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathComponents(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLLastPathComponent(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLLastPathComponent(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLLastPathComponent(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLLastPathComponent(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLLastPathComponent(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLLastPathComponent(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathExtension(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathExtension(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathExtension(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathExtension(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathExtension(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLPathExtension(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDebugDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDebugDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.absoluteURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDebugDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDebugDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.absoluteURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDebugDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].absoluteURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.absoluteURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteAbsoluteURLDebugDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteScheme(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteScheme(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteScheme(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteScheme(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteScheme(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteScheme(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteIsFileURL(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteIsFileURL(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteIsFileURL(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteIsFileURL(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteIsFileURL(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteIsFileURL(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHost(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHost(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHost(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].host", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHost(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHost(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHost(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePort(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePort(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePort(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].port", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePort(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePort(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePort(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteUser(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteUser(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteUser(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].user", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteUser(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteUser(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteUser(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePassword(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePassword(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePassword(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].password", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePassword(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePassword(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePassword(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePath(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].path", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativePath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativePath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativePath(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativePath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativePath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteRelativePath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteQuery(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteQuery(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteQuery(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].query", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteQuery(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteQuery(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteQuery(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteFragment(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteFragment(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteFragment(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteFragment(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteFragment(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteFragment(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHasDirectoryPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHasDirectoryPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHasDirectoryPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHasDirectoryPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHasDirectoryPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHasDirectoryPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathComponents(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathComponents(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathComponents(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathComponents(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathComponents(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathComponents(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteLastPathComponent(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteLastPathComponent(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteLastPathComponent(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteLastPathComponent(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteLastPathComponent(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteLastPathComponent(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathExtension(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathExtension(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathExtension(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathExtension(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathExtension(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsolutePathExtension(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedAbsoluteString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedAbsoluteString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedAbsoluteString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedAbsoluteString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedAbsoluteString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedAbsoluteString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativeString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativeString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativeString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativeString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativeString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativeString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedScheme(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedScheme(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedScheme(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedScheme(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedScheme(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedScheme(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedIsFileURL(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedIsFileURL(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedIsFileURL(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedIsFileURL(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedIsFileURL(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedIsFileURL(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHost(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHost(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHost(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHost(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHost(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHost(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPort(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPort(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPort(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPort(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPort(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPort(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedUser(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedUser(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedUser(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedUser(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedUser(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedUser(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPassword(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPassword(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPassword(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPassword(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPassword(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPassword(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativePath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativePath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativePath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativePath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativePath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedRelativePath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedQuery(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedQuery(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedQuery(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedQuery(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedQuery(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedQuery(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFragment(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFragment(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFragment(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFragment(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFragment(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFragment(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHasDirectoryPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHasDirectoryPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHasDirectoryPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHasDirectoryPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHasDirectoryPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedHasDirectoryPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathComponents(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathComponents(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathComponents(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathComponents(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathComponents(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathComponents(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedLastPathComponent(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedLastPathComponent(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedLastPathComponent(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedLastPathComponent(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedLastPathComponent(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedLastPathComponent(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathExtension(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathExtension(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathExtension(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathExtension(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathExtension(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedPathExtension(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDebugDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDebugDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardized.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDebugDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDebugDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardized.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDebugDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardized.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardized.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedDebugDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLAbsoluteString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLAbsoluteString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLAbsoluteString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLAbsoluteString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLAbsoluteString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.absoluteString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.absoluteString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLAbsoluteString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativeString(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativeString(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativeString(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativeString(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativeString(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativeString", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.relativeString)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativeString(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLScheme(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLScheme(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLScheme(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLScheme(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLScheme(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.scheme", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.scheme)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLScheme(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLIsFileURL(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLIsFileURL(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLIsFileURL(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLIsFileURL(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLIsFileURL(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.isFileURL", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.isFileURL)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLIsFileURL(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHost(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHost(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHost(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHost(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHost(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.host", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.host)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHost(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPort(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPort(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPort(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPort(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPort(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.port", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.port)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPort(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLUser(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLUser(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLUser(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLUser(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLUser(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.user", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.user)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLUser(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPassword(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPassword(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPassword(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPassword(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPassword(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.password", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.password)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPassword(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.path", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.path)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativePath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativePath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativePath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativePath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativePath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.relativePath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.relativePath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLRelativePath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLQuery(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLQuery(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLQuery(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLQuery(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLQuery(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.query", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.query)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLQuery(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLFragment(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLFragment(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLFragment(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLFragment(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLFragment(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.fragment", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.fragment)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLFragment(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHasDirectoryPath(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHasDirectoryPath(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHasDirectoryPath(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHasDirectoryPath(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHasDirectoryPath(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.hasDirectoryPath", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.hasDirectoryPath)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLHasDirectoryPath(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathComponents(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathComponents(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathComponents(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathComponents(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathComponents(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathComponents", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.pathComponents)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathComponents(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLLastPathComponent(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLLastPathComponent(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLLastPathComponent(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLLastPathComponent(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLLastPathComponent(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.lastPathComponent", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.lastPathComponent)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLLastPathComponent(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathExtension(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathExtension(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathExtension(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathExtension(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathExtension(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.pathExtension", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.pathExtension)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLPathExtension(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDebugDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDebugDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.standardizedFileURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDebugDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDebugDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.standardizedFileURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDebugDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].standardizedFileURL.debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.standardizedFileURL.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return swiftVerifyOwnedPropertyURLWithDataRepresentationRelativeToIsAbsoluteStandardizedFileURLDebugDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].description", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].description", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.description)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDebugDescription(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDebugDescription(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) { return \"\\(v.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDebugDescription(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDebugDescription(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) { return \"\\(v.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDebugDescription(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].debugDescription", Swift: "{ () -> String in if let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) { return \"\\(v.debugDescription)\" } else { return \"nil\" } }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteDebugDescription(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
 		}},
 		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
 		{Name: "URLComponents.url.absoluteString", Swift: "{ () -> String in if let p = URLComponents().url { return \"\\(p.absoluteString)\" } else { return \"nil\" } }()", Go: func() string { return swiftVerifyOwnedPropertyURLComponentsUrlAbsoluteString() }},
@@ -87476,6 +92813,48 @@ func TestHashIntoDifferential(t *testing.T) {
 				return verifyURLWithStringRelativeToHash("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo())
 			},
 		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/0",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/1",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/2",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(sampleURLDataRepresentation("private/var/tmp/"), nil, true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/3",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/4",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true)
+			},
+		},
+		{
+			Name:  "URL[WithDataRepresentationRelativeToIsAbsolute].hash(into:)/5",
+			Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; var hasher = Hasher(); v.hash(into: &hasher); return \"\\(hasher.finalize())\" }()",
+			Go: func() string {
+				return verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false)
+			},
+		},
 		{Name: "URL.hashValue/0", Swift: "URL(filePath: \"swiftgo-v1\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: URL(filePath: \"/base/\", directoryHint: Foundation.URL.DirectoryHint.notDirectory, relativeTo: nil)).hashValue", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLHashValue("swiftgo-v1", func() *URLDirectoryHint {
 				v, err := lib.URLDirectoryHintNotDirectory()
@@ -87636,6 +93015,24 @@ func TestHashIntoDifferential(t *testing.T) {
 		}},
 		{Name: "URL[WithStringRelativeTo].hashValue/5", Swift: "{ () -> String in guard let v = URL(string: \"share/a long component name/file.txt\", relativeTo: URL(string: \"/base/\", relativeTo: nil)) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
 			return fmt.Sprint(swiftVerifyURLWithStringRelativeToHashValue("share/a long component name/file.txt", sampleBaseURLWithStringRelativeTo()))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/0", Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"swiftgo-v1\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation("swiftgo-v1"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/1", Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"share/a%20long%20component%20name/file.txt\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation("share/a%20long%20component%20name/file.txt"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/2", Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"private/var/tmp/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation("private/var/tmp/"), nil, true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/3", Swift: "{ () -> String in guard let v = URL(dataRepresentation: Data(count: 0), relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation(""), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/4", Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"foo://jane:pw@example.com:8042/over/there?name=ferret#nose\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: true) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation("foo://jane:pw@example.com:8042/over/there?name=ferret#nose"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), true))
+		}},
+		{Name: "URL[WithDataRepresentationRelativeToIsAbsolute].hashValue/5", Swift: "{ () -> String in guard let v = URL(dataRepresentation: URL(string: \"1005/leaf.dat\")!.dataRepresentation, relativeTo: URL(dataRepresentation: URL(string: \"/base/\")!.dataRepresentation, relativeTo: nil, isAbsolute: true), isAbsolute: false) else { return \"nil\" }; return \"\\(v.hashValue)\" }()", Go: func() string {
+			return fmt.Sprint(swiftVerifyURLWithDataRepresentationRelativeToIsAbsoluteHashValue(sampleURLDataRepresentation("1005/leaf.dat"), sampleBaseURLWithDataRepresentationRelativeToIsAbsolute(), false))
 		}},
 		{
 			Name:  "URLComponents.hash(into:)/0",
@@ -104550,6 +109947,427 @@ func verifyURLWithStringRelativeToUserPercentEncoded(init0 string, init1 *URL, m
 	v, err := lib.NewURLWithStringRelativeTo(init0, init1)
 	if err != nil {
 		panic(err)
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.UserPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckPromisedItemIsReachable(init0 *Data, init1 *URL, init2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.CheckPromisedItemIsReachable()
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "threw"
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteCheckResourceIsReachable(init0 *Data, init1 *URL, init2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.CheckResourceIsReachable()
+	if err != nil {
+		var thrown *swiftruntime.SwiftError
+		if !errors.As(err, &thrown) {
+			panic(err)
+		}
+		if err := v.Close(); err != nil {
+			panic(err)
+		}
+		return "threw"
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return "ok:" + fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteFormatted(init0 *Data, init1 *URL, init2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Formatted()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteFragmentPercentEncoded(init0 *Data, init1 *URL, init2 bool, method0 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.FragmentPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteHash(init0 *Data, init1 *URL, init2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.Hash()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteHostPercentEncoded(init0 *Data, init1 *URL, init2 bool, method0 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.HostPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsolutePasswordPercentEncoded(init0 *Data, init1 *URL, init2 bool, method0 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.PasswordPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsolutePathPercentEncoded(init0 *Data, init1 *URL, init2 bool, method0 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.PathPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteQueryPercentEncoded(init0 *Data, init1 *URL, init2 bool, method0 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.QueryPercentEncoded(method0)
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteStartAccessingSecurityScopedResource(init0 *Data, init1 *URL, init2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	got, err := v.StartAccessingSecurityScopedResource()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(got)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteStopAccessingSecurityScopedResource(init0 *Data, init1 *URL, init2 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if init1 != nil {
+		if err := init1.Close(); err != nil {
+			panic(err)
+		}
+	}
+	if v == nil {
+		return "nil"
+	}
+	if err := v.StopAccessingSecurityScopedResource(); err != nil {
+		panic(err)
+	}
+	w0, err := v.AbsoluteString()
+	if err != nil {
+		panic(err)
+	}
+	w1, err := v.RelativeString()
+	if err != nil {
+		panic(err)
+	}
+	w2, err := v.Scheme()
+	if err != nil {
+		panic(err)
+	}
+	w3, err := v.IsFileURL()
+	if err != nil {
+		panic(err)
+	}
+	w4, err := v.Host()
+	if err != nil {
+		panic(err)
+	}
+	w5, err := v.Port()
+	if err != nil {
+		panic(err)
+	}
+	w6, err := v.User()
+	if err != nil {
+		panic(err)
+	}
+	w7, err := v.Password()
+	if err != nil {
+		panic(err)
+	}
+	w8, err := v.Path()
+	if err != nil {
+		panic(err)
+	}
+	w9, err := v.RelativePath()
+	if err != nil {
+		panic(err)
+	}
+	w10, err := v.Query()
+	if err != nil {
+		panic(err)
+	}
+	w11, err := v.Fragment()
+	if err != nil {
+		panic(err)
+	}
+	w12, err := v.HasDirectoryPath()
+	if err != nil {
+		panic(err)
+	}
+	w13, err := v.PathComponents()
+	if err != nil {
+		panic(err)
+	}
+	w14, err := v.LastPathComponent()
+	if err != nil {
+		panic(err)
+	}
+	w15, err := v.PathExtension()
+	if err != nil {
+		panic(err)
+	}
+	w16, err := v.Description()
+	if err != nil {
+		panic(err)
+	}
+	w17, err := v.DebugDescription()
+	if err != nil {
+		panic(err)
+	}
+	if err := v.Close(); err != nil {
+		panic(err)
+	}
+	return fmt.Sprint(w0) + "|" + fmt.Sprint(w1) + "|" + fmt.Sprint(w2) + "|" + fmt.Sprint(w3) + "|" + fmt.Sprint(w4) + "|" + fmt.Sprint(w5) + "|" + fmt.Sprint(w6) + "|" + fmt.Sprint(w7) + "|" + fmt.Sprint(w8) + "|" + fmt.Sprint(w9) + "|" + fmt.Sprint(w10) + "|" + fmt.Sprint(w11) + "|" + fmt.Sprint(w12) + "|" + swiftArrayString(w13) + "|" + fmt.Sprint(w14) + "|" + fmt.Sprint(w15) + "|" + fmt.Sprint(w16) + "|" + fmt.Sprint(w17)
+}
+
+func verifyURLWithDataRepresentationRelativeToIsAbsoluteUserPercentEncoded(init0 *Data, init1 *URL, init2 bool, method0 bool) string {
+	v, err := lib.NewURLWithDataRepresentationRelativeToIsAbsolute(init0, init1, init2)
+	if err != nil {
+		panic(err)
+	}
+	if init0 != nil {
+		if err := init0.Close(); err != nil {
+			panic(err)
+		}
 	}
 	if init1 != nil {
 		if err := init1.Close(); err != nil {

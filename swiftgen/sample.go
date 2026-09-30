@@ -816,6 +816,9 @@ func (g *Generator) receiverBaseSample(receiver ReceiverBinding, row, pos int) (
 	case "string":
 		s := receiverSampleRelativeText(row, pos)
 		return swiftStringLiteral(s), strconv.Quote(s)
+	case "*Data":
+		s := urlDataRepresentationText(row)
+		return urlDataSwiftExpr(s), urlDataGoExpr(s)
 	}
 	if swift, goExpr, ok := g.ownedEnumReceiverSample(typ, row, pos); ok {
 		return swift, goExpr
@@ -834,6 +837,8 @@ func (g *Generator) receiverBaseSwiftExpr(receiver ReceiverBinding) string {
 			lit = "nil"
 		case "string":
 			lit = swiftStringLiteral(receiverBaseValueText)
+		case "*Data":
+			lit = urlDataSwiftExpr(receiverBaseValueText)
 		default:
 			if swift, _, ok := g.ownedEnumReceiverSample(typ, 0, i); ok {
 				lit = swift
@@ -870,6 +875,10 @@ func (g *Generator) emitReceiverBaseSample(b *bytes.Buffer, receiver ReceiverBin
 			args[i] = "nil"
 		case "string":
 			args[i] = strconv.Quote(receiverBaseValueText)
+		case "*Data":
+			args[i] = fmt.Sprintf("a%d", i)
+			fmt.Fprintf(b, "\ta%d := %s\n", i, urlDataGoExpr(receiverBaseValueText))
+			fmt.Fprintf(b, "\tdefer func() {\n\t\tif err := a%d.Close(); err != nil {\n\t\t\tpanic(err)\n\t\t}\n\t}()\n", i)
 		default:
 			if _, goExpr, ok := g.ownedEnumReceiverSample(typ, 0, i); ok {
 				args[i] = fmt.Sprintf("a%d", i)

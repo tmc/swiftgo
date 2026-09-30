@@ -2,6 +2,8 @@ package swiftgen
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -455,11 +457,16 @@ func (g *Generator) failableInitializerAdmitted(d *swiftinterface.Decl) bool {
 		return false
 	}
 	typeName := receiverNominalName(d)
-	for _, p := range d.Params {
+	for i, p := range d.Params {
 		if p.InOut || p.Escaping {
 			return false
 		}
 		t, ok := valueChainParamType(p.Type)
+		if !ok && identity == urlDataRepresentationInitIdentity {
+			// Two integer words, measured for this identity alone;
+			// see [Generator.urlDataRepresentationParam].
+			t, ok = g.urlDataRepresentationParam(typeName, i, p)
+		}
 		if !ok {
 			// An Optional of the receiver's own type is the one
 			// nominal-typed parameter that stays inside the set:
@@ -767,10 +774,17 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			continue
 		}
 		isFailable := in.InitFailability == swiftinterface.FailableOptional
+		initKinds := g.manglingTypeKinds(module, typeName, swiftParamTypes(in.Params))
+		if slices.Contains(initParams, "*Data") && initKinds != nil {
+			// The spelling carries __shared, which typeNames does not
+			// strip, so Data's kind is named here for the one
+			// parameter [Generator.urlDataRepresentationParam] admits.
+			maps.Copy(initKinds, g.typeKinds([]string{"Foundation.Data"}))
+		}
 		initializer, err := swiftmangle.MangleInitializer(swiftmangle.Init{
 			Module: initModule, Nominal: typeName, NominalKind: gr.kind,
 			Labels: initLabels, Params: swiftParamTypes(in.Params),
-			TypeKinds: g.manglingTypeKinds(module, typeName, swiftParamTypes(in.Params)),
+			TypeKinds: initKinds,
 			Throws:    in.IsThrows,
 			Failable:  isFailable,
 		})
@@ -854,7 +868,18 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 		return ReceiverBinding{}, namingRefused, false
 	}
 
-	sort.Slice(initializers, func(i, j int) bool { return initializers[i].GoName < initializers[j].GoName })
+	// An initializer taking a Data sorts last. Its rows build their Data
+	// argument through another of URL's constructors, and the first
+	// initializer is the one every unarmed URL case is built with, so
+	// sorting it by name alone (D before F) would rebuild every existing
+	// URL row through it.
+	sort.Slice(initializers, func(i, j int) bool {
+		di, dj := slices.Contains(initializers[i].Params, "*Data"), slices.Contains(initializers[j].Params, "*Data")
+		if di != dj {
+			return dj
+		}
+		return initializers[i].GoName < initializers[j].GoName
+	})
 
 	var properties []PropertyBinding
 	for _, property := range gr.properties {
@@ -1623,6 +1648,11 @@ func (g *Generator) receiverParamWhy(nominal string, i int, p swiftinterface.Par
 	}
 	if !ok {
 		if t, ok := g.receiverOwnedOptionParam(nominal, i, p); ok {
+			return t, ""
+		}
+		if t, ok := g.urlDataRepresentationParam(nominal, i, p); ok {
+			// Borrowed as two direct words; see
+			// [Generator.urlDataRepresentationParam].
 			return t, ""
 		}
 		if v, ok := g.ownedEnumFor(p.Type); ok {

@@ -910,6 +910,7 @@ type Handle struct {
 	symNewURLWithString                                                                                                             uintptr
 	symNewURLWithStringEncodingInvalidCharacters                                                                                    uintptr
 	symNewURLWithStringRelativeTo                                                                                                   uintptr
+	symNewURLWithDataRepresentationRelativeToIsAbsolute                                                                             uintptr
 	symURLAppend                                                                                                                    uintptr
 	symURLAppendPathComponentArg0                                                                                                   uintptr
 	symURLAppendPathComponentArg0IsDirectory                                                                                        uintptr
@@ -2014,6 +2015,7 @@ func Open(path string) (*Handle, error) {
 		{"$s10Foundation3URLV6stringACSgSSh_tcfC", &lib.symNewURLWithString},
 		{"$s10Foundation3URLV6string25encodingInvalidCharactersACSgSSh_SbtcfC", &lib.symNewURLWithStringEncodingInvalidCharacters},
 		{"$s10Foundation3URLV6string10relativeToACSgSSh_AFhtcfC", &lib.symNewURLWithStringRelativeTo},
+		{"$s10Foundation3URLV18dataRepresentation10relativeTo10isAbsoluteACSgAA4DataVh_AGhSbtcfC", &lib.symNewURLWithDataRepresentationRelativeToIsAbsolute},
 		{"$s10Foundation3URLV6append10queryItemsySayAA12URLQueryItemVG_tF", &lib.symURLAppend},
 		{"$s10Foundation3URLV19appendPathComponentyySSF", &lib.symURLAppendPathComponentArg0},
 		{"$s10Foundation3URLV19appendPathComponent_11isDirectoryySS_SbtF", &lib.symURLAppendPathComponentArg0IsDirectory},
@@ -7388,6 +7390,17 @@ var planNewURLWithStringRelativeTo = swiftcall.Plan{
 	Args: []swiftcall.ArgSpec{
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
 		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+	},
+	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+}
+
+var planNewURLWithDataRepresentationRelativeToIsAbsolute = swiftcall.Plan{
+	Symbol:         "$s10Foundation3URLV18dataRepresentation10relativeTo10isAbsoluteACSgAA4DataVh_AGhSbtcfC",
+	IndirectResult: true,
+	Args: []swiftcall.ArgSpec{
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1, Count: 2},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+		{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
 	},
 	Result: swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
 }
@@ -33309,6 +33322,121 @@ func (lib *Handle) NewURLWithStringRelativeTo(a0 string, a1 *URL) (*URL, error) 
 	return &URL{lib: lib, gen: lib.gen, value: value}, nil
 }
 
+func (lib *Handle) NewURLWithDataRepresentationRelativeToIsAbsolute(a0 *Data, a1 *URL, a2 bool) (*URL, error) {
+	if err := lib.check(); err != nil {
+		return nil, err
+	}
+	meta, err := planURLMetadata.Execute(lib.symURLMetadata, 0, 0, nil)
+	if err != nil {
+		return nil, err
+	}
+	args := make([]swiftcall.Arg, 0, 3)
+	if err := a0.check(lib); err != nil {
+		return nil, err
+	}
+	dataType0 := a0.value.Type()
+	if layout := dataType0.Layout(); layout.Size != 16 || layout.Alignment > 8 {
+		err := fmt.Errorf("data argument: unexpected layout %+v", layout)
+		return nil, err
+	}
+	dataArg0, err := swiftruntime.NewManagedValue(dataType0)
+	if err != nil {
+		return nil, err
+	}
+	if err := dataType0.Copy(dataArg0.Pointer(), a0.value.Pointer()); err != nil {
+		dataArg0.Discard()
+		return nil, err
+	}
+	runtime.KeepAlive(a0)
+	dataArg0.SetInitialized()
+	defer func() { _ = dataArg0.Destroy() }()
+	dataWords0 := *(*[2]uintptr)(dataArg0.Pointer())
+	args = append(args, swiftcall.Arg{Lo: dataWords0[0], Hi: dataWords0[1], Kind: swiftcall.KindInt})
+	optType1, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	var optArg1 *swiftruntime.ManagedValue
+	if a1 == nil {
+		optArg1, err = lib.runtime.NewOptionalNone(optType1)
+	} else {
+		if err := a1.check(lib); err != nil {
+			return nil, err
+		}
+		optArg1, err = lib.runtime.NewOptionalSome(a1.value)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = optArg1.Destroy() }()
+	defer runtime.KeepAlive(a1)
+	args = append(args, swiftcall.Int(uintptr(optArg1.Pointer())))
+	if a2 {
+		args = append(args, swiftcall.Int(1))
+	} else {
+		args = append(args, swiftcall.Int(0))
+	}
+	typ, err := lib.runtime.TypeFromPointer(meta.R1)
+	if err != nil {
+		return nil, err
+	}
+	optType, err := lib.runtime.OptionalType(typ)
+	if err != nil {
+		return nil, err
+	}
+	optVal, err := swiftruntime.NewManagedValue(optType)
+	if err != nil {
+		return nil, err
+	}
+	_, err = planNewURLWithDataRepresentationRelativeToIsAbsolute.Execute(lib.symNewURLWithDataRepresentationRelativeToIsAbsolute, 0, uintptr(optVal.Pointer()), args)
+	if err != nil {
+		optVal.Discard()
+		return nil, err
+	}
+	optVal.SetInitialized()
+	tag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag > 1 {
+		err := fmt.Errorf("invalid optional tag %d", tag)
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if tag == 1 {
+		if err := optVal.Destroy(); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	}
+	value, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := value.InitializeCopy(optVal.Pointer()); err != nil {
+		value.Discard()
+		if dErr := optVal.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	if err := optVal.Destroy(); err != nil {
+		if dErr := value.Destroy(); dErr != nil {
+			err = errors.Join(err, dErr)
+		}
+		return nil, err
+	}
+	return &URL{lib: lib, gen: lib.gen, value: value}, nil
+}
+
 // Append calls URL.append(queryItems:).
 // It is a MUTATING method: the self register carries the address of
 // this value's own storage and the callee writes through it, so the
@@ -40013,7 +40141,6 @@ func swiftOptionalArrayString(v []string) string {
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
 //	(unnamed init): emit-into-client: body is emitted into the client; no ABI symbol exists to call
-//	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 //	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 //	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering
 //	(unnamed init): failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering

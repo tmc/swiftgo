@@ -3473,6 +3473,13 @@
       ]
     },
     {
+      "index": 4976,
+      "identity": "Foundation.URL.init?(dataRepresentation: Foundation.Data, relativeTo: Foundation.URL?, isAbsolute: Swift.Bool)",
+      "symbols": [
+        "$s10Foundation3URLV18dataRepresentation10relativeTo10isAbsoluteACSgAA4DataVh_AGhSbtcfC"
+      ]
+    },
+    {
       "index": 4981,
       "identity": "Foundation.URL.dataRepresentation.getter",
       "symbols": [
@@ -47603,16 +47610,6 @@
       "reason": "not a function; only functions are bound",
       "receiver_reasons": [
         "not a function; only functions are bound"
-      ]
-    },
-    {
-      "index": 4976,
-      "identity": "Foundation.URL.init?(dataRepresentation: Foundation.Data, relativeTo: Foundation.URL?, isAbsolute: Swift.Bool)",
-      "name": "(unnamed init)",
-      "reason": "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
-      "receiver_reasons": [
-        "failable-initializer: failable initializer; admission is per identity and each parameter list needs its own measured lowering",
-        "receiver parent has inheritance or conformance"
       ]
     },
     {
