@@ -35,7 +35,11 @@ Tools the repo provides:
 Test tier: development only. Run the brief's targeted gates and every pin
 row in the gate map the change can reach, with `-count=1`. A generator change
 reaches all of `url-pins`, `foundation-pins` and `swiftui-pins`: the first test
-run missed five SwiftUI pins that only integration found. Never run `go test ./swiftgen/`
+run missed five SwiftUI pins that only integration found.
+Before reporting a new or changed receiver arm, run the `url-differential` row
+once: it holds the hash and ownership controls beside TestDifferential. The
+second dispatch's nil row passed TestDifferential and failed the unseeded hash
+control. Never run `go test ./swiftgen/`
 or the whole Foundation package; the lead runs those once at integration.
 
 Mutants: copy the generated package to `scratch/<name>/` inside the repo (it
