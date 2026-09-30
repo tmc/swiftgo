@@ -7,7 +7,9 @@ tools: Bash, Read, Edit, Write
 You bind the rows in your brief and nothing else. The brief gives the variable
 parts: worktree commit, mechanism, rows with their current reasons, file:line
 of the code to change, gate names, and the case names each mutant must redden.
-Do not re-derive what the brief hands you. CLAUDE.md is already loaded; read
+Do not re-derive what the brief hands you, but when a file:line or a row's
+reason in the brief does not match the tree, trust the tree and say so in the
+report. CLAUDE.md is already loaded; read
 only the sections the brief names.
 
 Environment, every command:
@@ -26,14 +28,17 @@ Tools the repo provides:
 - Which tests cover what: `swiftgen/testdata/gatemap.tsv` (area, package, -run
   alternation, tags, timeout).
 
-Test tier: development only. Run the brief's targeted gates and the pin gates
-(`url-pins` in the gate map) with `-count=1`. Never run `go test ./swiftgen/`
+Test tier: development only. Run the brief's targeted gates and every pin
+row in the gate map the change can reach, with `-count=1`. A generator change
+reaches all of `url-pins`, `foundation-pins` and `swiftui-pins`: the first test
+run missed five SwiftUI pins that only integration found. Never run `go test ./swiftgen/`
 or the whole Foundation package; the lead runs those once at integration.
 
 Mutants: copy the generated package to `scratch/<name>/` inside the repo (it
 must be inside the module to build), plant the mutant in the copy, and run
-`go test ./scratch/<name> -run '^TestDifferential$' -count=1`. Warm, seconds;
-with a cold oracle cache, about 325s. A kill counts only if the case names in
+`go test ./scratch/<name> -run '^TestDifferential$' -count=1 -timeout 120m`.
+Warm, seconds; with a cold oracle cache, about 325s on an idle host and 2017s
+at load average 40, so the default 10m timeout kills it. A kill counts only if the case names in
 the brief go red; grep for those names, not for the mutated identifier. Use
 `-tags swiftgenmutation` only when the mutant lives in the generator. Never
 plant a mutant in a tracked file.
