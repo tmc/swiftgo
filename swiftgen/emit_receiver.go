@@ -1069,6 +1069,10 @@ func (g *Generator) emitReceiverInitializers(b *bytes.Buffer, pkg string, receiv
 			emitURLBookmarkResolution(b, in, metadataName)
 			continue
 		}
+		if in.InitIdentity == aliasResolutionIdentity {
+			emitAliasResolutionInitializer(b, receiver, in)
+			continue
+		}
 		words, _ := receiverInitWords(receiver.IsClass, in.Plan)
 		fmt.Fprintf(b, "func (lib *Handle) %s(", in.GoName)
 		for i, typ := range in.Params {

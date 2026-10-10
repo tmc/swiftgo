@@ -587,6 +587,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if aliasResolutionDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.InitIdentity == aliasResolutionIdentity {
+					return true
+				}
+			}
+			return false
+		}
 		isFailable := d.InitFailability == swiftinterface.FailableOptional
 		if d.InitFailability != swiftinterface.FailableNone && !isFailable {
 			return false
@@ -667,6 +675,14 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if aliasResolutionDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.InitIdentity == aliasResolutionIdentity {
+					return []string{in.Symbol}
+				}
+			}
+			return nil
+		}
 		isFailable := d.InitFailability == swiftinterface.FailableOptional
 		if d.InitFailability != swiftinterface.FailableNone && !isFailable {
 			return nil

@@ -111,10 +111,9 @@ var defaultRefusalPins = map[string]map[string]string{
 	// unsupported", "initializer is ambiguous or unsupported" or, for
 	// setTemporaryResourceValue, the mutating-self verdict.
 	"Foundation": {
-		"Foundation.URL.setTemporaryResourceValue:=any Swift.Sendable#false:forKey=Foundation.URLResourceKey#false":    `value chain: parameter 0 has type "any Swift.Sendable": no value-chain lowering`,
-		"Foundation.URL.init(resolvingAliasFileAt: Foundation.URL, options: Foundation.URL.BookmarkResolutionOptions)": `parameter 0 has type "Foundation.URL": parameter type nominal Foundation.URL`,
-		"Foundation.URL.AsyncBytes.makeAsyncIterator->Foundation.URL.AsyncBytes.AsyncIterator":                         "receiver URL.AsyncBytes has no initializer the wrapper can construct its storage with",
-		"Foundation.URL.ParseStrategy.encode:to=any Swift.Encoder#false":                                               "receiver URL.ParseStrategy has no initializer whose parameters and symbol the wrapper can call",
+		"Foundation.URL.setTemporaryResourceValue:=any Swift.Sendable#false:forKey=Foundation.URLResourceKey#false": `value chain: parameter 0 has type "any Swift.Sendable": no value-chain lowering`,
+		"Foundation.URL.AsyncBytes.makeAsyncIterator->Foundation.URL.AsyncBytes.AsyncIterator":                      "receiver URL.AsyncBytes has no initializer the wrapper can construct its storage with",
+		"Foundation.URL.ParseStrategy.encode:to=any Swift.Encoder#false":                                            "receiver URL.ParseStrategy has no initializer whose parameters and symbol the wrapper can call",
 	},
 	// Measured 2026-09-24 against internal/cryptokit/conformance.json at
 	// 1376d176: each was "initializer is ambiguous or unsupported" or

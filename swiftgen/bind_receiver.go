@@ -756,6 +756,11 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 	var initDecls []*swiftinterface.Decl
 
 	for _, in := range inits {
+		if params, labels, plan, ok := g.aliasResolutionInitializer(in, gr); ok {
+			validInits = append(validInits, validInit{decl: in, initParams: params, initLabels: labels, symbol: plan.Symbol, plan: plan})
+			initDecls = append(initDecls, in)
+			continue
+		}
 		initParams, initLabels, _, why := g.receiverParamShapeWhy(typeName, in.Params)
 		bookmarkResolution := g.urlBookmarkResolutionInitializer(in)
 		if bookmarkResolution {

@@ -792,6 +792,9 @@ func differentialArms(r ReceiverBinding) []ReceiverBinding {
 	arms := make([]ReceiverBinding, 0, len(inits))
 	arms = append(arms, r)
 	for _, init := range inits[1:] {
+		if init.InitIdentity == aliasResolutionIdentity {
+			continue
+		}
 		arms = append(arms, r.withInitializer(init, armName(r, init)))
 	}
 	return arms

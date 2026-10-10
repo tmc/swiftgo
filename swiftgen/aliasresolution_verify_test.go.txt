@@ -1,0 +1,110 @@
+import (
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "strings"
+ "testing"
+
+ "github.com/tmc/swiftgo/swiftcall"
+ "github.com/tmc/swiftgo/swiftgen"
+ "github.com/tmc/swiftgo/swiftstring"
+ "github.com/tmc/swiftgo/internal/dl"
+)
+var aliasWrongInput *URL
+func TestAliasResolutionNative(t *testing.T) {
+ h,err:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if err!=nil {t.Fatal(err)};defer h.Close()
+ dir:=t.TempDir();a:=filepath.Join(dir,"target-a");b:=filepath.Join(dir,"target-b")
+ for _,p:=range []string{a,b}{if err:=os.WriteFile(p,[]byte(p),0600);err!=nil {t.Fatal(err)}}
+ aliasA:=filepath.Join(dir,"alias-a");aliasB:=filepath.Join(dir,"alias-b")
+ swift:=func(source string,args ...string)string {t.Helper();out,err:=exec.Command("swift",append([]string{"-e",source},args...)...).CombinedOutput();if err!=nil {t.Fatalf("native Swift oracle: %v %s",err,out)};return strings.TrimSpace(string(out))}
+ for _,row:=range [][2]string{{a,aliasA},{b,aliasB}} {swift(`import Foundation
+let d=try URL(fileURLWithPath:CommandLine.arguments[1]).bookmarkData(options:.suitableForBookmarkFile,includingResourceValuesForKeys:nil,relativeTo:nil)
+try URL.writeBookmarkData(d,to:URL(fileURLWithPath:CommandLine.arguments[2]))`,row[0],row[1])}
+ removed:=filepath.Join(dir,"removed-target");deletedAlias:=filepath.Join(dir,"deleted-alias")
+ if err:=os.WriteFile(removed,[]byte("deleted"),0600);err!=nil {t.Fatal(err)}
+ swift(`import Foundation
+let d=try URL(fileURLWithPath:CommandLine.arguments[1]).bookmarkData(options:.suitableForBookmarkFile,includingResourceValuesForKeys:nil,relativeTo:nil)
+try URL.writeBookmarkData(d,to:URL(fileURLWithPath:CommandLine.arguments[2]))`,removed,deletedAlias)
+ if err:=os.Remove(removed);err!=nil {t.Fatal(err)}
+ probeSource:=filepath.Join(dir,"PathProbe.swift");probeLibrary:=filepath.Join(dir,"libPathProbe.dylib")
+ if err:=os.WriteFile(probeSource,[]byte(`import Foundation
+public func path(_ u: borrowing URL)->String {u.path}
+`),0600);err!=nil {t.Fatal(err)}
+ if out,err:=exec.Command("swiftc","-emit-library","-module-name","PathProbe",probeSource,"-o",probeLibrary).CombinedOutput();err!=nil {t.Fatalf("path reader: %v %s",err,out)}
+ probeImage,err:=dl.Dlopen(probeLibrary,dl.RTLD_NOW|dl.RTLD_GLOBAL);if err!=nil {t.Fatal(err)};defer dl.Dlclose(probeImage)
+ symbols,err:=exec.Command("nm","-g",probeLibrary).Output();if err!=nil {t.Fatal(err)}
+ var pathFn uintptr
+ for _,line:=range strings.Split(string(symbols),"\n") {f:=strings.Fields(line);if len(f)>2 && strings.Contains(f[len(f)-1],"4path") {pathFn,err=dl.Dlsym(probeImage,strings.TrimPrefix(f[len(f)-1],"_"));if err!=nil {t.Fatal(err)}}}
+ if pathFn==0 {t.Fatal("compiled URL path reader absent")}
+ readPath:=func(u *URL)string {t.Helper();args:=[7]uintptr{uintptr(u.value.Pointer())};lo,hi,_,_,err:=swiftcall.Call(pathFn,0,&args,1);if err!=nil {t.Fatal(err)};text:=swiftstring.String{CountAndFlags:uint64(lo),Object:hi};defer text.Release();s,err:=text.GoString();if err!=nil {t.Fatal(err)};return s}
+ canonical:=func(p string)string {t.Helper();s,err:=filepath.EvalSymlinks(p);if err==nil {return s};parent,err:=filepath.EvalSymlinks(filepath.Dir(p));if err!=nil {t.Fatal(err)};return filepath.Join(parent,filepath.Base(p))}
+ input,err:=h.NewURL(aliasA);if err!=nil {t.Fatal(err)};defer input.Close()
+ wrong,err:=h.NewURL(aliasB);if err!=nil {t.Fatal(err)};defer wrong.Close();aliasWrongInput=wrong;defer func(){aliasWrongInput=nil}()
+ for _,row:=range []struct{path string;input *URL}{{aliasA,input},{a,nil},{filepath.Join(dir,"missing"),nil},{deletedAlias,nil}} {
+ u:=row.input
+ if u==nil {u,err=h.NewURL(row.path);if err!=nil {t.Fatal(err)};defer u.Close()}
+ want:=swift(`import Foundation
+ do {let u=try URL(resolvingAliasFileAt:URL(fileURLWithPath:CommandLine.arguments[1]),options:[.withoutUI,.withoutMounting]);print("ok:"+u.resolvingSymlinksInPath().path)} catch {print("error")}`,row.path)
+ if strings.HasPrefix(want,"ok:") {want="ok:"+canonical(strings.TrimPrefix(want,"ok:"))}
+ out,err:=h.ALIAS_INIT(u,768)
+ got:="error"
+ if err==nil {if out==nil {t.Fatal("nil success URL")};got="ok:"+canonical(readPath(out));out.Close()} else if out!=nil {out.Close();t.Fatal("initialized output on error")}
+ if got!=want {t.Fatalf("alias argument semantics: got %q want %q",got,want)}
+ t.Logf("real alias row %s: %s",filepath.Base(row.path),got)
+ }
+ if out,err:=h.ALIAS_INIT(nil,0);out!=nil||!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("nil input: %v %v",out,err)}
+ other,err:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if err!=nil {t.Fatal(err)};defer other.Close()
+ foreign,err:=other.NewURL(aliasA);if err!=nil {t.Fatal(err)};defer foreign.Close()
+ if out,err:=h.ALIAS_INIT(foreign,0);out!=nil||!errors.Is(err,swiftcall.ErrForeignHandle){t.Fatalf("foreign input: %v %v",out,err)}
+ for i:=0;i<32;i++ {out,err:=h.ALIAS_INIT(input,768);if err!=nil {t.Fatal(err)};if err:=out.Close();err!=nil {t.Fatal(err)}}
+ if err:=input.check(h);err!=nil {t.Fatal(err)}
+ // Both ownership directions: closing results balances native allocations;
+ // retaining them must move the same allocator counter.
+ swiftgen.Footprint(t,256,func(n int){for i:=0;i<n;i++ {u,err:=h.ALIAS_INIT(input,768);if err!=nil {t.Fatal(err)};if err:=u.Close();err!=nil {t.Fatal(err)}}})
+ before,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
+ held:=make([]*URL,64)
+ for i:=range held {held[i],err=h.ALIAS_INIT(input,768);if err!=nil {t.Fatal(err)}}
+ live,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)}
+ if live-before<64 {t.Fatalf("alias result ownership negative control: block delta %d want >=64",live-before)}
+ for _,u:=range held {if err:=u.Close();err!=nil {t.Fatal(err)}}
+ recovered,err:=swiftgen.LiveBlocks();if err!=nil {t.Fatal(err)};if recovered-before>=64 {t.Fatalf("alias ownership recovery: retained %d blocks",recovered-before)}
+ if got:=readPath(input);got!=aliasA {t.Fatalf("borrowed input changed: %q",got)}
+ // Error-release fixture is independent of the real Foundation oracle.
+ source:=filepath.Join(dir,"Lifetime.swift");library:=filepath.Join(dir,"libLifetime.dylib")
+ if err:=os.WriteFile(source,[]byte(`import Foundation
+private var gone=0
+private var last:UInt=0
+public func bits()->UInt {last}
+public func capture(_ u: borrowing URL,_ options:URL.BookmarkResolutionOptions)->URL {last=options.rawValue;return copy u}
+final class Tracked: Error {deinit{gone+=1}}
+public func count() -> Int {gone}
+public func fail(_ u: borrowing URL,_ options: URL.BookmarkResolutionOptions) throws -> URL {throw Tracked()}
+`),0600);err!=nil {t.Fatal(err)}
+ if out,err:=exec.Command("swiftc","-emit-library","-module-name","Lifetime",source,"-o",library).CombinedOutput();err!=nil {t.Fatalf("error lifetime fixture: %v %s",err,out)}
+ image,err:=dl.Dlopen(library,dl.RTLD_NOW|dl.RTLD_GLOBAL);if err!=nil {t.Fatal(err)};defer dl.Dlclose(image)
+ symbols,err=exec.Command("nm","-g",library).Output();if err!=nil {t.Fatal(err)}
+ lookup:=func(fragment string)uintptr {t.Helper();for _,line:=range strings.Split(string(symbols),"\n") {f:=strings.Fields(line);if len(f)<3 {continue};symbol:=strings.TrimPrefix(f[len(f)-1],"_");if strings.Contains(symbol,fragment){p,err:=dl.Dlsym(image,symbol);if err!=nil {t.Fatal(err)};return p}};t.Fatalf("missing lifetime symbol %s",fragment);return 0}
+ countFn:=lookup("5count");count:=func()uintptr{t.Helper();args:=[7]uintptr{};n,_,_,_,err:=swiftcall.Call(countFn,0,&args,0);if err!=nil {t.Fatal(err)};return n}
+ saved:=h.symALIAS_INIT;defer func(){h.symALIAS_INIT=saved}();h.symALIAS_INIT=lookup("4fail")
+ initial:=count()
+ for i:=0;i<32;i++ {u,err:=h.ALIAS_INIT(input,0);if err==nil||u!=nil {t.Fatal("alias error ownership: expected nil result and error")}}
+ if delta:=count()-initial;delta!=32 {t.Fatalf("alias error ownership: destroyed %d want32",delta)}
+ h.symALIAS_INIT=lookup("7capture")
+ const rawBits=uint64(1)<<63|768
+ captured,err:=h.ALIAS_INIT(input,rawBits);if err!=nil {t.Fatal(err)};captured.Close()
+ args:=[7]uintptr{};bits,_,_,_,err:=swiftcall.Call(lookup("4bits"),0,&args,0);if err!=nil {t.Fatal(err)}
+ if uint64(bits)!=rawBits {t.Fatalf("alias options ABI transport: %#x want %#x",bits,rawBits)}
+ t.Logf("alias options ABI transport: %#x; no Foundation semantic drop claim",bits)
+ t.Logf("alias ownership: 64 retained results moved %d blocks; 32 native error destructions",live-before)
+ t.Log("alias resolution native complete")
+}
+func ExampleHandle_ALIAS_INIT() {
+ h,err:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if err!=nil {panic(err)};defer h.Close()
+ path,err:=os.Executable();if err!=nil {panic(err)}
+ u,err:=h.NewURL(path);if err!=nil {panic(err)};defer u.Close()
+ resolved,err:=h.ALIAS_INIT(u,0);if err!=nil {panic(err)};defer resolved.Close()
+ fmt.Println(resolved!=nil)
+ // Output: true
+}
