@@ -544,9 +544,8 @@ func (s *symbol) appendParams(params, labels []string) error {
 	return nil
 }
 
-// An Init is an initializer declaration to be mangled. Structs and classes
-// only: enum payload construction has a different ownership and calling
-// convention and is not mangled here.
+// An Init is an initializer declaration to be mangled for a struct, class,
+// or enum. Enum case constructors are separate declarations.
 type Init struct {
 	// Module is the module the declaration mangles in; see [Func.Module].
 	Module string
@@ -574,11 +573,10 @@ type Init struct {
 	Failable bool
 }
 
-// MangleInitializer returns the allocating entry point for a resilient
-// struct initializer. The initializer's result is the nominal value in an
-// indirect result buffer, so its suffix is distinct from an ordinary method.
+// MangleInitializer returns the allocating entry point for a struct, class,
+// or enum initializer. Result and self conventions are decided by the caller.
 func MangleInitializer(in Init) (string, error) {
-	if in.NominalKind != Struct && in.NominalKind != Class {
+	if in.NominalKind != Struct && in.NominalKind != Class && in.NominalKind != Enum {
 		return "", fmt.Errorf("mangle initializer %s.%s: unsupported nominal kind %q", in.Module, in.Nominal, string(in.NominalKind))
 	}
 	if in.Module == "" || in.Nominal == "" {

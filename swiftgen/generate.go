@@ -418,6 +418,7 @@ func (g *Generator) Generate() (*Result, error) {
 	res.OwnedValues = g.ownedValues(res.Bound, res.Receivers)
 	g.acceptOwnedValueProperties(res)
 	g.acceptOwnedValueMethods(res)
+	g.acceptOwnedEnumInitializers(res)
 	g.relabelReceiverlessScalarProperties(res)
 	g.nameDerivedPropertyRefusals(res, receivers)
 	// Plans in emission order: top-level bindings first, then each receiver's
@@ -432,6 +433,9 @@ func (g *Generator) Generate() (*Result, error) {
 		res.Plans = append(res.Plans, v.MetadataPlan)
 		if receiverNamed(res.Receivers, v.GoName) {
 			continue
+		}
+		for _, in := range v.Initializers {
+			res.Plans = append(res.Plans, in.Plan)
 		}
 		for _, p := range v.Properties {
 			res.Plans = append(res.Plans, p.GetterPlan)
@@ -572,6 +576,11 @@ func packageUsesGenericValues(res *Result) bool {
 }
 
 func packageUsesFailable(res *Result) bool {
+	for _, v := range res.OwnedValues {
+		if len(v.Initializers) != 0 {
+			return true
+		}
+	}
 	for _, r := range res.Receivers {
 		for _, in := range r.initializers() {
 			if in.Failable {

@@ -53,7 +53,8 @@ const swiftRawBufferPointer = "Swift.UnsafeRawBufferPointer"
 // It is not a [ReceiverBinding]. A receiver is a type this package can
 // CONSTRUCT, which needs an initializer; CryptoKit.SHA256Digest declares none
 // and is only ever produced by a call. So an owned value has a metadata
-// accessor, storage and a destructor, and no constructor at all.
+// accessor, storage and a destructor. Measured owned enums may also have
+// case factories and initializers.
 type OwnedValue struct {
 	// TypeName is the bare Swift nominal, as a member's signature spells
 	// it after typealiases are resolved.
@@ -81,6 +82,8 @@ type OwnedValue struct {
 	// Cases are set for an owned enum, a resilient enum a Go caller builds
 	// case by case: see [Generator.ownedEnumFor]. Nil for a struct.
 	Cases []OwnedEnumCase
+	// Initializers are measured constructors on an owned enum.
+	Initializers []InitializerBinding
 }
 
 // valueChainParamType maps a Swift parameter spelling to the Go type a value
@@ -512,10 +515,20 @@ func (g *Generator) ownedValues(bound []Binding, receivers []ReceiverBinding) []
 		}
 		out[i].Properties = g.ownedValueProperties(out[i])
 	}
-	for _, v := range g.ownedEnumValues(bound, receivers) {
+	enums := g.ownedEnumValues(bound, receivers)
+	for _, name := range measuredOwnedEnums[g.Module] {
+		v, ok := g.ownedEnumFor(name)
+		if !ok || len(g.ownedEnumInitializers(v)) == 0 || ownedValueNamed(enums, v.GoName) {
+			continue
+		}
+		enums = append(enums, v)
+	}
+	for _, v := range enums {
 		v.Properties = g.ownedEnumProperties(v)
+		v.Initializers = g.ownedEnumInitializers(v)
 		out = append(out, v)
 	}
+
 	sort.Slice(out, func(i, j int) bool { return out[i].GoName < out[j].GoName })
 	return g.ownedValueMethods(out, receivers)
 }
@@ -921,6 +934,10 @@ func (g *Generator) emitOwnedValue(b *bytes.Buffer, pkg string, v OwnedValue) {
 	b.WriteString("\truntime.KeepAlive(v)\n\treturn out, nil\n}\n\n")
 
 	g.emitOwnedEnumFactories(b, v)
+	if len(v.Initializers) != 0 {
+		writeWrappedComment(b, fmt.Sprintf("%s calls %s.%s.init?(rawValue:). An invalid raw value returns nil, nil. The caller owns a returned value and must Close it.", v.Initializers[0].GoName, g.Module, v.TypeName))
+		g.emitReceiverInitializers(b, pkg, ReceiverBinding{GoName: v.GoName, Initializers: v.Initializers}, "OwnedMetadata"+v.GoName)
+	}
 	for _, property := range v.Properties {
 		g.emitOwnedValueGetter(b, v, property)
 	}
@@ -1612,4 +1629,13 @@ func emitOptionalOwnedResultTail(b *bytes.Buffer, out, lib string) {
 	b.WriteString("\t\tvalue.Discard()\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
 	b.WriteString("\tif err := optVal.Destroy(); err != nil {\n\t\tif dErr := value.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
 	fmt.Fprintf(b, "\treturn &%s{lib: %s, gen: %s.gen, value: value}, nil\n", out, lib, lib)
+}
+
+func ownedValueNamed(values []OwnedValue, name string) bool {
+	for _, v := range values {
+		if v.GoName == name {
+			return true
+		}
+	}
+	return false
 }

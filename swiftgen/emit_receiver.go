@@ -43,94 +43,8 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		emitClassInspectionMethods(b, pkg, typeName)
 	}
 
-	for _, in := range receiver.initializers() {
-		words, _ := receiverInitWords(receiver.IsClass, in.Plan)
-		fmt.Fprintf(b, "func (lib *Handle) %s(", in.GoName)
-		for i, typ := range in.Params {
-			if i > 0 {
-				b.WriteString(", ")
-			}
-			fmt.Fprintf(b, "a%d %s", i, typ)
-		}
-		fmt.Fprintf(b, ") (*%s, error) {\n", typeName)
-		b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
-		for _, i := range in.nonnegative {
-			fmt.Fprintf(b, "\tif a%d < 0 { return nil, fmt.Errorf(%q) }\n", i, pkg+": "+in.GoName+": negative count")
-		}
-		b.WriteString("\tmeta, err := " + planVar(typeName+"Metadata") + ".Execute(lib." + symbolVar(typeName+"Metadata") + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
-		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(in.Params)) + ")\n")
-		consumed := emitReceiverArgs(b, in.Params, "a", "nil", in.CallerDestroys, typeName, "lib")
-		thrownErr := fmt.Sprintf("%q", pkg+": "+in.GoName+": %w")
-		if receiver.IsClass {
-			fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
-			b.WriteString("\tif err != nil { return nil, err }\n")
-			emitConsumed(b, consumed)
-			if in.Throws {
-				// A failing allocating initializer has already
-				// released the instance it allocated, so x0 is
-				// not an object and is not read; the box in x21
-				// is the caller's at +1 and one release destroys
-				// it.
-				b.WriteString("\tif object.Err != 0 {\n")
-				b.WriteString("\t\tthrown := swiftruntime.ExtractError(object.Err)\n")
-				b.WriteString("\t\tlib.runtime.ErrorRelease(object.Err)\n")
-				fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%s, thrown)\n\t}\n", thrownErr)
-			}
-			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, object: object.R1}, nil\n}\n\n", typeName)
-		} else if in.Failable {
-			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
-			b.WriteString("\toptType, err := lib.runtime.OptionalType(typ)\n\tif err != nil { return nil, err }\n")
-			b.WriteString("\toptVal, err := swiftruntime.NewManagedValue(optType)\n\tif err != nil { return nil, err }\n")
-			fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, 0, uintptr(optVal.Pointer()), args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
-			b.WriteString("\tif err != nil { optVal.Discard(); return nil, err }\n")
-			emitConsumed(b, consumed)
-			b.WriteString("\toptVal.SetInitialized()\n")
-			b.WriteString("\ttag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)\n")
-			b.WriteString("\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-			b.WriteString("\tif tag > 1 {\n\t\terr := fmt.Errorf(\"invalid optional tag %d\", tag)\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-			b.WriteString("\tif tag == 1 {\n\t\tif err := optVal.Destroy(); err != nil { return nil, err }\n\t\treturn nil, nil\n\t}\n")
-			b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-			b.WriteString("\tif err := value.InitializeCopy(optVal.Pointer()); err != nil {\n")
-			b.WriteString("\t\tvalue.Discard()\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-			b.WriteString("\tif err := optVal.Destroy(); err != nil {\n\t\tif dErr := value.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
-			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n}\n\n", typeName)
-		} else {
-			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
-			if words > 0 {
-				emitDirectResultGuard(b, words, "typ", pkg+": "+in.GoName+": direct result layout mismatch: %v")
-			}
-			b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
-			if in.Throws {
-				// Only the returning path initializes a value. A
-				// throw discards storage without a witness and
-				// releases the box in x21 before any result read.
-				fmt.Fprintf(b, "\tresult, err := %s.Execute(lib.%s, meta.R1, uintptr(value.Pointer()), args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
-				b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
-				emitConsumed(b, consumed)
-				b.WriteString("\tif result.Err != 0 {\n")
-				b.WriteString("\t\tvalue.Discard()\n")
-				b.WriteString("\t\tthrown := swiftruntime.ExtractError(result.Err)\n")
-				b.WriteString("\t\tlib.runtime.ErrorRelease(result.Err)\n")
-				fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%s, thrown)\n\t}\n", thrownErr)
-			} else {
-				result := "_, err ="
-				if words > 0 {
-					result = "result, err :="
-				}
-				fmt.Fprintf(b, "\t%s %s.Execute(lib.%s, meta.R1, uintptr(value.Pointer()), args)\n", result, planVar(in.PlanName), symbolVar(in.PlanName))
-				b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
-				emitConsumed(b, consumed)
-			}
-			if words > 0 {
-				emitDirectResultStore(b, words, "value", "result")
-			}
-			b.WriteString("\tvalue.SetInitialized()\n")
-			if words > 0 {
-				b.WriteString("\truntime.KeepAlive(value)\n")
-			}
-			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n}\n\n", typeName)
-		}
-	}
+	g.emitReceiverInitializers(b, pkg, receiver, typeName+"Metadata")
+
 	self := "uintptr(v.object)"
 	if !receiver.IsClass {
 		self = "uintptr(v.value.Pointer())"
@@ -1141,4 +1055,97 @@ func swiftSelector(labels []string) string {
 		b.WriteString(":")
 	}
 	return b.String()
+}
+
+// emitReceiverInitializers writes constructors sharing owned value storage.
+func (g *Generator) emitReceiverInitializers(b *bytes.Buffer, pkg string, receiver ReceiverBinding, metadataName string) {
+	typeName := receiver.GoName
+	for _, in := range receiver.initializers() {
+		words, _ := receiverInitWords(receiver.IsClass, in.Plan)
+		fmt.Fprintf(b, "func (lib *Handle) %s(", in.GoName)
+		for i, typ := range in.Params {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(b, "a%d %s", i, typ)
+		}
+		fmt.Fprintf(b, ") (*%s, error) {\n", typeName)
+		b.WriteString("\tif err := lib.check(); err != nil { return nil, err }\n")
+		for _, i := range in.nonnegative {
+			fmt.Fprintf(b, "\tif a%d < 0 { return nil, fmt.Errorf(%q) }\n", i, pkg+": "+in.GoName+": negative count")
+		}
+		b.WriteString("\tmeta, err := " + planVar(metadataName) + ".Execute(lib." + symbolVar(metadataName) + ", 0, 0, nil)\n\tif err != nil { return nil, err }\n")
+		b.WriteString("\targs := make([]swiftcall.Arg, 0, " + strconv.Itoa(len(in.Params)) + ")\n")
+		consumed := emitReceiverArgs(b, in.Params, "a", "nil", in.CallerDestroys, typeName, "lib")
+		thrownErr := fmt.Sprintf("%q", pkg+": "+in.GoName+": %w")
+		if receiver.IsClass {
+			fmt.Fprintf(b, "\tobject, err := %s.Execute(lib.%s, meta.R1, 0, args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
+			b.WriteString("\tif err != nil { return nil, err }\n")
+			emitConsumed(b, consumed)
+			if in.Throws {
+				// A failing allocating initializer has already
+				// released the instance it allocated, so x0 is
+				// not an object and is not read; the box in x21
+				// is the caller's at +1 and one release destroys
+				// it.
+				b.WriteString("\tif object.Err != 0 {\n")
+				b.WriteString("\t\tthrown := swiftruntime.ExtractError(object.Err)\n")
+				b.WriteString("\t\tlib.runtime.ErrorRelease(object.Err)\n")
+				fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%s, thrown)\n\t}\n", thrownErr)
+			}
+			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, object: object.R1}, nil\n}\n\n", typeName)
+		} else if in.Failable {
+			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+			b.WriteString("\toptType, err := lib.runtime.OptionalType(typ)\n\tif err != nil { return nil, err }\n")
+			b.WriteString("\toptVal, err := swiftruntime.NewManagedValue(optType)\n\tif err != nil { return nil, err }\n")
+			fmt.Fprintf(b, "\t_, err = %s.Execute(lib.%s, 0, uintptr(optVal.Pointer()), args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
+			b.WriteString("\tif err != nil { optVal.Discard(); return nil, err }\n")
+			emitConsumed(b, consumed)
+			b.WriteString("\toptVal.SetInitialized()\n")
+			b.WriteString("\ttag, err := typ.SinglePayloadTag(optVal.Pointer(), 1)\n")
+			b.WriteString("\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif tag > 1 {\n\t\terr := fmt.Errorf(\"invalid optional tag %d\", tag)\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif tag == 1 {\n\t\tif err := optVal.Destroy(); err != nil { return nil, err }\n\t\treturn nil, nil\n\t}\n")
+			b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil {\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif err := value.InitializeCopy(optVal.Pointer()); err != nil {\n")
+			b.WriteString("\t\tvalue.Discard()\n\t\tif dErr := optVal.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			b.WriteString("\tif err := optVal.Destroy(); err != nil {\n\t\tif dErr := value.Destroy(); dErr != nil { err = errors.Join(err, dErr) }\n\t\treturn nil, err\n\t}\n")
+			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n}\n\n", typeName)
+		} else {
+			b.WriteString("\ttyp, err := lib.runtime.TypeFromPointer(meta.R1)\n\tif err != nil { return nil, err }\n")
+			if words > 0 {
+				emitDirectResultGuard(b, words, "typ", pkg+": "+in.GoName+": direct result layout mismatch: %v")
+			}
+			b.WriteString("\tvalue, err := swiftruntime.NewManagedValue(typ)\n\tif err != nil { return nil, err }\n")
+			if in.Throws {
+				// Only the returning path initializes a value. A
+				// throw discards storage without a witness and
+				// releases the box in x21 before any result read.
+				fmt.Fprintf(b, "\tresult, err := %s.Execute(lib.%s, meta.R1, uintptr(value.Pointer()), args)\n", planVar(in.PlanName), symbolVar(in.PlanName))
+				b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
+				emitConsumed(b, consumed)
+				b.WriteString("\tif result.Err != 0 {\n")
+				b.WriteString("\t\tvalue.Discard()\n")
+				b.WriteString("\t\tthrown := swiftruntime.ExtractError(result.Err)\n")
+				b.WriteString("\t\tlib.runtime.ErrorRelease(result.Err)\n")
+				fmt.Fprintf(b, "\t\treturn nil, fmt.Errorf(%s, thrown)\n\t}\n", thrownErr)
+			} else {
+				result := "_, err ="
+				if words > 0 {
+					result = "result, err :="
+				}
+				fmt.Fprintf(b, "\t%s %s.Execute(lib.%s, meta.R1, uintptr(value.Pointer()), args)\n", result, planVar(in.PlanName), symbolVar(in.PlanName))
+				b.WriteString("\tif err != nil { value.Discard(); return nil, err }\n")
+				emitConsumed(b, consumed)
+			}
+			if words > 0 {
+				emitDirectResultStore(b, words, "value", "result")
+			}
+			b.WriteString("\tvalue.SetInitialized()\n")
+			if words > 0 {
+				b.WriteString("\truntime.KeepAlive(value)\n")
+			}
+			fmt.Fprintf(b, "\treturn &%s{lib: lib, gen: lib.gen, value: value}, nil\n}\n\n", typeName)
+		}
+	}
 }

@@ -215,6 +215,9 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 		if receiverNamed(res.Receivers, v.GoName) {
 			continue
 		}
+		for _, in := range v.Initializers {
+			emitPlan(&b, planVar(in.PlanName), in.Plan)
+		}
 		for _, property := range v.Properties {
 			emitPlan(&b, planVar(v.GoName+property.GoName+"Getter"), property.GetterPlan)
 		}
@@ -344,6 +347,9 @@ func handleSymbols(res *Result) []handleSymbol {
 		out = append(out, handleSymbol{v.Metadata, symbolVar("OwnedMetadata" + v.GoName)})
 		if receiverNamed(res.Receivers, v.GoName) {
 			continue
+		}
+		for _, in := range v.Initializers {
+			out = append(out, handleSymbol{in.Symbol, symbolVar(in.PlanName)})
 		}
 		for _, property := range v.Properties {
 			out = append(out, handleSymbol{property.Getter, symbolVar(v.GoName + property.GoName + "Getter")})
