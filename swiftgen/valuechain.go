@@ -1171,7 +1171,7 @@ func (g *Generator) emitValueChainMethod(b *bytes.Buffer, pkg string, receiver R
 // function exists so that "the differential does not cover it" is a fact in
 // the generator's source rather than something a reader has to notice.
 func valueChainUndifferentiated(method MethodBinding) bool {
-	return method.Mutating || method.ValueResult != ""
+	return method.bookmarkCreation || method.Mutating || method.ValueResult != ""
 }
 
 // valueChainPins reports whether a method's arguments need a pinner: a Go

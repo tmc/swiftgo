@@ -818,6 +818,7 @@ func (r ReceiverBinding) caseName(member string) string {
 
 // A MethodBinding is one method emitted on a receiver wrapper.
 type MethodBinding struct {
+	bookmarkCreation bool
 	// URLResourceKeys selects the qualified Foundation Set argument route.
 	URLResourceKeys bool
 	// URLResourceKey selects the qualified Foundation single-key argument

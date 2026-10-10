@@ -50,6 +50,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		self = "uintptr(v.value.Pointer())"
 	}
 	for _, method := range receiver.Methods {
+		if method.bookmarkCreation {
+			emitBookmarkCreation(b, receiver, method)
+			continue
+		}
 		if receiver.foundationData && method.GoName == "Append" {
 			emitDataAppend(b)
 			continue

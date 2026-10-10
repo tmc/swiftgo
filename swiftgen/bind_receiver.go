@@ -977,6 +977,9 @@ func (g *Generator) methodBindingWhy(d *swiftinterface.Decl, gr *receiverGroup, 
 	// parameter or a resilient struct answer. It is tried first and falls
 	// through: a member of an admitted type that is none of those three is
 	// still an ordinary method and must be bound as one.
+	if mb, ok := g.bookmarkCreationBinding(d, gr, goName); ok {
+		return mb, ""
+	}
 	var valueChainWhy string
 	if g.valueChain(gr.name) {
 		mb, why := g.valueChainMethodWhy(d, gr, typeName, goName)

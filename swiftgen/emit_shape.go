@@ -1956,7 +1956,7 @@ func bindingUsesHashed(bind Binding) bool {
 func packageUsesHashed(res *Result) bool {
 	for _, r := range res.Receivers {
 		for _, m := range r.Methods {
-			if m.URLResourceKeys || m.URLResourceKey {
+			if m.bookmarkCreation || m.URLResourceKeys || m.URLResourceKey {
 				return true
 			}
 		}

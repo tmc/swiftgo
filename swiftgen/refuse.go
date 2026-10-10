@@ -612,6 +612,12 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		// this method's. Matching on the name alone would credit an
 		// overload the generator refused to the one it bound.
 		for _, method := range receiver.Methods {
+			if method.bookmarkCreation {
+				if receiver.TypeName == "URL" && bookmarkCreationDecl(d) {
+					return true
+				}
+				continue
+			}
 			if method.HashInto {
 				// The bound method has no Go parameters, so the
 				// match is against the declaration's own shape.
@@ -677,6 +683,12 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 		}
 	case swiftinterface.KindFunc:
 		for _, method := range receiver.Methods {
+			if method.bookmarkCreation {
+				if receiver.TypeName == "URL" && bookmarkCreationDecl(d) {
+					return []string{method.Symbol}
+				}
+				continue
+			}
 			if method.HashInto {
 				if isHashInto(d) {
 					return []string{method.Symbol, hasherInitSymbol, hasherFinalizeSymbol}
