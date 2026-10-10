@@ -2,6 +2,7 @@ package swiftgen
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -661,6 +662,7 @@ type ReceiverBinding struct {
 
 // An InitializerBinding is one constructor emitted on *Handle for an owning wrapper.
 type InitializerBinding struct {
+	bookmarkResolution bool
 	// nonnegative names count parameters whose Swift domain excludes negatives.
 	nonnegative  []int
 	GoName       string
@@ -775,6 +777,15 @@ func (r ReceiverBinding) withInitializer(init InitializerBinding, arm string) Re
 // emits exactly what it emitted before there were arms.
 func differentialArms(r ReceiverBinding) []ReceiverBinding {
 	inits := r.initializers()
+	// Bookmark resolution requires a filesystem fixture and mutable stale output;
+	// its native oracle lives in TestURLBookmarkResolution.
+	inits = slices.DeleteFunc(append([]InitializerBinding(nil), inits...), func(in InitializerBinding) bool { return in.bookmarkResolution })
+	if len(inits) == 0 {
+		return nil
+	}
+	if r.differentialInitializer().bookmarkResolution {
+		r = r.withInitializer(inits[0], r.GoName)
+	}
 	if len(inits) < 2 {
 		return []ReceiverBinding{r}
 	}

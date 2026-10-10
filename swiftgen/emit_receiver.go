@@ -1065,6 +1065,10 @@ func swiftSelector(labels []string) string {
 func (g *Generator) emitReceiverInitializers(b *bytes.Buffer, pkg string, receiver ReceiverBinding, metadataName string) {
 	typeName := receiver.GoName
 	for _, in := range receiver.initializers() {
+		if in.bookmarkResolution {
+			emitURLBookmarkResolution(b, in, metadataName)
+			continue
+		}
 		words, _ := receiverInitWords(receiver.IsClass, in.Plan)
 		fmt.Fprintf(b, "func (lib *Handle) %s(", in.GoName)
 		for i, typ := range in.Params {

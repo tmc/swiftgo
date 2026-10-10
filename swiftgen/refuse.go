@@ -593,6 +593,9 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
+				if in.bookmarkResolution && in.InitIdentity == declIdentity(d) && !isFailable {
+					return true
+				}
 				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels, receiver.TypeName, d.Module) {
 					if in.Failable == isFailable {
 						return true
@@ -670,6 +673,9 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 		}
 		if len(receiver.Initializers) > 0 {
 			for _, in := range receiver.Initializers {
+				if in.bookmarkResolution && in.InitIdentity == declIdentity(d) && !isFailable {
+					return []string{in.Symbol}
+				}
 				if len(d.Params) == len(in.Params) && receiverParamsMatch(d.Params, in.Params, in.Labels, receiver.TypeName, d.Module) {
 					if in.Failable == isFailable {
 						return []string{in.Symbol}

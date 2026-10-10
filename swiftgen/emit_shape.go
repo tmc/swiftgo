@@ -1900,6 +1900,11 @@ func packageUsesUnsafe(res *Result) bool {
 		}
 	}
 	for _, receiver := range res.Receivers {
+		for _, in := range receiver.initializers() {
+			if in.bookmarkResolution {
+				return true
+			}
+		}
 		for _, method := range receiver.Methods {
 			if valueChainPins(method.Params) {
 				return true

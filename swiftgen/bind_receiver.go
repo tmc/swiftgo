@@ -258,7 +258,7 @@ func (g *Generator) allReceiverBindings() ([]ReceiverBinding, map[*swiftinterfac
 func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl) {
 	switch d.Kind {
 	case swiftinterface.KindInit:
-		if d.Verdict == swiftinterface.VerdictDirect && d.InitFailability == swiftinterface.FailableNone || g.urlQueryItemInitializer(d) {
+		if d.Verdict == swiftinterface.VerdictDirect && d.InitFailability == swiftinterface.FailableNone || g.urlQueryItemInitializer(d) || g.urlBookmarkResolutionInitializer(d) {
 			gr.inits = append(gr.inits, d)
 		} else if d.InitFailability == swiftinterface.FailableOptional && g.failableInitializerAdmitted(d) {
 			gr.inits = append(gr.inits, d)
@@ -757,6 +757,12 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 
 	for _, in := range inits {
 		initParams, initLabels, _, why := g.receiverParamShapeWhy(typeName, in.Params)
+		bookmarkResolution := g.urlBookmarkResolutionInitializer(in)
+		if bookmarkResolution {
+			initParams = []string{"*Data", "uint64", "*URL", "*bool"}
+			initLabels = []string{"resolvingBookmarkData", "options", "relativeTo", "bookmarkDataIsStale"}
+			why = ""
+		}
 		if why != "" {
 			gr.decline(in, g.receiverParamIndexedWhy(typeName, in.Params))
 			if receiverInitTrace != nil {
@@ -788,6 +794,9 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			Throws:    in.IsThrows,
 			Failable:  isFailable,
 		})
+		if bookmarkResolution {
+			initializer, err = urlBookmarkResolutionSymbol, nil
+		}
 		if err != nil {
 			gr.decline(in, "initializer symbol not mangled: "+err.Error())
 			receiverInitDropped(typeName, in, "initializer symbol not mangled", err.Error())
@@ -798,13 +807,25 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			receiverInitDropped(typeName, in, "initializer symbol does not resolve", "")
 			continue
 		}
+		var initArgs []swiftcall.ArgSpec
+		if !bookmarkResolution {
+			initArgs = planPlacements(initParams)
+		}
 		initPlan := swiftcall.Plan{
 			Symbol: initializer,
 			Self:   swiftcall.SelfMetatype,
-			Args:   planPlacements(initParams),
+			Args:   initArgs,
 			// x21 is read only where the initializer's convention
 			// puts an error there.
 			Throws: in.IsThrows,
+		}
+		if bookmarkResolution {
+			initPlan.Args = []swiftcall.ArgSpec{
+				{Kind: swiftcall.KindInt, Width: 8, Count: 2, Align: 8, Reg: 0, Stack: -1},
+				{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 2, Stack: -1},
+				{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 3, Stack: -1},
+				{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 4, Stack: -1},
+			}
 		}
 		if isFailable {
 			initPlan.Self = swiftcall.SelfNone
@@ -849,15 +870,16 @@ func (g *Generator) buildReceiverBinding(gr *receiverGroup) (ReceiverBinding, ma
 			planName = receiverGoName(typeName) + "Init"
 		}
 		initializers = append(initializers, InitializerBinding{
-			GoName:       goName,
-			PlanName:     planName,
-			InitIdentity: declIdentity(vi.decl),
-			Symbol:       vi.symbol,
-			Params:       vi.initParams,
-			Labels:       vi.initLabels,
-			Plan:         vi.plan,
-			Throws:       vi.decl.IsThrows,
-			Failable:     vi.decl.InitFailability == swiftinterface.FailableOptional,
+			bookmarkResolution: g.urlBookmarkResolutionInitializer(vi.decl),
+			GoName:             goName,
+			PlanName:           planName,
+			InitIdentity:       declIdentity(vi.decl),
+			Symbol:             vi.symbol,
+			Params:             vi.initParams,
+			Labels:             vi.initLabels,
+			Plan:               vi.plan,
+			Throws:             vi.decl.IsThrows,
+			Failable:           vi.decl.InitFailability == swiftinterface.FailableOptional,
 
 			CallerDestroys: initializerCallerDestroys(vi.decl.Params),
 		})
