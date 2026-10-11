@@ -587,6 +587,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if templateArrayLiteralDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.templateArrayShape.kind == shapeArray && in.InitIdentity == templateArrayLiteralIdentity {
+					return true
+				}
+			}
+			return false
+		}
 		if aliasResolutionDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.InitIdentity == aliasResolutionIdentity {
@@ -699,6 +707,14 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if templateArrayLiteralDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.templateArrayShape.kind == shapeArray && in.InitIdentity == templateArrayLiteralIdentity {
+					return []string{in.Symbol}
+				}
+			}
+			return nil
+		}
 		if aliasResolutionDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.InitIdentity == aliasResolutionIdentity {

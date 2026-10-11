@@ -1,0 +1,250 @@
+//go:build darwin && arm64
+
+package foundation
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"unsafe"
+
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
+	"github.com/tmc/swiftgo/swiftstring"
+)
+
+func ExampleHandle_NewURLTemplateValueArrayLiteral() {
+	lib, e := Open("/System/Library/Frameworks/Foundation.framework/Foundation")
+	if e != nil {
+		fmt.Println(e)
+		return
+	}
+	defer lib.Close()
+	v, e := lib.NewURLTemplateValueArrayLiteral([]string{"one", "two"})
+	if e != nil {
+		fmt.Println(e)
+		return
+	}
+	defer v.Close()
+	text, e := v.Description()
+	if e != nil {
+		fmt.Println(e)
+		return
+	}
+	fmt.Println(text)
+	// Output: ["one", "two"]
+}
+func TestTemplateArrayLiteralOracle(t *testing.T) {
+	source := `import Foundation
+extension URL.Template.Value {
+ @_silgen_name("$s10Foundation3URLV8TemplateV5ValueV12arrayLiteralAGSSd_tcfC") init(nativeArray elements:[String])
+}
+struct Row:Codable{let name:String;let elements:[String];let description:String;let size:Int;let trivial:Bool}
+let inputs:[(String,[String])]=[("zero",[]),("one empty",[""]),("order",["first","middle","last"]),("empty elements",["","middle",""]),("plain",["abc"]),("spaces",["a b"," c"]),("tab",["a\t","b"]),("NFC",["é"]),("NFD",["e\u{301}"]),("emoji",["🦊"]),("slash",["a/b","next"]),("nul",["a\u{0000}b"]),("percent",["%2F","100%"]),("query",["a?b"]),("fragment",["a#b"]),("quote",["\"quoted\""]),("backslash",["a\\b"]),("newline",["a\nb"]),("15bytes",[String(repeating:"x",count:15)]),("16bytes",[String(repeating:"x",count:16)]),("heap unicode",[String(repeating:"heap-🦊",count:128),"é","e\u{301}"]),("duplicates",["same","same"])]
+let ordinary:[URL.Template.Value]=[[],[""],["first","middle","last"],["","middle",""]]
+for i in 0..<ordinary.count{precondition(ordinary[i].description==URL.Template.Value(nativeArray:inputs[i].1).description)}
+let rows=inputs.map{Row(name:$0.0,elements:$0.1,description:URL.Template.Value(nativeArray:$0.1).description,size:MemoryLayout<URL.Template.Value>.size,trivial:_isPOD(URL.Template.Value.self))}
+FileHandle.standardOutput.write(try JSONEncoder().encode(rows))`
+	p := filepath.Join(t.TempDir(), "oracle.swift")
+	if e := os.WriteFile(p, []byte(source), 0600); e != nil {
+		t.Fatal(e)
+	}
+	out, e := exec.Command("swift", p).CombinedOutput()
+	if e != nil {
+		t.Fatalf("oracle: %v %s", e, out)
+	}
+	var rows []struct {
+		Name        string
+		Elements    []string
+		Description string
+		Size        int
+		Trivial     bool
+	}
+	if e = json.Unmarshal(out, &rows); e != nil {
+		t.Fatal(e)
+	}
+	lib, e := Open("/System/Library/Frameworks/Foundation.framework/Foundation")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer lib.Close()
+	if len(rows) < 20 {
+		t.Fatal("case floor")
+	}
+	for _, row := range rows {
+		t.Run(row.Name, func(t *testing.T) {
+			v, e := lib.NewURLTemplateValueArrayLiteral(row.Elements)
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer v.Close()
+			got, e := v.Description()
+			if e != nil || got != row.Description {
+				t.Fatalf("argument semantics %s: got%q want%q err%v", row.Name, got, row.Description, e)
+			}
+			row.Elements = append([]string(nil), row.Elements...)
+			for j := range row.Elements {
+				row.Elements[j] = "changed"
+			}
+			peer, e := lib.NewURLTemplateValueArrayLiteral([]string{"peer"})
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = peer.Close(); e != nil {
+				t.Fatal(e)
+			}
+			again, e := v.Description()
+			if e != nil || again != row.Description {
+				t.Fatal("independent result lifetime")
+			}
+			size, e := v.Size()
+			if e != nil || size != row.Size {
+				t.Fatalf("layout%d want%d err%v", size, row.Size, e)
+			}
+			if size < 1 {
+				t.Fatal("layout floor")
+			}
+			bytes, e := v.StorageBytes()
+			if row.Trivial {
+				if e != nil || len(bytes) != size {
+					t.Fatal("trivial storage")
+				}
+			} else if e == nil || len(bytes) != 0 {
+				t.Fatal("nontrivial storage refusal")
+			}
+			if e = v.Close(); e != nil {
+				t.Fatal(e)
+			}
+			if e = v.Close(); e != nil {
+				t.Fatal(e)
+			}
+			if _, e = v.Description(); !errors.Is(e, swiftcall.ErrClosed) {
+				t.Fatalf("closed result %v", e)
+			}
+		})
+	}
+	if v, e := lib.NewURLTemplateValueArrayLiteral(nil); e != nil {
+		t.Fatal(e)
+	} else {
+		text, e := v.Description()
+		if e != nil || text != "[]" {
+			t.Fatalf("nil array %q %v", text, e)
+		}
+		v.Close()
+	}
+	arrayLiteralRuntime = lib.runtime
+	arrayLiteralType, e = lib.runtime.TypeBySymbol("$sSSN")
+	if e != nil {
+		t.Fatal(e)
+	}
+	heap := strings.Repeat("ownership-🦊", 128)
+	refcount := func() int {
+		n, e := lib.runtime.RetainCount(arrayLiteralCaptured.Object)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return int(n)
+	}
+	capture := func() { arrayLiteralCapture = true; arrayLiteralCaptured = swiftstring.String{} }
+	t.Run("ownership/success", func(t *testing.T) {
+		for i := 0; i < 32; i++ {
+			capture()
+			v, e := lib.NewURLTemplateValueArrayLiteral([]string{heap})
+			arrayLiteralCapture = false
+			if e != nil {
+				t.Fatal(e)
+			}
+			if n := refcount(); n != 2 {
+				t.Fatalf("owned array success before Close count%d want2", n)
+			}
+			if e = v.Close(); e != nil {
+				t.Fatal(e)
+			}
+			if n := refcount(); n != 1 {
+				t.Fatalf("owned array result release count%d want1", n)
+			}
+			if e = arrayLiteralCaptured.Release(); e != nil {
+				t.Fatal(e)
+			}
+		}
+	})
+	t.Run("ownership/refusal", func(t *testing.T) {
+		original := lib.symURLTemplateValueArrayLiteralInit
+		lib.symURLTemplateValueArrayLiteralInit = 0
+		defer func() { lib.symURLTemplateValueArrayLiteralInit = original }()
+		for i := 0; i < 32; i++ {
+			capture()
+			v, e := lib.NewURLTemplateValueArrayLiteral([]string{heap})
+			arrayLiteralCapture = false
+			if e == nil || v != nil || !strings.Contains(e.Error(), "nil Swift target") {
+				t.Fatalf("pre-call refusal: %v", e)
+			}
+			if n := refcount(); n != 1 {
+				t.Fatalf("owned array refusal cleanup count%d want1", n)
+			}
+			arrayLiteralCaptured.Release()
+		}
+	})
+	t.Run("ownership/conversion", func(t *testing.T) {
+		capture()
+		v, e := lib.NewURLTemplateValueArrayLiteral([]string{heap, string([]byte{0xff})})
+		arrayLiteralCapture = false
+		if e == nil || v != nil {
+			t.Fatal("donor conversion error absent")
+		}
+		if n := refcount(); n != 1 {
+			t.Fatalf("pre-build String cleanup count%d want1", n)
+		}
+		arrayLiteralCaptured.Release()
+	})
+	if e = lib.Close(); e != nil {
+		t.Fatal(e)
+	}
+	if v, e := lib.NewURLTemplateValueArrayLiteral([]string{"closed"}); v != nil || !errors.Is(e, swiftcall.ErrClosed) {
+		t.Fatalf("closed Handle %v", e)
+	}
+	var nilHandle *Handle
+	if v, e := nilHandle.NewURLTemplateValueArrayLiteral(nil); v != nil || e == nil {
+		t.Fatalf("nil Handle %v", e)
+	}
+
+}
+
+var arrayLiteralCapture bool
+var arrayLiteralRuntime *swiftruntime.Runtime
+var arrayLiteralType swiftruntime.Type
+var arrayLiteralCaptured swiftstring.String
+
+func arrayLiteralFromUTF8(s string) (swiftstring.String, error) {
+	value, err := swiftstring.FromUTF8(s)
+	if err != nil || (!arrayLiteralCapture || arrayLiteralCaptured.Object != 0) {
+		return value, err
+	}
+	if value.Object == 0 || value.Object>>48 != 0 {
+		return swiftstring.String{}, fmt.Errorf("unmeasured tagged String owner %#x", value.Object)
+	}
+	before, err := arrayLiteralRuntime.RetainCount(value.Object)
+	if err != nil || before != 1 {
+		value.Release()
+		return swiftstring.String{}, fmt.Errorf("fresh native String count%d want1: %v", before, err)
+	}
+	var pin runtime.Pinner
+	pin.Pin(&value)
+	pin.Pin(&arrayLiteralCaptured)
+	defer pin.Unpin()
+	if err := arrayLiteralType.Copy(unsafe.Pointer(&arrayLiteralCaptured), unsafe.Pointer(&value)); err != nil {
+		value.Release()
+		return swiftstring.String{}, err
+	}
+	after, err := arrayLiteralRuntime.RetainCount(value.Object)
+	if err != nil || after != 2 || arrayLiteralCaptured.Object != value.Object {
+		return swiftstring.String{}, fmt.Errorf("String witness copy count%d want2: %v", after, err)
+	}
+	return value, nil
+}

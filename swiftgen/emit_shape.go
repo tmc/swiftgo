@@ -1346,7 +1346,7 @@ func packageUsesFloat32Render(res *Result) bool {
 // arrayShapes lists every Array shape the package moves, in either direction:
 // a binding's arguments and results, and a receiver property's result.
 func arrayShapes(res *Result) []shape {
-	return append(append(bindingArrayShapes(res), receiverArrayShapes(res)...), receiverComponentsArrays(res)...)
+	return append(append(bindingArrayShapes(res), receiverArrayShapes(res)...), receiverStringArrayInputs(res)...)
 }
 
 // bindingArrayShapes lists every Array shape a top-level binding moves. It is
@@ -1374,7 +1374,7 @@ func bindingArrayShapes(res *Result) []shape {
 // register and is read through the array reader, which takes no address of
 // its own.
 func bindingArrayParamShapes(res *Result) []shape {
-	out := receiverComponentsArrays(res)
+	out := receiverStringArrayInputs(res)
 	for _, bind := range res.Bound {
 		for _, s := range bind.ParamShapes {
 			if s.kind == shapeArray {
@@ -2364,11 +2364,16 @@ func emitHashedBalance(b *bytes.Buffer, bound []Binding) {
 	b.WriteString("\t\t}\n\t})\n}\n")
 }
 
-// receiverComponentsArrays exposes only the two measured String variadic routes
+// receiverStringArrayInputs exposes only the measured String variadic routes
 // to the per-Handle builder inventory. It does not admit other Array parameters.
-func receiverComponentsArrays(res *Result) []shape {
+func receiverStringArrayInputs(res *Result) []shape {
 	var out []shape
 	for _, r := range res.Receivers {
+		for _, in := range r.initializers() {
+			if in.templateArrayShape.kind == shapeArray {
+				out = append(out, in.templateArrayShape)
+			}
+		}
 		for _, m := range r.Methods {
 			if m.appendComponents {
 				out = append(out, m.ParamShapes[0])

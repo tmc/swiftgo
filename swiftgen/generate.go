@@ -143,6 +143,9 @@ func (g *Generator) Generate() (*Result, error) {
 				continue
 			}
 			name := receiverMemberOf(d)
+			if templateArrayLiteralDecl(d) {
+				name = "URL.Template.Value"
+			}
 			if name == "" {
 				continue
 			}

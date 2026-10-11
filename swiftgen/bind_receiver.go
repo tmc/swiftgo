@@ -233,6 +233,7 @@ func (g *Generator) allReceiverBindings() ([]ReceiverBinding, map[*swiftinterfac
 			g.declined[d] = why
 		}
 		if ok {
+			g.addTemplateArrayLiteral(&r)
 			out = append(out, r)
 			continue
 		}

@@ -339,6 +339,10 @@ func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
 }
 
 func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (string, string) {
+	if receiver.init != nil && receiver.init.templateArrayShape.kind == shapeArray {
+		s := receiverSampleText(row, pos)
+		return swiftStringLiteral(s) + ", " + swiftStringLiteral("tail"), "[]string{" + strconv.Quote(s) + ", \"tail\"}"
+	}
 	if sample, ok := g.verifySample(receiver); ok {
 		if len(sample.StringRows) > 0 {
 			s := sample.StringRows[row][pos]
