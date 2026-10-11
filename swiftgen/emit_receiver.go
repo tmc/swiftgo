@@ -50,8 +50,8 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		self = "uintptr(v.value.Pointer())"
 	}
 	for _, method := range receiver.Methods {
-		if method.appendingPath {
-			emitAppendingPath(b, receiver, method)
+		if method.appendingPath || method.appendingComponent {
+			emitStringAppending(b, receiver, method)
 			continue
 		}
 		if method.bookmarkCreation {

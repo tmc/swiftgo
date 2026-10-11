@@ -623,6 +623,12 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 		// this method's. Matching on the name alone would credit an
 		// overload the generator refused to the one it bound.
 		for _, method := range receiver.Methods {
+			if method.appendingComponent {
+				if receiver.TypeName == "URL" && appendingComponentDecl(d) {
+					return true
+				}
+				continue
+			}
 			if method.appendingPath {
 				if receiver.TypeName == "URL" && appendingPathDecl(d) {
 					return true
@@ -711,6 +717,12 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 		}
 	case swiftinterface.KindFunc:
 		for _, method := range receiver.Methods {
+			if method.appendingComponent {
+				if receiver.TypeName == "URL" && appendingComponentDecl(d) {
+					return []string{method.Symbol}
+				}
+				continue
+			}
 			if method.appendingPath {
 				if receiver.TypeName == "URL" && appendingPathDecl(d) {
 					return []string{method.Symbol}
