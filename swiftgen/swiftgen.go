@@ -663,8 +663,9 @@ type ReceiverBinding struct {
 
 // An InitializerBinding is one constructor emitted on *Handle for an owning wrapper.
 type InitializerBinding struct {
-	templateArrayShape shape
-	bookmarkResolution bool
+	fileSystemRepresentation bool
+	templateArrayShape       shape
+	bookmarkResolution       bool
 	// nonnegative names count parameters whose Swift domain excludes negatives.
 	nonnegative  []int
 	GoName       string

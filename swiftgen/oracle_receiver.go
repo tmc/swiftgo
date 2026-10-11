@@ -34,6 +34,14 @@ func (g *Generator) validateSwiftReceiverFactories(receivers []ReceiverBinding) 
 }
 
 func (g *Generator) receiverSwiftExpr(receiver ReceiverBinding, args string) string {
+	if receiver.init != nil && receiver.init.fileSystemRepresentation {
+		// The generated sample passes filesystem text as the first argument.
+		// Keep the pointer within withCString for the entire initializer call.
+		path, rest, ok := strings.Cut(strings.TrimPrefix(args, "fileURLWithFileSystemRepresentation: "), ", isDirectory: ")
+		if ok {
+			return path + ".withCString { " + receiver.TypeName + "(fileURLWithFileSystemRepresentation: $0, isDirectory: " + rest + ") }"
+		}
+	}
 	if expression := g.SwiftReceiverFactories[receiver.TypeName]; expression != "" {
 		return "(" + expression + ")"
 	}

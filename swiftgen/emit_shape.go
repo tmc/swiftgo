@@ -1905,7 +1905,7 @@ func packageUsesUnsafe(res *Result) bool {
 	}
 	for _, receiver := range res.Receivers {
 		for _, in := range receiver.initializers() {
-			if in.bookmarkResolution {
+			if in.bookmarkResolution || in.fileSystemRepresentation {
 				return true
 			}
 		}

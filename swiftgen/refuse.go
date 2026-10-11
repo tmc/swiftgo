@@ -587,6 +587,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if fileSystemRepresentationDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.fileSystemRepresentation && in.InitIdentity == fileSystemRepresentationIdentity {
+					return true
+				}
+			}
+			return false
+		}
 		if templateArrayLiteralDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.templateArrayShape.kind == shapeArray && in.InitIdentity == templateArrayLiteralIdentity {
@@ -707,6 +715,14 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if fileSystemRepresentationDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.fileSystemRepresentation && in.InitIdentity == fileSystemRepresentationIdentity {
+					return []string{in.Symbol}
+				}
+			}
+			return nil
+		}
 		if templateArrayLiteralDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.templateArrayShape.kind == shapeArray && in.InitIdentity == templateArrayLiteralIdentity {

@@ -339,6 +339,18 @@ func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
 }
 
 func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (string, string) {
+	if receiver.init != nil && receiver.init.fileSystemRepresentation {
+		switch pos {
+		case 0:
+			s := "/tmp/filesystem-sample-" + strconv.Itoa(row)
+			return swiftStringLiteral(s), "[]byte(" + strconv.Quote(s) + ")"
+		case 1:
+			return receiverSampleSwift("bool", row, pos), receiverSampleGo("bool", row, pos)
+		case 2:
+			return "nil", "nil"
+		}
+	}
+
 	if receiver.init != nil && receiver.init.templateArrayShape.kind == shapeArray {
 		s := receiverSampleText(row, pos)
 		return swiftStringLiteral(s) + ", " + swiftStringLiteral("tail"), "[]string{" + strconv.Quote(s) + ", \"tail\"}"

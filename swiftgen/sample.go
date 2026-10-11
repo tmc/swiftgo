@@ -863,6 +863,9 @@ func receiverBaseGoName(receiver ReceiverBinding) string {
 // the base through the receiver's own constructor with a .none base, which is
 // the same expression receiverBaseSwiftExpr writes for Swift.
 func (g *Generator) emitReceiverBaseSample(b *bytes.Buffer, receiver ReceiverBinding) {
+	if receiver.init != nil && receiver.init.fileSystemRepresentation {
+		return
+	}
 	fmt.Fprintf(b, "// %s builds the base value the differential's .some rows carry.\n", receiverBaseGoName(receiver))
 	fmt.Fprintf(b, "func %s() *%s {\n", receiverBaseGoName(receiver), receiver.GoName)
 	// An owned enum argument is a value the caller owns. The initializer
