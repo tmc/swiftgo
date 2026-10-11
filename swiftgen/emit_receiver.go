@@ -50,6 +50,10 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 		self = "uintptr(v.value.Pointer())"
 	}
 	for _, method := range receiver.Methods {
+		if method.appendComponents {
+			emitAppendComponents(b, receiver, method)
+			continue
+		}
 		if method.appendScalar {
 			emitStringAppendMutation(b, receiver, method)
 			continue
