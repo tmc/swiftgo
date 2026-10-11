@@ -1619,6 +1619,20 @@ func nestedValueTextFactory(d *Decl) bool {
 		len(d.Results) == 1 && d.Results[0] == "Foundation.URL.Template.Value"
 }
 
+// nestedValueStringLiteralInit is the concrete consuming String initializer
+// of URL.Template.Value. Live SIL reports an owned String and an indirect
+// owned Value result; neither the thin metatype nor a witness table is passed.
+// Other literal and collection initializers keep their existing boundary.
+func nestedValueStringLiteralInit(d *Decl) bool {
+	return d.Kind == KindInit && d.IsPublic && !d.IsAsync && !d.IsThrows &&
+		!d.IsStatic && !d.IsMutating && d.InitFailability == FailableNone &&
+		d.ExtensionModule == "Foundation" && d.ExtensionNominal == "URL.Template.Value" &&
+		len(d.GenericParams) == 0 && !d.GenericParamsUnread && !d.GenericContextUnread && len(d.Params) == 1 &&
+		d.Params[0].Label == "stringLiteral" && d.Params[0].Type == "Swift.String" &&
+		!d.Params[0].InOut && d.Params[0].Ownership == "" && !d.Params[0].Escaping &&
+		len(d.Results) == 0
+}
+
 // nestedFormatStyleFormat is URL.FormatStyle's FormatStyle witness,
 // format(_: URL) -> String. It is declared in a conformance extension of a
 // nested target, but its concrete entry point takes the URL and the style
@@ -1702,7 +1716,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 			d.ExtensionResolutionWhy = "extension target is foreign module"
 			continue
 		}
-		if d.ExtensionConformance && !descriptionGetter(d) && !nestedFormatStyleFormat(d) && !nestedParseStrategyMember(d) {
+		if d.ExtensionConformance && !nestedValueStringLiteralInit(d) && !descriptionGetter(d) && !nestedFormatStyleFormat(d) && !nestedParseStrategyMember(d) {
 			d.ExtensionResolutionWhy = "extension has conformance"
 			continue
 		}
@@ -1721,7 +1735,7 @@ func resolveExtensionProvenance(decls []Decl, protocols []Protocol, module strin
 		// members keep the boundary until their own receiver and context
 		// contracts are measured; resolving them here would widen the
 		// census merely because a nominal happened to be declared.
-		if strings.Contains(d.ExtensionNominal, ".") && !descriptionGetter(d) && !nestedValueTextFactory(d) && !nestedFormatStyleFormat(d) && !nestedFormatStyleBuilder(d) && !nestedParseStrategyMember(d) && !nestedParseStrategyBuilder(d) {
+		if strings.Contains(d.ExtensionNominal, ".") && !nestedValueStringLiteralInit(d) && !descriptionGetter(d) && !nestedValueTextFactory(d) && !nestedFormatStyleFormat(d) && !nestedFormatStyleBuilder(d) && !nestedParseStrategyMember(d) && !nestedParseStrategyBuilder(d) {
 			d.ExtensionResolutionWhy = "extension target is missing or ambiguous"
 			continue
 		}

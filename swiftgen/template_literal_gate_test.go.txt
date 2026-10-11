@@ -1,0 +1,244 @@
+//go:build darwin && arm64
+
+package foundation
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"unsafe"
+
+	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
+	"github.com/tmc/swiftgo/swiftstring"
+)
+
+func ExampleHandle_NewURLTemplateValue() {
+	lib, err := Open("/System/Library/Frameworks/Foundation.framework/Foundation")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer lib.Close()
+	value, err := lib.NewURLTemplateValue("example")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer value.Close()
+	text, err := value.Description()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(text)
+	// Output: example
+}
+
+func TestTemplateLiteralOracle(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "oracle.swift")
+	program := `import Foundation
+struct Row: Codable { let name:String;let input:String;let description:String;let size:Int;let trivial:Bool }
+let cases:[(String,String)] = [("empty",""),("plain","abc"),("path","a/b?c#d"),("spaces","space and tab\t"),("unicode","héllo 🦊"),("nul","a\u{0000}b"),("quotes","\"quoted\"\\slash"),("combining","e\u{0301}"),("short boundary",String(repeating:"x",count:15)),("heap boundary",String(repeating:"x",count:16)),("long heap",String(repeating:"heap-🦊",count:4096)),("long unicode",String(repeating:"é",count:4096))]
+let rows = cases.map { name,input in
+ let value=URL.Template.Value(stringLiteral:input)
+ return Row(name:name,input:input,description:value.description,size:MemoryLayout<URL.Template.Value>.size,trivial:_isPOD(URL.Template.Value.self))
+}
+FileHandle.standardOutput.write(try JSONEncoder().encode(rows))
+`
+	if e := os.WriteFile(source, []byte(program), 0600); e != nil {
+		t.Fatal(e)
+	}
+	out, e := exec.Command("swift", source).CombinedOutput()
+	if e != nil {
+		t.Fatalf("Swift oracle: %v\n%s", e, out)
+	}
+	var rows []struct {
+		Name, Input, Description string
+		Size                     int
+		Trivial                  bool
+	}
+	if e = json.Unmarshal(out, &rows); e != nil {
+		t.Fatal(e)
+	}
+	if len(rows) < 12 {
+		t.Fatalf("case floor%d", len(rows))
+	}
+	lib, e := Open("/System/Library/Frameworks/Foundation.framework/Foundation")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer lib.Close()
+	for _, row := range rows {
+		t.Run(row.Name, func(t *testing.T) {
+			value, e := lib.NewURLTemplateValue(row.Input)
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer value.Close()
+			got, e := value.Description()
+			if e != nil {
+				t.Fatal(e)
+			}
+			if got != row.Description {
+				t.Fatalf("description differs: got bytes%d want bytes%d", len(got), len(row.Description))
+			}
+			factory, e := lib.URLTemplateValueText(row.Input)
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer factory.Close()
+			text, e := factory.Description()
+			if e != nil || text != got {
+				t.Fatalf("existing factory description=%q err=%v", text, e)
+			}
+			size, e := value.Size()
+			if e != nil || size != row.Size {
+				t.Fatalf("Size got%d want%d err%v", size, row.Size, e)
+			}
+			bytes, e := value.StorageBytes()
+			if row.Trivial {
+				if e != nil || len(bytes) != size {
+					t.Fatalf("StorageBytes len%d Size%d err%v", len(bytes), size, e)
+				}
+			} else if e == nil || len(bytes) != 0 || !strings.Contains(e.Error(), "non-trivial") {
+				t.Fatalf("StorageBytes nontrivial refusal: len%d err%v", len(bytes), e)
+			}
+			hash, e := value.Hash()
+			if e != nil {
+				t.Fatal(e)
+			}
+			other, e := value.HashValue()
+			if e != nil || hash != other {
+				t.Fatalf("Hash/HashValue %d/%d err%v", hash, other, e)
+			}
+			if e = value.Close(); e != nil {
+				t.Fatal(e)
+			}
+			if e = value.Close(); e != nil {
+				t.Fatal(e)
+			}
+			if _, e = value.Size(); !errors.Is(e, swiftcall.ErrClosed) {
+				t.Fatalf("closed Size %v", e)
+			}
+			if _, e = value.Description(); !errors.Is(e, swiftcall.ErrClosed) {
+				t.Fatalf("closed Description %v", e)
+			}
+			t.Logf("description bytes%d Size%d trivial=%v", len(got), size, row.Trivial)
+		})
+	}
+	if _, e := lib.NewURLTemplateValue(string([]byte{0xff})); e == nil {
+		t.Fatal("invalid UTF8 admitted")
+	}
+	literalRuntime = lib.runtime
+	literalType, e = lib.runtime.TypeBySymbol("$sSSN")
+	if e != nil {
+		t.Fatal(e)
+	}
+	refcount := func() int {
+		count, e := lib.runtime.RetainCount(literalCaptured.Object)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return int(count)
+	}
+	capture := func() { literalCapture = true; literalCaptured = swiftstring.String{} }
+	heap := strings.Repeat("ownership-🦊", 128)
+	t.Run("ownership/success", func(t *testing.T) {
+		for i := 0; i < 32; i++ {
+			capture()
+			v, e := lib.NewURLTemplateValue(heap)
+			literalCapture = false
+			if e != nil {
+				t.Fatal(e)
+			}
+			if got := refcount(); got != 2 {
+				t.Fatalf("consumed String ownership before result Close got%d want2", got)
+			}
+			text, e := v.Description()
+			if e != nil || text != heap {
+				t.Fatalf("owned String content: %v", e)
+			}
+			if e = v.Close(); e != nil {
+				t.Fatal(e)
+			}
+			if got := refcount(); got != 1 {
+				t.Fatalf("result owner release got%d want1", got)
+			}
+			if e = literalCaptured.Release(); e != nil {
+				t.Fatal(e)
+			}
+		}
+		t.Log("32 consumed heap Strings: guard+result=2, guard alone after result Close=1")
+	})
+	t.Run("ownership/refusal", func(t *testing.T) {
+		original := lib.symURLTemplateValueInit
+		lib.symURLTemplateValueInit = 0
+		defer func() { lib.symURLTemplateValueInit = original }()
+		for i := 0; i < 32; i++ {
+			capture()
+			v, e := lib.NewURLTemplateValue(heap)
+			literalCapture = false
+			if e == nil || v != nil {
+				t.Fatalf("before-call refusal result%v err%v", v, e)
+			}
+			if got := refcount(); got != 1 {
+				t.Fatalf("pre-call String cleanup got%d want1", got)
+			}
+			if e = literalCaptured.Release(); e != nil {
+				t.Fatal(e)
+			}
+		}
+		t.Log("32 pre-call refusals: guard alone after temporary String cleanup=1")
+	})
+	if e = lib.Close(); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = lib.NewURLTemplateValue("closed"); !errors.Is(e, swiftcall.ErrClosed) {
+		t.Fatalf("closed Handle %v", e)
+	}
+}
+
+// The scratch generated constructor calls this instrumentation wrapper only.
+// FromUTF8 still constructs the real argument. An independent String witness copy keeps
+// its native owner alive while runtime retainCount observes the transfer and
+// release. Refuse tagged/inline shapes rather than guessing their object bits.
+var literalCapture bool
+var literalRuntime *swiftruntime.Runtime
+var literalType swiftruntime.Type
+var literalCaptured swiftstring.String
+
+func literalFromUTF8(s string) (swiftstring.String, error) {
+	value, err := swiftstring.FromUTF8(s)
+	if err != nil || !literalCapture {
+		return value, err
+	}
+	if value.Object == 0 || value.Object>>48 != 0 {
+		return swiftstring.String{}, fmt.Errorf("unmeasured tagged String owner %#x", value.Object)
+	}
+	before, err := literalRuntime.RetainCount(value.Object)
+	if err != nil || before != 1 {
+		value.Release()
+		return swiftstring.String{}, fmt.Errorf("fresh native String count%d want1: %v", before, err)
+	}
+	var pin runtime.Pinner
+	pin.Pin(&value)
+	pin.Pin(&literalCaptured)
+	defer pin.Unpin()
+	if err := literalType.Copy(unsafe.Pointer(&literalCaptured), unsafe.Pointer(&value)); err != nil {
+		value.Release()
+		return swiftstring.String{}, err
+	}
+	after, err := literalRuntime.RetainCount(value.Object)
+	if err != nil || after != 2 || literalCaptured.Object != value.Object {
+		return swiftstring.String{}, fmt.Errorf("String witness copy count%d want2: %v", after, err)
+	}
+	return value, nil
+}
