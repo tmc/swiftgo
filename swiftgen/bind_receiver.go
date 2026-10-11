@@ -279,7 +279,7 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		// holds, and the throw branch hands back a box the binding
 		// releases. A non-final class's throwing method stays refused
 		// with the rest of nonFinalClassThunkMember's exclusions.
-		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || g.urlQueryMethod(d) || urlEncodedStringMethod(d) || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
+		if !unsupportedNonFinalClassFunction(d) && (d.Verdict == swiftinterface.VerdictDirect || appendingPathDecl(d) || g.urlQueryMethod(d) || urlEncodedStringMethod(d) || (g.nonFinalClassReceiverThunk(d) && ((!g.measureOnly || g.measureClassDispatch == classDispatchMethod) || g.nonFinalThrowingMethodAdmitted(d)))) && !d.IsStatic && !d.IsMutating &&
 			(!nonFinalClassThrowingMethod(d) || g.nonFinalThrowingMethodAdmitted(d)) && goIdentifier(d.Name) {
 			gr.methods = append(gr.methods, d)
 		}
@@ -545,6 +545,9 @@ func receiverMethodGoNames(methods []*swiftinterface.Decl, properties []Property
 	refused = make(map[*swiftinterface.Decl]string, len(methods))
 	byBaseName := make(map[string]int, len(methods))
 	for _, d := range methods {
+		if appendingPathDecl(d) {
+			continue
+		}
 		byBaseName[d.Name]++
 	}
 	// taken is every Go name already spoken for on the wrapper: its own
@@ -563,7 +566,9 @@ func receiverMethodGoNames(methods []*swiftinterface.Decl, properties []Property
 	order := make([]string, 0, len(methods))
 	for _, d := range methods {
 		name := exportedName(d.Name)
-		if byBaseName[d.Name] > 1 || (taken[name] && (urlEncodedStringMethod(d) || urlComponentsURLMethod(d))) {
+		if appendingPathDecl(d) {
+			name = "AppendingPath"
+		} else if byBaseName[d.Name] > 1 || (taken[name] && (urlEncodedStringMethod(d) || urlComponentsURLMethod(d))) {
 			name += overloadSuffix(d.Params)
 		}
 		if _, ok := proposed[name]; !ok {
@@ -1004,6 +1009,9 @@ func (g *Generator) methodBindingWhy(d *swiftinterface.Decl, gr *receiverGroup, 
 	// parameter or a resilient struct answer. It is tried first and falls
 	// through: a member of an admitted type that is none of those three is
 	// still an ordinary method and must be bound as one.
+	if mb, ok := g.appendingPathBinding(d, gr, goName); ok {
+		return mb, ""
+	}
 	if mb, ok := g.bookmarkCreationBinding(d, gr, goName); ok {
 		return mb, ""
 	}
