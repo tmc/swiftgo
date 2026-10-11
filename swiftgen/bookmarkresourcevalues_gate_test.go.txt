@@ -1,0 +1,147 @@
+import (
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "testing"
+ "runtime"
+
+ "github.com/tmc/swiftgo/swiftcall"
+ "github.com/tmc/swiftgo/swiftruntime"
+ "github.com/tmc/swiftgo/swiftmangle"
+)
+
+type bookmarkValuesRow struct {
+ Name string
+ Keys []string
+ InvalidLength int
+ None bool
+ Size *int
+ NameValue *string
+}
+
+func TestBookmarkResourceValuesOracle(t *testing.T){
+ dir:=t.TempDir()
+ source:=filepath.Join(dir,"oracle.swift")
+ script:=`import Foundation
+let root=URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
+let target=root.appendingPathComponent("native fixture with spaces.txt")
+try Data(repeating:0x61,count:257).write(to:target)
+let bookmark=try target.bookmarkData(options:.suitableForBookmarkFile,includingResourceValuesForKeys:[.fileSizeKey,.nameKey],relativeTo:nil)
+try URL.writeBookmarkData(bookmark,to:root.appendingPathComponent("fixture.bookmark"))
+var rows:[[String:Any]]=[]
+let requests:[(String,Set<URLResourceKey>)]=[
+ ("empty",[]),("file-size",[.fileSizeKey]),("name",[.nameKey]),("both",[.fileSizeKey,.nameKey]),
+ ("unknown",[URLResourceKey("SwiftgoUnknownKey")]),("size-unknown",[.fileSizeKey,URLResourceKey("SwiftgoUnknownKey")])
+]
+for length in [-1,0,1,32] {
+ let data=length<0 ? bookmark : Data(repeating:0,count:length)
+ for (name,keys) in requests {
+  let v=URL.resourceValues(forKeys:keys,fromBookmarkData:data)
+  rows.append(["Name":"\(length<0 ? "valid" : "invalid-\(length)")/\(name)","Keys":keys.map{$0.rawValue}.sorted(),"InvalidLength":length,"None":v==nil,"Size":v?.fileSize as Any? ?? NSNull(),"NameValue":v?.name as Any? ?? NSNull()])
+ }
+}
+let encoded=try JSONSerialization.data(withJSONObject:rows,options:[.sortedKeys])
+print(String(decoding:encoded,as:UTF8.self))
+`
+ if err:=os.WriteFile(source,[]byte(script),0600);err!=nil{t.Fatal(err)}
+ output,err:=exec.Command("swift",source,dir).CombinedOutput();if err!=nil{t.Fatalf("live Swift oracle: %v\n%s",err,output)}
+ var rows []bookmarkValuesRow;if err:=json.Unmarshal(output,&rows);err!=nil{t.Fatalf("Swift JSON: %v\n%s",err,output)}
+ lib,err:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if err!=nil{t.Fatal(err)};defer lib.Close()
+ other,err:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if err!=nil{t.Fatal(err)};defer other.Close()
+ foreign,err:=other.NewDataWithCount(0);if err!=nil{t.Fatal(err)};defer foreign.Close()
+ some,none:=0,0
+ for _,row:=range rows {t.Run(row.Name,func(t *testing.T){
+  var data *Data
+  if row.InvalidLength>=0 {data,err=lib.NewDataWithCount(row.InvalidLength)} else {
+   file,e:=lib.NewURL(filepath.Join(dir,"fixture.bookmark"));if e!=nil{t.Fatal(e)};defer file.Close()
+   data,err=lib.URLBookmarkDataWithContentsOf(file)
+  }
+  if err!=nil{t.Fatal(err)};defer data.Close()
+  if _,e:=lib.URLResourceValuesForKeysFromBookmarkData(row.Keys,foreign);!errors.Is(e,swiftcall.ErrForeignHandle){t.Fatalf("foreign Data: %v",e)}
+  got,e:=lib.URLResourceValuesForKeysFromBookmarkData(row.Keys,data)
+  if e!=nil{t.Fatal(e)}
+  if row.None {none++;if got!=nil{got.Close();t.Fatal("expected NONE, got SOME")};t.Log("NONE")} else {
+   some++;if got==nil{t.Fatal("expected SOME, got NONE")};defer got.Close()
+   if e:=data.Close();e!=nil{t.Fatal(e)}
+   size,e:=got.FileSize();if e!=nil{t.Fatal(e)};wantSize:=OptionalInt{};if row.Size!=nil{wantSize=OptionalInt{Some:true,Value:*row.Size}};if size!=wantSize{t.Fatalf("file-size got=%v want=%v",size,wantSize)}
+   name,e:=got.Name();if e!=nil{t.Fatal(e)};wantName:=OptionalString{};if row.NameValue!=nil{wantName=OptionalString{Some:true,Value:*row.NameValue}};if name!=wantName{t.Fatalf("name got=%v want=%v",name,wantName)}
+   t.Logf("SOME size=%v name=%v after Data Close",size,name)
+   if e:=got.Close();e!=nil{t.Fatal(e)};if e:=got.Close();e!=nil{t.Fatal(e)};if _,e:=got.FileSize();!errors.Is(e,swiftcall.ErrClosed){t.Fatalf("closed result: %v",e)}
+  }
+  if e:=data.Close();e!=nil{t.Fatal(e)}
+  if _,e:=lib.URLResourceValuesForKeysFromBookmarkData(row.Keys,data);!errors.Is(e,swiftcall.ErrClosed){t.Fatalf("closed Data: %v",e)}
+ })}
+ if len(rows)<24||some==0||none==0{t.Fatalf("case floor: rows%d SOME%d NONE%d",len(rows),some,none)}
+ t.Run("ownership/payload",func(t *testing.T){
+ source:=filepath.Join(dir,"valuesfixture.swift")
+ library:=filepath.Join(dir,"libvaluesfixture.dylib")
+ fixture:=`import Foundation
+private var gone = 0
+private var dataGone = 0
+final class TrackedOwner: NSObject { deinit { gone += 1 } }
+public func goneCount() -> Int { gone }
+public func dataGoneCount() -> Int { dataGone }
+public func owned(_ keys: Set<URLResourceKey>, _ data: Data) -> URLResourceValues? {
+ var v=URLResourceValues()
+ v.quarantineProperties=["owner":TrackedOwner()]
+ v.name="owned fixture"
+ return v
+}
+public func none(_ keys: Set<URLResourceKey>, _ data: Data) -> URLResourceValues? { nil }
+public func makeData(_ length: Int) -> Data {
+ let p=UnsafeMutableRawPointer.allocate(byteCount:length,alignment:8)
+ p.initializeMemory(as:UInt8.self,repeating:0,count:length)
+ return Data(bytesNoCopy:p,count:length,deallocator:.custom{p,_ in p.deallocate(); dataGone += 1})
+}
+`
+ if e:=os.WriteFile(source,[]byte(fixture),0600);e!=nil{t.Fatal(e)}
+ if out,e:=exec.Command("swiftc","-emit-library","-enable-library-evolution","-module-name","valuesfixture","-o",library,source).CombinedOutput();e!=nil{t.Fatalf("ownership fixture: %v %s",e,out)}
+ if e:=lib.runtime.Load(library);e!=nil{t.Fatal(e)}
+ symbol:=func(name string,params []string,result string)uintptr{
+  sym,e:=swiftmangle.MangleFunc(swiftmangle.Func{Module:"valuesfixture",Name:name,Params:params,Result:result,TypeKinds:map[string]swiftmangle.Nominal{"Foundation.Data":swiftmangle.Struct}});if e!=nil{t.Fatal(e)}
+  address,e:=lib.runtime.Symbol(sym);if e!=nil{t.Fatal(e)};return address
+ }
+ owned,e:=lib.runtime.Symbol("$s13valuesfixture5ownedy10Foundation17URLResourceValuesVSgShySo16NSURLResourceKeyaG_AC4DataVtF");if e!=nil{t.Fatal(e)}
+ none,e:=lib.runtime.Symbol("$s13valuesfixture4noney10Foundation17URLResourceValuesVSgShySo16NSURLResourceKeyaG_AC4DataVtF");if e!=nil{t.Fatal(e)}
+ countAddress:=symbol("goneCount",nil,"Swift.Int")
+ dataCountAddress:=symbol("dataGoneCount",nil,"Swift.Int")
+ makeDataAddress:=symbol("makeData",[]string{"Swift.Int"},"Foundation.Data")
+ count:=func(address uintptr)uintptr{plan:=swiftcall.Plan{Symbol:"fixture count",Result:swiftcall.ResultSpec{Kind:swiftcall.ResultInt}};r,e:=plan.Execute(address,0,0,nil);if e!=nil{t.Fatal(e)};return r.R1}
+ makeData:=func()*Data{
+  meta,e:=planDataMetadata.Execute(lib.symDataMetadata,0,0,nil);if e!=nil{t.Fatal(e)}
+  typ,e:=lib.runtime.TypeFromPointer(meta.R1);if e!=nil{t.Fatal(e)}
+  if typ.Layout().Size!=16{t.Fatal("fixture Data layout changed")}
+  storage,e:=swiftruntime.NewManagedValue(typ);if e!=nil{t.Fatal(e)}
+  plan:=swiftcall.Plan{Symbol:"fixture makeData",Args:[]swiftcall.ArgSpec{{Kind:swiftcall.KindInt,Width:8,Align:8,Reg:0,Stack:-1}},Result:swiftcall.ResultSpec{Kind:swiftcall.ResultInt,Count:2}}
+  r,e:=plan.Execute(makeDataAddress,0,0,[]swiftcall.Arg{swiftcall.Int(1024)});if e!=nil{storage.Discard();t.Fatal(e)}
+  *(*[2]uintptr)(storage.Pointer())=[2]uintptr{r.R1,r.R2};storage.SetInitialized();runtime.KeepAlive(storage)
+  return &Data{lib:lib,gen:lib.gen,value:storage}
+ }
+ original:=lib.symURLResourceValuesForKeysFromBookmarkData
+ defer func(){lib.symURLResourceValuesForKeysFromBookmarkData=original}()
+ for i:=0;i<32;i++{
+  lib.symURLResourceValuesForKeysFromBookmarkData=owned
+  data:=makeData()
+  v,e:=lib.URLResourceValuesForKeysFromBookmarkData(nil,data);if e!=nil||v==nil{t.Fatalf("owned fixture result: %v",e)}
+  if n:=count(dataCountAddress);n!=uintptr(i){t.Fatalf("borrowed Data release before Close got%d want%d",n,i)}
+  if e:=data.Close();e!=nil{t.Fatal(e)}
+  if n:=count(dataCountAddress);n!=uintptr(i+1){t.Fatalf("Data cleanup count got%d want%d",n,i+1)}
+  if n:=count(countAddress);n!=uintptr(i){t.Fatalf("payload released early got%d want%d",n,i)}
+  name,e:=v.Name();if e!=nil||!name.Some||name.Value!="owned fixture"{t.Fatalf("payload after Data Close: %v %v",name,e)}
+  if e:=v.Close();e!=nil{t.Fatal(e)}
+  if n:=count(countAddress);n!=uintptr(i+1){t.Fatalf("Optional/payload owner release got%d want%d",n,i+1)}
+ }
+ // A native NONE initializes only Optional storage; no payload is read.
+ lib.symURLResourceValuesForKeysFromBookmarkData=none
+ data,e:=lib.NewDataWithCount(0);if e!=nil{t.Fatal(e)};defer data.Close()
+ for i:=0;i<32;i++{v,e:=lib.URLResourceValuesForKeysFromBookmarkData(nil,data);if e!=nil||v!=nil{t.Fatalf("NONE fixture: %v %v",v,e)}}
+ // A Go-side call refusal discards uninitialized storage without a witness.
+ lib.symURLResourceValuesForKeysFromBookmarkData=0
+ if v,e:=lib.URLResourceValuesForKeysFromBookmarkData(nil,data);v!=nil||e==nil{t.Fatalf("missing native symbol: %v %v",v,e)}
+ t.Log("counted payload owners=32 Data owners=32 NONE=32 Go-refusal=1")
+ })
+ fmt.Printf("COUNT bookmark resource values cases=%d SOME=%d NONE=%d\n",len(rows),some,none)
+}

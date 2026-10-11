@@ -170,6 +170,10 @@ func (g *Generator) emitFunc(b *bytes.Buffer, pkg string, bind Binding) {
 		emitBookmarkWrite(b)
 		return
 	}
+	if bind.bookmarkResourceValues {
+		emitBookmarkResourceValues(b, bind)
+		return
+	}
 	if bind.bookmarkRead {
 		emitBookmarkRead(b)
 		return

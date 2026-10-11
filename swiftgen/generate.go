@@ -564,6 +564,8 @@ func (g *Generator) Generate() (*Result, error) {
 		switch {
 		case binding.bookmarkWrite:
 			source, suffix = bookmarkWriteTests, ".bookmark_test.go"
+		case binding.bookmarkResourceValues:
+			source, suffix = bookmarkResourceValuesGate, ".bookmark_resource_values_test.go"
 		case binding.bookmarkRead:
 			source, suffix = bookmarkReadTests, ".bookmark_read_test.go"
 		default:

@@ -74,7 +74,7 @@ func (g *Generator) emitPackage(pkg string, res *Result) ([]byte, error) {
 	if packageUsesOpaque(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swiftopaque\"\n")
 	}
-	if packageUsesHashed(res) {
+	if packageUsesHashed(res) || packageUsesBookmarkResourceValues(res) {
 		b.WriteString("\t\"github.com/tmc/swiftgo/swifthashed\"\n")
 	}
 	if packageUsesString(res) || ownedPropertiesUse(res, "string", "OptionalString") {
