@@ -587,6 +587,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if searchPathDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.searchPath && in.InitIdentity == searchPathIdentity {
+					return true
+				}
+			}
+			return false
+		}
 		if fileSystemRepresentationDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.fileSystemRepresentation && in.InitIdentity == fileSystemRepresentationIdentity {
@@ -715,6 +723,14 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if searchPathDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.searchPath && in.InitIdentity == searchPathIdentity {
+					return []string{in.Symbol}
+				}
+			}
+			return nil
+		}
 		if fileSystemRepresentationDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.fileSystemRepresentation && in.InitIdentity == fileSystemRepresentationIdentity {

@@ -339,6 +339,18 @@ func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
 }
 
 func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (string, string) {
+	if receiver.init != nil && receiver.init.searchPath {
+		switch pos {
+		case 0:
+			return "FileManager.SearchPathDirectory(rawValue: 9)!", "uint64(9)"
+		case 1:
+			return "FileManager.SearchPathDomainMask(rawValue: 1)", "uint64(1)"
+		case 2:
+			return "nil", "nil"
+		case 3:
+			return "false", "false"
+		}
+	}
 	if receiver.init != nil && receiver.init.fileSystemRepresentation {
 		switch pos {
 		case 0:

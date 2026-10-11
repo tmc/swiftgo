@@ -1077,6 +1077,10 @@ func swiftSelector(labels []string) string {
 func (g *Generator) emitReceiverInitializers(b *bytes.Buffer, pkg string, receiver ReceiverBinding, metadataName string) {
 	typeName := receiver.GoName
 	for _, in := range receiver.initializers() {
+		if in.searchPath {
+			emitSearchPath(b, in, metadataName)
+			continue
+		}
 		if in.fileSystemRepresentation {
 			emitFileSystemRepresentation(b, in, metadataName)
 			continue

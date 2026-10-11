@@ -235,6 +235,7 @@ func (g *Generator) allReceiverBindings() ([]ReceiverBinding, map[*swiftinterfac
 		if ok {
 			g.addTemplateArrayLiteral(&r)
 			g.addFileSystemRepresentation(&r)
+			g.addSearchPath(&r)
 			out = append(out, r)
 			continue
 		}

@@ -663,6 +663,7 @@ type ReceiverBinding struct {
 
 // An InitializerBinding is one constructor emitted on *Handle for an owning wrapper.
 type InitializerBinding struct {
+	searchPath               bool
 	fileSystemRepresentation bool
 	templateArrayShape       shape
 	bookmarkResolution       bool
