@@ -1,0 +1,116 @@
+import (
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "strings"
+ "testing"
+
+ "github.com/tmc/swiftgo/internal/dl"
+ "github.com/tmc/swiftgo/swiftcall"
+ "github.com/tmc/swiftgo/swiftgen"
+ "github.com/tmc/swiftgo/swiftruntime"
+ "github.com/tmc/swiftgo/swiftstring"
+)
+
+var scalarWrongHint *URLDirectoryHint
+
+// scalarHTTPURL uses the existing measured URL(string:) Optional result
+// route for a fixture. It does not require opt-in production constructors.
+func scalarHTTPURL(t *testing.T,h *Handle,typ swiftruntime.Type,text string)*URL {
+ t.Helper()
+ symbol,err:=h.runtime.Symbol("$s10Foundation3URLV6stringACSgSSh_tcfC");if err!=nil{t.Fatal(err)}
+ s,err:=swiftstring.FromUTF8(text);if err!=nil{t.Fatal(err)};defer s.Release()
+ optionalType,err:=h.runtime.OptionalType(typ);if err!=nil{t.Fatal(err)}
+ optional,err:=swiftruntime.NewManagedValue(optionalType);if err!=nil{t.Fatal(err)}
+ plan:=swiftcall.Plan{Symbol:"$s10Foundation3URLV6stringACSgSSh_tcfC",IndirectResult:true,Args:[]swiftcall.ArgSpec{{Kind:swiftcall.KindInt,Width:8,Align:8,Reg:0,Stack:-1,Count:2}}}
+ _,err=plan.Execute(symbol,0,uintptr(optional.Pointer()),[]swiftcall.Arg{{Lo:uintptr(s.CountAndFlags),Hi:s.Object,Kind:swiftcall.KindInt}})
+ if err!=nil{optional.Discard();t.Fatal(err)};optional.SetInitialized();defer optional.Destroy()
+ tag,err:=typ.SinglePayloadTag(optional.Pointer(),1);if err!=nil||tag!=0{t.Fatalf("HTTP fixture optional tag: %d %v",tag,err)}
+ value,err:=swiftruntime.NewManagedValue(typ);if err!=nil{t.Fatal(err)}
+ if err:=value.InitializeCopy(optional.Pointer());err!=nil{value.Discard();t.Fatal(err)}
+ return &URL{lib:h,gen:h.gen,value:value}
+}
+
+func TestAppendScalarNative(t *testing.T) {
+ h,err:=Open(libraryPath);if err!=nil{t.Fatal(err)};defer h.Close()
+ dir:=t.TempDir();source:=filepath.Join(dir,"Inspect.swift");image:=filepath.Join(dir,"libInspect.dylib")
+ const inspect=`import Foundation
+public func inspect(_ u: borrowing URL)->String {u.path + "|" + u.absoluteString + "|" + String(u.hasDirectoryPath)}
+public func inspectHint(_ h: borrowing URL.DirectoryHint)->String {
+let value = copy h
+switch value {case .isDirectory:return "isDirectory";case .notDirectory:return "notDirectory";case .checkFileSystem:return "checkFileSystem";case .inferFromPath:return "inferFromPath";@unknown default:return "unknown"}
+}
+`
+ if err:=os.WriteFile(source,[]byte(inspect),0600);err!=nil{t.Fatal(err)}
+ if out,err:=exec.Command("swiftc","-emit-library","-module-name","ScalarInspect",source,"-o",image).CombinedOutput();err!=nil{t.Fatalf("Swift reader: %v %s",err,out)}
+ handle,err:=dl.Dlopen(image,dl.RTLD_NOW|dl.RTLD_GLOBAL);if err!=nil{t.Fatal(err)};defer dl.Dlclose(handle)
+ symbols,err:=exec.Command("nm","-g",image).Output();if err!=nil{t.Fatal(err)}
+ find:=func(part string)uintptr{t.Helper();for _,line:=range strings.Split(string(symbols),"\n"){f:=strings.Fields(line);if len(f)>2&&strings.Contains(f[len(f)-1],part){p,err:=dl.Dlsym(handle,strings.TrimPrefix(f[len(f)-1],"_"));if err!=nil{t.Fatal(err)};return p}};t.Fatalf("reader %s missing",part);return 0}
+ reader,hintReader:=find("7inspect"),find("11inspectHint")
+ readPointer:=func(symbol,ptr uintptr)string{t.Helper();a:=[7]uintptr{ptr};lo,hi,_,_,err:=swiftcall.Call(symbol,0,&a,1);if err!=nil{t.Fatal(err)};s:=swiftstring.String{CountAndFlags:uint64(lo),Object:hi};defer s.Release();got,err:=s.GoString();if err!=nil{t.Fatal(err)};return got}
+ read:=func(u *URL)string{return readPointer(reader,uintptr(u.value.Pointer()))}
+ readHint:=func(h *URLDirectoryHint)string{return readPointer(hintReader,uintptr(h.value.Pointer()))}
+ fileBase:=filepath.Join(dir,"base");if err:=os.Mkdir(fileBase,0700);err!=nil{t.Fatal(err)};if err:=os.Mkdir(filepath.Join(fileBase,"existing"),0700);err!=nil{t.Fatal(err)}
+ seed,err:=h.NewURL(fileBase);if err!=nil{t.Fatal(err)};defer seed.Close()
+ makeURL:=func(base string)*URL{t.Helper();if strings.HasPrefix(base,"https:"){return scalarHTTPURL(t,h,seed.value.Type(),base)};u,err:=h.NewURL(base);if err!=nil{t.Fatal(err)};return u}
+ type row struct{Name,Base,Text,Hint string};var rows []row
+ for _,base:=range []struct{name,text string}{{"file",fileBase},{"HTTP","https://example.invalid/root/"}} {for _,part:=range []struct{name,text,hint string}{{"unicode NFC","long café name.txt","notDirectory"},{"unicode NFD","long café name.txt","notDirectory"},{"slash","a/b","notDirectory"},{"NUL","a\x00b","notDirectory"},{"percent","a%2Fb","notDirectory"},{"query","a?b","notDirectory"},{"fragment","a#b","notDirectory"},{"directory hint","child","isDirectory"},{"not directory","child","notDirectory"},{"existing directory","existing","checkFileSystem"},{"trailing slash","folder/","inferFromPath"},{"empty","","notDirectory"}} {rows=append(rows,row{base.name+"/"+part.name,base.text,part.text,part.hint})}}
+ if len(rows)!=24{t.Fatal("scalar case floor below24")}
+ data,err:=json.Marshal(rows);if err!=nil{t.Fatal(err)};input:=filepath.Join(dir,"rows.json");if err:=os.WriteFile(input,data,0600);err!=nil{t.Fatal(err)}
+ main:=filepath.Join(dir,"main.swift");program:=filepath.Join(dir,"oracle")
+ if err:=os.WriteFile(main,[]byte(`import Foundation
+struct Row:Decodable {let Name:String;let Base:String;let Text:String;let Hint:String}
+struct Result:Encodable {let component:[String];let path:[String]}
+let rows=try JSONDecoder().decode([Row].self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1])))
+let hints:[String:URL.DirectoryHint] = ["isDirectory":.isDirectory,"notDirectory":.notDirectory,"checkFileSystem":.checkFileSystem,"inferFromPath":.inferFromPath]
+let results=rows.map {r in
+var component=r.Base.hasPrefix("https:") ? URL(string:r.Base)! : URL(fileURLWithPath:r.Base)
+var path=component;var cs:[String]=[];var ps:[String]=[]
+for _ in 0..<2 {component.append(component:r.Text,directoryHint:hints[r.Hint]!);path.append(path:r.Text,directoryHint:hints[r.Hint]!);cs.append(inspect(component));ps.append(inspect(path))}
+return Result(component:cs,path:ps)
+}
+FileHandle.standardOutput.write(try JSONEncoder().encode(results))
+`),0600);err!=nil{t.Fatal(err)}
+ if out,err:=exec.Command("swiftc",source,main,"-o",program).CombinedOutput();err!=nil{t.Fatalf("Swift oracle compile: %v %s",err,out)}
+ oracle,err:=exec.Command(program,input).Output();if err!=nil{t.Fatal(err)}
+ var expected []struct{Component,Path []string};if err:=json.Unmarshal(oracle,&expected);err!=nil{t.Fatal(err)};if len(expected)!=len(rows){t.Fatal("oracle case floor mismatch")}
+ wrongHint,err:=h.URLDirectoryHintNotDirectory();if err!=nil{t.Fatal(err)};defer wrongHint.Close();scalarWrongHint=wrongHint;defer func(){scalarWrongHint=nil}()
+ factories:=map[string]func()(*URLDirectoryHint,error){"isDirectory":h.URLDirectoryHintIsDirectory,"notDirectory":h.URLDirectoryHintNotDirectory,"checkFileSystem":h.URLDirectoryHintCheckFileSystem,"inferFromPath":h.URLDirectoryHintInferFromPath}
+ for _,api:=range []struct{name string;call func(*URL,string,*URLDirectoryHint)error}{{"AppendPath",(*URL).APPEND_PATH},{"AppendComponent",(*URL).APPEND_COMPONENT}} {
+  t.Run(api.name,func(t *testing.T){
+   distinctions:=0
+   for i,r:=range rows {t.Run(r.Name,func(t *testing.T){
+    u:=makeURL(r.Base);defer u.Close();ptr:=u.value.Pointer();hint,err:=factories[r.Hint]();if err!=nil{t.Fatal(err)};defer hint.Close();hintBefore:=readHint(hint)
+    want:=expected[i].Path;if api.name=="AppendComponent"{want=expected[i].Component};if len(want)!=2{t.Fatal("repeated oracle missing")}
+    for repeat:=0;repeat<2;repeat++ {if err:=api.call(u,r.Text,hint);err!=nil{t.Fatal(err)};if actual:=read(u);actual!=want[repeat]{t.Fatalf("argument semantics %s %s repeat%d: got %q want %q",api.name,r.Name,repeat,actual,want[repeat])};if u.value.Pointer()!=ptr{t.Fatal("receiver storage replaced")};if err:=hint.check(h);err!=nil{t.Fatal(err)};if readHint(hint)!=hintBefore{t.Fatal("borrowed hint changed")}}
+    if expected[i].Path[0]!=expected[i].Component[0]{distinctions++;t.Logf("live scalar path/component distinction: path=%q component=%q",expected[i].Path[0],expected[i].Component[0])}
+   })}
+   if distinctions==0{t.Fatal("scalar dispatch has no live semantic witness")}
+   hint,err:=h.URLDirectoryHintNotDirectory();if err!=nil{t.Fatal(err)};defer hint.Close()
+   u:=makeURL("https://example.invalid/root/");defer u.Close();before:=read(u)
+   if err:=api.call(u,"x",nil);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("nil hint: %v",err)}
+   h2,err:=Open(libraryPath);if err!=nil{t.Fatal(err)};defer h2.Close();foreign,err:=h2.URLDirectoryHintNotDirectory();if err!=nil{t.Fatal(err)};defer foreign.Close()
+   if err:=api.call(u,"x",foreign);!errors.Is(err,swiftcall.ErrForeignHandle){t.Fatalf("foreign hint: %v",err)}
+   closed,err:=h.URLDirectoryHintNotDirectory();if err!=nil{t.Fatal(err)};closed.Close();if err:=api.call(u,"x",closed);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed hint: %v",err)}
+   if read(u)!=before{t.Fatal("rejected input mutated receiver")}
+   var nilURL *URL;if err:=api.call(nilURL,"x",hint);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("nil receiver: %v",err)}
+   dead:=makeURL(fileBase);dead.Close();if err:=api.call(dead,"x",hint);!errors.Is(err,swiftcall.ErrClosed){t.Fatalf("closed receiver: %v",err)}
+   floor,per:=swiftgen.Footprint(t,256,func(n int){for i:=0;i<n;i++{v:=makeURL("https://example.invalid/root/");for j:=0;j<2;j++{if err:=api.call(v,"long heap-allocated scalar café/component.txt",hint);err!=nil{t.Fatal(err)}};if err:=v.Close();err!=nil{t.Fatal(err)}}})
+   t.Logf("scalar24case floor repeated2; %s ownership floor=%d windows=%v",api.name,floor,per)
+  })
+ }
+}
+
+func ExampleURL_APPEND_PATH(){
+ h,err:=Open(libraryPath);if err!=nil{fmt.Println(err);return};defer h.Close();u,err:=h.NewURL("/");if err!=nil{fmt.Println(err);return};defer u.Close();hint,err:=h.URLDirectoryHintNotDirectory();if err!=nil{fmt.Println(err);return};defer hint.Close()
+ if err:=u.APPEND_PATH("example/path.txt",hint);err!=nil{fmt.Println(err);return};fmt.Println("appended path in place")
+ // Output: appended path in place
+}
+func ExampleURL_APPEND_COMPONENT(){
+ h,err:=Open(libraryPath);if err!=nil{fmt.Println(err);return};defer h.Close();u,err:=h.NewURL("/");if err!=nil{fmt.Println(err);return};defer u.Close();hint,err:=h.URLDirectoryHintNotDirectory();if err!=nil{fmt.Println(err);return};defer hint.Close()
+ if err:=u.APPEND_COMPONENT("example.txt",hint);err!=nil{fmt.Println(err);return};fmt.Println("appended component in place")
+ // Output: appended component in place
+}

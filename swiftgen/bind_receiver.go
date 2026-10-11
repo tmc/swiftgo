@@ -315,7 +315,7 @@ func (g *Generator) addReceiverMember(gr *receiverGroup, d *swiftinterface.Decl)
 		// x20, the argument in x0, and x21 is zeroed before the branch
 		// and read after. Nothing else moves, so refusing the shape
 		// here would have been refusing a register.
-		if d.Verdict == swiftinterface.VerdictMutatingSelf && d.IsMutating && !d.IsStatic &&
+		if (d.Verdict == swiftinterface.VerdictMutatingSelf || appendScalarDecl(d)) && d.IsMutating && !d.IsStatic &&
 			!d.IsAsync && len(d.Results) == 0 &&
 			goIdentifier(d.Name) && g.valueChain(gr.name) {
 			gr.methods = append(gr.methods, d)
@@ -545,7 +545,7 @@ func receiverMethodGoNames(methods []*swiftinterface.Decl, properties []Property
 	refused = make(map[*swiftinterface.Decl]string, len(methods))
 	byBaseName := make(map[string]int, len(methods))
 	for _, d := range methods {
-		if appendingPathDecl(d) || appendingComponentDecl(d) {
+		if appendingPathDecl(d) || appendingComponentDecl(d) || appendScalarDecl(d) {
 			continue
 		}
 		byBaseName[d.Name]++
@@ -570,6 +570,12 @@ func receiverMethodGoNames(methods []*swiftinterface.Decl, properties []Property
 			name = "AppendingPath"
 		} else if appendingComponentDecl(d) {
 			name = "AppendingComponent"
+		} else if appendScalarDecl(d) {
+			if d.Params[0].Label == "path" {
+				name = "AppendPath"
+			} else {
+				name = "AppendComponent"
+			}
 		} else if byBaseName[d.Name] > 1 || (taken[name] && (urlEncodedStringMethod(d) || urlComponentsURLMethod(d))) {
 			name += overloadSuffix(d.Params)
 		}
@@ -1011,6 +1017,9 @@ func (g *Generator) methodBindingWhy(d *swiftinterface.Decl, gr *receiverGroup, 
 	// parameter or a resilient struct answer. It is tried first and falls
 	// through: a member of an admitted type that is none of those three is
 	// still an ordinary method and must be bound as one.
+	if mb, ok := g.appendScalarBinding(d, gr, goName); ok {
+		return mb, ""
+	}
 	if mb, ok := g.appendingComponentBinding(d, gr, goName); ok {
 		return mb, ""
 	}

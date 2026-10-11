@@ -18,7 +18,11 @@ func appendingPathDecl(d *swiftinterface.Decl) bool {
 }
 
 func stringAppendingDecl(d *swiftinterface.Decl, identity string) bool {
-	if !d.IsPublic || d.Module != "Foundation" || declIdentity(d) != identity || d.Kind != swiftinterface.KindFunc || d.ParentType != "Foundation.URL" || !d.ExtensionResolved || d.ExtensionNominal != "URL" || d.ExtensionModule != "Foundation" || d.IsStatic || d.IsMutating || d.IsAsync || d.IsThrows || d.ParentFrozen || d.ParentGeneric || d.GenericParamsUnread || d.GenericContextUnread || len(d.GenericParams) != 1 || len(d.GenericRequirements) != 1 || len(d.ExtensionRequirements) != 0 || len(d.Params) != 2 {
+	return stringAppendDecl(d, identity, false)
+}
+
+func stringAppendDecl(d *swiftinterface.Decl, identity string, mutating bool) bool {
+	if !d.IsPublic || d.Module != "Foundation" || declIdentity(d) != identity || d.Kind != swiftinterface.KindFunc || d.ParentType != "Foundation.URL" || !d.ExtensionResolved || d.ExtensionNominal != "URL" || d.ExtensionModule != "Foundation" || d.IsStatic || d.IsMutating != mutating || d.IsAsync || d.IsThrows || d.ParentFrozen || d.ParentGeneric || d.GenericParamsUnread || d.GenericContextUnread || len(d.GenericParams) != 1 || len(d.GenericRequirements) != 1 || len(d.ExtensionRequirements) != 0 || len(d.Params) != 2 {
 		return false
 	}
 	if d.GenericParams[0] != (swiftinterface.GenericParam{Name: "S", Depth: 0, Index: 0}) || d.GenericRequirements[0] != (swiftinterface.Requirement{Kind: swiftinterface.RequirementConformance, Subject: "S", Object: "Swift.StringProtocol"}) {

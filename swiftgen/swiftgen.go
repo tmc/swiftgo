@@ -836,6 +836,7 @@ type MethodBinding struct {
 	bookmarkCreation   bool
 	appendingPath      bool
 	appendingComponent bool
+	appendScalar       bool
 	// URLResourceKeys selects the qualified Foundation Set argument route.
 	URLResourceKeys bool
 	// URLResourceKey selects the qualified Foundation single-key argument
