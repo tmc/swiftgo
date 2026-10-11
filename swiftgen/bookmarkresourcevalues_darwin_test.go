@@ -130,7 +130,7 @@ func TestURLBookmarkResourceValues(t *testing.T) {
 	if credited != 1 {
 		t.Fatalf("acceptance count%d: %+v", credited, res.Refused)
 	}
-	run := func(files map[string][]byte) (string, error) {
+	run := func(files map[string][]byte, example bool) (string, error) {
 		dir := writeTempDir(t, "bookmarkresourcevalues")
 		for n, b := range files {
 			if err := os.WriteFile(filepath.Join(dir, n), b, 0644); err != nil {
@@ -140,9 +140,16 @@ func TestURLBookmarkResourceValues(t *testing.T) {
 		cmd := namedGoTestCommand(dir, "TestBookmarkResourceValuesOracle")
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
 		out, e := runNamedGoTest(cmd, "TestBookmarkResourceValuesOracle")
-		return string(out), e
+		if e != nil || !example {
+			return string(out), e
+		}
+		const name = "ExampleHandle_URLResourceValuesForKeysFromBookmarkData"
+		cmd = namedGoTestCommand(dir, name)
+		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOWORK=off")
+		exampleOut, e := runNamedGoTest(cmd, name)
+		return string(out) + string(exampleOut), e
 	}
-	out, err := run(res.Files)
+	out, err := run(res.Files, true)
 	t.Log(out)
 	if err != nil {
 		t.Fatalf("native control: %v", err)
@@ -172,7 +179,7 @@ func TestURLBookmarkResourceValues(t *testing.T) {
 			if !found {
 				t.Fatal("mutation never fired")
 			}
-			out, err := run(files)
+			out, err := run(files, false)
 			t.Log(out)
 			if err == nil || !strings.Contains(out, arm.want) || !strings.Contains(out, "FAIL") {
 				t.Fatalf("semantic mutant survived: %v", err)

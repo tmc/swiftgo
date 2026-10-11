@@ -145,3 +145,28 @@ public func makeData(_ length: Int) -> Data {
  })
  fmt.Printf("COUNT bookmark resource values cases=%d SOME=%d NONE=%d\n",len(rows),some,none)
 }
+
+func ExampleHandle_URLResourceValuesForKeysFromBookmarkData() {
+ lib, err := Open("/System/Library/Frameworks/Foundation.framework/Foundation")
+ if err != nil {
+  fmt.Println(err)
+  return
+ }
+ defer lib.Close()
+ data, err := lib.NewDataWithCount(0)
+ if err != nil {
+  fmt.Println(err)
+  return
+ }
+ defer data.Close()
+ values, err := lib.URLResourceValuesForKeysFromBookmarkData(nil, data)
+ if err != nil {
+  fmt.Println(err)
+  return
+ }
+ if values != nil {
+  defer values.Close()
+ }
+ fmt.Println(values == nil)
+ // Output: true
+}
