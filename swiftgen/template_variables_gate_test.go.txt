@@ -1,0 +1,143 @@
+package foundation
+
+import (
+ "encoding/json"
+ "fmt"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "runtime"
+ "strings"
+ "testing"
+ "unsafe"
+ "github.com/tmc/swiftgo/swiftruntime"
+)
+
+func ExampleHandle_NewURLWithTemplateVariables(){
+ h,e:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if e!=nil{panic(e)};defer h.Close()
+ template,e:=h.NewURLTemplate("https://example.invalid/{name}");if e!=nil{panic(e)};defer template.Close()
+ name,e:=h.NewURLTemplateVariableName("name");if e!=nil{panic(e)};defer name.Close()
+ value,e:=h.URLTemplateValueText("world");if e!=nil{panic(e)};defer value.Close()
+ u,e:=h.NewURLWithTemplateVariables(template,[]URLTemplateVariable{{Name:name,Value:value}});if e!=nil{panic(e)};defer u.Close()
+ s,e:=u.AbsoluteString();if e!=nil{panic(e)};fmt.Println(s)
+ // Output: https://example.invalid/world
+}
+
+type templateVariablesRow struct { Name string `json:"name"`; Template string `json:"template"`; Keys []string `json:"keys"`; Values []string `json:"values"`; Result *string `json:"result"`; Duplicate bool `json:"duplicate"` }
+func templateVariablesInputs() []templateVariablesRow {
+ rows:=[]templateVariablesRow{
+ {Name:"empty",Template:"https://example.invalid/static",Keys:[]string{},Values:[]string{}},
+ {Name:"single",Template:"https://example.invalid/{x}",Keys:[]string{"x"},Values:[]string{"alpha"}},
+ {Name:"multi",Template:"https://example.invalid/{x}/{y}{?q}",Keys:[]string{"x","y","q"},Values:[]string{"alpha beta","日本語 🦀","a&b=c"}},
+ {Name:"opaque list",Template:"https://example.invalid/{x}",Keys:[]string{"x"},Values:[]string{"日本語 🦀"}},
+ {Name:"opaque empty list",Template:"https://example.invalid/{x}",Keys:[]string{"x"},Values:[]string{""}},
+ {Name:"genuine URL NONE",Template:"{x}",Keys:[]string{"x"},Values:[]string{"http://["}},
+ {Name:"duplicate",Template:"https://example.invalid/{x}",Keys:[]string{"x","x"},Values:[]string{"one","two"}},
+ {Name:"Unicode Swift equal duplicate",Template:"https://example.invalid/{x}",Keys:[]string{"é","e\u0301"},Values:[]string{"one","two"}},
+ }
+ for _,op:=range []string{"","+","#",".","/",";","?","&"}{for j,v:=range []string{"","a/b?c=d#e","こんにちは🦀","nul\x00tail","long-value-beyond-inline-string-storage-for-owned-copies"}{rows=append(rows,templateVariablesRow{Name:fmt.Sprintf("operator %s value %d",op,j),Template:"https://example.invalid/{"+op+"x}",Keys:[]string{"x"},Values:[]string{v}})}}
+ return rows
+}
+func variablesFor(t *testing.T,h *Handle,row templateVariablesRow)(*URLTemplate,[]URLTemplateVariable){
+ t.Helper();template,e:=h.NewURLTemplate(row.Template);if e!=nil||template==nil{t.Fatalf("template %v",e)}
+ var entries []URLTemplateVariable
+ for i,key:=range row.Keys{k,e:=h.NewURLTemplateVariableName(key);if e!=nil{t.Fatal(e)};v,e:=h.URLTemplateValueText(row.Values[i]);if row.Name=="opaque list" {v.Close();v,e=h.NewURLTemplateValueArrayLiteral([]string{row.Values[i],"tail"})};if row.Name=="opaque empty list"{v.Close();v,e=h.NewURLTemplateValueArrayLiteral(nil)};if e!=nil{t.Fatal(e)};entries=append(entries,URLTemplateVariable{Name:k,Value:v})}
+ return template,entries
+}
+func closeVariables(t *testing.T,template *URLTemplate,entries []URLTemplateVariable){t.Helper();if e:=template.Close();e!=nil{t.Fatal(e)};for _,entry:=range entries{if e:=entry.Name.Close();e!=nil{t.Fatal(e)};if e:=entry.Value.Close();e!=nil{t.Fatal(e)}}}
+func TestTemplateVariablesOracle(t *testing.T){
+ h,e:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if e!=nil{t.Fatal(e)};defer h.Close()
+ dir:=t.TempDir();source:=filepath.Join(dir,"oracle.swift");binary:=filepath.Join(dir,"oracle")
+ swift:=`import Foundation
+struct Row: Codable { var name:String;var template:String;var keys:[String];var values:[String];var result:String?;var duplicate:Bool? }
+let data=FileHandle.standardInput.readDataToEndOfFile()
+let inputs=try JSONDecoder().decode([Row].self,from:data)
+let output=inputs.map { input -> Row in
+ var row=input
+ var names=[URL.Template.VariableName]()
+ for key in input.keys { names.append(URL.Template.VariableName(key)) }
+ row.duplicate=names.enumerated().contains { i,n in names[..<i].contains(n) }
+ if row.duplicate! { return row }
+ var dictionary=[URL.Template.VariableName:URL.Template.Value]()
+ for i in names.indices { if input.name=="opaque list" { dictionary[names[i]] = URL.Template.Value(arrayLiteral:input.values[i],"tail") } else if input.name=="opaque empty list" { dictionary[names[i]] = [] } else { dictionary[names[i]] = .text(input.values[i]) } }
+ row.result=URL(template:URL.Template(input.template)!,variables:dictionary)?.absoluteString
+ return row
+}
+FileHandle.standardOutput.write(try JSONEncoder().encode(output))
+`
+ if e=os.WriteFile(source,[]byte(swift),0600);e!=nil{t.Fatal(e)}
+ if out,e:=exec.Command("swiftc",source,"-o",binary).CombinedOutput();e!=nil{t.Fatalf("swiftc %v %s",e,out)}
+ input,e:=json.Marshal(templateVariablesInputs());if e!=nil{t.Fatal(e)};cmd:=exec.Command(binary);cmd.Stdin=strings.NewReader(string(input));data,e:=cmd.Output();if e!=nil{t.Fatal(e)}
+ var rows []templateVariablesRow;if e=json.Unmarshal(data,&rows);e!=nil{t.Fatal(e)}
+ for _,row:=range rows{t.Run(row.Name,func(t *testing.T){template,entries:=variablesFor(t,h,row);u,e:=h.NewURLWithTemplateVariables(template,entries);closeVariables(t,template,entries)
+ if row.Duplicate{if e==nil{if u!=nil{u.Close()};t.Fatal("Swift-equal duplicate accepted")};return};if e!=nil{t.Fatal(e)}
+ if row.Result==nil{if u!=nil{u.Close();t.Fatal("URL NONE mismatch")};return};if u==nil{t.Fatal("URL SOME mismatch")}
+ defer u.Close();for j:=0;j<3;j++{got,e:=u.AbsoluteString();if e!=nil||got!=*row.Result{t.Fatalf("argument forwarding got%q want%q err%v",got,*row.Result,e)}}
+ copy,e:=swiftruntime.NewManagedValue(u.value.Type());if e!=nil{t.Fatal(e)};if e=copy.InitializeCopy(u.value.Pointer());e!=nil{t.Fatal(e)};cp:=&URL{lib:h,gen:h.gen,value:copy};if e=u.Close();e!=nil{t.Fatal(e)};if e=u.Close();e!=nil{t.Fatal(e)};got,e:=cp.AbsoluteString();if e!=nil||got!=*row.Result{t.Fatal("owned output copy",got,e)};cp.Close()
+ })}
+ t.Run("nil template",func(t *testing.T){if _,e:=h.NewURLWithTemplateVariables(nil,nil);e==nil{t.Fatal("nil accepted")}})
+ for _,arm:=range []string{"nil name","nil value","foreign","foreign template","foreign value","closed name","closed value","closed template","preentry"}{t.Run(arm,func(t *testing.T){template,entries:=variablesFor(t,h,templateVariablesInputs()[1]);defer closeVariables(t,template,entries);args:=append([]URLTemplateVariable(nil),entries...);other,e:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if e!=nil{t.Fatal(e)};defer other.Close();original:=h.symNewURLWithTemplateVariables;defer func(){h.symNewURLWithTemplateVariables=original}()
+ switch arm{case "nil name":args[0].Name=nil;case "nil value":args[0].Value=nil;case "foreign":args[0].Name,e=other.NewURLTemplateVariableName("x");if e!=nil{t.Fatal(e)};defer args[0].Name.Close();case "foreign template":template.Close();template,e=other.NewURLTemplate("https://example.invalid/{x}");if e!=nil{t.Fatal(e)};defer template.Close();case "foreign value":args[0].Value,e=other.URLTemplateValueText("other");if e!=nil{t.Fatal(e)};defer args[0].Value.Close();case "closed name":entries[0].Name.Close();case "closed value":entries[0].Value.Close();case "closed template":template.Close();case "preentry":h.symNewURLWithTemplateVariables=0}
+ if u,e:=h.NewURLWithTemplateVariables(template,args);e==nil{if u!=nil{u.Close()};t.Fatal("invalid input/native entry accepted")}
+ })}
+ t.Run("closed handle",func(t *testing.T){other,e:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if e!=nil{t.Fatal(e)};other.Close();if _,e=other.NewURLWithTemplateVariables(nil,nil);e==nil{t.Fatal("closed handle accepted")}})
+}
+
+func TestTemplateVariablesTemplateOwnership(t *testing.T){
+ h,e:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if e!=nil{t.Fatal(e)};defer h.Close()
+ for _,arm:=range []string{"some","none","preentry"}{t.Run(arm,func(t *testing.T){row:=templateVariablesInputs()[1];if arm=="none"{row=templateVariablesInputs()[5]};template,entries:=variablesFor(t,h,row);defer closeVariables(t,template,entries)
+ field,e:=h.runtime.TypeByMangledName("Say10Foundation3URLV8TemplateV7ElementOG");if e!=nil{t.Fatal(e)};offsets,e:=template.value.Type().FieldOffsets();if e!=nil||len(offsets)!=1||offsets[0]!=0{t.Fatal("Template field metadata",offsets,e)}
+ anchor,e:=swiftruntime.NewManagedValue(field);if e!=nil{t.Fatal(e)};if e=anchor.InitializeCopy(template.value.Pointer());e!=nil{t.Fatal(e)};defer anchor.Destroy();obj:=*(*uintptr)(anchor.Pointer());if obj==0||obj>>48!=0{t.Fatal("unmeasured Template owner")}
+ before,e:=h.runtime.RetainCount(obj);if e!=nil{t.Fatal(e)};copy,e:=swiftruntime.NewManagedValue(template.value.Type());if e!=nil{t.Fatal(e)};if e=copy.InitializeCopy(template.value.Pointer());e!=nil{t.Fatal(e)};after,e:=h.runtime.RetainCount(obj);if e!=nil||after!=before+1{t.Fatal("Template Copy calibration",before,after,e)};copy.Destroy();after,e=h.runtime.RetainCount(obj);if e!=nil||after!=before{t.Fatal("Template Destroy calibration",before,after,e)}
+ original:=h.symNewURLWithTemplateVariables;if arm=="preentry"{h.symNewURLWithTemplateVariables=0};u,e:=h.NewURLWithTemplateVariables(template,entries);h.symNewURLWithTemplateVariables=original
+ if arm=="preentry"{if e==nil{t.Fatal("preentry accepted")}}else if e!=nil{t.Fatal(e)};if u!=nil{u.Close()}
+ after,e=h.runtime.RetainCount(obj);if e!=nil||after!=before{t.Fatalf("Template consumed copy leak before%d after%d err%v",before,after,e)}
+ template.Close();after,e=h.runtime.RetainCount(obj);if e!=nil||after!=1{t.Fatal("Template final cleanup",after,e)}
+ t.Logf("Template Array owner Copy %d -> %d Destroy -> %d native cleanup -> %d",before,before+1,before,before)
+ })}
+}
+
+var _ runtime.Pinner
+var _ unsafe.Pointer
+
+var variablesCapture bool
+var variablesFailValueCopy bool
+var variablesDictionary swiftruntime.Type
+var variablesDictionaryAnchor uintptr
+var variablesDictionaryBefore uint64
+func variablesCopyValue(typ swiftruntime.Type,dst,src unsafe.Pointer)error{
+ if variablesFailValueCopy{return fmt.Errorf("injected value copy rejection before Array allocation")};return typ.Copy(dst,src)
+}
+func variablesCaptureDictionary(h *Handle,typ swiftruntime.Type,word uintptr)error{
+ if !variablesCapture{return nil}
+ variablesDictionary=typ
+ var pin runtime.Pinner;pin.Pin(&word);pin.Pin(&variablesDictionaryAnchor);defer pin.Unpin()
+ if e:=typ.Copy(unsafe.Pointer(&variablesDictionaryAnchor),unsafe.Pointer(&word));e!=nil{return e}
+ var e error;variablesDictionaryBefore,e=h.runtime.RetainCount(variablesDictionaryAnchor);return e
+}
+func TestTemplateVariablesDictionaryOwnership(t *testing.T){
+ h,e:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if e!=nil{t.Fatal(e)};defer h.Close()
+ for _,arm:=range []string{"some","none","preentry"}{t.Run(arm,func(t *testing.T){row:=templateVariablesInputs()[1];if arm=="none"{row=templateVariablesInputs()[5]};template,entries:=variablesFor(t,h,row);defer closeVariables(t,template,entries)
+ variablesDictionaryAnchor=0;variablesCapture=true;original:=h.symNewURLWithTemplateVariables;if arm=="preentry"{h.symNewURLWithTemplateVariables=0}
+ u,e:=h.NewURLWithTemplateVariables(template,entries);h.symNewURLWithTemplateVariables=original;variablesCapture=false
+ if arm=="preentry"{if e==nil{t.Fatal("preentry accepted")}}else if e!=nil{t.Fatal(e)};if u!=nil{u.Close()}
+ if variablesDictionaryAnchor==0{t.Fatal("no dictionary anchor")};after,e:=h.runtime.RetainCount(variablesDictionaryAnchor);if e!=nil{t.Fatal(e)}
+ var pin runtime.Pinner;pin.Pin(&variablesDictionaryAnchor);defer pin.Unpin();defer variablesDictionary.Destroy(unsafe.Pointer(&variablesDictionaryAnchor))
+ if after!=variablesDictionaryBefore-1{t.Fatalf("Dictionary consumed cleanup before%d after%d",variablesDictionaryBefore,after)}
+ t.Logf("Dictionary owner consume %d -> %d",variablesDictionaryBefore,after)
+ })}
+}
+func TestTemplateVariablesKeyRollback(t *testing.T){
+ h,e:=Open("/System/Library/Frameworks/Foundation.framework/Foundation");if e!=nil{t.Fatal(e)};defer h.Close()
+ row:=templateVariablesRow{Template:"https://example.invalid/{long_variable_key_native_heap_owner}",Keys:[]string{"long_variable_key_native_heap_owner"},Values:[]string{"long-value-native-heap-owner-for-rollback"}}
+ template,entries:=variablesFor(t,h,row);defer closeVariables(t,template,entries)
+ key:=entries[0].Name.value;stringType,e:=h.runtime.TypeByMangledName("SS");if e!=nil{t.Fatal(e)}
+ offsets,e:=key.Type().FieldOffsets();if e!=nil||len(offsets)!=1||offsets[0]!=0{t.Fatal("key String field metadata",offsets,e)}
+ anchor,e:=swiftruntime.NewManagedValue(stringType);if e!=nil{t.Fatal(e)};if e=anchor.InitializeCopy(key.Pointer());e!=nil{t.Fatal(e)};defer anchor.Destroy()
+ obj:=*(*uintptr)(unsafe.Add(anchor.Pointer(),8));if obj==0||obj>>48!=0{t.Fatal("unmeasured key String owner")}
+ before,e:=h.runtime.RetainCount(obj);if e!=nil{t.Fatal(e)}
+ variablesFailValueCopy=true;u,e:=h.NewURLWithTemplateVariables(template,entries);variablesFailValueCopy=false
+ if e==nil||u!=nil{t.Fatal("value copy rejection did not reject",u,e)}
+ after,e:=h.runtime.RetainCount(obj);if e!=nil||before!=after{t.Fatalf("key-only rollback leak before%d after%d err%v",before,after,e)}
+ t.Logf("key-only rollback owner %d -> %d",before,after)
+}

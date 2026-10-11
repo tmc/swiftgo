@@ -339,6 +339,14 @@ func (g *Generator) receiverSampleRows(receiver ReceiverBinding) int {
 }
 
 func (g *Generator) receiverSample(receiver ReceiverBinding, row, pos int) (string, string) {
+	if receiver.init != nil && receiver.init.templateVariables {
+		text := receiverSampleText(row, 1)
+		if pos == 0 {
+			return "URL.Template(\"https://sample.invalid/{x}\")!", "func() *URLTemplate { v,e:=lib.NewURLTemplate(\"https://sample.invalid/{x}\");if e!=nil{panic(e)};return v }()"
+		}
+		return "[URL.Template.VariableName(\"x\"): URL.Template.Value.text(" + swiftStringLiteral(text) + ")]", "func() []URLTemplateVariable { k,e:=lib.NewURLTemplateVariableName(\"x\");if e!=nil{panic(e)};v,e:=lib.URLTemplateValueText(" + strconv.Quote(text) + ");if e!=nil{k.Close();panic(e)};return []URLTemplateVariable{{Name:k,Value:v}} }()"
+	}
+
 	if receiver.init != nil && receiver.init.searchPath {
 		switch pos {
 		case 0:

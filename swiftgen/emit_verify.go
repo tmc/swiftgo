@@ -1226,6 +1226,10 @@ func ownedPropertySwiftExpr(receiver ReceiverBinding, property, witness Property
 // binary with "found leaking pinned pointer".
 func emitCloseValueArgs(b *bytes.Buffer, receiver ReceiverBinding, params []string, prefix string) {
 	for i, typ := range params {
+		if typ == "[]URLTemplateVariable" {
+			fmt.Fprintf(b, "for _,entry:=range %s%d { if err:=entry.Name.Close();err!=nil{panic(err)};if err:=entry.Value.Close();err!=nil{panic(err)} }\n", prefix, i)
+			continue
+		}
 		if !strings.HasPrefix(typ, "*") || typ == "*CallbackStringVoid" {
 			continue
 		}

@@ -1400,7 +1400,7 @@ func packageUsesStringArrayRender(res *Result) bool {
 // packageUsesArray reports whether any binding moves an Array, and so needs the
 // swiftarray import and its Builders.
 func packageUsesArray(res *Result) bool {
-	return packageUsesQueryItems(res) || len(arrayShapes(res)) > 0
+	return packageUsesTemplateVariables(res) || packageUsesQueryItems(res) || len(arrayShapes(res)) > 0
 }
 
 // bindingUsesArray reports whether an Array travels in either direction.
@@ -1884,7 +1884,7 @@ func packageUsesKeepAlive(res *Result) bool {
 // packageUsesUnsafe reports whether any generated function passes a buffer
 // address as an argument or result pointer.
 func packageUsesUnsafe(res *Result) bool {
-	if packageUsesQueryItems(res) {
+	if packageUsesQueryItems(res) || packageUsesTemplateVariables(res) {
 		return true
 	}
 	if len(bindingArrayParamShapes(res)) > 0 {

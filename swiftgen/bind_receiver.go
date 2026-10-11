@@ -233,6 +233,7 @@ func (g *Generator) allReceiverBindings() ([]ReceiverBinding, map[*swiftinterfac
 			g.declined[d] = why
 		}
 		if ok {
+			g.addTemplateVariables(&r)
 			g.addTemplateArrayLiteral(&r)
 			g.addFileSystemRepresentation(&r)
 			g.addSearchPath(&r)

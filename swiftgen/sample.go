@@ -829,6 +829,9 @@ func (g *Generator) receiverBaseSample(receiver ReceiverBinding, row, pos int) (
 // receiverBaseSwiftExpr is the Swift spelling of the base value: the
 // receiver's own initializer over the base path and a .none base.
 func (g *Generator) receiverBaseSwiftExpr(receiver ReceiverBinding) string {
+	if receiver.init != nil && receiver.init.templateVariables {
+		return g.receiverSwiftExpr(receiver, g.receiverSwiftArgs(receiver, 0))
+	}
 	var out []string
 	for i, label := range receiver.InitLabels {
 		var lit string
@@ -863,6 +866,18 @@ func receiverBaseGoName(receiver ReceiverBinding) string {
 // the base through the receiver's own constructor with a .none base, which is
 // the same expression receiverBaseSwiftExpr writes for Swift.
 func (g *Generator) emitReceiverBaseSample(b *bytes.Buffer, receiver ReceiverBinding) {
+	if receiver.init != nil && receiver.init.templateVariables {
+		fmt.Fprintf(b, "func %s() *URL {\n", receiverBaseGoName(receiver))
+		for i := range receiver.InitParams {
+			_, arg := g.receiverSample(receiver, 0, i)
+			fmt.Fprintf(b, "a%d:=%s\n", i, arg)
+		}
+		fmt.Fprintf(b, "v,err:=lib.%s(a0,a1);if err!=nil{panic(err)}\n", receiver.primaryConstructor())
+		emitCloseValueArgs(b, receiver, receiver.InitParams, "a")
+		b.WriteString("return v\n}\n\n")
+		return
+	}
+
 	if receiver.init != nil && (receiver.init.fileSystemRepresentation || receiver.init.searchPath) {
 		return
 	}

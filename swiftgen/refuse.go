@@ -599,6 +599,14 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if templateVariablesDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.templateVariables && in.InitIdentity == templateVariablesIdentity {
+					return true
+				}
+			}
+			return false
+		}
 		if searchPathDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.searchPath && in.InitIdentity == searchPathIdentity {
@@ -749,6 +757,14 @@ func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []str
 	}
 	switch d.Kind {
 	case swiftinterface.KindInit:
+		if templateVariablesDecl(d) {
+			for _, in := range receiver.initializers() {
+				if in.templateVariables && in.InitIdentity == templateVariablesIdentity {
+					return []string{in.Symbol}
+				}
+			}
+			return nil
+		}
 		if searchPathDecl(d) {
 			for _, in := range receiver.initializers() {
 				if in.searchPath && in.InitIdentity == searchPathIdentity {
