@@ -195,6 +195,9 @@ func validateAccounting(total int, res *Result) error {
 // declaration keeps the classifier's refusal rather than being reported as a
 // receiver member the generator declined.
 func receiverMemberOf(d *swiftinterface.Decl) string {
+	if templateConstructorDecl(d) {
+		return "URL.Template"
+	}
 	switch d.Scope {
 	case swiftinterface.ScopeType:
 		return d.ParentType
@@ -582,6 +585,15 @@ func receiverHasProperty(receiver ReceiverBinding, name string) bool {
 }
 
 func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool {
+	if receiver.TypeName == "URL.Template" {
+		if d.Kind == swiftinterface.KindInit {
+			return templateConstructorDecl(d) && receiver.InitIdentity == templateConstructorIdentity
+		}
+		if d.Kind == swiftinterface.KindVar {
+			return templateDescriptionDecl(d) && receiverHasProperty(receiver, "description")
+		}
+		return false
+	}
 	if receiver.qualifiedMembers != nil {
 		return len(receiver.qualifiedMembers[declIdentity(d)]) > 0
 	}
@@ -718,6 +730,20 @@ func receiverDeclAccepted(receiver ReceiverBinding, d *swiftinterface.Decl) bool
 }
 
 func receiverDeclSymbols(receiver ReceiverBinding, d *swiftinterface.Decl) []string {
+	if receiver.TypeName == "URL.Template" {
+		if !receiverDeclAccepted(receiver, d) {
+			return nil
+		}
+		if d.Kind == swiftinterface.KindInit {
+			return []string{receiver.Initializer}
+		}
+		for _, p := range receiver.Properties {
+			if p.Name == "description" {
+				return []string{p.Getter}
+			}
+		}
+		return nil
+	}
 	if receiver.qualifiedMembers != nil {
 		return receiver.qualifiedMembers[declIdentity(d)]
 	}

@@ -159,6 +159,9 @@ func (g *Generator) emitReceiver(b *bytes.Buffer, pkg string, receiver ReceiverB
 			typ = "int"
 		}
 		zero, resultExpr := zeroValue(typ), receiverResultExpr(typ)
+		if typeName == "URLTemplate" && property.GoName == "Description" {
+			resultExpr = "\tret := swiftstring.String{CountAndFlags: uint64(result.R1), Object: result.R2}\n\ttext, err := ret.GoString()\n\treturn text, errors.Join(err, ret.Release())\n}\n\n"
+		}
 		if s, ok := g.propertyEnumShape(property.SwiftType); ok {
 			zero, resultExpr = enumPropertyZero(s), enumPropertyResultExpr(s)
 		}
@@ -1077,6 +1080,10 @@ func swiftSelector(labels []string) string {
 func (g *Generator) emitReceiverInitializers(b *bytes.Buffer, pkg string, receiver ReceiverBinding, metadataName string) {
 	typeName := receiver.GoName
 	for _, in := range receiver.initializers() {
+		if in.InitIdentity == templateConstructorIdentity {
+			emitTemplateConstructor(b, in, metadataName)
+			continue
+		}
 		if in.searchPath {
 			emitSearchPath(b, in, metadataName)
 			continue

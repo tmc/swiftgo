@@ -250,6 +250,17 @@ func (g *Generator) allReceiverBindings() ([]ReceiverBinding, map[*swiftinterfac
 			g.initlessGroups[gr.name] = gr
 		}
 	}
+	if template, ok := g.foundationTemplateBinding(); ok {
+		exists := false
+		for _, r := range out {
+			if r.TypeName == template.TypeName {
+				exists = true
+			}
+		}
+		if !exists {
+			out = append(out, template)
+		}
+	}
 	if data, ok := g.foundationDataBinding(); ok {
 		out = append(out, data)
 	}
