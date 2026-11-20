@@ -212,3 +212,73 @@ func TestARCOperations(t *testing.T) {
 		t.Fatalf("destroy count = %d after the balancing release, want %d: the release did not take", n, before+1)
 	}
 }
+
+// TestManagedValueDisown verifies that Disown releases Go-side pinned storage
+// of an initialized ManagedValue without invoking the Swift destroy witness,
+// is safe on nil and repeated calls, and leaves subsequent Destroy a no-op.
+func TestManagedValueDisown(t *testing.T) {
+	// Safe on nil receiver.
+	var nilMV *swiftruntime.ManagedValue
+	nilMV.Disown()
+
+	rt := open(t)
+	if err := rt.Load(fixtureLib); err != nil {
+		t.Fatalf("Load fixture: %v", err)
+	}
+	makeTracker := fixtureSymbol(t, "$s12swiftfixture11makeTrackerAA07DestroyC0CyF")
+	getCount := fixtureSymbol(t, "$s12swiftfixture15getDestroyCountSiyF")
+
+	typ, err := rt.TypeByMangledName("12swiftfixture14DestroyTrackerC")
+	if err != nil {
+		t.Fatalf("TypeByMangledName(DestroyTracker): %v", err)
+	}
+
+	count := func() int {
+		var args [7]uintptr
+		r1, _, _, _, err := swiftcall.Call(getCount, 0, &args, 0)
+		if err != nil {
+			t.Fatalf("getDestroyCount: %v", err)
+		}
+		return int(r1)
+	}
+
+	before := count()
+	mv, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		t.Fatalf("NewManagedValue: %v", err)
+	}
+	var args [7]uintptr
+	obj, _, _, _, err := swiftcall.Call(makeTracker, 0, &args, 0)
+	if err != nil || obj == 0 {
+		t.Fatalf("makeTracker = (%#x, %v)", obj, err)
+	}
+	*(*uintptr)(mv.Pointer()) = obj
+	mv.SetInitialized()
+
+	// Disown transfers ownership away from mv without calling Swift Destroy.
+	mv.Disown()
+	if mv.Pointer() != nil {
+		t.Fatal("Pointer() != nil after Disown")
+	}
+	if mv.Initialized() {
+		t.Fatal("Initialized() == true after Disown")
+	}
+	if got := count(); got != before {
+		t.Fatalf("destroy count = %d after Disown, want %d (Disown must not run Destroy witness)", got, before)
+	}
+
+	// Idempotent: second Disown and subsequent Destroy are no-ops.
+	mv.Disown()
+	if err := mv.Destroy(); err != nil {
+		t.Fatalf("Destroy after Disown: %v", err)
+	}
+	if got := count(); got != before {
+		t.Fatalf("destroy count = %d after Destroy-post-Disown, want %d", got, before)
+	}
+
+	// Release the disowned +1 reference explicitly so the test does not leak.
+	rt.Release(obj)
+	if got := count(); got != before+1 {
+		t.Fatalf("destroy count = %d after balancing Release, want %d", got, before+1)
+	}
+}

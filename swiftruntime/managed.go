@@ -197,11 +197,28 @@ func (mv *ManagedValue) Destroy() error {
 	return err
 }
 
-// Discard releases a buffer whose Swift value was consumed by another call.
-// The caller must use it only after a measured consuming parameter transfer;
-// unlike Destroy, it does not run the value witness.
+// Discard releases a buffer whose Swift value was consumed by another call
+// or was never initialized. Unlike Destroy, it does not run the value witness.
 func (mv *ManagedValue) Discard() {
-	if mv.ptr == nil {
+	if mv == nil || mv.ptr == nil {
+		return
+	}
+	mv.initialized = false
+	mv.projected = Type{}
+	mv.pinner.Unpin()
+	mv.ptr = nil
+	mv.buf = nil
+}
+
+// Disown marks an initialized ManagedValue as consumed by Swift (for example
+// after an @in / OwnershipTake parameter handoff) and releases its pinned Go
+// storage without running the Swift destroy witness.
+//
+// Disown is idempotent and safe to call on a nil or already-consumed
+// ManagedValue, and leaves any subsequent [ManagedValue.Destroy] a no-op.
+// Use [ManagedValue.Discard] for uninitialized cleanup paths.
+func (mv *ManagedValue) Disown() {
+	if mv == nil || mv.ptr == nil {
 		return
 	}
 	mv.initialized = false
