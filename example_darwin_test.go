@@ -1,0 +1,95 @@
+//go:build darwin && arm64
+
+package swiftgo_test
+
+import (
+	"errors"
+	"fmt"
+	"log"
+	"unsafe"
+
+	"github.com/tmc/swiftgo"
+)
+
+func Example() {
+	lib, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib", swiftgo.WithMinimumMacOS("14.0"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer lib.Close()
+
+	typ, err := lib.TypeByMangledName("SaySSG") // Swift.Array<Swift.String>
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(typ)
+	// Output:
+	// Swift.Array<Swift.String> (struct)
+}
+
+func ExampleLibrary_NewValue() {
+	lib, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer lib.Close()
+
+	intType, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	v, err := lib.NewValue(intType, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 42
+		return nil
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer v.Close()
+
+	if err := v.Borrow(func(ptr unsafe.Pointer) error {
+		fmt.Println(*(*int64)(ptr))
+		return nil
+	}); err != nil {
+		log.Fatal(err)
+	}
+
+	// Closing the owning library invalidates derived values before entering Swift.
+	_ = lib.Close()
+	fmt.Println(errors.Is(v.Borrow(func(unsafe.Pointer) error { return nil }), swiftgo.ErrClosed))
+	// Output:
+	// 42
+	// true
+}
+
+func ExampleValue_BorrowFor() {
+	libA, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer libA.Close()
+
+	libB, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer libB.Close()
+
+	intType, err := libA.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	v, err := libA.NewValue(intType, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 7
+		return nil
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer v.Close()
+
+	err = v.BorrowFor(libB, func(unsafe.Pointer) error { return nil })
+	fmt.Println(errors.Is(err, swiftgo.ErrForeignLibrary))
+	// Output:
+	// true
+}
