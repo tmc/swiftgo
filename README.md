@@ -16,28 +16,38 @@ see [docs/interop.html](docs/interop.html).
 
 ## Packages
 
-- `swiftgo` (root): explicit `Library` (`Open`, `Resolve`, `Bind`,
-  `TypeByMangledName`, generation-tracked `Close`), `BoundPlan`, and `Value`
-  facade for generated pure-Swift bindings
+- `swiftgo` (root): explicit `Library` (`Open`, `WithAutoClose`, `Resolve`,
+  `Bind`, `TypeByMangledName`, generation-tracked `Close`), `BoundPlan`,
+  `Value` (`Borrow`, generic `As[T]`, `fmt.Stringer` `String`/`Description`/
+  `DebugDescription`), and Go 1.26+ self-referential protocol constraints
+  (`Equatable[Self]`, `Comparable[Self]`, `Hashable[Self]`) for generated
+  pure-Swift bindings
 - `swiftcall`: register, packed sub-word/SIMD/`>8`-slot stack spill, `swiftself`,
   indirect-result, async, `swifterror`, yield-once coroutines (`_read`/`_modify`),
   and Swift 6 typed throws (`throws(ConcreteError)`) calls
 - `swiftasync`: context-aware `async`, `async throws` (rich Swift/`NSError`
-  extraction), async Swift 6 typed throws, multi-word/float/`Swift.String`
-  direct returns, actor (`TjTu`) and `@MainActor` execution, pre-enqueue and
-  mid-flight cooperative cancellation (`swift_task_cancel`), `Stream[T]`
-  iteration over `AsyncSequence`/`AsyncStream` (`iter.Seq2` `All` and `Chan`),
-  and clean shutdown
+  extraction via structured `*swiftruntime.SwiftError` and `errors.AsType`),
+  async Swift 6 typed throws, multi-word/float/`Swift.String` direct returns,
+  actor (`TjTu`) and `@MainActor` execution, pre-enqueue and mid-flight
+  cooperative cancellation (`swift_task_cancel`), `Stream[T]` iteration over
+  `AsyncSequence`/`AsyncStream` (`iter.Seq2` `All`, generic `Stream.Map[U]`,
+  `Chan`, and `io.ReadCloser` adapters `NewByteReader`/`NewChunkReader`), and
+  clean shutdown
 - `swiftruntime`: type metadata, value witness tables (general/multi-payload
   enums, `Optional<T>`, generic instantiation, protocol witness conformances),
-  and owned values (`swiftruntime/demangle` isolates optional toolchain
-  `libswiftDemangle` discovery so core `swiftruntime` stays free of `os/exec`)
+  structured `SwiftError` (`TypeName`, `Domain`, `Code`, `Description`,
+  `Unwrap`), and owned values (`swiftruntime/demangle` isolates optional
+  toolchain `libswiftDemangle` discovery so core `swiftruntime` stays free of
+  `os/exec`)
 - `swiftclosure`: Go callbacks passed across the Swift closure ABI, including
   escaping value/indirect-result, throwing (`Error`/`NSError`-bridged), and
   `@Sendable async` (`swifttailcc`) closures
 - `swiftobjc`: Objective-C bridging and `@objc` protocol objects
-- `swiftarray`: `Swift.Array` allocation, element access, copy, take, and release
-- `swiftstring`: `Swift.String` UTF-8 construction, extraction, and release
+- `swiftarray`: `Swift.Array` allocation, element access (`Len`, `At`,
+  zero-alloc `iter.Seq2` `All`, generic `Each[T]`), copy, take, and release
+- `swiftstring`: `Swift.String` UTF-8 construction, extraction, release, and
+  standard library interfaces (`fmt.Stringer`, `encoding.TextMarshaler`,
+  `io.WriterTo`)
 - `swifthashed`: `Swift.Dictionary` and `Swift.Set` construction and release
 - `swiftkeypath`: Swift key path layout and invocation
 - `swiftmainloop`: macOS main-thread / main-actor dispatch helpers
@@ -47,7 +57,9 @@ see [docs/interop.html](docs/interop.html).
 
 ## Support Envelope & Deliberate Non-Goals
 
-- **Target platform**: macOS arm64 (`darwin/arm64`) with `CGO_ENABLED=0`. Calling
+- **Target platform & toolchain**: Go 1.27.0 (`go 1.27.0`, using generic struct
+  methods, Go 1.26+ self-referential constraints, `runtime.AddCleanup`, and
+  `errors.AsType`) on macOS arm64 (`darwin/arm64`) with `CGO_ENABLED=0`. Calling
   conventions, register placement, stack spills, and value witness layouts are
   measured on `darwin/arm64` only.
 - **Cross-GOOS fail-closed policy**: builds targeting platforms other than

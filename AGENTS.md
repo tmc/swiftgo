@@ -8,7 +8,13 @@ the `archive/pre-split` branch.
 
 ## Layout
 
-- Root facade: `swiftgo` (`Library`, `BoundPlan`, `Value`).
+- Root facade: `swiftgo` (`Library` with `WithAutoClose`, `BoundPlan`, `Value`
+  with generic `As[T]` and `fmt.Stringer`, plus `Equatable[Self]` /
+  `Comparable[Self]` / `Hashable[Self]` constraints).
+- Toolchain: `go 1.27.0` (generic struct methods on `swiftasync.Stream[T].Map`,
+  `swiftarray.Value.Each`, and `swiftgo.Value.As`; self-referential constraints;
+  `iter.Seq2`, `io.ReadCloser`, `fmt.Stringer`, `encoding.TextMarshaler`,
+  `io.WriterTo`, and `errors.AsType[*swiftruntime.SwiftError]`).
 - 13 public runtime packages: `swiftcall`, `swiftasync`, `swiftruntime`
   (plus `swiftruntime/demangle` for optional toolchain `libswiftDemangle`
   discovery), `swiftclosure`, `swiftobjc`, `swiftarray`, `swiftstring`,

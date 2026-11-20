@@ -1517,8 +1517,8 @@
           <tbody>
             <tr>
               <td><code>swiftgo</code></td>
-              <td><code>Open</code>, <code>Library.Bind</code>, <code>BoundPlan.ExecuteOn</code>, <code>Library.NewValue</code>, <code>Value.Close</code></td>
-              <td>Generation-checked handle facade, symbol/type caches, pinned owned values</td>
+              <td><code>Open</code> / <code>WithAutoClose</code>, <code>Library.Bind</code>, <code>BoundPlan.ExecuteOn</code>, <code>Value.As[T]</code>, <code>Value.String</code> (<code>fmt.Stringer</code>), <code>Equatable[Self]</code> / <code>Comparable[Self]</code> / <code>Hashable[Self]</code></td>
+              <td>Generation-checked handle facade, Go 1.27 generic struct methods, self-referential constraints, <code>runtime.AddCleanup</code> safety net</td>
               <td><span class="pill pill-main">On main</span></td>
             </tr>
             <tr>
@@ -1529,13 +1529,13 @@
             </tr>
             <tr>
               <td><code>swiftruntime</code></td>
-              <td><code>TypeByMangledName</code>, <code>InstantiateGeneric</code>, <code>WitnessTable</code>, <code>OptionalType</code>, <code>ManagedValue</code>, <code>EnumTag</code> / <code>ProjectEnumData</code></td>
-              <td><code>libswiftCore</code> metadata, VWT copy/take/destroy, <code>$sSqMa</code>, <code>swift_conformsToProtocol2</code></td>
+              <td><code>TypeByMangledName</code>, <code>InstantiateGeneric</code>, <code>WitnessTable</code>, <code>OptionalType</code>, <code>ManagedValue</code>, <code>SwiftError</code> / <code>Unwrap</code> (<code>errors.AsType</code>)</td>
+              <td><code>libswiftCore</code> metadata, VWT copy/take/destroy, <code>$sSqMa</code>, <code>swift_conformsToProtocol2</code>, structured error extraction</td>
               <td><span class="pill pill-main">On main</span></td>
             </tr>
             <tr>
               <td><code>swiftstring</code> / <code>swiftarray</code> / <code>swifthashed</code></td>
-              <td><code>FromUTF8</code>, <code>Allocator.Allocate</code>, <code>NewDictionaryBuilder</code>, <code>NewSetBuilder</code>, <code>HashableWitness</code></td>
+              <td><code>String</code> (<code>fmt.Stringer</code>, <code>TextMarshaler</code>, <code>io.WriterTo</code>), <code>Value.All</code> / <code>Each[T]</code> (<code>iter.Seq2</code>), <code>NewDictionaryBuilder</code>, <code>NewSetBuilder</code></td>
               <td>15B small / heap <code>String</code>, 32B <code>Array</code> header, <code>$sSDMa</code>/<code>$sShMa</code> + literal initializers</td>
               <td><span class="pill pill-main">On main</span></td>
             </tr>
@@ -1553,7 +1553,7 @@
             </tr>
             <tr>
               <td><code>swiftasync</code> / <code>swiftmainloop</code></td>
-              <td><code>CallString</code>, <code>CallIndirect</code>, <code>CallDirect</code>, <code>CallTypedError</code>, <code>OpenAsyncSequence</code> / <code>Stream.All</code> (<code>iter.Seq2</code>) &amp; <code>Chan</code>, <code>swift_task_cancel</code>, <code>swiftmainloop.Loop</code></td>
+              <td><code>CallString</code>, <code>CallIndirect</code>, <code>CallTypedError</code>, <code>Stream.All</code> (<code>iter.Seq2</code>), <code>Stream.Map[U]</code>, <code>NewByteReader</code> / <code>NewChunkReader</code> (<code>io.ReadCloser</code>), <code>swiftmainloop.Loop</code></td>
               <td><code>swifttailcc</code> (<code>x22</code> task, <code>x0</code> sret, <code>x20</code> recv/err), <code>CFRunLoopRunInMode</code> main queue drain</td>
               <td><span class="pill pill-main">On main</span></td>
             </tr>
