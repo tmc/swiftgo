@@ -10,6 +10,7 @@ import (
 
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
+	"github.com/tmc/swiftgo/swiftstring"
 )
 
 // ReadFunction decodes a Swift async function pointer (a direct Tu symbol or an
@@ -24,14 +25,18 @@ func ReadFunction(afp uintptr) (Function, error) {
 
 // LiveCalls reports how many async calls currently hold a process-wide resume
 // registry entry. A cleanly shut down program leaves this at zero.
-func LiveCalls() int { return swiftcall.AsyncCallsLive() }
+func LiveCalls() int {
+	asyncCalls.Lock()
+	defer asyncCalls.Unlock()
+	return len(asyncCalls.m)
+}
 
 // DoubleCompletions reports how many times an already-completed call received
 // a second completion delivery.
-func DoubleCompletions() uint64 { return swiftcall.AsyncDoubleCompletions() }
+func DoubleCompletions() uint64 { return asyncDoubleCompletions.Load() }
 
 // OrphanCompletions reports how many completions arrived for a released call.
-func OrphanCompletions() uint64 { return swiftcall.AsyncOrphanCompletions() }
+func OrphanCompletions() uint64 { return asyncOrphanCompletions.Load() }
 
 // RuntimeStats returns a snapshot of the process-wide async registry counters.
 func RuntimeStats() Stats {
@@ -110,7 +115,7 @@ func New(rt *swiftruntime.Runtime, conc *swiftruntime.Concurrency) (*Runtime, er
 // [Function]. afpSymbol may be a direct async function pointer (ending in Tu)
 // or an actor dispatch thunk async function pointer (ending in TjTu).
 func (r *Runtime) Lookup(afpSymbol string) (Function, error) {
-	if r == nil {
+	if r == nil || r.rt == nil {
 		return Function{}, errors.New("swiftasync: nil Runtime")
 	}
 	addr, err := r.rt.Symbol(afpSymbol)
@@ -147,7 +152,7 @@ func (r *Runtime) Shutdown(ctx context.Context) error {
 		ownsRT := r.ownsRT
 		r.ownsRT = false
 		r.mu.Unlock()
-		if ownsRT {
+		if ownsRT && r.rt != nil {
 			r.rt.Close()
 		}
 		return nil
@@ -164,7 +169,7 @@ func (r *Runtime) Shutdown(ctx context.Context) error {
 		ownsRT := r.ownsRT
 		r.ownsRT = false
 		r.mu.Unlock()
-		if ownsRT {
+		if ownsRT && r.rt != nil {
 			r.rt.Close()
 		}
 		return nil
@@ -192,11 +197,11 @@ func (r *Runtime) CallWord(ctx context.Context, p Plan, fn Function, self uintpt
 	if p.Result != ResultWord {
 		return 0, fmt.Errorf("swiftasync: CallWord requires ResultWord, plan %s has %v", p.Symbol, p.Result)
 	}
-	out, err := r.invoke(ctx, p, fn, self, 0, args)
+	out, err := r.invoke(ctx, p, fn, self, 0, args, nil)
 	if err != nil {
 		return 0, err
 	}
-	return out.Value, nil
+	return out.Words[0], nil
 }
 
 // CallVoid calls an async Swift entry point returning Void (p.Result must be
@@ -206,8 +211,53 @@ func (r *Runtime) CallVoid(ctx context.Context, p Plan, fn Function, self uintpt
 	if p.Result != ResultVoid {
 		return fmt.Errorf("swiftasync: CallVoid requires ResultVoid, plan %s has %v", p.Symbol, p.Result)
 	}
-	_, err := r.invoke(ctx, p, fn, self, 0, args)
+	_, err := r.invoke(ctx, p, fn, self, 0, args, nil)
 	return err
+}
+
+// CallString calls an async Swift entry point returning a Swift.String directly
+// in x0 and x1 (p.Result must be [ResultString]).
+//
+// On a throwing callee, x20 is checked before x0 and x1 are interpreted; if the
+// callee threw, x0 and x1 are ignored, the +1 error box is extracted and
+// released once, and the error is returned. On success, the +1 Swift.String is
+// copied into a Go string and released via [swiftstring.String.Release].
+func (r *Runtime) CallString(ctx context.Context, p Plan, fn Function, self uintptr, args ...uintptr) (string, error) {
+	if p.Result != ResultString {
+		return "", fmt.Errorf("swiftasync: CallString requires ResultString, plan %s has %v", p.Symbol, p.Result)
+	}
+	out, err := r.invoke(ctx, p, fn, self, 0, args, nil)
+	if err != nil {
+		return "", err
+	}
+	s := swiftstring.String{
+		CountAndFlags: uint64(out.Words[0]),
+		Object:        out.Words[1],
+	}
+	defer s.Release()
+	text, err := s.GoString()
+	if err != nil {
+		return "", fmt.Errorf("swiftasync: %s: decode String: %w", p.Symbol, err)
+	}
+	return text, nil
+}
+
+// CallDirect calls an async Swift entry point returning one or more direct
+// register values in x0..x3 and/or d0..d3 (p.Result must be [ResultDirect]),
+// optionally passing floating-point arguments in d0..d7 alongside integer
+// arguments in x0..x7.
+//
+// Callers receiving owned references or Strings through CallDirect assume
+// ownership of the returned words and must release them appropriately.
+func (r *Runtime) CallDirect(ctx context.Context, p Plan, fn Function, self uintptr, intArgs []uintptr, floatArgs []float64) (Result, error) {
+	if p.Result != ResultDirect {
+		return Result{}, fmt.Errorf("swiftasync: CallDirect requires ResultDirect, plan %s has %v", p.Symbol, p.Result)
+	}
+	out, err := r.invoke(ctx, p, fn, self, 0, intArgs, floatArgs)
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{Words: out.Words, Floats: out.Floats}, nil
 }
 
 // CallIndirect calls an async Swift entry point returning an indirect value of
@@ -217,10 +267,10 @@ func (r *Runtime) CallVoid(ctx context.Context, p Plan, fn Function, self uintpt
 // resultType's value witness table, passes its address in x0 ahead of args, and
 // waits for completion. On a throwing callee, x20 is checked before the buffer
 // is exposed; if the callee threw, the uninitialized buffer is discarded
-// without running resultType's destroy witness, the +1 error box is released,
-// and the extracted [*swiftruntime.SwiftError] is returned. On success, the
-// returned ManagedValue is marked initialized and owned by the caller, who must
-// call [swiftruntime.ManagedValue.Destroy].
+// without running resultType's destroy witness, the +1 error box is extracted
+// and released once, and the error is returned. On success, the returned
+// ManagedValue is marked initialized and owned by the caller, who must call
+// [swiftruntime.ManagedValue.Destroy].
 func (r *Runtime) CallIndirect(ctx context.Context, p Plan, fn Function, self uintptr, resultType swiftruntime.Type, args ...uintptr) (*swiftruntime.ManagedValue, error) {
 	if p.Result != ResultIndirect {
 		return nil, fmt.Errorf("swiftasync: CallIndirect requires ResultIndirect, plan %s has %v", p.Symbol, p.Result)
@@ -232,7 +282,7 @@ func (r *Runtime) CallIndirect(ctx context.Context, p Plan, fn Function, self ui
 	if err != nil {
 		return nil, fmt.Errorf("swiftasync: CallIndirect %s: allocate result: %w", p.Symbol, err)
 	}
-	if _, err := r.invoke(ctx, p, fn, self, uintptr(mv.Pointer()), args); err != nil {
+	if _, err := r.invoke(ctx, p, fn, self, uintptr(mv.Pointer()), args, nil); err != nil {
 		mv.Discard()
 		return nil, err
 	}
@@ -241,7 +291,7 @@ func (r *Runtime) CallIndirect(ctx context.Context, p Plan, fn Function, self ui
 }
 
 func (r *Runtime) beginCall() error {
-	if r == nil {
+	if r == nil || r.rt == nil || r.asyncRT == nil {
 		return errors.New("swiftasync: nil Runtime")
 	}
 	r.mu.Lock()
@@ -263,82 +313,58 @@ func (r *Runtime) finishCall() {
 	r.mu.Unlock()
 }
 
-func (r *Runtime) invoke(ctx context.Context, p Plan, fn Function, self, resultBuf uintptr, args []uintptr) (swiftcall.AsyncOutcome, error) {
+func (r *Runtime) invoke(ctx context.Context, p Plan, fn Function, self, resultBuf uintptr, intArgs []uintptr, floatArgs []float64) (asyncOutcome, error) {
 	if ctx == nil {
-		return swiftcall.AsyncOutcome{}, ErrNilContext
+		return asyncOutcome{}, ErrNilContext
 	}
 	if err := p.Validate(); err != nil {
-		return swiftcall.AsyncOutcome{}, err
+		return asyncOutcome{}, err
 	}
 	if err := r.beginCall(); err != nil {
-		return swiftcall.AsyncOutcome{}, err
+		return asyncOutcome{}, err
 	}
 	defer r.finishCall()
 
 	// Validate receiver presence before retaining so a mismatched self is
 	// refused without touching reference counts.
 	if p.Self && self == 0 {
-		return swiftcall.AsyncOutcome{}, fmt.Errorf("swiftasync: %s: plan declares a receiver in x20 and was given none", p.Symbol)
+		return asyncOutcome{}, fmt.Errorf("swiftasync: %s: plan declares a receiver in x20 and was given none", p.Symbol)
 	}
 	if !p.Self && self != 0 {
-		return swiftcall.AsyncOutcome{}, fmt.Errorf("swiftasync: %s: plan declares no receiver and was given %#x", p.Symbol, self)
+		return asyncOutcome{}, fmt.Errorf("swiftasync: %s: plan declares no receiver and was given %#x", p.Symbol, self)
 	}
 	if p.Self {
 		retained, err := r.rt.Retain(self)
 		if err != nil {
-			return swiftcall.AsyncOutcome{}, fmt.Errorf("swiftasync: %s: retain receiver: %w", p.Symbol, err)
+			return asyncOutcome{}, fmt.Errorf("swiftasync: %s: retain receiver: %w", p.Symbol, err)
 		}
-		// Release runs after <-call.Done() because Swift's async call path
-		// borrows self without retaining it across suspensions.
+		// Release runs strictly after call.wait() because Swift's async call
+		// path borrows self without retaining it across suspensions.
 		defer r.rt.Release(retained)
 	}
 
-	scPlan := swiftcall.AsyncPlan{
-		Symbol: p.Symbol,
-		Args:   p.Args,
-		Result: toSwiftcallResultKind(p.Result),
-		Throws: p.Throws,
-		Self:   p.Self,
-	}
-	scFn := swiftcall.AsyncFunction{
-		Entry:       fn.Entry,
-		ContextSize: fn.ContextSize,
-	}
-	call, err := scPlan.StartWith(r.asyncRT, scFn, self, resultBuf, args)
+	call, err := startTask(r.asyncRT, p, fn, self, resultBuf, intArgs, floatArgs)
 	if err != nil {
-		return swiftcall.AsyncOutcome{}, fmt.Errorf("swiftasync: %s: %w", p.Symbol, err)
+		return asyncOutcome{}, err
 	}
 	// Release the registry entry on every exit path, including pre-enqueue errors.
-	defer call.Release()
+	defer call.release()
 
-	// Cooperative cancellation is decided strictly before Enqueue. Cancelling
+	// Cooperative cancellation is decided strictly before enqueue. Cancelling
 	// concurrently with completion would risk calling swift_task_cancel on a
 	// task address the Swift runtime has already reclaimed.
 	if ctx.Err() != nil {
-		if err := call.Cancel(); err != nil {
-			return swiftcall.AsyncOutcome{}, fmt.Errorf("swiftasync: %s: cancel: %w", p.Symbol, err)
+		if err := call.cancel(); err != nil {
+			return asyncOutcome{}, err
 		}
 	}
-	if err := call.Enqueue(); err != nil {
-		return swiftcall.AsyncOutcome{}, fmt.Errorf("swiftasync: %s: %w", p.Symbol, err)
+	if err := call.enqueue(); err != nil {
+		return asyncOutcome{}, err
 	}
 
-	out := call.Wait()
+	out := call.wait()
 	if p.Throws && out.Err != 0 {
-		thrown := swiftruntime.ExtractError(out.Err)
-		r.rt.ErrorRelease(out.Err)
-		return swiftcall.AsyncOutcome{}, fmt.Errorf("swiftasync: %s: %w", p.Symbol, thrown)
+		return asyncOutcome{}, extractAndReleaseError(r.rt, p.Symbol, out.Err)
 	}
 	return out, nil
-}
-
-func toSwiftcallResultKind(k ResultKind) swiftcall.AsyncResultKind {
-	switch k {
-	case ResultWord:
-		return swiftcall.AsyncResultInt
-	case ResultIndirect:
-		return swiftcall.AsyncResultIndirect
-	default:
-		return swiftcall.AsyncResultNone
-	}
 }
