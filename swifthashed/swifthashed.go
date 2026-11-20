@@ -1,15 +1,18 @@
 // Package swifthashed builds Swift's hashed collections, Dictionary and Set,
-// from Go values.
+// from Go values and Swift value storage.
 //
 // A Dictionary and a Set each travel as one integer word holding a bridge
 // object, so a binding that passes one has nothing to lay out; what it needs
-// is a way to produce the word in the first place. [NewDictionary] and
-// [NewSet] call the standard library's literal initializers to do that, and
-// [Value.Close] releases what they return.
+// is a way to produce the word in the first place.
 //
-// The element types are the ones the engine has measured: [Int], [Double] and
-// [String]. A key or element must be Int or String, because Double is not the
-// engine's measured Hashable key.
+// For arbitrary Swift types conforming to Swift.Hashable (including resilient
+// structs and non-builtin types), use the metadata- and witness-driven builders
+// [NewDictionaryBuilder] and [NewSetBuilder]. For the common built-in types
+// ([Int], [Double], and [String]), [NewDictionary] and [NewSet] provide a
+// direct Go-slice convenience layer on top of those builders.
+//
+// Every [Value] returned is owned at +1 and must be released once with
+// [Value.Close].
 //
 // Construction is darwin/arm64 only. Everything here reports an error on other
 // platforms rather than returning a word Swift did not make.
@@ -20,7 +23,8 @@ import (
 	"fmt"
 )
 
-// An ElemType is one of the measured key, element and value types.
+// An ElemType is one of the built-in convenience key, element, and value types
+// accepted by [NewDictionary] and [NewSet].
 type ElemType int
 
 const (
@@ -55,24 +59,16 @@ func (e ElemType) String() string {
 	return fmt.Sprintf("ElemType(%d)", int(e))
 }
 
-// words is how many words the type occupies inside a tuple element or an array
-// element. A String is two: the count-and-flags word and the object word.
-func (e ElemType) words() int {
-	if e == String {
-		return 2
-	}
-	return 1
-}
-
-// hashable reports whether the type is one the engine has measured as a
+// hashable reports whether the type is one the convenience API admits as a
 // Dictionary key or a Set element.
 func (e ElemType) hashable() bool { return e == Int || e == String }
 
 // A Value is one owned Swift Dictionary or Set: the single word Swift passes
 // in a register, together with the metadata that knows how to release it.
 //
-// The zero Value is not usable. A Value returned by [NewDictionary] or
-// [NewSet] is at +1 and the caller must [Value.Close] it exactly once.
+// The zero Value is not usable. A Value returned by [NewDictionary], [NewSet],
+// [DictionaryBuilder.Build], or [SetBuilder.Build] is at +1 and the caller must
+// call [Value.Close] on it exactly once.
 type Value struct {
 	word uintptr
 	typ  releaser

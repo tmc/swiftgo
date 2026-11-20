@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"runtime"
 	"sync"
 	"unsafe"
 
@@ -16,26 +17,27 @@ import (
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
-// The two standard-library entry points that build a hashed collection, and
-// what was measured about them.
+// Standard-library entry points used to construct and type hashed collections.
 //
-// Dictionary.init(dictionaryLiteral:) takes the variadic argument — an
-// Array<(Key, Value)> — in x0, the Key metadata in x1, the Value metadata in
-// x2 and the Key: Hashable witness table in x3, and returns the Dictionary
-// word in x0. Set.init(arrayLiteral:) takes Array<Element> in x0, the Element
-// metadata in x1 and the Element: Hashable witness table in x2.
+// Dictionary.init(dictionaryLiteral:) takes Array<(Key, Value)> in x0, Key
+// metadata in x1, Value metadata in x2, and the Key: Hashable witness table in
+// x3, returning the Dictionary word in x0. Set.init(arrayLiteral:) takes
+// Array<Element> in x0, Element metadata in x1, and the Element: Hashable
+// witness table in x2. Both consume the input array at +1.
 //
-// Both consume the array: a Swift caller hands over the +1 array
-// _finalizeUninitializedArray returned and emits no release afterwards.
-// Measured by disassembling a -Onone caller of each on this machine.
-//
-// Dictionary.init(dictionaryLiteral:) traps on a repeated key rather than
-// replacing the value — "Fatal error: Dictionary literal contains duplicate
-// keys" — which is why NewDictionary rejects one before the call.
+// Metadata accessors ($sSaMa, $sSDMa, $sShMa, swift_getTupleTypeMetadata2)
+// instantiate generic Array, Dictionary, Set, and 2-tuple metadata directly
+// from Type metadata pointers and Hashable witness tables, so construction
+// works for arbitrary resilient and non-builtin Swift types without building
+// mangled-name strings.
 const (
 	dictionaryLiteralSym = "$sSD17dictionaryLiteralSDyxq_Gx_q_td_tcfC"
 	setArrayLiteralSym   = "$sSh12arrayLiteralShyxGxd_tcfC"
 	hashableProtocolSym  = "$sSHMp"
+	arrayMetaSym         = "$sSaMa"
+	dictionaryMetaSym    = "$sSDMa"
+	setMetaSym           = "$sShMa"
+	tuple2MetaSym        = "swift_getTupleTypeMetadata2"
 )
 
 // corePath is the Swift runtime's install name. No such file exists on disk on
@@ -43,18 +45,22 @@ const (
 const corePath = "/usr/lib/swift/libswiftCore.dylib"
 
 var stdlib struct {
-	once     sync.Once
-	err      error
-	dictInit uintptr
-	setInit  uintptr
-	hashable swiftruntime.Protocol
-	rt       *swiftruntime.Runtime
-	alloc    *swiftarray.Allocator
+	once         sync.Once
+	err          error
+	dictInit     uintptr
+	setInit      uintptr
+	arrayMeta    uintptr
+	dictMeta     uintptr
+	setMeta      uintptr
+	tuple2Meta   uintptr
+	hashable     swiftruntime.Protocol
+	rt           *swiftruntime.Runtime
+	alloc        *swiftarray.Allocator
 }
 
-// loadStdlib resolves the entry points once. The handle, the runtime and the
-// allocator are deliberately never closed: a resolved symbol and its metadata
-// stay valid only while the image is mapped, and all three outlive any call.
+// loadStdlib resolves the entry points once. The handle, the runtime, and the
+// allocator are deliberately never closed: resolved symbols and metadata stay
+// valid only while the image is mapped, and all three outlive any call.
 func loadStdlib() error {
 	stdlib.once.Do(func() {
 		handle, err := dl.Dlopen(corePath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
@@ -62,12 +68,21 @@ func loadStdlib() error {
 			stdlib.err = fmt.Errorf("swifthashed: load Swift runtime: %w", err)
 			return
 		}
-		if stdlib.dictInit, err = dl.Dlsym(handle, dictionaryLiteralSym); err != nil {
-			stdlib.err = fmt.Errorf("swifthashed: Dictionary.init(dictionaryLiteral:) not exported by this runtime: %w", err)
-			return
+		resolve := func(dst *uintptr, sym, label string) bool {
+			p, err := dl.Dlsym(handle, sym)
+			if err != nil {
+				stdlib.err = fmt.Errorf("swifthashed: %s (%s) not exported by this runtime: %w", label, sym, err)
+				return false
+			}
+			*dst = p
+			return true
 		}
-		if stdlib.setInit, err = dl.Dlsym(handle, setArrayLiteralSym); err != nil {
-			stdlib.err = fmt.Errorf("swifthashed: Set.init(arrayLiteral:) not exported by this runtime: %w", err)
+		if !resolve(&stdlib.dictInit, dictionaryLiteralSym, "Dictionary.init(dictionaryLiteral:)") ||
+			!resolve(&stdlib.setInit, setArrayLiteralSym, "Set.init(arrayLiteral:)") ||
+			!resolve(&stdlib.arrayMeta, arrayMetaSym, "Array metadata accessor") ||
+			!resolve(&stdlib.dictMeta, dictionaryMetaSym, "Dictionary metadata accessor") ||
+			!resolve(&stdlib.setMeta, setMetaSym, "Set metadata accessor") ||
+			!resolve(&stdlib.tuple2Meta, tuple2MetaSym, "tuple metadata accessor") {
 			return
 		}
 		rt, err := swiftruntime.Open()
@@ -91,18 +106,307 @@ func loadStdlib() error {
 // swiftType is the release path for a Value: the collection's own metadata.
 type swiftType struct{ typ swiftruntime.Type }
 
-func (t swiftType) destroy(word *uintptr) error { return t.typ.Destroy(unsafe.Pointer(word)) }
+func (t swiftType) destroy(word *uintptr) error {
+	var pinner runtime.Pinner
+	pinner.Pin(word)
+	defer pinner.Unpin()
+	err := t.typ.Destroy(unsafe.Pointer(word))
+	runtime.KeepAlive(word)
+	return err
+}
+
+// HashableWitness returns the Swift.Hashable protocol witness table for t from
+// the currently loaded images, or an error if t does not conform to Hashable.
+func HashableWitness(t swiftruntime.Type) (uintptr, error) {
+	if !t.Valid() {
+		return 0, errors.New("swifthashed: invalid type")
+	}
+	if err := loadStdlib(); err != nil {
+		return 0, err
+	}
+	witness, ok := t.Conformance(stdlib.hashable)
+	if !ok || witness == 0 {
+		return 0, fmt.Errorf("swifthashed: %s does not conform to Swift.Hashable in the loaded images", t.Name())
+	}
+	return witness, nil
+}
+
+// DictionaryBuilder constructs Swift Dictionary<Key, Value> values for one
+// concrete (Key, Value) pair and adopts Dictionary words returned by Swift.
+// The zero value is not usable; call [NewDictionaryBuilder].
+//
+// A DictionaryBuilder holds no mutable state and is safe for concurrent use.
+type DictionaryBuilder struct {
+	keyType    swiftruntime.Type
+	valType    swiftruntime.Type
+	pairType   swiftruntime.Type
+	arrayType  swiftruntime.Type
+	dictType   swiftruntime.Type
+	keyWitness uintptr
+	pairStride uintptr
+	valOffset  uintptr
+	desc       string
+}
+
+// NewDictionaryBuilder resolves the (Key, Value) tuple, Array<(Key, Value)>,
+// and Dictionary<Key, Value> metadata for keyType, valType, and
+// keyHashableWitness.
+//
+// keyType and valType must be valid Swift type metadata and keyHashableWitness
+// must be a non-zero Swift.Hashable witness table for keyType (for example from
+// [HashableWitness] or [swiftruntime.Type.Conformance]).
+func NewDictionaryBuilder(keyType, valType swiftruntime.Type, keyHashableWitness uintptr) (*DictionaryBuilder, error) {
+	if !keyType.Valid() {
+		return nil, errors.New("swifthashed: invalid Dictionary key type")
+	}
+	if !valType.Valid() {
+		return nil, errors.New("swifthashed: invalid Dictionary value type")
+	}
+	if keyHashableWitness == 0 {
+		return nil, fmt.Errorf("swifthashed: nil Hashable witness table for Dictionary key %s", keyType.Name())
+	}
+	if err := loadStdlib(); err != nil {
+		return nil, err
+	}
+
+	pairType, valOffset, err := tuple2Metadata(keyType, valType)
+	if err != nil {
+		return nil, err
+	}
+	arrayType, err := arrayMetadata(pairType)
+	if err != nil {
+		return nil, fmt.Errorf("swifthashed: Array<(%s, %s)> metadata: %w", keyType.Name(), valType.Name(), err)
+	}
+	dictType, err := dictionaryMetadata(keyType, valType, keyHashableWitness)
+	if err != nil {
+		return nil, fmt.Errorf("swifthashed: [%s : %s] metadata: %w", keyType.Name(), valType.Name(), err)
+	}
+
+	return &DictionaryBuilder{
+		keyType:    keyType,
+		valType:    valType,
+		pairType:   pairType,
+		arrayType:  arrayType,
+		dictType:   dictType,
+		keyWitness: keyHashableWitness,
+		pairStride: pairType.Layout().Stride,
+		valOffset:  valOffset,
+		desc:       fmt.Sprintf("[%s : %s]", keyType.Name(), valType.Name()),
+	}, nil
+}
+
+// Type returns the Dictionary<Key, Value> metadata resolved by this builder.
+func (b *DictionaryBuilder) Type() swiftruntime.Type { return b.dictType }
+
+// KeyType returns the Dictionary's key metadata.
+func (b *DictionaryBuilder) KeyType() swiftruntime.Type { return b.keyType }
+
+// ValueType returns the Dictionary's value metadata.
+func (b *DictionaryBuilder) ValueType() swiftruntime.Type { return b.valType }
+
+// Wrap adopts a Dictionary word Swift returned at +1. The caller must release
+// it once with [Value.Close].
+func (b *DictionaryBuilder) Wrap(word uintptr) Value {
+	return Value{word: word, typ: swiftType{b.dictType}, desc: b.desc}
+}
+
+// Build constructs a Dictionary with count entries by invoking fill for each
+// entry i in [0, count) with uninitialized storage pointers keyDst and valDst.
+//
+// fill must initialize both slots at +1 (for example via KeyType().Copy and
+// ValueType().Copy). If fill returns a non-nil error, it must leave both
+// keyDst and valDst uninitialized; Build destroys entries [0, i) and releases
+// the staging array before returning the error.
+//
+// Dictionary.init(dictionaryLiteral:) traps on duplicate keys; callers must
+// supply unique keys.
+func (b *DictionaryBuilder) Build(count int, fill func(i int, keyDst, valDst unsafe.Pointer) error) (Value, error) {
+	if b == nil || !b.dictType.Valid() {
+		return Value{}, errors.New("swifthashed: nil DictionaryBuilder")
+	}
+	if count < 0 {
+		return Value{}, fmt.Errorf("swifthashed: negative Dictionary count %d", count)
+	}
+	if count > 0 && fill == nil {
+		return Value{}, errors.New("swifthashed: nil fill function for non-empty Dictionary")
+	}
+
+	array, elems, err := stdlib.alloc.Allocate(b.pairType, count)
+	if err != nil {
+		return Value{}, fmt.Errorf("swifthashed: allocate pair array: %w", err)
+	}
+	for i := range count {
+		slot := unsafe.Add(elems, uintptr(i)*b.pairStride)
+		if err := fill(i, slot, unsafe.Add(slot, b.valOffset)); err != nil {
+			destroyPartialArray(b.arrayType, array, i)
+			return Value{}, err
+		}
+	}
+
+	args := [7]uintptr{array, b.keyType.Pointer(), b.valType.Pointer(), b.keyWitness}
+	word, _, _, _, err := swiftcall.Call(stdlib.dictInit, 0, &args, 4)
+	if err != nil {
+		return Value{}, fmt.Errorf("swifthashed: call Dictionary.init(dictionaryLiteral:): %w", err)
+	}
+	return b.Wrap(word), nil
+}
+
+// BuildFromPointers builds a Dictionary by copying initialized Swift values
+// from parallel keys and values pointer slices through each type's
+// InitializeWithCopy value witness.
+//
+// Each pointer must address an initialized value of KeyType / ValueType and
+// remain pinned for the duration of the call (pointers into Swift memory or
+// [swiftruntime.ManagedValue.Pointer] satisfy this automatically). Callers
+// retain ownership of the source values; the Dictionary receives independent
+// +1 copies. Keys must be unique.
+func (b *DictionaryBuilder) BuildFromPointers(keys, values []unsafe.Pointer) (Value, error) {
+	if len(keys) != len(values) {
+		return Value{}, fmt.Errorf("swifthashed: %d keys and %d values", len(keys), len(values))
+	}
+	return b.Build(len(keys), func(i int, keyDst, valDst unsafe.Pointer) error {
+		if keys[i] == nil {
+			return fmt.Errorf("swifthashed: key %d is nil", i)
+		}
+		if values[i] == nil {
+			return fmt.Errorf("swifthashed: value %d is nil", i)
+		}
+		if err := b.keyType.Copy(keyDst, keys[i]); err != nil {
+			return fmt.Errorf("swifthashed: copy key %d: %w", i, err)
+		}
+		if err := b.valType.Copy(valDst, values[i]); err != nil {
+			_ = b.keyType.Destroy(keyDst)
+			return fmt.Errorf("swifthashed: copy value %d: %w", i, err)
+		}
+		return nil
+	})
+}
+
+// SetBuilder constructs Swift Set<Element> values for one concrete Element type
+// and adopts Set words returned by Swift. The zero value is not usable; call
+// [NewSetBuilder].
+//
+// A SetBuilder holds no mutable state and is safe for concurrent use.
+type SetBuilder struct {
+	elemType    swiftruntime.Type
+	arrayType   swiftruntime.Type
+	setType     swiftruntime.Type
+	elemWitness uintptr
+	elemStride  uintptr
+	desc        string
+}
+
+// NewSetBuilder resolves the Array<Element> and Set<Element> metadata for
+// elemType and elemHashableWitness.
+//
+// elemType must be valid Swift type metadata and elemHashableWitness must be a
+// non-zero Swift.Hashable witness table for elemType (for example from
+// [HashableWitness] or [swiftruntime.Type.Conformance]).
+func NewSetBuilder(elemType swiftruntime.Type, elemHashableWitness uintptr) (*SetBuilder, error) {
+	if !elemType.Valid() {
+		return nil, errors.New("swifthashed: invalid Set element type")
+	}
+	if elemHashableWitness == 0 {
+		return nil, fmt.Errorf("swifthashed: nil Hashable witness table for Set element %s", elemType.Name())
+	}
+	if err := loadStdlib(); err != nil {
+		return nil, err
+	}
+
+	arrayType, err := arrayMetadata(elemType)
+	if err != nil {
+		return nil, fmt.Errorf("swifthashed: Array<%s> metadata: %w", elemType.Name(), err)
+	}
+	setType, err := setMetadata(elemType, elemHashableWitness)
+	if err != nil {
+		return nil, fmt.Errorf("swifthashed: Swift.Set<%s> metadata: %w", elemType.Name(), err)
+	}
+
+	return &SetBuilder{
+		elemType:    elemType,
+		arrayType:   arrayType,
+		setType:     setType,
+		elemWitness: elemHashableWitness,
+		elemStride:  elemType.Layout().Stride,
+		desc:        fmt.Sprintf("Swift.Set<%s>", elemType.Name()),
+	}, nil
+}
+
+// Type returns the Set<Element> metadata resolved by this builder.
+func (b *SetBuilder) Type() swiftruntime.Type { return b.setType }
+
+// ElementType returns the Set's element metadata.
+func (b *SetBuilder) ElementType() swiftruntime.Type { return b.elemType }
+
+// Wrap adopts a Set word Swift returned at +1. The caller must release it once
+// with [Value.Close].
+func (b *SetBuilder) Wrap(word uintptr) Value {
+	return Value{word: word, typ: swiftType{b.setType}, desc: b.desc}
+}
+
+// Build constructs a Set from count elements by invoking fill for each index i
+// in [0, count) with an uninitialized element slot elemDst.
+//
+// fill must initialize elemDst at +1 (for example via ElementType().Copy). If
+// fill returns a non-nil error, it must leave elemDst uninitialized; Build
+// destroys elements [0, i) and releases the staging array before returning the
+// error. Duplicate elements are deduplicated by Swift's Set.init(arrayLiteral:).
+func (b *SetBuilder) Build(count int, fill func(i int, elemDst unsafe.Pointer) error) (Value, error) {
+	if b == nil || !b.setType.Valid() {
+		return Value{}, errors.New("swifthashed: nil SetBuilder")
+	}
+	if count < 0 {
+		return Value{}, fmt.Errorf("swifthashed: negative Set count %d", count)
+	}
+	if count > 0 && fill == nil {
+		return Value{}, errors.New("swifthashed: nil fill function for non-empty Set")
+	}
+
+	array, slots, err := stdlib.alloc.Allocate(b.elemType, count)
+	if err != nil {
+		return Value{}, fmt.Errorf("swifthashed: allocate element array: %w", err)
+	}
+	for i := range count {
+		if err := fill(i, unsafe.Add(slots, uintptr(i)*b.elemStride)); err != nil {
+			destroyPartialArray(b.arrayType, array, i)
+			return Value{}, err
+		}
+	}
+
+	args := [7]uintptr{array, b.elemType.Pointer(), b.elemWitness}
+	word, _, _, _, err := swiftcall.Call(stdlib.setInit, 0, &args, 3)
+	if err != nil {
+		return Value{}, fmt.Errorf("swifthashed: call Set.init(arrayLiteral:): %w", err)
+	}
+	return b.Wrap(word), nil
+}
+
+// BuildFromPointers builds a Set by copying initialized Swift values from
+// elements through ElementType's InitializeWithCopy value witness.
+//
+// Each pointer must address an initialized value of ElementType and remain
+// pinned for the duration of the call. Callers retain ownership of the source
+// values; the Set receives independent +1 copies.
+func (b *SetBuilder) BuildFromPointers(elements []unsafe.Pointer) (Value, error) {
+	return b.Build(len(elements), func(i int, elemDst unsafe.Pointer) error {
+		if elements[i] == nil {
+			return fmt.Errorf("swifthashed: element %d is nil", i)
+		}
+		if err := b.elemType.Copy(elemDst, elements[i]); err != nil {
+			return fmt.Errorf("swifthashed: copy element %d: %w", i, err)
+		}
+		return nil
+	})
+}
 
 // NewDictionary builds a Swift Dictionary whose keys and values have the given
-// measured types. keys and values are parallel: keys[i] maps to values[i].
+// built-in types. keys and values are parallel: keys[i] maps to values[i].
 //
 // Each element must be the Go value of its declared type — an int for [Int], a
 // float64 for [Double], a string for [String] — and a key type must be
 // hashable. A repeated key is refused: the standard library's literal
 // initializer traps on one rather than replacing the value, so letting it
-// through would kill the process. To replace the value for a key that is
-// already present, call a Swift function that does the update; that is what
-// Dictionary's replace-on-insert rule means and it is not reachable from here.
+// through would kill the process.
 //
 // The returned Value is at +1 and the caller must Close it.
 func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
@@ -129,49 +433,29 @@ func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
 	if err != nil {
 		return Value{}, fmt.Errorf("swifthashed: %s metadata: %w", value, err)
 	}
-	pairType, err := stdlib.rt.TypeByMangledName(key.mangled() + "_" + value.mangled() + "t")
+	witness, err := HashableWitness(keyType)
 	if err != nil {
-		return Value{}, fmt.Errorf("swifthashed: (%s, %s) metadata: %w", key, value, err)
+		return Value{}, err
 	}
-	// The pair is written word by word, so the layout this code assumes is
-	// asserted against the one the runtime reports rather than trusted.
-	want := uintptr(8 * (key.words() + value.words()))
-	if got := pairType.Layout().Stride; got != want {
-		return Value{}, fmt.Errorf("swifthashed: (%s, %s) has stride %d, want %d", key, value, got, want)
-	}
-	array, elems, err := stdlib.alloc.Allocate(pairType, len(keys))
+	b, err := NewDictionaryBuilder(keyType, valueType, witness)
 	if err != nil {
-		return Value{}, fmt.Errorf("swifthashed: allocate pair array: %w", err)
+		return Value{}, err
 	}
-	for i := range keys {
-		slot := unsafe.Add(elems, uintptr(i)*want)
-		if err := writeElem(slot, key, keys[i]); err != nil {
-			return Value{}, fmt.Errorf("swifthashed: key %d: %w", i, err)
+	return b.Build(len(keys), func(i int, keyDst, valDst unsafe.Pointer) error {
+		if err := writeElem(keyDst, key, keys[i]); err != nil {
+			return fmt.Errorf("swifthashed: key %d: %w", i, err)
 		}
-		if err := writeElem(unsafe.Add(slot, 8*key.words()), value, values[i]); err != nil {
-			return Value{}, fmt.Errorf("swifthashed: value %d: %w", i, err)
+		if err := writeElem(valDst, value, values[i]); err != nil {
+			_ = keyType.Destroy(keyDst)
+			return fmt.Errorf("swifthashed: value %d: %w", i, err)
 		}
-	}
-	witness, ok := keyType.Conformance(stdlib.hashable)
-	if !ok {
-		return Value{}, fmt.Errorf("swifthashed: %s does not conform to Hashable in the loaded images", key)
-	}
-	args := [7]uintptr{array, keyType.Pointer(), valueType.Pointer(), witness}
-	word, _, _, _, err := swiftcall.Call(stdlib.dictInit, 0, &args, 4)
-	if err != nil {
-		return Value{}, fmt.Errorf("swifthashed: call Dictionary.init(dictionaryLiteral:): %w", err)
-	}
-	return adopt(word, "SDy"+key.mangled()+value.mangled()+"G",
-		fmt.Sprintf("[%s : %s]", key, value))
+		return nil
+	})
 }
 
-// NewSet builds a Swift Set of the given measured element type.
+// NewSet builds a Swift Set of the given built-in element type.
 //
-// Repeated elements are allowed and are the point: Set's insert is a no-op for
-// an element that is already present, so the Set this returns has one entry per
-// distinct element and its count is smaller than len(elements) when they
-// repeat. That is measured, not assumed; see TestSetDeduplicates.
-//
+// Repeated elements are deduplicated by Swift's Set.init(arrayLiteral:).
 // The returned Value is at +1 and the caller must Close it.
 func NewSet(elem ElemType, elements []any) (Value, error) {
 	if !elem.hashable() {
@@ -184,38 +468,116 @@ func NewSet(elem ElemType, elements []any) (Value, error) {
 	if err != nil {
 		return Value{}, fmt.Errorf("swifthashed: %s metadata: %w", elem, err)
 	}
-	stride := uintptr(8 * elem.words())
-	if got := elemType.Layout().Stride; got != stride {
-		return Value{}, fmt.Errorf("swifthashed: %s has stride %d, want %d", elem, got, stride)
-	}
-	array, slots, err := stdlib.alloc.Allocate(elemType, len(elements))
+	witness, err := HashableWitness(elemType)
 	if err != nil {
-		return Value{}, fmt.Errorf("swifthashed: allocate element array: %w", err)
+		return Value{}, err
 	}
-	for i, e := range elements {
-		if err := writeElem(unsafe.Add(slots, uintptr(i)*stride), elem, e); err != nil {
-			return Value{}, fmt.Errorf("swifthashed: element %d: %w", i, err)
+	b, err := NewSetBuilder(elemType, witness)
+	if err != nil {
+		return Value{}, err
+	}
+	return b.Build(len(elements), func(i int, elemDst unsafe.Pointer) error {
+		if err := writeElem(elemDst, elem, elements[i]); err != nil {
+			return fmt.Errorf("swifthashed: element %d: %w", i, err)
 		}
-	}
-	witness, ok := elemType.Conformance(stdlib.hashable)
-	if !ok {
-		return Value{}, fmt.Errorf("swifthashed: %s does not conform to Hashable in the loaded images", elem)
-	}
-	args := [7]uintptr{array, elemType.Pointer(), witness}
-	word, _, _, _, err := swiftcall.Call(stdlib.setInit, 0, &args, 3)
-	if err != nil {
-		return Value{}, fmt.Errorf("swifthashed: call Set.init(arrayLiteral:): %w", err)
-	}
-	return adopt(word, "Shy"+elem.mangled()+"G", fmt.Sprintf("Swift.Set<%s>", elem))
+		return nil
+	})
 }
 
-// adopt wraps a word Swift handed over at +1 in a Value that will release it.
-func adopt(word uintptr, mangled, desc string) (Value, error) {
-	typ, err := stdlib.rt.TypeByMangledName(mangled)
+// tuple2Metadata instantiates Swift's 2-tuple metadata (first, second) and
+// reads the runtime-computed byte offset of the second element out of the
+// TargetTupleTypeMetadata record:
+//
+//	+0   Kind (KindTuple == 0x301)
+//	+8   NumElements (2)
+//	+16  Labels (nil)
+//	+24  Elements[0].Type
+//	+32  Elements[0].Offset (0)
+//	+40  Elements[1].Type
+//	+48  Elements[1].Offset
+func tuple2Metadata(first, second swiftruntime.Type) (swiftruntime.Type, uintptr, error) {
+	args := [7]uintptr{0, first.Pointer(), second.Pointer(), 0, 0}
+	r1, r2, _, _, err := swiftcall.Call(stdlib.tuple2Meta, 0, &args, 5)
 	if err != nil {
-		return Value{}, fmt.Errorf("swifthashed: %s metadata: %w", desc, err)
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s): %w", first.Name(), second.Name(), err)
 	}
-	return Value{word: word, typ: swiftType{typ}, desc: desc}, nil
+	if r1 == 0 || r2 != 0 {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s) incomplete: ptr=%#x state=%#x", first.Name(), second.Name(), r1, r2)
+	}
+	pairType, err := stdlib.rt.TypeFromPointer(r1)
+	if err != nil {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s): %w", first.Name(), second.Name(), err)
+	}
+	if kind := pairType.Kind(); kind != swiftruntime.KindTuple {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata has kind %v, want tuple", kind)
+	}
+	words := (*[7]uintptr)(unsafe.Add(nil, r1))
+	if words[1] != 2 {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata reports %d elements, want 2", words[1])
+	}
+	if words[3] != first.Pointer() || words[4] != 0 || words[5] != second.Pointer() {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata element descriptors do not match (%s, %s)", first.Name(), second.Name())
+	}
+	secondOff := words[6]
+	layout := pairType.Layout()
+	if secondOff < first.Layout().Size || secondOff+second.Layout().Size > layout.Stride {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple (%s, %s) element 1 offset %d out of bounds for stride %d", first.Name(), second.Name(), secondOff, layout.Stride)
+	}
+	return pairType, secondOff, nil
+}
+
+func arrayMetadata(elem swiftruntime.Type) (swiftruntime.Type, error) {
+	args := [7]uintptr{0, elem.Pointer()}
+	r1, r2, _, _, err := swiftcall.Call(stdlib.arrayMeta, 0, &args, 2)
+	if err != nil {
+		return swiftruntime.Type{}, err
+	}
+	if r1 == 0 || r2 != 0 {
+		return swiftruntime.Type{}, fmt.Errorf("incomplete metadata: ptr=%#x state=%#x", r1, r2)
+	}
+	return stdlib.rt.TypeFromPointer(r1)
+}
+
+func dictionaryMetadata(key, val swiftruntime.Type, keyWitness uintptr) (swiftruntime.Type, error) {
+	args := [7]uintptr{0, key.Pointer(), val.Pointer(), keyWitness}
+	r1, r2, _, _, err := swiftcall.Call(stdlib.dictMeta, 0, &args, 4)
+	if err != nil {
+		return swiftruntime.Type{}, err
+	}
+	if r1 == 0 || r2 != 0 {
+		return swiftruntime.Type{}, fmt.Errorf("incomplete metadata: ptr=%#x state=%#x", r1, r2)
+	}
+	return stdlib.rt.TypeFromPointer(r1)
+}
+
+func setMetadata(elem swiftruntime.Type, elemWitness uintptr) (swiftruntime.Type, error) {
+	args := [7]uintptr{0, elem.Pointer(), elemWitness}
+	r1, r2, _, _, err := swiftcall.Call(stdlib.setMeta, 0, &args, 3)
+	if err != nil {
+		return swiftruntime.Type{}, err
+	}
+	if r1 == 0 || r2 != 0 {
+		return swiftruntime.Type{}, fmt.Errorf("incomplete metadata: ptr=%#x state=%#x", r1, r2)
+	}
+	return stdlib.rt.TypeFromPointer(r1)
+}
+
+// destroyPartialArray adjusts a uniquely-owned freshly allocated Array's
+// header count to initializedCount and destroys it through Array's destroy
+// witness so that elements [0, initializedCount) are destroyed and uninitialized
+// tail slots are never touched.
+func destroyPartialArray(arrayType swiftruntime.Type, array uintptr, initializedCount int) {
+	if array == 0 || !arrayType.Valid() {
+		return
+	}
+	hdr := (*swiftarray.Header)(unsafe.Add(nil, array))
+	hdr.Count = initializedCount
+	word := array
+	var pinner runtime.Pinner
+	pinner.Pin(&word)
+	defer pinner.Unpin()
+	_ = arrayType.Destroy(unsafe.Pointer(&word))
+	runtime.KeepAlive(word)
 }
 
 // writeElem writes one Go value into a slot of Swift storage. A String is
