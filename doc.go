@@ -9,6 +9,7 @@
 // The runtime packages live in subdirectories:
 //
 //	swiftcall         register, stack, self, indirect-result, async, and error calls
+//	swiftasync        async, async throws, actor, and @MainActor call orchestration
 //	swiftruntime      type metadata, value witnesses, conformances, and owned values
 //	swiftclosure      Go callbacks passed across the Swift closure ABI
 //	swiftobjc         Objective-C bridging and @objc protocol objects

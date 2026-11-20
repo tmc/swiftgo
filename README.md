@@ -14,6 +14,8 @@ separate [`github.com/tmc/swiftgen`](../swiftgen) repository.
 
 - `swiftcall`: register, stack, `swiftself`, indirect-result, async, and
   `swifterror` calls
+- `swiftasync`: context-aware `async`, `async throws`, actor (`TjTu`), and
+  `@MainActor` call execution, pre-enqueue cancellation, and clean shutdown
 - `swiftruntime`: type metadata, value witness tables, protocol conformances,
   and owned values
 - `swiftclosure`: Go callbacks passed across the Swift closure ABI

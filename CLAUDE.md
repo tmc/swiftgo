@@ -7,9 +7,10 @@ macOS arm64 (the Swift counterpart to `../apple/objc`). Bindings generation,
 
 ## Layout
 
-- 12 public runtime packages: `swiftcall`, `swiftruntime`, `swiftclosure`,
-  `swiftobjc`, `swiftarray`, `swiftstring`, `swifthashed`, `swiftkeypath`,
-  `swiftmainloop`, `swiftdispatch`, `swiftopaque`, `swiftexistential`.
+- 13 public runtime packages: `swiftcall`, `swiftasync`, `swiftruntime`,
+  `swiftclosure`, `swiftobjc`, `swiftarray`, `swiftstring`, `swifthashed`,
+  `swiftkeypath`, `swiftmainloop`, `swiftdispatch`, `swiftopaque`,
+  `swiftexistential`.
 - Internal support packages: `internal/dl` (dynamic loading),
   `internal/fixture` (content-cached Swift fixture builder, strict skip helper,
   and malloc-zone leak balance checker), `internal/corecoverage`, and
