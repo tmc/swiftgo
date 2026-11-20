@@ -63,10 +63,11 @@ const (
 type ArgSpec struct {
 	// Kind is the register class: KindInt, KindFloat or KindVector.
 	Kind Kind
-	// Width is the byte width of the value: 8 for a word, 4 for a Float or
-	// Int32, 2 for an Int16, 1 for an Int8. A register placement carries
-	// the full register with the value in its low Width bits; a stack
-	// placement is packed to Width bytes.
+	// Width is the byte width of the value: 16 for a 128-bit vector, 8 for
+	// a word or Double, 4 for a Float or Int32/UInt32, 2 for an Int16/UInt16,
+	// 1 for a Bool or Int8/UInt8. A register placement carries the full
+	// register with the value in its low Width bits; a stack placement is
+	// packed to Width bytes at natural alignment.
 	Width int
 	// Align is the byte alignment of the value.
 	Align int
@@ -74,12 +75,12 @@ type ArgSpec struct {
 	// or -1 when the value is on the stack. Count consecutive registers of
 	// the same file hold a multi-word aggregate.
 	Reg int
-	// Stack is the stack slot index (0-7), or -1 when the value is in a
-	// register. Slot s begins at byte s*8 of the stack area.
+	// Stack is the stack slot index (0..numStackWords-1), or -1 when the
+	// value is in a register. Slot s begins at byte s*8 of the stack area.
 	Stack int
-	// StackByte is the packed byte offset within the Stack slot for a value
-	// narrower than a word. The value occupies the Width bytes beginning at
-	// Stack*8+StackByte. It is 0 for word values.
+	// StackByte is the packed byte offset (0..7) within the Stack slot for
+	// a value narrower than a word. The value occupies Width bytes beginning
+	// at Stack*8+StackByte. It is 0 for word and vector values.
 	StackByte int
 	// Count is how many consecutive words of the register file or stack a
 	// multi-word value occupies: 2 for a (Int, Int) tuple, 3 for a
@@ -279,37 +280,73 @@ func validateHidden(symbol string, i int, h ArgSpec) error {
 	return nil
 }
 
-// validatePlacements rejects a hidden argument that names an integer register
-// an explicit argument, or an earlier hidden argument, already names.
-//
-// The hidden words are not a second register file. They follow the explicit
-// arguments and continue the same counter, so two placements naming x2 means
-// one of the two values is never delivered and the callee reads the other's
-// bits where its own should be. That is the defect a wrong hidden-argument
-// count produces, and until this check existed such a plan validated clean.
-func validatePlacements(p Plan) error {
-	if len(p.Hidden) == 0 {
-		return nil
+// stackBytes returns the total number of bytes a stacked argument occupies.
+func (a ArgSpec) stackBytes() int {
+	count := a.Count
+	if count == 0 {
+		count = 1
 	}
-	taken := make(map[int]string, len(p.Args)+len(p.Hidden))
+	if count > 1 {
+		return count * 8
+	}
+	return a.Width
+}
+
+// validatePlacements rejects collisions in register assignments (across
+// explicit and hidden arguments in the integer file and across explicit
+// arguments in the float/vector file) and overlapping byte ranges in the
+// stack argument area.
+func validatePlacements(p Plan) error {
+	var intTaken [numIntRegisters]string
+	var floatTaken [numFloatRegisters]string
+	type stackSpan struct {
+		start, end int
+		who        string
+	}
+	var spans []stackSpan
+
 	for i, a := range p.Args {
-		if a.Kind != KindInt || a.Reg < 0 {
+		who := fmt.Sprintf("argument %d", i)
+		if a.Reg >= 0 {
+			count := a.Count
+			if count == 0 {
+				count = 1
+			}
+			if a.Kind == KindInt {
+				for w := 0; w < count; w++ {
+					if prev := intTaken[a.Reg+w]; prev != "" {
+						return fmt.Errorf("plan %s %s: register x%d is already %s's",
+							p.Symbol, who, a.Reg+w, prev)
+					}
+					intTaken[a.Reg+w] = who
+				}
+			} else {
+				for w := 0; w < count; w++ {
+					if prev := floatTaken[a.Reg+w]; prev != "" {
+						return fmt.Errorf("plan %s %s: register v%d is already %s's",
+							p.Symbol, who, a.Reg+w, prev)
+					}
+					floatTaken[a.Reg+w] = who
+				}
+			}
 			continue
 		}
-		count := a.Count
-		if count == 0 {
-			count = 1
+		start := a.Stack*8 + a.StackByte
+		end := start + a.stackBytes()
+		for _, prev := range spans {
+			if start < prev.end && prev.start < end {
+				return fmt.Errorf("plan %s %s: stack bytes %d..%d overlap %s's %d..%d",
+					p.Symbol, who, start, end, prev.who, prev.start, prev.end)
+			}
 		}
-		for w := 0; w < count; w++ {
-			taken[a.Reg+w] = fmt.Sprintf("argument %d", i)
-		}
+		spans = append(spans, stackSpan{start: start, end: end, who: who})
 	}
 	for i, h := range p.Hidden {
-		if who, ok := taken[h.Reg]; ok {
+		if prev := intTaken[h.Reg]; prev != "" {
 			return fmt.Errorf("plan %s hidden argument %d: register x%d is already %s's",
-				p.Symbol, i, h.Reg, who)
+				p.Symbol, i, h.Reg, prev)
 		}
-		taken[h.Reg] = fmt.Sprintf("hidden argument %d", i)
+		intTaken[h.Reg] = fmt.Sprintf("hidden argument %d", i)
 	}
 	return nil
 }
@@ -325,6 +362,9 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 	}
 	if a.Align <= 0 {
 		return fmt.Errorf("plan %s %s %d: no byte alignment", symbol, label, i)
+	}
+	if err := validateArgLayout(a.Kind, a.Width, a.Align); err != nil {
+		return fmt.Errorf("plan %s %s %d: %w", symbol, label, i, err)
 	}
 	if (a.Reg >= 0) == (a.Stack >= 0) {
 		return fmt.Errorf("plan %s %s %d: must name exactly one of a register or a stack slot", symbol, label, i)
@@ -357,23 +397,25 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 			return fmt.Errorf("plan %s %s %d: stack slot %d out of range [0, %d)",
 				symbol, label, i, a.Stack, numStackWords)
 		}
+		if a.StackByte < 0 || a.StackByte >= 8 {
+			return fmt.Errorf("plan %s %s %d: stack byte offset %d out of range [0, 8)",
+				symbol, label, i, a.StackByte)
+		}
+		if count > 1 && a.Width != 8 {
+			return fmt.Errorf("plan %s %s %d: a stacked multi-word value must be word sized", symbol, label, i)
+		}
 		offset := a.Stack*8 + a.StackByte
-		// The stack area is 64 bytes and every value is packed at its
-		// natural alignment within it, which is how Darwin packs a value
-		// narrower than a word.
-		if offset < 0 || offset+a.Width > numStackWords*8 {
+		total := a.stackBytes()
+		// Every stacked value is packed at its natural alignment within
+		// the stack argument area (up to MaxStackBytes), matching
+		// Apple's darwin/arm64 ABI for sub-word scalars and 16-byte vectors.
+		if offset < 0 || offset+total > MaxStackBytes {
 			return fmt.Errorf("plan %s %s %d: stack bytes %d..%d out of range [0, %d)",
-				symbol, label, i, offset, offset+a.Width, numStackWords*8)
+				symbol, label, i, offset, offset+total, MaxStackBytes)
 		}
 		if offset%a.Align != 0 {
 			return fmt.Errorf("plan %s %s %d: stack byte offset %d is not %d-aligned",
 				symbol, label, i, offset, a.Align)
-		}
-		// The trampoline moves whole words. A value that is not word
-		// sized is packed to its own width on Darwin, which the byte area
-		// reproduces only when the value fits within the 64 bytes.
-		if count > 1 && a.Width != 8 {
-			return fmt.Errorf("plan %s %s %d: a stacked multi-word value must be word sized", symbol, label, i)
 		}
 	}
 	switch a.Ownership {

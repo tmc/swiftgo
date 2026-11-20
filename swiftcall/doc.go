@@ -10,16 +10,26 @@
 //
 // # What the trampoline drives
 //
-// The trampoline loads x0 through x7, v0 through v7 and up to eight stack
-// slots, puts self in x20, the indirect result address in x8, and zeroes x21.
-// On return it reads x0, x1, x2, v0 through v3, and x21.
+// The trampoline loads x0 through x7, v0 through v7, and a 16-byte-aligned
+// stack argument area up to [MaxStackBytes] (512 bytes, 64 word slots), puts
+// self in x20, the indirect result address in x8, and zeroes x21. On return
+// it reads x0 through x3, v0 through v3, and x21.
 //
 // [Invoke] is the entry point that reaches all of it. Each argument carries a
 // [Kind] saying which register file it belongs to, because the two files are
 // consumed independently and each densely in argument order: the third
 // argument of a function is not in general in the third register of anything.
-// A [KindVector] argument is 128 bits wide and occupies a whole vector
-// register, which is why an argument is a pair of words rather than one.
+// Arguments that overflow their register file pack onto the stack at their
+// natural byte alignment following Apple's darwin/arm64 ABI: 1 byte for
+// [Bool]/[Int8]/[Uint8], 2 bytes for [Int16]/[Uint16], 4 bytes for
+// [Int32]/[Uint32]/[Float32], 8 bytes for word scalars ([Int], [Float64],
+// [Float]), and 16 bytes at 16-byte alignment for 128-bit [KindVector] values
+// ([Vector]). Use the typed constructors when a sub-word scalar may spill so
+// its width and alignment are preserved on the stack.
+//
+// [Plan] and [Plan.Execute] drive the same carrier from explicit per-argument
+// register and byte-offset placements, validating widths, alignments,
+// non-overlapping stack ranges, and carrier bounds before calling.
 //
 // [Call] and [CallIndirect] remain the word-only entry points. They take a
 // fixed seven-word block and reach x0 through x6, which is all their callers
@@ -27,13 +37,10 @@
 //
 // # What it does not do
 //
-// A stack slot is eight bytes. Darwin packs a stacked argument to its own
-// width rather than to a word, so a Float or an Int32 in a stack slot is
-// misplaced; only word-sized types may spill. Invoke cannot detect this and
-// does not try, so a caller stacking a narrower type gets a wrong answer.
-// A vector argument that would spill is refused outright, since a 16-byte
-// slot at 16-byte alignment is not something the word-oriented spill area can
-// express.
+// The stack spill area is capped at [MaxStackBytes] (512 bytes) and total
+// arguments at [MaxArguments] (80); calls exceeding either bound are refused.
+// Hidden metadata/witness words and inout addresses are only accepted in
+// integer argument registers, not spilled to the stack.
 //
 // It does not touch x22, the async task context. An async Swift function
 // called through this path runs with no task context: measured, the callee

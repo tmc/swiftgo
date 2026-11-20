@@ -47,11 +47,40 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 	if p.IndirectResult {
 		c.resultPtr = resultPtr
 	}
+	maxStackEnd := 0
+	for _, spec := range p.Args {
+		if spec.Stack >= 0 {
+			end := spec.Stack*8 + spec.StackByte + spec.stackBytes()
+			if end > maxStackEnd {
+				maxStackEnd = end
+			}
+		}
+	}
+	allocBytes := alignUp(maxStackEnd, 16)
+	var stackBuf []byte
+	var stack []byte
+	if allocBytes > 0 {
+		if allocBytes <= len(c.inlineStack) {
+			stack = c.inlineStack[:allocBytes]
+		} else {
+			stackBuf = make([]byte, allocBytes)
+			stack = stackBuf
+		}
+		c.stackBytes = uintptr(allocBytes)
+	}
 	for i, spec := range p.Args {
 		a := args[i]
 		if a.Kind != spec.Kind {
 			return Result{}, fmt.Errorf("plan %s argument %d: value kind %d, plan kind %d",
 				p.Symbol, i, a.Kind, spec.Kind)
+		}
+		if a.Width != 0 && int(a.Width) != spec.Width {
+			return Result{}, fmt.Errorf("plan %s argument %d: value width %d, plan width %d",
+				p.Symbol, i, a.Width, spec.Width)
+		}
+		if a.Align != 0 && int(a.Align) != spec.Align {
+			return Result{}, fmt.Errorf("plan %s argument %d: value align %d, plan align %d",
+				p.Symbol, i, a.Align, spec.Align)
 		}
 		words := argWords(a)
 		count := spec.Count
@@ -86,20 +115,23 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 				offset := spec.Stack*8 + spec.StackByte
 				if spec.Width == 8 {
 					for w := 0; w < count; w++ {
-						putUint64(c.stack[offset+w*8:], words[w])
+						putUint64(stack[offset+w*8:], words[w])
 					}
 				} else {
 					// A packed sub-word value occupies only its Width
 					// bytes at the planned offset; a multi-word packed
 					// value is refused by Validate.
-					putValue(c.stack[offset:], words[0], spec.Width)
+					putValue(stack[offset:], words[0], spec.Width)
 				}
 			}
 		case KindVector:
-			if spec.Reg < 0 {
-				return Result{}, fmt.Errorf("plan %s argument %d: a vector cannot be stacked", p.Symbol, i)
+			if spec.Reg >= 0 {
+				c.f[spec.Reg][0], c.f[spec.Reg][1] = a.Lo, a.Hi
+			} else {
+				offset := spec.Stack*8 + spec.StackByte
+				putUint64(stack[offset:], a.Lo)
+				putUint64(stack[offset+8:], a.Hi)
 			}
-			c.f[spec.Reg][0], c.f[spec.Reg][1] = a.Lo, a.Hi
 		}
 	}
 	// The hidden words go in last. Validate has already refused any that
@@ -108,7 +140,7 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 	for i, spec := range p.Hidden {
 		c.a[spec.Reg] = hidden[i]
 	}
-	do(c)
+	do(c, stackBuf)
 	res := Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr}
 	if p.Throws {
 		// The trampoline zeroes x21 before every call and reads it back

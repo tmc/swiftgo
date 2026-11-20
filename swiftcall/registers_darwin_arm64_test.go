@@ -196,14 +196,36 @@ func TestInvokeRefusals(t *testing.T) {
 	if _, err := Invoke(sym, 0, 0, make([]Arg, MaxArguments+1)); err == nil {
 		t.Errorf("expected more than %d arguments to be refused", MaxArguments)
 	}
-	// Nine vectors: the ninth has nowhere to go, since a stacked vector
-	// needs a 16-byte slot the word-oriented spill area cannot express.
-	vectors := make([]Arg, 9)
+	// Overflowing the stack area with 16-byte vectors (8 in registers +
+	// more than MaxStackBytes/16 on the stack) must be refused cleanly.
+	vectors := make([]Arg, numFloatRegisters+MaxStackBytes/16+1)
 	for n := range vectors {
 		vectors[n] = Vector(1, 2)
 	}
 	if _, err := Invoke(sym, 0, 0, vectors); err == nil {
-		t.Error("expected a stacked vector argument to be refused")
+		t.Error("expected stacked vectors exceeding MaxStackBytes to be refused")
+	}
+	// Overflowing the stack area with 8-byte words must be refused cleanly.
+	ints := make([]Arg, numIntRegisters+numStackWords+1)
+	for n := range ints {
+		ints[n] = Int(uintptr(n))
+	}
+	if _, err := Invoke(sym, 0, 0, ints); err == nil {
+		t.Error("expected stacked integers exceeding MaxStackBytes to be refused")
+	}
+	// Invalid width/alignment on Arg must be refused before calling.
+	for _, bad := range []Arg{
+		{Kind: KindInt, Width: 3},
+		{Kind: KindInt, Width: 4, Align: 2},
+		{Kind: KindFloat, Width: 1},
+		{Kind: KindFloat, Width: 4, Align: 8},
+		{Kind: KindVector, Width: 8, Align: 8},
+		{Kind: KindVector, Width: 16, Align: 8},
+		{Kind: Kind(99)},
+	} {
+		if _, err := Invoke(sym, 0, 0, []Arg{bad}); err == nil {
+			t.Errorf("expected invalid arg %+v to be refused", bad)
+		}
 	}
 }
 

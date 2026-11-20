@@ -62,7 +62,7 @@ func TestPlanValidateRejectsIncomplete(t *testing.T) {
 		}(), "out of range"},
 		{"stack out of range", func() Plan {
 			p := base
-			p.Args = []ArgSpec{stackArg(KindInt, 8)}
+			p.Args = []ArgSpec{stackArg(KindInt, numStackWords)}
 			return p
 		}(), "out of range"},
 		{"stacked value narrower than a word", func() Plan {
@@ -72,9 +72,70 @@ func TestPlanValidateRejectsIncomplete(t *testing.T) {
 		}(), "aligned"},
 		{"packed stack value outside the slot", func() Plan {
 			p := base
-			p.Args = []ArgSpec{{Kind: KindInt, Width: 2, Align: 2, Reg: -1, Stack: 7, StackByte: 7}}
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 2, Align: 2, Reg: -1, Stack: numStackWords - 1, StackByte: 7}}
 			return p
 		}(), "out of range"},
+		{"negative stack byte offset", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 1, Align: 1, Reg: -1, Stack: 1, StackByte: -1}}
+			return p
+		}(), "out of range"},
+		{"stack byte offset >= 8", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 1, Align: 1, Reg: -1, Stack: 0, StackByte: 8}}
+			return p
+		}(), "out of range"},
+		{"misaligned stacked vector", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindVector, Width: 16, Align: 16, Reg: -1, Stack: 1, StackByte: 0}}
+			return p
+		}(), "16-aligned"},
+		{"vector with wrong alignment", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindVector, Width: 16, Align: 8, Reg: -1, Stack: 0}}
+			return p
+		}(), "alignment"},
+		{"invalid integer width", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 3, Align: 3, Reg: -1, Stack: 0}}
+			return p
+		}(), "width"},
+		{"invalid float width", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindFloat, Width: 2, Align: 2, Reg: -1, Stack: 0}}
+			return p
+		}(), "width"},
+		{"stacked multi-word overflows stack area", func() Plan {
+			p := base
+			p.Args = []ArgSpec{{Kind: KindInt, Width: 8, Align: 8, Reg: -1, Stack: numStackWords - 1, Count: 2}}
+			return p
+		}(), "out of range"},
+		{"overlapping stacked arguments", func() Plan {
+			p := base
+			p.Args = []ArgSpec{
+				{Kind: KindInt, Width: 4, Align: 4, Reg: -1, Stack: 0, StackByte: 0},
+				{Kind: KindInt, Width: 2, Align: 2, Reg: -1, Stack: 0, StackByte: 2},
+			}
+			return p
+		}(), "overlap"},
+		{"overlapping stacked vector and word", func() Plan {
+			p := base
+			p.Args = []ArgSpec{
+				{Kind: KindVector, Width: 16, Align: 16, Reg: -1, Stack: 0},
+				{Kind: KindInt, Width: 8, Align: 8, Reg: -1, Stack: 1},
+			}
+			return p
+		}(), "overlap"},
+		{"colliding explicit integer registers", func() Plan {
+			p := base
+			p.Args = []ArgSpec{regArg(KindInt, 0), regArg(KindInt, 0)}
+			return p
+		}(), "already argument 0's"},
+		{"colliding explicit float registers", func() Plan {
+			p := base
+			p.Args = []ArgSpec{regArg(KindFloat, 2), {Kind: KindVector, Width: 16, Align: 16, Reg: 2, Stack: -1}}
+			return p
+		}(), "already argument 0's"},
 		{"multi-word count out of range", func() Plan {
 			p := base
 			p.Args = []ArgSpec{{Kind: KindInt, Width: 8, Align: 8, Reg: 6, Stack: -1, Count: 3}}
@@ -171,10 +232,13 @@ func TestPlanValidateRejectsHiddenPlacements(t *testing.T) {
 			"a metadata or witness word is a whole register"},
 		{"arguments and hidden together exceed the carrier", func() Plan {
 			p := Plan{Symbol: "$sX", Result: ResultSpec{Kind: ResultInt, Reg: 0}}
-			for i := 0; i < 8; i++ {
+			for i := 0; i < numIntRegisters; i++ {
 				p.Args = append(p.Args, regArg(KindInt, i))
 			}
-			for i := 0; i < 8; i++ {
+			for i := 0; i < numFloatRegisters; i++ {
+				p.Args = append(p.Args, regArg(KindFloat, i))
+			}
+			for i := 0; i < numStackWords; i++ {
 				p.Args = append(p.Args, stackArg(KindInt, i))
 			}
 			p.Hidden = []ArgSpec{regArg(KindInt, 0)}
@@ -233,6 +297,16 @@ func TestPlanValidateAcceptsComplete(t *testing.T) {
 			Args:   []ArgSpec{regArg(KindInt, 0)},
 			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
 		{Symbol: "class-init", Self: SelfMetatype,
+			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+		{Symbol: "packed-subword-and-vector-spill", Self: SelfNone,
+			Args: []ArgSpec{
+				{Kind: KindInt, Width: 1, Align: 1, Reg: -1, Stack: 0, StackByte: 0},
+				{Kind: KindInt, Width: 1, Align: 1, Reg: -1, Stack: 0, StackByte: 1},
+				{Kind: KindInt, Width: 2, Align: 2, Reg: -1, Stack: 0, StackByte: 2},
+				{Kind: KindFloat, Width: 4, Align: 4, Reg: -1, Stack: 0, StackByte: 4},
+				{Kind: KindVector, Width: 16, Align: 16, Reg: -1, Stack: 2, StackByte: 0},
+				stackArg(KindInt, 12),
+			},
 			Result: ResultSpec{Kind: ResultInt, Reg: 0}},
 	}
 	for _, p := range plans {

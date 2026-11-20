@@ -9,35 +9,44 @@ DATA ·swiftcallABI0(SB)/8, $·swiftcall_trampoline(SB)
 // swiftcall_trampoline runs on the g0 stack, entered through runtime.cgocall
 // with a *callArgs in R0.
 //
-// The frame is 96 bytes: 32 for the callee-saved registers this trampoline
-// itself must preserve, and 64 below them for the stack argument area. The
-// argument area is fixed rather than sized per call so that RSP moves by a
-// constant, keeping the 16-byte alignment AAPCS64 requires at the call
-// without any arithmetic. Slots the callee does not declare are never read,
-// so writing all eight unconditionally is harmless.
+// The fixed prologue saves 48 bytes (16-byte aligned): callee-saved R19,
+// R20, R21, R23, R29, and R30. R19 holds *callArgs and R23 holds the
+// pre-allocation RSP so the epilogue restores RSP unconditionally whether or
+// not stack arguments were allocated.
+//
+// When callArgs.stackBytes is non-zero, callers guarantee it is a positive
+// multiple of 16 bounded by MaxStackBytes and callArgs.stackPtr points to a
+// pinned buffer of at least stackBytes bytes. The trampoline subtracts
+// stackBytes from RSP (preserving 16-byte alignment) and copies the buffer
+// in 16-byte chunks so the first spilled argument sits at 0(RSP).
 TEXT ·swiftcall_trampoline(SB), NOSPLIT|NOFRAME, $0
-	SUB $32, RSP
+	SUB  $48, RSP
 	MOVD R19, 0(RSP)
 	MOVD R20, 8(RSP)
 	MOVD R21, 16(RSP)
-	MOVD R30, 24(RSP)
+	MOVD R23, 24(RSP)
+	MOVD R29, 32(RSP)
+	MOVD R30, 40(RSP)
 
 	MOVD R0, R19
+	MOVD RSP, R23
 
 	// Stack arguments. AAPCS64 places the first stacked argument at the
 	// stack pointer as it stands at the call, so the area must be the
 	// lowest thing in the frame.
-	SUB  $64, RSP
-	ADD  $callArgs_stack, R19, R11
-	LDP  0(R11), (R12, R13)
-	STP  (R12, R13), 0(RSP)
-	LDP  16(R11), (R12, R13)
-	STP  (R12, R13), 16(RSP)
-	LDP  32(R11), (R12, R13)
-	STP  (R12, R13), 32(RSP)
-	LDP  48(R11), (R12, R13)
-	STP  (R12, R13), 48(RSP)
+	MOVD callArgs_stackBytes+0(R19), R13
+	CBZ  R13, load_regs
+	MOVD RSP, R12
+	SUB  R13, R12, R12
+	MOVD R12, RSP
+	MOVD callArgs_stackPtr+0(R19), R11
+copy_stack:
+	LDP.P 16(R11), (R14, R15)
+	STP.P (R14, R15), 16(R12)
+	SUBS  $16, R13, R13
+	BNE   copy_stack
 
+load_regs:
 	// v0 through v7, full 128 bits each, so a SIMD argument travels whole.
 	ADD    $callArgs_f, R19, R11
 	VLD1.P 64(R11), [V0.B16, V1.B16, V2.B16, V3.B16]
@@ -65,11 +74,13 @@ TEXT ·swiftcall_trampoline(SB), NOSPLIT|NOFRAME, $0
 	ADD  $callArgs_fr, R19, R11
 	VST1 [V0.B16, V1.B16, V2.B16, V3.B16], (R11)
 
-	ADD  $64, RSP
+	MOVD R23, RSP
 	MOVD 0(RSP), R19
 	MOVD 8(RSP), R20
 	MOVD 16(RSP), R21
-	MOVD 24(RSP), R30
-	ADD  $32, RSP
+	MOVD 24(RSP), R23
+	MOVD 32(RSP), R29
+	MOVD 40(RSP), R30
+	ADD  $48, RSP
 	MOVD ZR, R0
 	RET
