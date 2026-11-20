@@ -1,14 +1,3 @@
-// Package swiftarray reads and builds the storage buffer of a Swift Array<T>:
-// its header and the elements laid out after it.
-//
-// [ReadHeader] and [ElementPointer] read a buffer Swift already built and
-// whose lifetime the caller manages. They allocate nothing.
-//
-// [Allocator] builds one, on darwin/arm64 only. It calls the standard
-// library's array-literal intrinsic, not swift_allocObject: allocating the
-// storage object by hand would also mean deriving the storage class metadata
-// for the element type, which is what the intrinsic exists to do. See
-// [NewAllocator] for what is resolved and why it is reachable.
 package swiftarray
 
 import (

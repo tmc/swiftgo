@@ -5,6 +5,7 @@ package swiftarray
 import (
 	"errors"
 	"fmt"
+	"iter"
 	"runtime"
 	"unsafe"
 
@@ -152,6 +153,57 @@ func (v Value) Element(i int) (unsafe.Pointer, error) {
 	}
 	data := unsafe.Add(unsafe.Add(nil, v.word), unsafe.Sizeof(Header{}))
 	return ElementPointer(data, i, v.stride), nil
+}
+
+// Len returns the element count of the Array, or 0 if v is nil, zero, or
+// released. Use [Value.Count] to distinguish a zero or released Array from an
+// empty one.
+func (v *Value) Len() int {
+	if v == nil || v.word == 0 {
+		return 0
+	}
+	h := *(*Header)(unsafe.Add(nil, v.word))
+	if h.Count < 0 {
+		return 0
+	}
+	return h.Count
+}
+
+// At returns a pointer to element i. It is valid until the Array is released.
+// Unlike [Value.Element], At accepts a nil receiver without panicking.
+func (v *Value) At(i int) (unsafe.Pointer, error) {
+	if v == nil {
+		return nil, errors.New("swiftarray: released or zero Array")
+	}
+	return v.Element(i)
+}
+
+// All returns an iterator over the elements of the Array, yielding each index
+// and a pointer to its element in order. Yielded pointers are valid until the
+// Array is released.
+//
+// All yields nothing for a nil, zero, released, or empty Array and stops
+// immediately when the caller breaks out of the loop. As with [Value.Element],
+// callers must not write through yielded pointers if the Array buffer may be
+// shared.
+func (v *Value) All() iter.Seq2[int, unsafe.Pointer] {
+	return func(yield func(int, unsafe.Pointer) bool) {
+		if v == nil || v.word == 0 {
+			return
+		}
+		buf := unsafe.Add(nil, v.word)
+		h := *(*Header)(buf)
+		if h.Count <= 0 {
+			return
+		}
+		data := unsafe.Add(buf, unsafe.Sizeof(Header{}))
+		stride := v.stride
+		for i := range h.Count {
+			if !yield(i, ElementPointer(data, i, stride)) {
+				return
+			}
+		}
+	}
 }
 
 // Copy returns a second owned reference to the same Array, by running
