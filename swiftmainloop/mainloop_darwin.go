@@ -18,7 +18,7 @@
 // goroutine's receive blocked. Measured with the drain below replaced by a
 // sleep: no failure at the 60 s bound and a hang to `go test -timeout`. The
 // deadline now reports with Errorf and returns, and the same mutation goes red
-// in 60.03 s. See waitCall in ->.
+// in 60.03 s. See waitCall in main_darwin_arm64_test.go.
 //
 // The loop is a CFRunLoop and not a call to dispatch_main. dispatch_main never
 // returns, so a process that called it could not shut down, and the roadmap
@@ -131,6 +131,7 @@ func OnMainThread() bool {
 type Loop struct {
 	stop    atomic.Bool
 	running atomic.Bool
+	exited  atomic.Bool
 	// wakes counts main-queue blocks this loop's own Do and Stop
 	// delivered. A loop that returned from Run with this at zero was not
 	// woken by its wake event, whatever else it did.
@@ -145,12 +146,14 @@ type Loop struct {
 	// invisible.
 	iterationSeconds float64
 
-	codes [4]uint64
+	codes [4]atomic.Uint64
 
-	mu   sync.Mutex
-	work map[uintptr]func()
-	next uintptr
-	cb   uintptr
+	mu       sync.Mutex
+	work     map[uintptr]func()
+	next     uintptr
+	cb       uintptr
+	done     chan struct{}
+	doneOnce sync.Once
 }
 
 // New returns a loop. Nothing runs until [Loop.Run] is called on the main
@@ -159,7 +162,11 @@ func New() (*Loop, error) {
 	if err := initRuntime(); err != nil {
 		return nil, err
 	}
-	l := &Loop{iterationSeconds: 30, work: make(map[uintptr]func())}
+	l := &Loop{
+		iterationSeconds: 30,
+		work:             make(map[uintptr]func()),
+		done:             make(chan struct{}),
+	}
 	l.cb = purego.NewCallback(l.trampoline)
 	return l, nil
 }
@@ -167,8 +174,11 @@ func New() (*Loop, error) {
 // trampoline is what libdispatch calls on the main thread. It looks the Go
 // closure up by token rather than passing it as a pointer, because a Go
 // pointer handed to C and held across a call is not a pointer this runtime
-// promises to keep valid.
+// promises to keep valid. Token 0 is reserved for lightweight no-op wakes.
 func (l *Loop) trampoline(token uintptr) {
+	if token == 0 {
+		return
+	}
 	l.mu.Lock()
 	f := l.work[token]
 	delete(l.work, token)
@@ -183,23 +193,42 @@ func (l *Loop) trampoline(token uintptr) {
 //
 // It does not require the loop to be running yet: the block sits on the main
 // queue until something drains it. It DOES require that something eventually
-// will, which is [Loop.Run].
+// will, which is [Loop.Run]. A nil receiver or uninitialized Loop is ignored.
 func (l *Loop) Do(f func()) {
-	l.mu.Lock()
-	l.next++
-	token := l.next
-	l.work[token] = f
-	l.mu.Unlock()
+	if l == nil || l.cb == 0 {
+		return
+	}
+	var token uintptr
+	if f != nil {
+		l.mu.Lock()
+		l.next++
+		if l.next == 0 {
+			l.next++
+		}
+		token = l.next
+		l.work[token] = f
+		l.mu.Unlock()
+	}
 	l.wakes.Add(1)
 	dispatchAsyncF(mainQueue, token, l.cb)
 }
 
-// Stop asks the loop to return. The request travels as a main-queue block —
-// the loop's wake event — because setting a flag alone leaves the loop parked
-// in CFRunLoopRunInMode with nothing to observe it.
+// Stop asks the loop to return. The request travels as a lightweight main-queue
+// block — the loop's wake event — because setting a flag alone leaves the loop
+// parked in CFRunLoopRunInMode with nothing to observe it.
+//
+// Stop is safe to call multiple times or from multiple goroutines.
 func (l *Loop) Stop() {
+	if l == nil || l.cb == 0 {
+		return
+	}
 	l.stop.Store(true)
-	l.Do(func() {})
+	if l.exited.Load() {
+		return
+	}
+	// Token 0 wakes CFRunLoopRunInMode without inserting into l.work.
+	l.wakes.Add(1)
+	dispatchAsyncF(mainQueue, 0, l.cb)
 }
 
 // stopWithoutWake sets the stop flag and delivers nothing. It exists so a gate
@@ -213,19 +242,26 @@ func (l *Loop) stopWithoutWake() { l.stop.Store(true) }
 // not the one the main-actor executor enqueues onto — a main-actor call would
 // then never resume, and the caller would see a hang with no reason attached.
 func (l *Loop) Run() error {
+	if l == nil || l.cb == 0 || l.done == nil {
+		return errors.New("swiftmainloop: Run called on uninitialized Loop; call New")
+	}
 	if !OnMainThread() {
 		return errors.New("swiftmainloop: Run was called off the main thread; the main-actor executor enqueues onto the main queue, which only the main thread drains")
 	}
 	if !l.running.CompareAndSwap(false, true) {
 		return errors.New("swiftmainloop: Run is already running")
 	}
-	defer l.running.Store(false)
+	defer func() {
+		l.exited.Store(true)
+		l.running.Store(false)
+		l.doneOnce.Do(func() { close(l.done) })
+	}()
 	if cfRunLoopGetMain() == 0 {
 		return errors.New("swiftmainloop: there is no main run loop")
 	}
 	for !l.stop.Load() {
 		rc := cfRunLoopRunInMode(defaultMode, l.iterationSeconds, true)
-		l.codes[rc&3]++
+		l.codes[rc&3].Add(1)
 		switch rc {
 		case runHandledSource:
 			l.handled.Add(1)
@@ -242,11 +278,47 @@ func (l *Loop) Run() error {
 	return nil
 }
 
+// Running reports whether [Loop.Run] is currently active on the main thread.
+func (l *Loop) Running() bool {
+	if l == nil {
+		return false
+	}
+	return l.running.Load()
+}
+
+// Done returns a channel that is closed when [Loop.Run] returns.
+func (l *Loop) Done() <-chan struct{} {
+	if l == nil {
+		return nil
+	}
+	return l.done
+}
+
 // Wakes is how many main-queue blocks this loop enqueued.
-func (l *Loop) Wakes() uint64 { return l.wakes.Load() }
+func (l *Loop) Wakes() uint64 {
+	if l == nil {
+		return 0
+	}
+	return l.wakes.Load()
+}
 
 // Codes is the CFRunLoopRunInMode result histogram, indexed by code&3.
-func (l *Loop) Codes() [4]uint64 { return l.codes }
+func (l *Loop) Codes() [4]uint64 {
+	if l == nil {
+		return [4]uint64{}
+	}
+	return [4]uint64{
+		l.codes[0].Load(),
+		l.codes[1].Load(),
+		l.codes[2].Load(),
+		l.codes[3].Load(),
+	}
+}
 
 // Handled is how many run-loop iterations ended because a source ran.
-func (l *Loop) Handled() uint64 { return l.handled.Load() }
+func (l *Loop) Handled() uint64 {
+	if l == nil {
+		return 0
+	}
+	return l.handled.Load()
+}
