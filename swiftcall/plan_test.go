@@ -351,3 +351,141 @@ func TestPlanMarshalDeterministic(t *testing.T) {
 		t.Fatal("a field-for-field equal plan marshaled differently")
 	}
 }
+
+func TestPlanValidateCoroutinesAndTypedThrows(t *testing.T) {
+	slot := func(a ArgSpec) *ArgSpec { return &a }
+
+	valid := []Plan{
+		{
+			Symbol:    "$sCoroModify",
+			Self:      SelfPointer,
+			Coroutine: true,
+			Result:    ResultSpec{Kind: ResultInt, Reg: 1},
+		},
+		{
+			Symbol:    "$sCoroSubscript",
+			Self:      SelfPointer,
+			Coroutine: true,
+			Args:      []ArgSpec{regArg(KindInt, 1)},
+			Result:    ResultSpec{Kind: ResultInt, Reg: 1},
+		},
+		{
+			Symbol:    "$sCoroReadFloat",
+			Self:      SelfPointer,
+			Coroutine: true,
+			Result:    ResultSpec{Kind: ResultFloat, Reg: 0},
+		},
+		{
+			Symbol:    "$sTypedDirect",
+			Args:      []ArgSpec{regArg(KindInt, 0)},
+			Result:    ResultSpec{Kind: ResultInt, Reg: 0},
+			ThrowKind: ThrowTypedDirect,
+		},
+		{
+			Symbol:    "$sTypedIndirectReg",
+			Args:      []ArgSpec{regArg(KindInt, 0)},
+			Result:    ResultSpec{Kind: ResultInt, Reg: 0},
+			ThrowKind: ThrowTypedIndirect,
+			ErrorSlot: slot(regArg(KindInt, 1)),
+		},
+		{
+			Symbol:    "$sTypedIndirectStack",
+			Self:      SelfPointer,
+			Args:      []ArgSpec{regArg(KindInt, 0), regArg(KindInt, 1), regArg(KindInt, 2), regArg(KindInt, 3), regArg(KindInt, 4), regArg(KindInt, 5), regArg(KindInt, 6), regArg(KindInt, 7)},
+			Result:    ResultSpec{Kind: ResultInt, Reg: 0},
+			ThrowKind: ThrowTypedIndirect,
+			ErrorSlot: slot(stackArg(KindInt, 0)),
+		},
+	}
+	for _, p := range valid {
+		if err := p.Validate(); err != nil {
+			t.Errorf("Validate(%s): unexpected error: %v", p.Symbol, err)
+		}
+		if _, err := p.MarshalJSON(); err != nil {
+			t.Errorf("MarshalJSON(%s): %v", p.Symbol, err)
+		}
+	}
+
+	invalid := []struct {
+		name string
+		plan Plan
+		want string
+	}{
+		{
+			name: "coroutine arg in x0",
+			plan: Plan{Symbol: "$sC", Coroutine: true, Args: []ArgSpec{regArg(KindInt, 0)}, Result: ResultSpec{Kind: ResultInt, Reg: 1}},
+			want: "coroutine buffer",
+		},
+		{
+			name: "coroutine hidden in x0",
+			plan: Plan{Symbol: "$sC", Coroutine: true, Hidden: []ArgSpec{regArg(KindInt, 0)}, Result: ResultSpec{Kind: ResultInt, Reg: 1}},
+			want: "coroutine buffer",
+		},
+		{
+			name: "coroutine integer result in x0",
+			plan: Plan{Symbol: "$sC", Coroutine: true, Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			want: "resume function",
+		},
+		{
+			name: "coroutine with indirect result",
+			plan: Plan{Symbol: "$sC", Coroutine: true, IndirectResult: true},
+			want: "indirect result",
+		},
+		{
+			name: "coroutine with throws",
+			plan: Plan{Symbol: "$sC", Coroutine: true, Throws: true},
+			want: "cannot throw",
+		},
+		{
+			name: "invalid throw kind",
+			plan: Plan{Symbol: "$sT", ThrowKind: ThrowKind(99)},
+			want: "throw kind",
+		},
+		{
+			name: "indirect typed throw missing ErrorSlot",
+			plan: Plan{Symbol: "$sT", ThrowKind: ThrowTypedIndirect},
+			want: "ErrorSlot",
+		},
+		{
+			name: "direct typed throw with ErrorSlot",
+			plan: Plan{Symbol: "$sT", ThrowKind: ThrowTypedDirect, ErrorSlot: slot(regArg(KindInt, 1))},
+			want: "ThrowTypedIndirect",
+		},
+		{
+			name: "error slot in float register",
+			plan: Plan{Symbol: "$sT", ThrowKind: ThrowTypedIndirect, ErrorSlot: slot(regArg(KindFloat, 0))},
+			want: "integer pointer",
+		},
+		{
+			name: "error slot sub-word width",
+			plan: Plan{Symbol: "$sT", ThrowKind: ThrowTypedIndirect, ErrorSlot: slot(ArgSpec{Kind: KindInt, Width: 4, Align: 4, Reg: 1, Stack: -1})},
+			want: "whole word",
+		},
+		{
+			name: "error slot collides with explicit arg reg",
+			plan: Plan{Symbol: "$sT", Args: []ArgSpec{regArg(KindInt, 0)}, ThrowKind: ThrowTypedIndirect, ErrorSlot: slot(regArg(KindInt, 0))},
+			want: "already argument 0's",
+		},
+		{
+			name: "error slot collides with hidden arg reg",
+			plan: Plan{Symbol: "$sT", Hidden: []ArgSpec{regArg(KindInt, 1)}, ThrowKind: ThrowTypedIndirect, ErrorSlot: slot(regArg(KindInt, 1))},
+			want: "already hidden argument 0's",
+		},
+		{
+			name: "error slot overlaps stack arg",
+			plan: Plan{Symbol: "$sT", Args: []ArgSpec{stackArg(KindInt, 0)}, ThrowKind: ThrowTypedIndirect, ErrorSlot: slot(stackArg(KindInt, 0))},
+			want: "overlap",
+		},
+	}
+	for _, tc := range invalid {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.plan.Validate()
+			if err == nil {
+				t.Fatalf("Validate accepted invalid plan")
+			}
+			if !strings.Contains(err.Error(), tc.want) {
+				t.Errorf("error %q does not mention %q", err, tc.want)
+			}
+		})
+	}
+}

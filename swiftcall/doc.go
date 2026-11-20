@@ -35,6 +35,42 @@
 // fixed seven-word block and reach x0 through x6, which is all their callers
 // need.
 //
+// # Yield-once coroutines (_read and _modify)
+//
+// Swift property and subscript coroutines (mangled vr/vM/ir/iM) follow the
+// darwin/arm64 yield_once convention. The caller supplies a pinned 32-byte
+// scratch buffer ([CoroutineBufferSize]) as the leading argument in x0 (ahead
+// of explicit arguments such as subscript indices) and passes self in x20
+// (inout pointer for _modify, receiver pointer for resilient or class _read;
+// frozen loadable _read receivers travel as ordinary arguments). The begin
+// call returns the continuation funclet pointer in x0 (Result.R1) and the
+// yielded pointer or value in x1..x3 / v0..v3.
+//
+// [BeginCoroutine] and [Plan.BeginCoroutine] allocate and pin that buffer
+// inside a [*Coroutine] until completion. Callers must finish every suspended
+// coroutine exactly once with [Coroutine.Resume] (normal commit/cleanup,
+// passing x1=0) or [Coroutine.Abort] (unwind/defer-only cleanup, passing
+// x1=1); subsequent calls return [ErrCoroutineFinished].
+//
+// # Swift 6 typed throws
+//
+// Unlike untyped throws (which return an owned Swift error box pointer in
+// x21), Swift 6 typed throws (throws(ConcreteError)) use x21 strictly as a
+// 0/1 flag: x21 is zeroed before entry, stays 0 on success, and becomes 1 when
+// the callee throws. Callers must check [Result.Threw] rather than inspecting
+// return registers because a Void-returning typed-throwing callee can leave
+// non-zero scratch bits in x0 on the success path.
+//
+// Fixed-layout integer-only error types up to 4 words return directly in
+// x0..x3 (Result.R1..R4) when the normal result is direct ([ThrowTypedDirect]).
+// Resilient error types, generic error parameters, error types larger than 4
+// words or containing floating-point fields, and any typed-throwing function
+// with an indirect normal result (x8) write the thrown error into a
+// caller-pinned buffer passed as a trailing pointer argument after all explicit
+// and hidden arguments, in the next integer register or at 8-byte alignment on
+// the stack ([ThrowTypedIndirect]). Use [InvokeTypedError] or
+// [Plan.ExecuteTypedError] to drive both forms.
+//
 // # What it does not do
 //
 // The stack spill area is capped at [MaxStackBytes] (512 bytes) and total

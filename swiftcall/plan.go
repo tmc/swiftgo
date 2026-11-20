@@ -167,25 +167,58 @@ type Plan struct {
 	// nothing.
 	Result ResultSpec
 
-	// Throws is true when the callee's convention carries an error in x21.
+	// Throws is true when the callee's convention carries an error indicator
+	// in x21. When ThrowKind is ThrowNone, Throws: true selects ThrowUntyped
+	// (an owned Swift error box pointer in x21). For Swift 6 typed throws,
+	// set ThrowKind to ThrowTypedDirect or ThrowTypedIndirect.
 	//
 	// The trampoline zeroes x21 before every call and reads it back after
 	// every call, so this does not switch the carrier on. It decides
-	// whether [Plan.Execute] reports the register in [Result.Err]: for a
-	// plan that did not declare a throw the value is not an error box and
-	// is not reported.
+	// whether [Plan.Execute] and [Plan.ExecuteTypedError] report the register
+	// in [Result.Err]: for a plan that did not declare a throw the value is
+	// not an error indicator and is not reported.
 	//
 	// The zeroing is the caller's job and is unconditional for that reason.
 	// Measured: a throwing callee's success path does not write x21 at all
 	// at -O and merely restores what it was handed at -Onone, so a caller
 	// that skipped the zeroing and left 0xDEADBEEF there reads back
 	// 0xDEADBEEF on a successful call and decides the callee threw.
-	//
-	// This covers the untyped throw only. A throws(E) declaration uses x21
-	// as a 0/1 flag and returns the thrown value in the ordinary result
-	// registers; swiftinterface refuses one by name rather than planning it
-	// here.
 	Throws bool
+
+	// ThrowKind selects the error-return convention. ThrowNone with Throws
+	// set behaves as ThrowUntyped for backwards compatibility.
+	// ThrowTypedDirect returns the thrown concrete error in R1..R4 with
+	// x21 == 1; ThrowTypedIndirect writes the thrown error into the buffer
+	// placed at ErrorSlot with x21 == 1.
+	ThrowKind ThrowKind
+
+	// ErrorSlot is the placement of the trailing indirect typed-error buffer
+	// pointer when ThrowKind is ThrowTypedIndirect. It must be an 8-byte
+	// KindInt placement in either an integer register (x0..x7) or an
+	// 8-byte-aligned stack slot, and must not collide with Args or Hidden.
+	// It must be nil for all other ThrowKind values.
+	ErrorSlot *ArgSpec
+
+	// Coroutine is true when the symbol is a Swift yield_once coroutine
+	// begin function (_read / _modify, mangled vr/vM/ir/iM).
+	//
+	// Coroutine plans are started with [Plan.BeginCoroutine] rather than
+	// [Plan.Execute]. Register x0 is reserved for the pinned 32-byte
+	// coroutine buffer on entry and carries the continuation funclet pointer
+	// on return, so no Args or Hidden entry may occupy x0 and ResultInt may
+	// not start at Reg 0.
+	Coroutine bool
+}
+
+// effectiveThrowKind returns the throw convention in effect for p.
+func (p Plan) effectiveThrowKind() ThrowKind {
+	if p.ThrowKind != ThrowNone {
+		return p.ThrowKind
+	}
+	if p.Throws {
+		return ThrowUntyped
+	}
+	return ThrowNone
 }
 
 // Validate rejects an incomplete or inconsistent plan. Every required field
@@ -201,9 +234,41 @@ func (p Plan) Validate() error {
 	default:
 		return fmt.Errorf("plan %s: invalid self kind %d", p.Symbol, p.Self)
 	}
-	// The hidden arguments occupy the same registers and the same stack
-	// area the explicit ones do, so the bound is on the two together.
-	if len(p.Args)+len(p.Hidden) > MaxArguments {
+	switch p.ThrowKind {
+	case ThrowNone, ThrowUntyped, ThrowTypedDirect, ThrowTypedIndirect:
+	default:
+		return fmt.Errorf("plan %s: invalid throw kind %d", p.Symbol, p.ThrowKind)
+	}
+	if p.Coroutine {
+		if p.IndirectResult {
+			return fmt.Errorf("plan %s: coroutine plan cannot have an indirect result", p.Symbol)
+		}
+		if p.Throws || p.ThrowKind != ThrowNone || p.ErrorSlot != nil {
+			return fmt.Errorf("plan %s: coroutine plan cannot throw", p.Symbol)
+		}
+	}
+	extraSlots := 0
+	if p.ThrowKind == ThrowTypedIndirect {
+		if p.ErrorSlot == nil {
+			return fmt.Errorf("plan %s: indirect typed throw requires an ErrorSlot placement", p.Symbol)
+		}
+		if err := validateArg(p.Symbol, "error slot", 0, *p.ErrorSlot); err != nil {
+			return err
+		}
+		if err := validateErrorSlot(p.Symbol, *p.ErrorSlot); err != nil {
+			return err
+		}
+		extraSlots = 1
+	} else if p.ErrorSlot != nil {
+		return fmt.Errorf("plan %s: ErrorSlot is only valid for ThrowTypedIndirect", p.Symbol)
+	}
+	if p.Coroutine {
+		extraSlots++
+	}
+	// The hidden arguments and any implicit coroutine buffer or indirect
+	// error slot occupy the same registers and stack area as explicit args,
+	// so the bound applies to all of them together.
+	if len(p.Args)+len(p.Hidden)+extraSlots > MaxArguments {
 		return fmt.Errorf("plan %s: %d arguments and %d hidden arguments exceed the carrier's %d",
 			p.Symbol, len(p.Args), len(p.Hidden), MaxArguments)
 	}
@@ -232,6 +297,9 @@ func (p Plan) Validate() error {
 		if p.IndirectResult {
 			return fmt.Errorf("plan %s: indirect result with a register result", p.Symbol)
 		}
+		if p.Coroutine && p.Result.Kind == ResultInt && p.Result.Reg == 0 {
+			return fmt.Errorf("plan %s: coroutine integer result cannot use x0, which holds the resume function", p.Symbol)
+		}
 		if p.Result.Reg < 0 || p.Result.Reg > 3 {
 			return fmt.Errorf("plan %s: result register %d out of range [0, 4)", p.Symbol, p.Result.Reg)
 		}
@@ -251,6 +319,27 @@ func (p Plan) Validate() error {
 		}
 	default:
 		return fmt.Errorf("plan %s: invalid result kind %d", p.Symbol, p.Result.Kind)
+	}
+	return nil
+}
+
+// validateErrorSlot rejects an indirect typed-error slot placement that is not
+// a single 8-byte pointer in an integer register or an 8-byte-aligned stack slot.
+func validateErrorSlot(symbol string, e ArgSpec) error {
+	if e.Kind != KindInt {
+		return fmt.Errorf("plan %s error slot: kind %d; an indirect error address travels as an integer pointer",
+			symbol, e.Kind)
+	}
+	if e.Width != 8 || e.Align != 8 {
+		return fmt.Errorf("plan %s error slot: width %d align %d; an indirect error address is a whole word",
+			symbol, e.Width, e.Align)
+	}
+	if e.Count > 1 {
+		return fmt.Errorf("plan %s error slot: count %d; an indirect error address is one word",
+			symbol, e.Count)
+	}
+	if e.InOut {
+		return fmt.Errorf("plan %s error slot: InOut must not be set on ErrorSlot", symbol)
 	}
 	return nil
 }
@@ -293,9 +382,9 @@ func (a ArgSpec) stackBytes() int {
 }
 
 // validatePlacements rejects collisions in register assignments (across
-// explicit and hidden arguments in the integer file and across explicit
-// arguments in the float/vector file) and overlapping byte ranges in the
-// stack argument area.
+// explicit, hidden, coroutine buffer, and indirect error arguments in the
+// integer file and across explicit arguments in the float/vector file) and
+// overlapping byte ranges in the stack argument area.
 func validatePlacements(p Plan) error {
 	var intTaken [numIntRegisters]string
 	var floatTaken [numFloatRegisters]string
@@ -304,6 +393,10 @@ func validatePlacements(p Plan) error {
 		who        string
 	}
 	var spans []stackSpan
+
+	if p.Coroutine {
+		intTaken[0] = "the coroutine buffer"
+	}
 
 	for i, a := range p.Args {
 		who := fmt.Sprintf("argument %d", i)
@@ -347,6 +440,25 @@ func validatePlacements(p Plan) error {
 				p.Symbol, i, h.Reg, prev)
 		}
 		intTaken[h.Reg] = fmt.Sprintf("hidden argument %d", i)
+	}
+	if p.ErrorSlot != nil {
+		e := *p.ErrorSlot
+		if e.Reg >= 0 {
+			if prev := intTaken[e.Reg]; prev != "" {
+				return fmt.Errorf("plan %s error slot: register x%d is already %s's",
+					p.Symbol, e.Reg, prev)
+			}
+			intTaken[e.Reg] = "error slot"
+		} else {
+			start := e.Stack*8 + e.StackByte
+			end := start + e.stackBytes()
+			for _, prev := range spans {
+				if start < prev.end && prev.start < end {
+					return fmt.Errorf("plan %s error slot: stack bytes %d..%d overlap %s's %d..%d",
+						p.Symbol, start, end, prev.who, prev.start, prev.end)
+				}
+			}
+		}
 	}
 	return nil
 }
@@ -469,6 +581,9 @@ func (p Plan) MarshalJSON() ([]byte, error) {
 		Hidden         []ArgSpec  `json:"hidden"`
 		Result         ResultSpec `json:"result"`
 		Throws         bool       `json:"throws"`
+		ThrowKind      ThrowKind  `json:"throwKind,omitempty"`
+		ErrorSlot      *ArgSpec   `json:"errorSlot,omitempty"`
+		Coroutine      bool       `json:"coroutine,omitempty"`
 	}{
 		Symbol:         p.Symbol,
 		Self:           p.Self,
@@ -477,5 +592,8 @@ func (p Plan) MarshalJSON() ([]byte, error) {
 		Hidden:         p.Hidden,
 		Result:         p.Result,
 		Throws:         p.Throws,
+		ThrowKind:      p.ThrowKind,
+		ErrorSlot:      p.ErrorSlot,
+		Coroutine:      p.Coroutine,
 	})
 }

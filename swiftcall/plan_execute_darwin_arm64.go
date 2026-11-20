@@ -29,15 +29,47 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 	if err := p.Validate(); err != nil {
 		return Result{}, err
 	}
+	if p.Coroutine {
+		return Result{}, fmt.Errorf("plan %s: coroutine plan must be started with BeginCoroutine", p.Symbol)
+	}
+	tk := p.effectiveThrowKind()
+	if tk == ThrowTypedIndirect {
+		return Result{}, fmt.Errorf("plan %s: indirect typed throw requires ExecuteTypedError with a non-nil error buffer", p.Symbol)
+	}
+	c, stackBuf, err := populateCallArgs(p, fn, self, resultPtr, 0, args, hidden)
+	if err != nil {
+		return Result{}, err
+	}
+	do(c, stackBuf)
+	res := Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr}
+	if tk != ThrowNone {
+		// The trampoline zeroes x21 before every call and reads it back
+		// after every call, so the register is carried whatever the
+		// plan says. What the plan decides is whether the value means
+		// anything. A non-throwing callee is under no measured
+		// obligation to leave x21 alone — preservation was observed for
+		// the two callees probed and the general guarantee is
+		// unresolved — so reporting the register for a plan that did
+		// not declare a throw would hand the caller a number whose
+		// provenance is unknown. It is reported only where the callee's
+		// own convention says it is an error box or typed-error flag.
+		res.Err = c.err
+	}
+	return res, nil
+}
+
+// populateCallArgs builds the trampoline callArgs and optional heap stack
+// spill buffer for a validated Plan.
+func populateCallArgs(p Plan, fn, self, resultPtr, errorPtr uintptr, args []Arg, hidden []uintptr) (*callArgs, []byte, error) {
 	if fn == 0 {
-		return Result{}, errors.New("nil Swift target")
+		return nil, nil, errors.New("nil Swift target")
 	}
 	if len(args) != len(p.Args) {
-		return Result{}, fmt.Errorf("plan %s: %d argument values for %d placements",
+		return nil, nil, fmt.Errorf("plan %s: %d argument values for %d placements",
 			p.Symbol, len(args), len(p.Args))
 	}
 	if len(hidden) != len(p.Hidden) {
-		return Result{}, fmt.Errorf("plan %s: %d hidden values for %d hidden placements",
+		return nil, nil, fmt.Errorf("plan %s: %d hidden values for %d hidden placements",
 			p.Symbol, len(hidden), len(p.Hidden))
 	}
 	c := &callArgs{fn: fn}
@@ -56,6 +88,12 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 			}
 		}
 	}
+	if p.ErrorSlot != nil && p.ErrorSlot.Stack >= 0 {
+		end := p.ErrorSlot.Stack*8 + p.ErrorSlot.StackByte + p.ErrorSlot.stackBytes()
+		if end > maxStackEnd {
+			maxStackEnd = end
+		}
+	}
 	allocBytes := alignUp(maxStackEnd, 16)
 	var stackBuf []byte
 	var stack []byte
@@ -71,15 +109,15 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 	for i, spec := range p.Args {
 		a := args[i]
 		if a.Kind != spec.Kind {
-			return Result{}, fmt.Errorf("plan %s argument %d: value kind %d, plan kind %d",
+			return nil, nil, fmt.Errorf("plan %s argument %d: value kind %d, plan kind %d",
 				p.Symbol, i, a.Kind, spec.Kind)
 		}
 		if a.Width != 0 && int(a.Width) != spec.Width {
-			return Result{}, fmt.Errorf("plan %s argument %d: value width %d, plan width %d",
+			return nil, nil, fmt.Errorf("plan %s argument %d: value width %d, plan width %d",
 				p.Symbol, i, a.Width, spec.Width)
 		}
 		if a.Align != 0 && int(a.Align) != spec.Align {
-			return Result{}, fmt.Errorf("plan %s argument %d: value align %d, plan align %d",
+			return nil, nil, fmt.Errorf("plan %s argument %d: value align %d, plan align %d",
 				p.Symbol, i, a.Align, spec.Align)
 		}
 		words := argWords(a)
@@ -88,7 +126,7 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 			count = 1
 		}
 		if len(words) < count {
-			return Result{}, fmt.Errorf("plan %s argument %d: value has %d words, plan needs %d",
+			return nil, nil, fmt.Errorf("plan %s argument %d: value has %d words, plan needs %d",
 				p.Symbol, i, len(words), count)
 		}
 		if spec.InOut && a.Lo == 0 {
@@ -97,7 +135,7 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 			// value the callee can interpret; it is a caller that
 			// did not supply storage, and refusing is the difference
 			// between an error and a fault inside Swift.
-			return Result{}, fmt.Errorf("plan %s argument %d: inout address is nil", p.Symbol, i)
+			return nil, nil, fmt.Errorf("plan %s argument %d: inout address is nil", p.Symbol, i)
 		}
 		switch spec.Kind {
 		case KindInt, KindFloat:
@@ -140,22 +178,15 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 	for i, spec := range p.Hidden {
 		c.a[spec.Reg] = hidden[i]
 	}
-	do(c, stackBuf)
-	res := Result{R1: c.r1, R2: c.r2, R3: c.r3, R4: c.r4, F: c.fr}
-	if p.Throws {
-		// The trampoline zeroes x21 before every call and reads it back
-		// after every call, so the register is carried whatever the
-		// plan says. What the plan decides is whether the value means
-		// anything. A non-throwing callee is under no measured
-		// obligation to leave x21 alone — preservation was observed for
-		// the two callees probed and the general guarantee is
-		// unresolved — so reporting the register for a plan that did
-		// not declare a throw would hand the caller a number whose
-		// provenance is unknown. It is reported only where the callee's
-		// own convention says it is an error box.
-		res.Err = c.err
+	if p.ErrorSlot != nil {
+		if p.ErrorSlot.Reg >= 0 {
+			c.a[p.ErrorSlot.Reg] = errorPtr
+		} else {
+			offset := p.ErrorSlot.Stack*8 + p.ErrorSlot.StackByte
+			putUint64(stack[offset:], errorPtr)
+		}
 	}
-	return res, nil
+	return c, stackBuf, nil
 }
 
 // argWords returns the words of an aggregate argument in order. The first two
