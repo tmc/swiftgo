@@ -1,21 +1,26 @@
-// Package swiftgo is the root of a Go implementation of a narrow, measured
-// subset of the Swift ABI on macOS arm64. It declares no API of its own.
+// Package swiftgo is the root of a pure-Go Swift ABI interop runtime library
+// for macOS arm64 (the Swift counterpart to github.com/tmc/apple/objc). It
+// declares no API of its own.
 //
-// Calls run from Go to exported Swift symbols through purego and hand-written
-// Go assembly. No compiled Swift shim is permitted on the call path.
+// Calls run from Go to exported Swift symbols with CGO_ENABLED=0 through
+// purego and hand-written Go assembly. No compiled Swift shim is required on
+// the call path.
 //
-// The stack lives in the subdirectories:
+// The runtime packages live in subdirectories:
 //
-//	swiftcall       register, stack, self, indirect-result, and error-register calls
-//	swiftruntime    metadata, value witnesses, conformances, and owned values
-//	swiftinterface  .swiftinterface parsing and refusal classification
-//	swiftmangle     symbol mangling and demangling
-//	swiftgen        generation plus Swift differential tests
-//	swiftui         the separately gated direct-call SwiftUI product
+//	swiftcall         register, stack, self, indirect-result, async, and error calls
+//	swiftruntime      type metadata, value witnesses, conformances, and owned values
+//	swiftclosure      Go callbacks passed across the Swift closure ABI
+//	swiftobjc         Objective-C bridging and @objc protocol objects
+//	swiftarray        Swift.Array allocation, inspection, copy, take, and release
+//	swiftstring       Swift.String UTF-8 construction, extraction, and release
+//	swifthashed       Swift.Dictionary and Swift.Set construction and release
+//	swiftkeypath      Swift key path inspection and invocation
+//	swiftmainloop     macOS main-thread / main-actor dispatch helpers
+//	swiftdispatch     direct, dispatch-thunk, and protocol-witness invocation
+//	swiftopaque       opaque (some Protocol) return value handling
+//	swiftexistential  existential container construction and unboxing
 //
-// Command swiftgo drives them; see cmd/swiftgo.
-//
-// TestRelease, in this directory, is the release gate. It asserts what the rest
-// of the suite cannot assert about itself: that the named clause tests still
-// exist, that the runtime matrix validates, and that no binary is staged.
+// Bindings generation, .swiftinterface parsing, and symbol mangling live in
+// github.com/tmc/swiftgen.
 package swiftgo
