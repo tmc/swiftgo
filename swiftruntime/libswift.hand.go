@@ -86,10 +86,12 @@ type library struct {
 	lib                           uintptr
 	dlsym                         uintptr
 	conformsToProtocol            uintptr
+	conformsToProtocol2           uintptr
 	getTypeName                   uintptr
 	getMangledTypeName            uintptr
 	getTypeByMangledNameInContext uintptr
 	getObjCClassMetadata          uintptr
+	optionalMetadataAccessor      uintptr
 	demangle                      uintptr
 	free                          uintptr
 	swiftRetain                   uintptr
@@ -125,10 +127,12 @@ func (l *library) bind() error {
 	}
 	reg(&l.dlsym, dl.RTLD_DEFAULT, "dlsym", false)
 	reg(&l.conformsToProtocol, l.lib, "swift_conformsToProtocol", false)
+	reg(&l.conformsToProtocol2, l.lib, "swift_conformsToProtocol2", true)
 	reg(&l.getTypeName, l.lib, "swift_getTypeName", false)
 	reg(&l.getTypeByMangledNameInContext, l.lib, "swift_getTypeByMangledNameInContext", false)
 	reg(&l.getMangledTypeName, l.lib, "swift_getMangledTypeName", true)
 	reg(&l.getObjCClassMetadata, l.lib, "swift_getObjCClassMetadata", true)
+	reg(&l.optionalMetadataAccessor, l.lib, "$sSqMa", true)
 	reg(&l.demangle, l.lib, "swift_demangle", true)
 	reg(&l.free, dl.RTLD_DEFAULT, "free", false)
 	reg(&l.swiftRetain, l.lib, "swift_retain", true)

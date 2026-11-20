@@ -46,6 +46,11 @@ type Protocol struct {
 // well-formed yet belong to an image this process has not loaded.
 var ErrNotFound = errors.New("not found in loaded images")
 
+// ErrNoConformance reports that a type does not conform to a protocol in the
+// images currently loaded, including conditional conformances whose generic
+// constraints are not satisfied.
+var ErrNoConformance = errors.New("does not conform to protocol")
+
 func openLibrary(path string) (*Runtime, error) {
 	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
@@ -226,6 +231,60 @@ func (rt *Runtime) Symbol(symbol string) (uintptr, error) {
 		return 0, err
 	}
 	return uintptr(unsafe.Pointer(ptr)), nil
+}
+
+// InstantiateGeneric invokes a Swift nominal type metadata accessor symbol
+// (ending in "Ma") with a complete MetadataRequest and returns the instantiated
+// [Type].
+//
+// args carries generic type metadata pointers followed by any required
+// protocol witness tables in the accessor's ABI order. Per the Swift ABI, up
+// to three generic arguments are passed directly in registers; four or more
+// are passed indirectly via a pinned pointer to a contiguous argument buffer.
+// Zero arguments are accepted for non-generic resilient type accessors.
+func (rt *Runtime) InstantiateGeneric(accessor uintptr, args ...uintptr) (Type, error) {
+	if rt == nil {
+		return Type{}, errors.New("nil runtime")
+	}
+	if accessor == 0 {
+		return Type{}, errors.New("nil metadata accessor")
+	}
+	for i, arg := range args {
+		if arg == 0 {
+			return Type{}, fmt.Errorf("instantiate generic: nil argument at index %d", i)
+		}
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return Type{}, errors.New("runtime is closed")
+	}
+
+	var r1, r2 uintptr
+	var err error
+	if len(args) <= 3 {
+		var callArgs [7]uintptr
+		// callArgs[0] = 0 (MetadataRequest::Complete, blocking).
+		copy(callArgs[1:], args)
+		r1, r2, _, _, err = swiftcall.Call(accessor, 0, &callArgs, 1+len(args))
+	} else {
+		var pinner runtime.Pinner
+		pinner.Pin(&args[0])
+		defer pinner.Unpin()
+		callArgs := [7]uintptr{0, uintptr(unsafe.Pointer(&args[0]))}
+		r1, r2, _, _, err = swiftcall.Call(accessor, 0, &callArgs, 2)
+		runtime.KeepAlive(args)
+	}
+	if err != nil {
+		return Type{}, fmt.Errorf("instantiate generic accessor %#x: %w", accessor, err)
+	}
+	if r1 == 0 {
+		return Type{}, fmt.Errorf("instantiate generic accessor %#x: %w", accessor, ErrNotFound)
+	}
+	if r2 != 0 {
+		return Type{}, fmt.Errorf("instantiate generic accessor %#x: incomplete metadata state %#x", accessor, r2)
+	}
+	return Type{rt: rt, ptr: toBytePtr(r1)}, nil
 }
 
 // OpaqueType returns the metadata of an opaque result type described by
@@ -430,24 +489,61 @@ func (p Protocol) String() string {
 // one exists. The address identifies the conformance; the table's contents are
 // ABI-private.
 //
-// The answer covers the images loaded right now. A conformance declared by an
-// unloaded framework is absent until [Runtime.Load] maps it.
+// The answer covers the images loaded right now, including conditional
+// conformances instantiated on demand by the Swift runtime. A conformance
+// declared by an unloaded framework is absent until [Runtime.Load] maps it.
 func (t Type) Conformance(p Protocol) (uintptr, bool) {
-	if !t.Valid() || !p.Valid() {
+	witness, err := t.lookupWitnessTable(p)
+	if err != nil || witness == 0 {
 		return 0, false
+	}
+	return witness, true
+}
+
+// WitnessTable returns the protocol witness table proving t conforms to p,
+// instantiating conditional conformance tables on demand through the Swift
+// runtime.
+//
+// It returns an error wrapping [ErrNoConformance] when t does not conform to p
+// in the currently loaded images (including when a conditional conformance's
+// constraints are unsatisfied), and a descriptive error for invalid inputs or
+// a closed runtime.
+func (t Type) WitnessTable(p Protocol) (uintptr, error) {
+	witness, err := t.lookupWitnessTable(p)
+	if err != nil {
+		return 0, err
+	}
+	if witness == 0 {
+		return 0, fmt.Errorf("%s to %s: %w", t.Name(), p.Symbol(), ErrNoConformance)
+	}
+	return witness, nil
+}
+
+func (t Type) lookupWitnessTable(p Protocol) (uintptr, error) {
+	if !t.Valid() {
+		return 0, errors.New("invalid type")
+	}
+	if !p.Valid() {
+		return 0, errors.New("invalid protocol")
 	}
 	t.rt.mu.Lock()
 	defer t.rt.mu.Unlock()
-	if t.rt.api.conformsToProtocol == 0 {
-		return 0, false
+	if t.rt.api.lib == 0 {
+		return 0, errors.New("runtime is closed")
 	}
-	witness := func() *byte {
-		args := [7]uintptr{uintptr(unsafe.Pointer(t.ptr)), uintptr(unsafe.Pointer(p.ptr))}
-		r1, _, _, _, _ := swiftcall.Call(t.rt.api.conformsToProtocol, 0, &args, 2)
-
-		return toBytePtr(r1)
-	}()
-	return uintptr(unsafe.Pointer(witness)), witness != nil
+	fn := t.rt.api.conformsToProtocol2
+	if fn == 0 {
+		fn = t.rt.api.conformsToProtocol
+	}
+	if fn == 0 {
+		return 0, errors.New("libswiftCore does not export swift_conformsToProtocol")
+	}
+	args := [7]uintptr{uintptr(unsafe.Pointer(t.ptr)), uintptr(unsafe.Pointer(p.ptr))}
+	r1, _, _, _, err := swiftcall.Call(fn, 0, &args, 2)
+	if err != nil {
+		return 0, fmt.Errorf("conformance lookup: %w", err)
+	}
+	return r1, nil
 }
 
 // Conforms reports whether t conforms to p.
@@ -665,6 +761,9 @@ func (t Type) SinglePayloadTag(p unsafe.Pointer, emptyCases uint32) (uint32, err
 	if vwt.GetEnumTagSinglePayload == 0 {
 		return 0, errors.New("no GetEnumTagSinglePayload")
 	}
+	if p == nil {
+		return 0, errors.New("nil enum value pointer")
+	}
 	args := [7]uintptr{uintptr(p), uintptr(emptyCases), uintptr(unsafe.Pointer(t.ptr))}
 	r1, _, _, _, err := swiftcall.Call(vwt.GetEnumTagSinglePayload, 0, &args, 3)
 	if err != nil {
@@ -686,6 +785,9 @@ func (t Type) StoreSinglePayloadTag(p unsafe.Pointer, whichCase, emptyCases uint
 	}
 	if vwt.StoreEnumTagSinglePayload == 0 {
 		return errors.New("no StoreEnumTagSinglePayload")
+	}
+	if p == nil {
+		return errors.New("nil enum value pointer")
 	}
 	args := [7]uintptr{uintptr(p), uintptr(whichCase), uintptr(emptyCases), uintptr(unsafe.Pointer(t.ptr))}
 	_, _, _, _, err := swiftcall.Call(vwt.StoreEnumTagSinglePayload, 0, &args, 4)
@@ -710,74 +812,6 @@ func (t Type) Take(dst, src unsafe.Pointer) error {
 	args := [7]uintptr{uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr))}
 	swiftcall.Call(vwt.InitializeWithTake, 0, &args, 3)
 	return nil
-}
-
-// enumVWT is the tail an enum's value witness table carries past [VWT],
-// present only when the flags set hasEnumWitnesses. From
-// EnumValueWitnessTable in include/swift/ABI/ValueWitnessTable.h.
-type enumVWT struct {
-	VWT
-	GetEnumTag                 uintptr
-	DestructiveProjectEnumData uintptr
-	DestructiveInjectEnumTag   uintptr
-}
-
-func (t Type) enumVWT() (enumVWT, error) {
-	vwt, ok := t.VWT()
-	if !ok {
-		return enumVWT{}, errors.New("no VWT")
-	}
-	if vwt.Flags&hasEnumWitnesses == 0 {
-		return enumVWT{}, fmt.Errorf("%s has no enum witnesses", t)
-	}
-	vwtPtrPtr := (*unsafe.Pointer)(unsafe.Add(unsafe.Pointer(t.ptr), -int(unsafe.Sizeof(uintptr(0)))))
-	return *(*enumVWT)(*vwtPtrPtr), nil
-}
-
-// EnumTag runs the enum's getEnumTag witness over the initialized value at p.
-// Cases are numbered payload cases first, in declaration order, then the
-// cases with no payload, in declaration order; an enum case's WC symbol holds
-// its number, and [EnumCaseTag] reads it.
-//
-// The caller owns the buffer and must pin it as [Type.Copy] requires.
-func (t Type) EnumTag(p unsafe.Pointer) (uint32, error) {
-	vwt, err := t.enumVWT()
-	if err != nil {
-		return 0, err
-	}
-	args := [7]uintptr{uintptr(p), uintptr(unsafe.Pointer(t.ptr))}
-	r1, _, _, _, err := swiftcall.Call(vwt.GetEnumTag, 0, &args, 2)
-	if err != nil {
-		return 0, err
-	}
-	return uint32(r1), nil
-}
-
-// InjectEnumTag runs the enum's destructiveInjectEnumTag witness, turning the
-// storage at p into the case numbered tag, as [Type.EnumTag] numbers them. A
-// payload case's payload must already be initialized at offset zero of p; the
-// witness writes only the tag.
-//
-// The caller owns the buffer and must pin it as [Type.Copy] requires.
-func (t Type) InjectEnumTag(p unsafe.Pointer, tag uint32) error {
-	vwt, err := t.enumVWT()
-	if err != nil {
-		return err
-	}
-	args := [7]uintptr{uintptr(p), uintptr(tag), uintptr(unsafe.Pointer(t.ptr))}
-	_, _, _, _, err = swiftcall.Call(vwt.DestructiveInjectEnumTag, 0, &args, 3)
-	return err
-}
-
-// EnumCaseTag answers the case number held at addr, the resolved address of
-// an enum case's WC symbol: the tag [Type.InjectEnumTag] takes for that case.
-// A generic enum's case symbols are shared by every specialization, so one
-// symbol answers for them all.
-func EnumCaseTag(addr uintptr) (uint32, error) {
-	if addr == 0 {
-		return 0, errors.New("enum case symbol is not resolved")
-	}
-	return *(*uint32)(unsafe.Pointer(toBytePtr(addr))), nil
 }
 
 func toBytePtr(p uintptr) *byte {

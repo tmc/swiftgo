@@ -5,6 +5,7 @@ package swiftruntime
 import (
 	"errors"
 	"fmt"
+	"runtime"
 )
 
 // NewOptionalSome constructs Optional.some by copying payload. The caller
@@ -20,13 +21,17 @@ func (rt *Runtime) NewOptionalSomeTake(payload *ManagedValue) (*ManagedValue, er
 }
 
 func (rt *Runtime) newOptionalSome(payload *ManagedValue, take bool) (*ManagedValue, error) {
+	if rt == nil {
+		return nil, errors.New("nil runtime")
+	}
 	if payload == nil || payload.ptr == nil || !payload.initialized {
 		return nil, errors.New("uninitialized payload")
 	}
 	if payload.typ.rt != rt {
 		return nil, errors.New("payload belongs to another runtime")
 	}
-	optional, err := rt.optionalType(payload.typ)
+	elem := payload.typ
+	optional, err := rt.optionalType(elem)
 	if err != nil {
 		return nil, err
 	}
@@ -35,10 +40,11 @@ func (rt *Runtime) newOptionalSome(payload *ManagedValue, take bool) (*ManagedVa
 		return nil, fmt.Errorf("allocate optional: %w", err)
 	}
 	if take {
-		err = payload.typ.Take(value.ptr, payload.ptr)
+		err = elem.Take(value.ptr, payload.ptr)
 	} else {
-		err = payload.typ.Copy(value.ptr, payload.ptr)
+		err = elem.Copy(value.ptr, payload.ptr)
 	}
+	runtime.KeepAlive(payload)
 	if err != nil {
 		value.Discard()
 		return nil, fmt.Errorf("initialize optional payload: %w", err)
@@ -46,17 +52,21 @@ func (rt *Runtime) newOptionalSome(payload *ManagedValue, take bool) (*ManagedVa
 	if take {
 		payload.Discard()
 	}
-	if err := payload.typ.StoreSinglePayloadTag(value.ptr, 0, 1); err != nil {
-		_ = payload.typ.Destroy(value.ptr)
+	if err := elem.StoreSinglePayloadTag(value.ptr, 0, 1); err != nil {
+		_ = elem.Destroy(value.ptr)
 		value.Discard()
 		return nil, fmt.Errorf("store optional some tag: %w", err)
 	}
+	runtime.KeepAlive(value)
 	value.SetInitialized()
 	return value, nil
 }
 
 // NewOptionalNone constructs Optional.none for payload type.
 func (rt *Runtime) NewOptionalNone(payload Type) (*ManagedValue, error) {
+	if rt == nil {
+		return nil, errors.New("nil runtime")
+	}
 	if !payload.Valid() {
 		return nil, errors.New("invalid payload type")
 	}
@@ -75,23 +85,138 @@ func (rt *Runtime) NewOptionalNone(payload Type) (*ManagedValue, error) {
 		value.Discard()
 		return nil, fmt.Errorf("store optional none tag: %w", err)
 	}
+	runtime.KeepAlive(value)
 	value.SetInitialized()
 	return value, nil
 }
 
-// OptionalType returns the Optional<payload> type for payload.
-func (rt *Runtime) OptionalType(payload Type) (Type, error) {
-	return rt.optionalType(payload)
+// OptionalType returns the Optional<elem> type for elem, instantiated via
+// libswiftCore's Optional metadata accessor ($sSqMa).
+func (rt *Runtime) OptionalType(elem Type) (Type, error) {
+	if rt == nil {
+		return Type{}, errors.New("nil runtime")
+	}
+	if !elem.Valid() {
+		return Type{}, errors.New("invalid element type")
+	}
+	if elem.rt != rt {
+		return Type{}, errors.New("element type belongs to another runtime")
+	}
+	return rt.optionalType(elem)
 }
 
-func (rt *Runtime) optionalType(payload Type) (Type, error) {
-	mangled := payload.MangledName()
+func (rt *Runtime) optionalType(elem Type) (Type, error) {
+	rt.mu.Lock()
+	if rt.api.lib == 0 {
+		rt.mu.Unlock()
+		return Type{}, errors.New("runtime is closed")
+	}
+	accessor := rt.api.optionalMetadataAccessor
+	rt.mu.Unlock()
+	if accessor != 0 {
+		optional, err := rt.InstantiateGeneric(accessor, elem.Pointer())
+		if err != nil {
+			return Type{}, fmt.Errorf("optional metadata for %s: %w", elem.Name(), err)
+		}
+		return optional, nil
+	}
+	mangled := elem.MangledName()
 	if mangled == "" {
-		return Type{}, errors.New("payload has no mangled name")
+		return Type{}, errors.New("element has no mangled name and runtime does not export $sSqMa")
 	}
 	optional, err := rt.TypeByMangledName(mangled + "Sg")
 	if err != nil {
 		return Type{}, fmt.Errorf("optional metadata for %s: %w", mangled, err)
 	}
 	return optional, nil
+}
+
+// OptionalIsSome reports whether mv holds Optional.some for element type elem,
+// using elem's getEnumTagSinglePayload value witness. mv must hold an
+// initialized Optional<elem> value.
+func (mv *ManagedValue) OptionalIsSome(elem Type) (bool, error) {
+	if err := mv.checkOptional(elem); err != nil {
+		return false, err
+	}
+	tag, err := elem.SinglePayloadTag(mv.ptr, 1)
+	runtime.KeepAlive(mv)
+	if err != nil {
+		return false, fmt.Errorf("optional tag for %s: %w", elem.Name(), err)
+	}
+	return tag == 0, nil
+}
+
+// OptionalCopy copies the payload out of mv if it holds Optional.some for elem.
+// When mv holds Optional.none it returns (nil, false, nil). mv remains
+// initialized and owned by the caller in both cases.
+func (mv *ManagedValue) OptionalCopy(elem Type) (*ManagedValue, bool, error) {
+	some, err := mv.OptionalIsSome(elem)
+	if err != nil || !some {
+		return nil, false, err
+	}
+	out, err := NewManagedValue(elem)
+	if err != nil {
+		return nil, false, fmt.Errorf("allocate optional payload %s: %w", elem.Name(), err)
+	}
+	if err := out.InitializeCopy(mv.ptr); err != nil {
+		out.Discard()
+		return nil, false, fmt.Errorf("copy optional payload %s: %w", elem.Name(), err)
+	}
+	runtime.KeepAlive(mv)
+	return out, true, nil
+}
+
+// OptionalTake consumes mv and returns its payload when it holds Optional.some
+// for elem. On a nil error mv is consumed (empty and safe to pass to Destroy):
+// if ok is true the caller owns the returned payload; if ok is false mv held
+// Optional.none and has been destroyed. On a non-nil error mv is left intact.
+func (mv *ManagedValue) OptionalTake(elem Type) (*ManagedValue, bool, error) {
+	some, err := mv.OptionalIsSome(elem)
+	if err != nil {
+		return nil, false, err
+	}
+	if !some {
+		if err := mv.Destroy(); err != nil {
+			return nil, false, fmt.Errorf("destroy optional none %s: %w", elem.Name(), err)
+		}
+		return nil, false, nil
+	}
+	out, err := NewManagedValue(elem)
+	if err != nil {
+		return nil, false, fmt.Errorf("allocate optional payload %s: %w", elem.Name(), err)
+	}
+	if err := elem.Take(out.ptr, mv.ptr); err != nil {
+		out.Discard()
+		return nil, false, fmt.Errorf("take optional payload %s: %w", elem.Name(), err)
+	}
+	runtime.KeepAlive(mv)
+	out.SetInitialized()
+	mv.Discard()
+	return out, true, nil
+}
+
+func (mv *ManagedValue) checkOptional(elem Type) error {
+	if mv == nil || mv.ptr == nil {
+		return errors.New("managed value is closed")
+	}
+	if mv.projected.Valid() {
+		return errors.New("managed value enum data is currently projected")
+	}
+	if !mv.initialized {
+		return errors.New("managed value is uninitialized")
+	}
+	if !elem.Valid() {
+		return errors.New("invalid element type")
+	}
+	if elem.rt != mv.typ.rt {
+		return errors.New("element type belongs to another runtime")
+	}
+	wantOpt, err := elem.rt.optionalType(elem)
+	if err != nil {
+		return err
+	}
+	if mv.typ.Pointer() != wantOpt.Pointer() {
+		return fmt.Errorf("managed value has type %s, want %s", mv.typ.Name(), wantOpt.Name())
+	}
+	return nil
 }

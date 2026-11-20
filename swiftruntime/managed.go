@@ -39,6 +39,13 @@ type ManagedValue struct {
 	// destroying one would hand the witness a null class reference to
 	// release. Callers say when Swift has written to it.
 	initialized bool
+
+	// projected holds the original enum type while mv's payload has been
+	// destructively projected in place via [ManagedValue.ProjectEnumData].
+	// While projected is valid, typ is the payload type so [ManagedValue.Destroy]
+	// destroys the live payload rather than calling the enum's destroy witness
+	// over stripped tag bits, and [ManagedValue.InjectEnumTag] restores typ.
+	projected Type
 }
 
 // NewManagedValue allocates a stride-sized buffer for a Swift value of type t,
@@ -161,6 +168,7 @@ func (mv *ManagedValue) Destroy() error {
 		err = mv.typ.Destroy(mv.ptr)
 		mv.initialized = false
 	}
+	mv.projected = Type{}
 	// No test asserts that the witness runs first, and none can. Pin state
 	// is not observable: runtime.Pinner exposes only Pin and Unpin, and
 	// runtime.isPinned is not linkname-pullable -- a //go:linkname to it
@@ -197,6 +205,7 @@ func (mv *ManagedValue) Discard() {
 		return
 	}
 	mv.initialized = false
+	mv.projected = Type{}
 	mv.pinner.Unpin()
 	mv.ptr = nil
 	mv.buf = nil

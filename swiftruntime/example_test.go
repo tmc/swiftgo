@@ -1,6 +1,7 @@
 package swiftruntime_test
 
 import (
+	"errors"
 	"fmt"
 	"log"
 
@@ -146,4 +147,77 @@ func ExampleRuntime_Demangle() {
 	fmt.Println(name)
 	// Output:
 	// Swift.String.count.getter : Swift.Int
+}
+
+func ExampleRuntime_OptionalType() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	boolType, err := rt.TypeByMangledName("Sb")
+	if err != nil {
+		log.Fatal(err)
+	}
+	optBool, err := rt.OptionalType(boolType)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(optBool.Name(), optBool.Layout().Size)
+	// Output:
+	// Swift.Optional<Swift.Bool> 1
+}
+
+func ExampleRuntime_InstantiateGeneric() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	arrayAccessor, err := rt.Symbol("$sSaMa")
+	if err != nil {
+		log.Fatal(err)
+	}
+	intType, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	arrayInt, err := rt.InstantiateGeneric(arrayAccessor, intType.Pointer())
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(arrayInt)
+	// Output:
+	// Swift.Array<Swift.Int> (struct)
+}
+
+func ExampleType_WitnessTable() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	hashable, err := rt.ProtocolBySymbol("$sSHMp")
+	if err != nil {
+		log.Fatal(err)
+	}
+	intType, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	wt, err := intType.WitnessTable(hashable)
+	if err != nil {
+		log.Fatal(err)
+	}
+	tupleType, err := rt.TypeByMangledName("SS_Sit")
+	if err != nil {
+		log.Fatal(err)
+	}
+	_, absentErr := tupleType.WitnessTable(hashable)
+	fmt.Println(wt != 0, errors.Is(absentErr, swiftruntime.ErrNoConformance))
+	// Output:
+	// true true
 }

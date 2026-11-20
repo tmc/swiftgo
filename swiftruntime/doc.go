@@ -1,21 +1,44 @@
-// Package swiftruntime queries the Swift runtime for type metadata,
-// protocol conformances, and demangled names.
+// Package swiftruntime queries the Swift runtime for type metadata, value
+// witness tables, protocol conformances, generic instantiations, and demangled
+// names.
 //
-// It is a small, standalone experiment in the shape of [clanglayout]: a
-// zero-dependency binding to a vendor library, with the mirror layer kept apart from
-// the logic. A Runtime is a loaded libswiftCore. From one, callers resolve a
-// [Type] from a mangled name or an Objective-C class, resolve a [Protocol]
-// from its descriptor symbol, and ask whether the type conforms.
+// A [Runtime] is a loaded libswiftCore. From one, callers resolve a [Type]
+// from a mangled name, metadata symbol, Objective-C class, opaque descriptor,
+// or generic metadata accessor ([Runtime.InstantiateGeneric],
+// [Runtime.OptionalType]); resolve a [Protocol] from its descriptor symbol;
+// and look up protocol witness tables ([Type.WitnessTable],
+// [Type.Conformance], [Type.Conforms]), including conditional conformances
+// instantiated on demand by the Swift runtime.
 //
 //	rt, err := swiftruntime.Open()
 //	t, err := rt.TypeByMangledName("Si")            // Swift.Int
 //	p, err := rt.ProtocolBySymbol("$sSHMp")         // Swift.Hashable
-//	ok := t.Conforms(p)
+//	wt, err := t.WitnessTable(p)
 //
-// Conformance is answered by swift_conformsToProtocol, which consults the
-// conformance records of every image loaded into this process. A conformance
-// declared by a framework that is not loaded is reported as absent; call
-// [Runtime.Load] first to make it visible.
+// Value Witness Table (VWT) operations drive value layout ([Type.Layout],
+// [Type.FieldOffsets]), copying, moving, destruction, and enum/Optional tag
+// inspection and construction without assuming Go struct layouts:
+//
+//   - Single-payload enums and Optional<T>: [Runtime.OptionalType] (via
+//     $sSqMa), [Runtime.NewOptionalSome], [Runtime.NewOptionalSomeTake],
+//     [Runtime.NewOptionalNone], [Type.SinglePayloadTag],
+//     [Type.StoreSinglePayloadTag], and [ManagedValue.OptionalIsSome],
+//     [ManagedValue.OptionalCopy], and [ManagedValue.OptionalTake].
+//   - General and multi-payload enums: [Type.HasEnumWitnesses], [Type.EnumTag],
+//     [Type.ProjectEnumData], [Type.InjectEnumTag], [EnumCaseTag],
+//     [NewEnumEmpty], [NewEnumPayload], [NewEnumPayloadTake], and
+//     [ManagedValue.EnumTag], [ManagedValue.ProjectEnumData],
+//     [ManagedValue.InjectEnumTag], [ManagedValue.CopyEnumPayload], and
+//     [ManagedValue.TakeEnumPayload].
+//
+// [ManagedValue] owns a pinned, alignment-honoring buffer and tracks
+// initialization and in-place enum projection state so [ManagedValue.Destroy]
+// always invokes the matching destroy witness before unpinning.
+//
+// Conformance is answered by swift_conformsToProtocol2 (falling back to
+// swift_conformsToProtocol), which consults the conformance records of every
+// image loaded into this process. A conformance declared by an unloaded
+// framework is reported as absent until [Runtime.Load] maps it.
 //
 // Demangling has two independent implementations. [Runtime.Demangle] uses
 // libswiftCore's own demangler and needs no toolchain. [Demangler] uses the
@@ -28,6 +51,4 @@
 //
 // The libswiftCore mirror layer (the function table and metadata kind
 // constants) lives in libswift.hand.go; keep it free of logic.
-//
-// [clanglayout]: github.com/tmc/appledocs/internal/clanglayout
 package swiftruntime
