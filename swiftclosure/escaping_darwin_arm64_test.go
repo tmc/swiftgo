@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -26,29 +27,15 @@ var (
 func escapingProbe(t *testing.T) string {
 	t.Helper()
 	escOnceTest.Do(func() {
-		if _, err := exec.LookPath("swiftc"); err != nil {
-			escBuildErr = err
-			return
-		}
-		dir, err := os.MkdirTemp("", "swiftclosure-escaping")
+		dir, err := fixture.BuildAs("c2aescaping", filepath.Join("testdata", "escaping.swift"))
 		if err != nil {
 			escBuildErr = err
 			return
 		}
-		lib := filepath.Join(dir, "libc2aescaping.dylib")
-		out, err := exec.Command("swiftc",
-			"-language-mode", "5",
-			"-emit-library", "-enable-library-evolution",
-			"-module-name", "c2aescaping",
-			"-o", lib, filepath.Join("testdata", "escaping.swift")).CombinedOutput()
-		if err != nil {
-			escBuildErr = errors.New("swiftc: " + err.Error() + ": " + string(out))
-			return
-		}
-		escLib = lib
+		escLib = filepath.Join(dir, "libc2aescaping.dylib")
 	})
 	if escBuildErr != nil {
-		t.Skipf("escaping probe unavailable: %v", escBuildErr)
+		fixture.SkipOrFail(t, "escaping probe unavailable: %v", escBuildErr)
 	}
 	return escLib
 }

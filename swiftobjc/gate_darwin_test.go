@@ -3,12 +3,15 @@
 package swiftobjc
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
@@ -359,17 +362,40 @@ let box = ObjCBox()
 for x in [%s] { print(box.objcPing(x)) }
 `, strings.Join(lits, ", "))
 
-	dir := t.TempDir()
-	srcPath := filepath.Join(dir, "oracle.swift")
-	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	bin := filepath.Join(dir, "oracle")
-	build := exec.Command("swiftc", "-O", "-o", bin, srcPath,
-		"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture",
-		"-Xlinker", "-rpath", "-Xlinker", fixtureDir)
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("swiftc oracle: %v\n%s", err, out)
+	sum := sha256.New()
+	sum.Write([]byte(src))
+	sum.Write([]byte{0})
+	sum.Write([]byte(fixtureDir))
+	key := hex.EncodeToString(sum.Sum(nil))[:24]
+	bin := filepath.Join(os.TempDir(), "swiftgo-objc-oracle-"+key)
+	if _, err := os.Stat(bin); err != nil {
+		lockPath := bin + ".lock"
+		if lf, lerr := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o644); lerr == nil {
+			_ = syscall.Flock(int(lf.Fd()), syscall.LOCK_EX)
+			defer func() {
+				_ = syscall.Flock(int(lf.Fd()), syscall.LOCK_UN)
+				_ = lf.Close()
+			}()
+		}
+		if _, err := os.Stat(bin); err != nil {
+			dir := t.TempDir()
+			srcPath := filepath.Join(dir, "oracle.swift")
+			if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			tmpBin := filepath.Join(dir, "oracle")
+			build := exec.Command("swiftc", "-O", "-o", tmpBin, srcPath,
+				"-I", fixtureDir, "-L", fixtureDir, "-lswiftfixture",
+				"-Xlinker", "-rpath", "-Xlinker", fixtureDir)
+			if out, err := build.CombinedOutput(); err != nil {
+				t.Fatalf("swiftc oracle: %v\n%s", err, out)
+			}
+			if err := os.Rename(tmpBin, bin); err != nil {
+				if _, statErr := os.Stat(bin); statErr != nil {
+					t.Fatalf("publish oracle: %v", err)
+				}
+			}
+		}
 	}
 	run := exec.Command(bin)
 	run.Env = append(os.Environ(), "DYLD_LIBRARY_PATH="+fixtureDir)

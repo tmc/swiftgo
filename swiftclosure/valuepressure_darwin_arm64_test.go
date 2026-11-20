@@ -3,7 +3,6 @@
 package swiftclosure
 
 import (
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -11,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftstring"
 )
@@ -29,30 +29,15 @@ var (
 func valuePressureProbe(t *testing.T) string {
 	t.Helper()
 	valuePressureOnce.Do(func() {
-		if _, err := exec.LookPath("swiftc"); err != nil {
-			valuePressureErr = err
-			return
-		}
-		dir, err := os.MkdirTemp("", "swiftclosure-valuepressure")
+		dir, err := fixture.BuildAs("c1bpressure", filepath.Join("testdata", "valuepressure.swift"), "-O")
 		if err != nil {
 			valuePressureErr = err
 			return
 		}
-		lib := filepath.Join(dir, "libc1bpressure.dylib")
-		out, err := exec.Command("swiftc", "-O",
-			"-language-mode", "5",
-			"-emit-library", "-enable-library-evolution",
-			"-module-name", "c1bpressure",
-			"-o", lib, filepath.Join("testdata", "valuepressure.swift")).CombinedOutput()
-		if err != nil {
-			valuePressureErr = err
-			t.Logf("swiftc: %s", out)
-			return
-		}
-		valuePressureLib = lib
+		valuePressureLib = filepath.Join(dir, "libc1bpressure.dylib")
 	})
 	if valuePressureErr != nil {
-		t.Skipf("value pressure probe unavailable: %v", valuePressureErr)
+		fixture.SkipOrFail(t, "value pressure probe unavailable: %v", valuePressureErr)
 	}
 	return valuePressureLib
 }

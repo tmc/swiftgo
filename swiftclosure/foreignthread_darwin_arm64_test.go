@@ -5,7 +5,6 @@ package swiftclosure
 import (
 	"debug/macho"
 	"errors"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -28,26 +27,12 @@ var (
 func foreignProbe(t *testing.T) string {
 	t.Helper()
 	fgOnce.Do(func() {
-		if _, err := exec.LookPath("swiftc"); err != nil {
-			fgBuildErr = err
-			return
-		}
-		dir, err := os.MkdirTemp("", "swiftclosure-foreign")
+		dir, err := fixture.BuildAs("c2cforeign", filepath.Join("testdata", "foreignthread.swift"))
 		if err != nil {
 			fgBuildErr = err
 			return
 		}
-		lib := filepath.Join(dir, "libc2cforeign.dylib")
-		out, err := exec.Command("swiftc",
-			"-language-mode", "5",
-			"-emit-library", "-enable-library-evolution",
-			"-module-name", "c2cforeign",
-			"-o", lib, filepath.Join("testdata", "foreignthread.swift")).CombinedOutput()
-		if err != nil {
-			fgBuildErr = errors.New("swiftc: " + err.Error() + ": " + string(out))
-			return
-		}
-		fgLib = lib
+		fgLib = filepath.Join(dir, "libc2cforeign.dylib")
 	})
 	if fgBuildErr != nil {
 		fixture.SkipOrFail(t, "foreign-thread probe unavailable: %v", fgBuildErr)

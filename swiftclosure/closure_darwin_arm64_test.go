@@ -17,28 +17,11 @@ import (
 var probeLib string
 
 func TestMain(m *testing.M) {
-	if _, err := exec.LookPath("swiftc"); err != nil {
-		os.Exit(m.Run())
+	dir, err := fixture.BuildAs("c1aprobe", filepath.Join("testdata", "probe.swift"))
+	if err == nil {
+		probeLib = filepath.Join(dir, "libc1aprobe.dylib")
 	}
-	dir, err := os.MkdirTemp("", "swiftclosure")
-	if err != nil {
-		panic(err)
-	}
-	code := func() int {
-		defer os.RemoveAll(dir)
-		lib := filepath.Join(dir, "libc1aprobe.dylib")
-		cmd := exec.Command("swiftc",
-			"-language-mode", "5",
-			"-emit-library", "-enable-library-evolution",
-			"-module-name", "c1aprobe",
-			"-o", lib, filepath.Join("testdata", "probe.swift"))
-		if out, err := cmd.CombinedOutput(); err != nil {
-			panic(string(out))
-		}
-		probeLib = lib
-		return m.Run()
-	}()
-	os.Exit(code)
+	os.Exit(m.Run())
 }
 
 // sym resolves a probe symbol, byte for byte as nm reports it. The oracle for

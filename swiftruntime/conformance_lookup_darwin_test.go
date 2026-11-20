@@ -289,16 +289,28 @@ func TestConformsToProtocol2CachesNegativeAnswers(t *testing.T) {
 	}
 	firstMiss := time.Since(start)
 
-	mean := func(metadata uintptr) time.Duration {
-		const n = 20000
+	// Warm both cache entries and measure across interleaved rounds taking the
+	// minimum per-call duration so a single OS scheduling preemption under
+	// parallel `go test ./...` load does not skew miss vs hit.
+	batchMean := func(metadata uintptr) time.Duration {
+		const batch = 4000
 		start := time.Now()
-		for range n {
+		for range batch {
 			lookupConformance(t, fn, metadata, proto, 0)
 		}
-		return time.Since(start) / n
+		return time.Since(start) / batch
 	}
-	repeatMiss := mean(missing)
-	repeatHit := mean(present)
+	var repeatMiss, repeatHit time.Duration
+	for round := range 5 {
+		m := batchMean(missing)
+		h := batchMean(present)
+		if round == 0 || m < repeatMiss {
+			repeatMiss = m
+		}
+		if round == 0 || h < repeatHit {
+			repeatHit = h
+		}
+	}
 	t.Logf("first miss %v, repeated miss %v, repeated hit %v", firstMiss, repeatMiss, repeatHit)
 
 	if repeatMiss >= firstMiss {

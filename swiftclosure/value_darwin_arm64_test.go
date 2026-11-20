@@ -16,6 +16,7 @@ import (
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftstring"
 )
@@ -31,29 +32,15 @@ var (
 func valueProbe(t *testing.T) string {
 	t.Helper()
 	valueOnceTest.Do(func() {
-		if _, err := exec.LookPath("swiftc"); err != nil {
-			valueBuildErr = err
-			return
-		}
-		dir, err := os.MkdirTemp("", "swiftclosure-value")
+		dir, err := fixture.BuildAs("c1bvalue", filepath.Join("testdata", "value.swift"))
 		if err != nil {
 			valueBuildErr = err
 			return
 		}
-		lib := filepath.Join(dir, "libc1bvalue.dylib")
-		out, err := exec.Command("swiftc",
-			"-language-mode", "5",
-			"-emit-library", "-enable-library-evolution",
-			"-module-name", "c1bvalue",
-			"-o", lib, filepath.Join("testdata", "value.swift")).CombinedOutput()
-		if err != nil {
-			valueBuildErr = fmt.Errorf("swiftc: %v: %s", err, out)
-			return
-		}
-		valueLib = lib
+		valueLib = filepath.Join(dir, "libc1bvalue.dylib")
 	})
 	if valueBuildErr != nil {
-		t.Skipf("value probe unavailable: %v", valueBuildErr)
+		fixture.SkipOrFail(t, "value probe unavailable: %v", valueBuildErr)
 	}
 	return valueLib
 }

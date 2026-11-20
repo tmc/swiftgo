@@ -3,7 +3,6 @@
 package swiftclosure
 
 import (
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -11,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -29,30 +29,15 @@ var (
 func pressureProbe(t *testing.T) string {
 	t.Helper()
 	pressureOnce.Do(func() {
-		if _, err := exec.LookPath("swiftc"); err != nil {
-			pressureErr = err
-			return
-		}
-		dir, err := os.MkdirTemp("", "swiftclosure-pressure")
+		dir, err := fixture.BuildAs("c1apressure", filepath.Join("testdata", "pressure.swift"), "-O")
 		if err != nil {
 			pressureErr = err
 			return
 		}
-		lib := filepath.Join(dir, "libc1apressure.dylib")
-		out, err := exec.Command("swiftc", "-O",
-			"-language-mode", "5",
-			"-emit-library", "-enable-library-evolution",
-			"-module-name", "c1apressure",
-			"-o", lib, filepath.Join("testdata", "pressure.swift")).CombinedOutput()
-		if err != nil {
-			pressureErr = err
-			t.Logf("swiftc: %s", out)
-			return
-		}
-		pressureLib = lib
+		pressureLib = filepath.Join(dir, "libc1apressure.dylib")
 	})
 	if pressureErr != nil {
-		t.Skipf("pressure probe unavailable: %v", pressureErr)
+		fixture.SkipOrFail(t, "pressure probe unavailable: %v", pressureErr)
 	}
 	return pressureLib
 }

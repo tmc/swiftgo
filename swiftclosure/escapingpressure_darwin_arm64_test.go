@@ -3,7 +3,6 @@
 package swiftclosure
 
 import (
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -11,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftstring"
 )
@@ -28,30 +28,15 @@ var (
 func escapingPressureProbe(t *testing.T) string {
 	t.Helper()
 	escPressureOnce.Do(func() {
-		if _, err := exec.LookPath("swiftc"); err != nil {
-			escPressureErr = err
-			return
-		}
-		dir, err := os.MkdirTemp("", "swiftclosure-escapingpressure")
+		dir, err := fixture.BuildAs("c2apressure", filepath.Join("testdata", "escapingpressure.swift"), "-O")
 		if err != nil {
 			escPressureErr = err
 			return
 		}
-		lib := filepath.Join(dir, "libc2apressure.dylib")
-		out, err := exec.Command("swiftc", "-O",
-			"-language-mode", "5",
-			"-emit-library", "-enable-library-evolution",
-			"-module-name", "c2apressure",
-			"-o", lib, filepath.Join("testdata", "escapingpressure.swift")).CombinedOutput()
-		if err != nil {
-			escPressureErr = err
-			t.Logf("swiftc: %s", out)
-			return
-		}
-		escPressureLib = lib
+		escPressureLib = filepath.Join(dir, "libc2apressure.dylib")
 	})
 	if escPressureErr != nil {
-		t.Skipf("escaping pressure probe unavailable: %v", escPressureErr)
+		fixture.SkipOrFail(t, "escaping pressure probe unavailable: %v", escPressureErr)
 	}
 	return escPressureLib
 }

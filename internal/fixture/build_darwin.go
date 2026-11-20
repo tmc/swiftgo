@@ -88,7 +88,27 @@ type entry struct {
 var (
 	cacheMu sync.Mutex
 	cache   = map[string]*entry{}
+
+	swiftcVersionOnce sync.Once
+	swiftcVersionOut  []byte
+	swiftcVersionErr  error
 )
+
+func swiftcVersion() ([]byte, error) {
+	swiftcVersionOnce.Do(func() {
+		if _, err := exec.LookPath("swiftc"); err != nil {
+			swiftcVersionErr = fmt.Errorf("fixture: swiftc not installed: %w", err)
+			return
+		}
+		out, err := exec.Command("swiftc", "--version").Output()
+		if err != nil {
+			swiftcVersionErr = fmt.Errorf("fixture: swiftc --version: %w", err)
+			return
+		}
+		swiftcVersionOut = out
+	})
+	return swiftcVersionOut, swiftcVersionErr
+}
 
 // Source returns the path to fixture.swift, resolved from this file's own
 // location so that a caller in any package finds it without counting "..".
@@ -101,16 +121,13 @@ func Source() (string, error) {
 }
 
 func build(module, src string, extra []string) (string, error) {
-	if _, err := exec.LookPath("swiftc"); err != nil {
-		return "", fmt.Errorf("fixture: swiftc not installed: %w", err)
+	version, err := swiftcVersion()
+	if err != nil {
+		return "", err
 	}
 	data, err := os.ReadFile(src)
 	if err != nil {
 		return "", fmt.Errorf("fixture: read source: %w", err)
-	}
-	version, err := exec.Command("swiftc", "--version").Output()
-	if err != nil {
-		return "", fmt.Errorf("fixture: swiftc --version: %w", err)
 	}
 
 	// The module name is keyed, not just the bytes. One source under two
