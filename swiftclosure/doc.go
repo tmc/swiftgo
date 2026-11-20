@@ -1,17 +1,17 @@
 // Package swiftclosure lends a Go func to Swift as a native thick closure.
 //
 // A Swift function value is two words: the invocation function pointer and a
-// context pointer. Measured on darwin/arm64 against a resilient build of
+// context pointer. Measured on darwin/arm64 against resilient Swift builds, the
+// two words are passed in consecutive integer registers (function pointer first,
+// context second), and the invocation receives the context in x20, direct
+// arguments in x0..x7 and d0..d7, and any indirect result buffer address in x8:
 //
-//	public func c1aApplyInt(_ f: (Int) -> Int, _ v: Int) -> Int { f(v) &+ 1 }
-//
-// the two words are passed in consecutive integer registers, the function
-// pointer first, and the invocation reads the context from x20:
-//
-//	mov x8, x0    // x0 is the function pointer
+//	mov x8, x0    // x0 is the function pointer (or sret buffer when returning indirectly)
 //	mov x20, x1   // x1 is the context, and the context register is x20
 //	mov x0, x2    // the closure's own first argument
 //	blr x8
+//
+// # Nonescaping closures
 //
 // A nonescaping closure -- [IntFunc] and [Loan] -- is lent with an integer
 // token as its context: a nonescaping callee neither retains nor releases the
@@ -19,41 +19,73 @@
 // never a Go pointer. A token is never reused: [Loan.Return] drops the lent
 // func and everything it captured, but keeps the shape's zero value, so an
 // invocation of a returned loan can still be answered with it however long
-// afterwards it arrives. The cost is a small registry entry per loan the
-// process ever makes, never reclaimed; see the C2a record in docs/specs.
+// afterwards it arrives.
 //
-// An escaping closure -- [Escaping] -- is the other case, and it is lent with
-// a reference-counted heap object, because the callee retains the context
-// past the call. The object holds the closure's token, which names a registry
-// slot and that slot's generation, so a revoked context is never confused
-// with the closure that reused its slot. See the C2a record in docs/specs.
+// # Escaping closures and context lifetime
 //
-// The context object's metadata is this package's own: a copy of the metadata
-// libswiftCore gives a Box<Int>, with the destroy function in its header
-// replaced. Copying an escaping closure retains that object and dropping one
-// releases it, and when the last release frees it the Swift runtime calls
-// this package's destroy function -- so [Escaping.Destroyed] and
-// [EscapingContextsLive] report the context's lifetime rather than guess at
-// it. There is no copy hook to replace: a copy is a retain and nothing else.
+// An escaping closure -- [Escaping] -- is lent with a reference-counted Swift
+// heap object because the callee retains the context past the installing call.
+// The object holds a generation-stamped token naming a registry slot and its
+// generation, so a revoked context is never confused with a later closure that
+// reused its slot.
 //
-// [Escaping.Close] revokes the closure and gives up this package's reference.
-// It succeeds with a context the callee still holds; it does not block and
-// does not fail, because nothing here can make a callee drop a closure it
-// stored. An invocation in that window is revoked, not a use after free, and
-// the context is not freed until the callee lets go. See the C2b record in
-// docs/specs.
+// The context object's metadata is a copy of libswiftCore's Box<Int> metadata
+// with the destroy function in its header replaced by a Go hook. Copying an
+// escaping closure retains that object, dropping one releases it, and when the
+// last release frees it the Swift runtime invokes this package's destroy hook
+// -- so [Escaping.Destroyed], [EscapingDestroyed], and [EscapingContextsLive]
+// report exact context lifetime rather than guessing.
 //
-// Generated bindings take an escaping closure parameter as a callback value
-// the caller creates on a handle: swiftgen emits a Callback type per Swift
-// function type, its constructor calls [LendEscapingIntFunc] or
-// [LendEscapingIntArgFunc], and closing the handle revokes every callback it
-// issued. See the C2c record in docs/specs.
+// [Escaping.Close] revokes the closure, immediately drops the lent Go func from
+// the registry so captured Go values can be garbage-collected, and releases
+// this package's reference to the context. Close never blocks on a callee that
+// still holds a copy: invocations in that window are safely revoked, report
+// [ErrRevoked], and answer the shape's zero value until the callee drops its
+// last reference.
 //
-// A callback is delivered on whatever thread Swift invokes it on, including
-// one this program did not create: measured, not assumed, by
-// TestEscapingDeliversOnAForeignThread, which compares the pthread identity
-// the installing frame read with the one the lent func read from inside its
-// own body. The destroy hook runs on a foreign thread too, when that is the
-// thread that drops the last reference. Nothing has to be registered with the
-// Go runtime for either.
+// Regular Swift functions borrow an escaping closure parameter (@guaranteed),
+// so passing [Escaping.Context] directly is balanced. Swift initializers such
+// as Binding.init(get:set:) take @owned closure parameters and consume one
+// reference; call [Escaping.RetainContext] for those entry points.
+//
+// # Escaping value and indirect-result closures
+//
+// Escaping value-returning and value-taking closures share a single
+// register-capturing trampoline (x0..x7, d0..d7, x8, x20) with explicit
+// ownership and fallback contracts:
+//
+//   - Direct String shapes: [LendEscapingStringFunc],
+//     [LendEscapingStringArgFunc], [LendEscapingStringArgFuncWithOwnership],
+//     and [LendEscapingStringMapFunc].
+//   - Indirect String shapes (matching generic Swift parameters such as
+//     SwiftUI.Binding<String> getters and setters):
+//     [LendEscapingIndirectStringFunc] (() -> @out String via x8) and
+//     [LendEscapingIndirectStringArgFunc] ((@in_guaranteed/@in String) -> Void
+//     via x0).
+//   - General VWT-backed indirect value shapes for resilient or generic types:
+//     [LendEscapingValueResultFunc] (() -> @out T via x8),
+//     [LendEscapingValueArgFunc] ((@in_guaranteed/@in T) -> Void via x0), and
+//     [LendEscapingValueFunc] ((@in_guaranteed/@in T) -> @out U via x0/x8).
+//   - Low-level register-frame escape hatch: [LendEscapingFrameFunc].
+//
+// Value-taking constructors accept an [Ownership] argument ([Borrow] or
+// [Consume]). Under [Borrow], Swift owns the argument and releases it after the
+// callback returns. Under [Consume], Swift transfers ownership into the
+// closure, and this package releases or destroys the argument exactly once on
+// every path -- normal return, error, panic, and revocation.
+//
+// Indirect-result constructors require a valid owned fallback value for every
+// non-trivial result type so Swift never runs a destroy witness over
+// uninitialized stack memory after a panic, error, or revocation.
+//
+// # Containment and foreign threads
+//
+// Go panics never unwind through Swift frames: every escaping entrypoint
+// recovers panics, records them on [Escaping.Err], releases any consumed input,
+// and writes the shape's zero result. After the first failure, subsequent
+// invocations answer zero without re-running the lent func.
+//
+// Callbacks and context destroy hooks run safely on whatever thread Swift uses,
+// including foreign pthreads the Go runtime did not create, with no manual
+// thread registration required.
 package swiftclosure

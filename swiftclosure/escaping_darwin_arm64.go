@@ -21,8 +21,8 @@ import (
 // finds one.
 var ErrRevoked = fmt.Errorf("escaping closure revoked: %w", swiftcall.ErrClosed)
 
-// An Escaping holds shared state for a Go func lent to Swift as one of the
-// measured escaping closure types.
+// An Escaping holds shared state for a Go func lent to Swift as an escaping
+// closure.
 //
 // It is the case [Loan] refuses. An escaping callee retains the context past
 // the call it was given the closure in, so the context cannot be an integer
@@ -32,79 +32,88 @@ var ErrRevoked = fmt.Errorf("escaping closure revoked: %w", swiftcall.ErrClosed)
 // box holds is the closure's token, which names a registry slot and the
 // generation of that slot.
 //
-// The zero value is not usable; call [LendEscapingIntFunc]. An Escaping
-// belongs to the handle whose binding lends it, and [Escaping.Close] revokes
-// it. Invoking a revoked closure is neither a crash nor silence: the closure
-// answers zero, [EscapingRevoked] counts it, and [Escaping.Err] reports
-// [ErrRevoked].
+// The zero value is not usable; call one of the LendEscaping constructors. An
+// Escaping belongs to the handle whose binding lends it, and [Escaping.Close]
+// revokes it. Invoking a revoked closure is neither a crash nor silence: the
+// closure answers the shape's zero value (and destroys any consumed input),
+// [EscapingRevoked] counts it, and [Escaping.Err] reports [ErrRevoked].
 //
 // Close and the context's lifetime are two different events, and this package
-// reports both. Close ends the closure; the context lives until the last
-// reference to it -- this package's and every one the callee made -- is gone.
-// [Escaping.Destroyed] reports the second, and reports it because the Swift
-// runtime told this package so: see [Escaping.Context].
+// reports both. Close ends the closure and releases the lent Go func for
+// garbage collection; the context lives until the last reference to it -- this
+// package's and every one the callee made -- is gone. [Escaping.Destroyed]
+// reports the second, and reports it because the Swift runtime told this
+// package so: see [Escaping.Context].
 type Escaping struct {
 	token uintptr // slot index in the high word, generation in the low word
 	box   uintptr // the context object, retained by this Escaping until Close
-	// tramp is the invocation function for this closure's Swift type. The
-	// two shapes differ only in how the closure's own arguments arrive, so
-	// each has its own trampoline and they share everything else.
+	// tramp is the invocation function for this closure's Swift type.
 	tramp uintptr
 
-	mu          sync.Mutex
-	err         error
-	stringFn    func() string
-	stringArgFn func(string)
-	closed      bool
-	destroyed   bool
+	// zero and consume are shape-only fallback hooks retained until
+	// destroyContext frees the context object, so a revoked invocation even
+	// many generations after slot reuse still writes a valid zero result and
+	// releases any consumed input. They must not capture the user's lent func.
+	zero    func(*Frame)
+	consume func(*Frame)
+
+	mu        sync.Mutex
+	err       error
+	closed    bool
+	destroyed bool
 }
 
 // EscapingString is an escaping () -> String callback. It shares the
-// registry and context lifetime of Escaping while using the measured direct
+// registry and context lifetime of [Escaping] while using the measured direct
 // x0/x1 String result path.
 type EscapingString struct{ *Escaping }
 
-func (e *EscapingString) Function() uintptr { return e.Escaping.tramp }
-func (e *EscapingString) Context() uintptr  { return e.Escaping.Context() }
-func (e *EscapingString) Close()            { e.Escaping.Close() }
-func (e *EscapingString) Err() error        { return e.Escaping.Err() }
-func (e *EscapingString) Destroyed() bool   { return e.Escaping.Destroyed() }
+func (e *EscapingString) Function() uintptr      { return e.Escaping.tramp }
+func (e *EscapingString) Context() uintptr       { return e.Escaping.Context() }
+func (e *EscapingString) RetainContext() uintptr { return e.Escaping.RetainContext() }
+func (e *EscapingString) Close()                 { e.Escaping.Close() }
+func (e *EscapingString) Err() error             { return e.Escaping.Err() }
+func (e *EscapingString) Destroyed() bool        { return e.Escaping.Destroyed() }
 
-// LendEscapingStringFunc lends fn to Swift as an escaping () -> String.
+// LendEscapingStringFunc lends fn to Swift as a direct escaping () -> String
+// (owned result in x0/x1, context in x20).
 func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
 	if fn == nil {
 		return nil, fmt.Errorf("nil String callback")
 	}
-	e, err := lendEscapingFunc(func(int) int { return 0 }, false)
+	e, err := lendEscapingFrame(
+		func(f *Frame) error {
+			out, err := swiftstring.FromUTF8(fn())
+			if err != nil {
+				return fmt.Errorf("build Swift String result: %w", err)
+			}
+			f.X[0] = uintptr(out.CountAndFlags)
+			f.X[1] = out.Object
+			return nil
+		},
+		writeEmptyDirectString,
+		nil,
+	)
 	if err != nil {
 		return nil, err
 	}
-	e.stringFn = fn
-	e.tramp = escapingStringTrampolineAddr
 	return &EscapingString{Escaping: e}, nil
 }
 
-// EscapingStringArg is an escaping (String) -> Void callback.
+// EscapingStringArg is a direct escaping (String) -> Void callback.
 type EscapingStringArg struct{ *Escaping }
 
-func (e *EscapingStringArg) Function() uintptr { return e.Escaping.tramp }
-func (e *EscapingStringArg) Context() uintptr  { return e.Escaping.Context() }
-func (e *EscapingStringArg) Close()            { e.Escaping.Close() }
-func (e *EscapingStringArg) Err() error        { return e.Escaping.Err() }
-func (e *EscapingStringArg) Destroyed() bool   { return e.Escaping.Destroyed() }
+func (e *EscapingStringArg) Function() uintptr      { return e.Escaping.tramp }
+func (e *EscapingStringArg) Context() uintptr       { return e.Escaping.Context() }
+func (e *EscapingStringArg) RetainContext() uintptr { return e.Escaping.RetainContext() }
+func (e *EscapingStringArg) Close()                 { e.Escaping.Close() }
+func (e *EscapingStringArg) Err() error             { return e.Escaping.Err() }
+func (e *EscapingStringArg) Destroyed() bool        { return e.Escaping.Destroyed() }
 
-// LendEscapingStringArgFunc lends fn to Swift as an escaping (String) -> Void.
+// LendEscapingStringArgFunc lends fn to Swift as a direct escaping
+// (@guaranteed String) -> Void (borrowed argument in x0/x1, context in x20).
 func LendEscapingStringArgFunc(fn func(string)) (*EscapingStringArg, error) {
-	if fn == nil {
-		return nil, fmt.Errorf("nil String callback")
-	}
-	e, err := lendEscapingFunc(func(int) int { return 0 }, false)
-	if err != nil {
-		return nil, err
-	}
-	e.stringArgFn = fn
-	e.tramp = escapingStringArgTrampolineAddr
-	return &EscapingStringArg{Escaping: e}, nil
+	return LendEscapingStringArgFuncWithOwnership(Borrow, fn)
 }
 
 // An escSlot is one registry slot. Slots are reused, so the generation is
@@ -113,16 +122,12 @@ func LendEscapingStringArgFunc(fn func(string)) (*EscapingStringArg, error) {
 // the slot's is revoked, however much of the token matches.
 type escSlot struct {
 	gen uint32
-	// fn is the lent func in the one shape the registry stores. A () -> Int
-	// closure is stored as a func(int) int that ignores its argument, so
-	// there is one slot kind and one revocation rule rather than two.
-	fn      func(int) int
+	// fn is the lent func for the scalar () -> Int and (Int) -> Int shapes.
+	fn func(int) int
+	// frameFn is the lent func for all general escaping value and indirect
+	// result shapes.
+	frameFn func(*Frame) error
 	current *Escaping
-	// retired is the Escaping of the generation immediately before the
-	// current one. It is kept so that a revoked invocation has somewhere
-	// to report; older generations are counted by EscapingRevoked but
-	// have no owner left to tell.
-	retired *Escaping
 }
 
 var escapings struct {
@@ -130,11 +135,11 @@ var escapings struct {
 	slots []*escSlot
 	free  []uint32
 	// ctx names the Escaping that owns each live context object, keyed by
-	// the token in that object. It is what the destroy hook looks in, and
-	// it is the one place that outlives Close: the slot is reissued at
-	// Close, the context is not gone until Swift says so. An entry is
-	// removed by the destroy hook, so this map is the size of the number
-	// of live contexts and not of the number ever lent.
+	// the token in that object. It is what the destroy hook and revoked
+	// dispatch look in, and it is the one place that outlives Close: the slot
+	// is reissued at Close, while the context is not gone until Swift says so.
+	// An entry is removed by the destroy hook, so this map is the size of the
+	// number of live contexts and not of the number ever lent.
 	ctx map[uintptr]*Escaping
 }
 
@@ -167,7 +172,7 @@ func LendEscapingIntArgFunc(fn func(int) int) (*Escaping, error) {
 	return lendEscapingFunc(fn, true)
 }
 
-// lendEscapingFunc is the body both lends share. takesArg picks the
+// lendEscapingFunc is the body both scalar lends share. takesArg picks the
 // trampoline: the two Swift function types differ in nothing else.
 func lendEscapingFunc(fn func(int) int, takesArg bool) (*Escaping, error) {
 	if err := initEscaping(); err != nil {
@@ -177,6 +182,19 @@ func lendEscapingFunc(fn func(int) int, takesArg bool) (*Escaping, error) {
 	if takesArg {
 		tramp = escapingArgTrampolineAddr
 	}
+	return registerEscaping(tramp, fn, nil, nil, nil)
+}
+
+// lendEscapingFrame registers a general value-shaped or indirect-result
+// escaping closure on the shared register-capturing trampoline.
+func lendEscapingFrame(call func(*Frame) error, zero, consume func(*Frame)) (*Escaping, error) {
+	if err := initEscaping(); err != nil {
+		return nil, err
+	}
+	return registerEscaping(escapingValueTrampolineAddr, nil, call, zero, consume)
+}
+
+func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) error, zero, consume func(*Frame)) (*Escaping, error) {
 	box, err := allocContext()
 	if err != nil {
 		return nil, err
@@ -193,8 +211,15 @@ func lendEscapingFunc(fn func(int) int, takesArg bool) (*Escaping, error) {
 	}
 	s := escapings.slots[idx]
 	s.gen++
-	e := &Escaping{token: uintptr(idx)<<32 | uintptr(s.gen), box: box, tramp: tramp}
-	s.fn = fn
+	e := &Escaping{
+		token:   uintptr(idx)<<32 | uintptr(s.gen),
+		box:     box,
+		tramp:   tramp,
+		zero:    zero,
+		consume: consume,
+	}
+	s.fn = intFn
+	s.frameFn = frameFn
 	s.current = e
 	if escapings.ctx == nil {
 		escapings.ctx = make(map[uintptr]*Escaping)
@@ -233,6 +258,25 @@ func (e *Escaping) Context() uintptr {
 	return e.box
 }
 
+// RetainContext retains the context object once (+1) and returns its address,
+// for Swift entry points whose closure parameter is @owned (such as Swift
+// initializers like Binding.init(get:set:), which consume the passed closure
+// reference rather than borrowing it).
+//
+// It returns 0 if the closure has already been closed or its context destroyed.
+// The caller must pass the returned reference to a Swift callee that consumes
+// it (or release it if the call is skipped); this Escaping still retains its
+// own reference until [Escaping.Close].
+func (e *Escaping) RetainContext() uintptr {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.closed || e.destroyed {
+		return 0
+	}
+	swiftcall.Invoke(swiftRetainAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(e.box)})
+	return e.box
+}
+
 // Close revokes the closure and releases this package's reference to the
 // context object. Swift may still hold one, in which case the context
 // outlives the call; invoking it then is revoked, not a use after free.
@@ -245,6 +289,8 @@ func (e *Escaping) Context() uintptr {
 // [EscapingContextsLive] -- so a program that must not exit with a context
 // outstanding can see that it would.
 //
+// Close drops the lent Go func from the registry immediately so objects it
+// captured can be garbage-collected even while Swift still retains the context.
 // Close is idempotent, and releases at most once however many times it is
 // called.
 func (e *Escaping) Close() {
@@ -261,7 +307,7 @@ func (e *Escaping) Close() {
 	s := escapings.slots[idx]
 	if s.current == e {
 		s.fn = nil
-		s.retired = e
+		s.frameFn = nil
 		s.current = nil
 		escapings.free = append(escapings.free, idx)
 	}
@@ -270,8 +316,8 @@ func (e *Escaping) Close() {
 	swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(e.box)})
 }
 
-// Err reports the first failure this closure contained: a panic in the lent
-// func, or [ErrRevoked] from an invocation after Close.
+// Err reports the first failure this closure contained: a panic or returned
+// error in the lent func, or [ErrRevoked] from an invocation after Close.
 func (e *Escaping) Err() error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -314,6 +360,10 @@ func destroyContext(obj uintptr) uintptr {
 	escapings.Lock()
 	e := escapings.ctx[token]
 	delete(escapings.ctx, token)
+	if e != nil {
+		e.zero = nil
+		e.consume = nil
+	}
 	escapings.Unlock()
 	if e != nil {
 		e.mu.Lock()
@@ -349,110 +399,25 @@ func dispatchEscaping(box uintptr, arg int64) int64 {
 	idx, gen := uint32(token>>32), uint32(token)
 
 	escapings.Lock()
-	var s *escSlot
-	if int(idx) < len(escapings.slots) {
-		s = escapings.slots[idx]
-	}
 	var fn func(int) int
-	var owner, retired *Escaping
-	if s != nil {
-		retired = s.retired
+	var owner, ctxOwner *Escaping
+	if int(idx) < len(escapings.slots) {
+		s := escapings.slots[idx]
 		if s.gen == gen {
 			fn, owner = s.fn, s.current
 		}
 	}
+	ctxOwner = escapings.ctx[token]
 	escapings.Unlock()
 
 	if fn == nil {
 		escapingRevoked.Add(1)
-		if retired != nil && retired.token == token {
-			retired.fail(ErrRevoked)
+		if ctxOwner != nil {
+			ctxOwner.fail(ErrRevoked)
 		}
 		return 0
 	}
 	return int64(runEscaping(owner, fn, int(arg)))
-}
-
-func invokeEscapingString(box, frame uintptr) { dispatchEscapingString(box, frame) }
-
-func dispatchEscapingString(box, frame uintptr) {
-	token := *(*uintptr)(unsafe.Add(nil, box+boxPayload))
-	idx, gen := uint32(token>>32), uint32(token)
-	escapings.Lock()
-	var owner, retired *Escaping
-	if int(idx) < len(escapings.slots) {
-		s := escapings.slots[idx]
-		retired = s.retired
-		if s.gen == gen {
-			owner = s.current
-		}
-	}
-	escapings.Unlock()
-	if owner == nil || owner.stringFn == nil {
-		escapingRevoked.Add(1)
-		if retired != nil && retired.token == token {
-			retired.fail(ErrRevoked)
-		}
-		writeEmptyString(frame)
-		return
-	}
-	value := ""
-	func() {
-		defer func() {
-			if v := recover(); v != nil {
-				owner.fail(fmt.Errorf("panic in an escaping closure: %v", v))
-			}
-		}()
-		value = owner.stringFn()
-	}()
-	out, err := swiftstring.FromUTF8(value)
-	if err != nil {
-		owner.fail(err)
-		out, _ = swiftstring.FromUTF8("")
-	}
-	*(*swiftstring.String)(unsafe.Add(nil, frame)) = out
-}
-
-func invokeEscapingStringArg(box, frame uintptr) { dispatchEscapingStringArg(box, frame) }
-
-func dispatchEscapingStringArg(box, frame uintptr) {
-	token := *(*uintptr)(unsafe.Add(nil, box+boxPayload))
-	idx, gen := uint32(token>>32), uint32(token)
-	escapings.Lock()
-	var owner, retired *Escaping
-	if int(idx) < len(escapings.slots) {
-		s := escapings.slots[idx]
-		retired = s.retired
-		if s.gen == gen {
-			owner = s.current
-		}
-	}
-	escapings.Unlock()
-	if owner == nil || owner.stringArgFn == nil {
-		escapingRevoked.Add(1)
-		if retired != nil && retired.token == token {
-			retired.fail(ErrRevoked)
-		}
-		return
-	}
-	func() {
-		defer func() {
-			if v := recover(); v != nil {
-				owner.fail(fmt.Errorf("panic in an escaping closure: %v", v))
-			}
-		}()
-		value, err := (*swiftstring.String)(unsafe.Add(nil, frame)).GoString()
-		if err != nil {
-			owner.fail(err)
-			return
-		}
-		owner.stringArgFn(value)
-	}()
-}
-
-func writeEmptyString(frame uintptr) {
-	out, _ := swiftstring.FromUTF8("")
-	*(*swiftstring.String)(unsafe.Add(nil, frame)) = out
 }
 
 // runEscaping invokes the lent func, containing a panic for the reason
@@ -464,11 +429,7 @@ func runEscaping(e *Escaping, fn func(int) int, arg int) (result int) {
 	}
 	defer func() {
 		if v := recover(); v != nil {
-			if err, ok := v.(error); ok {
-				e.fail(fmt.Errorf("panic in an escaping closure: %w", err))
-			} else {
-				e.fail(fmt.Errorf("panic in an escaping closure: %v", v))
-			}
+			e.fail(wrapEscapingPanic(v))
 			result = 0
 		}
 	}()
@@ -483,24 +444,20 @@ func escapingTrampoline()
 // escaping (Int) -> Int closure. See the assembly.
 func escapingArgTrampoline()
 
-func escapingStringTrampoline()
-func escapingStringArgTrampoline()
-
 var (
-	escapingOnce                    sync.Once
-	escapingInitErr                 error
-	escapingCallback                uintptr
-	escapingTrampolineAddr          uintptr
-	escapingArgCallback             uintptr
-	escapingArgTrampolineAddr       uintptr
-	escapingStringCallback          uintptr
-	escapingStringTrampolineAddr    uintptr
-	escapingStringArgCallback       uintptr
-	escapingStringArgTrampolineAddr uintptr
+	escapingOnce                sync.Once
+	escapingInitErr             error
+	escapingCallback            uintptr
+	escapingTrampolineAddr      uintptr
+	escapingArgCallback         uintptr
+	escapingArgTrampolineAddr   uintptr
+	escapingValueCallback       uintptr
+	escapingValueTrampolineAddr uintptr
 
 	swiftAllocBoxAddr      uintptr
 	swiftAllocObjectAddr   uintptr
 	swiftDeallocObjectAddr uintptr
+	swiftRetainAddr        uintptr
 	swiftReleaseAddr       uintptr
 	swiftIntMetadata       uintptr
 
@@ -544,6 +501,7 @@ func initEscaping() error {
 			{"swift_allocBox", &swiftAllocBoxAddr},
 			{"swift_allocObject", &swiftAllocObjectAddr},
 			{"swift_deallocObject", &swiftDeallocObjectAddr},
+			{"swift_retain", &swiftRetainAddr},
 			{"swift_release", &swiftReleaseAddr},
 			{"$sSiN", &swiftIntMetadata},
 		} {
@@ -560,12 +518,9 @@ func initEscaping() error {
 		escapingArgCallback = purego.NewCallback(invokeEscapingArg)
 		argFn := escapingArgTrampoline
 		escapingArgTrampolineAddr = **(**uintptr)(unsafe.Pointer(&argFn))
-		escapingStringCallback = purego.NewCallback(invokeEscapingString)
-		stringFn := escapingStringTrampoline
-		escapingStringTrampolineAddr = **(**uintptr)(unsafe.Pointer(&stringFn))
-		escapingStringArgCallback = purego.NewCallback(invokeEscapingStringArg)
-		stringArgFn := escapingStringArgTrampoline
-		escapingStringArgTrampolineAddr = **(**uintptr)(unsafe.Pointer(&stringArgFn))
+		escapingValueCallback = purego.NewCallback(invokeEscapingValue)
+		valFn := escapingValueTrampoline
+		escapingValueTrampolineAddr = **(**uintptr)(unsafe.Pointer(&valFn))
 
 		// One real Box<Int>, allocated and released, is where both the
 		// payload offset and the metadata come from. Neither is assumed.
@@ -641,7 +596,7 @@ func EscapingLive() int {
 	defer escapings.Unlock()
 	n := 0
 	for _, s := range escapings.slots {
-		if s.fn != nil {
+		if s.current != nil {
 			n++
 		}
 	}
