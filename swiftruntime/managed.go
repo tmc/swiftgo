@@ -307,21 +307,3 @@ func (rt *Runtime) ErrorRelease(errObj uintptr) {
 	args := [7]uintptr{errObj}
 	swiftcall.Call(rt.api.swiftErrorRelease, 0, &args, 1)
 }
-
-// SwiftError wraps a non-zero x21 error pointer from Swift.
-type SwiftError struct {
-	Ptr uintptr
-}
-
-func (e *SwiftError) Error() string {
-	return fmt.Sprintf("swift error at %#x", e.Ptr)
-}
-
-// ExtractError checks the x21 error pointer returned by a swiftcall.Call.
-// If errPtr is non-zero, it wraps it in a *SwiftError.
-func ExtractError(errPtr uintptr) error {
-	if errPtr == 0 {
-		return nil
-	}
-	return &SwiftError{Ptr: errPtr}
-}
