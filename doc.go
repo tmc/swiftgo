@@ -9,8 +9,11 @@
 // Call [Open] to bind a dynamic library handle explicitly (optionally with
 // [WithAutoClose] for a GC leak-safety net via [runtime.AddCleanup]),
 // [Library.Bind] or [Library.Resolve] to look up symbols scoped to that image,
-// and [Library.NewValue] or [Library.Adopt] to tie owned Swift values to the
-// handle's lifetime. [Value] supports safe typed decoding via [Value.As],
+// [Library.ArrayBuilder] or [Library.EnumCaseTag] for cached per-handle
+// array builders and enum case tags, and [Library.NewValue],
+// [Library.NewOptionalValue], [Library.WrapOptionalValue], or [Library.Adopt]
+// to manage owned and optional Swift values (with [ErrInitFailed] for failable
+// initializers). [Value] supports safe typed decoding via [Value.As],
 // [fmt.Stringer] formatting via [Value.String], and Swift protocol constraints
 // via [Equatable], [Comparable], and [Hashable]. Closing a [Library] bumps its
 // generation so subsequent operations on the library, any [BoundPlan], or any

@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
+	"github.com/tmc/swiftgo/swiftarray"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -25,6 +26,9 @@ var (
 	// ErrNotInitialized reports that an uninitialized ManagedValue was passed
 	// to [Library.Adopt].
 	ErrNotInitialized = errors.New("swiftgo: value not initialized")
+
+	// ErrInitFailed reports that a failable Swift initializer (init?) returned nil.
+	ErrInitFailed = errors.New("swiftgo: initializer returned nil")
 )
 
 var (
@@ -106,10 +110,12 @@ type Library struct {
 	// it atomically before entering Swift.
 	gen atomic.Uint64
 
-	mu        sync.RWMutex
-	syms      map[string]uintptr
-	types     map[string]swiftruntime.Type
-	accessors map[string]swiftruntime.Type
+	mu            sync.RWMutex
+	syms          map[string]uintptr
+	types         map[string]swiftruntime.Type
+	accessors     map[string]swiftruntime.Type
+	arrayBuilders map[string]*swiftarray.Builder
+	enumCaseTags  map[string]uint32
 }
 
 // Open loads the Swift dynamic library at path and returns an independent
@@ -145,13 +151,15 @@ func Open(path string, opts ...Option) (*Library, error) {
 		}
 	}
 	l := &Library{
-		path:      path,
-		img:       img,
-		rt:        rt,
-		autoClose: cfg.autoClose,
-		syms:      make(map[string]uintptr),
-		types:     make(map[string]swiftruntime.Type),
-		accessors: make(map[string]swiftruntime.Type),
+		path:          path,
+		img:           img,
+		rt:            rt,
+		autoClose:     cfg.autoClose,
+		syms:          make(map[string]uintptr),
+		types:         make(map[string]swiftruntime.Type),
+		accessors:     make(map[string]swiftruntime.Type),
+		arrayBuilders: make(map[string]*swiftarray.Builder),
+		enumCaseTags:  make(map[string]uint32),
 	}
 	l.gen.Store(nextGeneration.Add(1))
 	return l, nil
@@ -183,6 +191,8 @@ func (l *Library) Close() error {
 	l.syms = nil
 	l.types = nil
 	l.accessors = nil
+	l.arrayBuilders = nil
+	l.enumCaseTags = nil
 	l.mu.Unlock()
 	return nil
 }
