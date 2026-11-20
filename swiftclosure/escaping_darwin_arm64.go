@@ -202,7 +202,7 @@ func lendEscapingFunc(fn func(int) int, takesArg bool) (*Escaping, error) {
 	escapings.ctx[e.token] = e
 	escapings.Unlock()
 
-	*(*uintptr)(unsafe.Pointer(box + boxPayload)) = e.token
+	*(*uintptr)(unsafe.Add(nil, box+boxPayload)) = e.token
 	return e, nil
 }
 
@@ -308,7 +308,7 @@ func EscapingContextsLive() int {
 // notice that a context is gone. It must free the object, because it has
 // replaced the function that would have.
 func destroyContext(obj uintptr) uintptr {
-	token := *(*uintptr)(unsafe.Pointer(obj + boxPayload))
+	token := *(*uintptr)(unsafe.Add(nil, obj+boxPayload))
 	escapingDestroyed.Add(1)
 
 	escapings.Lock()
@@ -345,7 +345,7 @@ func invokeEscaping(box uintptr) int64 { return dispatchEscaping(box, 0) }
 func invokeEscapingArg(box uintptr, arg int64) int64 { return dispatchEscaping(box, arg) }
 
 func dispatchEscaping(box uintptr, arg int64) int64 {
-	token := *(*uintptr)(unsafe.Pointer(box + boxPayload))
+	token := *(*uintptr)(unsafe.Add(nil, box+boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 
 	escapings.Lock()
@@ -376,7 +376,7 @@ func dispatchEscaping(box uintptr, arg int64) int64 {
 func invokeEscapingString(box, frame uintptr) { dispatchEscapingString(box, frame) }
 
 func dispatchEscapingString(box, frame uintptr) {
-	token := *(*uintptr)(unsafe.Pointer(box + boxPayload))
+	token := *(*uintptr)(unsafe.Add(nil, box+boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 	escapings.Lock()
 	var owner, retired *Escaping
@@ -410,13 +410,13 @@ func dispatchEscapingString(box, frame uintptr) {
 		owner.fail(err)
 		out, _ = swiftstring.FromUTF8("")
 	}
-	*(*swiftstring.String)(unsafe.Pointer(frame)) = out
+	*(*swiftstring.String)(unsafe.Add(nil, frame)) = out
 }
 
 func invokeEscapingStringArg(box, frame uintptr) { dispatchEscapingStringArg(box, frame) }
 
 func dispatchEscapingStringArg(box, frame uintptr) {
-	token := *(*uintptr)(unsafe.Pointer(box + boxPayload))
+	token := *(*uintptr)(unsafe.Add(nil, box+boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 	escapings.Lock()
 	var owner, retired *Escaping
@@ -441,7 +441,7 @@ func dispatchEscapingStringArg(box, frame uintptr) {
 				owner.fail(fmt.Errorf("panic in an escaping closure: %v", v))
 			}
 		}()
-		value, err := (*swiftstring.String)(unsafe.Pointer(frame)).GoString()
+		value, err := (*swiftstring.String)(unsafe.Add(nil, frame)).GoString()
 		if err != nil {
 			owner.fail(err)
 			return
@@ -452,7 +452,7 @@ func dispatchEscapingStringArg(box, frame uintptr) {
 
 func writeEmptyString(frame uintptr) {
 	out, _ := swiftstring.FromUTF8("")
-	*(*swiftstring.String)(unsafe.Pointer(frame)) = out
+	*(*swiftstring.String)(unsafe.Add(nil, frame)) = out
 }
 
 // runEscaping invokes the lent func, containing a panic for the reason
@@ -576,7 +576,7 @@ func initEscaping() error {
 		}
 		boxPayload = r.R2 - r.R1
 		contextSize = boxPayload + 8
-		escapingInitErr = cloneBoxMetadata(*(*uintptr)(unsafe.Pointer(r.R1)))
+		escapingInitErr = cloneBoxMetadata(*(*uintptr)(unsafe.Add(nil, r.R1)))
 		swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(r.R1)})
 	})
 	return escapingInitErr
@@ -607,10 +607,10 @@ func cloneBoxMetadata(md uintptr) error {
 		return fmt.Errorf("swiftclosure: malloc answered null")
 	}
 	for i := uintptr(0); i < n; i += 8 {
-		*(*uintptr)(unsafe.Pointer(r.R1 + i)) = *(*uintptr)(unsafe.Pointer(md - metadataWordsBack*8 + i))
+		*(*uintptr)(unsafe.Add(nil, r.R1+i)) = *(*uintptr)(unsafe.Add(nil, md-metadataWordsBack*8+i))
 	}
 	contextMetadata = r.R1 + metadataWordsBack*8
-	*(*uintptr)(unsafe.Pointer(contextMetadata - 16)) = purego.NewCallback(destroyContext)
+	*(*uintptr)(unsafe.Add(nil, contextMetadata-16)) = purego.NewCallback(destroyContext)
 	return nil
 }
 

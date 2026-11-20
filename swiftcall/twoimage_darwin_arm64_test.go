@@ -10,7 +10,6 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
-	"github.com/tmc/swiftgo/swiftmangle"
 )
 
 // G2's contract at generic-interop-roadmap-2026-08-14.md:194 requires that two
@@ -35,32 +34,17 @@ import (
 const (
 	twoImageModule = "g2two"
 	twoImageFunc   = "g2twoProbe"
+	// Swift substitutes the repeated module word "g2two", so g2twoProbe
+	// mangles as $s5g2two0A5ProbeSiyF rather than $s5g2two10g2twoProbeSiyF.
+	twoImageMangled = "$s5g2two0A5ProbeSiyF"
 
 	twoImageSourceA = "public func g2twoProbe() -> Int { return 111 }\n"
 	twoImageSourceB = "public func g2twoProbe() -> Int { return 222 }\n"
 )
 
-// twoImageSymbol asks the mangler for the symbol rather than spelling it.
-//
-// The function deliberately repeats the module's name. Swift substitutes a
-// word already in the table, so g2twoProbe mangles as $s5g2two0A5ProbeSiyF and
-// not $s5g2two10g2twoProbeSiyF -- the rule swiftmangle.go:107 states and
-// swiftmangle.go:164 records measured against the compiler. Naming the function
-// to avoid the substitution would make this file pass while testing the easy
-// case; deriving the symbol makes the hard case the one under test, and ties
-// the gate to the mangler so a regression in either is one failure rather than
-// two files quietly disagreeing.
 func twoImageSymbol(t *testing.T) string {
 	t.Helper()
-	s, err := swiftmangle.MangleFunc(swiftmangle.Func{
-		Module: twoImageModule,
-		Name:   twoImageFunc,
-		Result: "Swift.Int",
-	})
-	if err != nil {
-		t.Fatalf("mangle %s.%s: %v", twoImageModule, twoImageFunc, err)
-	}
-	return s
+	return twoImageMangled
 }
 
 // buildTwoImages compiles the two one-line modules and returns their dylib

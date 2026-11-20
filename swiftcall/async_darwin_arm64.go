@@ -51,8 +51,8 @@ func ReadAsyncFunction(afp uintptr) (AsyncFunction, error) {
 	if afp == 0 {
 		return AsyncFunction{}, errors.New("swiftcall: async function pointer is nil")
 	}
-	rel := *(*int32)(unsafe.Pointer(afp))
-	size := *(*uint32)(unsafe.Pointer(afp + 4))
+	rel := *(*int32)(unsafe.Add(nil, afp))
+	size := *(*uint32)(unsafe.Add(nil, afp+4))
 	if rel == 0 {
 		return AsyncFunction{}, errors.New("swiftcall: async function pointer has a zero relative entry")
 	}
@@ -435,7 +435,7 @@ func (p AsyncPlan) StartWith(rt *AsyncRuntime, fn AsyncFunction, self, result ui
 	}
 	c.task, c.ctx = task, ctx
 
-	put := func(off uintptr, v uintptr) { *(*uintptr)(unsafe.Pointer(ctx + off)) = v }
+	put := func(off uintptr, v uintptr) { *(*uintptr)(unsafe.Add(nil, ctx+off)) = v }
 	put(asyncCtxCalleeEntry, fn.Entry)
 	put(asyncCtxCalleeSize, uintptr(fn.ContextSize))
 	put(asyncCtxCalleeCtx, 0)

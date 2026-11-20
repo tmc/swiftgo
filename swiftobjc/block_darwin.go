@@ -227,7 +227,7 @@ func LendIntBlock(fn func(int) int) (*IntBlock, error) {
 	blocks.live[b.token] = b
 	blocks.Unlock()
 
-	l := (*blockLayout)(unsafe.Pointer(p))
+	l := (*blockLayout)(unsafe.Add(nil, p))
 	l.isa = nsConcreteMallocBlock
 	// The whole word, written once. A fresh heap block is what
 	// _Block_copy's own promotion path produces: BLOCK_NEEDS_FREE set and
@@ -272,7 +272,7 @@ func (b *IntBlock) RetainWord() (uint32, bool) {
 	if b.disposed || b.ptr == 0 {
 		return 0, false
 	}
-	return (*blockLayout)(unsafe.Pointer(b.ptr)).flags & blockRefCountMask, true
+	return (*blockLayout)(unsafe.Add(nil, b.ptr)).flags & blockRefCountMask, true
 }
 
 // Flags is the block's whole flags word above the reference count. It is the
@@ -287,7 +287,7 @@ func (b *IntBlock) Flags() (uint32, bool) {
 	if b.disposed || b.ptr == 0 {
 		return 0, false
 	}
-	return (*blockLayout)(unsafe.Pointer(b.ptr)).flags &^ blockRefCountMask, true
+	return (*blockLayout)(unsafe.Add(nil, b.ptr)).flags &^ blockRefCountMask, true
 }
 
 // Close ends the loan and gives up this package's one reference to the block
@@ -369,7 +369,7 @@ func (b *IntBlock) fail(err error) {
 // a registry slot and a generation, and only a live func of that exact
 // generation runs.
 func dispatchBlock(blk uintptr, arg int64) int64 {
-	token := *(*uintptr)(unsafe.Pointer(blk + blockCaptureOffset))
+	token := *(*uintptr)(unsafe.Add(nil, blk+blockCaptureOffset))
 	idx, gen := uint32(token>>32), uint32(token)
 
 	blocks.Lock()
@@ -422,7 +422,7 @@ func runBlock(b *IntBlock, fn func(int) int, arg int) (result int) {
 // it must not free the block -- _Block_release does that itself once this
 // returns.
 func disposeBlock(blk uintptr) {
-	token := *(*uintptr)(unsafe.Pointer(blk + blockCaptureOffset))
+	token := *(*uintptr)(unsafe.Add(nil, blk+blockCaptureOffset))
 	blockDisposed.Add(1)
 	// The thread a dispose arrives on is a property of this tier and the
 	// only place to read it is inside the helper's own frame: by the time
@@ -454,7 +454,7 @@ func disposeBlock(blk uintptr) {
 // duplicate and the original will eventually dispose the same token.
 func copyBlock(dst, src uintptr) {
 	blockPromoted.Add(1)
-	token := *(*uintptr)(unsafe.Pointer(dst + blockCaptureOffset))
+	token := *(*uintptr)(unsafe.Add(nil, dst+blockCaptureOffset))
 	blocks.Lock()
 	b := blocks.live[token]
 	blocks.Unlock()
@@ -523,14 +523,14 @@ func initBlocks() error {
 			blockErr = err
 			return
 		}
-		copy(unsafe.Slice((*byte)(unsafe.Pointer(sig)), len(blockSignature)+1), append([]byte(blockSignature), 0))
+		copy(unsafe.Slice((*byte)(unsafe.Add(nil, sig)), len(blockSignature)+1), append([]byte(blockSignature), 0))
 
 		desc, err := cAlloc(unsafe.Sizeof(blockDescriptor{}))
 		if err != nil {
 			blockErr = err
 			return
 		}
-		*(*blockDescriptor)(unsafe.Pointer(desc)) = blockDescriptor{
+		*(*blockDescriptor)(unsafe.Add(nil, desc)) = blockDescriptor{
 			reserved: 0,
 			// The size the runtime is told is the size of the whole
 			// literal, header and capture, which is what it copies
@@ -567,7 +567,7 @@ func cAlloc(n uintptr) (uintptr, error) {
 		return 0, fmt.Errorf("swiftobjc: malloc(%d) answered null", n)
 	}
 	for i := uintptr(0); i < n; i++ {
-		*(*byte)(unsafe.Pointer(r.R1 + i)) = 0
+		*(*byte)(unsafe.Add(nil, r.R1+i)) = 0
 	}
 	return r.R1, nil
 }

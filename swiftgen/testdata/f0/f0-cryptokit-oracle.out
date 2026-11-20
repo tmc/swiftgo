@@ -1,8 +1,0 @@
-mac.hex=8cff724878cd9d023165dfd7add7dbe73e79572c3a8af6683a506c92c6a75eed
-mac.byteCount=32
-valid=true
-wrongMessageValid=false
-sha256.hex=56e973f73ff687a63f60bb3c106aa97d77b5acfd85ccab756415e64a6f484aa6
-incrementalEqual=true
-keyRoundTripEqual=true
-keyEqual=true

@@ -65,11 +65,11 @@ func compilerHeapBlock(t *testing.T) *blockLayout {
 	if err != nil {
 		t.Fatalf("dlsym swiftgoHeapBlock: %v", err)
 	}
-	b := *(*uintptr)(unsafe.Pointer(p))
+	b := *(*uintptr)(unsafe.Add(nil, p))
 	if b == 0 {
 		t.Fatal("swiftgoHeapBlock is null")
 	}
-	return (*blockLayout)(unsafe.Pointer(b))
+	return (*blockLayout)(unsafe.Add(nil, b))
 }
 
 func lendBlock(t *testing.T, fn func(int) int) *IntBlock {
@@ -109,7 +109,7 @@ func blockRelease(t *testing.T, p uintptr) {
 // does, so that argument zero is supplied by the call and not by Go.
 func blockInvoke(t *testing.T, p uintptr, arg int64) int64 {
 	t.Helper()
-	l := (*blockLayout)(unsafe.Pointer(p))
+	l := (*blockLayout)(unsafe.Add(nil, p))
 	r, err := swiftcall.Invoke(l.invoke, 0, 0, []swiftcall.Arg{swiftcall.Int(p), swiftcall.Int(uintptr(arg))})
 	if err != nil {
 		t.Fatal(err)
@@ -180,7 +180,7 @@ func TestLentBlockIsTheHeapShape(t *testing.T) {
 	if p == 0 {
 		t.Fatal("Pointer is zero on a freshly lent block")
 	}
-	l := (*blockLayout)(unsafe.Pointer(p))
+	l := (*blockLayout)(unsafe.Add(nil, p))
 
 	isa, err := dl.Dlsym(dl.RTLD_DEFAULT, "_NSConcreteMallocBlock")
 	if err != nil {
@@ -206,7 +206,7 @@ func TestLentBlockIsTheHeapShape(t *testing.T) {
 		t.Errorf("capture = %#x, want the registry token %#x", l.capture, b.token)
 	}
 
-	d := (*blockDescriptor)(unsafe.Pointer(l.descriptor))
+	d := (*blockDescriptor)(unsafe.Add(nil, l.descriptor))
 	if d.reserved != 0 {
 		t.Errorf("descriptor.reserved = %#x, want 0", d.reserved)
 	}
@@ -219,7 +219,7 @@ func TestLentBlockIsTheHeapShape(t *testing.T) {
 	if d.signature == 0 {
 		t.Error("descriptor.signature is null while BLOCK_HAS_SIGNATURE is set")
 	}
-	if got := unsafe.String((*byte)(unsafe.Pointer(d.signature)), len(blockSignature)); got != blockSignature {
+	if got := unsafe.String((*byte)(unsafe.Add(nil, d.signature)), len(blockSignature)); got != blockSignature {
 		t.Errorf("descriptor.signature = %q, want %q", got, blockSignature)
 	}
 }
@@ -266,8 +266,8 @@ func TestTwoLentBlocksAreDistinct(t *testing.T) {
 	two := lendBlock(t, func(x int) int { return x + 2 })
 	defer two.Close()
 
-	lo := (*blockLayout)(unsafe.Pointer(one.Pointer()))
-	lt := (*blockLayout)(unsafe.Pointer(two.Pointer()))
+	lo := (*blockLayout)(unsafe.Add(nil, one.Pointer()))
+	lt := (*blockLayout)(unsafe.Add(nil, two.Pointer()))
 	if lo.invoke != lt.invoke {
 		t.Fatalf("the two blocks have different invoke pointers, %#x and %#x; the capture is not what distinguishes them", lo.invoke, lt.invoke)
 	}
@@ -583,7 +583,7 @@ func TestBlockInvokeArrivesFromAnUnattachedThread(t *testing.T) {
 	defer b.Close()
 
 	p := b.Pointer()
-	invoke := (*blockLayout)(unsafe.Pointer(p)).invoke
+	invoke := (*blockLayout)(unsafe.Add(nil, p)).invoke
 	var thread uintptr
 	r, err := swiftcall.Invoke(create, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(uintptr(unsafe.Pointer(&thread))),

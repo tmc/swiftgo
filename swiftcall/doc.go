@@ -44,12 +44,8 @@
 // entry through this path always crashes" is not a rule to write a test
 // against; what is a rule is that the call is wrong.
 //
-// That shape is refused before it reaches here:
-// [github.com/tmc/swiftgo/swiftinterface.Classify] gives an async or
-// actor-isolated declaration the verdict VerdictAsync or
-// VerdictActorIsolated. Only VerdictDirect and VerdictStub are bound. A
-// caller reaching Call or Invoke directly, without that classification, gets
-// no such refusal.
+// Calling an async or actor-isolated Swift function through this synchronous
+// path is invalid; use [AsyncPlan] for async functions instead.
 //
 // # Async calls
 //

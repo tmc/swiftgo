@@ -8,7 +8,6 @@ import (
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
-	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
@@ -117,49 +116,75 @@ func CallStatic(e Entry, metadata uintptr, args []swiftcall.Arg) (swiftcall.Resu
 	return Call(e, metadata, args)
 }
 
-// A Protocol is one protocol's requirements base descriptor and its printed
-// requirement order, resolved against a loaded image.
+// A Requirement describes one member declared inside a protocol body.
+//
+// Requirements are retained as source metadata (for example, in printed
+// declaration order). They are never used as witness table indices;
+// [Protocol.Slot] derives every slot from the loaded image's symbols.
+type Requirement struct {
+	// Name is the member's base name, or empty for a subscript.
+	Name string
+	// Kind is the member's declaration kind (for example "func", "var",
+	// "subscript", "init", or "associatedtype").
+	Kind string
+}
+
+// A ProtocolSpec describes a protocol's name and declared requirements for
+// [OpenProtocol].
+//
+// If RequirementOrderWhy is non-empty, [OpenProtocol] refuses the protocol
+// with that reason rather than opening a protocol whose requirement set is
+// known to be incomplete (for example, a refining or @_marker protocol).
+type ProtocolSpec struct {
+	Name                string
+	Requirements        []Requirement
+	RequirementOrderWhy string
+}
+
+// A Protocol is one protocol's requirements base descriptor and its retained
+// requirement metadata, resolved against a loaded image.
 type Protocol struct {
 	rt      *swiftruntime.Runtime
 	mangled string
 	base    uintptr
 	desc    swiftruntime.Protocol
-	order   []swiftinterface.ProtocolRequirement
+	order   []Requirement
 }
 
 // OpenProtocol resolves a protocol's requirements base descriptor and its
-// protocol descriptor, and retains the printed requirement order p carries.
+// protocol descriptor, and retains the requirement order spec carries.
 //
 // mangled is the protocol's mangled name without a suffix, such as
 // "$s12swiftfixture9D1xInputs"; the TL and Mp symbols are formed from it.
 //
-// A protocol whose printed requirement order swiftinterface could not recover
-// is refused by name. That is a refusal and not a fallback on purpose: a
-// witness table is positional, and a missing entry does not make a call fail,
-// it makes it call something else.
-func OpenProtocol(rt *swiftruntime.Runtime, mangled string, p swiftinterface.Protocol) (*Protocol, error) {
+// A protocol whose RequirementOrderWhy is non-empty is refused by name. That
+// is a refusal and not a fallback on purpose: a witness table is positional,
+// and a missing entry does not make a call fail, it makes it call something
+// else.
+func OpenProtocol(rt *swiftruntime.Runtime, mangled string, spec ProtocolSpec) (*Protocol, error) {
 	if rt == nil {
 		return nil, errors.New("swiftdispatch: nil runtime")
 	}
-	if p.RequirementOrderWhy != "" {
-		return nil, fmt.Errorf("swiftdispatch: protocol %s: %s", p.Name, p.RequirementOrderWhy)
+	if spec.RequirementOrderWhy != "" {
+		return nil, fmt.Errorf("swiftdispatch: protocol %s: %s", spec.Name, spec.RequirementOrderWhy)
 	}
 	base, err := rt.Symbol(mangled + "TL")
 	if err != nil {
-		return nil, fmt.Errorf("swiftdispatch: protocol %s: requirements base descriptor %sTL: %w", p.Name, mangled, err)
+		return nil, fmt.Errorf("swiftdispatch: protocol %s: requirements base descriptor %sTL: %w", spec.Name, mangled, err)
 	}
 	desc, err := rt.ProtocolBySymbol(mangled + "Mp")
 	if err != nil {
-		return nil, fmt.Errorf("swiftdispatch: protocol %s: descriptor %sMp: %w", p.Name, mangled, err)
+		return nil, fmt.Errorf("swiftdispatch: protocol %s: descriptor %sMp: %w", spec.Name, mangled, err)
 	}
-	return &Protocol{rt: rt, mangled: mangled, base: base, desc: desc, order: p.Requirements}, nil
+	order := append([]Requirement(nil), spec.Requirements...)
+	return &Protocol{rt: rt, mangled: mangled, base: base, desc: desc, order: order}, nil
 }
 
-// Requirements is the protocol's printed requirement order, retained.
+// Requirements is the protocol's declared requirement order, retained.
 //
 // It is not an index. Nothing in this package derives a slot from a position
 // in this slice; [Protocol.Slot] reads the symbols.
-func (p *Protocol) Requirements() []swiftinterface.ProtocolRequirement { return p.order }
+func (p *Protocol) Requirements() []Requirement { return p.order }
 
 // Slot is the requirement's index in a witness table for this protocol.
 //

@@ -9,8 +9,7 @@
 //
 // The element types are the ones the engine has measured: [Int], [Double] and
 // [String]. A key or element must be Int or String, because Double is not the
-// engine's measured Hashable key. [NewURLResourceKeySet] separately builds
-// Foundation resource-key sets from their raw String names.
+// engine's measured Hashable key.
 //
 // Construction is darwin/arm64 only. Everything here reports an error on other
 // platforms rather than returning a word Swift did not make.
@@ -69,12 +68,11 @@ func (e ElemType) words() int {
 // Dictionary key or a Set element.
 func (e ElemType) hashable() bool { return e == Int || e == String }
 
-// A Value is one owned Swift Dictionary, Set, or measured optional Set: the single word Swift passes
+// A Value is one owned Swift Dictionary or Set: the single word Swift passes
 // in a register, together with the metadata that knows how to release it.
 //
 // The zero Value is not usable. A Value returned by [NewDictionary] or
 // [NewSet] is at +1 and the caller must [Value.Close] it exactly once.
-// [NewOptionalURLResourceKeySet] has the same ownership contract, including none.
 type Value struct {
 	word uintptr
 	typ  releaser

@@ -11,16 +11,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 
-	"github.com/ebitengine/purego"
 	"github.com/tmc/swiftgo/internal/corecoverage"
 	"github.com/tmc/swiftgo/internal/dl"
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
-	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
@@ -252,20 +249,10 @@ func TestExtractionBalance(t *testing.T) {
 	// its own reasons while the loop runs, and that ambient growth is large
 	// enough to swamp a small leak and to fail a clean run. Neither does a
 	// single window, because that ambient growth arrives in chunks larger
-	// than the n/10 this test used to allow. swiftgen.Balance runs both
+	// than the n/10 this test used to allow. fixturebuild.Balance runs both
 	// loops in eight windows and judges the floor -- the growth the cycles
 	// actually paid for -- and warms the allocator itself.
-	swiftgen.Balance(t, n, read, func(n int) { readLeaking(t, sym, n) })
-}
-
-// blockGrowth reports how many malloc blocks f leaves behind.
-func blockGrowth(t *testing.T, f func()) int {
-	t.Helper()
-	runtime.GC()
-	before := liveBlocks(t)
-	f()
-	runtime.GC()
-	return liveBlocks(t) - before
+	fixturebuild.Balance(t, n, read, func(n int) { readLeaking(t, sym, n) })
 }
 
 // readLeaking returns n Strings from Swift and never releases them. It is the
@@ -284,49 +271,6 @@ func readLeaking(t *testing.T, sym uintptr, n int) {
 			t.Fatalf("GoString: %v", err)
 		}
 	}
-}
-
-// mallocStatistics mirrors malloc_statistics_t from <malloc/malloc.h>. The
-// leading unsigned is followed by three size_t, so the compiler inserts four
-// bytes of padding to align them.
-type mallocStatistics struct {
-	BlocksInUse   uint32
-	_             uint32
-	SizeInUse     uint64
-	MaxSizeInUse  uint64
-	SizeAllocated uint64
-}
-
-var mallocDefaultZone func() uintptr
-var mallocZoneStatistics func(zone uintptr, stats *mallocStatistics)
-
-// liveBlocks reports the number of blocks currently allocated in the default
-// malloc zone.
-//
-// Swift allocates outside the Go heap, so runtime.MemStats cannot see a leaked
-// String. The obvious alternative, the process resident set, cannot either: it
-// moves with Go heap growth, malloc arena expansion and page-fault timing, and
-// runtime.GC does not return pages to the operating system promptly because
-// the scavenger decides that on its own schedule. Measuring it produced a test
-// that failed roughly one run in eight at a 4 MB threshold without any leak.
-//
-// A block count is what the leak actually is. Every String that is not
-// released leaves exactly one live block behind, so a leak of n Strings moves
-// this by n regardless of their size, and releasing them all moves it back to
-// where it started.
-func liveBlocks(t *testing.T) int {
-	t.Helper()
-	if mallocDefaultZone == nil {
-		lib, err := purego.Dlopen("/usr/lib/libSystem.B.dylib", purego.RTLD_NOW|purego.RTLD_GLOBAL)
-		if err != nil {
-			t.Fatalf("dlopen libSystem: %v", err)
-		}
-		purego.RegisterLibFunc(&mallocDefaultZone, lib, "malloc_default_zone")
-		purego.RegisterLibFunc(&mallocZoneStatistics, lib, "malloc_zone_statistics")
-	}
-	var stats mallocStatistics
-	mallocZoneStatistics(mallocDefaultZone(), &stats)
-	return int(stats.BlocksInUse)
 }
 
 // TestLargeStringBalance builds and releases many large Strings and watches
@@ -373,5 +317,5 @@ func TestLargeStringBalance(t *testing.T) {
 	// start-up. The comparison against a deliberately leaking loop is what
 	// makes the result meaningful; see TestExtractionBalance.
 	const n = 50000
-	swiftgen.Balance(t, n, build, buildLeaking)
+	fixturebuild.Balance(t, n, build, buildLeaking)
 }

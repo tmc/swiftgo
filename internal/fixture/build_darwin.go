@@ -27,6 +27,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"syscall"
 )
 
 // Module is the Swift module name the fixture is compiled under. Every mangled
@@ -131,6 +132,21 @@ func build(module, src string, extra []string) (string, error) {
 	lib := filepath.Join(final, "lib"+module+".dylib")
 	if _, err := os.Stat(lib); err == nil {
 		return final, nil
+	}
+
+	// Serialize cross-process builds of the same fixture key so parallel
+	// `go test ./...` packages wait for one swiftc invocation rather than
+	// spawning a dozen concurrent builds of the same file.
+	lockPath := filepath.Join(os.TempDir(), "swiftgo-fixture-"+key+".lock")
+	if lf, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o644); err == nil {
+		_ = syscall.Flock(int(lf.Fd()), syscall.LOCK_EX)
+		defer func() {
+			_ = syscall.Flock(int(lf.Fd()), syscall.LOCK_UN)
+			_ = lf.Close()
+		}()
+		if _, err := os.Stat(lib); err == nil {
+			return final, nil
+		}
 	}
 
 	// Build into a private directory and move it into place whole. Two test

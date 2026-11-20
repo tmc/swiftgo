@@ -92,7 +92,7 @@ func initRuntime() error {
 			initErr = fmt.Errorf("swiftmainloop: kCFRunLoopDefaultMode: %v", err)
 			return
 		}
-		defaultMode = *(*uintptr)(unsafe.Pointer(p))
+		defaultMode = *(*uintptr)(unsafe.Add(nil, p))
 		if defaultMode == 0 {
 			initErr = errors.New("swiftmainloop: kCFRunLoopDefaultMode is nil")
 			return

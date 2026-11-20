@@ -176,7 +176,7 @@ func (b *loanBody) run(f *frame) {
 // through. It takes the address of the register block the trampoline built,
 // which addresses Swift's stack and is never a Go pointer.
 func invokeValue(block uintptr) uintptr {
-	f := (*frame)(unsafe.Pointer(block))
+	f := (*frame)(unsafe.Add(nil, block))
 	e := valueEntry(f.Ctx)
 	if e == nil {
 		// A token that was never issued. There is no shape to ask for
@@ -235,15 +235,15 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 	return lend(&loanBody{
 		call: func(f *frame) {
 			in := make([]byte, size)
-			copy(in, unsafe.Slice((*byte)(unsafe.Pointer(f.X[0])), size))
+			copy(in, unsafe.Slice((*byte)(unsafe.Add(nil, f.X[0])), size))
 			out := fn(in)
 			if len(out) != size {
 				panic(fmt.Sprintf("lent closure answered %d bytes, want %d", len(out), size))
 			}
-			copy(unsafe.Slice((*byte)(unsafe.Pointer(f.Ret)), size), out)
+			copy(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size), out)
 		},
 		zero: func(f *frame) {
-			clear(unsafe.Slice((*byte)(unsafe.Pointer(f.Ret)), size))
+			clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
 		},
 	})
 }

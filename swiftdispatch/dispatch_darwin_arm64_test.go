@@ -3,68 +3,40 @@
 package swiftdispatch_test
 
 import (
-	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftdispatch"
-	"github.com/tmc/swiftgo/swiftinterface"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
-// The fixture is built once. Both the dylib and the printed interface are
-// needed: the interface is where the protocols' printed requirement order
-// comes from, and the dylib is where every index and every entry point comes
-// from. Nothing below writes down a slot number.
+// The fixture is built once and cached by content. Every slot index and entry
+// point comes from the loaded dylib; nothing below writes down a slot number.
 var (
-	fixtureLib   string
-	fixtureFile  *swiftinterface.File
-	fixtureBuilt bool
+	fixtureLib string
+	fixtureErr error
 )
 
 func TestMain(m *testing.M) {
-	if _, err := exec.LookPath("swiftc"); err != nil {
+	dir, err := fixturebuild.Build()
+	if err != nil {
+		fixtureErr = err
 		os.Exit(m.Run())
 	}
-	dir, err := os.MkdirTemp("", "swiftdispatch-fixture")
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "temp dir: %v\n", err)
-		os.Exit(1)
-	}
-	code := func() int {
-		defer os.RemoveAll(dir)
-		lib := filepath.Join(dir, "libswiftfixture.dylib")
-		iface := filepath.Join(dir, "swiftfixture.swiftinterface")
-		cmd := exec.Command("swiftc", "-language-mode", "5",
-			"-emit-library", "-enable-library-evolution", "-module-name", "swiftfixture",
-			"-emit-module", "-emit-module-path", filepath.Join(dir, "swiftfixture.swiftmodule"),
-			"-emit-module-interface", "-emit-module-interface-path", iface,
-			"-o", lib, filepath.Join("..", "internal", "fixture", "fixture.swift"))
-		if out, err := cmd.CombinedOutput(); err != nil {
-			fmt.Fprintf(os.Stderr, "swiftc: %v\n%s\n", err, out)
-			return 1
-		}
-		parsed, err := swiftinterface.ParseModuleFile(iface, "swiftfixture")
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "parse interface: %v\n", err)
-			return 1
-		}
-		fixtureLib, fixtureFile, fixtureBuilt = lib, parsed, true
-		return m.Run()
-	}()
-	os.Exit(code)
+	fixtureLib = filepath.Join(dir, "libswiftfixture.dylib")
+	os.Exit(m.Run())
 }
 
 func open(t *testing.T) *swiftruntime.Runtime {
 	t.Helper()
-	if !fixtureBuilt {
-		t.Skip("swiftc is not installed")
+	if fixtureErr != nil {
+		fixturebuild.SkipOrFail(t, "fixture build: %v", fixtureErr)
 	}
 	rt, err := swiftruntime.Open()
 	if err != nil {
@@ -83,16 +55,48 @@ func open(t *testing.T) *swiftruntime.Runtime {
 	return rt
 }
 
-// protocolByName returns the parsed protocol the interface printed.
-func protocolByName(t *testing.T, name string) swiftinterface.Protocol {
+var fixtureProtocols = map[string]swiftdispatch.ProtocolSpec{
+	"SwiftwitnessyShapes": {
+		Name: "SwiftwitnessyShapes",
+		Requirements: []swiftdispatch.Requirement{
+			{Kind: "func", Name: "nullary"},
+			{Kind: "func", Name: "twoArgs"},
+			{Kind: "func", Name: "bump"},
+			{Kind: "func", Name: "fallible"},
+			{Kind: "func", Name: "sevenArgs"},
+			{Kind: "func", Name: "eightArgs"},
+			{Kind: "func", Name: "chained"},
+		},
+	},
+	"D1xInputs": {
+		Name: "D1xInputs",
+		Requirements: []swiftdispatch.Requirement{
+			{Kind: "associatedtype", Name: "Element"},
+			{Kind: "func", Name: "exchange"},
+			{Kind: "func", Name: "fromElement"},
+			{Kind: "func", Name: "origin"},
+			{Kind: "func", Name: "fallible"},
+			{Kind: "func", Name: "chained"},
+		},
+	},
+	"T2axRefined": {
+		Name:                "T2axRefined",
+		RequirementOrderWhy: "protocol refines T2axValue; inherited requirements are not printed in this body",
+	},
+	"T2axMarker": {
+		Name:                "T2axMarker",
+		RequirementOrderWhy: "@_marker protocol has no runtime witness table",
+	},
+}
+
+// protocolByName returns the fixture protocol's spec.
+func protocolByName(t *testing.T, name string) swiftdispatch.ProtocolSpec {
 	t.Helper()
-	for _, p := range fixtureFile.Protocols {
-		if p.Name == name {
-			return p
-		}
+	p, ok := fixtureProtocols[name]
+	if !ok {
+		t.Fatalf("protocol %s is not in fixtureProtocols", name)
 	}
-	t.Fatalf("protocol %s is not in the parsed interface", name)
-	return swiftinterface.Protocol{}
+	return p
 }
 
 // callDirect invokes an exported symbol with self in the self register. It is

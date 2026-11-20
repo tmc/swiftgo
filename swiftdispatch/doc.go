@@ -37,10 +37,10 @@
 // descriptor TL is emitted already biased by one entry, so no first-requirement
 // offset is added.
 //
-// The printed requirement order is still retained, by swiftinterface, and this
-// package refuses a protocol whose printed order swiftinterface could not
-// recover. It is retained as a source fact and as the input to that refusal,
-// never as an index.
+// A caller may supply the declared requirement order via [ProtocolSpec], and
+// [OpenProtocol] refuses any spec whose RequirementOrderWhy is non-empty. The
+// order is retained as a source fact and as the input to that refusal, never
+// as an index.
 //
 // # The hidden arguments
 //

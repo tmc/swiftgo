@@ -46,7 +46,7 @@ func TestNothingShippedImportsCaptureStub(t *testing.T) {
 		}
 		if d.IsDir() {
 			switch d.Name() {
-			case ".git", "testdata", "node_modules":
+			case ".git", ".claude", "testdata", "node_modules":
 				return fs.SkipDir
 			}
 			return nil

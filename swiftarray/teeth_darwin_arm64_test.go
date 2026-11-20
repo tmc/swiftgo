@@ -179,7 +179,9 @@ func TestB3cMutationTeeth(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, m := range mutations {
+		m := m
 		t.Run(m.name, func(t *testing.T) {
+			t.Parallel()
 			dir := copyWorkTree(t, root)
 			filter := "^(" + strings.Join(m.gates, "|") + ")$"
 

@@ -23,7 +23,6 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
-	"github.com/tmc/swiftgo/swiftgen"
 	"github.com/tmc/swiftgo/swifthashed"
 	"github.com/tmc/swiftgo/swiftstring"
 )
@@ -386,7 +385,7 @@ func TestOwnershipBalance(t *testing.T) {
 		}
 	}
 
-	swiftgen.Balance(t, 5000, func(n int) {
+	fixturebuild.Balance(t, 5000, func(n int) {
 		for i := 0; i < n; i++ {
 			d, s := build(t)
 			use(countPairs, d.Word())
