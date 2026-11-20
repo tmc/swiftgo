@@ -1,24 +1,21 @@
-// Package swiftstring converts between a Go string and Swift's 16-byte String.
-//
-// A String of at most 15 UTF-8 bytes is stored inline in those 16 bytes, and
-// this package builds and reads that form itself. A longer one, and a String
-// bridged from an NSString, is storage this package does not own the layout
-// of, so it asks the Swift standard library instead: [FromUTF8] calls
-// String._tryFromUTF8 and [String.GoString] calls String.utf8CString. Both are
-// measured on macOS arm64; on any other platform the two forms are refused.
-//
-// The storage is reference counted, so ownership is explicit. A String from
-// [FromUTF8], or one Swift returned at +1, must be released exactly once with
-// [String.Release]. Release on the inline form does nothing, so a caller need
-// not know which form it holds. Text obtained from [String.GoString] is a copy
-// and outlives the release.
 package swiftstring
 
 import (
+	"encoding"
+	"errors"
 	"fmt"
+	"io"
 	"unicode/utf8"
 	"unsafe"
 )
+
+var (
+	_ fmt.Stringer           = String{}
+	_ encoding.TextMarshaler = String{}
+	_ io.WriterTo            = String{}
+)
+
+var errZeroString = errors.New("swiftstring: zero String")
 
 // Discriminator bits in byte 15, the high byte of the object word. Swift spells
 // the small tag as bit 61 of that word and the ASCII bit as the one above it,
@@ -98,8 +95,12 @@ func (s String) Release() error {
 // s must be a String Swift produced or one [FromUTF8] returned. Any other
 // sixteen bytes are not a String: a value whose object word is a fabricated
 // pointer sends the standard library through it, which faults or worse.
-// GoString cannot check this, and does not pretend to.
+// GoString cannot check this, and does not pretend to, except for the zero
+// String which returns an error.
 func (s String) GoString() (string, error) {
+	if s.CountAndFlags == 0 && s.Object == 0 {
+		return "", errZeroString
+	}
 	buf := (*[16]byte)(unsafe.Pointer(&s))
 
 	// A small string is discriminated by one bit, the one both the ASCII and
@@ -125,4 +126,86 @@ func (s String) GoString() (string, error) {
 	// String.utf8CString, which handles the native and the bridged form
 	// alike.
 	return largeGoString(s)
+}
+
+// String returns the UTF-8 text of s, implementing [fmt.Stringer].
+//
+// String delegates to [String.GoString] and returns "" if conversion fails
+// (for example, on the zero String or for a heap-backed String on an
+// unsupported platform). Call [String.GoString] when errors must be observed.
+func (s String) String() string {
+	text, err := s.GoString()
+	if err != nil {
+		return ""
+	}
+	return text
+}
+
+// MarshalText encodes the UTF-8 text of s, implementing
+// [encoding.TextMarshaler].
+//
+// For inline strings (at most 15 UTF-8 bytes), MarshalText copies directly
+// from the 16-byte value without an intermediate Go string. For heap-backed
+// or bridged strings, it extracts the text via [String.GoString].
+func (s String) MarshalText() ([]byte, error) {
+	if s.CountAndFlags == 0 && s.Object == 0 {
+		return nil, errZeroString
+	}
+	buf := (*[16]byte)(unsafe.Pointer(&s))
+	if buf[15]&smallTag == smallTag {
+		count := int(buf[15] & smallCount)
+		out := make([]byte, count)
+		copy(out, buf[:count])
+		return out, nil
+	}
+	text, err := largeGoString(s)
+	if err != nil {
+		return nil, err
+	}
+	return []byte(text), nil
+}
+
+// WriteTo writes the UTF-8 bytes of s to w, implementing [io.WriterTo].
+//
+// For inline strings (at most 15 UTF-8 bytes), WriteTo writes directly from
+// the inline buffer without allocating an intermediate Go string. For
+// heap-backed or bridged strings, it extracts the text via [String.GoString]
+// and writes it to w.
+func (s String) WriteTo(w io.Writer) (int64, error) {
+	if s.CountAndFlags == 0 && s.Object == 0 {
+		return 0, errZeroString
+	}
+	if w == nil {
+		return 0, errors.New("swiftstring: nil writer")
+	}
+	buf := (*[16]byte)(unsafe.Pointer(&s))
+	if buf[15]&smallTag == smallTag {
+		count := int(buf[15] & smallCount)
+		if count == 0 {
+			return 0, nil
+		}
+		n, err := w.Write(buf[:count])
+		if err != nil {
+			return int64(n), err
+		}
+		if n != count {
+			return int64(n), io.ErrShortWrite
+		}
+		return int64(n), nil
+	}
+	text, err := largeGoString(s)
+	if err != nil {
+		return 0, err
+	}
+	if len(text) == 0 {
+		return 0, nil
+	}
+	n, err := io.WriteString(w, text)
+	if err != nil {
+		return int64(n), err
+	}
+	if n != len(text) {
+		return int64(n), io.ErrShortWrite
+	}
+	return int64(n), nil
 }
