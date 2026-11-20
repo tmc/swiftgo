@@ -183,21 +183,35 @@ func (r *Runtime) Close() error {
 	return r.Shutdown(context.Background())
 }
 
+// ManagedValue returns the initialized Swift error value for a
+// [TypedErrorIndirect] error, or nil for a [TypedErrorDirect] error. The caller
+// owns the value and must call Destroy on either the TypedError or the returned
+// ManagedValue.
+func (e *TypedError) ManagedValue() *swiftruntime.ManagedValue {
+	if e == nil {
+		return nil
+	}
+	mv, _ := e.value.(*swiftruntime.ManagedValue)
+	return mv
+}
+
 // CallWord calls an async Swift entry point that returns a single integer or
 // pointer word in x0 (p.Result must be [ResultWord]).
 //
 // The calling goroutine parks on a channel until Swift delivers completion; it
-// does not pin an OS thread. If ctx is already cancelled before enqueue, the
-// Swift task is cooperatively cancelled prior to enqueue and the callee's own
-// completion result is still returned.
+// does not pin an OS thread. If ctx is cancelled before enqueue or while the
+// Swift task is in flight, swift_task_cancel is delivered cooperatively to the
+// active task and the callee's own completion result is still returned.
 //
 // When p.Self is true, self must be a valid Swift class or actor reference; r
-// retains self before task creation and releases it after completion.
+// retains self before task creation and releases it after completion. When
+// p.ValueSelf is true, self must be a caller-pinned value pointer kept alive
+// until CallWord returns.
 func (r *Runtime) CallWord(ctx context.Context, p Plan, fn Function, self uintptr, args ...uintptr) (uintptr, error) {
 	if p.Result != ResultWord {
 		return 0, fmt.Errorf("swiftasync: CallWord requires ResultWord, plan %s has %v", p.Symbol, p.Result)
 	}
-	out, err := r.invoke(ctx, p, fn, self, 0, args, nil)
+	out, err := r.invoke(ctx, p, fn, self, 0, nil, args, nil)
 	if err != nil {
 		return 0, err
 	}
@@ -211,7 +225,7 @@ func (r *Runtime) CallVoid(ctx context.Context, p Plan, fn Function, self uintpt
 	if p.Result != ResultVoid {
 		return fmt.Errorf("swiftasync: CallVoid requires ResultVoid, plan %s has %v", p.Symbol, p.Result)
 	}
-	_, err := r.invoke(ctx, p, fn, self, 0, args, nil)
+	_, err := r.invoke(ctx, p, fn, self, 0, nil, args, nil)
 	return err
 }
 
@@ -226,7 +240,7 @@ func (r *Runtime) CallString(ctx context.Context, p Plan, fn Function, self uint
 	if p.Result != ResultString {
 		return "", fmt.Errorf("swiftasync: CallString requires ResultString, plan %s has %v", p.Symbol, p.Result)
 	}
-	out, err := r.invoke(ctx, p, fn, self, 0, args, nil)
+	out, err := r.invoke(ctx, p, fn, self, 0, nil, args, nil)
 	if err != nil {
 		return "", err
 	}
@@ -253,7 +267,7 @@ func (r *Runtime) CallDirect(ctx context.Context, p Plan, fn Function, self uint
 	if p.Result != ResultDirect {
 		return Result{}, fmt.Errorf("swiftasync: CallDirect requires ResultDirect, plan %s has %v", p.Symbol, p.Result)
 	}
-	out, err := r.invoke(ctx, p, fn, self, 0, intArgs, floatArgs)
+	out, err := r.invoke(ctx, p, fn, self, 0, nil, intArgs, floatArgs)
 	if err != nil {
 		return Result{}, err
 	}
@@ -282,12 +296,80 @@ func (r *Runtime) CallIndirect(ctx context.Context, p Plan, fn Function, self ui
 	if err != nil {
 		return nil, fmt.Errorf("swiftasync: CallIndirect %s: allocate result: %w", p.Symbol, err)
 	}
-	if _, err := r.invoke(ctx, p, fn, self, uintptr(mv.Pointer()), args, nil); err != nil {
+	if _, err := r.invoke(ctx, p, fn, self, uintptr(mv.Pointer()), nil, args, nil); err != nil {
 		mv.Discard()
 		return nil, err
 	}
 	mv.SetInitialized()
 	return mv, nil
+}
+
+// CallTypedError calls a Swift 6 typed-throws async entry point whose concrete
+// error travels in a caller-allocated trailing buffer (p.TypedError must be
+// [TypedErrorIndirect] and p.Result must not be [ResultIndirect]).
+//
+// On success, the uninitialized error buffer is discarded and the direct return
+// words/floats (if any) are returned (for ResultString, Words[0..1] carry the
+// owned +1 swiftstring.String). On a typed throw (x20 = 1), the error buffer is
+// marked initialized and returned inside [*TypedError]; the caller owns the
+// error value and must call [TypedError.Destroy].
+func (r *Runtime) CallTypedError(ctx context.Context, p Plan, fn Function, self uintptr, errorType swiftruntime.Type, intArgs []uintptr, floatArgs []float64) (Result, error) {
+	if p.TypedError != TypedErrorIndirect {
+		return Result{}, fmt.Errorf("swiftasync: CallTypedError requires TypedErrorIndirect, plan %s has %v", p.Symbol, p.TypedError)
+	}
+	if p.Result == ResultIndirect {
+		return Result{}, fmt.Errorf("swiftasync: CallTypedError %s does not accept ResultIndirect; use CallIndirectTypedError", p.Symbol)
+	}
+	if !errorType.Valid() {
+		return Result{}, fmt.Errorf("swiftasync: CallTypedError %s: invalid error type", p.Symbol)
+	}
+	errMV, err := swiftruntime.NewManagedValue(errorType)
+	if err != nil {
+		return Result{}, fmt.Errorf("swiftasync: CallTypedError %s: allocate error buffer: %w", p.Symbol, err)
+	}
+	out, err := r.invoke(ctx, p, fn, self, 0, errMV, intArgs, floatArgs)
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{Words: out.Words, Floats: out.Floats}, nil
+}
+
+// CallIndirectTypedError calls a Swift 6 typed-throws async entry point that
+// returns both an indirect result of type resultType (in leading x0) and an
+// indirect concrete error of type errorType (in the trailing integer register).
+// p.Result must be [ResultIndirect] and p.TypedError must be [TypedErrorIndirect].
+//
+// On success, the error buffer is discarded and the initialized result
+// ManagedValue is returned. On a typed throw (x20 = 1), the result buffer is
+// discarded and the initialized error value is returned inside [*TypedError].
+func (r *Runtime) CallIndirectTypedError(ctx context.Context, p Plan, fn Function, self uintptr, resultType, errorType swiftruntime.Type, args ...uintptr) (*swiftruntime.ManagedValue, error) {
+	if p.Result != ResultIndirect {
+		return nil, fmt.Errorf("swiftasync: CallIndirectTypedError requires ResultIndirect, plan %s has %v", p.Symbol, p.Result)
+	}
+	if p.TypedError != TypedErrorIndirect {
+		return nil, fmt.Errorf("swiftasync: CallIndirectTypedError requires TypedErrorIndirect, plan %s has %v", p.Symbol, p.TypedError)
+	}
+	if !resultType.Valid() {
+		return nil, fmt.Errorf("swiftasync: CallIndirectTypedError %s: invalid result type", p.Symbol)
+	}
+	if !errorType.Valid() {
+		return nil, fmt.Errorf("swiftasync: CallIndirectTypedError %s: invalid error type", p.Symbol)
+	}
+	resMV, err := swiftruntime.NewManagedValue(resultType)
+	if err != nil {
+		return nil, fmt.Errorf("swiftasync: CallIndirectTypedError %s: allocate result: %w", p.Symbol, err)
+	}
+	errMV, err := swiftruntime.NewManagedValue(errorType)
+	if err != nil {
+		resMV.Discard()
+		return nil, fmt.Errorf("swiftasync: CallIndirectTypedError %s: allocate error buffer: %w", p.Symbol, err)
+	}
+	if _, err := r.invoke(ctx, p, fn, self, uintptr(resMV.Pointer()), errMV, args, nil); err != nil {
+		resMV.Discard()
+		return nil, err
+	}
+	resMV.SetInitialized()
+	return resMV, nil
 }
 
 func (r *Runtime) beginCall() error {
@@ -313,12 +395,25 @@ func (r *Runtime) finishCall() {
 	r.mu.Unlock()
 }
 
-func (r *Runtime) invoke(ctx context.Context, p Plan, fn Function, self, resultBuf uintptr, intArgs []uintptr, floatArgs []float64) (asyncOutcome, error) {
+func (r *Runtime) invoke(ctx context.Context, p Plan, fn Function, self, resultBuf uintptr, errMV *swiftruntime.ManagedValue, intArgs []uintptr, floatArgs []float64) (asyncOutcome, error) {
+	discardErrMV := true
+	defer func() {
+		if discardErrMV && errMV != nil {
+			errMV.Discard()
+		}
+	}()
+
 	if ctx == nil {
 		return asyncOutcome{}, ErrNilContext
 	}
 	if err := p.Validate(); err != nil {
 		return asyncOutcome{}, err
+	}
+	if p.TypedError == TypedErrorIndirect && errMV == nil {
+		return asyncOutcome{}, fmt.Errorf("swiftasync: %s: plan uses TypedErrorIndirect; use CallTypedError or CallIndirectTypedError", p.Symbol)
+	}
+	if p.TypedError != TypedErrorIndirect && errMV != nil {
+		return asyncOutcome{}, fmt.Errorf("swiftasync: %s: plan does not use TypedErrorIndirect and was given an error buffer", p.Symbol)
 	}
 	if err := r.beginCall(); err != nil {
 		return asyncOutcome{}, err
@@ -327,10 +422,11 @@ func (r *Runtime) invoke(ctx context.Context, p Plan, fn Function, self, resultB
 
 	// Validate receiver presence before retaining so a mismatched self is
 	// refused without touching reference counts.
-	if p.Self && self == 0 {
+	hasSelf := p.Self || p.ValueSelf
+	if hasSelf && self == 0 {
 		return asyncOutcome{}, fmt.Errorf("swiftasync: %s: plan declares a receiver in x20 and was given none", p.Symbol)
 	}
-	if !p.Self && self != 0 {
+	if !hasSelf && self != 0 {
 		return asyncOutcome{}, fmt.Errorf("swiftasync: %s: plan declares no receiver and was given %#x", p.Symbol, self)
 	}
 	if p.Self {
@@ -343,17 +439,20 @@ func (r *Runtime) invoke(ctx context.Context, p Plan, fn Function, self, resultB
 		defer r.rt.Release(retained)
 	}
 
-	call, err := startTask(r.asyncRT, p, fn, self, resultBuf, intArgs, floatArgs)
+	var errBuf uintptr
+	if errMV != nil {
+		errBuf = uintptr(errMV.Pointer())
+	}
+
+	call, err := startTask(r.asyncRT, p, fn, self, resultBuf, errBuf, intArgs, floatArgs)
 	if err != nil {
 		return asyncOutcome{}, err
 	}
 	// Release the registry entry on every exit path, including pre-enqueue errors.
 	defer call.release()
 
-	// Cooperative cancellation is decided strictly before enqueue. Cancelling
-	// concurrently with completion would risk calling swift_task_cancel on a
-	// task address the Swift runtime has already reclaimed.
-	if ctx.Err() != nil {
+	preCancelled := ctx.Err() != nil
+	if preCancelled {
 		if err := call.cancel(); err != nil {
 			return asyncOutcome{}, err
 		}
@@ -362,9 +461,46 @@ func (r *Runtime) invoke(ctx context.Context, p Plan, fn Function, self, resultB
 		return asyncOutcome{}, err
 	}
 
+	// Wire cooperative mid-flight cancellation when ctx is cancellable and was
+	// not already cancelled before enqueue. call.cancel synchronizes against
+	// asyncDeliver via cancelMu before ResumeParent runs, so swift_task_cancel
+	// never touches a reclaimed task.
+	var stopCancel func() bool
+	var cancelDone chan struct{}
+	if !preCancelled && ctx.Done() != nil {
+		cancelDone = make(chan struct{})
+		stopCancel = context.AfterFunc(ctx, func() {
+			defer close(cancelDone)
+			_ = call.cancel()
+		})
+	}
+
 	out := call.wait()
-	if p.Throws && out.Err != 0 {
-		return asyncOutcome{}, extractAndReleaseError(r.rt, p.Symbol, out.Err)
+	if stopCancel != nil && !stopCancel() {
+		<-cancelDone
+	}
+
+	if out.Err != 0 {
+		if p.Throws {
+			return asyncOutcome{}, extractAndReleaseError(r.rt, p.Symbol, out.Err)
+		}
+		if p.TypedError == TypedErrorDirect {
+			return asyncOutcome{}, &TypedError{
+				Symbol: p.Symbol,
+				Direct: Result{Words: out.Words, Floats: out.Floats},
+			}
+		}
+		if p.TypedError == TypedErrorIndirect {
+			errMV.SetInitialized()
+			discardErrMV = false
+			return asyncOutcome{}, &TypedError{
+				Symbol:   p.Symbol,
+				TypeName: errMV.Type().Name(),
+				Indirect: true,
+				value:    errMV,
+				destroy:  errMV.Destroy,
+			}
+		}
 	}
 	return out, nil
 }

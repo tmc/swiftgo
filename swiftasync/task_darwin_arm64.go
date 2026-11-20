@@ -45,6 +45,15 @@ type asyncTask struct {
 	outcome  asyncOutcome
 	delivers atomic.Uint32
 	released atomic.Bool
+
+	// cancelMu serializes swift_task_cancel against asyncDeliver marking the
+	// task completed. Because asyncDeliver runs inside asyncResumeTrampoline
+	// strictly before ResumeParent (completeTaskAndRelease), holding cancelMu
+	// across swift_task_cancel guarantees the AsyncTask* cannot be reclaimed
+	// by Swift while swift_task_cancel is executing.
+	cancelMu  sync.Mutex
+	completed bool
+	cancelled bool
 }
 
 var asyncCalls struct {
@@ -100,14 +109,15 @@ func asyncInit(rt *swiftcall.AsyncRuntime) error {
 	return nil
 }
 
-func startTask(rt *swiftcall.AsyncRuntime, p Plan, fn Function, self, resultBuf uintptr, intArgs []uintptr, floatArgs []float64) (*asyncTask, error) {
+func startTask(rt *swiftcall.AsyncRuntime, p Plan, fn Function, self, resultBuf, errBuf uintptr, intArgs []uintptr, floatArgs []float64) (*asyncTask, error) {
 	if err := p.Validate(); err != nil {
 		return nil, err
 	}
-	if p.Self && self == 0 {
+	hasSelf := p.Self || p.ValueSelf
+	if hasSelf && self == 0 {
 		return nil, fmt.Errorf("swiftasync: %s: plan declares a receiver in x20 and was given none", p.Symbol)
 	}
-	if !p.Self && self != 0 {
+	if !hasSelf && self != 0 {
 		return nil, fmt.Errorf("swiftasync: %s: plan declares no receiver and was given %#x", p.Symbol, self)
 	}
 	if p.Result == ResultIndirect && resultBuf == 0 {
@@ -115,6 +125,12 @@ func startTask(rt *swiftcall.AsyncRuntime, p Plan, fn Function, self, resultBuf 
 	}
 	if p.Result != ResultIndirect && resultBuf != 0 {
 		return nil, fmt.Errorf("swiftasync: %s: plan does not return indirectly and was given a result buffer", p.Symbol)
+	}
+	if p.TypedError == TypedErrorIndirect && errBuf == 0 {
+		return nil, fmt.Errorf("swiftasync: %s: plan uses TypedErrorIndirect and was given no error buffer", p.Symbol)
+	}
+	if p.TypedError != TypedErrorIndirect && errBuf != 0 {
+		return nil, fmt.Errorf("swiftasync: %s: plan does not use TypedErrorIndirect and was given an error buffer", p.Symbol)
 	}
 	if len(intArgs) != p.Args {
 		return nil, fmt.Errorf("swiftasync: %s: got %d integer arguments, plan declares %d", p.Symbol, len(intArgs), p.Args)
@@ -167,16 +183,20 @@ func startTask(rt *swiftcall.AsyncRuntime, p Plan, fn Function, self, resultBuf 
 	put(asyncCtxToken, c.token)
 	put(asyncCtxSelf, self)
 
-	regs := intArgs
+	var regs [MaxArgs]uintptr
+	nregs := 0
 	if p.Result == ResultIndirect {
-		var shifted [MaxArgs]uintptr
-		shifted[0] = resultBuf
-		copy(shifted[1:], intArgs)
-		regs = shifted[:1+len(intArgs)]
+		regs[nregs] = resultBuf
+		nregs++
+	}
+	nregs += copy(regs[nregs:], intArgs)
+	if p.TypedError == TypedErrorIndirect {
+		regs[nregs] = errBuf
+		nregs++
 	}
 	for i := 0; i < MaxArgs; i++ {
 		var v uintptr
-		if i < len(regs) {
+		if i < nregs {
 			v = regs[i]
 		}
 		put(asyncCtxArgs+uintptr(i)*8, v)
@@ -191,15 +211,19 @@ func startTask(rt *swiftcall.AsyncRuntime, p Plan, fn Function, self, resultBuf 
 	return c, nil
 }
 
+// cancel delivers cooperative swift_task_cancel to c.task at most once and
+// strictly before asyncDeliver returns to Swift's task completion funclet.
+// It is safe to call both before enqueue and concurrently while in flight.
 func (c *asyncTask) cancel() error {
+	c.cancelMu.Lock()
+	defer c.cancelMu.Unlock()
+	if c.completed || c.cancelled {
+		return nil
+	}
 	if c.task == 0 {
 		return fmt.Errorf("swiftasync: %s: no task to cancel", c.plan.Symbol)
 	}
-	select {
-	case <-c.done:
-		return fmt.Errorf("swiftasync: %s: task already completed", c.plan.Symbol)
-	default:
-	}
+	c.cancelled = true
 	var a [7]uintptr
 	a[0] = c.task
 	if _, _, _, _, err := swiftcall.Call(c.rt.TaskCancel, 0, &a, 1); err != nil {
@@ -251,12 +275,22 @@ func asyncDeliver(token, framePtr uintptr) uintptr {
 	}
 
 	frame := *(*[9]uint64)(unsafe.Add(nil, framePtr))
-	if c.plan.Throws {
+	if c.plan.Throws || c.plan.TypedError != TypedErrorNone {
 		c.outcome.Err = uintptr(frame[8])
 	}
-	// Do not copy return registers when the callee threw: on the thrown path
-	// x0..x3 and d0..d3 are undefined.
-	if c.outcome.Err == 0 {
+	// On the thrown path, untyped throws and indirect typed throws leave
+	// x0..x3 and d0..d3 undefined. Direct typed throws deliver the concrete
+	// error value in x0..x3 / d0..d3 with x20 = 1.
+	if c.outcome.Err != 0 {
+		if c.plan.TypedError == TypedErrorDirect {
+			for i := 0; i < MaxResultWords; i++ {
+				c.outcome.Words[i] = uintptr(frame[i])
+			}
+			for i := 0; i < MaxResultFloats; i++ {
+				c.outcome.Floats[i] = math.Float64frombits(frame[4+i])
+			}
+		}
+	} else {
 		switch c.plan.Result {
 		case ResultWord:
 			c.outcome.Words[0] = uintptr(frame[0])
@@ -272,6 +306,14 @@ func asyncDeliver(token, framePtr uintptr) uintptr {
 			}
 		}
 	}
+
+	// Mark completed under cancelMu before returning to asyncResumeTrampoline
+	// so any concurrent swift_task_cancel either finishes while the AsyncTask
+	// is still live or observes completed == true and skips cancellation.
+	c.cancelMu.Lock()
+	c.completed = true
+	c.cancelMu.Unlock()
+
 	close(c.done)
 	return 0
 }

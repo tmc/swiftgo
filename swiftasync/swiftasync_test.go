@@ -1,8 +1,10 @@
 package swiftasync
 
 import (
+	"context"
 	"errors"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -95,6 +97,52 @@ func TestPlanValidate(t *testing.T) {
 			plan:    Plan{Symbol: "f", Args: 0, Result: ResultKind(99)},
 			wantErr: true,
 		},
+		{
+			name: "value self with word result",
+			plan: Plan{Symbol: "f", Args: 2, Result: ResultIndirect, Throws: true, ValueSelf: true},
+		},
+		{
+			name:    "self and value self conflict",
+			plan:    Plan{Symbol: "f", Args: 0, Result: ResultVoid, Self: true, ValueSelf: true},
+			wantErr: true,
+		},
+		{
+			name: "typed error direct with word result",
+			plan: Plan{Symbol: "f", Args: 1, Result: ResultWord, TypedError: TypedErrorDirect},
+		},
+		{
+			name: "typed error indirect with seven args",
+			plan: Plan{Symbol: "f", Args: MaxArgs - 1, Result: ResultWord, TypedError: TypedErrorIndirect},
+		},
+		{
+			name: "typed error indirect with indirect result and six args",
+			plan: Plan{Symbol: "f", Args: MaxArgs - 2, Result: ResultIndirect, TypedError: TypedErrorIndirect},
+		},
+		{
+			name:    "throws and typed error conflict",
+			plan:    Plan{Symbol: "f", Args: 1, Result: ResultWord, Throws: true, TypedError: TypedErrorDirect},
+			wantErr: true,
+		},
+		{
+			name:    "typed error direct with indirect result rejected",
+			plan:    Plan{Symbol: "f", Args: 1, Result: ResultIndirect, TypedError: TypedErrorDirect},
+			wantErr: true,
+		},
+		{
+			name:    "typed error indirect overflows registers",
+			plan:    Plan{Symbol: "f", Args: MaxArgs, Result: ResultWord, TypedError: TypedErrorIndirect},
+			wantErr: true,
+		},
+		{
+			name:    "typed error indirect plus indirect result overflows registers",
+			plan:    Plan{Symbol: "f", Args: MaxArgs - 1, Result: ResultIndirect, TypedError: TypedErrorIndirect},
+			wantErr: true,
+		},
+		{
+			name:    "unknown typed error kind",
+			plan:    Plan{Symbol: "f", Args: 0, Result: ResultVoid, TypedError: TypedErrorKind(9)},
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -144,5 +192,161 @@ func TestErrorFormattingAndUnwrap(t *testing.T) {
 	fallback := &Error{Symbol: "op", Ptr: 0xbeef}
 	if got := fallback.Error(); !strings.Contains(got, "0xbeef") {
 		t.Fatalf("fallback Error.Error() = %q, want pointer hex", got)
+	}
+}
+
+func TestTypedErrorKindAndFormatting(t *testing.T) {
+	tests := []struct {
+		kind TypedErrorKind
+		want string
+	}{
+		{TypedErrorNone, "none"},
+		{TypedErrorDirect, "direct"},
+		{TypedErrorIndirect, "indirect"},
+		{TypedErrorKind(7), "TypedErrorKind(7)"},
+	}
+	for _, tt := range tests {
+		if got := tt.kind.String(); got != tt.want {
+			t.Errorf("TypedErrorKind(%d).String() = %q, want %q", tt.kind, got, tt.want)
+		}
+	}
+
+	var destroyed atomic.Int32
+	te := &TypedError{
+		Symbol:   "op",
+		TypeName: "Mod.MyErr",
+		Indirect: true,
+		destroy: func() error {
+			destroyed.Add(1)
+			return nil
+		},
+	}
+	if got := te.Error(); !strings.Contains(got, "Mod.MyErr") {
+		t.Fatalf("TypedError.Error() = %q, want type name", got)
+	}
+	if err := te.Destroy(); err != nil {
+		t.Fatalf("TypedError.Destroy: %v", err)
+	}
+	if destroyed.Load() != 1 {
+		t.Fatalf("destroyed = %d, want 1", destroyed.Load())
+	}
+	direct := &TypedError{Symbol: "op", Direct: Result{Words: [MaxResultWords]uintptr{0x2a}}}
+	if got := direct.Error(); !strings.Contains(got, "0x2a") {
+		t.Fatalf("direct TypedError.Error() = %q, want x0 hex", got)
+	}
+	if err := direct.Destroy(); err != nil {
+		t.Fatalf("direct TypedError.Destroy: %v", err)
+	}
+}
+
+func TestStreamPortableLifecycle(t *testing.T) {
+	// All + early break stops pulling immediately without stranding elements.
+	var pulled, closed, destroyed atomic.Int32
+	s := NewStream(
+		func(ctx context.Context) (int, bool, error) {
+			n := int(pulled.Add(1))
+			if n > 5 {
+				return 0, false, nil
+			}
+			return n * 10, true, nil
+		},
+		func() error {
+			closed.Add(1)
+			return nil
+		},
+		func(v int) {
+			destroyed.Add(1)
+		},
+	)
+
+	var got []int
+	for v, err := range s.All(context.Background()) {
+		if err != nil {
+			t.Fatalf("All error: %v", err)
+		}
+		got = append(got, v)
+		if len(got) == 2 {
+			break
+		}
+	}
+	if len(got) != 2 || got[0] != 10 || got[1] != 20 {
+		t.Fatalf("got = %v, want [10 20]", got)
+	}
+	if pulled.Load() != 2 {
+		t.Fatalf("pulled = %d after early break, want 2", pulled.Load())
+	}
+	if err := s.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatalf("second Close: %v", err)
+	}
+	if closed.Load() != 1 {
+		t.Fatalf("closed = %d, want 1", closed.Load())
+	}
+	if _, _, err := s.Next(context.Background()); !errors.Is(err, ErrStreamClosed) {
+		t.Fatalf("post-Close Next error = %v, want ErrStreamClosed", err)
+	}
+
+	// Chan destroys undelivered elements on ctx cancellation.
+	var abortedDestroyed atomic.Int32
+	pulledCh := make(chan struct{})
+	s2 := NewStream(
+		func(ctx context.Context) (int, bool, error) {
+			close(pulledCh)
+			return 77, true, nil
+		},
+		nil,
+		func(v int) {
+			if v == 77 {
+				abortedDestroyed.Add(1)
+			}
+		},
+	)
+	ctx, cancel := context.WithCancel(context.Background())
+	ch, errCh := s2.Chan(ctx)
+	<-pulledCh
+	// Cancel without reading ch so the pulled item 77 cannot be delivered.
+	cancel()
+	if err := <-errCh; !errors.Is(err, context.Canceled) {
+		t.Fatalf("Chan cancel error = %v, want context.Canceled", err)
+	}
+	if _, ok := <-ch; ok {
+		t.Fatal("Chan element channel still open after error")
+	}
+	if abortedDestroyed.Load() != 1 {
+		t.Fatalf("undelivered element destroyed = %d, want 1", abortedDestroyed.Load())
+	}
+
+	// MapStream releases source element via source cleanup hook.
+	var srcDestroyed atomic.Int32
+	idx := 0
+	src := NewStream(
+		func(ctx context.Context) (int, bool, error) {
+			if idx >= 3 {
+				return 0, false, nil
+			}
+			idx++
+			return idx, true, nil
+		},
+		nil,
+		func(int) { srcDestroyed.Add(1) },
+	)
+	mapped := MapStream(src, func(n int) (int, error) { return n * 2, nil }, nil)
+	var out []int
+	for v, err := range mapped.All(context.Background()) {
+		if err != nil {
+			t.Fatalf("MapStream error: %v", err)
+		}
+		out = append(out, v)
+	}
+	if len(out) != 3 || out[0] != 2 || out[1] != 4 || out[2] != 6 {
+		t.Fatalf("MapStream out = %v, want [2 4 6]", out)
+	}
+	if srcDestroyed.Load() != 3 {
+		t.Fatalf("srcDestroyed = %d, want 3", srcDestroyed.Load())
+	}
+	if err := mapped.Close(); err != nil {
+		t.Fatalf("mapped.Close: %v", err)
 	}
 }
