@@ -96,6 +96,11 @@ func (rt *Runtime) Close() {
 // Missing lists the optional libswiftCore symbols this runtime does not
 // export. Methods that need one report it in their error.
 func (rt *Runtime) Missing() []string {
+	if rt == nil {
+		return nil
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
 	return append([]string(nil), rt.api.missing...)
 }
 
@@ -555,7 +560,7 @@ func (t Type) Conforms(p Protocol) bool {
 // Demangle returns the human-readable spelling of a mangled Swift symbol using
 // libswiftCore's own demangler, which needs no toolchain. Symbols that are not
 // Swift are returned unchanged, matching the runtime's behavior. For the
-// simplified name or the module name, use a [Demangler].
+// simplified name or the module name, use package swiftruntime/demangle.
 func (rt *Runtime) Demangle(mangled string) (string, error) {
 	if mangled == "" {
 		return "", errors.New("empty symbol")

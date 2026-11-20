@@ -5,7 +5,6 @@ package swiftruntime
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 )
@@ -26,31 +25,11 @@ func OpenPath(path string) (*Runtime, error) {
 	return openLibrary(path)
 }
 
-// OpenDemangler loads libswiftDemangle from a Swift installation. An empty
-// toolchain searches PATH; otherwise toolchain names a swift executable.
-func OpenDemangler(toolchain string) (*Demangler, error) {
-	if toolchain != "" {
-		path := filepath.Clean(filepath.Join(filepath.Dir(toolchain), "..", "lib", "libswiftDemangle.so"))
-		return openDemangleLibrary(path)
-	}
-	for _, path := range searchPaths("libswiftDemangle.so") {
-		if _, err := os.Stat(path); err == nil {
-			return openDemangleLibrary(path)
-		}
-	}
-	return nil, fmt.Errorf("find libswiftDemangle.so")
-}
-
-// OpenDemanglerPath loads libswiftDemangle from an explicit shared library path.
-func OpenDemanglerPath(path string) (*Demangler, error) {
-	return openDemangleLibrary(path)
-}
-
 // searchPaths lists the candidate locations of a Swift runtime library, most
-// specific first.
+// specific first, without importing os/exec.
 func searchPaths(name string) []string {
 	var paths []string
-	if swift, err := exec.LookPath("swift"); err == nil {
+	if swift := findExecutableInPath("swift"); swift != "" {
 		if resolved, err := filepath.EvalSymlinks(swift); err == nil {
 			swift = resolved
 		}
@@ -62,6 +41,20 @@ func searchPaths(name string) []string {
 	}
 	paths = append(paths, filepath.Join("/usr/lib/swift/linux", name))
 	return trimEmpty(paths)
+}
+
+func findExecutableInPath(file string) string {
+	for _, dir := range filepath.SplitList(os.Getenv("PATH")) {
+		if dir == "" {
+			dir = "."
+		}
+		path := filepath.Join(dir, file)
+		info, err := os.Stat(path)
+		if err == nil && !info.IsDir() && info.Mode()&0o111 != 0 {
+			return path
+		}
+	}
+	return ""
 }
 
 func trimEmpty(paths []string) []string {

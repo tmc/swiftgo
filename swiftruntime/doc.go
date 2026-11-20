@@ -40,10 +40,10 @@
 // image loaded into this process. A conformance declared by an unloaded
 // framework is reported as absent until [Runtime.Load] maps it.
 //
-// Demangling has two independent implementations. [Runtime.Demangle] uses
-// libswiftCore's own demangler and needs no toolchain. [Demangler] uses the
-// toolchain's libswiftDemangle, which additionally reports the simplified
-// name and the module name.
+// Demangling uses [Runtime.Demangle], which calls libswiftCore's own demangler
+// and needs no installed toolchain or subprocess discovery. For simplified
+// names, module names, or Swift calling-convention checks via the toolchain's
+// libswiftDemangle, use package swiftruntime/demangle.
 //
 // A Runtime serializes calls into libswiftCore. Metadata pointers are
 // process-global and permanent, so a Type or Protocol stays valid for the

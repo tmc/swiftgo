@@ -1,29 +1,63 @@
 //go:build darwin || linux
 
-package swiftruntime
+package demangle
 
 import (
 	"errors"
 	"fmt"
-	"sync"
-
 	"runtime"
+	"strings"
+	"sync"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// A Demangler is the toolchain's libswiftDemangle. Unlike [Runtime.Demangle]
-// it also reports the simplified name and the module name, at the cost of
-// requiring an installed toolchain. Its methods are safe for concurrent use.
+// ErrNotSwiftSymbol reports that libswiftDemangle produced no output for a
+// symbol, which it does for anything that is not a Swift symbol.
+var ErrNotSwiftSymbol = errors.New("not a Swift symbol")
+
+// demangleLibrary mirrors the toolchain's libswiftDemangle. Each entry point
+// writes at most length bytes into out and returns the length of the full
+// demangled name, excluding the terminating NUL.
+type demangleLibrary struct {
+	lib             uintptr
+	demangledName   uintptr
+	simplifiedName  uintptr
+	moduleName      uintptr
+	swiftConvention uintptr
+}
+
+func (l *demangleLibrary) bind() error {
+	var missing []string
+	reg := func(fptr *uintptr, name string) {
+		ptr, _ := dl.Dlsym(l.lib, name)
+		if ptr == 0 {
+			missing = append(missing, name)
+			return
+		}
+		*fptr = ptr
+	}
+	reg(&l.demangledName, "swift_demangle_getDemangledName")
+	reg(&l.simplifiedName, "swift_demangle_getSimplifiedDemangledName")
+	reg(&l.moduleName, "swift_demangle_getModuleName")
+	reg(&l.swiftConvention, "swift_demangle_hasSwiftCallingConvention")
+	if len(missing) > 0 {
+		return fmt.Errorf("bind libswiftDemangle: missing required symbols: %s", strings.Join(missing, ", "))
+	}
+	return nil
+}
+
+// A Demangler is the toolchain's libswiftDemangle. Its methods are safe for
+// concurrent use.
 type Demangler struct {
 	mu    sync.Mutex
 	api   demangleLibrary
 	close sync.Once
 }
 
-func openDemangleLibrary(path string) (*Demangler, error) {
+func openLibrary(path string) (*Demangler, error) {
 	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
 		return nil, fmt.Errorf("open libswiftDemangle %s: %w", path, err)
@@ -52,24 +86,24 @@ func (d *Demangler) Close() {
 // Name returns the full demangled name, such as
 // "Swift.Array.append(__owned A) -> ()".
 func (d *Demangler) Name(mangled string) (string, error) {
-	return d.call(d.api.demangledName, mangled, "demangled name")
+	return d.call(func(api *demangleLibrary) uintptr { return api.demangledName }, mangled, "demangled name")
 }
 
 // SimplifiedName returns the demangled name with argument labels, types, and
 // other detail elided, such as "Swift.Array.append(_:)".
 func (d *Demangler) SimplifiedName(mangled string) (string, error) {
-	return d.call(d.api.simplifiedName, mangled, "simplified name")
+	return d.call(func(api *demangleLibrary) uintptr { return api.simplifiedName }, mangled, "simplified name")
 }
 
 // ModuleName returns the module a mangled symbol belongs to, such as "Swift".
 func (d *Demangler) ModuleName(mangled string) (string, error) {
-	return d.call(d.api.moduleName, mangled, "module name")
+	return d.call(func(api *demangleLibrary) uintptr { return api.moduleName }, mangled, "module name")
 }
 
 // IsSwiftSymbol reports whether mangled is a Swift symbol using the Swift
 // calling convention.
 func (d *Demangler) IsSwiftSymbol(mangled string) bool {
-	if mangled == "" {
+	if d == nil || mangled == "" {
 		return false
 	}
 	d.mu.Lock()
@@ -92,12 +126,16 @@ func (d *Demangler) IsSwiftSymbol(mangled string) bool {
 // call runs one libswiftDemangle entry point, growing the buffer once if the
 // first attempt would have truncated. A zero length means the symbol is not
 // Swift, which the entry points report as no output rather than an error.
-func (d *Demangler) call(fn uintptr, mangled, what string) (string, error) {
+func (d *Demangler) call(selectFn func(*demangleLibrary) uintptr, mangled, what string) (string, error) {
+	if d == nil {
+		return "", errors.New("demangler is nil")
+	}
 	if mangled == "" {
 		return "", errors.New("empty symbol")
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	fn := selectFn(&d.api)
 	if fn == 0 {
 		return "", fmt.Errorf("libswiftDemangle does not provide the %s", what)
 	}
@@ -133,7 +171,3 @@ func (d *Demangler) call(fn uintptr, mangled, what string) (string, error) {
 	}
 	return string(buf[:n]), nil
 }
-
-// ErrNotSwiftSymbol reports that libswiftDemangle produced no output for a
-// symbol, which it does for anything that is not a Swift symbol.
-var ErrNotSwiftSymbol = errors.New("not a Swift symbol")

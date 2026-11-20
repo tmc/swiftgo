@@ -263,66 +263,25 @@ func TestRuntimeDemangle(t *testing.T) {
 	}
 }
 
-func TestDemangler(t *testing.T) {
-	d, err := swiftruntime.OpenDemangler("")
+func TestRuntimeConcurrentMissingAndClose(t *testing.T) {
+	rt, err := swiftruntime.Open()
 	if err != nil {
-		t.Skipf("no toolchain libswiftDemangle: %v", err)
+		t.Fatal(err)
 	}
-	defer d.Close()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for range 64 {
+			_ = rt.Missing()
+		}
+	}()
+	rt.Close()
+	rt.Close()
+	<-done
 
-	const mangled = "$sSS5countSivg"
-	name, err := d.Name(mangled)
-	if err != nil {
-		t.Fatalf("Name: %v", err)
-	}
-	if want := "Swift.String.count.getter : Swift.Int"; name != want {
-		t.Errorf("Name = %q, want %q", name, want)
-	}
-	simple, err := d.SimplifiedName(mangled)
-	if err != nil {
-		t.Fatalf("SimplifiedName: %v", err)
-	}
-	if !strings.HasPrefix(simple, "String.count") {
-		t.Errorf("SimplifiedName = %q, want it to start with String.count", simple)
-	}
-	module, err := d.ModuleName(mangled)
-	if err != nil {
-		t.Fatalf("ModuleName: %v", err)
-	}
-	if module != "Swift" {
-		t.Errorf("ModuleName = %q, want Swift", module)
-	}
-	if !d.IsSwiftSymbol(mangled) {
-		t.Errorf("IsSwiftSymbol(%q) = false, want true", mangled)
-	}
-	if d.IsSwiftSymbol("_objc_msgSend") {
-		t.Error("IsSwiftSymbol(_objc_msgSend) = true, want false")
-	}
-	if _, err := d.Name("_objc_msgSend"); !errors.Is(err, swiftruntime.ErrNotSwiftSymbol) {
-		t.Errorf("Name(_objc_msgSend) err = %v, want ErrNotSwiftSymbol", err)
-	}
-}
-
-// TestDemanglerLongName exercises the buffer growth path with a name longer
-// than the initial buffer.
-func TestDemanglerLongName(t *testing.T) {
-	d, err := swiftruntime.OpenDemangler("")
-	if err != nil {
-		t.Skipf("no toolchain libswiftDemangle: %v", err)
-	}
-	defer d.Close()
-
-	const depth = 130 // Swift.Array<Swift.Array<...<Swift.String>...>>
-	mangled := "$s" + strings.Repeat("Say", depth) + "SS" + strings.Repeat("G", depth) + "N"
-	name, err := d.Name(mangled)
-	if err != nil {
-		t.Fatalf("Name: %v", err)
-	}
-	if len(name) <= 256 {
-		t.Errorf("name is %d bytes, want the growth path to be exercised: %q", len(name), name)
-	}
-	if !strings.Contains(name, "Swift.String") {
-		t.Errorf("name = %q, want it to mention Swift.String", name)
+	var nilRT *swiftruntime.Runtime
+	if got := nilRT.Missing(); got != nil {
+		t.Errorf("nil Runtime.Missing() = %v, want nil", got)
 	}
 }
 

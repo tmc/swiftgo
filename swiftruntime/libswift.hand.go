@@ -146,38 +146,3 @@ func (l *library) bind() error {
 	}
 	return nil
 }
-
-// demangleLibrary mirrors the toolchain's libswiftDemangle. Each entry point
-// writes at most length bytes into out and returns the length of the full
-// demangled name, excluding the terminating NUL.
-type demangleLibrary struct {
-	lib             uintptr
-	demangledName   uintptr
-	simplifiedName  uintptr
-	moduleName      uintptr
-	swiftConvention uintptr
-}
-
-func (l *demangleLibrary) bind() error {
-	var missing []string
-	reg := func(fptr *uintptr, name string) {
-		defer func() {
-			if r := recover(); r != nil {
-				missing = append(missing, name)
-			}
-		}()
-		ptr, _ := dl.Dlsym(l.lib, name)
-		*fptr = ptr
-		if ptr == 0 {
-			panic("missing")
-		}
-	}
-	reg(&l.demangledName, "swift_demangle_getDemangledName")
-	reg(&l.simplifiedName, "swift_demangle_getSimplifiedDemangledName")
-	reg(&l.moduleName, "swift_demangle_getModuleName")
-	reg(&l.swiftConvention, "swift_demangle_hasSwiftCallingConvention")
-	if len(missing) > 0 {
-		return fmt.Errorf("bind libswiftDemangle: missing required symbols: %s", strings.Join(missing, ", "))
-	}
-	return nil
-}
