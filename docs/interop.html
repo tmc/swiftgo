@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>swiftgo — Swift &lt;-&gt; Go darwin/arm64 Interop Explorer</title>
+  <style>
+    @layer base, tokens, layout, components, utilities;
+
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @layer tokens {
+      :root {
+        /* Raw palette tokens */
+        --bg-light: #f6f8fa;
+        --bg-dark: #0b0e14;
+        --surface-light: #ffffff;
+        --surface-dark: #111622;
+        --surface-2-light: #eef2f6;
+        --surface-2-dark: #171e2e;
+        --code-bg-light: #fcfdff;
+        --code-bg-dark: #0d121c;
+        --border-light: #d0d7de;
+        --border-dark: #263147;
+        --border-strong-light: #8c959f;
+        --border-strong-dark: #435374;
+
+        --text-light: #161b22;
+        --text-dark: #e6edf3;
+        --muted-light: #4b5563;
+        --muted-dark: #9ba8be;
+
+        --swift-light: #c23b1d;
+        --swift-dark: #ff7a59;
+        --swift-soft-light: #fff1ed;
+        --swift-soft-dark: #2c1814;
+
+        --go-light: #006680;
+        --go-dark: #38bdf8;
+        --go-soft-light: #eaf7fb;
+        --go-soft-dark: #102534;
+
+        --accent-light: #4338ca;
+        --accent-dark: #a5b4fc;
+        --accent-soft-light: #eef2ff;
+        --accent-soft-dark: #1c2140;
+
+        --ok-light: #116329;
+        --ok-dark: #4ade80;
+        --ok-soft-light: #e8f8ee;
+        --ok-soft-dark: #112a1d;
+
+        --hl-bg-light: #fef3c7;
+        --hl-bg-dark: #282414;
+        --hl-border-light: #b45309;
+        --hl-border-dark: #f59e0b;
+
+        /* Syntax highlight tokens (>= 4.5:1 against code-bg) */
+        --syn-kw-light: #9d174d;
+        --syn-kw-dark: #f472b6;
+        --syn-type-light: #0f5f7a;
+        --syn-type-dark: #38bdf8;
+        --syn-fn-light: #4338ca;
+        --syn-fn-dark: #a5b4fc;
+        --syn-str-light: #116329;
+        --syn-str-dark: #4ade80;
+        --syn-num-light: #9a3412;
+        --syn-num-dark: #fb923c;
+        --syn-cmt-light: #57606a;
+        --syn-cmt-dark: #7d8da6;
+        --syn-attr-light: #7e22ce;
+        --syn-attr-dark: #c084fc;
+
+        /* Fallback assignment (for browsers without light-dark()) */
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-2: var(--surface-2-light);
+        --code-bg: var(--code-bg-light);
+        --border: var(--border-light);
+        --border-strong: var(--border-strong-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --swift: var(--swift-light);
+        --swift-soft: var(--swift-soft-light);
+        --go: var(--go-light);
+        --go-soft: var(--go-soft-light);
+        --accent: var(--accent-light);
+        --accent-soft: var(--accent-soft-light);
+        --ok: var(--ok-light);
+        --ok-soft: var(--ok-soft-light);
+        --hl-bg: var(--hl-bg-light);
+        --hl-border: var(--hl-border-light);
+        --syn-kw: var(--syn-kw-light);
+        --syn-type: var(--syn-type-light);
+        --syn-fn: var(--syn-fn-light);
+        --syn-str: var(--syn-str-light);
+        --syn-num: var(--syn-num-light);
+        --syn-cmt: var(--syn-cmt-light);
+        --syn-attr: var(--syn-attr-light);
+
+        @media (prefers-color-scheme: dark) {
+          --bg: var(--bg-dark);
+          --surface: var(--surface-dark);
+          --surface-2: var(--surface-2-dark);
+          --code-bg: var(--code-bg-dark);
+          --border: var(--border-dark);
+          --border-strong: var(--border-strong-dark);
+          --text: var(--text-dark);
+          --muted: var(--muted-dark);
+          --swift: var(--swift-dark);
+          --swift-soft: var(--swift-soft-dark);
+          --go: var(--go-dark);
+          --go-soft: var(--go-soft-dark);
+          --accent: var(--accent-dark);
+          --accent-soft: var(--accent-soft-dark);
+          --ok: var(--ok-dark);
+          --ok-soft: var(--ok-soft-dark);
+          --hl-bg: var(--hl-bg-dark);
+          --hl-border: var(--hl-border-dark);
+          --syn-kw: var(--syn-kw-dark);
+          --syn-type: var(--syn-type-dark);
+          --syn-fn: var(--syn-fn-dark);
+          --syn-str: var(--syn-str-dark);
+          --syn-num: var(--syn-num-dark);
+          --syn-cmt: var(--syn-cmt-dark);
+          --syn-attr: var(--syn-attr-dark);
+        }
+
+        @supports (color: light-dark(white, black)) {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface: light-dark(var(--surface-light), var(--surface-dark));
+          --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+          --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
+          --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+          --text: light-dark(var(--text-light), var(--text-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --swift: light-dark(var(--swift-light), var(--swift-dark));
+          --swift-soft: light-dark(var(--swift-soft-light), var(--swift-soft-dark));
+          --go: light-dark(var(--go-light), var(--go-dark));
+          --go-soft: light-dark(var(--go-soft-light), var(--go-soft-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+          --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+          --ok: light-dark(var(--ok-light), var(--ok-dark));
+          --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+          --hl-bg: light-dark(var(--hl-bg-light), var(--hl-bg-dark));
+          --hl-border: light-dark(var(--hl-border-light), var(--hl-border-dark));
+          --syn-kw: light-dark(var(--syn-kw-light), var(--syn-kw-dark));
+          --syn-type: light-dark(var(--syn-type-light), var(--syn-type-dark));
+          --syn-fn: light-dark(var(--syn-fn-light), var(--syn-fn-dark));
+          --syn-str: light-dark(var(--syn-str-light), var(--syn-str-dark));
+          --syn-num: light-dark(var(--syn-num-light), var(--syn-num-dark));
+          --syn-cmt: light-dark(var(--syn-cmt-light), var(--syn-cmt-dark));
+          --syn-attr: light-dark(var(--syn-attr-light), var(--syn-attr-dark));
+        }
+
+        --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+        --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+
+        color-scheme: light dark;
+        accent-color: var(--accent);
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+      }
+    }
+
+    @layer base {
+      html {
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvb;
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1, h2, h3, p, figure, pre, ul, ol {
+        margin: 0;
+      }
+
+      code, pre, kbd {
+        font-family: var(--font-mono);
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      svg {
+        display: block;
+      }
+
+      :where(a, button, [tabindex="0"]):focus-visible {
+        outline: 2.5px solid var(--accent);
+        outline-offset: 2px;
+      }
+    }
+
+    @layer layout {
+      .shell {
+        inline-size: min(100% - 2rem, 1520px);
+        margin-inline: auto;
+      }
+
+      .site-header {
+        background-color: var(--surface);
+        border-block-end: 1px solid var(--border);
+        padding-block: 0.9rem;
+      }
+
+      .header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: safe center;
+        gap: 0.75rem 1.25rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-inline-size: 0;
+      }
+
+      .brand-mark {
+        inline-size: 36px;
+        block-size: 36px;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(135deg, var(--swift) 0%, var(--swift) 48%, var(--go) 52%, var(--go) 100%);
+        border: 1px solid var(--border-strong);
+        display: grid;
+        place-items: center;
+        flex: none;
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: -0.04em;
+      }
+
+      .brand-title {
+        font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      .brand-sub {
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .header-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin-inline-start: auto;
+      }
+
+      main {
+        flex: 1 0 auto;
+        padding-block: 1.25rem 2.5rem;
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      .section-card {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.15rem;
+      }
+
+      .site-footer {
+        border-block-start: 1px solid var(--border);
+        background-color: var(--surface);
+        padding-block: 1rem;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .footer-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+      }
+    }
+
+    @layer components {
+      /* Skip link */
+      .skip-link {
+        position: fixed;
+        inset-block-start: 0.5rem;
+        inset-inline-start: 0.5rem;
+        z-index: 100;
+        background: var(--accent);
+        color: #ffffff;
+        padding: 0.5rem 0.9rem;
+        border-radius: var(--radius-sm);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      /* Pills & status badges */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background-color: var(--surface-2);
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .pill-main {
+        background-color: var(--ok-soft);
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+
+      .pill-swift {
+        background-color: var(--swift-soft);
+        border-color: var(--swift);
+        color: var(--swift);
+      }
+
+      .pill-go {
+        background-color: var(--go-soft);
+        border-color: var(--go);
+        color: var(--go);
+      }
+
+      /* Theme toggle button (two-state, CSS-branched icon) */
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-inline-size: 36px;
+        min-block-size: 34px;
+        padding: 0.3rem 0.65rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background-color: var(--surface-2);
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--accent);
+      }
+
+      /* Default: OS light => show "Dark" action; OS dark => show "Light" action */
+      .theme-toggle .to-light { display: none; }
+      .theme-toggle .to-dark { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+      @media (prefers-color-scheme: dark) {
+        .theme-toggle .to-dark { display: none; }
+        .theme-toggle .to-light { display: inline-flex; align-items: center; gap: 0.35rem; }
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .to-dark {
+        display: none;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .to-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .to-light {
+        display: none;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .to-dark {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      /* Architecture & ABI Register Strip */
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        margin-block-end: 0.85rem;
+      }
+
+      .section-head h2 {
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .section-head p {
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .arch-figure {
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      .arch-svg-wrap {
+        background-color: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 0.75rem;
+        overflow-x: auto;
+      }
+
+      .arch-svg {
+        inline-size: 100%;
+        min-inline-size: 760px;
+        block-size: auto;
+      }
+
+      .svg-box {
+        fill: var(--surface);
+        stroke: var(--border-strong);
+        stroke-width: 1.4;
+      }
+
+      .svg-box-go {
+        fill: var(--go-soft);
+        stroke: var(--go);
+        stroke-width: 1.6;
+      }
+
+      .svg-box-swift {
+        fill: var(--swift-soft);
+        stroke: var(--swift);
+        stroke-width: 1.6;
+      }
+
+      .svg-box-abi {
+        fill: var(--accent-soft);
+        stroke: var(--accent);
+        stroke-width: 1.6;
+      }
+
+      .svg-reg {
+        fill: var(--surface);
+        stroke: var(--border-strong);
+        stroke-width: 1.2;
+        cursor: pointer;
+        transition: stroke 0.15s, fill 0.15s;
+      }
+
+      .svg-reg.is-active,
+      .svg-reg:hover {
+        fill: var(--hl-bg);
+        stroke: var(--hl-border);
+        stroke-width: 2;
+      }
+
+      .svg-title {
+        fill: var(--text);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .svg-sub {
+        fill: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+      }
+
+      .svg-reg-label {
+        fill: var(--text);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        pointer-events: none;
+      }
+
+      .svg-reg-desc {
+        fill: var(--muted);
+        font-family: var(--font-sans);
+        font-size: 9.5px;
+        pointer-events: none;
+      }
+
+      .svg-arrow {
+        fill: none;
+        stroke: var(--border-strong);
+        stroke-width: 1.8;
+      }
+
+      .svg-arrow-rev {
+        fill: none;
+        stroke: var(--swift);
+        stroke-width: 1.6;
+        stroke-dasharray: 5 4;
+      }
+
+      .svg-arrow-hl {
+        stroke: var(--hl-border);
+        stroke-width: 2.5;
+      }
+
+      .reg-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: center;
+      }
+
+      .reg-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-block-size: 28px;
+        padding: 0.22rem 0.6rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background-color: var(--surface-2);
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .reg-chip:hover {
+        border-color: var(--accent);
+      }
+
+      .reg-chip[aria-pressed="true"] {
+        background-color: var(--hl-bg);
+        border-color: var(--hl-border);
+        color: var(--text);
+      }
+
+      .reg-detail {
+        background-color: var(--surface-2);
+        border: 1px solid var(--border);
+        border-inline-start: 3px solid var(--accent);
+        border-radius: var(--radius-sm);
+        padding: 0.55rem 0.8rem;
+        font-size: 0.84rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.45rem 0.8rem;
+      }
+
+      .reg-detail code {
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      /* Explorer Shell */
+      .explorer-card {
+        padding: 0;
+        overflow: clip;
+        container: explorer / inline-size;
+      }
+
+      .explorer-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+        padding: 0.85rem 1.15rem 0;
+        border-block-end: 1px solid var(--border);
+        background-color: var(--surface);
+      }
+
+      /* Scrollable single-row tablist with fade masks */
+      .tablist-wrap {
+        position: relative;
+        flex: 1 1 540px;
+        min-inline-size: 0;
+      }
+
+      .tablist {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 0.2rem;
+        position: relative;
+        scrollbar-width: none;
+        scroll-snap-type: inline proximity;
+        scroll-padding-inline: 2.5rem;
+        --fade-size: 2.5rem;
+        --fade-dir: right;
+        --fade-start-pos: 0;
+        --fade-end-pos: 100%;
+        mask:
+          linear-gradient(black, black) no-clip subtract,
+          linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+          linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+
+      .tablist::-webkit-scrollbar {
+        display: none;
+      }
+
+      @supports not (animation-timeline: scroll()) {
+        .tablist {
+          transition: --fade-start 0.2s, --fade-end 0.2s;
+        }
+        .tablist.more-start { --fade-start: var(--fade-size); }
+        .tablist.more-end { --fade-end: var(--fade-size); }
+      }
+
+      @keyframes reveal-fade-start {
+        to { --fade-start: var(--fade-size); }
+      }
+
+      @keyframes hide-fade-end {
+        from { --fade-end: var(--fade-size); }
+      }
+
+      .tab-btn {
+        flex: none;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-block-size: 40px;
+        padding: 0.55rem 0.85rem 0.7rem;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        scroll-snap-align: start;
+      }
+
+      .tab-btn:hover {
+        color: var(--text);
+      }
+
+      .tab-btn[aria-selected="true"] {
+        color: var(--text);
+      }
+
+      .tab-num {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 19px;
+        block-size: 19px;
+        border-radius: 5px;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        background-color: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .tab-btn[aria-selected="true"] .tab-num {
+        background-color: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Non-color-only active tab underline using border (Forced Colors safe) */
+      .tab-btn[aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        border-block-end: 3px solid var(--accent);
+      }
+
+      @supports (position-anchor: auto) {
+        .tablist::before {
+          content: "";
+          position: absolute;
+          position-anchor: --active-tab;
+          inset-block-end: 0;
+          inset-inline-start: anchor(left);
+          inset-inline-end: anchor(right);
+          border-block-end: 3px solid var(--accent);
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .tablist::before {
+            transition: inset 0.2s ease;
+          }
+        }
+        .tab-btn[aria-selected="true"] {
+          anchor-name: --active-tab;
+        }
+        .tab-btn[aria-selected="true"]::after {
+          content: none;
+        }
+      }
+
+      /* API Surface Mode Toggle */
+      .mode-switch {
+        display: inline-flex;
+        align-items: center;
+        background-color: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.18rem;
+        margin-block-end: 0.55rem;
+        flex: none;
+      }
+
+      .mode-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        min-block-size: 30px;
+        padding: 0.25rem 0.65rem;
+        border-radius: 4px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .mode-btn:hover {
+        color: var(--text);
+      }
+
+      .mode-btn[aria-pressed="true"] {
+        background-color: var(--surface);
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      /* Tab panels stack in a single grid cell (no gap for hidden=until-found!) */
+      .panels-stack {
+        display: grid;
+      }
+
+      .tab-panel {
+        grid-area: 1 / 1;
+        /* Deliberately zero padding/border/margin/bg on [hidden=until-found] host */
+      }
+
+      .panel-body {
+        padding: 1rem 1.15rem 1.2rem;
+        display: grid;
+        gap: 0.95rem;
+      }
+
+      .topic-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.65rem 1.25rem;
+        padding-block-end: 0.75rem;
+        border-block-end: 1px solid var(--border);
+      }
+
+      .topic-banner h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-block-end: 0.2rem;
+      }
+
+      .topic-banner p {
+        color: var(--muted);
+        font-size: 0.87rem;
+        max-inline-size: 76ch;
+      }
+
+      .topic-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        align-items: center;
+      }
+
+      /* 3-Column Interactive Code & Callout Grid (container-query driven) */
+      .compare-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+        align-items: start;
+      }
+
+      @container explorer (inline-size >= 1080px) {
+        .compare-grid {
+          grid-template-columns: minmax(0, 1.08fr) minmax(260px, 0.78fr) minmax(0, 1.18fr);
+        }
+      }
+
+      @container explorer (inline-size >= 760px) and (inline-size < 1080px) {
+        .compare-grid {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .bridge-col {
+          grid-column: 1 / -1;
+          order: 3;
+        }
+      }
+
+      .code-pane {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--code-bg);
+        min-inline-size: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: clip;
+      }
+
+      .code-pane-swift {
+        border-block-start: 3px solid var(--swift);
+      }
+
+      .code-pane-go {
+        border-block-start: 3px solid var(--go);
+      }
+
+      .pane-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--surface-2);
+        border-block-end: 1px solid var(--border);
+      }
+
+      .pane-title {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-inline-size: 0;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .pane-file {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Copy button + outside live region per copy-button guide */
+      .copy {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex: none;
+      }
+
+      .copy-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        min-inline-size: 28px;
+        min-block-size: 28px;
+        padding: 0.2rem 0.5rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        color: var(--text);
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .copy-button:hover {
+        border-color: var(--accent);
+      }
+
+      .copy-button .icon-check { display: none; }
+      .copy-button[data-copied] .icon-copy { display: none; }
+      .copy-button[data-copied] .icon-check { display: inline; color: var(--ok); }
+      .copy-button[data-copied] { border-color: var(--ok); }
+      .copy-button[data-failed] { border-color: var(--swift); }
+
+      .copy .tip {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--ok);
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .copy:has(.copy-button[data-copied]) .tip,
+      .copy:has(.copy-button[data-failed]) .tip {
+        opacity: 1;
+      }
+
+      .copy:has(.copy-button[data-failed]) .tip {
+        color: var(--swift);
+      }
+
+      /* Code listing */
+      .code-pre {
+        margin: 0;
+        padding: 0.6rem 0;
+        overflow-x: auto;
+        font-size: 0.79rem;
+        line-height: 1.56;
+        tab-size: 4;
+        overscroll-behavior-x: contain;
+      }
+
+      .code-pre code {
+        display: block;
+        min-inline-size: max-content;
+      }
+
+      .code-line {
+        display: grid;
+        grid-template-columns: 2.3rem 1.45rem 1fr;
+        align-items: baseline;
+        padding-inline: 0.45rem 0.85rem;
+        border-inline-start: 3px solid transparent;
+        transition: background-color 0.12s ease, border-color 0.12s ease;
+      }
+
+      .code-line[data-steps] {
+        cursor: pointer;
+      }
+
+      .code-line[data-steps]:hover {
+        background-color: var(--surface-2);
+      }
+
+      .code-line.is-highlighted {
+        background-color: var(--hl-bg);
+        border-inline-start-color: var(--hl-border);
+      }
+
+      .ln {
+        user-select: none;
+        color: var(--muted);
+        text-align: end;
+        padding-inline-end: 0.6rem;
+        font-size: 0.71rem;
+        opacity: 0.75;
+      }
+
+      .step-gutter {
+        user-select: none;
+        display: inline-flex;
+        justify-content: center;
+      }
+
+      .gutter-badge {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 16px;
+        block-size: 16px;
+        border-radius: 999px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        background-color: var(--accent-soft);
+        border: 1px solid var(--accent);
+        color: var(--accent);
+      }
+
+      .code-line.is-highlighted .gutter-badge {
+        background-color: var(--hl-border);
+        border-color: var(--hl-border);
+        color: #ffffff;
+      }
+
+      .line-text {
+        white-space: pre;
+      }
+
+      /* Syntax tokens (forced-color-adjust only on syntax spans where needed? Keep standard colors & contrast) */
+      .tok-kw { color: var(--syn-kw); font-weight: 600; }
+      .tok-type { color: var(--syn-type); }
+      .tok-fn { color: var(--syn-fn); }
+      .tok-str { color: var(--syn-str); }
+      .tok-num { color: var(--syn-num); }
+      .tok-cmt { color: var(--syn-cmt); font-style: italic; }
+      .tok-attr { color: var(--syn-attr); }
+
+      /* Middle ABI Bridge Callout Strip */
+      .bridge-col {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--surface-2);
+        padding: 0.7rem;
+        display: grid;
+        gap: 0.5rem;
+        min-inline-size: 0;
+      }
+
+      .bridge-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-block-end: 0.35rem;
+        border-block-end: 1px solid var(--border);
+      }
+
+      .bridge-head h4 {
+        margin: 0;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .clear-step-btn {
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        color: var(--muted);
+        border-radius: 4px;
+        font-size: 0.7rem;
+        padding: 0.12rem 0.45rem;
+        min-block-size: 24px;
+        cursor: pointer;
+      }
+
+      .clear-step-btn:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+
+      .step-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .step-card {
+        inline-size: 100%;
+        text-align: start;
+        display: grid;
+        gap: 0.3rem;
+        padding: 0.55rem 0.65rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        border-inline-start: 3px solid var(--border-strong);
+        background-color: var(--surface);
+        cursor: pointer;
+        transition: border-color 0.12s ease, background-color 0.12s ease;
+      }
+
+      .step-card:hover {
+        border-color: var(--accent);
+      }
+
+      .step-card[aria-pressed="true"] {
+        background-color: var(--hl-bg);
+        border-color: var(--hl-border);
+        border-inline-start-width: 4px;
+      }
+
+      .step-top {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+      }
+
+      .step-num {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 20px;
+        block-size: 20px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        background-color: var(--accent-soft);
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        flex: none;
+      }
+
+      .step-card[aria-pressed="true"] .step-num {
+        background-color: var(--hl-border);
+        border-color: var(--hl-border);
+        color: #ffffff;
+      }
+
+      .step-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .step-regs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.28rem;
+        margin-inline-start: auto;
+      }
+
+      .abi-tag {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.08rem 0.38rem;
+        border-radius: 4px;
+        background-color: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+      }
+
+      .step-desc {
+        font-size: 0.78rem;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .step-card[aria-pressed="true"] .step-desc {
+        color: var(--text);
+      }
+
+      .step-own {
+        font-family: var(--font-mono);
+        font-size: 0.71rem;
+        color: var(--go);
+      }
+
+      /* Package Reference Matrix Table */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+
+      .ref-table {
+        inline-size: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+      }
+
+      .ref-table caption {
+        text-align: start;
+        padding: 0.6rem 0.85rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        background-color: var(--surface-2);
+        border-block-end: 1px solid var(--border);
+      }
+
+      .ref-table th,
+      .ref-table td {
+        padding: 0.52rem 0.85rem;
+        text-align: start;
+        border-block-end: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .ref-table tr:last-child td {
+        border-block-end: 0;
+      }
+
+      .ref-table th {
+        background-color: var(--surface-2);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      .ref-table code {
+        font-size: 0.77rem;
+        background-color: var(--surface-2);
+        padding: 0.08rem 0.3rem;
+        border-radius: 4px;
+      }
+
+      .non-goals {
+        margin-block-start: 0.85rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .non-goals strong {
+        color: var(--text);
+      }
+    }
+
+    @layer utilities {
+      .visually-hidden:where(:not(:focus-within, :active)) {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        inline-size: 1px !important;
+        block-size: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      @media (forced-colors: active) {
+        .code-line.is-highlighted,
+        .step-card[aria-pressed="true"],
+        .reg-chip[aria-pressed="true"] {
+          outline: 2px solid Highlight;
+          border-color: Highlight;
+        }
+        .tab-btn[aria-selected="true"]::after,
+        .tablist::before {
+          border-block-end-color: Highlight;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="shell header-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">S↔G</div>
+        <div>
+          <h1 class="brand-title">swiftgo — Swift &lt;-&gt; Go Interop Explorer</h1>
+          <p class="brand-sub">Direct darwin/arm64 Swift ABI bridge · Zero Swift/C shim · Compiler-backed bindings via <code>../swiftgen</code> -&gt; <code>../apple</code></p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="pill">darwin/arm64</span>
+        <span class="pill">CGO_ENABLED=0</span>
+        <span class="pill pill-main">● On main</span>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
+          <span class="to-dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span>Dark</span>
+          </span>
+          <span class="to-light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <span>Light</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell" tabindex="-1">
+    <!-- Section 1: Architecture & ABI Register Strip -->
+    <section class="section-card" aria-labelledby="arch-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="arch-heading">Architecture &amp; darwin/arm64 ABI Register Strip</h2>
+          <p>Click any register box or chip below (or hover a numbered step in the code explorer) to inspect exact register, stack, and ownership contracts.</p>
+        </div>
+        <span class="pill">purego + hand-written Go arm64 asm</span>
+      </div>
+
+      <figure class="arch-figure">
+        <div class="arch-svg-wrap">
+          <svg class="arch-svg" viewBox="0 0 1120 262" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+            <title id="arch-svg-title">swiftgo darwin/arm64 call path and register architecture</title>
+            <desc id="arch-svg-desc">Go goroutine enters runtime.cgocall on the g0 system stack, populates arm64 registers x0 through x7, v0 through v7, x8 indirect result, x20 self or context, x21 error, x22 async task context, and packed stack spills, then branches directly into Apple framework dylib symbols with zero Swift shim and CGO_ENABLED=0. Reverse trampolines return callbacks from Swift or foreign pthreads into Go.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+              </marker>
+            </defs>
+
+            <!-- Forward Stage 1: Go Goroutine -->
+            <rect class="svg-box-go" x="12" y="20" width="178" height="148" rx="10"/>
+            <text class="svg-title" x="26" y="44">Go Goroutine (g)</text>
+            <text class="svg-sub" x="26" y="64">../apple or swiftgo</text>
+            <text class="svg-sub" x="26" y="84">• BoundPlan.Execute</text>
+            <text class="svg-sub" x="26" y="102">• runtime.Pinner</text>
+            <text class="svg-sub" x="26" y="120">• Value / ManagedValue</text>
+            <text class="svg-sub" x="26" y="138">• CGO_ENABLED=0</text>
+            <text class="svg-sub" x="26" y="156">• Generation check</text>
+
+            <!-- Arrow 1 -> 2 -->
+            <path class="svg-arrow" d="M 190 94 L 222 94" marker-end="url(#arrow)" style="color: var(--border-strong);"/>
+
+            <!-- Forward Stage 2: runtime.cgocall on g0 -->
+            <rect class="svg-box" x="226" y="20" width="168" height="148" rx="10"/>
+            <text class="svg-title" x="240" y="44">runtime.cgocall</text>
+            <text class="svg-sub" x="240" y="64">g -&gt; g0 system stack</text>
+            <text class="svg-sub" x="240" y="84">• purego syscall ABI</text>
+            <text class="svg-sub" x="240" y="102">• Swift-safe stack size</text>
+            <text class="svg-sub" x="240" y="120">• GC-safe safepoint</text>
+            <text class="svg-sub" x="240" y="138">• Zero C compiler</text>
+            <text class="svg-sub" x="240" y="156">• Go arm64 .s stub</text>
+
+            <!-- Arrow 2 -> 3 -->
+            <path class="svg-arrow" d="M 394 94 L 426 94" marker-end="url(#arrow)" style="color: var(--border-strong);"/>
+
+            <!-- Forward Stage 3: arm64 ABI Register & Stack Frame -->
+            <rect class="svg-box-abi" x="430" y="10" width="440" height="168" rx="10"/>
+            <text class="svg-title" x="446" y="32">darwin/arm64 Swift ABI Frame (swiftcc / swifttailcc)</text>
+
+            <!-- Register interactive boxes inside Stage 3 -->
+            <g class="svg-reg-group" data-reg="x0-x7">
+              <rect class="svg-reg" x="444" y="42" width="132" height="40" rx="6" data-reg="x0-x7"/>
+              <text class="svg-reg-label" x="454" y="59">x0 .. x7</text>
+              <text class="svg-reg-desc" x="454" y="74">Int/ptr args &amp; hidden</text>
+            </g>
+
+            <g class="svg-reg-group" data-reg="v0-v7">
+              <rect class="svg-reg" x="584" y="42" width="132" height="40" rx="6" data-reg="v0-v7"/>
+              <text class="svg-reg-label" x="594" y="59">v0 .. v7 / d0..d7</text>
+              <text class="svg-reg-desc" x="594" y="74">Float &amp; 128b SIMD</text>
+            </g>
+
+            <g class="svg-reg-group" data-reg="x8">
+              <rect class="svg-reg" x="724" y="42" width="132" height="40" rx="6" data-reg="x8"/>
+              <text class="svg-reg-label" x="734" y="59">x8 (sret)</text>
+              <text class="svg-reg-desc" x="734" y="74">Sync indirect result</text>
+            </g>
+
+            <g class="svg-reg-group" data-reg="x20">
+              <rect class="svg-reg" x="444" y="90" width="132" height="40" rx="6" data-reg="x20"/>
+              <text class="svg-reg-label" x="454" y="107">x20 (swiftself)</text>
+              <text class="svg-reg-desc" x="454" y="122">Self / ctx / async err</text>
+            </g>
+
+            <g class="svg-reg-group" data-reg="x21">
+              <rect class="svg-reg" x="584" y="90" width="132" height="40" rx="6" data-reg="x21"/>
+              <text class="svg-reg-label" x="594" y="107">x21 (swifterror)</text>
+              <text class="svg-reg-desc" x="594" y="122">Sync throws / typed</text>
+            </g>
+
+            <g class="svg-reg-group" data-reg="x22">
+              <rect class="svg-reg" x="724" y="90" width="132" height="40" rx="6" data-reg="x22"/>
+              <text class="svg-reg-label" x="734" y="107">x22 (async ctx)</text>
+              <text class="svg-reg-desc" x="734" y="122">swifttailcc task frame</text>
+            </g>
+
+            <g class="svg-reg-group" data-reg="stack">
+              <rect class="svg-reg" x="444" y="138" width="412" height="30" rx="6" data-reg="stack"/>
+              <text class="svg-reg-label" x="454" y="157">sp+0 .. sp+512  —  16B-aligned packed sub-word (1/2/4/8B) &amp; 16B SIMD spills</text>
+            </g>
+
+            <!-- Arrow 3 -> 4 -->
+            <path class="svg-arrow" d="M 870 94 L 902 94" marker-end="url(#arrow)" style="color: var(--border-strong);"/>
+
+            <!-- Forward Stage 4: Apple Framework dylib -->
+            <rect class="svg-box-swift" x="906" y="20" width="202" height="148" rx="10"/>
+            <text class="svg-title" x="920" y="44">Apple Framework dylib</text>
+            <text class="svg-sub" x="920" y="64">dyld shared cache</text>
+            <text class="svg-sub" x="920" y="84">• Direct $s... symbols</text>
+            <text class="svg-sub" x="920" y="102">• Thunks (Tj / TjTu)</text>
+            <text class="svg-sub" x="920" y="120">• VWT &amp; PWT tables</text>
+            <text class="svg-sub" x="920" y="138">• libswiftCore / Concurrency</text>
+            <text class="svg-sub" x="920" y="156">• Zero Swift shim</text>
+
+            <!-- Reverse Trampoline Path -->
+            <path id="svg-rev-path" class="svg-arrow-rev" d="M 1007 168 L 1007 224 L 101 224 L 101 174" marker-end="url(#arrow)" style="color: var(--swift);"/>
+            <g class="svg-reg-group" data-reg="reverse">
+              <rect class="svg-reg" x="280" y="202" width="560" height="44" rx="8" data-reg="reverse"/>
+              <text class="svg-reg-label" x="296" y="220">Reverse Trampolines (swiftclosure + async resume funclets)</text>
+              <text class="svg-reg-desc" x="296" y="236">Swift / foreign pthread -&gt; captures x0..x7, d0..d7, x8, x20, x21 -&gt; Go callback / Box&lt;Int&gt; destroy hook</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="reg-strip" role="group" aria-label="ABI register inspector">
+          <button type="button" class="reg-chip" data-reg="x0-x7" aria-pressed="true">x0..x7</button>
+          <button type="button" class="reg-chip" data-reg="v0-v7" aria-pressed="false">v0..v7</button>
+          <button type="button" class="reg-chip" data-reg="x8" aria-pressed="false">x8 sret</button>
+          <button type="button" class="reg-chip" data-reg="x20" aria-pressed="false">x20 self/ctx</button>
+          <button type="button" class="reg-chip" data-reg="x21" aria-pressed="false">x21 error</button>
+          <button type="button" class="reg-chip" data-reg="x22" aria-pressed="false">x22 async</button>
+          <button type="button" class="reg-chip" data-reg="stack" aria-pressed="false">sp+0..512</button>
+          <button type="button" class="reg-chip" data-reg="reverse" aria-pressed="false">Reverse Trampoline</button>
+        </div>
+
+        <figcaption class="reg-detail" id="reg-detail" aria-live="polite">
+          <code>x0..x7</code>
+          <span>Integer &amp; pointer argument registers (return in <code>x0..x3</code>). Hidden generic metadata &amp; protocol witness words trail after explicit arguments in the same register file; in <code>swiftasync</code>, indirect results take leading <code>x0</code> and shift declared args up by one.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 2: Interactive Side-by-Side Swift <-> Go Explorer -->
+    <section class="section-card explorer-card" aria-labelledby="explorer-heading">
+      <h2 id="explorer-heading" class="visually-hidden">Interactive Side-by-Side Swift and Go Explorer</h2>
+
+      <div class="explorer-toolbar">
+        <div class="tablist-wrap">
+          <div class="tablist" role="tablist" aria-label="Swift and Go interop topics" id="topic-tablist">
+            <!-- Populated declaratively in JS? No: rendered statically for instant initial paint + SEO/find-in-page -->
+            <button type="button" class="tab-btn" role="tab" id="tab-direct" aria-selected="true" tabindex="0" data-topic="direct">
+              <span class="tab-num">1</span>
+              <span>Direct Calls &amp; Stack Spills</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-values" aria-selected="false" tabindex="-1" data-topic="values">
+              <span class="tab-num">2</span>
+              <span>Values, Strings, Optionals &amp; Enums</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-collections" aria-selected="false" tabindex="-1" data-topic="collections">
+              <span class="tab-num">3</span>
+              <span>Collections, Generics &amp; Existentials</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-closures" aria-selected="false" tabindex="-1" data-topic="closures">
+              <span class="tab-num">4</span>
+              <span>Closures &amp; Binding&lt;String&gt;</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-async" aria-selected="false" tabindex="-1" data-topic="async">
+              <span class="tab-num">5</span>
+              <span>Async, @MainActor &amp; Streams</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-coroutines" aria-selected="false" tabindex="-1" data-topic="coroutines">
+              <span class="tab-num">6</span>
+              <span>Coroutines &amp; Typed Throws</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-pipeline" aria-selected="false" tabindex="-1" data-topic="pipeline">
+              <span class="tab-num">7</span>
+              <span>Pipeline: swiftgen -&gt; apple</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Go code view mode">
+          <button type="button" class="mode-btn" id="mode-direct" data-mode="direct" aria-pressed="true">Direct swiftgo Runtime</button>
+          <button type="button" class="mode-btn" id="mode-apple" data-mode="apple" aria-pressed="false">Generated ../apple Go API</button>
+        </div>
+      </div>
+
+      <div class="panels-stack" id="panels-stack">
+        <div class="tab-panel" role="tabpanel" id="panel-direct" aria-labelledby="tab-direct" data-topic="direct"></div>
+        <div class="tab-panel" role="tabpanel" id="panel-values" aria-labelledby="tab-values" data-topic="values" hidden="until-found"></div>
+        <div class="tab-panel" role="tabpanel" id="panel-collections" aria-labelledby="tab-collections" data-topic="collections" hidden="until-found"></div>
+        <div class="tab-panel" role="tabpanel" id="panel-closures" aria-labelledby="tab-closures" data-topic="closures" hidden="until-found"></div>
+        <div class="tab-panel" role="tabpanel" id="panel-async" aria-labelledby="tab-async" data-topic="async" hidden="until-found"></div>
+        <div class="tab-panel" role="tabpanel" id="panel-coroutines" aria-labelledby="tab-coroutines" data-topic="coroutines" hidden="until-found"></div>
+        <div class="tab-panel" role="tabpanel" id="panel-pipeline" aria-labelledby="tab-pipeline" data-topic="pipeline" hidden="until-found"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Package Coverage & Support Envelope Matrix -->
+    <section class="section-card" aria-labelledby="matrix-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="matrix-heading">Package Surface &amp; Support Envelope</h2>
+          <p>Exact runtime packages in <code>github.com/tmc/swiftgo</code> (paired with <code>github.com/tmc/swiftgen</code> and <code>github.com/tmc/apple</code>).</p>
+        </div>
+        <span class="pill">Zero os/exec in core swiftruntime</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ref-table">
+          <caption>swiftgo package map and ABI delivery status</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              <th scope="col">Key Real APIs</th>
+              <th scope="col">ABI Mechanism</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>swiftgo</code></td>
+              <td><code>Open</code>, <code>Library.Bind</code>, <code>BoundPlan.ExecuteOn</code>, <code>Library.NewValue</code>, <code>Value.Close</code></td>
+              <td>Generation-checked handle facade, symbol/type caches, pinned owned values</td>
+              <td><span class="pill pill-main">On main</span></td>
+            </tr>
+            <tr>
+              <td><code>swiftcall</code></td>
+              <td><code>Plan</code>, <code>Invoke</code>, <code>Call</code>, <code>AsyncPlan</code>, <code>MaxStackBytes</code> (512B), <code>BeginCoroutine</code> / <code>Coroutine.Resume</code> / <code>Abort</code>, <code>InvokeTypedError</code> / <code>Plan.ExecuteTypedError</code></td>
+              <td><code>runtime.cgocall</code> -&gt; arm64 asm (<code>x0..x7</code>, <code>v0..v7</code>, <code>x8</code>, <code>x20</code>, <code>x21</code>, packed stack)</td>
+              <td><span class="pill pill-main">On main</span></td>
+            </tr>
+            <tr>
+              <td><code>swiftruntime</code></td>
+              <td><code>TypeByMangledName</code>, <code>InstantiateGeneric</code>, <code>WitnessTable</code>, <code>OptionalType</code>, <code>ManagedValue</code>, <code>EnumTag</code> / <code>ProjectEnumData</code></td>
+              <td><code>libswiftCore</code> metadata, VWT copy/take/destroy, <code>$sSqMa</code>, <code>swift_conformsToProtocol2</code></td>
+              <td><span class="pill pill-main">On main</span></td>
+            </tr>
+            <tr>
+              <td><code>swiftstring</code> / <code>swiftarray</code> / <code>swifthashed</code></td>
+              <td><code>FromUTF8</code>, <code>Allocator.Allocate</code>, <code>NewDictionaryBuilder</code>, <code>NewSetBuilder</code>, <code>HashableWitness</code></td>
+              <td>15B small / heap <code>String</code>, 32B <code>Array</code> header, <code>$sSDMa</code>/<code>$sShMa</code> + literal initializers</td>
+              <td><span class="pill pill-main">On main</span></td>
+            </tr>
+            <tr>
+              <td><code>swiftopaque</code> / <code>swiftexistential</code> / <code>swiftdispatch</code></td>
+              <td><code>swiftopaque.Open</code>, <code>swiftexistential.NewBuilder</code>, <code>swiftdispatch.Resolve</code> / <code>Protocol.Slot</code></td>
+              <td><code>QOMQ</code> opaque descriptors, 40B existential containers, <code>Tj</code> thunks &amp; <code>(Tq-TL)/8</code> witness slots</td>
+              <td><span class="pill pill-main">On main</span></td>
+            </tr>
+            <tr>
+              <td><code>swiftclosure</code></td>
+              <td><code>IntFunc</code>, <code>LendEscapingIndirectStringFunc</code>, <code>LendEscapingFrameFunc</code>, <code>LendEscapingThrowing*</code>, <code>LendEscapingAsync*</code>, <code>Escaping.Close</code></td>
+              <td>Two-word thick closures, <code>Box&lt;Int&gt;</code> destroy hook, foreign-pthread safe register capture</td>
+              <td><span class="pill pill-main">On main</span></td>
+            </tr>
+            <tr>
+              <td><code>swiftasync</code> / <code>swiftmainloop</code></td>
+              <td><code>CallString</code>, <code>CallIndirect</code>, <code>CallDirect</code>, <code>CallTypedError</code>, <code>OpenAsyncSequence</code> / <code>Stream.All</code> (<code>iter.Seq2</code>) &amp; <code>Chan</code>, <code>swift_task_cancel</code>, <code>swiftmainloop.Loop</code></td>
+              <td><code>swifttailcc</code> (<code>x22</code> task, <code>x0</code> sret, <code>x20</code> recv/err), <code>CFRunLoopRunInMode</code> main queue drain</td>
+              <td><span class="pill pill-main">On main</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="non-goals">
+        <strong>Deliberate Non-Goals &amp; Cross-GOOS Contract:</strong>
+        <code>swiftgo</code> targets Apple's exported ABI on <code>darwin/arm64</code> with <code>CGO_ENABLED=0</code>. Inline-only <code>@_alwaysEmitIntoClient</code> bodies (which export no symbol in the dylib) and runtime synthesis of brand-new Swift nominal types or protocol conformances are explicitly out of scope. Off <code>darwin/arm64</code> (e.g., <code>GOOS=linux GOARCH=amd64</code>), non-<code>swiftcall</code> packages compile with fail-closed stubs and <code>swiftcall</code> fails with a named platform refusal.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-row">
+      <span>Self-contained offline reference · <code>github.com/tmc/swiftgo/docs/interop.html</code></span>
+      <span>Tip: Press <kbd>1</kbd>–<kbd>6</kbd> to jump between callout steps, or use <kbd>←</kbd>/<kbd>→</kbd> on the topic bar.</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. Dark Mode Toggle (two-state per modern-web-guidance dark-mode-toggle)
+      // =========================================================================
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById('theme-toggle');
+      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getStoredScheme() {
+        try {
+          const v = localStorage.getItem('color-scheme');
+          return v === 'light' || v === 'dark' ? v : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function getSystemScheme() {
+        return darkMedia.matches ? 'dark' : 'light';
+      }
+
+      function applyScheme(stored) {
+        metaColorScheme.content = stored ?? 'light dark';
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const stored = getStoredScheme();
+        const rendered = stored ?? getSystemScheme();
+        const target = rendered === 'dark' ? 'light' : 'dark';
+        const nextStored = target === getSystemScheme() ? null : target;
+        try {
+          if (nextStored === null) {
+            localStorage.removeItem('color-scheme');
+          } else {
+            localStorage.setItem('color-scheme', nextStored);
+          }
+        } catch {}
+        applyScheme(nextStored);
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'color-scheme') {
+          applyScheme(getStoredScheme());
+        }
+      });
+
+      // =========================================================================
+      // 2. Register Strip Data & Interactive Highlighting
+      // =========================================================================
+      const REGISTER_INFO = {
+        'x0-x7': {
+          label: 'x0..x7',
+          desc: '8 integer/pointer argument registers (direct returns in x0..x3). Consumed densely in argument order independently of v0..v7. Hidden generic metadata & protocol witness words trail after explicit arguments; in swiftasync, indirect result pointers take leading x0 and shift declared args up by one.'
+        },
+        'v0-v7': {
+          label: 'v0..v7 / d0..d7',
+          desc: '8 floating-point and 128-bit SIMD vector argument registers (direct returns in v0..v3 / d0..d3). Packed independently of x0..x7; overflowing Float32/Float64/Vector values spill to the stack at 4-, 8-, or 16-byte alignment.'
+        },
+        'x8': {
+          label: 'x8 (sret)',
+          desc: 'Synchronous indirect-result address register. Caller allocates a pinned ManagedValue buffer sized from the type VWT (Size & Alignment) and passes its address in x8. Used for resilient structs, opaque returns ("some P"), 40-byte existentials, and indirect closure results.'
+        },
+        'x20': {
+          label: 'x20 (swiftself / ctx / async err)',
+          desc: 'Multi-role Swift context register: (1) synchronous method receiver (self or metatype), (2) closure context pointer (token for nonescaping, +1 Box<Int> heap object for escaping), (3) async receiver at entry AND thrown +1 Error box on swifttailcc resume.'
+        },
+        'x21': {
+          label: 'x21 (swifterror)',
+          desc: 'Synchronous error register. Zeroed before entry by the Go arm64 trampoline; on untyped throw, Swift writes a +1 Error box (extracted via swiftruntime.ExtractError and released once with swift_errorRelease). Also carries the 0/1 flag for Swift 6 typed throws (throws(ConcreteError)) and +1 NSError-bridged reverse-closure throws.'
+        },
+        'x22': {
+          label: 'x22 (async task context)',
+          desc: 'Active Swift async task frame pointer under swifttailcc. Allocated from the task allocator at ReadAsyncFunction().ContextSize with a two-word {Parent, ResumeParent} header. Synchronous swiftcall never touches x22.'
+        },
+        'stack': {
+          label: 'sp+0 .. sp+512',
+          desc: '16-byte-aligned stack spill area capped at swiftcall.MaxStackBytes (512 bytes, 64 words; up to MaxArguments = 80). Follows Apple darwin/arm64 packed layout: 1B for Bool/Int8/Uint8, 2B for Int16/Uint16, 4B for Int32/Float32, 8B for Int/Float64, and 16B at 16B alignment for 128-bit SIMD.'
+        },
+        'reverse': {
+          label: 'Reverse Trampolines',
+          desc: 'Native arm64 entry stubs (swiftclosure & swiftasync resume funclets) callable from any Swift thread or foreign pthread without manual thread registration. Captures x0..x7, d0..d7, x8, x20, x21, recovers Go panics safely, enforces generation-stamped revocation, and hooks Box<Int> destroy.'
+        }
+      };
+
+      const regDetail = document.getElementById('reg-detail');
+      const regChips = Array.from(document.querySelectorAll('.reg-chip'));
+      const svgRegs = Array.from(document.querySelectorAll('.svg-reg'));
+      const svgRevPath = document.getElementById('svg-rev-path');
+
+      function selectRegisters(regIds, updateCaption = true) {
+        const set = new Set(Array.isArray(regIds) ? regIds : [regIds]);
+        for (const chip of regChips) {
+          chip.setAttribute('aria-pressed', String(set.has(chip.dataset.reg)));
+        }
+        for (const rect of svgRegs) {
+          rect.classList.toggle('is-active', set.has(rect.dataset.reg));
+        }
+        if (svgRevPath) {
+          svgRevPath.classList.toggle('svg-arrow-hl', set.has('reverse'));
+        }
+        if (updateCaption && regIds) {
+          const primary = Array.isArray(regIds) ? regIds[0] : regIds;
+          const info = REGISTER_INFO[primary];
+          if (info) {
+            regDetail.innerHTML = '';
+            const codeEl = document.createElement('code');
+            codeEl.textContent = info.label;
+            const spanEl = document.createElement('span');
+            spanEl.textContent = info.desc;
+            regDetail.append(codeEl, spanEl);
+          }
+        }
+      }
+
+      for (const chip of regChips) {
+        chip.addEventListener('click', () => selectRegisters([chip.dataset.reg]));
+      }
+      for (const rect of svgRegs) {
+        rect.addEventListener('click', () => selectRegisters([rect.dataset.reg]));
+      }
+      selectRegisters(['x0-x7']);
+
+      // =========================================================================
+      // 3. Lightweight Inline Syntax Highlighter (Swift, Go, Shell/CLI)
+      // =========================================================================
+      function escapeHTML(str) {
+        return str
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;');
+      }
+
+      const SWIFT_KW = new Set([
+        'import','public','private','internal','open','fileprivate','final','static','class',
+        'struct','enum','protocol','extension','actor','func','init','deinit','var','let',
+        'return','if','else','guard','switch','case','default','for','in','while','do','try',
+        'catch','throw','throws','rethrows','async','await','some','any','inout','borrowing',
+        'consuming','mutating','nonmutating','yield','get','set','_read','_modify','where',
+        'typealias','nil','true','false','self','Self','associatedtype','sending'
+      ]);
+
+      const GO_KW = new Set([
+        'package','import','func','type','struct','interface','return','if','else','for',
+        'range','switch','case','default','defer','go','select','chan','map','var','const',
+        'nil','true','false','break','continue','make','len','append','cap','error'
+      ]);
+
+      function highlightLine(raw, lang) {
+        if (lang === 'sh') {
+          if (raw.trimStart().startsWith('#')) {
+            return `<span class="tok-cmt">${escapeHTML(raw)}</span>`;
+          }
+          return escapeHTML(raw)
+            .replace(/\b(swiftgen|swiftc|go)\b/g, '<span class="tok-fn">$1</span>')
+            .replace(/(-[a-zA-Z0-9_-]+)/g, '<span class="tok-attr">$1</span>')
+            .replace(/('[^']*'|"[^"]*")/g, '<span class="tok-str">$1</span>');
+        }
+
+        const kwSet = lang === 'swift' ? SWIFT_KW : GO_KW;
+        let out = '';
+        let i = 0;
+        const n = raw.length;
+
+        while (i < n) {
+          // Line comment
+          if (raw[i] === '/' && raw[i + 1] === '/') {
+            out += `<span class="tok-cmt">${escapeHTML(raw.slice(i))}</span>`;
+            break;
+          }
+          // String literal ("..." or `...`)
+          if (raw[i] === '"' || (lang === 'go' && raw[i] === '`')) {
+            const quote = raw[i];
+            let j = i + 1;
+            while (j < n && raw[j] !== quote) {
+              if (quote === '"' && raw[j] === '\\') j++;
+              j++;
+            }
+            if (j < n) j++;
+            out += `<span class="tok-str">${escapeHTML(raw.slice(i, j))}</span>`;
+            i = j;
+            continue;
+          }
+          // Swift @attribute
+          if (lang === 'swift' && raw[i] === '@' && /[A-Za-z_]/.test(raw[i + 1] || '')) {
+            let j = i + 1;
+            while (j < n && /[A-Za-z0-9_]/.test(raw[j])) j++;
+            out += `<span class="tok-attr">${escapeHTML(raw.slice(i, j))}</span>`;
+            i = j;
+            continue;
+          }
+          // Number
+          if (/[0-9]/.test(raw[i]) && (i === 0 || !/[A-Za-z0-9_]/.test(raw[i - 1]))) {
+            let j = i;
+            if (raw[j] === '0' && (raw[j + 1] === 'x' || raw[j + 1] === 'X')) {
+              j += 2;
+              while (j < n && /[0-9a-fA-F_]/.test(raw[j])) j++;
+            } else {
+              while (j < n && /[0-9._]/.test(raw[j])) j++;
+            }
+            out += `<span class="tok-num">${escapeHTML(raw.slice(i, j))}</span>`;
+            i = j;
+            continue;
+          }
+          // Identifier
+          if (/[A-Za-z_]/.test(raw[i])) {
+            let j = i + 1;
+            while (j < n && /[A-Za-z0-9_]/.test(raw[j])) j++;
+            const word = raw.slice(i, j);
+            if (kwSet.has(word)) {
+              out += `<span class="tok-kw">${escapeHTML(word)}</span>`;
+            } else if (/^[A-Z][A-Za-z0-9_]*$/.test(word)) {
+              // Capitalized identifier: function call if followed by ( or type otherwise
+              let k = j;
+              while (k < n && raw[k] === ' ') k++;
+              const cls = raw[k] === '(' ? 'tok-fn' : 'tok-type';
+              out += `<span class="${cls}">${escapeHTML(word)}</span>`;
+            } else if (raw[j] === '(') {
+              out += `<span class="tok-fn">${escapeHTML(word)}</span>`;
+            } else {
+              out += escapeHTML(word);
+            }
+            i = j;
+            continue;
+          }
+          out += escapeHTML(raw[i]);
+          i++;
+        }
+        return out;
+      }
+
+      // =========================================================================
+      // 4. Topic Content (100% grounded in real swiftgo/swiftgen APIs)
+      // =========================================================================
+      const TOPICS = [
+        {
+          id: 'direct',
+          title: '1. Direct Calls, Receivers & Packed Stack Spills',
+          summary: 'Open an Apple framework or Swift dylib explicitly, bind a validated ABI Plan, and invoke through Go arm64 assembly on g0 with packed sub-word and 128-bit SIMD stack spills up to 512 bytes.',
+          badges: [
+            { text: 'On main', kind: 'main' },
+            { text: 'CGO_ENABLED=0', kind: 'neutral' },
+            { text: 'MaxStackBytes = 512', kind: 'neutral' }
+          ],
+          swiftFile: 'GeometryKit.swift',
+          swiftLang: 'swift',
+          swift: [
+            { t: 'public struct Canvas {', s: [1] },
+            { t: '    public func blend(', s: [2] },
+            { t: '        a: Int, b: Int, c: Int, d: Int,', s: [3] },
+            { t: '        e: Int, f: Int, g: Int, h: Int,', s: [3] },
+            { t: '        flag: Bool, tag: UInt16, scale: Float,', s: [4] },
+            { t: '        rgba: SIMD4<Float>', s: [4] },
+            { t: '    ) throws -> Double { ... }', s: [5] },
+            { t: '}', s: [] }
+          ],
+          goDirectFile: 'direct_call.go (swiftgo + swiftcall)',
+          goDirect: [
+            { t: 'lib, err := swiftgo.Open(path, swiftgo.WithMinimumMacOS("15.0"))', s: [1] },
+            { t: 'defer lib.Close() // bumps generation; stops stale calls', s: [1] },
+            { t: '', s: [] },
+            { t: 'bp, err := lib.Bind(swiftcall.Plan{', s: [2] },
+            { t: '    Symbol: "$s11GeometryKit6CanvasV5blend...KF",', s: [2] },
+            { t: '    Self:   swiftcall.SelfPointer, // receiver in x20', s: [2] },
+            { t: '    Throws: true,                  // zeroes x21, reads error', s: [5] },
+            { t: '    Args: []swiftcall.ArgSpec{', s: [3] },
+            { t: '        // a..h pack into x0..x7; flag(1B)@sp+0, tag(2B)@sp+2', s: [3, 4] },
+            { t: '        {Kind: swiftcall.KindInt, Width: 1, Align: 1, Reg: -1, Stack: 0, StackByte: 0},', s: [4] },
+            { t: '        {Kind: swiftcall.KindInt, Width: 2, Align: 2, Reg: -1, Stack: 0, StackByte: 2},', s: [4] },
+            { t: '        {Kind: swiftcall.KindFloat, Width: 4, Align: 4, Reg: 0, Stack: -1},', s: [4] },
+            { t: '        {Kind: swiftcall.KindVector, Width: 16, Align: 16, Reg: 1, Stack: -1},', s: [4] },
+            { t: '    },', s: [] },
+            { t: '    Result: swiftcall.ResultSpec{Kind: swiftcall.ResultFloat, Reg: 0},', s: [5] },
+            { t: '})', s: [] },
+            { t: 'res, err := bp.ExecuteOn(canvasVal, 0, []swiftcall.Arg{', s: [2, 3] },
+            { t: '    swiftcall.Int(a), /* ... */ swiftcall.Bool(flag),', s: [3, 4] },
+            { t: '    swiftcall.Uint16(tag), swiftcall.Float32(scale),', s: [4] },
+            { t: '    swiftcall.Vector(rgbaLo, rgbaHi),', s: [4] },
+            { t: '})', s: [] },
+            { t: '// On throw: ExecuteOn extracts *swiftruntime.SwiftError & calls ErrorRelease', s: [5] }
+          ],
+          goAppleFile: 'geometrykit/canvas.gen.go (../apple)',
+          goApple: [
+            { t: 'lib, err := geometrykit.Open() // wraps swiftgo.Open + cached BoundPlans', s: [1] },
+            { t: 'defer lib.Close()', s: [1] },
+            { t: '', s: [] },
+            { t: 'canvas, err := lib.NewCanvas()', s: [2] },
+            { t: 'defer canvas.Close()', s: [2] },
+            { t: '', s: [] },
+            { t: '// Generated wrapper pins canvas, packs x0..x7 + v0..v1 + sp+0/sp+2,', s: [3, 4] },
+            { t: '// and translates thrown Swift errors from x21 into Go error.', s: [5] },
+            { t: 'out, err := canvas.Blend(', s: [2] },
+            { t: '    a, b, c, d, e, f, g, h,', s: [3] },
+            { t: '    true, 0x0402, 1.5, simd.Float4{1, 0.5, 0.25, 1},', s: [4] },
+            { t: ')', s: [5] },
+            { t: 'if err != nil {', s: [5] },
+            { t: '    return err // *swiftruntime.SwiftError already released in Swift', s: [5] },
+            { t: '}', s: [] }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: 'Explicit Open & Generation Guard',
+              regs: ['x0-x7'],
+              desc: 'Importing swiftgo loads nothing. Open() verifies minimum macOS version, maps the dylib, and assigns a monotonic generation checked atomically before every Swift entry.',
+              own: 'Library.Close() -> ErrClosed on stale BoundPlan / Value'
+            },
+            {
+              num: 2,
+              title: 'Receiver Binding in x20',
+              regs: ['x20'],
+              desc: 'Library.Bind validates the Plan once and caches the resolved symbol. ExecuteOn borrows the pinned Value storage pointer into x20 (swiftself) while holding its RLock + runtime.KeepAlive.',
+              own: 'Self: +0 borrowed (@guaranteed); foreign Library -> ErrForeignLibrary'
+            },
+            {
+              num: 3,
+              title: 'Independent Register Files',
+              regs: ['x0-x7', 'v0-v7'],
+              desc: 'Integer/pointer args fill x0..x7 densely while float/vector args independently fill v0..v7. Each arg carries its Kind so the 9th int spills even when v0..v7 are still free.',
+              own: 'Trivial scalars copied by value; no heap allocation'
+            },
+            {
+              num: 4,
+              title: 'Packed Sub-Word & SIMD Spills',
+              regs: ['stack', 'v0-v7'],
+              desc: 'Overflow args pack onto the 16B-aligned stack at Apple darwin/arm64 natural alignment: 1B Bool at sp+0, 2B UInt16 at sp+2, 4B Float32, or 16B SIMD Vector at 16B boundaries (up to 512B).',
+              own: 'Plan.Validate rejects overlapping byte ranges before entry'
+            },
+            {
+              num: 5,
+              title: 'Float Return (d0) & Error Box (x21)',
+              regs: ['v0-v7', 'x21'],
+              desc: 'The asm trampoline zeroes x21 pre-call and captures x0..x3, v0..v3, and x21 on return. If x21 != 0, BoundPlan extracts *swiftruntime.SwiftError and releases the +1 box with swift_errorRelease.',
+              own: 'Error box: +1 returned -> released exactly once'
+            }
+          ]
+        },
+        {
+          id: 'values',
+          title: '2. Owned Values, Strings, Optionals & Enums',
+          summary: 'Drive resilient Swift value layouts purely from Value Witness Tables (VWT) without guessing Go struct fields—covering small/heap Strings, $sSqMa Optional<T>, and multi-payload enums.',
+          badges: [
+            { text: 'On main', kind: 'main' },
+            { text: 'VWT-driven layout', kind: 'neutral' },
+            { text: 'Zero struct assumptions', kind: 'neutral' }
+          ],
+          swiftFile: 'ModelTypes.swift',
+          swiftLang: 'swift',
+          swift: [
+            { t: 'public struct URL { ... } // resilient, unknown size at compile time', s: [1] },
+            { t: 'public func parseURL(_ raw: String) -> URL? { ... }', s: [2, 3] },
+            { t: '', s: [] },
+            { t: 'public enum LoadResult {', s: [4] },
+            { t: '    case empty', s: [4] },
+            { t: '    case cached(URL)', s: [4, 5] },
+            { t: '    case failed(String)', s: [4, 5] },
+            { t: '}', s: [] }
+          ],
+          goDirectFile: 'values_enums.go (swiftgo + swiftruntime + swiftstring)',
+          goDirect: [
+            { t: 'urlType, _ := lib.TypeByAccessor("$s10Foundation3URLVMa")', s: [1] },
+            { t: 'optURLType, _ := rt.OptionalType(urlType) // calls $sSqMa', s: [3] },
+            { t: '', s: [] },
+            { t: 'raw, err := swiftstring.FromUTF8("https://apple.com")', s: [2] },
+            { t: 'defer raw.Release() // no-op for <=15B inline; releases heap String', s: [2] },
+            { t: '', s: [] },
+            { t: 'optVal, err := lib.NewValue(optURLType, func(dst unsafe.Pointer) error {', s: [1, 3] },
+            { t: '    _, err := parsePlan.Execute(0, uintptr(dst), []swiftcall.Arg{', s: [1, 2] },
+            { t: '        swiftcall.Int(uintptr(raw.CountAndFlags)), swiftcall.Int(raw.Object),', s: [2] },
+            { t: '    })', s: [] },
+            { t: '    return err // Swift wrote Optional<URL> via x8 (sret)', s: [1] },
+            { t: '})', s: [] },
+            { t: 'defer optVal.Close() // runs VWT destroy witness & unpins buffer', s: [1] },
+            { t: '', s: [] },
+            { t: '// Multi-payload enum inspection via VWT (no hardcoded tag offsets):', s: [4] },
+            { t: 'tag, _ := enumMV.EnumTag()', s: [4] },
+            { t: 'payloadMV, _ := enumMV.CopyEnumPayload(urlType) // project -> VWT copy -> re-inject', s: [5] },
+            { t: 'defer payloadMV.Destroy()', s: [5] }
+          ],
+          goAppleFile: 'foundation/url.gen.go (../apple)',
+          goApple: [
+            { t: '// Generated Foundation wrapper hides VWT sizing, x8 pinning & $sSqMa:', s: [1, 3] },
+            { t: 'url, ok, err := foundation.ParseURL("https://apple.com")', s: [2, 3] },
+            { t: 'if err != nil || !ok {', s: [3] },
+            { t: '    return err', s: [] },
+            { t: '}', s: [] },
+            { t: 'defer url.Close() // releases owned *swiftgo.Value via VWT destroy', s: [1] },
+            { t: '', s: [] },
+            { t: 'switch res.Case() {', s: [4] },
+            { t: 'case LoadResultCached:', s: [4] },
+            { t: '    u, err := res.CachedURL() // CopyEnumPayload under the hood', s: [5] },
+            { t: '    defer u.Close()', s: [5] },
+            { t: 'case LoadResultFailed:', s: [4] },
+            { t: '    msg, _ := res.FailedReason() // String.GoString() UTF-8 copy', s: [2, 5] },
+            { t: '}', s: [] }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: 'VWT-Sized Pinned Buffer via x8',
+              regs: ['x8'],
+              desc: 'Library.NewValue queries the type VWT (Size & Alignment), allocates a runtime.Pinner-pinned buffer, and passes its pointer in x8 (sret). If init fails, uninitialized storage is freed without calling destroy.',
+              own: 'Value.Close() invokes VWT destroy once then unpins'
+            },
+            {
+              num: 2,
+              title: '16-Byte Swift.String (Small vs Heap)',
+              regs: ['x0-x7'],
+              desc: 'Strings <= 15 UTF-8 bytes encode inline in 2 words (byte 15 tag 0xE0 ASCII / 0xA0 UTF-8) with zero allocation. Longer strings call stdlib String._tryFromUTF8 and travel as two words (CountAndFlags, Object).',
+              own: 'FromUTF8 returns +1; Release() is safe no-op on inline form'
+            },
+            {
+              num: 3,
+              title: 'Runtime Optional<T> via $sSqMa',
+              regs: ['x0-x7', 'x8'],
+              desc: 'Runtime.OptionalType instantiates Optional<T> metadata dynamically via $sSqMa. Single-payload enum witnesses inspect extra inhabitants (zero overhead for pointers/Strings) without assuming tag bytes.',
+              own: 'OptionalCopy / OptionalTake preserve exact VWT balance'
+            },
+            {
+              num: 4,
+              title: 'Multi-Payload Enum Tag Witnesses',
+              regs: ['x20'],
+              desc: 'ManagedValue.EnumTag invokes the type enum VWT (getEnumTag) to read the case index on both single- and multi-payload resilient enums without touching spare-bit layouts directly.',
+              own: 'ManagedValue tracks projected vs tagged state'
+            },
+            {
+              num: 5,
+              title: 'Safe Project -> Copy -> Re-Inject',
+              regs: ['x8'],
+              desc: 'CopyEnumPayload runs destructiveProjectEnumData, copies the payload into a fresh ManagedValue via payload VWT copy, and immediately calls destructiveInjectEnumTag to restore the enum cleanly.',
+              own: 'Original enum stays valid; returned payload is independently owned'
+            }
+          ]
+        },
+        {
+          id: 'collections',
+          title: '3. Collections, Generics, Opaque & Existentials',
+          summary: 'Construct native Swift Array, generic Dictionary/Set for any Hashable type, recover hidden "some P" concrete types from QOMQ descriptors, and inspect 40-byte "any P" existential containers.',
+          badges: [
+            { text: 'On main', kind: 'main' },
+            { text: 'Generic Hashable', kind: 'neutral' },
+            { text: '40B Existential', kind: 'neutral' }
+          ],
+          swiftFile: 'GenericsAndProtocols.swift',
+          swiftLang: 'swift',
+          swift: [
+            { t: 'public protocol Renderable { func score() -> Int }', s: [4] },
+            { t: '', s: [] },
+            { t: 'public func indexLabels(_ items: [String],', s: [1] },
+            { t: '                        weights: [CustomKey: Double]) -> Int', s: [2] },
+            { t: '', s: [] },
+            { t: 'public func makeScene() -> some Renderable { ... }', s: [3] },
+            { t: 'public func draw(item: any Renderable) -> Int { ... }', s: [4] }
+          ],
+          goDirectFile: 'collections_generics.go (swiftarray + swifthashed + swiftopaque + swiftexistential)',
+          goDirect: [
+            { t: '// 1. Swift.Array<String> via stdlib _allocateUninitializedArray:', s: [1] },
+            { t: 'alloc, _ := swiftarray.NewAllocator()', s: [1] },
+            { t: 'arrWord, elemsPtr, _ := alloc.Allocate(strType, len(items))', s: [1] },
+            { t: '', s: [] },
+            { t: '// 2. Generic Dictionary<CustomKey, Double> (any Hashable type):', s: [2] },
+            { t: 'dictB, _ := swifthashed.NewDictionaryBuilder(customKeyType, doubleType)', s: [2] },
+            { t: 'dictVal, _ := dictB.Build(keyPtrs, valPtrs) // $sSDMa + HashableWitness', s: [2] },
+            { t: 'defer dictVal.Close() // destroys tagged bridge object via dict VWT', s: [2] },
+            { t: '', s: [] },
+            { t: '// 3. Opaque "some Renderable": recover underlying type via QOMQ:', s: [3] },
+            { t: 'fn, _ := swiftopaque.Open(rt, img, makeSceneSym, 1)', s: [3] },
+            { t: 'sceneVal, _ := fn.Call(nil) // allocates from Underlying VWT, calls via x8', s: [3] },
+            { t: 'defer sceneVal.Destroy()', s: [3] },
+            { t: '', s: [] },
+            { t: '// 4. Existential "any Renderable" (40B: 24B inline/box + meta + PWT):', s: [4] },
+            { t: 'exB, _ := swiftexistential.NewBuilder(rt, "11RenderKit10Renderable_p")', s: [4] },
+            { t: 'box, _ := exB.New() // pinned 40B container; Boxed() checks VWT flag', s: [4] },
+            { t: 'defer box.Destroy()', s: [4] },
+            { t: '// Protocol witness dispatch computes slot = (Tq - TL) / 8 dynamically', s: [5] }
+          ],
+          goAppleFile: 'renderkit/scene.gen.go (../apple)',
+          goApple: [
+            { t: '// Generated bindings accept idiomatic Go slices and maps:', s: [1, 2] },
+            { t: 'n, err := renderkit.IndexLabels(', s: [1] },
+            { t: '    []string{"hero", "nav"},', s: [1] },
+            { t: '    map[*renderkit.CustomKey]float64{k1: 1.0, k2: 0.5},', s: [2] },
+            { t: ')', s: [] },
+            { t: '', s: [] },
+            { t: '// Opaque result wrapped in an owned Value with recovered metadata:', s: [3] },
+            { t: 'scene, err := renderkit.MakeScene()', s: [3] },
+            { t: 'defer scene.Close()', s: [3] },
+            { t: '', s: [] },
+            { t: '// Existential container boxed automatically & passed +0 guaranteed:', s: [4, 5] },
+            { t: 'score, err := renderkit.Draw(scene.AsRenderable())', s: [4, 5] }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: 'Swift.Array Intrinsic Allocation',
+              regs: ['x0-x7'],
+              desc: 'swiftarray.Allocator calls $ss27_allocateUninitializedArrayySayxG_BptBwlF with count in x0 and Element metadata in x1, returning (Array word in x0, element storage pointer in x1) behind a 32-byte Header.',
+              own: 'Caller initializes all count elements at +1; release via Array<T> VWT'
+            },
+            {
+              num: 2,
+              title: 'Generic Dictionary/Set & Hashable PWT',
+              regs: ['x0-x7'],
+              desc: 'swifthashed instantiates Tuple2, Array, and Dictionary/Set metadata ($sSDMa/$sShMa) and resolves Key: Hashable ($sSHMp) via swift_conformsToProtocol2, then calls Dictionary.init(dictionaryLiteral:) with (arr, K, V, K:Hashable) in x0..x3.',
+              own: 'Consumes input Array at +1; returns +1 bridge word (Close via VWT)'
+            },
+            {
+              num: 3,
+              title: 'Opaque Return ("some P") via QOMQ',
+              regs: ['x8', 'x0-x7'],
+              desc: 'swiftopaque resolves <fn>QOMQ to recover the concrete underlying Type metadata at runtime, allocates a VWT-sized buffer, and invokes the function with that buffer in x8 (trailing generic metadata before witness tables).',
+              own: 'Always indirect via x8 regardless of size (8B or 40B)'
+            },
+            {
+              num: 4,
+              title: '40-Byte Existential Container ("any P")',
+              regs: ['x8', 'x0-x7'],
+              desc: 'Single-protocol opaque containers are 40 bytes: +0..+24 inline buffer (or heap box pointer if VWT flags non-inline), +24 dynamic Type metadata, +32 Protocol Witness Table. Passed by pointer (+0 guaranteed) in x0..x7.',
+              own: 'Value.Boxed() checks VWT flag; Destroy() runs existential VWT'
+            },
+            {
+              num: 5,
+              title: 'Resilient Witness & Thunk Dispatch',
+              regs: ['x20', 'x0-x7'],
+              desc: 'swiftdispatch resolves non-final class dispatch thunks (<sym>Tj) and computes protocol witness table slots dynamically as (Tq - TL) / 8—never hardcoding .swiftinterface source indices.',
+              own: 'Witness method: self in x20, trailing Self metadata + PWT'
+            }
+          ]
+        },
+        {
+          id: 'closures',
+          title: '4. Reverse Closures, SwiftUI.Binding<String> & Throwing/Async',
+          summary: 'Lend Go funcs to Swift as native 2-word thick closures (fnPtr, ctx) callable from any foreign pthread, with generation-safe revocation, Box<Int> destroy hooks, and throwing (x21) / @Sendable async (swifttailcc) reverse trampolines.',
+          badges: [
+            { text: 'On main', kind: 'main' },
+            { text: 'Throwing (x21) & async closures', kind: 'neutral' },
+            { text: 'Foreign-pthread safe', kind: 'neutral' }
+          ],
+          swiftFile: 'BindingsAndCallbacks.swift',
+          swiftLang: 'swift',
+          swift: [
+            { t: '// Generic SwiftUI.Binding<String>.init(get:set:) ABI:', s: [1, 2] },
+            { t: 'public init(get: @escaping () -> Value,', s: [2] },
+            { t: '            set: @escaping (Value) -> Void)', s: [3] },
+            { t: '// SIL: get is () -> @out String (x8); set is (@in_guaranteed String) -> () (x0)', s: [2, 3] },
+            { t: '', s: [] },
+            { t: '// Throwing & @Sendable async reverse closures:', s: [5] },
+            { t: 'public func validate(_ fn: (String) throws -> Int) throws -> Int', s: [5] },
+            { t: 'public func loadAsync(_ fn: @Sendable () async throws -> Int) async throws -> Int', s: [5] }
+          ],
+          goDirectFile: 'closures_binding.go (swiftclosure)',
+          goDirect: [
+            { t: 'var state = "hello"', s: [] },
+            { t: 'getter, _ := swiftclosure.LendEscapingIndirectStringFunc(func() string {', s: [1, 2] },
+            { t: '    return state // written at +1 into caller buffer *x8', s: [2] },
+            { t: '})', s: [] },
+            { t: 'defer getter.Close() // revokes slot; later Swift calls get "" safely', s: [4] },
+            { t: '', s: [] },
+            { t: 'setter, _ := swiftclosure.LendEscapingIndirectStringArgFunc(', s: [3] },
+            { t: '    swiftclosure.Borrow, // @in_guaranteed String* in x0', s: [3] },
+            { t: '    func(next string) { state = next },', s: [3] },
+            { t: ')', s: [] },
+            { t: 'defer setter.Close()', s: [4] },
+            { t: '', s: [] },
+            { t: '// Binding.init takes @owned closures: pass RetainContext() for +1 transfer:', s: [1] },
+            { t: 'args := []swiftcall.Arg{', s: [1] },
+            { t: '    swiftcall.Int(getter.Fn()), swiftcall.Int(getter.RetainContext()),', s: [1, 2] },
+            { t: '    swiftcall.Int(setter.Fn()), swiftcall.Int(setter.RetainContext()),', s: [1, 3] },
+            { t: '}', s: [] },
+            { t: '// Throwing closures (Lend*Throwing*) return +1 NSError in x21;', s: [5] },
+            { t: '// Async closures (LendEscapingAsync*) suspend via swift_continuation_await.', s: [5] }
+          ],
+          goAppleFile: 'swiftui/binding.gen.go (../apple)',
+          goApple: [
+            { t: 'var text = "hello"', s: [] },
+            { t: '', s: [] },
+            { t: '// Generated SwiftUI.NewStringBinding wraps getter/setter Escaping closures,', s: [1, 2, 3] },
+            { t: '// retains @owned contexts for Binding.init, and ties Close() to revocation:', s: [4] },
+            { t: 'binding, err := swiftui.NewStringBinding(', s: [1] },
+            { t: '    func() string { return text },', s: [2] },
+            { t: '    func(next string) { text = next },', s: [3] },
+            { t: ')', s: [] },
+            { t: 'defer binding.Close() // drops Go closures immediately; zero GC retention', s: [4] },
+            { t: '', s: [] },
+            { t: '// Throwing & async Go funcs pass directly into Swift:', s: [5] },
+            { t: 'n, err := validator.Validate(func(s string) (int, error) {', s: [5] },
+            { t: '    return strconv.Atoi(s) // bridged to Swift Error via x21 on fail', s: [5] },
+            { t: '})', s: [] }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: 'Two-Word Thick Closure & Box<Int> Hook',
+              regs: ['x0-x7', 'x20', 'reverse'],
+              desc: 'A Swift closure travels as two consecutive integer words: (trampoline fnPtr, context). Escaping closures allocate a Swift heap object using copied Box<Int> metadata with its destroy hook pointing back into Go.',
+              own: 'Regular params borrow Context(); @owned inits consume RetainContext()'
+            },
+            {
+              num: 2,
+              title: 'Indirect String Getter via x8',
+              regs: ['x8', 'x20', 'reverse'],
+              desc: 'Generic Binding<String> getters use SIL () -> @out String. The register-capturing trampoline captures x8 (16B buffer) and x20 (context); Go constructs a +1 String into *x8 (or an owned "" fallback on panic/revocation).',
+              own: 'Fallback guarantees Swift never destroys uninitialized stack memory'
+            },
+            {
+              num: 3,
+              title: 'Indirect Setter with Explicit Ownership',
+              regs: ['x0-x7', 'x20', 'reverse'],
+              desc: 'LendEscapingIndirectStringArgFunc accepts Borrow (@in_guaranteed) or Consume (@in). Under Consume, swiftclosure releases/destroys the incoming argument once on every exit path—normal, error, panic, or revocation.',
+              own: 'Panic recovery prevents Go stack unwinding through Swift frames'
+            },
+            {
+              num: 4,
+              title: 'Generation-Safe Non-Blocking Revocation',
+              regs: ['reverse'],
+              desc: 'Escaping.Close() drops the Go func immediately so captured Go state can be GCed without blocking on Swift. Stale Swift calls see a mismatched generation token, record ErrRevoked, and answer the zero fallback.',
+              own: 'Foreign-pthread safe; EscapingContextsLive() tracks exact Swift frees'
+            },
+            {
+              num: 5,
+              title: 'Throwing (x21) & @Sendable Async Closures',
+              regs: ['x21', 'x22', 'reverse'],
+              desc: 'Throwing reverse closures (Lend*Throwing*) bridge Go errors to a +1 NSError-backed Swift Error in x21 (leaving x0/x8 uninitialized on throw); @Sendable async closures (LendEscapingAsync*) run on Go goroutines via swift_continuation_await and resume in swifttailcc (errors in x20).',
+              own: 'Exact swift_errorRelease & task context balance under -race'
+            }
+          ]
+        },
+        {
+          id: 'async',
+          title: '5. Async, Actors, @MainActor & Streaming Channels',
+          summary: 'Invoke swifttailcc async/throws functions and actor TjTu thunks without hijacking Swift’s global executor, cancel mid-flight via swift_task_cancel, drain @MainActor safely via CFRunLoop, and iterate AsyncSequence via iter.Seq2 / channels.',
+          badges: [
+            { text: 'On main', kind: 'main' },
+            { text: 'swift_task_cancel', kind: 'neutral' },
+            { text: 'Stream[T] (iter.Seq2 & Chan)', kind: 'neutral' }
+          ],
+          swiftFile: 'SessionActor.swift',
+          swiftLang: 'swift',
+          swift: [
+            { t: 'public actor LanguageModelSession {', s: [1] },
+            { t: '    public func respond(to prompt: String) async throws -> String', s: [1, 2] },
+            { t: '    public func streamTokens(_ prompt: String) -> AsyncThrowingStream<String, Error>', s: [4] },
+            { t: '}', s: [] },
+            { t: '', s: [] },
+            { t: '@MainActor public func updateHUD(_ title: String) async -> Int', s: [3] },
+            { t: '', s: [] },
+            { t: '// AsyncSequence / AsyncStream iteration via Stream[T].All & Stream[T].Chan:', s: [5] },
+            { t: 'public func streamValues(_ n: Int) -> AsyncStream<String>', s: [5] }
+          ],
+          goDirectFile: 'async_stream.go (swiftasync + swiftmainloop)',
+          goDirect: [
+            { t: 'rt, _ := swiftasync.Open() // resolves libswift_Concurrency task symbols', s: [1] },
+            { t: 'defer rt.Close()', s: [1] },
+            { t: '', s: [] },
+            { t: 'fn, _ := rt.Lookup(respondTjTuSym) // decodes {Entry, ContextSize}', s: [1] },
+            { t: 'plan := swiftasync.Plan{', s: [2] },
+            { t: '    Symbol: respondTjTuSym, Args: 2, Self: true, // actor in x20 at entry', s: [2] },
+            { t: '    Result: swiftasync.ResultString, Throws: true, // +1 err in x20 on resume', s: [2] },
+            { t: '}', s: [] },
+            { t: 'reply, err := rt.CallString(ctx, plan, fn, actorPtr, pLo, pHi)', s: [2] },
+            { t: '', s: [] },
+            { t: '// @MainActor work hops to _dispatch_main_q; drain on main OS thread:', s: [3] },
+            { t: 'loop, _ := swiftmainloop.New() // CFRunLoopRunInMode (no AppKit focus steal)', s: [3] },
+            { t: '', s: [] },
+            { t: '// Mid-flight swift_task_cancel on ctx.Done(), plus Stream[T]:', s: [4] },
+            { t: 'stream, _, _ := rt.OpenAsyncSequence(seqVal)', s: [4] },
+            { t: 'defer stream.Close()', s: [5] },
+            { t: 'for tok, err := range stream.All(ctx) { // zero-goroutine-leak iter.Seq2', s: [4] },
+            { t: '    if err != nil { return err }', s: [4] },
+            { t: '}', s: [] },
+            { t: '// Or use ch, errCh := stream.Chan(ctx) for Go select', s: [5] }
+          ],
+          goAppleFile: 'foundationmodels/session.gen.go (../apple)',
+          goApple: [
+            { t: 'session, err := foundationmodels.NewSession()', s: [1] },
+            { t: 'defer session.Close()', s: [1] },
+            { t: '', s: [] },
+            { t: '// Standard Go context controls timeout & mid-flight Task cancellation:', s: [2, 4] },
+            { t: 'ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)', s: [2] },
+            { t: 'defer cancel()', s: [] },
+            { t: '', s: [] },
+            { t: 'reply, err := session.Respond(ctx, "Explain swifttailcc")', s: [1, 2] },
+            { t: '', s: [] },
+            { t: '// Range directly over Swift AsyncSequence via Go 1.23+ iter.Seq2:', s: [4] },
+            { t: 'for token, err := range session.StreamTokens(ctx, prompt) {', s: [4] },
+            { t: '    if err != nil { return err }', s: [4] },
+            { t: '    fmt.Print(token)', s: [4] },
+            { t: '    if done(token) { break } // cancels task & destroys unconsumed values', s: [4] },
+            { t: '}', s: [] },
+            { t: '// Or use ch, errCh := stream.Chan(ctx) for Go select!', s: [5] }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: 'Async Function Pointer (Tu / TjTu) & Task Frame',
+              regs: ['x22'],
+              desc: 'Lookup decodes the relative-pointer AFP to get Entry and per-callee ContextSize. swiftasync creates a Swift task, allocates the frame with {Parent, ResumeParent}, and enqueues onto swift_task_enqueueGlobal.',
+              own: 'No global executor hook; Swift worker threads run natively'
+            },
+            {
+              num: 2,
+              title: 'Dual Role of x20 & Leading x0 Indirect Result',
+              regs: ['x20', 'x0-x7', 'reverse'],
+              desc: 'At entry, actor/class self travels in x20 (retained across all suspensions). For ResultIndirect, the pinned buffer pointer takes x0 ahead of args (not x8!). On resume, x20 carries any thrown +1 Error box.',
+              own: 'Wait() always blocks for Swift completion before unpinning buffers'
+            },
+            {
+              num: 3,
+              title: '@MainActor via CFRunLoopRunInMode',
+              regs: ['x22'],
+              desc: '@MainActor callees hop to libdispatch’s _dispatch_main_q. swiftmainloop.Loop drains the main queue on the main OS thread using CFRunLoopRunInMode—never calling dispatch_main() or activating NSApplication.',
+              own: 'Clean shutdown via Loop.Stop(); zero keyboard focus theft'
+            },
+            {
+              num: 4,
+              title: 'Mid-Flight swift_task_cancel & Stream[T].All',
+              regs: ['x22', 'x0-x7'],
+              desc: 'Cancelling ctx invokes swift_task_cancel race-free while suspended; OpenAsyncSequence / OpenAsyncIterator return Stream[T] exposing pull-based Next and zero-goroutine-leak All (iter.Seq2[T, error]).',
+              own: 'Undelivered owned elements are destroyed on break/cancel (fixture.Balance = 0)'
+            },
+            {
+              num: 5,
+              title: 'Select-Ready Stream[T].Chan & Clean Close',
+              regs: ['x0-x7', 'x20'],
+              desc: 'Stream.Chan(ctx) bridges AsyncSequence pulls onto read-only (<-chan T, <-chan error) channels for Go select, cancelling in-flight pulls on ctx.Done() and destroying any undelivered owned element on abort.',
+              own: 'Stream.Close() cancels in-flight Next and releases the iterator cleanly'
+            }
+          ]
+        },
+        {
+          id: 'coroutines',
+          title: '6. Coroutines (_read / _modify) & Swift 6 Typed Throws',
+          summary: 'Yield-once coroutines (_read / _modify: pinned 32-byte buffer -> begin -> yielded pointer -> resume/abort) and Swift 6 concrete typed throws (throws(ConcreteError) sync and async).',
+          badges: [
+            { text: 'On main', kind: 'main' },
+            { text: 'yield_once (vr / vM)', kind: 'neutral' },
+            { text: 'Swift 6 throws(E)', kind: 'neutral' }
+          ],
+          swiftFile: 'BufferAndTypedThrows.swift',
+          swiftLang: 'swift',
+          swift: [
+            { t: 'public struct PixelRow {', s: [1] },
+            { t: '    public subscript(i: Int) -> Pixel {', s: [1, 2] },
+            { t: '        _read   { yield storage[i] } // symbol suffix: vr', s: [1, 2] },
+            { t: '        _modify { yield &storage[i] } // symbol suffix: vM', s: [2, 3] },
+            { t: '    }', s: [] },
+            { t: '}', s: [] },
+            { t: '', s: [] },
+            { t: 'public enum ParseError: Error { case badByte(Int), truncated }', s: [4] },
+            { t: 'public func decode(_ n: Int) throws(ParseError) -> Int { ... }', s: [4] },
+            { t: 'public func decodeAsync(_ n: Int) async throws(ParseError) -> Int', s: [5] }
+          ],
+          goDirectFile: 'coroutines_typedthrows.go (swiftcall + swiftasync)',
+          goDirect: [
+            { t: '// Yield-once coroutine begin -> mutate in place -> resume/abort:', s: [1] },
+            { t: '// Allocates pinned 32-byte coroutine buffer passed in x0 to begin funclet:', s: [1] },
+            { t: 'coro, err := modifyPlan.BeginCoroutine(fnAddr, rowPtr, []swiftcall.Arg{', s: [1, 2] },
+            { t: '    swiftcall.Int(index), // x20 = &row (inout receiver)', s: [1, 2] },
+            { t: '})', s: [] },
+            { t: '// Returns {resumeFn in x0, yieldedPtr in x1}:', s: [2] },
+            { t: 'pixel := (*Pixel)(coro.YieldedPointer())', s: [2] },
+            { t: 'pixel.Alpha = 255 // mutate yielded element directly in-place!', s: [2] },
+            { t: '', s: [] },
+            { t: '// MUST call Resume() (commit, x1=0) or Abort() (unwind, x1=1) once:', s: [3] },
+            { t: 'if err := coro.Resume(); err != nil { // double-resume guarded', s: [3] },
+            { t: '    return err', s: [] },
+            { t: '}', s: [] },
+            { t: '', s: [] },
+            { t: '// Swift 6 typed throws(ConcreteError):', s: [4] },
+            { t: '// x21 is a 0/1 flag (sync); x20 is a 0/1 flag (async swifttailcc):', s: [4, 5] },
+            { t: 'res, err := decodeTypedPlan.ExecuteTypedError(fnAddr, 0, 0, errBuf, args)', s: [4] },
+            { t: '// Async typed throws: rt.CallTypedError / rt.CallIndirectTypedError', s: [5] }
+          ],
+          goAppleFile: 'imaging/pixelrow.gen.go (../apple)',
+          goApple: [
+            { t: '// Generated MutateAt scopes _modify coroutine begin + guaranteed resume:', s: [1, 2, 3] },
+            { t: 'err := row.MutateAt(index, func(p *Pixel) error {', s: [1, 2] },
+            { t: '    p.Alpha = 255 // zero-copy in-place mutation of Swift storage', s: [2] },
+            { t: '    return nil    // nil -> Resume(); non-nil -> Abort() cleanly', s: [3] },
+            { t: '})', s: [3] },
+            { t: '', s: [] },
+            { t: '// Swift 6 typed throws preserves concrete ParseError value without', s: [4] },
+            { t: '// existential boxing overhead:', s: [4] },
+            { t: 'val, err := codec.Decode(input)', s: [4] },
+            { t: 'var parseErr *codec.ParseError', s: [4] },
+            { t: 'if errors.As(err, &parseErr) {', s: [4] },
+            { t: '    log.Printf("typed Swift error case: %v", parseErr)', s: [4] },
+            { t: '}', s: [] }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: '32-Byte Coroutine Buffer & Begin Funclet',
+              regs: ['x0-x7', 'x20'],
+              desc: 'Swift lowers _read (vr) and _modify (vM) accessors to yield_once coroutines. The caller supplies a pinned 32-byte coroutine buffer plus self/inout in x20 and calls the begin entry point.',
+              own: 'Buffer must stay pinned until Resume() or Abort() finishes'
+            },
+            {
+              num: 2,
+              title: 'Yielded Pointer & In-Place Access',
+              regs: ['x0-x7'],
+              desc: 'The begin funclet returns two words: the continuation resume funclet pointer (x0) and the pointer to the yielded element (x1). Go reads or mutates the element directly in place with zero copy-out/copy-in.',
+              own: 'Yielded pointer is strictly borrowed until continuation runs'
+            },
+            {
+              num: 3,
+              title: 'Explicit Resume / Abort + Double-Resume Guard',
+              regs: ['x0-x7'],
+              desc: 'Calling Resume() invokes the resume funclet with abort=0 to commit modifications and release temporary coroutine frames; Abort() passes abort=1 on error unwind. A state guard prevents double-resume UAF.',
+              own: 'Frees any heap spill allocated by Swift inside the 32B coroutine buffer'
+            },
+            {
+              num: 4,
+              title: 'Sync Typed Throws (throws(ConcreteError))',
+              regs: ['x21'],
+              desc: 'Unlike untyped throws (which box into any Error in x21), Swift 6 typed throws use x21 strictly as a 0/1 flag (Result.Threw). Fixed integer errors up to 4 words return in x0..x3 (ThrowTypedDirect); resilient, generic, or >4-word errors write into a trailing caller-pinned buffer (ThrowTypedIndirect).',
+              own: 'Measured directly against swiftc -emit-ir / -S on darwin/arm64'
+            },
+            {
+              num: 5,
+              title: 'Async Typed Throws (async throws(E))',
+              regs: ['x20', 'x22'],
+              desc: 'swiftasync supports async throws(ConcreteError) via CallTypedError and CallIndirectTypedError: swifttailcc resumes with x20 = 1 as an error flag and delivers the concrete error directly in x0..x3 / d0..d3 or into a trailing buffer register.',
+              own: 'Zero uninitialized error destruction on non-throwing return'
+            }
+          ]
+        },
+        {
+          id: 'pipeline',
+          title: '7. End-to-End Pipeline: ../swiftgen -> ../apple',
+          summary: 'Never guess Swift calling conventions from syntax. swiftgen asks a pinned swiftc for both SIL (ownership) and LLVM IR/MIR (physical registers), requires them to agree, and emits CGO_ENABLED=0 ../apple packages.',
+          badges: [
+            { text: 'On main', kind: 'main' },
+            { text: 'SIL + LLVM IR verified', kind: 'neutral' },
+            { text: 'Zero bridge artifacts', kind: 'neutral' }
+          ],
+          swiftFile: 'pipeline.sh (../swiftgen CLI)',
+          swiftLang: 'sh',
+          swift: [
+            { t: '# Stage 1: Parse Apple SDK .swiftinterface for decls & availability', s: [1] },
+            { t: 'swiftgen inspect -filter URL Foundation', s: [1] },
+            { t: '', s: [] },
+            { t: '# Stage 2: Ask pinned swiftc for SIL (ownership) + LLVM IR (ABI)', s: [2] },
+            { t: 'swiftgen extract \\', s: [2] },
+            { t: '  -import Foundation \\', s: [2] },
+            { t: '  -symbol \'$s10Foundation3URLV4pathSSvg\' \\', s: [2] },
+            { t: '  -source \'public func p(_ u: URL) -> String { u.path }\'', s: [2] },
+            { t: '', s: [] },
+            { t: '# Stage 3: Cross-check manifest against extract.Record & emit Go', s: [3] },
+            { t: 'swiftgen gen -manifest spec.json -o foundation_url.gen.go', s: [3] },
+            { t: '', s: [] },
+            { t: '# Stage 4: Build & run downstream ../apple package with pure Go!', s: [4] },
+            { t: 'CGO_ENABLED=0 go build ./foundation/...', s: [4] }
+          ],
+          goDirectFile: 'extract.Record -> swiftcall.Plan (swiftgen/extract)',
+          goDirect: [
+            { t: '// swiftgen/extract hashes source + target + SDK module inputs,', s: [2] },
+            { t: '// then joins SIL ownership with LLVM IR register/stack placement:', s: [2] },
+            { t: 'rec := extract.Record{', s: [2] },
+            { t: '    Symbol: "$s10Foundation3URLV4pathSSvg",', s: [2] },
+            { t: '    SIL:    "(@in_guaranteed URL) -> @owned String",', s: [2] },
+            { t: '    LLVMIR: "swiftcc { i64, ptr } (ptr swiftself %0)",', s: [2] },
+            { t: '    Plan: swiftcall.Plan{', s: [3] },
+            { t: '        Symbol: "$s10Foundation3URLV4pathSSvg",', s: [3] },
+            { t: '        Self:   swiftcall.SelfPointer, // verified against swiftself %0', s: [3] },
+            { t: '        Result: swiftcall.ResultSpec{', s: [3] },
+            { t: '            Kind:      swiftcall.ResultInt, Count: 2, // x0, x1', s: [3] },
+            { t: '            Ownership: swiftcall.OwnershipCopy,', s: [3] },
+            { t: '            Cleanup:   swiftcall.CleanupRelease,', s: [3] },
+            { t: '        },', s: [] },
+            { t: '    },', s: [] },
+            { t: '}', s: [] }
+          ],
+          goAppleFile: 'foundation_url.gen.go (emitted for ../apple)',
+          goApple: [
+            { t: '// Code generated by swiftgen; DO NOT EDIT.', s: [3] },
+            { t: '//go:build darwin && arm64', s: [4] },
+            { t: 'package foundation', s: [3] },
+            { t: '', s: [] },
+            { t: '// Path calls Foundation.URL.path directly via swiftgo (zero shim).', s: [4] },
+            { t: 'func (u *URL) Path() (string, error) {', s: [3, 4] },
+            { t: '    res, err := u.lib.urlPathPlan.ExecuteOn(u.val, 0, nil)', s: [4] },
+            { t: '    if err != nil {', s: [] },
+            { t: '        return "", err', s: [] },
+            { t: '    }', s: [] },
+            { t: '    s := swiftstring.String{CountAndFlags: uint64(res.R1), Object: res.R2}', s: [4] },
+            { t: '    defer s.Release() // matches SIL @owned String contract', s: [2, 4] },
+            { t: '    return s.GoString()', s: [4] },
+            { t: '}', s: [] }
+          ],
+          steps: [
+            {
+              num: 1,
+              title: 'SDK .swiftinterface Discovery',
+              regs: ['x0-x7'],
+              desc: 'swiftgen/swiftinterface parses Apple SDK .swiftinterface files to discover exported declarations, @available bounds, resilience flags, and symbol identities—never assuming layout from headers.',
+              own: 'Filters out @_alwaysEmitIntoClient inline-only decls up front'
+            },
+            {
+              num: 2,
+              title: 'SIL + LLVM IR (+ MIR) Agreement',
+              regs: ['x0-x7', 'x20'],
+              desc: 'swiftgen/extract compiles a tiny probe with pinned swiftc and extracts BOTH SIL (@in_guaranteed, @owned, @out) and LLVM IR (swiftself, sret, {i64, ptr}). If SIL and IR disagree, extraction refuses.',
+              own: 'Every ownership & register fact is compiler-proven, not guessed'
+            },
+            {
+              num: 3,
+              title: 'Deterministic Go Emission (swiftgen/emit)',
+              regs: ['x8', 'x20', 'x21'],
+              desc: 'swiftgen/emit cross-checks Go surface PackageSpecs against extract.Record plans and formats clean CGO_ENABLED=0 Go wrappers targeting swiftgo, swiftcall, swiftruntime, and swiftstring.',
+              own: 'Reusable library consumed by downstream generators like applegen'
+            },
+            {
+              num: 4,
+              title: '../apple Pure-Go Consumer Packages',
+              regs: ['x0-x7', 'v0-v7'],
+              desc: 'Downstream ../apple packages import swiftgo alongside ../apple/objc. Users compile with CGO_ENABLED=0 and call Apple frameworks directly from Go with zero .swift, .m, or .c build artifacts.',
+              own: 'No Xcode toolchain needed at runtime on end-user machines'
+            }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 5. Render Interactive Panels
+      // =========================================================================
+      let currentMode = 'direct'; // 'direct' | 'apple'
+      let currentTopicId = 'direct';
+      const activeStepByTopic = Object.fromEntries(TOPICS.map(t => [t.id, 1]));
+
+      function renderCodeLines(lines, lang, activeStep) {
+        return lines.map((line, idx) => {
+          const steps = line.s || [];
+          const hasSteps = steps.length > 0;
+          const isHL = activeStep !== null && steps.includes(activeStep);
+          const badgeNum = hasSteps
+            ? (isHL ? activeStep : steps[0])
+            : '';
+          const stepAttr = hasSteps ? ` data-steps="${steps.join(',')}"` : '';
+          const hlClass = isHL ? ' is-highlighted' : '';
+          const badgeHTML = hasSteps ? `<span class="gutter-badge">${badgeNum}</span>` : '';
+          return `<span class="code-line${hlClass}"${stepAttr}><span class="ln">${idx + 1}</span><span class="step-gutter">${badgeHTML}</span><span class="line-text">${highlightLine(line.t, lang)}</span></span>`;
+        }).join('\n');
+      }
+
+      function renderCopyControl(targetId, label) {
+        return `
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="${targetId}" aria-label="Copy ${label}">
+              <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>`;
+      }
+
+      function renderPanel(topic) {
+        const panel = document.getElementById(`panel-${topic.id}`);
+        const activeStep = activeStepByTopic[topic.id];
+        const goLines = currentMode === 'direct' ? topic.goDirect : topic.goApple;
+        const goFile = currentMode === 'direct' ? topic.goDirectFile : topic.goAppleFile;
+        const swiftCodeId = `code-swift-${topic.id}`;
+        const goCodeId = `code-go-${topic.id}`;
+        const swiftCapId = `cap-swift-${topic.id}`;
+        const goCapId = `cap-go-${topic.id}`;
+
+        const badgesHTML = topic.badges.map(b => {
+          const cls = b.kind === 'main' ? 'pill pill-main' : 'pill';
+          return `<span class="${cls}">${escapeHTML(b.text)}</span>`;
+        }).join('');
+
+        const stepsHTML = topic.steps.map(st => {
+          const pressed = activeStep === st.num;
+          const regsHTML = st.regs.map(r => `<span class="abi-tag">${escapeHTML(r)}</span>`).join('');
+          return `
+            <li>
+              <button type="button" class="step-card" data-topic="${topic.id}" data-step="${st.num}" aria-pressed="${pressed}">
+                <span class="step-top">
+                  <span class="step-num">${st.num}</span>
+                  <span class="step-title">${escapeHTML(st.title)}</span>
+                  <span class="step-regs">${regsHTML}</span>
+                </span>
+                <span class="step-desc">${escapeHTML(st.desc)}</span>
+                <span class="step-own">${escapeHTML(st.own)}</span>
+              </button>
+            </li>`;
+        }).join('');
+
+        panel.innerHTML = `
+          <div class="panel-body">
+            <div class="topic-banner">
+              <div>
+                <h3>${escapeHTML(topic.title)}</h3>
+                <p>${escapeHTML(topic.summary)}</p>
+              </div>
+              <div class="topic-badges">${badgesHTML}</div>
+            </div>
+
+            <div class="compare-grid">
+              <div class="code-pane code-pane-swift">
+                <div class="pane-header">
+                  <div class="pane-title" id="${swiftCapId}">
+                    <span class="pill pill-swift">${topic.swiftLang === 'sh' ? 'CLI' : 'Swift'}</span>
+                    <span class="pane-file">${escapeHTML(topic.swiftFile)}</span>
+                  </div>
+                  ${renderCopyControl(swiftCodeId, `${topic.swiftFile} code`)}
+                </div>
+                <pre class="code-pre" role="region" aria-labelledby="${swiftCapId}" tabindex="0"><code id="${swiftCodeId}">${renderCodeLines(topic.swift, topic.swiftLang, activeStep)}</code></pre>
+              </div>
+
+              <div class="bridge-col" aria-label="ABI register and lifecycle callouts">
+                <div class="bridge-head">
+                  <h4>ABI Bridge &amp; Callouts</h4>
+                  <button type="button" class="clear-step-btn" data-clear-topic="${topic.id}">Clear</button>
+                </div>
+                <ol class="step-list">${stepsHTML}</ol>
+              </div>
+
+              <div class="code-pane code-pane-go">
+                <div class="pane-header">
+                  <div class="pane-title" id="${goCapId}">
+                    <span class="pill pill-go">Go</span>
+                    <span class="pane-file">${escapeHTML(goFile)}</span>
+                  </div>
+                  ${renderCopyControl(goCodeId, `${goFile} code`)}
+                </div>
+                <pre class="code-pre" role="region" aria-labelledby="${goCapId}" tabindex="0"><code id="${goCodeId}">${renderCodeLines(goLines, 'go', activeStep)}</code></pre>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function applyStepHighlight(topicId, stepNum) {
+        activeStepByTopic[topicId] = stepNum;
+        const topic = TOPICS.find(t => t.id === topicId);
+        const panel = document.getElementById(`panel-${topicId}`);
+        if (!topic || !panel) return;
+
+        for (const card of panel.querySelectorAll('.step-card')) {
+          const isMatch = stepNum !== null && Number(card.dataset.step) === stepNum;
+          card.setAttribute('aria-pressed', String(isMatch));
+        }
+
+        for (const line of panel.querySelectorAll('.code-line[data-steps]')) {
+          const steps = line.dataset.steps.split(',').map(Number);
+          const isMatch = stepNum !== null && steps.includes(stepNum);
+          line.classList.toggle('is-highlighted', isMatch);
+          const badge = line.querySelector('.gutter-badge');
+          if (badge) {
+            badge.textContent = String(isMatch ? stepNum : steps[0]);
+          }
+        }
+
+        if (topicId === currentTopicId && stepNum !== null) {
+          const stepObj = topic.steps.find(s => s.num === stepNum);
+          if (stepObj && stepObj.regs.length > 0) {
+            selectRegisters(stepObj.regs, true);
+          }
+        }
+      }
+
+      function renderAllPanels() {
+        for (const topic of TOPICS) {
+          renderPanel(topic);
+        }
+      }
+      renderAllPanels();
+
+      // Delegated events inside panels (step clicks, hover preview, line click, clear)
+      const panelsStack = document.getElementById('panels-stack');
+
+      panelsStack.addEventListener('click', (e) => {
+        const clearBtn = e.target.closest('.clear-step-btn');
+        if (clearBtn) {
+          applyStepHighlight(clearBtn.dataset.clearTopic, null);
+          return;
+        }
+        const stepCard = e.target.closest('.step-card');
+        if (stepCard) {
+          const tid = stepCard.dataset.topic;
+          const num = Number(stepCard.dataset.step);
+          const next = activeStepByTopic[tid] === num ? null : num;
+          applyStepHighlight(tid, next);
+          return;
+        }
+        const codeLine = e.target.closest('.code-line[data-steps]');
+        if (codeLine) {
+          const panel = codeLine.closest('.tab-panel');
+          if (!panel) return;
+          const tid = panel.dataset.topic;
+          const steps = codeLine.dataset.steps.split(',').map(Number);
+          const current = activeStepByTopic[tid];
+          const idx = steps.indexOf(current);
+          const next = idx === -1 ? steps[0] : steps[(idx + 1) % steps.length];
+          applyStepHighlight(tid, next);
+        }
+      });
+
+      panelsStack.addEventListener('pointerenter', (e) => {
+        const stepCard = e.target.closest('.step-card');
+        if (!stepCard || e.pointerType !== 'mouse') return;
+        applyStepHighlight(stepCard.dataset.topic, Number(stepCard.dataset.step));
+      }, true);
+
+      // =========================================================================
+      // 6. Accessible Tabs + beforematch + Scroll Fade Fallback
+      // =========================================================================
+      const tablist = document.getElementById('topic-tablist');
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(panelsStack.querySelectorAll('[role="tabpanel"]'));
+
+      function selectTopic(topicId, { focusTab = false } = {}) {
+        currentTopicId = topicId;
+        for (const tab of tabs) {
+          const selected = tab.dataset.topic === topicId;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected) {
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+            if (focusTab) tab.focus();
+          }
+        }
+        for (const panel of panels) {
+          const selected = panel.dataset.topic === topicId;
+          if (selected) {
+            panel.removeAttribute('hidden');
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+          }
+        }
+        const topic = TOPICS.find(t => t.id === topicId);
+        const stepNum = activeStepByTopic[topicId];
+        if (topic && stepNum !== null) {
+          const st = topic.steps.find(s => s.num === stepNum);
+          if (st) selectRegisters(st.regs, true);
+        }
+      }
+
+      tablist.addEventListener('click', (e) => {
+        const tab = e.target.closest('[role="tab"]');
+        if (tab) selectTopic(tab.dataset.topic);
+      });
+
+      // Selection follows focus for instant tab switching via arrow keys
+      tablist.addEventListener('keydown', (e) => {
+        const idx = tabs.indexOf(document.activeElement);
+        if (idx === -1) return;
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          selectTopic(tabs[nextIdx].dataset.topic, { focusTab: true });
+        }
+      });
+
+      // Sync tab selection when browser Find-in-Page reveals a hidden="until-found" panel
+      for (const panel of panels) {
+        panel.addEventListener('beforematch', () => {
+          selectTopic(panel.dataset.topic);
+        });
+      }
+
+      // Keyboard shortcut 1..6 to focus/highlight steps in active topic
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (/^[1-6]$/.test(e.key)) {
+          const topic = TOPICS.find(t => t.id === currentTopicId);
+          const n = Number(e.key);
+          if (topic && topic.steps.some(s => s.num === n)) {
+            applyStepHighlight(currentTopicId, n);
+          }
+        }
+      });
+
+      // Fallback edge fade detection when scroll-driven animations are unsupported
+      if (!CSS.supports('animation-timeline', 'scroll()')) {
+        const first = tablist.firstElementChild;
+        const last = tablist.lastElementChild;
+        if (first && last) {
+          const io = new IntersectionObserver((entries) => {
+            for (const { target, intersectionRatio } of entries) {
+              tablist.classList.toggle(target === first ? 'more-start' : 'more-end', intersectionRatio < 1);
+            }
+          }, { root: tablist, threshold: 1, rootMargin: '1px' });
+          io.observe(first);
+          io.observe(last);
+        }
+      }
+
+      // Mode toggle (Direct swiftgo Runtime vs Generated ../apple Go API)
+      const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
+      for (const btn of modeButtons) {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.mode;
+          if (nextMode === currentMode) return;
+          currentMode = nextMode;
+          for (const b of modeButtons) {
+            b.setAttribute('aria-pressed', String(b.dataset.mode === currentMode));
+          }
+          renderAllPanels();
+        });
+      }
+
+      // =========================================================================
+      // 7. Copy Button (Invoker Commands + click fallback + VoiceOver dedup)
+      // =========================================================================
+      const copyTimers = new WeakMap();
+      let lastCopyAnnouncement = '';
+
+      function legacyCopy(text) {
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+        }
+      }
+
+      function extractCleanCode(target) {
+        const lines = target.querySelectorAll('.line-text');
+        if (lines.length > 0) {
+          return Array.from(lines, el => el.textContent).join('\n');
+        }
+        return target.innerText.trim();
+      }
+
+      function reportCopy(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Copied' : 'Copy failed';
+        if (message === lastCopyAnnouncement) message += '\u00A0';
+        lastCopyAnnouncement = message;
+        if (tip) tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => {
+          if (tip) tip.textContent = message;
+        });
+        copyTimers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (tip) tip.textContent = '';
+        }, 2000));
+      }
+
+      async function copyTarget(button, target) {
+        const text = extractCleanCode(target);
+        if (!text) return;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else if (!legacyCopy(text)) {
+            throw new Error('Copy failed');
+          }
+          reportCopy(button, true);
+        } catch {
+          try {
+            if (legacyCopy(text)) {
+              reportCopy(button, true);
+              return;
+            }
+          } catch {}
+          reportCopy(button, false);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', (event) => {
+          if (event.command === '--copy') {
+            copyTarget(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', (event) => {
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute('commandfor'));
+          if (target) copyTarget(button, target);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

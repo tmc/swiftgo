@@ -10,6 +10,10 @@ No compiled Swift shim, bridge library, or cgo is required on the call path.
 Bindings generation, `.swiftinterface` parsing, and symbol mangling live in the
 separate [`github.com/tmc/swiftgen`](../swiftgen) repository.
 
+For a self-contained interactive Swift<->Go darwin/arm64 ABI explorer covering
+registers, ownership, closures, async/streams, coroutines, and typed throws,
+see [docs/interop.html](docs/interop.html).
+
 ## Packages
 
 - `swiftgo` (root): explicit `Library` (`Open`, `Resolve`, `Bind`,
