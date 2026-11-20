@@ -22,7 +22,8 @@ separate [`github.com/tmc/swiftgen`](../swiftgen) repository.
   and `@MainActor` call execution, pre-enqueue cancellation, and clean shutdown
 - `swiftruntime`: type metadata, value witness tables (general/multi-payload
   enums, `Optional<T>`, generic instantiation, protocol witness conformances),
-  and owned values
+  and owned values (`swiftruntime/demangle` isolates optional toolchain
+  `libswiftDemangle` discovery so core `swiftruntime` stays free of `os/exec`)
 - `swiftclosure`: Go callbacks passed across the Swift closure ABI, including
   escaping value and indirect-result trampolines
 - `swiftobjc`: Objective-C bridging and `@objc` protocol objects
@@ -35,12 +36,44 @@ separate [`github.com/tmc/swiftgen`](../swiftgen) repository.
 - `swiftopaque`: opaque (`some Protocol`) return values
 - `swiftexistential`: existential container construction and unboxing
 
+## Support Envelope & Deliberate Non-Goals
+
+- **Target platform**: macOS arm64 (`darwin/arm64`) with `CGO_ENABLED=0`. Calling
+  conventions, register placement, stack spills, and value witness layouts are
+  measured on `darwin/arm64` only.
+- **Cross-GOOS fail-closed policy**: builds targeting platforms other than
+  `darwin/arm64` never guess ABI layouts and never fail with undefined-symbol
+  errors. Packages independent of `swiftcall` compile cleanly with fail-closed
+  `*_unsupported.go` stubs; packages that import `swiftcall` fail solely with
+  `swiftcall`'s named compile-time refusal (`"swiftcall requires darwin/arm64"`).
+- **Deliberate non-goals**:
+  - `@_alwaysEmitIntoClient` (AEIC) and compiler-inlined-only Swift APIs that
+    emit no exported binary symbol. Because `swiftgo` requires zero Swift/C
+    bridge artifacts on the call path, declarations with no exported ABI entry
+    point are explicitly out of scope.
+  - Runtime synthesis of new Swift nominal types or new pure-Swift protocol
+    conformances. Swift conformance records and witness tables are emitted by
+    `swiftc` into binary sections; `swiftgo` queries and dispatches existing
+    conformances (including conditional conformances) and realizes `@objc`
+    protocols and blocks via the Objective-C runtime (`swiftobjc`), rather than
+    synthesizing new pure-Swift conformances at runtime.
+  - Unmeasured targets (non-`darwin/arm64` operating systems or architectures).
+- **Downstream consumers**:
+  - [`../swiftgen`](../swiftgen) (`github.com/tmc/swiftgen`): inspects Apple SDK
+    `.swiftinterface` files, invokes a pinned `swiftc` to extract SIL and LLVM
+    IR into validated `swiftcall.Plan` records, and emits `CGO_ENABLED=0` Go
+    bindings targeting `swiftgo` packages directly.
+  - [`../apple`](../apple) (`github.com/tmc/apple`): pure-Go Apple framework
+    bindings (`objc` for Objective-C, with `applegen` consuming `swiftgen` to
+    emit pure-Swift framework bindings backed by `swiftgo`).
+
 ## Verifying
 
 ```sh
 GOWORK=off CGO_ENABLED=0 go build ./...
 GOWORK=off go vet ./...
-GOWORK=off go test -count=1 ./...
+env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -count=1 -timeout 60s ./...
+env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
 ```
 
 The full test suite builds a cached Swift fixture (`internal/fixture`) and runs
