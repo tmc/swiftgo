@@ -16,10 +16,10 @@
 //
 // Lower-level runtime packages live in subdirectories:
 //
-//	swiftcall         register, stack, self, indirect-result, async, and error calls
-//	swiftasync        async, async throws, actor, and @MainActor call orchestration
-//	swiftruntime      type metadata, value witnesses, conformances, and owned values
-//	swiftclosure      Go callbacks passed across the Swift closure ABI
+//	swiftcall         register, stack, self, indirect-result, async, error, coroutine, and typed-throws calls
+//	swiftasync        async, async throws, typed throws, mid-flight cancel, AsyncSequence Stream[T], actor, and @MainActor calls
+//	swiftruntime      type metadata, value witnesses, conformances, and owned values (swiftruntime/demangle for toolchain demangling)
+//	swiftclosure      Go callbacks across the Swift closure ABI (nonescaping, escaping, value, throwing, and @Sendable async)
 //	swiftobjc         Objective-C bridging and @objc protocol objects
 //	swiftarray        Swift.Array allocation, inspection, copy, take, and release
 //	swiftstring       Swift.String UTF-8 construction, extraction, and release

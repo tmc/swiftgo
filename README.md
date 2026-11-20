@@ -16,16 +16,21 @@ separate [`github.com/tmc/swiftgen`](../swiftgen) repository.
   `TypeByMangledName`, generation-tracked `Close`), `BoundPlan`, and `Value`
   facade for generated pure-Swift bindings
 - `swiftcall`: register, packed sub-word/SIMD/`>8`-slot stack spill, `swiftself`,
-  indirect-result, async, and `swifterror` calls
+  indirect-result, async, `swifterror`, yield-once coroutines (`_read`/`_modify`),
+  and Swift 6 typed throws (`throws(ConcreteError)`) calls
 - `swiftasync`: context-aware `async`, `async throws` (rich Swift/`NSError`
-  extraction), multi-word/float/`Swift.String` direct returns, actor (`TjTu`),
-  and `@MainActor` call execution, pre-enqueue cancellation, and clean shutdown
+  extraction), async Swift 6 typed throws, multi-word/float/`Swift.String`
+  direct returns, actor (`TjTu`) and `@MainActor` execution, pre-enqueue and
+  mid-flight cooperative cancellation (`swift_task_cancel`), `Stream[T]`
+  iteration over `AsyncSequence`/`AsyncStream` (`iter.Seq2` `All` and `Chan`),
+  and clean shutdown
 - `swiftruntime`: type metadata, value witness tables (general/multi-payload
   enums, `Optional<T>`, generic instantiation, protocol witness conformances),
   and owned values (`swiftruntime/demangle` isolates optional toolchain
   `libswiftDemangle` discovery so core `swiftruntime` stays free of `os/exec`)
 - `swiftclosure`: Go callbacks passed across the Swift closure ABI, including
-  escaping value and indirect-result trampolines
+  escaping value/indirect-result, throwing (`Error`/`NSError`-bridged), and
+  `@Sendable async` (`swifttailcc`) closures
 - `swiftobjc`: Objective-C bridging and `@objc` protocol objects
 - `swiftarray`: `Swift.Array` allocation, element access, copy, take, and release
 - `swiftstring`: `Swift.String` UTF-8 construction, extraction, and release
