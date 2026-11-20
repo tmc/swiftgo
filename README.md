@@ -12,13 +12,19 @@ separate [`github.com/tmc/swiftgen`](../swiftgen) repository.
 
 ## Packages
 
-- `swiftcall`: register, stack, `swiftself`, indirect-result, async, and
-  `swifterror` calls
-- `swiftasync`: context-aware `async`, `async throws`, actor (`TjTu`), and
-  `@MainActor` call execution, pre-enqueue cancellation, and clean shutdown
-- `swiftruntime`: type metadata, value witness tables, protocol conformances,
+- `swiftgo` (root): explicit `Library` (`Open`, `Resolve`, `Bind`,
+  `TypeByMangledName`, generation-tracked `Close`), `BoundPlan`, and `Value`
+  facade for generated pure-Swift bindings
+- `swiftcall`: register, packed sub-word/SIMD/`>8`-slot stack spill, `swiftself`,
+  indirect-result, async, and `swifterror` calls
+- `swiftasync`: context-aware `async`, `async throws` (rich Swift/`NSError`
+  extraction), multi-word/float/`Swift.String` direct returns, actor (`TjTu`),
+  and `@MainActor` call execution, pre-enqueue cancellation, and clean shutdown
+- `swiftruntime`: type metadata, value witness tables (general/multi-payload
+  enums, `Optional<T>`, generic instantiation, protocol witness conformances),
   and owned values
-- `swiftclosure`: Go callbacks passed across the Swift closure ABI
+- `swiftclosure`: Go callbacks passed across the Swift closure ABI, including
+  escaping value and indirect-result trampolines
 - `swiftobjc`: Objective-C bridging and `@objc` protocol objects
 - `swiftarray`: `Swift.Array` allocation, element access, copy, take, and release
 - `swiftstring`: `Swift.String` UTF-8 construction, extraction, and release
