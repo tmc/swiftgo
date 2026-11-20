@@ -272,13 +272,17 @@ func Invoke(fn, self, resultPtr uintptr, args []Arg) (Result, error) {
 func do(c *callArgs, stackBuf []byte) {
 	var pinner runtime.Pinner
 	pinner.Pin(c)
-	if c.stackBytes > 0 {
-		if len(stackBuf) > 0 {
-			pinner.Pin(&stackBuf[0])
-			c.stackPtr = uintptr(unsafe.Pointer(&stackBuf[0]))
-		} else {
-			c.stackPtr = uintptr(unsafe.Pointer(&c.inlineStack[0]))
+	if len(stackBuf) > 0 {
+		pinner.Pin(&stackBuf[0])
+		c.stackPtr = uintptr(unsafe.Pointer(&stackBuf[0]))
+	} else {
+		// Always pass at least the 64-byte zeroed inline stack area so
+		// observers of the stack argument area (such as capturestub) see
+		// zeroed unused slots rather than the trampoline's saved frame.
+		if c.stackBytes < inlineStackBytes {
+			c.stackBytes = inlineStackBytes
 		}
+		c.stackPtr = uintptr(unsafe.Pointer(&c.inlineStack[0]))
 	}
 	// The call must go through runtime.cgocall, which switches to the
 	// system stack and tells the runtime the goroutine has left Go. purego
