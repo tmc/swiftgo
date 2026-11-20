@@ -38,7 +38,8 @@
 //   - Iterates Swift AsyncSequence and AsyncStream values via
 //     [Runtime.OpenAsyncSequence] and [Runtime.OpenAsyncIterator], exposing
 //     pull-based [Stream.Next], zero-goroutine-leak [Stream.All] ([iter.Seq2]),
-//     cancellation-aware [Stream.Chan], [MapStream], and [Stream.Close].
+//     cancellation-aware [Stream.Chan], [MapStream], [Stream.Close], and
+//     [io.ReadCloser] adapters ([NewByteReader], [NewChunkReader]).
 //   - Drains in-flight calls cleanly on [Runtime.Shutdown] without hooking or
 //     taking over Swift's global executor.
 //
