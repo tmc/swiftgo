@@ -103,8 +103,7 @@
 // of a suspending call arrives on a thread the caller did not create.
 //
 // [AsyncPlan.Start], [AsyncCall.Enqueue] and [AsyncCall.Wait] are those three
-// steps. The global executor is not hooked and no thread is donated to it. See
-// docs/specs/a1-async-completion-2026-08-17.md.
+// steps. The global executor is not hooked and no thread is donated to it.
 //
 // Two placements are not ordinary arguments and [AsyncPlan.StartWith] takes
 // them separately. An INDIRECT RESULT travels in x0 as a LEADING argument, so
@@ -114,7 +113,7 @@
 // travels in x20 at ENTRY, which is the same register the error comes back in
 // on RESUME; they are different phases of one call. Nobody on the async path
 // retains the receiver, so the caller's own reference must span the completion
-// rather than the enqueue. See docs/specs/f2-coreai-async-route-2026-08-17.md.
+// rather than the enqueue.
 //
 // # Argument lifetimes are the caller's responsibility
 //

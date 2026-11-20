@@ -123,6 +123,6 @@ func (s String) GoString() (string, error) {
 	//
 	// So the bytes are asked of the standard library instead, through
 	// String.utf8CString, which handles the native and the bridged form
-	// alike. See docs/specs/stdlib-types.md, question 4.
+	// alike.
 	return largeGoString(s)
 }

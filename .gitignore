@@ -1,20 +1,3 @@
-# Built command binaries. `go build ./cmd/speclint` drops one at the repo root,
-# and there was no .gitignore here, so `git add -A` would stage a Mach-O
-# executable into a tree whose rules forbid committing binaries.
-/corpusaudit
-/runtimematrixobserve
-/runtimematrixrun
-/sdkcensus
-/speclint
-/swiftcensus
+# Built binaries and test executables at the repo root.
 /swiftgo
-
-# Diagnostic output the oracle suite launcher writes when a child fails. It is
-# an artifact of a run, not a record of one; the record is the commit the run
-# was made at.
-swiftui/swiftuioracle-suite-failure.log
-
-# CPython's bytecode cache for scripts/. Untracked and regenerated on every
-# run, so `git add -A` would stage it; every commit here has had to exclude it
-# by hand, which is a rule that works until someone forgets.
-scripts/__pycache__/
+/*.test

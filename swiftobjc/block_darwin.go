@@ -24,8 +24,7 @@ import (
 //
 // The layout is not read from a header. Block_private.h is absent from this
 // SDK, so struct Block_layout, the flag bits and the descriptor shape were
-// measured from blocks clang emitted -- see internal/objcblock and
-// docs/specs/block-lifetime-2026-08-07.md -- and the constants below are that
+// measured from blocks clang emitted, and the constants below are that
 // measurement, re-asserted in this package's own tests against a block the
 // compiler wrote.
 

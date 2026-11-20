@@ -48,8 +48,8 @@ type Builder struct {
 }
 
 // NewBuilder resolves the existential type named by its runtime mangled name —
-// "12swiftfixture9T2axValue_p" for any swiftfixture.T2axValue, which
-// [swiftmangle.MangleExistentialType] writes — and returns a Builder for it.
+// "12swiftfixture9T2axValue_p" for any swiftfixture.T2axValue (as emitted by
+// github.com/tmc/swiftgen/swiftmangle) — and returns a Builder for it.
 //
 // The metadata is checked, not assumed. It must be an existential and it must
 // be [ContainerSize] bytes wide: a class-constrained protocol resolves to a

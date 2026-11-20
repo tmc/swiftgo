@@ -26,7 +26,7 @@ import (
 // are contained: the closure answers the shape's zero value, the loan is
 // failed, and every later invocation answers zero without running the func. The
 // lender reads [Loan.Err] after the Swift call returns. Containment is the rule
-// for this package; see docs/specs/c1b-value-closure-2026-08-15.md.
+// for this package.
 //
 // A throwing loan delivers normal Go errors returned by the lent func directly
 // to Swift via the swifterror register (x21) without poisoning [Loan.Err].
