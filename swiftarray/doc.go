@@ -11,6 +11,6 @@
 // for what is resolved and why it is reachable.
 //
 // [Value] wraps a single-word Swift Array with its metadata and element stride,
-// providing [Value.Len], [Value.At], and [Value.All] for zero-allocation
-// Go 1.23 [iter.Seq2] iteration over elements.
+// providing [Value.Len], [Value.At], [Value.All], and [Value.Each] for
+// [iter.Seq2] iteration over raw or decoded elements.
 package swiftarray

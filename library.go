@@ -52,6 +52,7 @@ type openConfig struct {
 	minMacOS    string
 	hasMinMacOS bool
 	rt          *swiftruntime.Runtime
+	autoClose   bool
 }
 
 // Option configures [Open].
@@ -76,15 +77,29 @@ func WithRuntime(rt *swiftruntime.Runtime) Option {
 	}
 }
 
+// WithAutoClose enables an optional [runtime.AddCleanup] safety net on every
+// [Value] created, adopted, or cloned from the opened [Library]. If a [Value]
+// becomes unreachable without an explicit [Value.Close] or [Value.Discard], the
+// Go garbage collector runs its Swift destroy witness and unpins its storage.
+//
+// Explicit [Value.Close] and [Value.Discard] cancel the registered cleanup
+// immediately; deterministic [Value.Close] remains the recommended default.
+func WithAutoClose() Option {
+	return func(c *openConfig) {
+		c.autoClose = true
+	}
+}
+
 // A Library is an opened Swift dynamic library handle with per-handle symbol
 // and type metadata caches and generation-checked lifecycle tracking.
 //
 // The zero value is closed and not usable; obtain one from [Open]. Its methods
 // are safe for concurrent use.
 type Library struct {
-	path string
-	img  *swiftcall.Image
-	rt   *swiftruntime.Runtime
+	path      string
+	img       *swiftcall.Image
+	rt        *swiftruntime.Runtime
+	autoClose bool
 
 	// gen is a unique non-zero generation while the handle is open, and 0 once
 	// Close has run. BoundPlans and Values snapshot gen at creation and check
@@ -133,6 +148,7 @@ func Open(path string, opts ...Option) (*Library, error) {
 		path:      path,
 		img:       img,
 		rt:        rt,
+		autoClose: cfg.autoClose,
 		syms:      make(map[string]uintptr),
 		types:     make(map[string]swiftruntime.Type),
 		accessors: make(map[string]swiftruntime.Type),
@@ -403,11 +419,7 @@ func (l *Library) NewValue(t swiftruntime.Type, init func(dst unsafe.Pointer) er
 		return nil, ErrClosed
 	}
 	committed = true
-	return &Value{
-		lib: l,
-		gen: gen,
-		mv:  mv,
-	}, nil
+	return l.newOwnedValue(gen, mv), nil
 }
 
 // Adopt wraps an already-initialized [*swiftruntime.ManagedValue] as a [Value]
@@ -427,9 +439,24 @@ func (l *Library) Adopt(mv *swiftruntime.ManagedValue) (*Value, error) {
 	if !mv.Initialized() {
 		return nil, ErrNotInitialized
 	}
-	return &Value{
+	return l.newOwnedValue(gen, mv), nil
+}
+
+func (l *Library) newOwnedValue(gen uint64, mv *swiftruntime.ManagedValue) *Value {
+	v := &Value{
 		lib: l,
 		gen: gen,
 		mv:  mv,
-	}, nil
+	}
+	if l.autoClose {
+		v.cleanup = runtime.AddCleanup(v, destroyManagedValue, mv)
+		v.hasCleanup = true
+	}
+	return v
+}
+
+func destroyManagedValue(mv *swiftruntime.ManagedValue) {
+	if mv != nil {
+		_ = mv.Destroy()
+	}
 }

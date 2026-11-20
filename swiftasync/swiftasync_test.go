@@ -3,6 +3,7 @@ package swiftasync
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -349,4 +350,96 @@ func TestStreamPortableLifecycle(t *testing.T) {
 	if err := mapped.Close(); err != nil {
 		t.Fatalf("mapped.Close: %v", err)
 	}
+}
+
+func TestStreamMapMethod(t *testing.T) {
+	t.Run("chained-transform-and-cleanup", func(t *testing.T) {
+		var srcDestroyed, srcClosed atomic.Int32
+		idx := 0
+		src := NewStream(
+			func(ctx context.Context) (int, bool, error) {
+				if idx >= 3 {
+					return 0, false, nil
+				}
+				idx++
+				return idx, true, nil
+			},
+			func() error {
+				srcClosed.Add(1)
+				return nil
+			},
+			func(int) { srcDestroyed.Add(1) },
+		)
+
+		mapped := src.Map(func(n int) (string, error) {
+			return fmt.Sprintf("v%d", n*10), nil
+		}).Map(func(s string) (int, error) {
+			return len(s), nil
+		})
+
+		var got []int
+		for v, err := range mapped.All(context.Background()) {
+			if err != nil {
+				t.Fatalf("Stream.Map All error: %v", err)
+			}
+			got = append(got, v)
+		}
+		if len(got) != 3 || got[0] != 3 || got[1] != 3 || got[2] != 3 {
+			t.Fatalf("got = %v, want [3 3 3]", got)
+		}
+		if srcDestroyed.Load() != 3 {
+			t.Fatalf("srcDestroyed = %d, want 3", srcDestroyed.Load())
+		}
+		if err := mapped.Close(); err != nil {
+			t.Fatalf("mapped.Close: %v", err)
+		}
+		if srcClosed.Load() != 1 {
+			t.Fatalf("srcClosed = %d, want 1", srcClosed.Load())
+		}
+	})
+
+	t.Run("error-propagation-and-nil-receiver", func(t *testing.T) {
+		wantErr := errors.New("boom")
+		var srcDestroyed atomic.Int32
+		idx := 0
+		src := NewStream(
+			func(ctx context.Context) (int, bool, error) {
+				idx++
+				return idx, true, nil
+			},
+			nil,
+			func(int) { srcDestroyed.Add(1) },
+		)
+		mapped := src.Map(func(n int) (string, error) {
+			if n == 2 {
+				return "", wantErr
+			}
+			return fmt.Sprintf("%d", n), nil
+		})
+		defer mapped.Close()
+
+		var got []string
+		var gotErr error
+		for v, err := range mapped.All(context.Background()) {
+			if err != nil {
+				gotErr = err
+				break
+			}
+			got = append(got, v)
+		}
+		if !errors.Is(gotErr, wantErr) {
+			t.Fatalf("err = %v, want %v", gotErr, wantErr)
+		}
+		if len(got) != 1 || got[0] != "1" {
+			t.Fatalf("got = %v, want [1]", got)
+		}
+		if srcDestroyed.Load() != 2 {
+			t.Fatalf("srcDestroyed = %d, want 2 (including failed element)", srcDestroyed.Load())
+		}
+
+		var nilStream *Stream[int]
+		if _, _, err := nilStream.Map(func(n int) (string, error) { return "", nil }).Next(context.Background()); !errors.Is(err, ErrStreamClosed) {
+			t.Fatalf("nil Stream.Map.Next error = %v, want ErrStreamClosed", err)
+		}
+	})
 }

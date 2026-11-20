@@ -6,13 +6,16 @@
 // library, or cgo is required on the call path.
 //
 // Importing swiftgo performs no dynamic loading and starts no runtime work.
-// Call [Open] to bind a dynamic library handle explicitly, [Library.Bind] or
-// [Library.Resolve] to look up symbols scoped to that image, and
-// [Library.NewValue] or [Library.Adopt] to tie owned Swift values to the
-// handle's lifetime. Closing a [Library] bumps its generation so subsequent
-// operations on the library, any [BoundPlan], or any [Value] obtained from it
-// fail with [ErrClosed] before entering Swift. Passing a [Value] created by
-// one [Library] to another fails with [ErrForeignLibrary].
+// Call [Open] to bind a dynamic library handle explicitly (optionally with
+// [WithAutoClose] for a GC leak-safety net via [runtime.AddCleanup]),
+// [Library.Bind] or [Library.Resolve] to look up symbols scoped to that image,
+// and [Library.NewValue] or [Library.Adopt] to tie owned Swift values to the
+// handle's lifetime. [Value] supports safe typed decoding via [Value.As],
+// [fmt.Stringer] formatting via [Value.String], and Swift protocol constraints
+// via [Equatable], [Comparable], and [Hashable]. Closing a [Library] bumps its
+// generation so subsequent operations on the library, any [BoundPlan], or any
+// [Value] obtained from it fail with [ErrClosed] before entering Swift. Passing
+// a [Value] created by one [Library] to another fails with [ErrForeignLibrary].
 //
 // Lower-level runtime packages live in subdirectories:
 //

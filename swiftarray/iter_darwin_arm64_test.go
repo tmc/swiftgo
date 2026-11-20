@@ -3,6 +3,7 @@
 package swiftarray_test
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"testing"
@@ -315,4 +316,149 @@ func ExampleValue_All() {
 	// 0:10
 	// 1:20
 	// 2:30
+}
+
+func TestValueEach(t *testing.T) {
+	builder, err := swiftarray.NewBuilder("Si")
+	if err != nil {
+		t.Fatalf("NewBuilder(Int): %v", err)
+	}
+
+	decodeInt := func(p unsafe.Pointer) (int, error) {
+		return *(*int)(p), nil
+	}
+
+	t.Run("nil-zero-released-empty", func(t *testing.T) {
+		var nilVal *swiftarray.Value
+		for v, err := range nilVal.Each(decodeInt) {
+			t.Fatalf("nil *Value yielded (%v, %v)", v, err)
+		}
+
+		var zero swiftarray.Value
+		for v, err := range zero.Each(decodeInt) {
+			t.Fatalf("zero Value yielded (%v, %v)", v, err)
+		}
+
+		empty, err := builder.Build(0, nil)
+		if err != nil {
+			t.Fatalf("Build(0): %v", err)
+		}
+		defer empty.Release()
+		for v, err := range empty.Each(decodeInt) {
+			t.Fatalf("empty Value yielded (%v, %v)", v, err)
+		}
+
+		arr, err := builder.Build(2, func(p unsafe.Pointer) {
+			*(*int)(swiftarray.ElementPointer(p, 0, builder.Stride())) = 1
+			*(*int)(swiftarray.ElementPointer(p, 1, builder.Stride())) = 2
+		})
+		if err != nil {
+			t.Fatalf("Build(2): %v", err)
+		}
+		moved, err := arr.Take()
+		if err != nil {
+			t.Fatalf("Take: %v", err)
+		}
+		defer moved.Release()
+		for v, err := range arr.Each(decodeInt) {
+			t.Fatalf("taken Value yielded (%v, %v)", v, err)
+		}
+	})
+
+	arr, err := builder.Build(4, func(p unsafe.Pointer) {
+		for i := range 4 {
+			*(*int)(swiftarray.ElementPointer(p, i, builder.Stride())) = (i + 1) * 10
+		}
+	})
+	if err != nil {
+		t.Fatalf("Build(4): %v", err)
+	}
+	defer func() {
+		if err := arr.Release(); err != nil {
+			t.Errorf("Release: %v", err)
+		}
+	}()
+
+	t.Run("decode-all", func(t *testing.T) {
+		var got []string
+		for s, err := range arr.Each(func(p unsafe.Pointer) (string, error) {
+			return fmt.Sprintf("n=%d", *(*int)(p)), nil
+		}) {
+			if err != nil {
+				t.Fatalf("Each error: %v", err)
+			}
+			got = append(got, s)
+		}
+		want := []string{"n=10", "n=20", "n=30", "n=40"}
+		if len(got) != len(want) {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+		for i := range want {
+			if got[i] != want[i] {
+				t.Errorf("got[%d] = %q, want %q", i, got[i], want[i])
+			}
+		}
+	})
+
+	t.Run("early-break", func(t *testing.T) {
+		calls := 0
+		var got []int
+		for v, err := range arr.Each(func(p unsafe.Pointer) (int, error) {
+			calls++
+			return *(*int)(p), nil
+		}) {
+			if err != nil {
+				t.Fatalf("Each error: %v", err)
+			}
+			got = append(got, v)
+			if len(got) == 2 {
+				break
+			}
+		}
+		if calls != 2 || len(got) != 2 || got[0] != 10 || got[1] != 20 {
+			t.Fatalf("early break: calls=%d got=%v, want calls=2 got=[10 20]", calls, got)
+		}
+	})
+
+	t.Run("stop-on-decode-error", func(t *testing.T) {
+		wantErr := errors.New("bad element")
+		calls := 0
+		var got []int
+		var gotErr error
+		for v, err := range arr.Each(func(p unsafe.Pointer) (int, error) {
+			calls++
+			n := *(*int)(p)
+			if n == 30 {
+				return 0, wantErr
+			}
+			return n, nil
+		}) {
+			if err != nil {
+				gotErr = err
+				continue // verify iterator stops even if loop body does not break
+			}
+			got = append(got, v)
+		}
+		if !errors.Is(gotErr, wantErr) {
+			t.Fatalf("err = %v, want %v", gotErr, wantErr)
+		}
+		if calls != 3 {
+			t.Fatalf("decode calls = %d, want 3 (must stop on error)", calls)
+		}
+		if len(got) != 2 || got[0] != 10 || got[1] != 20 {
+			t.Fatalf("got = %v, want [10 20]", got)
+		}
+	})
+
+	t.Run("nil-decode", func(t *testing.T) {
+		var gotErr error
+		count := 0
+		for _, err := range arr.Each[int](nil) {
+			count++
+			gotErr = err
+		}
+		if count != 1 || gotErr == nil {
+			t.Fatalf("nil decode: count=%d err=%v, want count=1 non-nil err", count, gotErr)
+		}
+	})
 }

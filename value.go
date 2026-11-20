@@ -18,10 +18,12 @@ import (
 // [Library.NewValue], [Library.Adopt], or [Value.Clone]. Its methods are safe
 // for concurrent use.
 type Value struct {
-	mu  sync.RWMutex
-	lib *Library
-	gen uint64
-	mv  *swiftruntime.ManagedValue
+	mu         sync.RWMutex
+	lib        *Library
+	gen        uint64
+	mv         *swiftruntime.ManagedValue
+	cleanup    runtime.Cleanup
+	hasCleanup bool
 }
 
 func (v *Value) checkLocked() error {
@@ -56,7 +58,13 @@ func (v *Value) Close() error {
 	mv := v.mv
 	v.mv = nil
 	v.gen = 0
+	if v.hasCleanup {
+		v.cleanup.Stop()
+		v.cleanup = runtime.Cleanup{}
+		v.hasCleanup = false
+	}
 	v.mu.Unlock()
+	runtime.KeepAlive(v)
 	if mv == nil {
 		return nil
 	}
@@ -75,7 +83,13 @@ func (v *Value) Discard() {
 	mv := v.mv
 	v.mv = nil
 	v.gen = 0
+	if v.hasCleanup {
+		v.cleanup.Stop()
+		v.cleanup = runtime.Cleanup{}
+		v.hasCleanup = false
+	}
 	v.mu.Unlock()
+	runtime.KeepAlive(v)
 	if mv == nil {
 		return
 	}
@@ -204,6 +218,32 @@ func (v *Value) BorrowFor(lib *Library, fn func(ptr unsafe.Pointer) error) error
 	return err
 }
 
+// As borrows v's pinned Swift storage pointer under a read lock, calls decode
+// to extract a Go value of type T, and keeps v alive until decode returns.
+//
+// As returns [ErrClosed] if v or its owning [Library] is closed, and an error
+// if decode is nil. decode must not call [Value.Close] or [Value.Discard] on v.
+func (v *Value) As[T any](decode func(unsafe.Pointer) (T, error)) (T, error) {
+	var zero T
+	if v == nil {
+		return zero, ErrClosed
+	}
+	if decode == nil {
+		return zero, errors.New("swiftgo: nil decode callback")
+	}
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	if err := v.checkLocked(); err != nil {
+		return zero, err
+	}
+	out, err := decode(v.mv.Pointer())
+	runtime.KeepAlive(v)
+	if err != nil {
+		return zero, err
+	}
+	return out, nil
+}
+
 // Clone allocates a new [Value] owned by the same [Library] and initializes it
 // with a Swift copy of v through the type's copy value witness.
 func (v *Value) Clone() (*Value, error) {
@@ -230,9 +270,5 @@ func (v *Value) Clone() (*Value, error) {
 		_ = mv.Destroy()
 		return nil, ErrClosed
 	}
-	return &Value{
-		lib: lib,
-		gen: gen,
-		mv:  mv,
-	}, nil
+	return lib.newOwnedValue(gen, mv), nil
 }

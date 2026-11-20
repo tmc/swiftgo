@@ -206,6 +206,32 @@ func (v *Value) All() iter.Seq2[int, unsafe.Pointer] {
 	}
 }
 
+// Each returns an iterator that decodes each element of the Array with decode
+// and yields each decoded value and error in order.
+//
+// Each yields nothing for a nil, zero, released, or empty Array. It stops
+// immediately when the caller breaks out of the loop or when decode returns a
+// non-nil error (yielding the zero value and that error once).
+func (v *Value) Each[T any](decode func(unsafe.Pointer) (T, error)) iter.Seq2[T, error] {
+	return func(yield func(T, error) bool) {
+		var zero T
+		for _, ptr := range v.All() {
+			if decode == nil {
+				yield(zero, errors.New("swiftarray: nil decode callback"))
+				return
+			}
+			val, err := decode(ptr)
+			if err != nil {
+				yield(zero, err)
+				return
+			}
+			if !yield(val, nil) {
+				return
+			}
+		}
+	}
+}
+
 // Copy returns a second owned reference to the same Array, by running
 // Array<Element>'s copy witness over the word. Both Values must be released.
 //

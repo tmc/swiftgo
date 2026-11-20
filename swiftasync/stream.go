@@ -200,6 +200,16 @@ func (s *Stream[T]) Close() error {
 	return nil
 }
 
+// Map transforms each element pulled from s with fn, immediately releasing
+// each source element via s's cleanup hook after fn returns. Closing the
+// returned stream closes s.
+//
+// Use [MapStream] when mapped elements U also require a per-element cleanup
+// hook on cancellation.
+func (s *Stream[T]) Map[U any](fn func(T) (U, error)) *Stream[U] {
+	return MapStream(s, fn, nil)
+}
+
 // MapStream transforms each element pulled from src with fn, immediately
 // releasing the source element via src's cleanup hook after fn returns. Closing
 // the returned stream closes src.
