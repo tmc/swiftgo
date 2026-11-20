@@ -13,33 +13,25 @@ import (
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
-// A frame is the register block valueTrampoline builds on the Swift stack
-// before it calls into Go. The offsets are fixed by
-// trampoline_value_darwin_arm64.s: x0 through x7, then x8, then x20.
-//
-// The trampoline reloads x0 through x7 from this block on the way out, so a
-// closure answers by writing its result words into X. An indirect result is
-// written through Ret instead, which is the address x8 arrived with.
-type frame struct {
-	X   [8]uintptr
-	Ret uintptr
-	Ctx uintptr
-}
-
 // A Loan is a Go func lent to Swift as a nonescaping closure whose argument
-// and result are value shapes rather than scalars.
+// and result are value shapes rather than scalars, or that throws Swift errors.
 //
 // The zero value is not usable; call one of the Lend functions. A loan is
 // valid until [Loan.Return], which the lender owes on every path out of the
 // call it lent the closure to.
 //
-// A loan can fail: the Go func can panic, and the value it answers can be one
-// this package cannot build. Neither can be reported to Swift, which has no
-// Go error to receive and no frame a Go panic may unwind through. Both are
-// contained: the closure answers the shape's zero value, the loan is failed,
-// and every later invocation answers zero without running the func. The
-// lender reads [Loan.Err] after the Swift call returns. Containment is the
-// rule for this package; see docs/specs/c1b-value-closure-2026-08-15.md.
+// A non-throwing loan can fail: the Go func can panic, and the value it answers
+// can be one this package cannot build. Neither can be reported to Swift, which
+// has no Go error to receive and no frame a Go panic may unwind through. Both
+// are contained: the closure answers the shape's zero value, the loan is
+// failed, and every later invocation answers zero without running the func. The
+// lender reads [Loan.Err] after the Swift call returns. Containment is the rule
+// for this package; see docs/specs/c1b-value-closure-2026-08-15.md.
+//
+// A throwing loan delivers normal Go errors returned by the lent func directly
+// to Swift via the swifterror register (x21) without poisoning [Loan.Err].
+// Panics are still contained, recorded on [Loan.Err], and reported to Swift as
+// a thrown error.
 type Loan struct {
 	token uintptr
 
@@ -48,27 +40,31 @@ type Loan struct {
 }
 
 // A loanBody is one lent func together with the answer it owes Swift when it
-// cannot run: call writes the result into the frame, and zero writes the
-// shape's zero value there.
+// cannot run: call writes the result into the Frame, zero writes the shape's
+// zero value there, and consume releases/destroys any consumed argument once
+// on every exit path.
 type loanBody struct {
-	loan *Loan
-	call func(*frame)
-	zero func(*frame)
+	loan    *Loan
+	call    func(*Frame) error
+	zero    func(*Frame)
+	consume func(*Frame)
+	throws  bool
 }
 
 // A loanEntry is one entry of the loan registry. Return drops body, so the
 // lent func and everything it captured become collectable, and keeps zero,
-// because an invocation of a returned loan still owes Swift the shape's zero
-// value -- including through an indirect result address, which the frame
-// alone does not describe.
+// consume, and throws because an invocation of a returned loan still owes
+// Swift cleanup and either the shape's zero value or a thrown ErrRevoked.
 //
 // The entry itself outlives the loan. That is the price of always being able
 // to answer: an entry and its zero closure, tens of bytes, for every loan the
 // process ever makes. Nothing reclaims them, because reclaiming a token is
 // what would let a returned loan's context word reach a later loan's func.
 type loanEntry struct {
-	body *loanBody // nil once the loan is returned
-	zero func(*frame)
+	body    *loanBody // nil once the loan is returned
+	zero    func(*Frame)
+	consume func(*Frame)
+	throws  bool
 }
 
 var valueLoans struct {
@@ -93,7 +89,12 @@ func lend(body *loanBody) *Loan {
 	valueLoans.next++
 	l := &Loan{token: valueLoans.next}
 	body.loan = l
-	valueLoans.m[l.token] = &loanEntry{body: body, zero: body.zero}
+	valueLoans.m[l.token] = &loanEntry{
+		body:    body,
+		zero:    body.zero,
+		consume: body.consume,
+		throws:  body.throws,
+	}
 	return l
 }
 
@@ -148,7 +149,46 @@ func (l *Loan) fail(err error) {
 // leave this frame: above it is a Swift frame, which carries no Go unwind
 // information, so a panic that escapes here is not an error the program can
 // report but a dead process.
-func (b *loanBody) run(f *frame) {
+func (b *loanBody) run(f *Frame) {
+	if b.throws {
+		inArgs := *f
+		f.Err = 0
+		if prevErr := b.loan.Err(); prevErr != nil {
+			if b.consume != nil {
+				runLoanHook(b.loan, b.consume, &inArgs)
+			}
+			f.X = [8]uintptr{}
+			f.F = [8]uint64{}
+			f.Err = newSwiftError(prevErr)
+			return
+		}
+		var thrown error
+		func() {
+			defer func() {
+				if v := recover(); v != nil {
+					var perr error
+					if err, ok := v.(error); ok {
+						perr = fmt.Errorf("panic in a lent closure: %w", err)
+					} else {
+						perr = fmt.Errorf("panic in a lent closure: %v", v)
+					}
+					b.loan.fail(perr)
+					thrown = perr
+				}
+				if b.consume != nil {
+					runLoanHook(b.loan, b.consume, &inArgs)
+				}
+			}()
+			thrown = b.call(f)
+		}()
+		if thrown != nil {
+			f.X = [8]uintptr{}
+			f.F = [8]uint64{}
+			f.Err = newSwiftError(thrown)
+		}
+		return
+	}
+
 	if b.loan.Err() != nil {
 		b.zero(f)
 		return
@@ -169,14 +209,27 @@ func (b *loanBody) run(f *frame) {
 			b.zero(f)
 		}
 	}()
-	b.call(f)
+	_ = b.call(f)
 }
 
-// invokeValue is the one Go callback every value-shaped loan is invoked
-// through. It takes the address of the register block the trampoline built,
-// which addresses Swift's stack and is never a Go pointer.
+func runLoanHook(loan *Loan, hook func(*Frame), f *Frame) {
+	defer func() {
+		if v := recover(); v != nil && loan != nil {
+			if err, ok := v.(error); ok {
+				loan.fail(fmt.Errorf("panic in a lent closure: %w", err))
+			} else {
+				loan.fail(fmt.Errorf("panic in a lent closure: %v", v))
+			}
+		}
+	}()
+	hook(f)
+}
+
+// invokeValue is the one Go callback every value-shaped or throwing loan is
+// invoked through. It takes the address of the register block the trampoline
+// built, which addresses Swift's stack and is never a Go pointer.
 func invokeValue(block uintptr) uintptr {
-	f := (*frame)(unsafe.Add(nil, block))
+	f := (*Frame)(unsafe.Add(nil, block))
 	e := valueEntry(f.Ctx)
 	if e == nil {
 		// A token that was never issued. There is no shape to ask for
@@ -185,15 +238,24 @@ func invokeValue(block uintptr) uintptr {
 		// and Revoked is the report.
 		revoked.Add(1)
 		f.X = [8]uintptr{}
+		f.F = [8]uint64{}
 		return 0
 	}
 	if e.body == nil {
 		// A returned loan. The func does not run, but the shape's zero
-		// value is still owed -- an indirect result buffer left
-		// untouched is whatever the last call left on Swift's stack.
+		// value (or thrown ErrRevoked for throwing loans) is still owed.
 		revoked.Add(1)
+		inArgs := *f
+		if e.consume != nil {
+			runLoanHook(nil, e.consume, &inArgs)
+		}
 		f.X = [8]uintptr{}
-		e.zero(f)
+		f.F = [8]uint64{}
+		if e.throws {
+			f.Err = newSwiftError(ErrRevoked)
+		} else if e.zero != nil {
+			e.zero(f)
+		}
 		return 0
 	}
 	e.body.run(f)
@@ -233,7 +295,7 @@ func initValueTrampoline() {
 // contained like a panic and reported by [Loan.Err].
 func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 	return lend(&loanBody{
-		call: func(f *frame) {
+		call: func(f *Frame) error {
 			in := make([]byte, size)
 			copy(in, unsafe.Slice((*byte)(unsafe.Add(nil, f.X[0])), size))
 			out := fn(in)
@@ -241,8 +303,9 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 				panic(fmt.Sprintf("lent closure answered %d bytes, want %d", len(out), size))
 			}
 			copy(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size), out)
+			return nil
 		},
-		zero: func(f *frame) {
+		zero: func(f *Frame) {
 			clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
 		},
 	})
@@ -261,7 +324,7 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 // [Loan.Err] reports.
 func LendStringFunc(fn func(string) string) *Loan {
 	return lend(&loanBody{
-		call: func(f *frame) {
+		call: func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
 			s, err := in.GoString()
 			if err != nil {
@@ -274,8 +337,9 @@ func LendStringFunc(fn func(string) string) *Loan {
 			}
 			f.X[0] = uintptr(out.CountAndFlags)
 			f.X[1] = out.Object
+			return nil
 		},
-		zero: func(f *frame) {
+		zero: func(f *Frame) {
 			empty, err := swiftstring.FromUTF8("")
 			if err != nil {
 				// The empty String is inline and cannot fail.
@@ -296,7 +360,7 @@ func LendStringFunc(fn func(string) string) *Loan {
 func LendIntArrayFunc(fn func([]int) []int) *Loan {
 	b, berr := swiftarray.NewBuilder("Si")
 	body := &loanBody{
-		call: func(f *frame) {
+		call: func(f *Frame) error {
 			if berr != nil {
 				panic("Array<Int> builder: " + berr.Error())
 			}
@@ -313,9 +377,10 @@ func LendIntArrayFunc(fn func([]int) []int) *Loan {
 				panic("build the Swift Array result: " + err.Error())
 			}
 			f.X[0] = v.Word()
+			return nil
 		},
 	}
-	body.zero = func(f *frame) {
+	body.zero = func(f *Frame) {
 		if berr != nil {
 			// Without a builder there is no empty Array to answer
 			// with. Answering a null word is not an Array either,

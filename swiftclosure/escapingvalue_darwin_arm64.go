@@ -31,22 +31,28 @@ const (
 
 func (o Ownership) valid() bool { return o == Borrow || o == Consume }
 
-// Frame holds the arm64 swiftcc register block captured on entry to an escaping
-// value trampoline and restored on exit. Offsets are fixed by
-// trampoline_escapingvalue_darwin_arm64.s.
+// Frame holds the arm64 swiftcc/swifttailcc register block captured on entry
+// to a value, throwing, or async trampoline and restored on exit. Offsets are
+// fixed by trampoline_value_darwin_arm64.s, trampoline_escapingvalue_darwin_arm64.s,
+// and trampoline_async_darwin_arm64.s.
 //
 // On entry, X[0..7] hold direct integer/pointer arguments (or pointers to
-// indirect arguments), F[0..7] hold floating-point arguments, Ret holds x8
-// (the caller-supplied indirect result buffer address, if any), and Ctx holds
-// x20 (the heap-box context object).
+// indirect arguments; for async closures with an indirect result, X[0] holds
+// the result buffer), F[0..7] hold floating-point arguments, Ret holds x8
+// (the caller-supplied indirect result buffer address on sync calls, if any),
+// Ctx holds x20 (the closure context), and Err holds x21 on sync calls (0 for
+// throwing closures; preserved untouched for non-throwing closures).
 //
-// On exit, X[0..7] and F[0..7] are reloaded into registers for direct returns.
-// Indirect results must be initialized through Ret before returning.
+// On exit, X[0..7] and F[0..7] are reloaded into registers for sync direct
+// returns (X[0..3] and F[0..3] for async direct returns). For throwing
+// closures, Err is reloaded into x21 (sync) or x20 (async): 0 on success, or a
+// +1 Swift-owned Error pointer on throw.
 type Frame struct {
 	X   [8]uintptr
 	Ret uintptr
 	Ctx uintptr
 	F   [8]uint64
+	Err uintptr
 }
 
 // LendEscapingFrameFunc lends call to Swift as a general escaping closure using
@@ -421,6 +427,7 @@ func dispatchEscapingFrame(f *Frame) {
 	var fn func(*Frame) error
 	var owner, ctxOwner *Escaping
 	var zero, consume func(*Frame)
+	var throws bool
 	if int(idx) < len(escapings.slots) {
 		s := escapings.slots[idx]
 		if s.gen == gen && s.current != nil {
@@ -432,9 +439,11 @@ func dispatchEscapingFrame(f *Frame) {
 	if owner != nil {
 		zero = owner.zero
 		consume = owner.consume
+		throws = owner.throws
 	} else if ctxOwner != nil {
 		zero = ctxOwner.zero
 		consume = ctxOwner.consume
+		throws = ctxOwner.throws
 	}
 	escapings.Unlock()
 
@@ -449,21 +458,49 @@ func dispatchEscapingFrame(f *Frame) {
 		}
 		f.X = [8]uintptr{}
 		f.F = [8]uint64{}
-		if zero != nil {
+		if throws {
+			f.Err = newSwiftError(ErrRevoked)
+		} else if zero != nil {
 			runEscapingHook(ctxOwner, zero, f)
 		}
 		return
 	}
 
 	inArgs := *f
-	if owner.Err() != nil {
+	if prevErr := owner.Err(); prevErr != nil {
 		if consume != nil {
 			runEscapingHook(owner, consume, &inArgs)
 		}
 		f.X = [8]uintptr{}
 		f.F = [8]uint64{}
-		if zero != nil {
+		if throws {
+			f.Err = newSwiftError(prevErr)
+		} else if zero != nil {
 			runEscapingHook(owner, zero, f)
+		}
+		return
+	}
+
+	if throws {
+		f.Err = 0
+		var thrown error
+		func() {
+			defer func() {
+				if v := recover(); v != nil {
+					perr := wrapEscapingPanic(v)
+					owner.fail(perr)
+					thrown = perr
+				}
+				if consume != nil {
+					runEscapingHook(owner, consume, &inArgs)
+				}
+			}()
+			thrown = fn(f)
+		}()
+		if thrown != nil {
+			f.X = [8]uintptr{}
+			f.F = [8]uint64{}
+			f.Err = newSwiftError(thrown)
 		}
 		return
 	}

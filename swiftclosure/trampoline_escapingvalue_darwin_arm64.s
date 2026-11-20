@@ -3,22 +3,26 @@
 #include "textflag.h"
 
 // escapingValueTrampoline is the invocation function Swift calls for every
-// escaping value-shaped or indirect-result closure. Swift enters with the
-// heap-box context in x20, direct integer/pointer arguments (or pointers to
-// indirect arguments) in x0..x7, floating-point arguments in d0..d7, and any
-// indirect result buffer address in x8.
+// escaping value-shaped, indirect-result, or throwing closure. Swift enters
+// with the heap-box context in x20, direct integer/pointer arguments (or
+// pointers to indirect arguments) in x0..x7, floating-point arguments in
+// d0..d7, any indirect result buffer address in x8, and (for throwing
+// closures) zeroed x21.
 //
-// The trampoline captures that register set into a 144-byte Frame on the Swift
-// stack (at RSP+32, keeping 16-byte stack alignment), passes its address to
-// escapingValueCallback, and reloads x0..x7 and d0..d7 on exit for direct
-// returns. Indirect results are written through the saved x8 address before
-// returning.
+// The trampoline captures that register set into a 152-byte Frame on the Swift
+// stack (at RSP+32, 192-byte 16-byte-aligned stack frame), passes its address
+// to escapingValueCallback, and reloads x0..x7, d0..d7, and x21 on exit.
+//
+// For non-throwing closures Go dispatch leaves Frame.Err untouched, preserving
+// the caller's callee-saved x21 bit-for-bit. For throwing closures Go dispatch
+// writes 0 on success or a +1 SwiftError* (NSError*) into Frame.Err, which
+// returns to Swift in x21.
 //
 // Callee-saved registers touched here or required by swiftcc -- R30 (LR),
 // R27 (used by the Go assembler to address globals), R20 (swiftself context),
 // and R29 (FP) -- are saved in the prologue and restored before RET.
 TEXT ·escapingValueTrampoline(SB), NOSPLIT|NOFRAME, $0
-	MOVD.W R30, -176(RSP)
+	MOVD.W R30, -192(RSP)
 	MOVD   R27, 8(RSP)
 	MOVD   R20, 16(RSP)
 	MOVD   R29, 24(RSP)
@@ -40,6 +44,7 @@ TEXT ·escapingValueTrampoline(SB), NOSPLIT|NOFRAME, $0
 	FMOVD  F5, 152(RSP)
 	FMOVD  F6, 160(RSP)
 	FMOVD  F7, 168(RSP)
+	MOVD   R21, 176(RSP)
 	ADD    $32, RSP, R0
 	MOVD   ·escapingValueCallback(SB), R9
 	BL     (R9)
@@ -59,8 +64,9 @@ TEXT ·escapingValueTrampoline(SB), NOSPLIT|NOFRAME, $0
 	FMOVD  152(RSP), F5
 	FMOVD  160(RSP), F6
 	FMOVD  168(RSP), F7
+	MOVD   176(RSP), R21
 	MOVD   24(RSP), R29
 	MOVD   16(RSP), R20
 	MOVD   8(RSP), R27
-	MOVD.P 176(RSP), R30
+	MOVD.P 192(RSP), R30
 	RET

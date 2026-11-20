@@ -2,45 +2,68 @@
 
 #include "textflag.h"
 
-// valueTrampoline is the invocation function of every value-shaped loan.
-// Swift enters it with the closure context in x20, the closure's own
-// arguments from x0, and, for an indirect result, the result address in x8.
-// A Go callback cannot be given that register set as arguments -- there are
-// ten of them and a callback takes fewer -- so the trampoline writes them to
-// a block on the Swift stack and hands the callback its address.
+// valueTrampoline is the invocation function of every value-shaped and throwing
+// nonescaping loan. Swift enters it with the closure token in x20, direct
+// integer/pointer arguments in x0..x7, floating-point arguments in d0..d7,
+// any indirect result address in x8, and (for throwing closures) zeroed x21.
 //
-// On the way out x0 through x7 are reloaded from the block, which is how a
-// closure answers with a direct result of one or two words. An indirect
-// result was written through the address that arrived in x8, so nothing needs
-// to come back in x8.
+// The trampoline captures that register set into a 152-byte Frame on the Swift
+// stack (at RSP+32, 192-byte 16-byte-aligned stack frame), passes its address
+// to valueCallback, and reloads x0..x7, d0..d7, and x21 on exit.
 //
-// R27 needs care. AAPCS64 makes R19 through R28 callee-saved, but the Go
-// assembler materialises the address of a Go global through R27, so it is
-// saved before the callback address is loaded and restored on the way out.
+// For non-throwing closures Go dispatch leaves Frame.Err untouched, preserving
+// the caller's callee-saved x21 bit-for-bit. For throwing closures Go dispatch
+// writes 0 on success or a +1 SwiftError* (NSError*) into Frame.Err, which
+// returns to Swift in x21.
+//
+// Callee-saved registers R30 (LR), R27 (Go assembler global temp), R20
+// (swiftself), and R29 (FP) are saved in the prologue and restored before RET.
 TEXT ·valueTrampoline(SB), NOSPLIT|NOFRAME, $0
-	MOVD.W R30, -112(RSP)
+	MOVD.W R30, -192(RSP)
 	MOVD   R27, 8(RSP)
-	MOVD   R0, 16(RSP)
-	MOVD   R1, 24(RSP)
-	MOVD   R2, 32(RSP)
-	MOVD   R3, 40(RSP)
-	MOVD   R4, 48(RSP)
-	MOVD   R5, 56(RSP)
-	MOVD   R6, 64(RSP)
-	MOVD   R7, 72(RSP)
-	MOVD   R8, 80(RSP)
-	MOVD   R20, 88(RSP)
-	ADD    $16, RSP, R0
+	MOVD   R20, 16(RSP)
+	MOVD   R29, 24(RSP)
+	MOVD   R0, 32(RSP)
+	MOVD   R1, 40(RSP)
+	MOVD   R2, 48(RSP)
+	MOVD   R3, 56(RSP)
+	MOVD   R4, 64(RSP)
+	MOVD   R5, 72(RSP)
+	MOVD   R6, 80(RSP)
+	MOVD   R7, 88(RSP)
+	MOVD   R8, 96(RSP)
+	MOVD   R20, 104(RSP)
+	FMOVD  F0, 112(RSP)
+	FMOVD  F1, 120(RSP)
+	FMOVD  F2, 128(RSP)
+	FMOVD  F3, 136(RSP)
+	FMOVD  F4, 144(RSP)
+	FMOVD  F5, 152(RSP)
+	FMOVD  F6, 160(RSP)
+	FMOVD  F7, 168(RSP)
+	MOVD   R21, 176(RSP)
+	ADD    $32, RSP, R0
 	MOVD   ·valueCallback(SB), R9
 	BL     (R9)
-	MOVD   16(RSP), R0
-	MOVD   24(RSP), R1
-	MOVD   32(RSP), R2
-	MOVD   40(RSP), R3
-	MOVD   48(RSP), R4
-	MOVD   56(RSP), R5
-	MOVD   64(RSP), R6
-	MOVD   72(RSP), R7
+	MOVD   32(RSP), R0
+	MOVD   40(RSP), R1
+	MOVD   48(RSP), R2
+	MOVD   56(RSP), R3
+	MOVD   64(RSP), R4
+	MOVD   72(RSP), R5
+	MOVD   80(RSP), R6
+	MOVD   88(RSP), R7
+	FMOVD  112(RSP), F0
+	FMOVD  120(RSP), F1
+	FMOVD  128(RSP), F2
+	FMOVD  136(RSP), F3
+	FMOVD  144(RSP), F4
+	FMOVD  152(RSP), F5
+	FMOVD  160(RSP), F6
+	FMOVD  168(RSP), F7
+	MOVD   176(RSP), R21
+	MOVD   24(RSP), R29
+	MOVD   16(RSP), R20
 	MOVD   8(RSP), R27
-	MOVD.P 112(RSP), R30
+	MOVD.P 192(RSP), R30
 	RET

@@ -56,6 +56,7 @@ type Escaping struct {
 	// releases any consumed input. They must not capture the user's lent func.
 	zero    func(*Frame)
 	consume func(*Frame)
+	throws  bool
 
 	mu        sync.Mutex
 	err       error
@@ -182,7 +183,7 @@ func lendEscapingFunc(fn func(int) int, takesArg bool) (*Escaping, error) {
 	if takesArg {
 		tramp = escapingArgTrampolineAddr
 	}
-	return registerEscaping(tramp, fn, nil, nil, nil)
+	return registerEscaping(tramp, fn, nil, nil, nil, false)
 }
 
 // lendEscapingFrame registers a general value-shaped or indirect-result
@@ -191,10 +192,22 @@ func lendEscapingFrame(call func(*Frame) error, zero, consume func(*Frame)) (*Es
 	if err := initEscaping(); err != nil {
 		return nil, err
 	}
-	return registerEscaping(escapingValueTrampolineAddr, nil, call, zero, consume)
+	return registerEscaping(escapingValueTrampolineAddr, nil, call, zero, consume, false)
 }
 
-func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) error, zero, consume func(*Frame)) (*Escaping, error) {
+// lendEscapingThrowingFrame registers a throwing escaping closure on the shared
+// register-capturing trampoline.
+func lendEscapingThrowingFrame(call func(*Frame) error, consume func(*Frame)) (*Escaping, error) {
+	if err := initEscaping(); err != nil {
+		return nil, err
+	}
+	if err := initErrorBridge(); err != nil {
+		return nil, err
+	}
+	return registerEscaping(escapingValueTrampolineAddr, nil, call, nil, consume, true)
+}
+
+func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) error, zero, consume func(*Frame), throws bool) (*Escaping, error) {
 	box, err := allocContext()
 	if err != nil {
 		return nil, err
@@ -217,6 +230,7 @@ func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) e
 		tramp:   tramp,
 		zero:    zero,
 		consume: consume,
+		throws:  throws,
 	}
 	s.fn = intFn
 	s.frameFn = frameFn

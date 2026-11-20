@@ -367,8 +367,8 @@ func (e *evEnv) itemFallback(t *testing.T) func(dst unsafe.Pointer) error {
 
 func TestEscapingValueFrameLayout(t *testing.T) {
 	var f Frame
-	if got := unsafe.Sizeof(f); got != 144 {
-		t.Fatalf("sizeof(Frame) = %d, want 144", got)
+	if got := unsafe.Sizeof(f); got != 152 {
+		t.Fatalf("sizeof(Frame) = %d, want 152", got)
 	}
 	if got := unsafe.Offsetof(f.X); got != 0 {
 		t.Fatalf("offsetof(Frame.X) = %d, want 0", got)
@@ -381,6 +381,9 @@ func TestEscapingValueFrameLayout(t *testing.T) {
 	}
 	if got := unsafe.Offsetof(f.F); got != 80 {
 		t.Fatalf("offsetof(Frame.F) = %d, want 80", got)
+	}
+	if got := unsafe.Offsetof(f.Err); got != 144 {
+		t.Fatalf("offsetof(Frame.Err) = %d, want 144", got)
 	}
 }
 
