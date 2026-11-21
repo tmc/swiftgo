@@ -142,3 +142,16 @@ TEXT ·asyncResumeTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD ZR, R0
 	MOVD ZR, R20
 	B    (R9)
+
+// asyncEntryTrampolinePC and asyncResumeTrampolinePC return the direct ABI0
+// entry addresses of the assembly funclets, bypassing any Go ABIInternal
+// wrapper that -cover or -fuzz (-d=libfuzzer) may instrument.
+TEXT ·asyncEntryTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·asyncEntryTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET
+
+TEXT ·asyncResumeTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·asyncResumeTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET

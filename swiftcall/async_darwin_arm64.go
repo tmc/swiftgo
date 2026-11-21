@@ -304,15 +304,13 @@ var (
 	asyncInitErr  error
 )
 
-func asyncEntryTrampoline()
-func asyncResumeTrampoline()
+func asyncEntryTrampolinePC() uintptr
+func asyncResumeTrampolinePC() uintptr
 
 func asyncInit(rt *AsyncRuntime) error {
 	asyncInitOnce.Do(func() {
-		e := asyncEntryTrampoline
-		asyncEntryAddr = **(**uintptr)(unsafe.Pointer(&e))
-		r := asyncResumeTrampoline
-		asyncResumeAddr = **(**uintptr)(unsafe.Pointer(&r))
+		asyncEntryAddr = asyncEntryTrampolinePC()
+		asyncResumeAddr = asyncResumeTrampolinePC()
 		asyncDeliverFn = purego.NewCallback(asyncDeliver)
 		asyncTaskAllocFn = rt.TaskAlloc
 		asyncTaskDeallocFn = rt.TaskDealloc

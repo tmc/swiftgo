@@ -4,9 +4,11 @@ package swiftcall
 
 import (
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
 )
@@ -479,5 +481,59 @@ func TestA1AsyncWaitDoesNotPinAThread(t *testing.T) {
 	// sum of 3i+1 for i in [0,n)
 	if want := uintptr(3*(n*(n-1)/2) + n); sum != want {
 		t.Fatalf("the %d concurrent calls summed to %d, want %d", n, sum, want)
+	}
+}
+
+// TestAsyncTrampolinePCsAreABI0 verifies that the async funclet PCs resolve
+// directly to the assembly ABI0 entries in async_darwin_arm64.s rather than
+// compiler-generated ABIInternal wrappers (which -cover and -fuzz instrument
+// and clobber Swift registers with).
+func TestAsyncTrampolinePCsAreABI0(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		pc   uintptr
+		want string
+	}{
+		{"entry", asyncEntryTrampolinePC(), "github.com/tmc/swiftgo/swiftcall.asyncEntryTrampoline"},
+		{"resume", asyncResumeTrampolinePC(), "github.com/tmc/swiftgo/swiftcall.asyncResumeTrampoline"},
+	} {
+		if tc.pc == 0 {
+			t.Fatalf("%s trampoline PC is zero", tc.name)
+		}
+		fn := runtime.FuncForPC(tc.pc)
+		if fn == nil {
+			t.Fatalf("%s trampoline PC %#x has no runtime.Func", tc.name, tc.pc)
+		}
+		if fn.Entry() != tc.pc {
+			t.Errorf("%s trampoline PC %#x != func entry %#x (%s)", tc.name, tc.pc, fn.Entry(), fn.Name())
+		}
+		if got := fn.Name(); got != tc.want && got != tc.want+".abi0" {
+			t.Errorf("%s trampoline symbol = %q, want %q", tc.name, got, tc.want)
+		}
+		file, _ := fn.FileLine(tc.pc)
+		if !strings.HasSuffix(file, "async_darwin_arm64.s") {
+			t.Errorf("%s trampoline file = %q, want suffix async_darwin_arm64.s (ABIInternal wrapper?)", tc.name, file)
+		}
+	}
+
+	rt := asyncRuntime(t)
+	if err := asyncInit(rt); err != nil {
+		t.Fatalf("asyncInit: %v", err)
+	}
+	if asyncEntryAddr != asyncEntryTrampolinePC() {
+		t.Errorf("asyncEntryAddr = %#x, want %#x", asyncEntryAddr, asyncEntryTrampolinePC())
+	}
+	if asyncResumeAddr != asyncResumeTrampolinePC() {
+		t.Errorf("asyncResumeAddr = %#x, want %#x", asyncResumeAddr, asyncResumeTrampolinePC())
+	}
+	afp, err := ReadAsyncFunction(uintptr(unsafe.Pointer(&asyncEntryPointer[0])))
+	if err != nil {
+		t.Fatalf("ReadAsyncFunction(asyncEntryPointer): %v", err)
+	}
+	if afp.Entry != asyncEntryTrampolinePC() {
+		t.Errorf("asyncEntryPointer.Entry = %#x, want %#x", afp.Entry, asyncEntryTrampolinePC())
+	}
+	if afp.ContextSize != asyncCtxTotal {
+		t.Errorf("asyncEntryPointer.ContextSize = %d, want %d", afp.ContextSize, asyncCtxTotal)
 	}
 }
