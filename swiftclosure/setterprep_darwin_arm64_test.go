@@ -5,7 +5,6 @@ package swiftclosure
 import (
 	"errors"
 	"os"
-	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -19,7 +18,7 @@ import (
 
 var setterPrepCallback uintptr
 
-func setterPrepTrampoline()
+func setterPrepTrampolinePC() uintptr
 
 func setterPrepEnter(box, frame uintptr) { dispatchEscaping(box, int64(frame)) }
 
@@ -87,7 +86,7 @@ func TestSetterPreparation(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		e.tramp = reflect.ValueOf(setterPrepTrampoline).Pointer()
+		e.tramp = setterPrepTrampolinePC()
 		return e
 	}
 	ea := lend(func(value string) {

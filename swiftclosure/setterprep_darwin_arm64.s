@@ -19,3 +19,9 @@ TEXT ·setterPrepTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD 8(RSP), R27
 	MOVD.P 64(RSP), R30
 	RET
+
+// func setterPrepTrampolinePC() uintptr
+TEXT ·setterPrepTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·setterPrepTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET

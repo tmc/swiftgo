@@ -5,7 +5,6 @@ package swiftclosure
 import (
 	"errors"
 	"os"
-	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -21,7 +20,7 @@ import (
 // frame address. It is not a production String API or generator admission.
 var stringPrepCallback uintptr
 
-func stringPrepTrampoline()
+func stringPrepTrampolinePC() uintptr
 
 func stringPrepEnter(box, frame uintptr) {
 	out := (*swiftstring.String)(unsafe.Pointer(frame))
@@ -92,7 +91,7 @@ func TestStringPreparation(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		e.tramp = reflect.ValueOf(stringPrepTrampoline).Pointer()
+		e.tramp = stringPrepTrampolinePC()
 		return e
 	}
 	a, b := "initial A", "initial B"
