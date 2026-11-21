@@ -381,25 +381,41 @@ func (a ArgSpec) stackBytes() int {
 	return a.Width
 }
 
+// A placement owner is zero for a free register, positive for an explicit
+// argument, and negative for a hidden argument or the coroutine buffer.
+type placementOwner int
+
+const coroutineOwner placementOwner = -1
+
+func (owner placementOwner) String() string {
+	if owner == coroutineOwner {
+		return "the coroutine buffer"
+	}
+	if owner < 0 {
+		return fmt.Sprintf("hidden argument %d", -owner-2)
+	}
+	return fmt.Sprintf("argument %d", owner-1)
+}
+
 // validatePlacements rejects collisions in register assignments (across
 // explicit, hidden, coroutine buffer, and indirect error arguments in the
 // integer file and across explicit arguments in the float/vector file) and
 // overlapping byte ranges in the stack argument area.
 func validatePlacements(p Plan) error {
-	var intTaken [numIntRegisters]string
-	var floatTaken [numFloatRegisters]string
+	var intTaken [numIntRegisters]placementOwner
+	var floatTaken [numFloatRegisters]placementOwner
 	type stackSpan struct {
 		start, end int
-		who        string
+		who        placementOwner
 	}
 	var spans []stackSpan
 
 	if p.Coroutine {
-		intTaken[0] = "the coroutine buffer"
+		intTaken[0] = coroutineOwner
 	}
 
 	for i, a := range p.Args {
-		who := fmt.Sprintf("argument %d", i)
+		who := placementOwner(i + 1)
 		if a.Reg >= 0 {
 			count := a.Count
 			if count == 0 {
@@ -407,7 +423,7 @@ func validatePlacements(p Plan) error {
 			}
 			if a.Kind == KindInt {
 				for w := 0; w < count; w++ {
-					if prev := intTaken[a.Reg+w]; prev != "" {
+					if prev := intTaken[a.Reg+w]; prev != 0 {
 						return fmt.Errorf("plan %s %s: register x%d is already %s's",
 							p.Symbol, who, a.Reg+w, prev)
 					}
@@ -415,7 +431,7 @@ func validatePlacements(p Plan) error {
 				}
 			} else {
 				for w := 0; w < count; w++ {
-					if prev := floatTaken[a.Reg+w]; prev != "" {
+					if prev := floatTaken[a.Reg+w]; prev != 0 {
 						return fmt.Errorf("plan %s %s: register v%d is already %s's",
 							p.Symbol, who, a.Reg+w, prev)
 					}
@@ -435,20 +451,19 @@ func validatePlacements(p Plan) error {
 		spans = append(spans, stackSpan{start: start, end: end, who: who})
 	}
 	for i, h := range p.Hidden {
-		if prev := intTaken[h.Reg]; prev != "" {
+		if prev := intTaken[h.Reg]; prev != 0 {
 			return fmt.Errorf("plan %s hidden argument %d: register x%d is already %s's",
 				p.Symbol, i, h.Reg, prev)
 		}
-		intTaken[h.Reg] = fmt.Sprintf("hidden argument %d", i)
+		intTaken[h.Reg] = -placementOwner(i + 2)
 	}
 	if p.ErrorSlot != nil {
 		e := *p.ErrorSlot
 		if e.Reg >= 0 {
-			if prev := intTaken[e.Reg]; prev != "" {
+			if prev := intTaken[e.Reg]; prev != 0 {
 				return fmt.Errorf("plan %s error slot: register x%d is already %s's",
 					p.Symbol, e.Reg, prev)
 			}
-			intTaken[e.Reg] = "error slot"
 		} else {
 			start := e.Stack*8 + e.StackByte
 			end := start + e.stackBytes()

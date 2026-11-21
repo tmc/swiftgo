@@ -51,3 +51,29 @@ func TestCallFrameReuseABI(t *testing.T) {
 		check(capturestub.Image{})
 	}
 }
+
+func TestExecuteRevalidatesCallerPlan(t *testing.T) {
+	p := Plan{
+		Symbol: "caller plan",
+		Args:   []ArgSpec{regArg(KindInt, 0), regArg(KindInt, 1)},
+		Hidden: []ArgSpec{regArg(KindInt, 2), regArg(KindInt, 3)},
+	}
+	args := []Arg{Int(11), Int(22)}
+	target := capturestub.CaptureAddr()
+	if _, err := p.Execute(target, 0, 0, args, 33, 44); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := capturestub.Read().X, ([8]uint64{11, 22, 33, 44}); got != want {
+		t.Fatalf("registers = %v, want %v", got, want)
+	}
+	p.Hidden[1].Reg = 2
+	capturestub.Reset()
+	_, err := p.Execute(target, 0, 0, args, 33, 44)
+	const want = "plan caller plan hidden argument 1: register x2 is already hidden argument 0's"
+	if err == nil || err.Error() != want {
+		t.Fatalf("Execute after plan mutation = %v, want %q", err, want)
+	}
+	if got := capturestub.Read(); got != (capturestub.Image{}) {
+		t.Fatal("invalid plan reached the callee")
+	}
+}
