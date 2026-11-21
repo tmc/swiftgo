@@ -33,6 +33,7 @@ import (
 const (
 	dictionaryLiteralSym = "$sSD17dictionaryLiteralSDyxq_Gx_q_td_tcfC"
 	setArrayLiteralSym   = "$sSh12arrayLiteralShyxGxd_tcfC"
+	setCountSym          = "$sSh5countSivg"
 	hashableProtocolSym  = "$sSHMp"
 	arrayMetaSym         = "$sSaMa"
 	dictionaryMetaSym    = "$sSDMa"
@@ -45,17 +46,18 @@ const (
 const corePath = "/usr/lib/swift/libswiftCore.dylib"
 
 var stdlib struct {
-	once         sync.Once
-	err          error
-	dictInit     uintptr
-	setInit      uintptr
-	arrayMeta    uintptr
-	dictMeta     uintptr
-	setMeta      uintptr
-	tuple2Meta   uintptr
-	hashable     swiftruntime.Protocol
-	rt           *swiftruntime.Runtime
-	alloc        *swiftarray.Allocator
+	once       sync.Once
+	err        error
+	dictInit   uintptr
+	setInit    uintptr
+	setCount   uintptr
+	arrayMeta  uintptr
+	dictMeta   uintptr
+	setMeta    uintptr
+	tuple2Meta uintptr
+	hashable   swiftruntime.Protocol
+	rt         *swiftruntime.Runtime
+	alloc      *swiftarray.Allocator
 }
 
 // loadStdlib resolves the entry points once. The handle, the runtime, and the
@@ -79,6 +81,7 @@ func loadStdlib() error {
 		}
 		if !resolve(&stdlib.dictInit, dictionaryLiteralSym, "Dictionary.init(dictionaryLiteral:)") ||
 			!resolve(&stdlib.setInit, setArrayLiteralSym, "Set.init(arrayLiteral:)") ||
+			!resolve(&stdlib.setCount, setCountSym, "Set.count") ||
 			!resolve(&stdlib.arrayMeta, arrayMetaSym, "Array metadata accessor") ||
 			!resolve(&stdlib.dictMeta, dictionaryMetaSym, "Dictionary metadata accessor") ||
 			!resolve(&stdlib.setMeta, setMetaSym, "Set metadata accessor") ||
@@ -146,6 +149,12 @@ type DictionaryBuilder struct {
 	pairStride uintptr
 	valOffset  uintptr
 	desc       string
+
+	keySetOnce  sync.Once
+	keySetErr   error
+	keyArrType  swiftruntime.Type
+	keySetType  swiftruntime.Type
+	keyStride   uintptr
 }
 
 // NewDictionaryBuilder resolves the (Key, Value) tuple, Array<(Key, Value)>,
@@ -196,17 +205,36 @@ func NewDictionaryBuilder(keyType, valType swiftruntime.Type, keyHashableWitness
 }
 
 // Type returns the Dictionary<Key, Value> metadata resolved by this builder.
-func (b *DictionaryBuilder) Type() swiftruntime.Type { return b.dictType }
+func (b *DictionaryBuilder) Type() swiftruntime.Type {
+	if b == nil {
+		return swiftruntime.Type{}
+	}
+	return b.dictType
+}
 
 // KeyType returns the Dictionary's key metadata.
-func (b *DictionaryBuilder) KeyType() swiftruntime.Type { return b.keyType }
+func (b *DictionaryBuilder) KeyType() swiftruntime.Type {
+	if b == nil {
+		return swiftruntime.Type{}
+	}
+	return b.keyType
+}
 
 // ValueType returns the Dictionary's value metadata.
-func (b *DictionaryBuilder) ValueType() swiftruntime.Type { return b.valType }
+func (b *DictionaryBuilder) ValueType() swiftruntime.Type {
+	if b == nil {
+		return swiftruntime.Type{}
+	}
+	return b.valType
+}
 
 // Wrap adopts a Dictionary word Swift returned at +1. The caller must release
-// it once with [Value.Close].
+// it once with [Value.Close]. Wrap returns a zero Value if b is nil,
+// uninitialized, or word is zero.
 func (b *DictionaryBuilder) Wrap(word uintptr) Value {
+	if b == nil || !b.dictType.Valid() || word == 0 {
+		return Value{}
+	}
 	return Value{word: word, typ: swiftType{b.dictType}, desc: b.desc}
 }
 
@@ -218,9 +246,14 @@ func (b *DictionaryBuilder) Wrap(word uintptr) Value {
 // keyDst and valDst uninitialized; Build destroys entries [0, i) and releases
 // the staging array before returning the error.
 //
-// Dictionary.init(dictionaryLiteral:) traps on duplicate keys; callers must
-// supply unique keys.
+// Duplicate keys are rejected before invoking Dictionary.init(dictionaryLiteral:),
+// which would otherwise trap the process, and all staged entries are destroyed
+// cleanly on refusal.
 func (b *DictionaryBuilder) Build(count int, fill func(i int, keyDst, valDst unsafe.Pointer) error) (Value, error) {
+	return b.build(count, fill, true)
+}
+
+func (b *DictionaryBuilder) build(count int, fill func(i int, keyDst, valDst unsafe.Pointer) error, verifyUnique bool) (Value, error) {
 	if b == nil || !b.dictType.Valid() {
 		return Value{}, errors.New("swifthashed: nil DictionaryBuilder")
 	}
@@ -243,12 +276,89 @@ func (b *DictionaryBuilder) Build(count int, fill func(i int, keyDst, valDst uns
 		}
 	}
 
+	if verifyUnique && count > 1 {
+		dup, err := b.hasDuplicateKeys(elems, count)
+		if err != nil {
+			destroyPartialArray(b.arrayType, array, count)
+			return Value{}, err
+		}
+		if dup {
+			destroyPartialArray(b.arrayType, array, count)
+			return Value{}, errors.New("swifthashed: duplicate Dictionary key; the Dictionary literal initializer traps on that")
+		}
+	}
+
 	args := [7]uintptr{array, b.keyType.Pointer(), b.valType.Pointer(), b.keyWitness}
 	word, _, _, _, err := swiftcall.Call(stdlib.dictInit, 0, &args, 4)
 	if err != nil {
+		destroyPartialArray(b.arrayType, array, count)
 		return Value{}, fmt.Errorf("swifthashed: call Dictionary.init(dictionaryLiteral:): %w", err)
 	}
+	if word == 0 {
+		return Value{}, errors.New("swifthashed: Dictionary.init(dictionaryLiteral:) returned nil")
+	}
 	return b.Wrap(word), nil
+}
+
+// hasDuplicateKeys checks whether the count keys laid out at stride b.pairStride
+// starting at pairElems contain any duplicates under Swift's Key: Hashable
+// equality (including Unicode canonical equivalence for Swift.String) by
+// building and immediately destroying a temporary Set<Key>.
+func (b *DictionaryBuilder) hasDuplicateKeys(pairElems unsafe.Pointer, count int) (bool, error) {
+	b.keySetOnce.Do(func() {
+		b.keyArrType, b.keySetErr = arrayMetadata(b.keyType)
+		if b.keySetErr != nil {
+			b.keySetErr = fmt.Errorf("swifthashed: Array<%s> metadata: %w", b.keyType.Name(), b.keySetErr)
+			return
+		}
+		b.keySetType, b.keySetErr = setMetadata(b.keyType, b.keyWitness)
+		if b.keySetErr != nil {
+			b.keySetErr = fmt.Errorf("swifthashed: Set<%s> metadata: %w", b.keyType.Name(), b.keySetErr)
+			return
+		}
+		b.keyStride = b.keyType.Layout().Stride
+	})
+	if b.keySetErr != nil {
+		return false, b.keySetErr
+	}
+
+	keyArray, keySlots, err := stdlib.alloc.Allocate(b.keyType, count)
+	if err != nil {
+		return false, fmt.Errorf("swifthashed: allocate key check array: %w", err)
+	}
+	for i := range count {
+		src := unsafe.Add(pairElems, uintptr(i)*b.pairStride)
+		dst := unsafe.Add(keySlots, uintptr(i)*b.keyStride)
+		if err := b.keyType.Copy(dst, src); err != nil {
+			destroyPartialArray(b.keyArrType, keyArray, i)
+			return false, fmt.Errorf("swifthashed: copy key %d for uniqueness check: %w", i, err)
+		}
+	}
+
+	initArgs := [7]uintptr{keyArray, b.keyType.Pointer(), b.keyWitness}
+	setWord, _, _, _, err := swiftcall.Call(stdlib.setInit, 0, &initArgs, 3)
+	if err != nil {
+		destroyPartialArray(b.keyArrType, keyArray, count)
+		return false, fmt.Errorf("swifthashed: call Set.init for key uniqueness check: %w", err)
+	}
+	if setWord == 0 {
+		return false, errors.New("swifthashed: Set.init returned nil during key uniqueness check")
+	}
+
+	countArgs := [7]uintptr{setWord, b.keyType.Pointer(), b.keyWitness}
+	uniqueCount, _, _, _, countErr := swiftcall.Call(stdlib.setCount, 0, &countArgs, 3)
+
+	word := setWord
+	var pin runtime.Pinner
+	pin.Pin(&word)
+	_ = b.keySetType.Destroy(unsafe.Pointer(&word))
+	runtime.KeepAlive(word)
+	pin.Unpin()
+
+	if countErr != nil {
+		return false, fmt.Errorf("swifthashed: call Set.count for key uniqueness check: %w", countErr)
+	}
+	return int(uniqueCount) != count, nil
 }
 
 // BuildFromPointers builds a Dictionary by copying initialized Swift values
@@ -261,6 +371,9 @@ func (b *DictionaryBuilder) Build(count int, fill func(i int, keyDst, valDst uns
 // retain ownership of the source values; the Dictionary receives independent
 // +1 copies. Keys must be unique.
 func (b *DictionaryBuilder) BuildFromPointers(keys, values []unsafe.Pointer) (Value, error) {
+	if b == nil || !b.dictType.Valid() {
+		return Value{}, errors.New("swifthashed: nil DictionaryBuilder")
+	}
 	if len(keys) != len(values) {
 		return Value{}, fmt.Errorf("swifthashed: %d keys and %d values", len(keys), len(values))
 	}
@@ -333,14 +446,28 @@ func NewSetBuilder(elemType swiftruntime.Type, elemHashableWitness uintptr) (*Se
 }
 
 // Type returns the Set<Element> metadata resolved by this builder.
-func (b *SetBuilder) Type() swiftruntime.Type { return b.setType }
+func (b *SetBuilder) Type() swiftruntime.Type {
+	if b == nil {
+		return swiftruntime.Type{}
+	}
+	return b.setType
+}
 
 // ElementType returns the Set's element metadata.
-func (b *SetBuilder) ElementType() swiftruntime.Type { return b.elemType }
+func (b *SetBuilder) ElementType() swiftruntime.Type {
+	if b == nil {
+		return swiftruntime.Type{}
+	}
+	return b.elemType
+}
 
 // Wrap adopts a Set word Swift returned at +1. The caller must release it once
-// with [Value.Close].
+// with [Value.Close]. Wrap returns a zero Value if b is nil, uninitialized, or
+// word is zero.
 func (b *SetBuilder) Wrap(word uintptr) Value {
+	if b == nil || !b.setType.Valid() || word == 0 {
+		return Value{}
+	}
 	return Value{word: word, typ: swiftType{b.setType}, desc: b.desc}
 }
 
@@ -376,7 +503,11 @@ func (b *SetBuilder) Build(count int, fill func(i int, elemDst unsafe.Pointer) e
 	args := [7]uintptr{array, b.elemType.Pointer(), b.elemWitness}
 	word, _, _, _, err := swiftcall.Call(stdlib.setInit, 0, &args, 3)
 	if err != nil {
+		destroyPartialArray(b.arrayType, array, count)
 		return Value{}, fmt.Errorf("swifthashed: call Set.init(arrayLiteral:): %w", err)
+	}
+	if word == 0 {
+		return Value{}, errors.New("swifthashed: Set.init(arrayLiteral:) returned nil")
 	}
 	return b.Wrap(word), nil
 }
@@ -419,7 +550,8 @@ func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
 	if len(keys) != len(values) {
 		return Value{}, fmt.Errorf("swifthashed: %d keys and %d values", len(keys), len(values))
 	}
-	if err := noDuplicates(key, keys); err != nil {
+	allASCII, err := noDuplicates(key, keys)
+	if err != nil {
 		return Value{}, err
 	}
 	if err := loadStdlib(); err != nil {
@@ -441,7 +573,7 @@ func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
 	if err != nil {
 		return Value{}, err
 	}
-	return b.Build(len(keys), func(i int, keyDst, valDst unsafe.Pointer) error {
+	return b.build(len(keys), func(i int, keyDst, valDst unsafe.Pointer) error {
 		if err := writeElem(keyDst, key, keys[i]); err != nil {
 			return fmt.Errorf("swifthashed: key %d: %w", i, err)
 		}
@@ -450,7 +582,7 @@ func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
 			return fmt.Errorf("swifthashed: value %d: %w", i, err)
 		}
 		return nil
-	})
+	}, !allASCII)
 }
 
 // NewSet builds a Swift Set of the given built-in element type.
@@ -613,20 +745,49 @@ func writeElem(slot unsafe.Pointer, t ElemType, v any) error {
 	return nil
 }
 
-// noDuplicates reports a repeated key. Only Int and String reach here, so the
-// comparison is on the Go value, which is what Swift's == compares too.
-func noDuplicates(t ElemType, keys []any) error {
-	seen := make(map[any]bool, len(keys))
-	for i, k := range keys {
-		if _, ok := k.(int); !ok {
-			if _, ok := k.(string); !ok {
-				return fmt.Errorf("swifthashed: key %d: want a %s, got %T", i, t, k)
+// noDuplicates validates each key's Go type against t and reports exact Go-level
+// duplicates. It also returns allASCII=true when Go equality is guaranteed to
+// match Swift's Hashable equality (all Int keys, or all pure-ASCII String keys);
+// non-ASCII String keys can still be canonically equivalent in Swift (e.g.
+// "\u00e9" and "e\u0301") and require a Swift-side uniqueness check.
+func noDuplicates(t ElemType, keys []any) (bool, error) {
+	switch t {
+	case Int:
+		seen := make(map[int]struct{}, len(keys))
+		for i, k := range keys {
+			n, ok := k.(int)
+			if !ok {
+				return false, fmt.Errorf("swifthashed: key %d: want a %s, got %T", i, t, k)
+			}
+			if _, dup := seen[n]; dup {
+				return false, errDuplicateKey(i)
+			}
+			seen[n] = struct{}{}
+		}
+		return true, nil
+	case String:
+		seen := make(map[string]struct{}, len(keys))
+		allASCII := true
+		for i, k := range keys {
+			s, ok := k.(string)
+			if !ok {
+				return false, fmt.Errorf("swifthashed: key %d: want a %s, got %T", i, t, k)
+			}
+			if _, dup := seen[s]; dup {
+				return false, errDuplicateKey(i)
+			}
+			seen[s] = struct{}{}
+			if allASCII {
+				for j := 0; j < len(s); j++ {
+					if s[j] >= 0x80 {
+						allASCII = false
+						break
+					}
+				}
 			}
 		}
-		if seen[k] {
-			return errDuplicateKey(i)
-		}
-		seen[k] = true
+		return allASCII, nil
+	default:
+		return false, fmt.Errorf("swifthashed: %s is not a measured Dictionary key; Int and String are", t)
 	}
-	return nil
 }

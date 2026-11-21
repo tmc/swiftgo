@@ -101,7 +101,7 @@ func (v Value) String() string {
 // a tagged bridge object rather than a plain heap reference, so releasing it
 // as an object would be wrong; the witness knows the difference.
 func (v *Value) Close() error {
-	if v.typ == nil {
+	if v == nil || v.typ == nil || v.word == 0 {
 		return errors.New("swifthashed: close of a zero Value")
 	}
 	word := v.word
