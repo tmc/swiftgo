@@ -54,6 +54,9 @@ func NewManagedValue(t Type) (*ManagedValue, error) {
 	if !t.Valid() {
 		return nil, errors.New("invalid type")
 	}
+	if t.rt.isClosed() {
+		return nil, errors.New("runtime is closed")
+	}
 	layout := t.Layout()
 	if layout.Stride == 0 {
 		return nil, errors.New("zero stride type")
@@ -88,18 +91,28 @@ func NewManagedValue(t Type) (*ManagedValue, error) {
 
 // Pointer returns the raw pointer to the underlying Swift value buffer.
 func (mv *ManagedValue) Pointer() unsafe.Pointer {
+	if mv == nil {
+		return nil
+	}
 	return mv.ptr
 }
 
 // Type returns the Type metadata of the managed value.
 func (mv *ManagedValue) Type() Type {
+	if mv == nil {
+		return Type{}
+	}
 	return mv.typ
 }
 
 // SetInitialized records that Swift has written a value into the buffer, so
 // that Destroy runs the destroy witness over it. Call it after the call that
 // initializes the buffer, and not before: a buffer of zeroes is not a value.
+// It is a no-op on a nil or already-closed ManagedValue.
 func (mv *ManagedValue) SetInitialized() {
+	if mv == nil || mv.ptr == nil {
+		return
+	}
 	mv.initialized = true
 }
 
@@ -111,6 +124,9 @@ func (mv *ManagedValue) SetInitialized() {
 func (mv *ManagedValue) InitializeCopy(src unsafe.Pointer) error {
 	if mv == nil || mv.ptr == nil {
 		return errors.New("managed value is closed")
+	}
+	if mv.typ.rt.isClosed() {
+		return errors.New("runtime is closed")
 	}
 	if mv.initialized {
 		return errors.New("managed value is already initialized")
@@ -127,6 +143,9 @@ func (mv *ManagedValue) InitializeCopy(src unsafe.Pointer) error {
 
 // Initialized reports whether the buffer is known to hold a live value.
 func (mv *ManagedValue) Initialized() bool {
+	if mv == nil {
+		return false
+	}
 	return mv.initialized
 }
 
@@ -136,6 +155,9 @@ func (mv *ManagedValue) Initialized() bool {
 func (mv *ManagedValue) TakeClassReference() (uintptr, error) {
 	if mv == nil || mv.ptr == nil || !mv.initialized {
 		return 0, errors.New("managed value is closed")
+	}
+	if mv.typ.rt.isClosed() {
+		return 0, errors.New("runtime is closed")
 	}
 	if mv.typ.Kind() != KindClass {
 		return 0, fmt.Errorf("managed value has type %s, not class", mv.typ.Name())
@@ -153,14 +175,14 @@ func (mv *ManagedValue) TakeClassReference() (uintptr, error) {
 }
 
 // Destroy runs the destroy witness over the value and releases the buffer. It
-// is safe to call more than once, and does nothing for a buffer that was never
-// initialized.
+// is safe to call more than once, and does nothing for a nil receiver or a
+// buffer that was never initialized.
 //
 // The witness runs before the buffer is unpinned. Unpinning first lets the
 // collector move or reclaim the buffer while the witness is still reading the
 // value out of it, which releases whatever now occupies that address.
 func (mv *ManagedValue) Destroy() error {
-	if mv.ptr == nil {
+	if mv == nil || mv.ptr == nil {
 		return nil
 	}
 	var err error
@@ -231,11 +253,17 @@ func (mv *ManagedValue) Disown() {
 // Retain increments the reference count of a Swift class instance or heap object using swift_retain.
 // It returns an error if the swift_retain symbol was not resolved.
 func (rt *Runtime) Retain(obj uintptr) (uintptr, error) {
+	if rt == nil {
+		return 0, errors.New("nil runtime")
+	}
 	if obj == 0 {
 		return 0, nil
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return 0, errors.New("runtime is closed")
+	}
 	if rt.api.swiftRetain == 0 {
 		return 0, errors.New("swift_retain symbol not resolved")
 	}
@@ -246,7 +274,7 @@ func (rt *Runtime) Retain(obj uintptr) (uintptr, error) {
 
 // Release decrements the reference count of a Swift class instance or heap object using swift_release.
 func (rt *Runtime) Release(obj uintptr) {
-	if obj == 0 {
+	if rt == nil || obj == 0 {
 		return
 	}
 	rt.mu.Lock()
@@ -267,11 +295,17 @@ func (rt *Runtime) Release(obj uintptr) {
 // It reports an error when the runtime does not export the symbol rather than
 // answering zero, because a silent zero reads exactly like a released object.
 func (rt *Runtime) RetainCount(obj uintptr) (uint64, error) {
+	if rt == nil {
+		return 0, errors.New("nil runtime")
+	}
 	if obj == 0 {
 		return 0, errors.New("retain count of a null reference")
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return 0, errors.New("runtime is closed")
+	}
 	if rt.api.swiftRetainCount == 0 {
 		return 0, errors.New("swift_retainCount symbol not resolved")
 	}
@@ -291,10 +325,17 @@ func (rt *Runtime) RetainCount(obj uintptr) (uint64, error) {
 // backed by Objective-C interop is an Objective-C class pointer and not
 // metadata, and swift_getObjectType is the function that knows which it is.
 func (rt *Runtime) ObjectType(obj uintptr) (Type, error) {
+	if rt == nil {
+		return Type{}, errors.New("nil runtime")
+	}
 	if obj == 0 {
 		return Type{}, errors.New("type of a null reference")
 	}
 	rt.mu.Lock()
+	if rt.api.lib == 0 {
+		rt.mu.Unlock()
+		return Type{}, errors.New("runtime is closed")
+	}
 	if rt.api.getObjectType == 0 {
 		rt.mu.Unlock()
 		return Type{}, errors.New("swift_getObjectType symbol not resolved")
@@ -313,7 +354,7 @@ func (rt *Runtime) ObjectType(obj uintptr) (Type, error) {
 
 // ErrorRelease decrements the reference count of a Swift error object (returned in x21) using swift_errorRelease.
 func (rt *Runtime) ErrorRelease(errObj uintptr) {
-	if errObj == 0 {
+	if rt == nil || errObj == 0 {
 		return
 	}
 	rt.mu.Lock()

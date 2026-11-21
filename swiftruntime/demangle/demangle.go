@@ -100,10 +100,14 @@ func (d *Demangler) ModuleName(mangled string) (string, error) {
 	return d.call(func(api *demangleLibrary) uintptr { return api.moduleName }, mangled, "module name")
 }
 
+// maxDemangledBytes caps the buffer allocated in response to a length reported
+// by libswiftDemangle, guarding against overflow in n+1 and pathological inputs.
+const maxDemangledBytes = 4 << 20
+
 // IsSwiftSymbol reports whether mangled is a Swift symbol using the Swift
 // calling convention.
 func (d *Demangler) IsSwiftSymbol(mangled string) bool {
-	if d == nil || mangled == "" {
+	if d == nil || mangled == "" || strings.IndexByte(mangled, 0) >= 0 {
 		return false
 	}
 	d.mu.Lock()
@@ -111,16 +115,17 @@ func (d *Demangler) IsSwiftSymbol(mangled string) bool {
 	if d.api.swiftConvention == 0 {
 		return false
 	}
-	return func() int32 {
+	r, err := func() (int32, error) {
 		b := append([]byte(mangled), 0)
 		var pinner runtime.Pinner
 		pinner.Pin(&b[0])
 		defer pinner.Unpin()
 		args := [7]uintptr{uintptr(unsafe.Pointer(&b[0]))}
-		r1, _, _, _, _ := swiftcall.Call(d.api.swiftConvention, 0, &args, 1)
+		r1, _, _, _, err := swiftcall.Call(d.api.swiftConvention, 0, &args, 1)
 		runtime.KeepAlive(b)
-		return int32(r1)
-	}() != 0
+		return int32(r1), err
+	}()
+	return err == nil && r != 0
 }
 
 // call runs one libswiftDemangle entry point, growing the buffer once if the
@@ -133,8 +138,14 @@ func (d *Demangler) call(selectFn func(*demangleLibrary) uintptr, mangled, what 
 	if mangled == "" {
 		return "", errors.New("empty symbol")
 	}
+	if strings.IndexByte(mangled, 0) >= 0 {
+		return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.api.lib == 0 {
+		return "", errors.New("demangler is closed")
+	}
 	fn := selectFn(&d.api)
 	if fn == 0 {
 		return "", fmt.Errorf("libswiftDemangle does not provide the %s", what)
@@ -142,30 +153,39 @@ func (d *Demangler) call(selectFn func(*demangleLibrary) uintptr, mangled, what 
 	// into pins both the mangled name libswiftDemangle reads and the buffer it
 	// writes into: swiftcall pins only the argument block, not the memory the
 	// uintptr arguments point at.
-	into := func(buf []byte) uint64 {
+	into := func(buf []byte) (uint64, error) {
 		b := append([]byte(mangled), 0)
 		var pinner runtime.Pinner
 		pinner.Pin(unsafe.SliceData(b))
 		pinner.Pin(unsafe.SliceData(buf))
 		defer pinner.Unpin()
 		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(unsafe.Pointer(unsafe.SliceData(buf))), uintptr(len(buf))}
-		r1, _, _, _, _ := swiftcall.Call(fn, 0, &args, 3)
+		r1, _, _, _, err := swiftcall.Call(fn, 0, &args, 3)
 		runtime.KeepAlive(b)
 		runtime.KeepAlive(buf)
-		return uint64(r1)
+		return uint64(r1), err
 	}
 	buf := make([]byte, 256)
-	n := into(buf)
+	n, err := into(buf)
+	if err != nil {
+		return "", fmt.Errorf("%s of %q: %w", what, mangled, err)
+	}
 	if n == 0 {
 		return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
 	}
+	if n >= maxDemangledBytes {
+		return "", fmt.Errorf("%s of %q: demangled length %d exceeds limit %d", what, mangled, n, maxDemangledBytes)
+	}
 	if n+1 > uint64(len(buf)) {
 		buf = make([]byte, n+1)
-		n = into(buf)
+		n, err = into(buf)
+		if err != nil {
+			return "", fmt.Errorf("%s of %q: %w", what, mangled, err)
+		}
 		if n == 0 {
 			return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
 		}
-		if n+1 > uint64(len(buf)) {
+		if n >= maxDemangledBytes || n+1 > uint64(len(buf)) {
 			return "", fmt.Errorf("%s of %q: libswiftDemangle wants %d bytes after a %d-byte buffer", what, mangled, n+1, len(buf))
 		}
 	}

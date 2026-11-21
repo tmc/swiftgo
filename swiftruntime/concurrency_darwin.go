@@ -59,30 +59,61 @@ func OpenConcurrencyPath(path string) (*Concurrency, error) {
 	reg(&c.taskCancel, "swift_task_cancel")
 	reg(&c.taskGetCurrent, "swift_task_getCurrent")
 	if len(missing) > 0 {
+		dl.Dlclose(lib)
 		return nil, fmt.Errorf("bind libswift_Concurrency: missing required symbols: %s", strings.Join(missing, ", "))
 	}
 	return c, nil
 }
 
 // TaskCreate is swift_task_create.
-func (c *Concurrency) TaskCreate() uintptr { return c.taskCreate }
+func (c *Concurrency) TaskCreate() uintptr {
+	if c == nil {
+		return 0
+	}
+	return c.taskCreate
+}
 
 // TaskEnqueueGlobal is swift_task_enqueueGlobal.
-func (c *Concurrency) TaskEnqueueGlobal() uintptr { return c.taskEnqueueGlobal }
+func (c *Concurrency) TaskEnqueueGlobal() uintptr {
+	if c == nil {
+		return 0
+	}
+	return c.taskEnqueueGlobal
+}
 
 // TaskAlloc is swift_task_alloc, the task-local stack allocator.
-func (c *Concurrency) TaskAlloc() uintptr { return c.taskAlloc }
+func (c *Concurrency) TaskAlloc() uintptr {
+	if c == nil {
+		return 0
+	}
+	return c.taskAlloc
+}
 
 // TaskDealloc is swift_task_dealloc. The allocator is a strict stack: it
 // aborts with "freed pointer was not the last allocation" when handed anything
 // but the most recent allocation.
-func (c *Concurrency) TaskDealloc() uintptr { return c.taskDealloc }
+func (c *Concurrency) TaskDealloc() uintptr {
+	if c == nil {
+		return 0
+	}
+	return c.taskDealloc
+}
 
 // TaskCancel is swift_task_cancel.
-func (c *Concurrency) TaskCancel() uintptr { return c.taskCancel }
+func (c *Concurrency) TaskCancel() uintptr {
+	if c == nil {
+		return 0
+	}
+	return c.taskCancel
+}
 
 // TaskGetCurrent is swift_task_getCurrent, which reads the current task out of
 // pthread key 103. It is zero on a thread that has never run Swift
 // concurrency, which is what makes "this thread has no task" observable rather
 // than assumed.
-func (c *Concurrency) TaskGetCurrent() uintptr { return c.taskGetCurrent }
+func (c *Concurrency) TaskGetCurrent() uintptr {
+	if c == nil {
+		return 0
+	}
+	return c.taskGetCurrent
+}

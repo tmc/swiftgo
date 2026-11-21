@@ -210,6 +210,9 @@ func (mv *ManagedValue) SinglePayloadTag(payload Type, emptyCases uint32) (uint3
 	if mv == nil || mv.ptr == nil {
 		return 0, errors.New("managed value is closed")
 	}
+	if mv.typ.rt.isClosed() {
+		return 0, errors.New("runtime is closed")
+	}
 	if mv.projected.Valid() {
 		return 0, errors.New("managed value enum data is currently projected")
 	}
@@ -237,6 +240,9 @@ func (mv *ManagedValue) SinglePayloadTag(payload Type, emptyCases uint32) (uint3
 func (mv *ManagedValue) StoreSinglePayloadTag(payload Type, whichCase, emptyCases uint32) error {
 	if mv == nil || mv.ptr == nil {
 		return errors.New("managed value is closed")
+	}
+	if mv.typ.rt.isClosed() {
+		return errors.New("runtime is closed")
 	}
 	if mv.projected.Valid() {
 		return errors.New("managed value enum data is currently projected")
@@ -267,6 +273,9 @@ func (mv *ManagedValue) EnumTag() (uint32, error) {
 	if mv == nil || mv.ptr == nil {
 		return 0, errors.New("managed value is closed")
 	}
+	if mv.typ.rt.isClosed() {
+		return 0, errors.New("runtime is closed")
+	}
 	if mv.projected.Valid() {
 		return 0, errors.New("managed value enum data is currently projected")
 	}
@@ -288,6 +297,9 @@ func (mv *ManagedValue) EnumTag() (uint32, error) {
 func (mv *ManagedValue) ProjectEnumData(payload Type) error {
 	if mv == nil || mv.ptr == nil {
 		return errors.New("managed value is closed")
+	}
+	if mv.typ.rt.isClosed() {
+		return errors.New("runtime is closed")
 	}
 	if mv.projected.Valid() {
 		return errors.New("managed value enum data is already projected")
@@ -328,6 +340,9 @@ func (mv *ManagedValue) InjectEnumTag(tag uint32) error {
 	if mv == nil || mv.ptr == nil {
 		return errors.New("managed value is closed")
 	}
+	if mv.typ.rt.isClosed() {
+		return errors.New("runtime is closed")
+	}
 	if mv.projected.Valid() {
 		enumType := mv.projected
 		if err := enumType.InjectEnumTag(mv.ptr, tag); err != nil {
@@ -357,6 +372,9 @@ func (mv *ManagedValue) InjectEnumTag(tag uint32) error {
 func (mv *ManagedValue) CopyEnumPayload(payload Type) (*ManagedValue, error) {
 	if mv == nil || mv.ptr == nil {
 		return nil, errors.New("managed value is closed")
+	}
+	if mv.typ.rt.isClosed() {
+		return nil, errors.New("runtime is closed")
 	}
 	if mv.projected.Valid() {
 		return nil, errors.New("managed value enum data is currently projected")
@@ -401,6 +419,9 @@ func (mv *ManagedValue) CopyEnumPayload(payload Type) (*ManagedValue, error) {
 func (mv *ManagedValue) TakeEnumPayload(payload Type) (*ManagedValue, error) {
 	if mv == nil || mv.ptr == nil {
 		return nil, errors.New("managed value is closed")
+	}
+	if mv.typ.rt.isClosed() {
+		return nil, errors.New("runtime is closed")
 	}
 	if mv.projected.Valid() {
 		return nil, errors.New("managed value enum data is currently projected")

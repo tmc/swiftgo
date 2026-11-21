@@ -17,14 +17,19 @@ import (
 
 // A Runtime is a loaded libswiftCore. Its methods are safe for concurrent use.
 type Runtime struct {
-	mu    sync.Mutex
-	api   library
-	close sync.Once
+	mu     sync.Mutex
+	api    library
+	close  sync.Once
+	closed atomic.Bool
 	// types caches metadata lookups. Swift metadata is process-global and
 	// permanent, so a successful lookup remains valid for the Runtime's life.
 	types map[string]*byte
 
 	loaded []uintptr // dylibs opened by Load, closed with the Runtime
+}
+
+func (rt *Runtime) isClosed() bool {
+	return rt == nil || rt.closed.Load()
 }
 
 // A Type is Swift type metadata. The zero Type is invalid. Metadata is
@@ -83,6 +88,7 @@ func (rt *Runtime) Close() {
 	rt.close.Do(func() {
 		rt.mu.Lock()
 		defer rt.mu.Unlock()
+		rt.closed.Store(true)
 		for _, lib := range rt.loaded {
 			dl.Dlclose(lib)
 		}
@@ -110,12 +116,22 @@ func (rt *Runtime) Missing() []string {
 // permanent for the process: the image stays mapped, and its conformances stay
 // registered, even after [Runtime.Close].
 func (rt *Runtime) Load(path string) error {
+	if rt == nil {
+		return errors.New("nil runtime")
+	}
+	if rt.closed.Load() {
+		return errors.New("runtime is closed")
+	}
 	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
 		return fmt.Errorf("load %s: %w", path, err)
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		dl.Dlclose(lib)
+		return errors.New("runtime is closed")
+	}
 	rt.loaded = append(rt.loaded, lib)
 	return nil
 }
@@ -129,6 +145,9 @@ func (rt *Runtime) Load(path string) error {
 // pointer only meaningful within the image that emitted it. Names holding one
 // are rejected rather than resolved against the wrong image.
 func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
+	if rt == nil {
+		return Type{}, errors.New("nil runtime")
+	}
 	name, err := normalizeMangledName(mangled)
 	if err != nil {
 		return Type{}, err
@@ -142,7 +161,7 @@ func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
 		return Type{rt: rt, ptr: ptr}, nil
 	}
 	ptr := func() *byte {
-		b := []byte(name)
+		b := append([]byte(name), 0)
 		var pinner runtime.Pinner
 		pinner.Pin(unsafe.SliceData(b))
 		defer pinner.Unpin()
@@ -174,6 +193,9 @@ func (rt *Runtime) TypeBySymbol(symbol string) (Type, error) {
 //
 // ptr must be a non-nil metadata pointer returned by the Swift runtime.
 func (rt *Runtime) TypeFromPointer(ptr uintptr) (Type, error) {
+	if rt == nil {
+		return Type{}, errors.New("nil runtime")
+	}
 	if ptr == 0 {
 		return Type{}, errors.New("nil type metadata")
 	}
@@ -190,11 +212,17 @@ func (rt *Runtime) TypeFromPointer(ptr uintptr) (Type, error) {
 // a pure Objective-C class is wrapped, giving a Type of kind
 // [KindObjCClassWrapper].
 func (rt *Runtime) TypeForObjCClass(class uintptr) (Type, error) {
+	if rt == nil {
+		return Type{}, errors.New("nil runtime")
+	}
 	if class == 0 {
 		return Type{}, errors.New("nil Objective-C class")
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return Type{}, errors.New("runtime is closed")
+	}
 	if rt.api.getObjCClassMetadata == 0 {
 		return Type{}, errors.New("libswiftCore does not export swift_getObjCClassMetadata")
 	}
@@ -300,6 +328,9 @@ func (rt *Runtime) InstantiateGeneric(accessor uintptr, args ...uintptr) (Type, 
 // The descriptor and its argument order are ABI details of the Swift symbol
 // that emitted it. OpaqueType does not derive them from a mangled name.
 func (rt *Runtime) OpaqueType(descriptor uintptr, arguments []uintptr, index uintptr) (Type, error) {
+	if rt == nil {
+		return Type{}, errors.New("nil runtime")
+	}
 	if descriptor == 0 {
 		return Type{}, errors.New("nil opaque type descriptor")
 	}
@@ -342,8 +373,14 @@ func (rt *Runtime) OpaqueType(descriptor uintptr, arguments []uintptr, index uin
 // lookupSymbol resolves symbol in libswiftCore first, then across every image
 // loaded into the process.
 func (rt *Runtime) lookupSymbol(symbol string) (*byte, error) {
+	if rt == nil {
+		return nil, errors.New("nil runtime")
+	}
 	if symbol == "" {
 		return nil, errors.New("empty symbol")
+	}
+	if strings.IndexByte(symbol, 0) >= 0 {
+		return nil, fmt.Errorf("symbol %q contains NUL byte", symbol)
 	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
@@ -394,6 +431,15 @@ func normalizeMangledName(mangled string) (string, error) {
 	for i := 0; i < len(name); i++ {
 		if name[i] < 0x20 {
 			return "", fmt.Errorf("mangled name %q holds a symbolic reference at byte %d", mangled, i)
+		}
+		// Reject '$' remaining after stripping the leading "$s" prefix: in
+		// Swift 6+ mangling, '$' encodes value-generic integer literals
+		// ($<n>_, $n<n>_, or bare "$"), which libswiftCore's TypeDecoder casts
+		// to Metadata* and dereferences (SIGSEGV on even integers such as
+		// "$1_" -> 0x2 or bare "$" -> 0xfffffffffffffc18) when placed outside
+		// a matching value-generic parameter slot.
+		if name[i] == '$' {
+			return "", fmt.Errorf("mangled name %q holds an unsupported '$' marker at byte %d", mangled, i)
 		}
 	}
 	return name, nil
@@ -562,11 +608,34 @@ func (t Type) Conforms(p Protocol) bool {
 // Swift are returned unchanged, matching the runtime's behavior. For the
 // simplified name or the module name, use package swiftruntime/demangle.
 func (rt *Runtime) Demangle(mangled string) (string, error) {
+	if rt == nil {
+		return "", errors.New("nil runtime")
+	}
 	if mangled == "" {
 		return "", errors.New("empty symbol")
 	}
+	// A symbol containing an embedded NUL cannot be a valid Swift symbol;
+	// passing it to swift_demangle can produce a NUL-leading output buffer
+	// that cString truncates to "". Return it unchanged like other non-Swift
+	// inputs.
+	if strings.IndexByte(mangled, 0) >= 0 {
+		rt.mu.Lock()
+		closed := rt.api.lib == 0
+		noDemangle := rt.api.demangle == 0
+		rt.mu.Unlock()
+		if closed {
+			return "", errors.New("runtime is closed")
+		}
+		if noDemangle {
+			return "", errors.New("libswiftCore does not export swift_demangle")
+		}
+		return mangled, nil
+	}
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return "", errors.New("runtime is closed")
+	}
 	if rt.api.demangle == 0 {
 		return "", errors.New("libswiftCore does not export swift_demangle")
 	}
@@ -574,17 +643,20 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 	// into it, and a pinned heap object is the only Go memory whose address
 	// stays valid across the call. See the swiftcall package doc.
 	size := new(uint64)
-	out := func() *byte {
-		b := []byte(mangled)
+	out, callErr := func() (*byte, error) {
+		b := append([]byte(mangled), 0)
 		var pinner runtime.Pinner
 		pinner.Pin(unsafe.SliceData(b))
 		pinner.Pin(size)
 		defer pinner.Unpin()
 		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(len(mangled)), 0, uintptr(unsafe.Pointer(size)), 0}
-		r1, _, _, _, _ := swiftcall.Call(rt.api.demangle, 0, &args, 5)
+		r1, _, _, _, err := swiftcall.Call(rt.api.demangle, 0, &args, 5)
 		runtime.KeepAlive(b)
-		return toBytePtr(r1)
+		return toBytePtr(r1), err
 	}()
+	if callErr != nil {
+		return "", fmt.Errorf("demangle: %w", callErr)
+	}
 	if out == nil {
 		return mangled, nil
 	}
@@ -592,7 +664,10 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 		args := [7]uintptr{uintptr(unsafe.Pointer(out))}
 		swiftcall.Call(rt.api.free, 0, &args, 1)
 	}()
-	return cString(out), nil
+	if s := cString(out); s != "" {
+		return s, nil
+	}
+	return mangled, nil
 }
 
 // goString copies a runtime-owned name into Go memory.
@@ -708,9 +783,12 @@ func (t Type) Copy(dst, src unsafe.Pointer) error {
 	if vwt.InitializeWithCopy == 0 {
 		return errors.New("no InitializeWithCopy")
 	}
+	if dst == nil || src == nil {
+		return errors.New("nil copy buffer")
+	}
 	args := [7]uintptr{uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr))}
-	swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3)
-	return nil
+	_, _, _, _, err := swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3)
+	return err
 }
 
 // Destroy runs the type's destroy witness over the value at p, releasing
@@ -731,9 +809,12 @@ func (t Type) Destroy(p unsafe.Pointer) error {
 	if vwt.Destroy == 0 {
 		return errors.New("no Destroy")
 	}
+	if p == nil {
+		return errors.New("nil destroy buffer")
+	}
 	args := [7]uintptr{uintptr(p), uintptr(unsafe.Pointer(t.ptr))}
-	swiftcall.Call(vwt.Destroy, 0, &args, 2)
-	return nil
+	_, _, _, _, err := swiftcall.Call(vwt.Destroy, 0, &args, 2)
+	return err
 }
 
 // SinglePayloadTag runs the type's getEnumTagSinglePayload witness over the
@@ -814,9 +895,12 @@ func (t Type) Take(dst, src unsafe.Pointer) error {
 	if vwt.InitializeWithTake == 0 {
 		return errors.New("no InitializeWithTake")
 	}
+	if dst == nil || src == nil {
+		return errors.New("nil take buffer")
+	}
 	args := [7]uintptr{uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr))}
-	swiftcall.Call(vwt.InitializeWithTake, 0, &args, 3)
-	return nil
+	_, _, _, _, err := swiftcall.Call(vwt.InitializeWithTake, 0, &args, 3)
+	return err
 }
 
 func toBytePtr(p uintptr) *byte {
