@@ -169,6 +169,9 @@ func (b *Builder) Identity(root swiftruntime.Type) (*Path, error) {
 	if b == nil {
 		return nil, errors.New("swiftkeypath: nil Builder")
 	}
+	if b.rt == nil || b.get == 0 {
+		return nil, errors.New("swiftkeypath: uninitialized Builder")
+	}
 	rootName, err := mangledName(root, "root")
 	if err != nil {
 		return nil, err
@@ -190,6 +193,12 @@ func (b *Builder) Identity(root swiftruntime.Type) (*Path, error) {
 func (b *Builder) Field(root swiftruntime.Type, index int, value swiftruntime.Type, access Access) (*Path, error) {
 	if b == nil {
 		return nil, errors.New("swiftkeypath: nil Builder")
+	}
+	if b.rt == nil || b.get == 0 {
+		return nil, errors.New("swiftkeypath: uninitialized Builder")
+	}
+	if access != ReadOnly && access != Writable {
+		return nil, fmt.Errorf("swiftkeypath: invalid access %d", access)
 	}
 	if !root.Valid() {
 		return nil, errors.New("swiftkeypath: invalid root type")
@@ -383,13 +392,28 @@ func (p *Path) Object() uintptr {
 }
 
 // Root is the type the key path is rooted in.
-func (p *Path) Root() swiftruntime.Type { return p.root }
+func (p *Path) Root() swiftruntime.Type {
+	if p == nil {
+		return swiftruntime.Type{}
+	}
+	return p.root
+}
 
 // Value is the type the key path names.
-func (p *Path) Value() swiftruntime.Type { return p.value }
+func (p *Path) Value() swiftruntime.Type {
+	if p == nil {
+		return swiftruntime.Type{}
+	}
+	return p.value
+}
 
 // Access reports whether the path may be written through.
-func (p *Path) Access() Access { return p.access }
+func (p *Path) Access() Access {
+	if p == nil {
+		return ReadOnly
+	}
+	return p.access
+}
 
 // Words returns the first n words of the key path object.
 //
@@ -404,6 +428,19 @@ func (p *Path) Words(n int) ([]uintptr, error) {
 	if n < 0 {
 		return nil, fmt.Errorf("swiftkeypath: %d words", n)
 	}
+	// Word 3 holds the instantiated buffer header, whose low 24 bits give the
+	// component byte length. Bound n to the object's allocated words (at least
+	// 5, covering header + first component word) so oversized requests cannot
+	// read past the Swift heap allocation.
+	header := *(*uintptr)(unsafe.Add(nil, p.obj+3*8))
+	bufBytes := header & 0x00ffffff
+	maxWords := 4 + int((bufBytes+7)/8)
+	if maxWords < 5 {
+		maxWords = 5
+	}
+	if n > maxWords {
+		return nil, fmt.Errorf("swiftkeypath: %d words exceeds key path object size %d", n, maxWords)
+	}
 	out := make([]uintptr, n)
 	for i := range out {
 		out[i] = *(*uintptr)(unsafe.Add(nil, p.obj+uintptr(i)*8))
@@ -412,7 +449,7 @@ func (p *Path) Words(n int) ([]uintptr, error) {
 }
 
 func (p *Path) check() error {
-	if p == nil || p.b == nil || p.obj == 0 {
+	if p == nil || p.b == nil || p.b.rt == nil || p.obj == 0 {
 		return errors.New("swiftkeypath: closed or zero key path")
 	}
 	return nil
