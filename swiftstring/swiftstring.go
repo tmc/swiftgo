@@ -15,7 +15,11 @@ var (
 	_ io.WriterTo            = String{}
 )
 
-var errZeroString = errors.New("swiftstring: zero String")
+var (
+	errZeroString      = errors.New("swiftstring: zero String")
+	errNilObjectString = errors.New("swiftstring: invalid String with nil object word")
+	errNegativeWrite   = errors.New("swiftstring: writer returned negative byte count")
+)
 
 // Discriminator bits in byte 15, the high byte of the object word. Swift spells
 // the small tag as bit 61 of that word and the ASCII bit as the one above it,
@@ -82,6 +86,9 @@ func (s String) Release() error {
 	if s.CountAndFlags == 0 && s.Object == 0 {
 		return nil
 	}
+	if s.Object == 0 {
+		return errNilObjectString
+	}
 	buf := (*[16]byte)(unsafe.Pointer(&s))
 	if buf[15]&smallTag == smallTag {
 		return nil
@@ -96,10 +103,13 @@ func (s String) Release() error {
 // sixteen bytes are not a String: a value whose object word is a fabricated
 // pointer sends the standard library through it, which faults or worse.
 // GoString cannot check this, and does not pretend to, except for the zero
-// String which returns an error.
+// String (and any String with a zero object word) which returns an error.
 func (s String) GoString() (string, error) {
-	if s.CountAndFlags == 0 && s.Object == 0 {
-		return "", errZeroString
+	if s.Object == 0 {
+		if s.CountAndFlags == 0 {
+			return "", errZeroString
+		}
+		return "", errNilObjectString
 	}
 	buf := (*[16]byte)(unsafe.Pointer(&s))
 
@@ -148,8 +158,11 @@ func (s String) String() string {
 // from the 16-byte value without an intermediate Go string. For heap-backed
 // or bridged strings, it extracts the text via [String.GoString].
 func (s String) MarshalText() ([]byte, error) {
-	if s.CountAndFlags == 0 && s.Object == 0 {
-		return nil, errZeroString
+	if s.Object == 0 {
+		if s.CountAndFlags == 0 {
+			return nil, errZeroString
+		}
+		return nil, errNilObjectString
 	}
 	buf := (*[16]byte)(unsafe.Pointer(&s))
 	if buf[15]&smallTag == smallTag {
@@ -172,8 +185,11 @@ func (s String) MarshalText() ([]byte, error) {
 // heap-backed or bridged strings, it extracts the text via [String.GoString]
 // and writes it to w.
 func (s String) WriteTo(w io.Writer) (int64, error) {
-	if s.CountAndFlags == 0 && s.Object == 0 {
-		return 0, errZeroString
+	if s.Object == 0 {
+		if s.CountAndFlags == 0 {
+			return 0, errZeroString
+		}
+		return 0, errNilObjectString
 	}
 	if w == nil {
 		return 0, errors.New("swiftstring: nil writer")
@@ -185,6 +201,12 @@ func (s String) WriteTo(w io.Writer) (int64, error) {
 			return 0, nil
 		}
 		n, err := w.Write(buf[:count])
+		if n < 0 {
+			if err != nil {
+				return 0, err
+			}
+			return 0, errNegativeWrite
+		}
 		if err != nil {
 			return int64(n), err
 		}
@@ -201,6 +223,12 @@ func (s String) WriteTo(w io.Writer) (int64, error) {
 		return 0, nil
 	}
 	n, err := io.WriteString(w, text)
+	if n < 0 {
+		if err != nil {
+			return 0, err
+		}
+		return 0, errNegativeWrite
+	}
 	if err != nil {
 		return int64(n), err
 	}
