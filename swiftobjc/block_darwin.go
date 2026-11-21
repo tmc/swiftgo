@@ -115,9 +115,6 @@ type blockSlot struct {
 	gen     uint32
 	fn      func(int) int
 	current *IntBlock
-	// retired is the IntBlock of the generation immediately before the
-	// current one, kept so a revoked invocation has somewhere to report.
-	retired *IntBlock
 }
 
 var blocks struct {
@@ -217,6 +214,9 @@ func LendIntBlock(fn func(int) int) (*IntBlock, error) {
 	}
 	s := blocks.slots[idx]
 	s.gen++
+	if s.gen == 0 {
+		s.gen = 1
+	}
 	b := &IntBlock{token: uintptr(idx)<<32 | uintptr(s.gen), ptr: p}
 	s.fn = fn
 	s.current = b
@@ -245,6 +245,9 @@ func LendIntBlock(fn func(int) int) (*IntBlock, error) {
 // on, and an address the allocator has given to somebody else is the one thing
 // this package will not return.
 func (b *IntBlock) Pointer() uintptr {
+	if b == nil {
+		return 0
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.disposed {
@@ -266,12 +269,16 @@ func (b *IntBlock) Pointer() uintptr {
 // treats as global or as needing promotion, none of which a returned value can
 // tell apart.
 func (b *IntBlock) RetainWord() (uint32, bool) {
+	if b == nil {
+		return 0, false
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.disposed || b.ptr == 0 {
 		return 0, false
 	}
-	return (*blockLayout)(unsafe.Add(nil, b.ptr)).flags & blockRefCountMask, true
+	flags := atomic.LoadUint32(&(*blockLayout)(unsafe.Add(nil, b.ptr)).flags)
+	return flags & blockRefCountMask, true
 }
 
 // Flags is the block's whole flags word above the reference count. It is the
@@ -281,12 +288,16 @@ func (b *IntBlock) RetainWord() (uint32, bool) {
 //
 // The second result is false once the block has been disposed.
 func (b *IntBlock) Flags() (uint32, bool) {
+	if b == nil {
+		return 0, false
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.disposed || b.ptr == 0 {
 		return 0, false
 	}
-	return (*blockLayout)(unsafe.Add(nil, b.ptr)).flags &^ blockRefCountMask, true
+	flags := atomic.LoadUint32(&(*blockLayout)(unsafe.Add(nil, b.ptr)).flags)
+	return flags &^ blockRefCountMask, true
 }
 
 // Close ends the loan and gives up this package's one reference to the block
@@ -298,6 +309,9 @@ func (b *IntBlock) Flags() (uint32, bool) {
 // [swiftcall.ErrClosed] gives: a closed thing is refused, not destroyed.
 // [IntBlock.Disposed] and [BlockObjectsLive] are what report the difference.
 func (b *IntBlock) Close() {
+	if b == nil || b.ptr == 0 {
+		return
+	}
 	b.mu.Lock()
 	if b.closed {
 		b.mu.Unlock()
@@ -312,12 +326,13 @@ func (b *IntBlock) Close() {
 	// thread; retiring first means the helper never finds a live func.
 	idx := uint32(b.token >> 32)
 	blocks.Lock()
-	s := blocks.slots[idx]
-	if s.current == b {
-		s.fn = nil
-		s.retired = b
-		s.current = nil
-		blocks.free = append(blocks.free, idx)
+	if int(idx) < len(blocks.slots) {
+		s := blocks.slots[idx]
+		if s.current == b {
+			s.fn = nil
+			s.current = nil
+			blocks.free = append(blocks.free, idx)
+		}
 	}
 	blocks.Unlock()
 
@@ -372,24 +387,21 @@ func dispatchBlock(blk uintptr, arg int64) int64 {
 	idx, gen := uint32(token>>32), uint32(token)
 
 	blocks.Lock()
-	var s *blockSlot
-	if int(idx) < len(blocks.slots) {
-		s = blocks.slots[idx]
-	}
 	var fn func(int) int
-	var owner, retired *IntBlock
-	if s != nil {
-		retired = s.retired
+	var owner, liveOwner *IntBlock
+	if int(idx) < len(blocks.slots) {
+		s := blocks.slots[idx]
 		if s.gen == gen {
 			fn, owner = s.fn, s.current
 		}
 	}
+	liveOwner = blocks.live[token]
 	blocks.Unlock()
 
 	if fn == nil {
 		blockRevoked.Add(1)
-		if retired != nil && retired.token == token {
-			retired.fail(ErrBlockRevoked)
+		if liveOwner != nil {
+			liveOwner.fail(ErrBlockRevoked)
 		}
 		return 0
 	}

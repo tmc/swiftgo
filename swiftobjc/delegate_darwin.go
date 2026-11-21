@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"slices"
+	"strings"
 	"sync"
 
 	"github.com/ebitengine/purego"
@@ -34,6 +36,7 @@ var (
 	classPairErr       error
 	allocateClassPair  func(uintptr, string, uintptr) uintptr
 	registerClassPair  func(uintptr)
+	disposeClassPair   func(uintptr)
 	addMethod          func(uintptr, uintptr, uintptr, string) bool
 	addProtocol        func(uintptr, uintptr) bool
 	getProtocolFn      func(string) uintptr
@@ -50,6 +53,7 @@ func loadClassPair() error {
 		}
 		purego.RegisterLibFunc(&allocateClassPair, lib, "objc_allocateClassPair")
 		purego.RegisterLibFunc(&registerClassPair, lib, "objc_registerClassPair")
+		purego.RegisterLibFunc(&disposeClassPair, lib, "objc_disposeClassPair")
 		purego.RegisterLibFunc(&addMethod, lib, "class_addMethod")
 		purego.RegisterLibFunc(&addProtocol, lib, "class_addProtocol")
 		purego.RegisterLibFunc(&getProtocolFn, lib, "objc_getProtocol")
@@ -70,6 +74,9 @@ func Protocol(name string) (uintptr, error) {
 	}
 	if name == "" {
 		return 0, errors.New("empty protocol name")
+	}
+	if strings.ContainsRune(name, 0) {
+		return 0, errors.New("protocol name contains NUL byte")
 	}
 	p := getProtocolFn(name)
 	if p == 0 {
@@ -107,11 +114,18 @@ type Impl func(args []uintptr) uintptr
 
 // A Delegate is one instance of a Go-realized class, owning one reference.
 type Delegate struct {
+	mu     sync.Mutex
 	class  uintptr
 	object uintptr
 	// impls is held so the callbacks it closes over outlive every message
 	// the object can still receive.
 	impls []Impl
+}
+
+type realizedClass struct {
+	cls      uintptr
+	protocol string
+	methods  []Method
 }
 
 // realized caches the class registered for one plan, and instances holds the
@@ -125,7 +139,7 @@ type Delegate struct {
 // receiver it was handed, which is the one thing that differs between them.
 var (
 	realizedMu sync.Mutex
-	realized   = map[string]uintptr{}
+	realized   = map[string]realizedClass{}
 	instances  = map[uintptr][]Impl{}
 )
 
@@ -143,6 +157,12 @@ func (p DelegatePlan) Realize(impls map[string]Impl) (*Delegate, error) {
 	if p.Class == "" {
 		return nil, errors.New("objc delegate: empty class name")
 	}
+	if strings.ContainsRune(p.Class, 0) {
+		return nil, errors.New("objc delegate: class name contains NUL byte")
+	}
+	if p.Protocol != "" && strings.ContainsRune(p.Protocol, 0) {
+		return nil, errors.New("objc delegate: protocol name contains NUL byte")
+	}
 	if len(p.Methods) == 0 {
 		return nil, fmt.Errorf("objc delegate %s: no methods; a class that answers nothing is a forwarding trampoline with a name", p.Class)
 	}
@@ -150,10 +170,24 @@ func (p DelegatePlan) Realize(impls map[string]Impl) (*Delegate, error) {
 		return nil, fmt.Errorf("objc delegate %s: %d implementations for %d methods", p.Class, len(impls), len(p.Methods))
 	}
 	held := make([]Impl, 0, len(p.Methods))
+	seen := make(map[string]struct{}, len(p.Methods))
 	for _, m := range p.Methods {
+		if _, dup := seen[m.Selector]; dup {
+			return nil, fmt.Errorf("objc delegate %s: duplicate selector %s", p.Class, m.Selector)
+		}
+		seen[m.Selector] = struct{}{}
+		if _, err := m.Encoding(); err != nil {
+			return nil, err
+		}
+		if m.Args > 3 {
+			return nil, fmt.Errorf("objc delegate %s: %d arguments; only zero to three are wrapped, and a wider one is refused rather than called with registers nothing here placed", m.Selector, m.Args)
+		}
 		impl, ok := impls[m.Selector]
 		if !ok {
 			return nil, fmt.Errorf("objc delegate %s: no implementation for %s", p.Class, m.Selector)
+		}
+		if impl == nil {
+			return nil, fmt.Errorf("objc delegate %s: nil implementation for %s", p.Class, m.Selector)
 		}
 		held = append(held, impl)
 	}
@@ -177,9 +211,44 @@ func (p DelegatePlan) Realize(impls map[string]Impl) (*Delegate, error) {
 func (p DelegatePlan) class() (uintptr, error) {
 	realizedMu.Lock()
 	defer realizedMu.Unlock()
-	if cls, ok := realized[p.Class]; ok {
-		return cls, nil
+	if rc, ok := realized[p.Class]; ok {
+		if rc.protocol != p.Protocol || !slices.Equal(rc.methods, p.Methods) {
+			return 0, fmt.Errorf("objc delegate %s: class already realized with a different plan", p.Class)
+		}
+		return rc.cls, nil
 	}
+
+	// Validate protocol, encodings, and selectors before allocating an ObjC
+	// class pair so invalid plans never leak class pairs or burn class names.
+	var proto uintptr
+	if p.Protocol != "" {
+		var err error
+		proto, err = Protocol(p.Protocol)
+		if err != nil {
+			return 0, err
+		}
+	}
+	type preparedMethod struct {
+		sel uintptr
+		enc string
+		m   Method
+	}
+	prepared := make([]preparedMethod, len(p.Methods))
+	for i, m := range p.Methods {
+		enc, err := m.Encoding()
+		if err != nil {
+			return 0, err
+		}
+		if m.Args > 3 {
+			return 0, fmt.Errorf("objc delegate %s: %d arguments; only zero to three are wrapped, and a wider one is refused rather than called with registers nothing here placed", m.Selector, m.Args)
+		}
+		sel, err := Selector(m.Selector)
+		if err != nil {
+			return 0, err
+		}
+		prepared[i] = preparedMethod{sel: sel, enc: enc, m: m}
+	}
+
 	root, err := Class("NSObject")
 	if err != nil {
 		return 0, err
@@ -188,34 +257,33 @@ func (p DelegatePlan) class() (uintptr, error) {
 	if cls == 0 {
 		return 0, fmt.Errorf("objc_allocateClassPair(%s) returned nil; the name is already registered by something this package did not build", p.Class)
 	}
-	for i, m := range p.Methods {
-		enc, err := m.Encoding()
+	registered := false
+	defer func() {
+		if !registered {
+			disposeClassPair(cls)
+		}
+	}()
+	for i, pm := range prepared {
+		imp, err := callbackFor(pm.m, i)
 		if err != nil {
 			return 0, err
 		}
-		sel, err := Selector(m.Selector)
-		if err != nil {
-			return 0, err
-		}
-		imp, err := callbackFor(m, i)
-		if err != nil {
-			return 0, err
-		}
-		if !addMethod(cls, sel, imp, enc) {
-			return 0, fmt.Errorf("class_addMethod(%s, %s) failed", p.Class, m.Selector)
+		if !addMethod(cls, pm.sel, imp, pm.enc) {
+			return 0, fmt.Errorf("class_addMethod(%s, %s) failed", p.Class, pm.m.Selector)
 		}
 	}
-	if p.Protocol != "" {
-		proto, err := Protocol(p.Protocol)
-		if err != nil {
-			return 0, err
-		}
+	if proto != 0 {
 		if !addProtocol(cls, proto) {
 			return 0, fmt.Errorf("class_addProtocol(%s, %s) failed", p.Class, p.Protocol)
 		}
 	}
 	registerClassPair(cls)
-	realized[p.Class] = cls
+	registered = true
+	realized[p.Class] = realizedClass{
+		cls:      cls,
+		protocol: p.Protocol,
+		methods:  slices.Clone(p.Methods),
+	}
 	return cls, nil
 }
 
@@ -226,15 +294,21 @@ func (p DelegatePlan) class() (uintptr, error) {
 //
 // An unknown receiver answers zero rather than calling nothing: a closed
 // delegate whose object a callee still holds is reachable, and the alternative
-// is dereferencing a nil func.
+// is dereferencing a nil func. Panics in the Go implementation are contained
+// and answer zero so a Go panic never unwinds across an Objective-C/Swift frame.
 func callbackFor(m Method, idx int) (uintptr, error) {
-	dispatch := func(self uintptr, args []uintptr) uintptr {
+	dispatch := func(self uintptr, args []uintptr) (res uintptr) {
 		realizedMu.Lock()
 		impls := instances[self]
 		realizedMu.Unlock()
 		if idx >= len(impls) || impls[idx] == nil {
 			return 0
 		}
+		defer func() {
+			if recover() != nil {
+				res = 0
+			}
+		}()
 		return impls[idx](args)
 	}
 	switch m.Args {
@@ -295,41 +369,66 @@ func DelegatesLive() int {
 // Pointer is the instance address, which is what an argument of @objc protocol
 // type travels as.
 func (d *Delegate) Pointer() (uintptr, error) {
-	if d == nil || d.object == 0 {
+	if d == nil {
 		return 0, fmt.Errorf("objc delegate: %w", swiftcall.ErrClosed)
 	}
-	return d.object, nil
+	d.mu.Lock()
+	obj := d.object
+	d.mu.Unlock()
+	if obj == 0 {
+		return 0, fmt.Errorf("objc delegate: %w", swiftcall.ErrClosed)
+	}
+	return obj, nil
 }
 
 // Class is the address of the realized class. It is here so that a caller can
 // read the method list back, which is the only way the registered encodings are
 // observable.
 func (d *Delegate) Class() (uintptr, error) {
-	if d == nil || d.object == 0 {
+	if d == nil {
 		return 0, fmt.Errorf("objc delegate: %w", swiftcall.ErrClosed)
 	}
-	return d.class, nil
+	d.mu.Lock()
+	obj, cls := d.object, d.class
+	d.mu.Unlock()
+	if obj == 0 {
+		return 0, fmt.Errorf("objc delegate: %w", swiftcall.ErrClosed)
+	}
+	return cls, nil
 }
 
 // Close releases the one reference this value owns, exactly once. The class
 // itself is not disposed: it stays registered for the life of the process, and
 // another instance of the same plan reuses it.
 func (d *Delegate) Close() error {
-	if d == nil || d.object == 0 {
+	if d == nil {
 		return nil
 	}
 	sel, err := Selector("release")
 	if err != nil {
 		return err
 	}
-	regs := [7]uintptr{d.object, sel}
+	d.mu.Lock()
+	obj := d.object
+	if obj == 0 {
+		d.mu.Unlock()
+		return nil
+	}
+	d.object = 0
+	impls := d.impls
+	d.mu.Unlock()
+
+	// Remove from the dispatch table BEFORE releasing the Objective-C object so
+	// concurrent invocations after Close answer 0 and an address immediately
+	// reused by a new allocation cannot have its live entry deleted.
+	realizedMu.Lock()
+	delete(instances, obj)
+	realizedMu.Unlock()
+
+	regs := [7]uintptr{obj, sel}
 	if _, _, _, _, err := swiftcall.Call(msgSendFn, 0, &regs, 0); err != nil {
 		return err
 	}
-	realizedMu.Lock()
-	delete(instances, d.object)
-	realizedMu.Unlock()
-	d.object = 0
-	runtime.KeepAlive(d.impls)
+	runtime.KeepAlive(impls)
 	return nil
 }

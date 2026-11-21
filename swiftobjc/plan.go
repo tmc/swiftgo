@@ -72,8 +72,22 @@ func SelectorName(base string, labels []string) (string, error) {
 	if base == "" {
 		return "", fmt.Errorf("objc selector: empty base name")
 	}
+	if strings.ContainsRune(base, 0) {
+		return "", fmt.Errorf("objc selector: base name contains NUL byte")
+	}
+	if strings.ContainsRune(base, ':') {
+		return "", fmt.Errorf("objc selector %q: base name must not contain ':'", base)
+	}
 	if len(labels) == 0 {
 		return base, nil
+	}
+	for i, label := range labels {
+		if strings.ContainsRune(label, 0) {
+			return "", fmt.Errorf("objc selector %s: label %d contains NUL byte", base, i)
+		}
+		if strings.ContainsRune(label, ':') {
+			return "", fmt.Errorf("objc selector %s: label %d (%q) must not contain ':'", base, i, label)
+		}
 	}
 	var b strings.Builder
 	b.WriteString(base)
@@ -155,6 +169,12 @@ type Method struct {
 // tool that reflects over the method list -- are reached by a caller that
 // cannot then be told the class was built wrong.
 func (m Method) Encoding() (string, error) {
+	if m.Selector == "" {
+		return "", fmt.Errorf("objc method: empty selector")
+	}
+	if strings.ContainsRune(m.Selector, 0) {
+		return "", fmt.Errorf("objc method: selector contains NUL byte")
+	}
 	if m.Args < 0 || m.Args > maxArgs {
 		return "", fmt.Errorf("objc method %s: %d arguments, want 0 to %d", m.Selector, m.Args, maxArgs)
 	}

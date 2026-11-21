@@ -68,6 +68,9 @@ func Class(name string) (uintptr, error) {
 	if name == "" {
 		return 0, errors.New("empty class name")
 	}
+	if strings.ContainsRune(name, 0) {
+		return 0, errors.New("class name contains NUL byte")
+	}
 	b, p := cstring(name)
 	args := [7]uintptr{p}
 	cls, _, _, _, err := swiftcall.Call(getClassFn, 0, &args, 0)
@@ -122,6 +125,9 @@ func Selector(name string) (uintptr, error) {
 	if name == "" {
 		return 0, errors.New("empty selector name")
 	}
+	if strings.ContainsRune(name, 0) {
+		return 0, errors.New("selector name contains NUL byte")
+	}
 	b, p := cstring(name)
 	args := [7]uintptr{p}
 	sel, _, _, _, err := swiftcall.Call(selRegFn, 0, &args, 0)
@@ -140,6 +146,12 @@ func Selector(name string) (uintptr, error) {
 // arity that disagrees with the selector's colon count is refused here,
 // before any message can be sent.
 func (p Plan) Resolve() (class, sel uintptr, err error) {
+	if p.Selector == "" {
+		return 0, 0, errors.New("objc plan: empty selector")
+	}
+	if strings.ContainsRune(p.Selector, 0) {
+		return 0, 0, errors.New("objc plan: selector contains NUL byte")
+	}
 	if p.Args < 0 || p.Args > maxArgs {
 		return 0, 0, fmt.Errorf("objc plan %s: %d arguments, want 0 to %d", p.Selector, p.Args, maxArgs)
 	}
