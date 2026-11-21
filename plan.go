@@ -25,6 +25,10 @@ type BoundPlan struct {
 func clonePlan(p swiftcall.Plan) swiftcall.Plan {
 	p.Args = slices.Clone(p.Args)
 	p.Hidden = slices.Clone(p.Hidden)
+	if p.ErrorSlot != nil {
+		slot := *p.ErrorSlot
+		p.ErrorSlot = &slot
+	}
 	return p
 }
 

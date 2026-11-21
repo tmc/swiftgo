@@ -1104,3 +1104,25 @@ func TestBalance(t *testing.T) {
 
 	fixture.Balance(t, 400, balanced, leaking)
 }
+
+func TestBoundPlanCopiesErrorSlot(t *testing.T) {
+	lib, err := swiftgo.Open(buildFacadeFixture(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lib.Close()
+	slot := swiftcall.ArgSpec{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1}
+	bound, err := lib.Bind(swiftcall.Plan{Symbol: symChecked, ThrowKind: swiftcall.ThrowTypedIndirect, ErrorSlot: &slot})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// No call is made. The fixture supplies a symbol for testing plan ownership.
+	slot.Reg = 2
+	if got := bound.Plan().ErrorSlot.Reg; got != 1 {
+		t.Errorf("incoming slot mutation changed bound register to %d, want 1", got)
+	}
+	bound.Plan().ErrorSlot.Reg = 3
+	if got := bound.Plan().ErrorSlot.Reg; got != 1 {
+		t.Errorf("snapshot slot mutation changed bound register to %d, want 1", got)
+	}
+}
