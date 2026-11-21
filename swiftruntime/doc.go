@@ -4,11 +4,12 @@
 //
 // A [Runtime] is a loaded libswiftCore. From one, callers resolve a [Type]
 // from a mangled name, metadata symbol, Objective-C class, opaque descriptor,
-// or generic metadata accessor ([Runtime.InstantiateGeneric],
-// [Runtime.OptionalType]); resolve a [Protocol] from its descriptor symbol;
-// and look up protocol witness tables ([Type.WitnessTable],
-// [Type.Conformance], [Type.Conforms]), including conditional conformances
-// instantiated on demand by the Swift runtime.
+// tuple element list ([Runtime.TupleType]), or generic metadata accessor
+// ([Runtime.InstantiateGeneric], [Runtime.OptionalType]); resolve a [Protocol]
+// from its descriptor symbol or address ([ProtocolFromPointer]); and look up
+// protocol witness tables ([Type.WitnessTable], [Type.Conformance],
+// [Type.Conforms]), including conditional conformances instantiated on demand
+// by the Swift runtime.
 //
 //	rt, err := swiftruntime.Open()
 //	t, err := rt.TypeByMangledName("Si")            // Swift.Int
@@ -16,8 +17,9 @@
 //	wt, err := t.WitnessTable(p)
 //
 // Value Witness Table (VWT) operations drive value layout ([Type.Layout],
-// [Type.FieldOffsets]), copying, moving, destruction, and enum/Optional tag
-// inspection and construction without assuming Go struct layouts:
+// [Type.FieldOffsets], [Type.TupleElementOffsets]), copying, moving,
+// destruction, and enum/Optional tag inspection and construction without
+// assuming Go struct layouts:
 //
 //   - Single-payload enums and Optional<T>: [Runtime.OptionalType] (via
 //     $sSqMa), [Runtime.NewOptionalSome], [Runtime.NewOptionalSomeTake],

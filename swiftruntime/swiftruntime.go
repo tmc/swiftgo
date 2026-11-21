@@ -251,6 +251,17 @@ func (rt *Runtime) ProtocolBySymbol(symbol string) (Protocol, error) {
 	return Protocol{ptr: ptr, symbol: symbol}, nil
 }
 
+// ProtocolFromPointer wraps a non-zero Swift protocol descriptor address as a
+// [Protocol], for descriptors resolved outside [Runtime.ProtocolBySymbol]
+// (such as from a privately opened image). A zero ptr returns an invalid zero
+// Protocol.
+func ProtocolFromPointer(ptr uintptr) Protocol {
+	if ptr == 0 {
+		return Protocol{}
+	}
+	return Protocol{ptr: toBytePtr(ptr)}
+}
+
 // Symbol returns the address of symbol in libswiftCore or an image previously
 // loaded with [Runtime.Load]. The returned address has no ownership and stays
 // valid until [Runtime.Close].
@@ -528,12 +539,16 @@ func (p Protocol) Pointer() uintptr { return uintptr(unsafe.Pointer(p.ptr)) }
 // Symbol returns the mangled symbol the descriptor was found under.
 func (p Protocol) Symbol() string { return p.symbol }
 
-// String returns the protocol's symbol.
+// String returns the protocol's symbol, or its address if constructed with
+// [ProtocolFromPointer].
 func (p Protocol) String() string {
 	if !p.Valid() {
 		return "<invalid protocol>"
 	}
-	return p.symbol
+	if p.symbol != "" {
+		return p.symbol
+	}
+	return fmt.Sprintf("<protocol %#x>", p.Pointer())
 }
 
 // Conformance returns the witness table proving t conforms to p, and whether
@@ -565,7 +580,7 @@ func (t Type) WitnessTable(p Protocol) (uintptr, error) {
 		return 0, err
 	}
 	if witness == 0 {
-		return 0, fmt.Errorf("%s to %s: %w", t.Name(), p.Symbol(), ErrNoConformance)
+		return 0, fmt.Errorf("%s to %s: %w", t.Name(), p.String(), ErrNoConformance)
 	}
 	return witness, nil
 }

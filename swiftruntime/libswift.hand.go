@@ -100,6 +100,9 @@ type library struct {
 	swiftRetainCount              uintptr
 	getObjectType                 uintptr
 	getOpaqueTypeMetadata         uintptr
+	getTupleTypeMetadata          uintptr
+	getTupleTypeMetadata2         uintptr
+	getTupleTypeMetadata3         uintptr
 	missing                       []string
 }
 
@@ -141,6 +144,9 @@ func (l *library) bind() error {
 	reg(&l.swiftRetainCount, l.lib, "swift_retainCount", true)
 	reg(&l.getObjectType, l.lib, "swift_getObjectType", true)
 	reg(&l.getOpaqueTypeMetadata, l.lib, "swift_getOpaqueTypeMetadata", true)
+	reg(&l.getTupleTypeMetadata, l.lib, "swift_getTupleTypeMetadata", true)
+	reg(&l.getTupleTypeMetadata2, l.lib, "swift_getTupleTypeMetadata2", true)
+	reg(&l.getTupleTypeMetadata3, l.lib, "swift_getTupleTypeMetadata3", true)
 	if len(requiredMissing) > 0 {
 		return fmt.Errorf("bind libswiftCore: missing required symbols: %s", strings.Join(requiredMissing, ", "))
 	}
