@@ -25,11 +25,10 @@ import (
 // Array<Element> in x0, Element metadata in x1, and the Element: Hashable
 // witness table in x2. Both consume the input array at +1.
 //
-// Metadata accessors ($sSaMa, $sSDMa, $sShMa, swift_getTupleTypeMetadata2)
-// instantiate generic Array, Dictionary, Set, and 2-tuple metadata directly
-// from Type metadata pointers and Hashable witness tables, so construction
-// works for arbitrary resilient and non-builtin Swift types without building
-// mangled-name strings.
+// Metadata accessors ($sSaMa, $sSDMa, $sShMa) instantiate generic Array,
+// Dictionary, and Set metadata directly from Type metadata pointers and
+// Hashable witness tables, so construction works for arbitrary resilient and
+// non-builtin Swift types without building mangled-name strings.
 const (
 	dictionaryLiteralSym = "$sSD17dictionaryLiteralSDyxq_Gx_q_td_tcfC"
 	setArrayLiteralSym   = "$sSh12arrayLiteralShyxGxd_tcfC"
@@ -38,7 +37,6 @@ const (
 	arrayMetaSym         = "$sSaMa"
 	dictionaryMetaSym    = "$sSDMa"
 	setMetaSym           = "$sShMa"
-	tuple2MetaSym        = "swift_getTupleTypeMetadata2"
 )
 
 // corePath is the Swift runtime's install name. No such file exists on disk on
@@ -46,18 +44,17 @@ const (
 const corePath = "/usr/lib/swift/libswiftCore.dylib"
 
 var stdlib struct {
-	once       sync.Once
-	err        error
-	dictInit   uintptr
-	setInit    uintptr
-	setCount   uintptr
-	arrayMeta  uintptr
-	dictMeta   uintptr
-	setMeta    uintptr
-	tuple2Meta uintptr
-	hashable   swiftruntime.Protocol
-	rt         *swiftruntime.Runtime
-	alloc      *swiftarray.Allocator
+	once      sync.Once
+	err       error
+	dictInit  uintptr
+	setInit   uintptr
+	setCount  uintptr
+	arrayMeta uintptr
+	dictMeta  uintptr
+	setMeta   uintptr
+	hashable  swiftruntime.Protocol
+	rt        *swiftruntime.Runtime
+	alloc     *swiftarray.Allocator
 }
 
 // loadStdlib resolves the entry points once. The handle, the runtime, and the
@@ -84,8 +81,7 @@ func loadStdlib() error {
 			!resolve(&stdlib.setCount, setCountSym, "Set.count") ||
 			!resolve(&stdlib.arrayMeta, arrayMetaSym, "Array metadata accessor") ||
 			!resolve(&stdlib.dictMeta, dictionaryMetaSym, "Dictionary metadata accessor") ||
-			!resolve(&stdlib.setMeta, setMetaSym, "Set metadata accessor") ||
-			!resolve(&stdlib.tuple2Meta, tuple2MetaSym, "tuple metadata accessor") {
+			!resolve(&stdlib.setMeta, setMetaSym, "Set metadata accessor") {
 			return
 		}
 		rt, err := swiftruntime.Open()
@@ -616,46 +612,30 @@ func NewSet(elem ElemType, elements []any) (Value, error) {
 	})
 }
 
-// tuple2Metadata instantiates Swift's 2-tuple metadata (first, second) and
-// reads the runtime-computed byte offset of the second element out of the
-// TargetTupleTypeMetadata record:
-//
-//	+0   Kind (KindTuple == 0x301)
-//	+8   NumElements (2)
-//	+16  Labels (nil)
-//	+24  Elements[0].Type
-//	+32  Elements[0].Offset (0)
-//	+40  Elements[1].Type
-//	+48  Elements[1].Offset
+// tuple2Metadata instantiates Swift's 2-tuple metadata (first, second) via
+// [swiftruntime.Runtime.TupleType] and returns the byte offset of the second
+// element.
 func tuple2Metadata(first, second swiftruntime.Type) (swiftruntime.Type, uintptr, error) {
-	args := [7]uintptr{0, first.Pointer(), second.Pointer(), 0, 0}
-	r1, r2, _, _, err := swiftcall.Call(stdlib.tuple2Meta, 0, &args, 5)
+	f, err := stdlib.rt.TypeFromPointer(first.Pointer())
 	if err != nil {
 		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s): %w", first.Name(), second.Name(), err)
 	}
-	if r1 == 0 || r2 != 0 {
-		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s) incomplete: ptr=%#x state=%#x", first.Name(), second.Name(), r1, r2)
-	}
-	pairType, err := stdlib.rt.TypeFromPointer(r1)
+	s, err := stdlib.rt.TypeFromPointer(second.Pointer())
 	if err != nil {
 		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s): %w", first.Name(), second.Name(), err)
 	}
-	if kind := pairType.Kind(); kind != swiftruntime.KindTuple {
-		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata has kind %v, want tuple", kind)
+	pairType, err := stdlib.rt.TupleType(f, s)
+	if err != nil {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s): %w", first.Name(), second.Name(), err)
 	}
-	words := (*[7]uintptr)(unsafe.Add(nil, r1))
-	if words[1] != 2 {
-		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata reports %d elements, want 2", words[1])
+	offsets, err := pairType.TupleElementOffsets()
+	if err != nil {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata (%s, %s): %w", first.Name(), second.Name(), err)
 	}
-	if words[3] != first.Pointer() || words[4] != 0 || words[5] != second.Pointer() {
-		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple metadata element descriptors do not match (%s, %s)", first.Name(), second.Name())
+	if len(offsets) != 2 || offsets[0] != 0 {
+		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple (%s, %s) unexpected offsets %v", first.Name(), second.Name(), offsets)
 	}
-	secondOff := words[6]
-	layout := pairType.Layout()
-	if secondOff < first.Layout().Size || secondOff+second.Layout().Size > layout.Stride {
-		return swiftruntime.Type{}, 0, fmt.Errorf("swifthashed: tuple (%s, %s) element 1 offset %d out of bounds for stride %d", first.Name(), second.Name(), secondOff, layout.Stride)
-	}
-	return pairType, secondOff, nil
+	return pairType, offsets[1], nil
 }
 
 func arrayMetadata(elem swiftruntime.Type) (swiftruntime.Type, error) {
