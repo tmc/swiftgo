@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"runtime"
+	"sync"
 	"unsafe"
 )
 
@@ -24,6 +25,16 @@ type callArgs struct {
 	stackPtr       uintptr
 	stackBytes     uintptr
 	inlineStack    [inlineStackBytes]byte
+}
+
+// Each synchronous caller owns its frame until the trampoline returns.
+var callFrames = sync.Pool{New: func() any { return new(callArgs) }}
+
+func putCallFrame(c *callArgs) {
+	// The trampoline loads every argument register and copies the inline
+	// stack area, including slots the next caller does not write.
+	*c = callArgs{}
+	callFrames.Put(c)
 }
 
 //go:linkname isCgo runtime.iscgo
@@ -144,7 +155,9 @@ func CallIndirect(fn, self, resultPtr uintptr, args *[maxArguments]uintptr, argu
 	if arguments != 0 && args == nil {
 		return 0, 0, 0, 0, errors.New("nil arguments pointer")
 	}
-	c := &callArgs{fn: fn, self: self, resultPtr: resultPtr}
+	c := callFrames.Get().(*callArgs)
+	defer putCallFrame(c)
+	c.fn, c.self, c.resultPtr = fn, self, resultPtr
 	if args != nil {
 		copy(c.a[:maxArguments], args[:])
 	}

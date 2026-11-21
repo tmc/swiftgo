@@ -202,7 +202,8 @@ func (p Plan) BeginCoroutine(fn, self uintptr, args []Arg, hidden ...uintptr) (*
 	if !p.Coroutine {
 		return nil, fmt.Errorf("plan %s: not a coroutine plan", p.Symbol)
 	}
-	c, stackBuf, err := populateCallArgs(p, fn, self, 0, 0, args, hidden)
+	c := new(callArgs)
+	stackBuf, err := populateCallArgs(c, p, fn, self, 0, 0, args, hidden)
 	if err != nil {
 		return nil, err
 	}

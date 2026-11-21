@@ -77,7 +77,8 @@ func (p Plan) ExecuteTypedError(fn, self, resultPtr, errorPtr uintptr, args []Ar
 	} else if errorPtr != 0 {
 		return Result{}, fmt.Errorf("plan %s: throw kind %s does not accept an indirect error buffer", p.Symbol, tk)
 	}
-	c, stackBuf, err := populateCallArgs(p, fn, self, resultPtr, errorPtr, args, hidden)
+	c := new(callArgs)
+	stackBuf, err := populateCallArgs(c, p, fn, self, resultPtr, errorPtr, args, hidden)
 	if err != nil {
 		return Result{}, err
 	}

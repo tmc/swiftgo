@@ -36,7 +36,9 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 	if tk == ThrowTypedIndirect {
 		return Result{}, fmt.Errorf("plan %s: indirect typed throw requires ExecuteTypedError with a non-nil error buffer", p.Symbol)
 	}
-	c, stackBuf, err := populateCallArgs(p, fn, self, resultPtr, 0, args, hidden)
+	c := callFrames.Get().(*callArgs)
+	defer putCallFrame(c)
+	stackBuf, err := populateCallArgs(c, p, fn, self, resultPtr, 0, args, hidden)
 	if err != nil {
 		return Result{}, err
 	}
@@ -58,21 +60,21 @@ func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr
 	return res, nil
 }
 
-// populateCallArgs builds the trampoline callArgs and optional heap stack
-// spill buffer for a validated Plan.
-func populateCallArgs(p Plan, fn, self, resultPtr, errorPtr uintptr, args []Arg, hidden []uintptr) (*callArgs, []byte, error) {
+// populateCallArgs fills a zeroed trampoline frame and returns the heap
+// spill buffer, if needed, for a validated Plan.
+func populateCallArgs(c *callArgs, p Plan, fn, self, resultPtr, errorPtr uintptr, args []Arg, hidden []uintptr) ([]byte, error) {
 	if fn == 0 {
-		return nil, nil, errors.New("nil Swift target")
+		return nil, errors.New("nil Swift target")
 	}
 	if len(args) != len(p.Args) {
-		return nil, nil, fmt.Errorf("plan %s: %d argument values for %d placements",
+		return nil, fmt.Errorf("plan %s: %d argument values for %d placements",
 			p.Symbol, len(args), len(p.Args))
 	}
 	if len(hidden) != len(p.Hidden) {
-		return nil, nil, fmt.Errorf("plan %s: %d hidden values for %d hidden placements",
+		return nil, fmt.Errorf("plan %s: %d hidden values for %d hidden placements",
 			p.Symbol, len(hidden), len(p.Hidden))
 	}
-	c := &callArgs{fn: fn}
+	c.fn = fn
 	if p.Self == SelfPointer || p.Self == SelfMetatype {
 		c.self = self
 	}
@@ -109,15 +111,15 @@ func populateCallArgs(p Plan, fn, self, resultPtr, errorPtr uintptr, args []Arg,
 	for i, spec := range p.Args {
 		a := args[i]
 		if a.Kind != spec.Kind {
-			return nil, nil, fmt.Errorf("plan %s argument %d: value kind %d, plan kind %d",
+			return nil, fmt.Errorf("plan %s argument %d: value kind %d, plan kind %d",
 				p.Symbol, i, a.Kind, spec.Kind)
 		}
 		if a.Width != 0 && int(a.Width) != spec.Width {
-			return nil, nil, fmt.Errorf("plan %s argument %d: value width %d, plan width %d",
+			return nil, fmt.Errorf("plan %s argument %d: value width %d, plan width %d",
 				p.Symbol, i, a.Width, spec.Width)
 		}
 		if a.Align != 0 && int(a.Align) != spec.Align {
-			return nil, nil, fmt.Errorf("plan %s argument %d: value align %d, plan align %d",
+			return nil, fmt.Errorf("plan %s argument %d: value align %d, plan align %d",
 				p.Symbol, i, a.Align, spec.Align)
 		}
 		words := argWords(a)
@@ -126,7 +128,7 @@ func populateCallArgs(p Plan, fn, self, resultPtr, errorPtr uintptr, args []Arg,
 			count = 1
 		}
 		if len(words) < count {
-			return nil, nil, fmt.Errorf("plan %s argument %d: value has %d words, plan needs %d",
+			return nil, fmt.Errorf("plan %s argument %d: value has %d words, plan needs %d",
 				p.Symbol, i, len(words), count)
 		}
 		if spec.InOut && a.Lo == 0 {
@@ -135,7 +137,7 @@ func populateCallArgs(p Plan, fn, self, resultPtr, errorPtr uintptr, args []Arg,
 			// value the callee can interpret; it is a caller that
 			// did not supply storage, and refusing is the difference
 			// between an error and a fault inside Swift.
-			return nil, nil, fmt.Errorf("plan %s argument %d: inout address is nil", p.Symbol, i)
+			return nil, fmt.Errorf("plan %s argument %d: inout address is nil", p.Symbol, i)
 		}
 		switch spec.Kind {
 		case KindInt, KindFloat:
@@ -186,7 +188,7 @@ func populateCallArgs(p Plan, fn, self, resultPtr, errorPtr uintptr, args []Arg,
 			putUint64(stack[offset:], errorPtr)
 		}
 	}
-	return c, stackBuf, nil
+	return stackBuf, nil
 }
 
 // argWords returns the words of an aggregate argument in order. The first two
