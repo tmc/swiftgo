@@ -5,6 +5,7 @@ package swiftdispatch
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -68,6 +69,9 @@ func Resolve(rt *swiftruntime.Runtime, mangled string, self swiftcall.SelfKind) 
 	}
 	if mangled == "" {
 		return Entry{}, errors.New("swiftdispatch: empty symbol")
+	}
+	if strings.IndexByte(mangled, 0) >= 0 {
+		return Entry{}, fmt.Errorf("swiftdispatch: symbol %q contains NUL byte", mangled)
 	}
 	thunk := ThunkSymbol(mangled)
 	if addr, err := rt.Symbol(thunk); err == nil && addr != 0 {
@@ -168,6 +172,12 @@ func OpenProtocol(rt *swiftruntime.Runtime, mangled string, spec ProtocolSpec) (
 	if spec.RequirementOrderWhy != "" {
 		return nil, fmt.Errorf("swiftdispatch: protocol %s: %s", spec.Name, spec.RequirementOrderWhy)
 	}
+	if mangled == "" {
+		return nil, errors.New("swiftdispatch: empty protocol symbol")
+	}
+	if strings.IndexByte(mangled, 0) >= 0 {
+		return nil, fmt.Errorf("swiftdispatch: protocol symbol %q contains NUL byte", mangled)
+	}
 	base, err := rt.Symbol(mangled + "TL")
 	if err != nil {
 		return nil, fmt.Errorf("swiftdispatch: protocol %s: requirements base descriptor %sTL: %w", spec.Name, mangled, err)
@@ -184,12 +194,26 @@ func OpenProtocol(rt *swiftruntime.Runtime, mangled string, spec ProtocolSpec) (
 //
 // It is not an index. Nothing in this package derives a slot from a position
 // in this slice; [Protocol.Slot] reads the symbols.
-func (p *Protocol) Requirements() []Requirement { return p.order }
+func (p *Protocol) Requirements() []Requirement {
+	if p == nil {
+		return nil
+	}
+	return append([]Requirement(nil), p.order...)
+}
 
 // Slot is the requirement's index in a witness table for this protocol.
 //
 // requirement is the requirement's mangled symbol without the Tq suffix.
 func (p *Protocol) Slot(requirement string) (int, error) {
+	if p == nil || p.rt == nil || p.base == 0 {
+		return 0, errors.New("swiftdispatch: nil or uninitialized protocol")
+	}
+	if requirement == "" {
+		return 0, errors.New("swiftdispatch: empty requirement symbol")
+	}
+	if strings.IndexByte(requirement, 0) >= 0 {
+		return 0, fmt.Errorf("swiftdispatch: requirement symbol %q contains NUL byte", requirement)
+	}
 	addr, err := p.rt.Symbol(requirement + "Tq")
 	if err != nil {
 		return 0, fmt.Errorf("swiftdispatch: method descriptor %sTq: %w", requirement, err)
@@ -198,6 +222,9 @@ func (p *Protocol) Slot(requirement string) (int, error) {
 		return 0, fmt.Errorf("swiftdispatch: method descriptor %sTq at %#x precedes %sTL at %#x", requirement, addr, p.mangled, p.base)
 	}
 	delta := addr - p.base
+	if delta == 0 {
+		return 0, fmt.Errorf("swiftdispatch: method descriptor %sTq coincides with %sTL (slot 0 is the conformance descriptor)", requirement, p.mangled)
+	}
 	if delta%requirementSize != 0 {
 		return 0, fmt.Errorf("swiftdispatch: %sTq is %d bytes past %sTL, which is not a multiple of %d", requirement, delta, p.mangled, requirementSize)
 	}
@@ -223,6 +250,9 @@ type Conformance struct {
 // dlsym'd a WP symbol would work for some conformances and silently find
 // nothing for others.
 func (p *Protocol) Conformance(typ swiftruntime.Type) (Conformance, error) {
+	if p == nil || p.rt == nil || !p.desc.Valid() {
+		return Conformance{}, errors.New("swiftdispatch: nil or uninitialized protocol")
+	}
 	if !typ.Valid() {
 		return Conformance{}, errors.New("swiftdispatch: invalid type metadata")
 	}
@@ -275,6 +305,12 @@ func (c Conformance) Call(slot int, self uintptr, args []swiftcall.Arg) (swiftca
 	if err != nil {
 		return swiftcall.Result{}, err
 	}
+	if self == 0 {
+		return swiftcall.Result{}, errors.New("swiftdispatch: witness call with a zero self register")
+	}
+	if c.metadata == 0 {
+		return swiftcall.Result{}, errors.New("swiftdispatch: witness call with zero type metadata")
+	}
 	return swiftcall.Invoke(e.Addr, self, 0, c.hidden(args))
 }
 
@@ -284,6 +320,9 @@ func (c Conformance) CallStatic(slot int, args []swiftcall.Arg) (swiftcall.Resul
 	e, err := c.Entry(slot)
 	if err != nil {
 		return swiftcall.Result{}, err
+	}
+	if c.metadata == 0 {
+		return swiftcall.Result{}, errors.New("swiftdispatch: static witness call with zero type metadata")
 	}
 	return swiftcall.Invoke(e.Addr, c.metadata, 0, c.hidden(args))
 }
