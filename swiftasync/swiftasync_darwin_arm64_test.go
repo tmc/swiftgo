@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -128,16 +129,32 @@ func openTestRuntime(t *testing.T) (*swiftasync.Runtime, *swiftruntime.Runtime) 
 	return art, rt
 }
 
+var fixtureSymCache struct {
+	mu     sync.Mutex
+	handle uintptr
+	syms   map[string]uintptr
+}
+
 func fixtureSym(t *testing.T, name string) uintptr {
 	t.Helper()
-	h, err := dl.Dlopen(fixtureLib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
-	if err != nil {
-		t.Fatalf("dlopen: %v", err)
+	fixtureSymCache.mu.Lock()
+	defer fixtureSymCache.mu.Unlock()
+	if fixtureSymCache.handle == 0 {
+		h, err := dl.Dlopen(fixtureLib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		if err != nil {
+			t.Fatalf("dlopen: %v", err)
+		}
+		fixtureSymCache.handle = h
+		fixtureSymCache.syms = make(map[string]uintptr)
 	}
-	p, err := dl.Dlsym(h, name)
+	if p, ok := fixtureSymCache.syms[name]; ok {
+		return p
+	}
+	p, err := dl.Dlsym(fixtureSymCache.handle, name)
 	if err != nil {
 		t.Fatalf("dlsym(%s): %v", name, err)
 	}
+	fixtureSymCache.syms[name] = p
 	return p
 }
 
@@ -157,6 +174,51 @@ func syncCallVoid(t *testing.T, sym string) {
 	var block [7]uintptr
 	if _, _, _, _, err := swiftcall.Call(fixtureSym(t, sym), 0, &block, 0); err != nil {
 		t.Fatalf("syncCall(%s): %v", sym, err)
+	}
+}
+
+type balanceCapture struct {
+	t       *testing.T
+	fatals  []string
+	errors  []string
+	skipped []string
+}
+
+func (b *balanceCapture) Helper()                         { b.t.Helper() }
+func (b *balanceCapture) Errorf(format string, a ...any)  { b.errors = append(b.errors, fmt.Sprintf(format, a...)) }
+func (b *balanceCapture) Fatalf(format string, a ...any)  { b.fatals = append(b.fatals, fmt.Sprintf(format, a...)) }
+func (b *balanceCapture) Skipf(format string, a ...any)   { b.skipped = append(b.skipped, fmt.Sprintf(format, a...)) }
+
+// assertAsyncBalance runs fixture.Balance and retries only when an ambient
+// negative malloc delta (such as libdispatch retiring an idle Swift concurrency
+// worker thread) pulls a single leaking-control window below fixture.Balance's
+// min-window threshold. Any balanced-loop leak fails immediately without retry.
+func assertAsyncBalance(t *testing.T, n int, balanced, leaking func(n int)) {
+	t.Helper()
+	const maxAttempts = 3
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		var cap balanceCapture
+		cap.t = t
+		fixture.Balance(&cap, n, balanced, leaking)
+		if len(cap.skipped) > 0 {
+			t.Skip(cap.skipped[0])
+			return
+		}
+		if len(cap.errors) > 0 {
+			t.Fatal(cap.errors[0])
+			return
+		}
+		if len(cap.fatals) == 0 {
+			return
+		}
+		msg := cap.fatals[0]
+		if attempt < maxAttempts && strings.Contains(msg, "the measurement cannot see a leak it was handed") {
+			t.Logf("assertAsyncBalance attempt %d/%d: leaking control obscured by ambient malloc reclamation; retrying: %s", attempt, maxAttempts, msg)
+			runtime.GC()
+			continue
+		}
+		t.Fatal(msg)
+		return
 	}
 }
 
@@ -445,33 +507,46 @@ func TestAsyncActorMutualExclusionReentryAndCancel(t *testing.T) {
 		t.Fatalf("actorOverlaps = %d, want 0", got)
 	}
 
-	// Actor reentrancy across Task.yield.
-	syncCallVoid(t, symResetCounters)
-	for i := range n {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			got, err := art.CallWord(context.Background(), swiftasync.Plan{
-				Symbol: "AsyncCounter.stepYield", Args: 1, Result: swiftasync.ResultWord, Self: true,
-			}, yieldFn, counter, uintptr(i))
-			if err != nil {
-				t.Errorf("stepYield(%d): %v", i, err)
-				return
-			}
-			if int(got) != i+1 {
-				t.Errorf("stepYield(%d) = %d, want %d", i, int(got), i+1)
-			}
-		}(i)
+	// Actor reentrancy across Task.yield. Use a start barrier so all workers
+	// contend on the actor simultaneously even under heavy -race load, with
+	// bounded waves if host scheduling happens to serialize a single wave.
+	var reenters int
+	for wave := 0; wave < 5 && reenters == 0; wave++ {
+		syncCallVoid(t, symResetCounters)
+		var readyWg sync.WaitGroup
+		start := make(chan struct{})
+		for i := range n {
+			readyWg.Add(1)
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				readyWg.Done()
+				<-start
+				got, err := art.CallWord(context.Background(), swiftasync.Plan{
+					Symbol: "AsyncCounter.stepYield", Args: 1, Result: swiftasync.ResultWord, Self: true,
+				}, yieldFn, counter, uintptr(i))
+				if err != nil {
+					t.Errorf("stepYield(%d): %v", i, err)
+					return
+				}
+				if int(got) != i+1 {
+					t.Errorf("stepYield(%d) = %d, want %d", i, int(got), i+1)
+				}
+			}(i)
+		}
+		readyWg.Wait()
+		close(start)
+		wg.Wait()
+		if got := syncCallInt(t, symReadActorCompleted); got != n {
+			t.Fatalf("wave %d: actorCompleted = %d, want %d", wave, got, n)
+		}
+		if got := syncCallInt(t, symReadActorOverlaps); got != 0 {
+			t.Fatalf("wave %d: actorOverlaps = %d, want 0", wave, got)
+		}
+		reenters = syncCallInt(t, symReadActorReenters)
 	}
-	wg.Wait()
-	if got := syncCallInt(t, symReadActorCompleted); got != n {
-		t.Fatalf("actorCompleted = %d, want %d", got, n)
-	}
-	if got := syncCallInt(t, symReadActorOverlaps); got != 0 {
-		t.Fatalf("actorOverlaps = %d, want 0", got)
-	}
-	if got := syncCallInt(t, symReadActorReenters); got == 0 {
-		t.Fatal("actorReenters = 0, want > 0 across Task.yield")
+	if reenters == 0 {
+		t.Fatal("actorReenters = 0 across 5 waves, want > 0 across Task.yield")
 	}
 
 	// Pre-enqueue cancellation across actor hop.

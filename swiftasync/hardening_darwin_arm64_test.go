@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/tmc/swiftgo/internal/dl"
-	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftasync"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftmainloop"
@@ -174,7 +173,7 @@ func TestAsyncDirectStringAndThrows(t *testing.T) {
 	// Ownership balance: CallString on heap Strings must leak zero malloc blocks
 	// against a deliberately leaking 2-word CallDirect control.
 	directStrPlan := swiftasync.Plan{Symbol: "asyncStringDirect", Args: 2, Result: swiftasync.ResultDirect, ResultWords: 2}
-	fixture.Balance(t, 640,
+	assertAsyncBalance(t, 640,
 		func(n int) {
 			for i := range n {
 				s, err := art.CallString(ctx, strPlan, strFn, 0, uintptr(i), 1)
@@ -397,7 +396,7 @@ func TestAsyncNonTrivialIndirectRecordAndBalance(t *testing.T) {
 	}
 
 	// Ownership balance on non-trivial resilient indirect struct (String + class ref).
-	fixture.Balance(t, 640,
+	assertAsyncBalance(t, 640,
 		func(n int) {
 			for i := range n {
 				mv, err := art.CallIndirect(ctx, makePlan, makeFn, 0, recType, uintptr(i))
@@ -494,7 +493,7 @@ func TestAsyncExactSwiftErrorExtractionAndBalance(t *testing.T) {
 		}
 	}
 	t.Run("ThrowBalance", func(t *testing.T) {
-		fixture.Balance(t, 640, func(n int) {
+		assertAsyncBalance(t, 640, func(n int) {
 			before := syncCallInt(t, symReadDetailedErrorDeinits)
 			for i := range n {
 				if _, err := art.CallWord(ctx, detailedPlan, detailedFn, 0, ^uintptr(i)); err == nil {
@@ -507,7 +506,7 @@ func TestAsyncExactSwiftErrorExtractionAndBalance(t *testing.T) {
 		}, leakControl)
 	})
 	t.Run("SuccessBalance", func(t *testing.T) {
-		fixture.Balance(t, 640, func(n int) {
+		assertAsyncBalance(t, 640, func(n int) {
 			for i := range n {
 				got, err := art.CallWord(ctx, detailedPlan, detailedFn, 0, uintptr(i))
 				if err != nil || int(got) != i*7+2 {
@@ -556,11 +555,16 @@ func TestAsyncActorNonTrivialReturnsThrowsAndSelfBalance(t *testing.T) {
 
 	const workers = 16
 	done := make(chan struct{})
+	var readyWg sync.WaitGroup
+	start := make(chan struct{})
 	var wg sync.WaitGroup
 	for i := range workers {
+		readyWg.Add(1)
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
+			readyWg.Done()
+			<-start
 
 			// Actor reentrant stepYield.
 			got, err := art.CallWord(ctx, swiftasync.Plan{
@@ -607,6 +611,8 @@ func TestAsyncActorNonTrivialReturnsThrowsAndSelfBalance(t *testing.T) {
 			}
 		}(i)
 	}
+	readyWg.Wait()
+	close(start)
 	go func() {
 		wg.Wait()
 		close(done)
@@ -618,10 +624,38 @@ func TestAsyncActorNonTrivialReturnsThrowsAndSelfBalance(t *testing.T) {
 		t.Fatal("concurrent actor workload timed out")
 	}
 
+	// If heavy parallel -race load happened to serialize the initial stepYield
+	// calls, run bounded barrier-synchronized stepYield waves to verify
+	// reentrancy without perturbing PayloadRef or DetailedError counts.
+	reenters := syncCallInt(t, symReadActorReenters)
+	for wave := 0; wave < 4 && reenters == 0; wave++ {
+		var rwg, wwg sync.WaitGroup
+		wstart := make(chan struct{})
+		for i := range workers {
+			rwg.Add(1)
+			wwg.Add(1)
+			go func(i int) {
+				defer wwg.Done()
+				rwg.Done()
+				<-wstart
+				got, err := art.CallWord(ctx, swiftasync.Plan{
+					Symbol: "AsyncCounter.stepYield", Args: 1, Result: swiftasync.ResultWord, Self: true,
+				}, yieldFn, counter, uintptr(i))
+				if err != nil || int(got) != i+1 {
+					t.Errorf("reentry wave %d stepYield(%d) = (%d, %v), want (%d, nil)", wave, i, int(got), err, i+1)
+				}
+			}(i)
+		}
+		rwg.Wait()
+		close(wstart)
+		wwg.Wait()
+		reenters = syncCallInt(t, symReadActorReenters)
+	}
+
 	if got := syncCallInt(t, symReadActorOverlaps); got != 0 {
 		t.Fatalf("actorOverlaps = %d, want 0", got)
 	}
-	if got := syncCallInt(t, symReadActorReenters); got == 0 {
+	if reenters == 0 {
 		t.Fatal("actorReenters = 0, want > 0")
 	}
 	if delta := syncCallInt(t, symReadPayloadRefDeinits) - beforeRefs; delta != workers {

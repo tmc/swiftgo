@@ -132,30 +132,49 @@ func openStreamTestRuntime(t *testing.T) (*swiftasync.Runtime, *swiftruntime.Run
 	return art, rt, lib
 }
 
-func streamSym(t *testing.T, lib, name string) uintptr {
+var streamSymCache struct {
+	mu      sync.Mutex
+	handles map[string]uintptr
+	syms    map[string]uintptr
+}
+
+func cachedDlsym(t *testing.T, lib, name string) uintptr {
 	t.Helper()
-	h, err := dl.Dlopen(lib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
-	if err != nil {
-		t.Fatalf("dlopen(%s): %v", lib, err)
+	streamSymCache.mu.Lock()
+	defer streamSymCache.mu.Unlock()
+	if streamSymCache.handles == nil {
+		streamSymCache.handles = make(map[string]uintptr)
+		streamSymCache.syms = make(map[string]uintptr)
+	}
+	key := lib + "\x00" + name
+	if p, ok := streamSymCache.syms[key]; ok {
+		return p
+	}
+	h, ok := streamSymCache.handles[lib]
+	if !ok {
+		var err error
+		h, err = dl.Dlopen(lib, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		if err != nil {
+			t.Fatalf("dlopen(%s): %v", lib, err)
+		}
+		streamSymCache.handles[lib] = h
 	}
 	p, err := dl.Dlsym(h, name)
 	if err != nil {
 		t.Fatalf("dlsym(%s): %v", name, err)
 	}
+	streamSymCache.syms[key] = p
 	return p
+}
+
+func streamSym(t *testing.T, lib, name string) uintptr {
+	t.Helper()
+	return cachedDlsym(t, lib, name)
 }
 
 func concSym(t *testing.T, name string) uintptr {
 	t.Helper()
-	h, err := dl.Dlopen("/usr/lib/swift/libswift_Concurrency.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL)
-	if err != nil {
-		t.Fatalf("dlopen(libswift_Concurrency): %v", err)
-	}
-	p, err := dl.Dlsym(h, name)
-	if err != nil {
-		t.Fatalf("dlsym(%s): %v", name, err)
-	}
-	return p
+	return cachedDlsym(t, "/usr/lib/swift/libswift_Concurrency.dylib", name)
 }
 
 func streamCallInt(t *testing.T, lib, sym string, args ...uintptr) int {
@@ -383,18 +402,25 @@ func TestAsyncInFlightCancelRaceStressAndBalance(t *testing.T) {
 			}
 		}
 	}
-	fixture.Balance(t, 320, func(n int) {
+	assertAsyncBalance(t, 320, func(n int) {
+		var cwg sync.WaitGroup
 		for i := range n {
 			ctx, cancel := context.WithCancel(context.Background())
 			if i%2 == 0 {
-				go cancel()
+				cwg.Add(1)
+				go func() {
+					defer cwg.Done()
+					cancel()
+				}()
 			}
 			_, err := art.CallWord(ctx, plan, raceFn, 0, uintptr(i%3))
 			cancel()
 			if err != nil {
+				cwg.Wait()
 				t.Fatalf("balanced asyncCancelRace(%d): %v", i, err)
 			}
 		}
+		cwg.Wait()
 	}, leakControl)
 }
 
@@ -523,7 +549,7 @@ func TestAsyncStreamIntAndString(t *testing.T) {
 	}
 
 	// Balance test on heap-String AsyncStream iteration vs deliberately leaking raw elements.
-	fixture.Balance(t, 240,
+	assertAsyncBalance(t, 240,
 		func(n int) {
 			for range n {
 				seq := callSret(t, streamSym(t, lib, symMakeStringAsyncStream), 0, strStreamType, swiftcall.Int(2))
@@ -726,7 +752,7 @@ func TestAsyncCustomThrowingSequencesAndBalance(t *testing.T) {
 	}
 	// Every StreamRef created by Swift (either delivered & destroyed by us, or
 	// pulled & destroyed by Chan on abort) must have deinited — verify via Balance!
-	fixture.Balance(t, 240,
+	assertAsyncBalance(t, 240,
 		func(n int) {
 			for range n {
 				seq := callSret(t, streamSym(t, lib, symMakeThrowingRecordSeq), 0, recSeqType, swiftcall.Int(2), swiftcall.Int(^uintptr(0)))
@@ -999,7 +1025,7 @@ func TestAsyncGoChanSwiftAsyncStreamRoundTrip(t *testing.T) {
 	rt.Release(closeBridge)
 
 	// Ownership balance on Go chan -> Swift AsyncStream<Int> -> Go iter.Seq2 round-trip.
-	fixture.Balance(t, 160,
+	assertAsyncBalance(t, 160,
 		func(n int) {
 			for range n {
 				b := uintptr(streamCallInt(t, lib, symMakeIntStreamBridge))
@@ -1260,7 +1286,7 @@ func TestAsyncSwift6TypedThrows(t *testing.T) {
 	}
 
 	// 6. Ownership balance on indirect typed throws (throw path vs leaking Discard).
-	fixture.Balance(t, 320,
+	assertAsyncBalance(t, 320,
 		func(n int) {
 			for i := range n {
 				_, err := art.CallTypedError(ctx, resPlan, resFn, 0, resErrType, []uintptr{^uintptr(i)}, nil)

@@ -79,7 +79,7 @@ func (s *Stream[T]) Next(ctx context.Context) (T, bool, error) {
 	callCtx := ctx
 	var cancelCall context.CancelFunc
 	var stopClose func() bool
-	if ctx.Err() == nil {
+	if ctx.Err() == nil && s.closeCtx != nil {
 		callCtx, cancelCall = context.WithCancel(ctx)
 		stopClose = context.AfterFunc(s.closeCtx, cancelCall)
 	}
@@ -145,6 +145,10 @@ func (s *Stream[T]) Chan(ctx context.Context) (<-chan T, <-chan error) {
 	go func() {
 		defer close(errCh)
 		defer close(ch)
+		var closeDone <-chan struct{}
+		if s != nil && s.closeCtx != nil {
+			closeDone = s.closeCtx.Done()
+		}
 		for {
 			if err := ctx.Err(); err != nil {
 				errCh <- err
@@ -166,11 +170,20 @@ func (s *Stream[T]) Chan(ctx context.Context) (<-chan T, <-chan error) {
 				errCh <- err
 				return
 			}
+			if s.closeCtx != nil && s.closeCtx.Err() != nil {
+				s.destroyElement(v)
+				errCh <- ErrStreamClosed
+				return
+			}
 			select {
 			case ch <- v:
 			case <-ctx.Done():
 				s.destroyElement(v)
 				errCh <- ctx.Err()
+				return
+			case <-closeDone:
+				s.destroyElement(v)
+				errCh <- ErrStreamClosed
 				return
 			}
 		}

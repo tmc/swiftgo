@@ -238,6 +238,9 @@ type Error struct {
 
 // Error formats the thrown Swift error with its symbol, type name, and description.
 func (e *Error) Error() string {
+	if e == nil {
+		return "<nil>"
+	}
 	switch {
 	case e.TypeName != "" && e.Description != "":
 		return fmt.Sprintf("swiftasync: %s: %s: %s", e.Symbol, e.TypeName, e.Description)
@@ -279,6 +282,9 @@ type TypedError struct {
 
 // Error formats the typed error with its symbol and concrete type name when known.
 func (e *TypedError) Error() string {
+	if e == nil {
+		return "<nil>"
+	}
 	if e.TypeName != "" {
 		return fmt.Sprintf("swiftasync: %s: typed error %s", e.Symbol, e.TypeName)
 	}

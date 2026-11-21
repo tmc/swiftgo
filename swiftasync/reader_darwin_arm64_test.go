@@ -204,7 +204,7 @@ func TestAsyncStreamByteReaderAndBalance(t *testing.T) {
 	}
 
 	// 3. Ownership balance on real Swift AsyncStream<UInt8> + ByteReader.
-	fixture.Balance(t, 240,
+	assertAsyncBalance(t, 240,
 		func(n int) {
 			for range n {
 				br := openBytes(8)
@@ -295,7 +295,7 @@ func TestAsyncStreamChunkReaderAndBalance(t *testing.T) {
 	}
 
 	// 3. Ownership balance on heap-allocated Swift [UInt8] chunks via ChunkReader.
-	fixture.Balance(t, 240,
+	assertAsyncBalance(t, 240,
 		func(n int) {
 			for range n {
 				cr := openChunks(2, 64)
