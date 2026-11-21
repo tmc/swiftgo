@@ -52,6 +52,9 @@ type Arguments struct {
 
 // AddType appends one type metadata argument.
 func (a *Arguments) AddType(t swiftruntime.Type) error {
+	if a == nil {
+		return errors.New("swiftopaque: nil Arguments")
+	}
 	if !t.Valid() {
 		return errors.New("swiftopaque: invalid type metadata argument")
 	}
@@ -63,6 +66,9 @@ func (a *Arguments) AddType(t swiftruntime.Type) error {
 // conformance query returned; a zero address is refused rather than passed on
 // to be dereferenced by the callee.
 func (a *Arguments) AddWitness(table uintptr) error {
+	if a == nil {
+		return errors.New("swiftopaque: nil Arguments")
+	}
 	if table == 0 {
 		return errors.New("swiftopaque: nil witness table argument")
 	}
@@ -143,6 +149,12 @@ func Open(rt *swiftruntime.Runtime, res Resolver, symbol string, results int) (*
 	if res == nil {
 		return nil, errors.New("swiftopaque: nil resolver")
 	}
+	if symbol == "" {
+		return nil, errors.New("swiftopaque: empty symbol")
+	}
+	if strings.IndexByte(symbol, 0) >= 0 {
+		return nil, fmt.Errorf("swiftopaque: symbol %q contains NUL byte", symbol)
+	}
 	if results < 1 {
 		return nil, fmt.Errorf("swiftopaque: %s declares %d opaque results", symbol, results)
 	}
@@ -153,9 +165,15 @@ func Open(rt *swiftruntime.Runtime, res Resolver, symbol string, results int) (*
 	if err != nil {
 		return nil, fmt.Errorf("swiftopaque: resolve %s: %w", symbol, err)
 	}
+	if entry == 0 {
+		return nil, fmt.Errorf("swiftopaque: resolve %s: zero symbol address", symbol)
+	}
 	descriptor, err := res.Symbol(DescriptorSymbol(symbol))
 	if err != nil {
 		return nil, fmt.Errorf("swiftopaque: resolve opaque type descriptor for %s: %w", symbol, err)
+	}
+	if descriptor == 0 {
+		return nil, fmt.Errorf("swiftopaque: resolve opaque type descriptor for %s: zero descriptor address", symbol)
 	}
 	return &Function{rt: rt, symbol: symbol, entry: entry, descriptor: descriptor, results: results}, nil
 }
@@ -172,6 +190,9 @@ func Open(rt *swiftruntime.Runtime, res Resolver, symbol string, results int) (*
 func (f *Function) Underlying(args *Arguments, index int) (swiftruntime.Type, error) {
 	if f == nil {
 		return swiftruntime.Type{}, errors.New("swiftopaque: nil Function")
+	}
+	if f.rt == nil || f.descriptor == 0 {
+		return swiftruntime.Type{}, errors.New("swiftopaque: uninitialized Function")
 	}
 	if index < 0 || index >= f.results {
 		return swiftruntime.Type{}, fmt.Errorf("swiftopaque: %s declares %d opaque results; index %d names a conformance entry rather than a type",
@@ -200,6 +221,11 @@ func (f *Function) Call(args *Arguments, formals ...swiftcall.Arg) (*Value, erro
 	if err != nil {
 		return nil, err
 	}
+	if f.entry == 0 {
+		v.mv.Discard()
+		v.mv = nil
+		return nil, errors.New("swiftopaque: uninitialized Function")
+	}
 	if _, err := swiftcall.Invoke(f.entry, 0, uintptr(v.Pointer()), callArguments(formals, args.Words())); err != nil {
 		v.mv.Discard()
 		v.mv = nil
@@ -220,6 +246,9 @@ func (f *Function) Call(args *Arguments, formals ...swiftcall.Arg) (*Value, erro
 func (f *Function) New(args *Arguments) (*Value, error) {
 	if f == nil {
 		return nil, errors.New("swiftopaque: nil Function")
+	}
+	if f.rt == nil || f.descriptor == 0 {
+		return nil, errors.New("swiftopaque: uninitialized Function")
 	}
 	if f.results != 1 {
 		return nil, fmt.Errorf("swiftopaque: %s returns %d opaque results; only a single opaque result is measured",
@@ -249,7 +278,12 @@ type Value struct {
 }
 
 // Type is the underlying type's metadata, as recovered from the descriptor.
-func (v *Value) Type() swiftruntime.Type { return v.typ }
+func (v *Value) Type() swiftruntime.Type {
+	if v == nil {
+		return swiftruntime.Type{}
+	}
+	return v.typ
+}
 
 // Pointer is the address of the value. It is what a parameter of generic or
 // opaque type travels as, and it is valid until the value is destroyed.
@@ -272,8 +306,11 @@ func (v *Value) SetInitialized() {
 // generic parameter: the underlying type's metadata and its witness table for
 // p, in the order [Arguments] fixes.
 func (v *Value) Arguments(p swiftruntime.Protocol) (*Arguments, error) {
-	if v == nil || v.mv == nil {
+	if v == nil || v.mv == nil || v.mv.Pointer() == nil {
 		return nil, errors.New("swiftopaque: destroyed or zero value")
+	}
+	if !p.Valid() {
+		return nil, errors.New("swiftopaque: invalid protocol")
 	}
 	table, ok := v.typ.Conformance(p)
 	if !ok {
