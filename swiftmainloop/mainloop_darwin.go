@@ -232,7 +232,7 @@ func (l *Loop) Stop() {
 	if l.exited.Load() {
 		return
 	}
-	// Token 0 wakes CFRunLoopRunInMode without inserting into l.work.
+	// Token 0 wakes CFRunLoopRunInMode without inserting into dispatchWork.m.
 	l.wakes.Add(1)
 	dispatchAsyncF(mainQueue, 0, l.cb)
 }
