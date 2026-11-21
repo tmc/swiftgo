@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
@@ -96,6 +97,44 @@ func (b *Builder) Build(count int, fill func(elements unsafe.Pointer)) (Value, e
 		fill(elements)
 	}
 	return b.Wrap(word), nil
+}
+
+// BuildObjCObjects copies borrowed Objective-C object handles into an owned
+// Swift Array. The Builder must be for a single-word Objective-C protocol
+// existential. Each handle must be live for the call and conform to that
+// protocol. A nil slice builds an empty Array. A zero handle is an error.
+// Release the returned Array with [Value.Release].
+func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
+	if b == nil || b.alloc == nil {
+		return Value{}, errors.New("swiftarray: uninitialized Builder")
+	}
+	const wordSize = unsafe.Sizeof(uintptr(0))
+	layout := b.elem.Layout()
+	vwt, ok := b.elem.VWT()
+	if !ok || b.elem.Kind() != swiftruntime.KindExistential ||
+		layout.Size != wordSize || layout.Stride != wordSize || layout.Trivial ||
+		vwt.InitializeWithCopy == 0 || vwt.Destroy == 0 {
+		return Value{}, errors.New("swiftarray: expected a single-word object existential")
+	}
+	for i, handle := range handles {
+		if handle == 0 {
+			return Value{}, fmt.Errorf("swiftarray: nil object at index %d", i)
+		}
+	}
+	return b.Build(len(handles), func(elements unsafe.Pointer) {
+		// Copy through the element witness so the Array acquires one
+		// reference per slot, including repeated handles.
+		var source uintptr
+		var pin runtime.Pinner
+		pin.Pin(&source)
+		defer pin.Unpin()
+		for i, handle := range handles {
+			source = handle
+			dst := ElementPointer(elements, i, wordSize)
+			args := [7]uintptr{uintptr(dst), uintptr(unsafe.Pointer(&source)), b.elem.Pointer()}
+			swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3)
+		}
+	})
 }
 
 // Wrap adopts an Array word, taking over one reference: the word Swift returned

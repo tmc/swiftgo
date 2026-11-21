@@ -4114,3 +4114,47 @@ public func g4xLesser<T>(_ a: T, _ b: T) -> T where T: G4xSelectable {
 public func g4xFirst<T>(_ a: T, _ b: T) -> T where T: G4xSelectable {
     a
 }
+
+// Use an imported Objective-C protocol with a Swift-owned deinit counter.
+private final class ArrayLock: NSObject, NSLocking {
+    nonisolated(unsafe) static var live = 0
+
+    override init() {
+        super.init()
+        Self.live += 1
+    }
+
+    deinit { Self.live -= 1 }
+
+    func lock() {}
+    func unlock() {}
+}
+
+@_cdecl("swiftarray_lock_new")
+public func swiftarrayLockNew() -> UnsafeMutableRawPointer {
+    Unmanaged.passRetained(ArrayLock()).toOpaque()
+}
+
+@_cdecl("swiftarray_lock_release")
+public func swiftarrayLockRelease(_ p: UnsafeMutableRawPointer) {
+    Unmanaged<ArrayLock>.fromOpaque(p).release()
+}
+
+@_cdecl("swiftarray_lock_live")
+public func swiftarrayLockLive() -> Int {
+    ArrayLock.live
+}
+
+public func swiftarrayLockCheck(_ locks: [any NSLocking], _ first: UInt, _ second: UInt) -> Bool {
+    if first == 0 { return locks.isEmpty }
+    guard locks.count == 3 else { return false }
+    let expected = [first, second, first]
+    for (lock, identity) in zip(locks, expected) {
+        if UInt(bitPattern: Unmanaged.passUnretained(lock as AnyObject).toOpaque()) != identity {
+            return false
+        }
+        lock.lock()
+        lock.unlock()
+    }
+    return true
+}
