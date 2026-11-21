@@ -290,7 +290,7 @@ func (p Plan) Validate() error {
 	}
 	switch p.Result.Kind {
 	case ResultNone:
-		if p.Result.Reg != 0 || p.Result.Count > 1 {
+		if p.Result.Reg != 0 || p.Result.Count < 0 || p.Result.Count > 1 {
 			return fmt.Errorf("plan %s: ResultNone with a register or multi-word result", p.Symbol)
 		}
 	case ResultInt, ResultFloat, ResultVector:
@@ -307,7 +307,7 @@ func (p Plan) Validate() error {
 		if count == 0 {
 			count = 1
 		}
-		if count > 4 {
+		if count < 1 || count > 4 {
 			return fmt.Errorf("plan %s: result count %d out of range [1, 4]", p.Symbol, p.Result.Count)
 		}
 		if p.Result.Kind == ResultVector && count != 1 {
@@ -507,13 +507,13 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 		return fmt.Errorf("plan %s %s %d: a vector occupies one register, not %d", symbol, label, i, a.Count)
 	}
 	if a.Reg >= 0 {
-		if a.Reg+count > numIntRegisters {
-			return fmt.Errorf("plan %s %s %d: registers %d..%d out of range [0, 8)",
-				symbol, label, i, a.Reg, a.Reg+count-1)
+		if a.Reg > numIntRegisters-count {
+			return fmt.Errorf("plan %s %s %d: %d registers starting at %d out of range [0, 8)",
+				symbol, label, i, count, a.Reg)
 		}
-		if a.Kind == KindFloat && a.Reg+count > numFloatRegisters {
-			return fmt.Errorf("plan %s %s %d: float registers %d..%d out of range [0, 8)",
-				symbol, label, i, a.Reg, a.Reg+count-1)
+		if a.Kind == KindFloat && a.Reg > numFloatRegisters-count {
+			return fmt.Errorf("plan %s %s %d: %d float registers starting at %d out of range [0, 8)",
+				symbol, label, i, count, a.Reg)
 		}
 		if a.StackByte != 0 {
 			return fmt.Errorf("plan %s %s %d: a register placement carries no stack byte offset", symbol, label, i)

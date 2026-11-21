@@ -4,10 +4,12 @@ package swiftgo_test
 
 import (
 	"fmt"
+	"hash/fnv"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/tmc/swiftgo"
 	"github.com/tmc/swiftgo/swiftcall"
@@ -15,7 +17,7 @@ import (
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
-func amd64Command(t *testing.T, name string, args ...string) string {
+func amd64Command(t testing.TB, name string, args ...string) string {
 	t.Helper()
 	out, err := exec.Command(name, args...).CombinedOutput()
 	if err != nil {
@@ -24,23 +26,31 @@ func amd64Command(t *testing.T, name string, args ...string) string {
 	return string(out)
 }
 
-func amd64BuildOracle(t *testing.T, module, source, reference string) (string, string) {
+func amd64BuildFixture(t testing.TB) string {
 	t.Helper()
+	const module = "ScalarFixture"
 	dir := t.TempDir()
 	dylib := filepath.Join(dir, "lib"+module+".dylib")
-	client := filepath.Join(dir, "reference")
 	amd64Command(t, "xcrun", "swiftc", "-target", "x86_64-apple-macosx14.0",
 		"-O", "-emit-library", "-emit-module", "-module-name", module,
 		"-emit-module-path", filepath.Join(dir, module+".swiftmodule"),
 		"-Xlinker", "-install_name", "-Xlinker", "@rpath/lib"+module+".dylib",
-		"-o", dylib, source)
+		"-o", dylib, "testdata/amd64/ScalarFixture.swift")
+	return dylib
+}
+
+func amd64BuildOracle(t *testing.T) (string, string) {
+	t.Helper()
+	dylib := amd64BuildFixture(t)
+	dir := filepath.Dir(dylib)
+	client := filepath.Join(dir, "reference")
 	amd64Command(t, "xcrun", "swiftc", "-target", "x86_64-apple-macosx14.0",
-		"-O", "-I", dir, "-L", dir, "-l"+module, "-Xlinker", "-rpath", "-Xlinker", dir,
-		"-o", client, reference)
+		"-O", "-I", dir, "-L", dir, "-lScalarFixture", "-Xlinker", "-rpath", "-Xlinker", dir,
+		"-o", client, "testdata/amd64/Reference.swift")
 	return dylib, amd64Command(t, client)
 }
 
-func amd64Bind(t *testing.T, lib *swiftgo.Library, symbol string, words int, returnsWord bool) *swiftgo.BoundPlan {
+func amd64Bind(t testing.TB, lib *swiftgo.Library, symbol string, words int, returnsWord bool) *swiftgo.BoundPlan {
 	t.Helper()
 	plan := swiftcall.Plan{Symbol: symbol}
 	if words > 0 {
@@ -77,7 +87,7 @@ func amd64RunString(t *testing.T, bound *swiftgo.BoundPlan, text string) uintptr
 }
 
 func TestAMD64SwiftScalarOracle(t *testing.T) {
-	path, want := amd64BuildOracle(t, "ScalarFixture", "testdata/amd64/ScalarFixture.swift", "testdata/amd64/Reference.swift")
+	path, want := amd64BuildOracle(t)
 	lib, err := swiftgo.Open(path)
 	if err != nil {
 		t.Fatal(err)
@@ -143,4 +153,41 @@ func TestAMD64SwiftStringReleaseBalance(t *testing.T) {
 			t.Fatalf("storage retain count %d -> %d, want 2 -> 1", before, after)
 		}
 	}
+}
+
+func FuzzAMD64ScalarCalls(f *testing.F) {
+	for _, seed := range []string{"", "123456789012345", "1234567890123456", "café 🍎", "a\x00b", "\xff", strings.Repeat("🍎", 300)} {
+		f.Add(seed, uint64(len(seed))<<56)
+	}
+	lib, err := swiftgo.Open(amd64BuildFixture(f))
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Cleanup(func() { lib.Close() })
+	hash := amd64Bind(f, lib, "$s13ScalarFixture0A0O4hashys6UInt64VSSFZ", 2, true)
+	store := amd64Bind(f, lib, "$s13ScalarFixture0A0O5storeyys6UInt64VFZ", 1, false)
+	load := amd64Bind(f, lib, "$s13ScalarFixture0A0O4loads6UInt64VyFZ", 0, true)
+	f.Fuzz(func(t *testing.T, text string, word uint64) {
+		result, err := store.Execute(0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(word))})
+		if err != nil || result != (swiftcall.Result{}) {
+			t.Fatalf("Swift void call = (%+v, %v)", result, err)
+		}
+		result, err = load.Execute(0, 0, nil)
+		if err != nil || uint64(result.R1) != word {
+			t.Fatalf("Swift readback = (%#x, %v), want %#x", result.R1, err, word)
+		}
+		if !utf8.ValidString(text) {
+			if s, err := swiftstring.FromUTF8(text); err == nil {
+				s.Release()
+				t.Fatal("accepted invalid UTF-8")
+			}
+			return
+		}
+		got := amd64RunString(t, hash, text)
+		want := fnv.New64a()
+		want.Write([]byte(text))
+		if uint64(got) != want.Sum64() {
+			t.Fatalf("Swift hash = %#x, want %#x", got, want.Sum64())
+		}
+	})
 }
