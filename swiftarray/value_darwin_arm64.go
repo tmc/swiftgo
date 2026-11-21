@@ -70,8 +70,13 @@ func NewBuilder(elementMangled string) (*Builder, error) {
 }
 
 // Stride is the byte distance between consecutive elements, read from the
-// element type's value witness table.
-func (b *Builder) Stride() uintptr { return b.stride }
+// element type's value witness table. It returns 0 for a nil Builder.
+func (b *Builder) Stride() uintptr {
+	if b == nil {
+		return 0
+	}
+	return b.stride
+}
 
 // Build allocates an Array of count elements and calls fill with a pointer to
 // the first one, which fill must initialize all count of: the storage comes
@@ -81,19 +86,23 @@ func (b *Builder) Stride() uintptr { return b.stride }
 //
 // A count of zero returns the standard library's shared empty-array singleton.
 // fill is not called for it, because the pointer that comes back with the
-// singleton addresses storage with no element in it.
+// singleton addresses storage with no element in it. A non-zero count requires
+// a non-nil fill callback.
 func (b *Builder) Build(count int, fill func(elements unsafe.Pointer)) (Value, error) {
-	if b == nil {
+	if b == nil || b.alloc == nil {
 		return Value{}, errors.New("swiftarray: nil Builder")
 	}
 	if count < 0 {
 		return Value{}, errors.New("swiftarray: negative count")
 	}
+	if count > 0 && fill == nil {
+		return Value{}, errors.New("swiftarray: nil fill function for non-empty Array")
+	}
 	word, elements, err := b.alloc.Allocate(b.elem, count)
 	if err != nil {
 		return Value{}, err
 	}
-	if count > 0 && fill != nil {
+	if count > 0 {
 		fill(elements)
 	}
 	return b.Wrap(word), nil
@@ -105,7 +114,7 @@ func (b *Builder) Build(count int, fill func(elements unsafe.Pointer)) (Value, e
 // protocol. A nil slice builds an empty Array. A zero handle is an error.
 // Release the returned Array with [Value.Release].
 func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
-	if b == nil || b.alloc == nil {
+	if b == nil || b.alloc == nil || !b.elem.Valid() || !b.array.Valid() {
 		return Value{}, errors.New("swiftarray: uninitialized Builder")
 	}
 	if !isWordObjectExistential(b.elem) {
@@ -125,7 +134,7 @@ func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
 // call and conform to that protocol. A zero handle represents Optional.none.
 // A nil slice builds an empty Array. Release the result with [Value.Release].
 func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (Value, error) {
-	if b == nil || b.alloc == nil {
+	if b == nil || b.alloc == nil || !b.elem.Valid() || !b.array.Valid() {
 		return Value{}, errors.New("swiftarray: uninitialized Builder")
 	}
 	payload := b.elem.OptionalPayload()
@@ -144,10 +153,20 @@ func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (Value, error) {
 	if err := payload.StoreSinglePayloadTag(unsafe.Pointer(&none), 1, 1); err != nil {
 		return Value{}, fmt.Errorf("swiftarray: encode nil object: %w", err)
 	}
+	if none != 0 {
+		for i, handle := range handles {
+			if handle == none {
+				return Value{}, fmt.Errorf("swiftarray: object handle at index %d collides with Optional.none tag", i)
+			}
+		}
+	}
 	return b.buildObjectWords(handles, none)
 }
 
 func isWordObjectExistential(typ swiftruntime.Type) bool {
+	if !typ.Valid() {
+		return false
+	}
 	const wordSize = unsafe.Sizeof(uintptr(0))
 	layout := typ.Layout()
 	return typ.Kind() == swiftruntime.KindExistential &&
@@ -159,24 +178,41 @@ func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, erro
 	if !ok || vwt.InitializeWithCopy == 0 || vwt.Destroy == 0 {
 		return Value{}, errors.New("swiftarray: missing object value witnesses")
 	}
+	if len(handles) == 0 {
+		return b.Build(0, nil)
+	}
 	const wordSize = unsafe.Sizeof(uintptr(0))
-	return b.Build(len(handles), func(elements unsafe.Pointer) {
-		// Copy through the element witness so the Array acquires one
-		// reference per slot, including repeated handles.
-		var source uintptr
-		var pin runtime.Pinner
-		pin.Pin(&source)
-		defer pin.Unpin()
-		for i, handle := range handles {
-			source = handle
-			if handle == 0 {
-				source = none
-			}
-			dst := ElementPointer(elements, i, wordSize)
-			args := [7]uintptr{uintptr(dst), uintptr(unsafe.Pointer(&source)), b.elem.Pointer()}
-			swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3)
+	word, elements, err := b.alloc.Allocate(b.elem, len(handles))
+	if err != nil {
+		return Value{}, err
+	}
+	// Copy through the element witness so the Array acquires one
+	// reference per slot, including repeated handles.
+	var source uintptr
+	var pin runtime.Pinner
+	pin.Pin(&source)
+	defer pin.Unpin()
+	for i, handle := range handles {
+		source = handle
+		if handle == 0 {
+			source = none
 		}
-	})
+		dst := ElementPointer(elements, i, wordSize)
+		args := [7]uintptr{uintptr(dst), uintptr(unsafe.Pointer(&source)), b.elem.Pointer()}
+		if _, _, _, _, callErr := swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3); callErr != nil {
+			hdr := (*Header)(unsafe.Add(nil, word))
+			hdr.Count = i
+			destroyWord := word
+			var dpin runtime.Pinner
+			dpin.Pin(&destroyWord)
+			_ = b.array.Destroy(unsafe.Pointer(&destroyWord))
+			runtime.KeepAlive(destroyWord)
+			dpin.Unpin()
+			return Value{}, fmt.Errorf("swiftarray: copy object at index %d: %w", i, callErr)
+		}
+	}
+	runtime.KeepAlive(source)
+	return b.Wrap(word), nil
 }
 
 // Wrap adopts an Array word, taking over one reference: the word Swift returned
@@ -184,8 +220,11 @@ func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, erro
 //
 // The word must be an Array of this Builder's element type. Nothing here can
 // check that, and the release Wrap arranges runs the wrong witness over every
-// element if it is not.
+// element if it is not. Wrap returns a zero Value if b is nil.
 func (b *Builder) Wrap(word uintptr) Value {
+	if b == nil {
+		return Value{}
+	}
 	return Value{word: word, typ: b.array, stride: b.stride}
 }
 
@@ -233,7 +272,11 @@ func (v Value) Element(i int) (unsafe.Pointer, error) {
 		return nil, fmt.Errorf("swiftarray: element %d out of range [0, %d)", i, h.Count)
 	}
 	data := unsafe.Add(unsafe.Add(nil, v.word), unsafe.Sizeof(Header{}))
-	return ElementPointer(data, i, v.stride), nil
+	p := ElementPointer(data, i, v.stride)
+	if p == nil {
+		return nil, fmt.Errorf("swiftarray: element %d offset overflow", i)
+	}
+	return p, nil
 }
 
 // Len returns the element count of the Array, or 0 if v is nil, zero, or
@@ -351,7 +394,7 @@ func (v Value) Copy() (Value, error) {
 // something that will own it, and the reason it is not a plain assignment is
 // that v must stop naming the buffer: releasing both would be a double free.
 func (v *Value) Take() (Value, error) {
-	if v.word == 0 {
+	if v == nil || v.word == 0 {
 		return Value{}, errors.New("swiftarray: released or zero Array")
 	}
 	if !v.typ.Valid() {

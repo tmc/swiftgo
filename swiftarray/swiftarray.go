@@ -37,20 +37,36 @@ func (h Header) BridgedVerbatim() bool {
 
 // ElementPointer returns a pointer to the element at index i, given a pointer
 // to the first element. Elements begin one Header past the buffer pointer.
+//
+// It returns nil if dataPtr is nil, index is negative, or index*elementStride
+// overflows uintptr.
 func ElementPointer(dataPtr unsafe.Pointer, index int, elementStride uintptr) unsafe.Pointer {
-	return unsafe.Add(dataPtr, uintptr(index)*elementStride)
+	if dataPtr == nil || index < 0 {
+		return nil
+	}
+	if index == 0 || elementStride == 0 {
+		return dataPtr
+	}
+	idx := uintptr(index)
+	if idx > ^uintptr(0)/elementStride {
+		return nil
+	}
+	return unsafe.Add(dataPtr, idx*elementStride)
 }
 
 // ReadHeader reads the header of a Swift Array buffer. The buffer must be one
 // Swift allocated, kept alive by a reference the caller holds.
 //
-// The only thing ReadHeader can check is that the pointer is not nil. Whether
-// it addresses an Array buffer at all is the caller's contract: a wrong
-// pointer reads 32 bytes of whatever is there and reports them as a header,
-// or faults. Do not read this error as validation.
+// ReadHeader checks that the pointer is non-nil and properly aligned for
+// [Header]. Whether it addresses an Array buffer at all is the caller's
+// contract: a wrong pointer reads 32 bytes of whatever is there and reports
+// them as a header, or faults. Do not read this error as validation.
 func ReadHeader(arrayBufferPointer unsafe.Pointer) (Header, error) {
 	if arrayBufferPointer == nil {
 		return Header{}, errors.New("nil array buffer pointer")
+	}
+	if uintptr(arrayBufferPointer)%unsafe.Alignof(Header{}) != 0 {
+		return Header{}, errors.New("unaligned array buffer pointer")
 	}
 	h := *(*Header)(arrayBufferPointer)
 	return h, nil
