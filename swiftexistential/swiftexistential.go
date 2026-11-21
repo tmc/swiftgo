@@ -8,7 +8,6 @@ import (
 	"runtime"
 	"unsafe"
 
-	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -33,9 +32,6 @@ const (
 	// ContainerSize is the size of a single-protocol opaque container.
 	ContainerSize = witnessOffset + 8
 )
-
-// corePath is the Swift standard library, whose box projection Payload calls.
-const corePath = "/usr/lib/swift/libswiftCore.dylib"
 
 // A Builder resolves one existential type and allocates containers of it. The
 // zero value is not usable; call [NewBuilder].
@@ -77,11 +73,7 @@ func NewBuilder(rt *swiftruntime.Runtime, mangled string) (*Builder, error) {
 		return nil, fmt.Errorf("swiftexistential: %s has a %d-byte container; only the %d-byte single-protocol opaque container is measured",
 			mangled, size, ContainerSize)
 	}
-	handle, err := dl.Dlopen(corePath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
-	if err != nil {
-		return nil, fmt.Errorf("swiftexistential: open %s: %w", corePath, err)
-	}
-	projectBox, err := dl.Dlsym(handle, "swift_projectBox")
+	projectBox, err := rt.Symbol("swift_projectBox")
 	if err != nil {
 		return nil, fmt.Errorf("swiftexistential: resolve swift_projectBox: %w", err)
 	}
@@ -91,7 +83,12 @@ func NewBuilder(rt *swiftruntime.Runtime, mangled string) (*Builder, error) {
 // Type is the existential type's own metadata. Its value witnesses are what
 // copy, take and destroy a container, and they are correct for a boxed payload
 // and an inline one alike.
-func (b *Builder) Type() swiftruntime.Type { return b.typ }
+func (b *Builder) Type() swiftruntime.Type {
+	if b == nil {
+		return swiftruntime.Type{}
+	}
+	return b.typ
+}
 
 // New allocates uninitialized storage for one container.
 //
@@ -140,7 +137,7 @@ func (v *Value) SetInitialized() {
 
 // words reads the container as five words, after checking it holds a value.
 func (v *Value) words() (*[5]uintptr, error) {
-	if v == nil || v.mv == nil || v.mv.Pointer() == nil {
+	if v == nil || v.b == nil || v.b.rt == nil || v.mv == nil || v.mv.Pointer() == nil {
 		return nil, errors.New("swiftexistential: destroyed or zero container")
 	}
 	if !v.mv.Initialized() {
@@ -213,6 +210,9 @@ func (v *Value) Payload() (unsafe.Pointer, error) {
 	}
 	if v.b.projectBox == 0 {
 		return nil, errors.New("swiftexistential: swift_projectBox is not resolved")
+	}
+	if w[0] == 0 {
+		return nil, errors.New("swiftexistential: nil box pointer")
 	}
 	args := [7]uintptr{w[0]}
 	r1, _, _, _, err := swiftcall.Call(v.b.projectBox, 0, &args, 1)
