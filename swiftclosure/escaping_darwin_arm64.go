@@ -161,6 +161,9 @@ func EscapingRevoked() uint64 { return escapingRevoked.Load() }
 // Swift runtime may retain the closure and invoke it long after the call that
 // installed it has returned.
 func LendEscapingIntFunc(fn func() int) (*Escaping, error) {
+	if fn == nil {
+		return nil, fmt.Errorf("swiftclosure: nil Int callback")
+	}
 	return lendEscapingFunc(func(int) int { return fn() }, false)
 }
 
@@ -170,6 +173,9 @@ func LendEscapingIntFunc(fn func() int) (*Escaping, error) {
 // same, and what differs is the trampoline, because the closure's own
 // argument arrives in x0 and has to move out of the way of the context.
 func LendEscapingIntArgFunc(fn func(int) int) (*Escaping, error) {
+	if fn == nil {
+		return nil, fmt.Errorf("swiftclosure: nil Int callback")
+	}
 	return lendEscapingFunc(fn, true)
 }
 
@@ -224,6 +230,9 @@ func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) e
 	}
 	s := escapings.slots[idx]
 	s.gen++
+	if s.gen == 0 {
+		s.gen = 1
+	}
 	e := &Escaping{
 		token:   uintptr(idx)<<32 | uintptr(s.gen),
 		box:     box,
@@ -308,6 +317,9 @@ func (e *Escaping) RetainContext() uintptr {
 // Close is idempotent, and releases at most once however many times it is
 // called.
 func (e *Escaping) Close() {
+	if e == nil || e.box == 0 {
+		return
+	}
 	e.mu.Lock()
 	if e.closed {
 		e.mu.Unlock()
@@ -318,12 +330,14 @@ func (e *Escaping) Close() {
 
 	idx := uint32(e.token >> 32)
 	escapings.Lock()
-	s := escapings.slots[idx]
-	if s.current == e {
-		s.fn = nil
-		s.frameFn = nil
-		s.current = nil
-		escapings.free = append(escapings.free, idx)
+	if int(idx) < len(escapings.slots) {
+		s := escapings.slots[idx]
+		if s.current == e {
+			s.fn = nil
+			s.frameFn = nil
+			s.current = nil
+			escapings.free = append(escapings.free, idx)
+		}
 	}
 	escapings.Unlock()
 
@@ -450,13 +464,11 @@ func runEscaping(e *Escaping, fn func(int) int, arg int) (result int) {
 	return fn(arg)
 }
 
-// escapingTrampoline is the invocation function Swift calls for every
-// escaping () -> Int closure. See the assembly.
-func escapingTrampoline()
+// escapingTrampolinePC returns the raw ABI0 address of escapingTrampoline.
+func escapingTrampolinePC() uintptr
 
-// escapingArgTrampoline is the invocation function Swift calls for every
-// escaping (Int) -> Int closure. See the assembly.
-func escapingArgTrampoline()
+// escapingArgTrampolinePC returns the raw ABI0 address of escapingArgTrampoline.
+func escapingArgTrampolinePC() uintptr
 
 var (
 	escapingOnce                sync.Once
@@ -527,14 +539,11 @@ func initEscaping() error {
 			*s.dst = p
 		}
 		escapingCallback = purego.NewCallback(invokeEscaping)
-		fn := escapingTrampoline
-		escapingTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fn))
+		escapingTrampolineAddr = escapingTrampolinePC()
 		escapingArgCallback = purego.NewCallback(invokeEscapingArg)
-		argFn := escapingArgTrampoline
-		escapingArgTrampolineAddr = **(**uintptr)(unsafe.Pointer(&argFn))
+		escapingArgTrampolineAddr = escapingArgTrampolinePC()
 		escapingValueCallback = purego.NewCallback(invokeEscapingValue)
-		valFn := escapingValueTrampoline
-		escapingValueTrampolineAddr = **(**uintptr)(unsafe.Pointer(&valFn))
+		escapingValueTrampolineAddr = escapingValueTrampolinePC()
 
 		// One real Box<Int>, allocated and released, is where both the
 		// payload offset and the metadata come from. Neither is assumed.

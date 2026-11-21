@@ -67,3 +67,9 @@ TEXT ·valueTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   8(RSP), R27
 	MOVD.P 192(RSP), R30
 	RET
+
+// func valueTrampolinePC() uintptr
+TEXT ·valueTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·valueTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET

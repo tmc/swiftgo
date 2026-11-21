@@ -5,7 +5,6 @@ package swiftclosure
 import (
 	"sync"
 	"sync/atomic"
-	"unsafe"
 
 	"github.com/ebitengine/purego"
 )
@@ -85,9 +84,8 @@ func (c *IntFunc) Return() {
 	delete(intFuncLoans.m, c.token)
 }
 
-// intFuncTrampoline is the invocation function Swift calls. It moves the
-// context out of x20 and into the first argument register; see the assembly.
-func intFuncTrampoline()
+// intFuncTrampolinePC returns the raw ABI0 address of intFuncTrampoline.
+func intFuncTrampolinePC() uintptr
 
 var (
 	intFuncOnce           sync.Once
@@ -98,8 +96,7 @@ var (
 func initTrampoline() {
 	intFuncOnce.Do(func() {
 		intFuncCallback = purego.NewCallback(invokeIntFunc)
-		fn := intFuncTrampoline
-		intFuncTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fn))
+		intFuncTrampolineAddr = intFuncTrampolinePC()
 	})
 }
 

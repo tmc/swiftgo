@@ -547,6 +547,5 @@ func wrapEscapingPanic(v any) error {
 	return fmt.Errorf("panic in an escaping closure: %v", v)
 }
 
-// escapingValueTrampoline is the invocation function Swift calls for every
-// escaping value-shaped or indirect-result closure. See the assembly.
-func escapingValueTrampoline()
+// escapingValueTrampolinePC returns the raw ABI0 address of escapingValueTrampoline.
+func escapingValueTrampolinePC() uintptr

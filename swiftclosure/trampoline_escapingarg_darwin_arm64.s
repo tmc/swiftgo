@@ -25,3 +25,9 @@ TEXT ·escapingArgTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30
 	RET
+
+// func escapingArgTrampolinePC() uintptr
+TEXT ·escapingArgTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·escapingArgTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET

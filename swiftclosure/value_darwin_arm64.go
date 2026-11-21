@@ -98,12 +98,16 @@ func lend(body *loanBody) *Loan {
 	return l
 }
 
-// valueEntry answers the entry a context word names, or nil for a token that
-// was never issued.
-func valueEntry(token uintptr) *loanEntry {
+// lookupValue snapshots the registry entry for token under valueLoans.Mutex so
+// invokeValue never races with Loan.Return clearing e.body.
+func lookupValue(token uintptr) (body *loanBody, zero, consume func(*Frame), throws, found bool) {
 	valueLoans.Lock()
 	defer valueLoans.Unlock()
-	return valueLoans.m[token]
+	e := valueLoans.m[token]
+	if e == nil {
+		return nil, nil, nil, false, false
+	}
+	return e.body, e.zero, e.consume, e.throws, true
 }
 
 // Function is the first word of the thick closure value: the invocation
@@ -230,8 +234,8 @@ func runLoanHook(loan *Loan, hook func(*Frame), f *Frame) {
 // built, which addresses Swift's stack and is never a Go pointer.
 func invokeValue(block uintptr) uintptr {
 	f := (*Frame)(unsafe.Add(nil, block))
-	e := valueEntry(f.Ctx)
-	if e == nil {
+	body, zero, consume, throws, found := lookupValue(f.Ctx)
+	if !found {
 		// A token that was never issued. There is no shape to ask for
 		// a zero value, so answer zero words and, for an indirect
 		// result, nothing: the caller is already outside the contract
@@ -241,30 +245,29 @@ func invokeValue(block uintptr) uintptr {
 		f.F = [8]uint64{}
 		return 0
 	}
-	if e.body == nil {
+	if body == nil {
 		// A returned loan. The func does not run, but the shape's zero
 		// value (or thrown ErrRevoked for throwing loans) is still owed.
 		revoked.Add(1)
 		inArgs := *f
-		if e.consume != nil {
-			runLoanHook(nil, e.consume, &inArgs)
+		if consume != nil {
+			runLoanHook(nil, consume, &inArgs)
 		}
 		f.X = [8]uintptr{}
 		f.F = [8]uint64{}
-		if e.throws {
+		if throws {
 			f.Err = newSwiftError(ErrRevoked)
-		} else if e.zero != nil {
-			e.zero(f)
+		} else if zero != nil {
+			zero(f)
 		}
 		return 0
 	}
-	e.body.run(f)
+	body.run(f)
 	return 0
 }
 
-// valueTrampoline is the invocation function Swift calls for every
-// value-shaped loan. See the assembly.
-func valueTrampoline()
+// valueTrampolinePC returns the raw ABI0 address of valueTrampoline.
+func valueTrampolinePC() uintptr
 
 var (
 	valueOnce           sync.Once
@@ -275,8 +278,7 @@ var (
 func initValueTrampoline() {
 	valueOnce.Do(func() {
 		valueCallback = purego.NewCallback(invokeValue)
-		fn := valueTrampoline
-		valueTrampolineAddr = **(**uintptr)(unsafe.Pointer(&fn))
+		valueTrampolineAddr = valueTrampolinePC()
 	})
 }
 

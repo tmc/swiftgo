@@ -41,8 +41,8 @@ var (
 	asyncClosureAFP [2]uint32
 )
 
-func asyncClosureTrampoline()
-func asyncClosureResumeTrampoline()
+func asyncClosureTrampolinePC() uintptr
+func asyncClosureResumeTrampolinePC() uintptr
 
 func initAsyncClosure() error {
 	if err := initEscaping(); err != nil {
@@ -74,10 +74,8 @@ func initAsyncClosure() error {
 		}
 
 		asyncClosureCallback = purego.NewCallback(invokeEscapingAsync)
-		entryFn := asyncClosureTrampoline
-		asyncClosureTrampolineAddr = **(**uintptr)(unsafe.Pointer(&entryFn))
-		resumeFn := asyncClosureResumeTrampoline
-		asyncClosureResumeAddr = **(**uintptr)(unsafe.Pointer(&resumeFn))
+		asyncClosureTrampolineAddr = asyncClosureTrampolinePC()
+		asyncClosureResumeAddr = asyncClosureResumeTrampolinePC()
 
 		afp := uintptr(unsafe.Pointer(&asyncClosureAFP[0]))
 		delta := int64(asyncClosureTrampolineAddr) - int64(afp)

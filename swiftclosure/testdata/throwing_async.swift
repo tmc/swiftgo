@@ -1,3 +1,4 @@
+import Dispatch
 import Foundation
 #if canImport(Darwin)
 import Darwin
@@ -345,4 +346,29 @@ public func loopAsyncThrowInt(_ n: Int, _ f: @escaping @Sendable (Int) async thr
         }
     }
     return acc
+}
+
+// Synchronous driver for async throwing closures using Swift's native Task +
+// DispatchSemaphore, allowing fuzz tests to exercise swiftclosure's async
+// trampoline directly without routing through swiftasync's entry trampoline.
+public func callAsyncThrowIntSync(_ f: @escaping @Sendable () async throws -> Int) -> String {
+    final class Box: @unchecked Sendable {
+        var work: (@Sendable () async throws -> Int)?
+        var result: String = ""
+        init(_ f: @escaping @Sendable () async throws -> Int) { self.work = f }
+    }
+    let box = Box(f)
+    let sem = DispatchSemaphore(value: 0)
+    Task {
+        do {
+            let v = try await box.work!()
+            box.result = "ok:\(v)"
+        } catch {
+            box.result = "err:\(error.localizedDescription)"
+        }
+        box.work = nil
+        sem.signal()
+    }
+    sem.wait()
+    return box.result
 }

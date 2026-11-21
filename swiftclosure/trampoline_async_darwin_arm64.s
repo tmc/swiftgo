@@ -114,3 +114,15 @@ TEXT ·asyncClosureResumeTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD  224(R22), R20
 	MOVD  8(R22), R9
 	B     (R9)
+
+// func asyncClosureTrampolinePC() uintptr
+TEXT ·asyncClosureTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·asyncClosureTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET
+
+// func asyncClosureResumeTrampolinePC() uintptr
+TEXT ·asyncClosureResumeTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·asyncClosureResumeTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET

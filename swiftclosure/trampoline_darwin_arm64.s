@@ -22,3 +22,11 @@ TEXT ·intFuncTrampoline(SB), NOSPLIT|NOFRAME, $0
 	MOVD   16(RSP), R27
 	MOVD.P 32(RSP), R30
 	RET
+
+// func intFuncTrampolinePC() uintptr
+// Returns the raw ABI0 assembly entry point, bypassing any Go compiler
+// ABIInternal wrapper (which under -cover or -fuzz clobbers R0/R1/R27).
+TEXT ·intFuncTrampolinePC(SB), NOSPLIT, $0-8
+	MOVD $·intFuncTrampoline(SB), R0
+	MOVD R0, ret+0(FP)
+	RET
