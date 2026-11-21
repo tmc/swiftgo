@@ -1,12 +1,7 @@
 package swiftcall
 
-// This file holds the darwin/arm64 calling convention's measured vocabulary:
-// register-file capacities and argument kinds. The declarations are
-// unconstrained so the platform-neutral plan layer in plan.go compiles on any
-// target, but they describe the darwin/arm64 ABI and only that ABI. The
-// package still refuses to build anywhere else — see
-// swiftcall_unsupported.go — because no carrier is measured for another
-// target. Execution machinery lives in swiftcall_darwin_arm64.go.
+// The shared plan vocabulary describes the arm64 carrier. The narrower
+// amd64 executor checks that a plan also fits its register-only word ABI.
 
 import "fmt"
 

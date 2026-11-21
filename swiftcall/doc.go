@@ -1,7 +1,9 @@
 // Package swiftcall provides a low-level calling convention translation
-// between Go and Swift on darwin/arm64.
+// between Go and Swift on darwin/arm64. On darwin/amd64, [Plan.Execute]
+// supports synchronous, nonthrowing calls with up to two integer argument
+// words, no receiver, and a single word or void result.
 //
-// The package uses an assembly trampoline (swiftcall_darwin_arm64.s)
+// On arm64 the package uses an assembly trampoline (swiftcall_darwin_arm64.s)
 // executing on the g0 stack via runtime.cgocall to safely transition
 // between Go and Swift.
 //

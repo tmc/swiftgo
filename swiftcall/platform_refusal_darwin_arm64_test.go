@@ -22,7 +22,7 @@ import (
 func TestNamedPlatformRefusal(t *testing.T) {
 	root := moduleRoot(t)
 	for _, tt := range []struct{ goos, goarch string }{
-		{"darwin", "amd64"},
+		{"linux", "amd64"},
 		{"linux", "arm64"},
 	} {
 		t.Run(tt.goos+"/"+tt.goarch, func(t *testing.T) {

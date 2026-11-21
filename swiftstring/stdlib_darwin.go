@@ -1,4 +1,4 @@
-//go:build darwin && arm64
+//go:build darwin && (arm64 || amd64)
 
 package swiftstring
 
@@ -20,15 +20,14 @@ import (
 //
 // String._tryFromUTF8(_:) builds a native String from an
 // UnsafeBufferPointer<UInt8>, returning nil for input that is not well-formed.
-// It takes the pointer in x0 and the count in x1, needs no metadata in x20,
-// and returns Optional<String> in x0 and x1. Optional<String> is sixteen
-// bytes, the same as String: it spends an extra inhabitant rather than a tag
-// byte, and nil is sixteen zero bytes. Measured by disassembling a Swift
-// caller of the same function on this machine.
+// It takes the pointer and count in the first two integer argument registers
+// and returns Optional<String> in two integer result registers. Optional<String>
+// is sixteen bytes, the same as String. It uses an extra inhabitant for nil,
+// encoded as sixteen zero bytes.
 //
 // String.utf8CString is a computed property whose getter takes the String in
-// x0 and x1 -- self travels in the argument registers here, not in x20 -- and
-// returns a ContiguousArray<Int8> in x0 at +1, which the caller releases with
+// two integer argument registers and returns an owned ContiguousArray<Int8>
+// in the first integer result register, which the caller releases with
 // swift_release. The array holds the UTF-8 bytes followed by a NUL, and the
 // stdlib produces it for a bridged String as readily as for a native one,
 // which is why extraction goes through it rather than through the storage
@@ -37,9 +36,7 @@ import (
 // Neither symbol is stable ABI. _tryFromUTF8 is declared `public //
 // SPI(Foundation)`, exported for Foundation's use and promised to nobody
 // else; utf8CString is ordinary public API, but its symbol is the one the
-// stdlib happens to emit for the getter. Both resolve through dlsym on macOS
-// arm64 today. That is a measurement of one OS build, not a guarantee, so a
-// failure to resolve is reported rather than assumed away.
+// stdlib emits for the getter. The loader reports a missing symbol.
 const (
 	tryFromUTF8Sym = "$sSS12_tryFromUTF8ySSSgSRys5UInt8VGFZ"
 	utf8CStringSym = "$sSS11utf8CStrings15ContiguousArrayVys4Int8VGvg"

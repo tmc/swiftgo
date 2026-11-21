@@ -1,8 +1,10 @@
 # swiftgo
 
 `swiftgo` is a pure `CGO_ENABLED=0` Go<->Swift ABI interop runtime library for
-macOS arm64 (the Swift counterpart to `../apple/objc`). Bindings generation,
-`.swiftinterface` parsing, and symbol mangling live in `../swiftgen`
+macOS arm64 (the Swift counterpart to `../apple/objc`). macOS amd64 supports
+synchronous register-only word calls and UTF-8 String construction and release.
+Bindings generation, `.swiftinterface` parsing, and symbol mangling live in
+`../swiftgen`
 (`github.com/tmc/swiftgen`). The pre-split repository history is preserved on
 the `archive/pre-split` branch.
 
@@ -41,8 +43,8 @@ env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
 - **Race cleanliness**: `go test -race -count=1 -timeout 90s ./...` must pass
   with zero data races.
 - **Cross-GOOS fail-closed invariant** (`GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build <pkg>`):
-  - Every package must NEVER fail off `darwin/arm64` with undefined identifiers
-    or missing-symbol errors in its own files.
+  - Every package must NEVER fail outside the Darwin carriers with undefined
+    identifiers or missing-symbol errors in its own files.
   - Packages that do not import `swiftcall` in non-darwin files (such as
     `swiftasync`, `swiftmainloop`, `swiftarray`, `swiftstring`, `swifthashed`,
     `swiftobjc`, `internal/dl`, `internal/corecoverage`, `internal/fixture`,
@@ -51,7 +53,7 @@ env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
   - `swiftcall` (and packages that import it unconditionally, such as
     `swiftgo`, `swiftruntime`, `swiftruntime/demangle`, `swiftkeypath`,
     `swiftdispatch`, `swiftopaque`, `swiftexistential`) must fail solely via
-    `swiftcall`'s named compile-time refusal (`"swiftcall requires darwin/arm64"`),
+    `swiftcall`'s named compile-time refusal (`"swiftcall requires darwin/arm64 or darwin/amd64"`),
     asserted by `swiftcall.TestNamedPlatformRefusal`.
 - **Runtime purity**:
   - Every runtime package must build with `CGO_ENABLED=0` and zero dependencies

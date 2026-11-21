@@ -1,14 +1,14 @@
-//go:build !(darwin && arm64)
+//go:build !(darwin && (arm64 || amd64))
 
 package swiftstring
 
 import "errors"
 
 // The large and bridged String paths call into the Swift standard library
-// through swiftcall, which exists only for darwin/arm64. Everywhere else the
+// through swiftcall, which exists only on Darwin. Everywhere else the
 // inline form is all this package can do, and it says so rather than guessing.
 
-var errUnsupported = errors.New("large or bridged string: swiftgo calls the Swift stdlib only on darwin/arm64")
+var errUnsupported = errors.New("large or bridged string: swiftgo calls the Swift stdlib only on darwin/arm64 or darwin/amd64")
 
 func largeFromUTF8(string) (String, error) { return String{}, errUnsupported }
 

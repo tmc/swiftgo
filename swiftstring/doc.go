@@ -4,8 +4,9 @@
 // this package builds and reads that form itself. A longer one, and a String
 // bridged from an NSString, is storage this package does not own the layout
 // of, so it asks the Swift standard library instead: [FromUTF8] calls
-// String._tryFromUTF8 and [String.GoString] calls String.utf8CString. Both are
-// measured on macOS arm64; on any other platform the two forms are refused.
+// String._tryFromUTF8 and [String.GoString] calls String.utf8CString. The large
+// native form is measured on macOS arm64 and amd64, and the bridged form
+// is measured on macOS arm64.
 //
 // The storage is reference counted, so ownership is explicit. A String from
 // [FromUTF8], or one Swift returned at +1, must be released exactly once with

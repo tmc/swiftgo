@@ -1,7 +1,8 @@
 # swiftgo
 
 `swiftgo` is a lean, `CGO_ENABLED=0` Go<->Swift interop runtime library for
-macOS arm64 — the Swift counterpart to `../apple/objc`.
+macOS arm64, with limited macOS amd64 support for synchronous word calls.
+It is the Swift counterpart to `../apple/objc`.
 
 Calls go from Go directly to exported Swift symbols through
 [`purego`](https://github.com/ebitengine/purego) and hand-written Go assembly.
@@ -57,16 +58,14 @@ see [docs/interop.html](docs/interop.html).
 
 ## Support Envelope & Deliberate Non-Goals
 
-- **Target platform & toolchain**: Go 1.27.0 (`go 1.27.0`, using generic struct
-  methods, Go 1.26+ self-referential constraints, `runtime.AddCleanup`, and
-  `errors.AsType`) on macOS arm64 (`darwin/arm64`) with `CGO_ENABLED=0`. Calling
-  conventions, register placement, stack spills, and value witness layouts are
-  measured on `darwin/arm64` only.
-- **Cross-GOOS fail-closed policy**: builds targeting platforms other than
-  `darwin/arm64` never guess ABI layouts and never fail with undefined-symbol
-  errors. Packages independent of `swiftcall` compile cleanly with fail-closed
-  `*_unsupported.go` stubs; packages that import `swiftcall` fail solely with
-  `swiftcall`'s named compile-time refusal (`"swiftcall requires darwin/arm64"`).
+- **Target platform and toolchain**. Go 1.27.0 with `CGO_ENABLED=0` on macOS
+  arm64. The macOS amd64 path supports synchronous, nonthrowing register-only
+  plans with up to two argument words and no receiver, including `String → UInt64` and
+  `UInt64 → Void`. It supports owned UTF-8 String construction and release
+  and has been tested under Rosetta.
+- **Unsupported platforms**. Outside macOS arm64 and amd64, packages that
+  import `swiftcall` fail with its named compile-time refusal. Independent
+  packages can provide fail-closed stubs.
 - **Deliberate non-goals**:
   - `@_alwaysEmitIntoClient` (AEIC) and compiler-inlined-only Swift APIs that
     emit no exported binary symbol. Because `swiftgo` requires zero Swift/C
@@ -78,7 +77,7 @@ see [docs/interop.html](docs/interop.html).
     conformances (including conditional conformances) and realizes `@objc`
     protocols and blocks via the Objective-C runtime (`swiftobjc`), rather than
     synthesizing new pure-Swift conformances at runtime.
-  - Unmeasured targets (non-`darwin/arm64` operating systems or architectures).
+  - Other operating systems and architectures.
 - **Downstream consumers**:
   - [`../swiftgen`](../swiftgen) (`github.com/tmc/swiftgen`): inspects Apple SDK
     `.swiftinterface` files, invokes a pinned `swiftc` to extract SIL and LLVM

@@ -1,5 +1,7 @@
 // Package swiftgo is a pure-Go Swift ABI interop runtime library for macOS
 // arm64 (the Swift counterpart to github.com/tmc/apple/objc).
+// macOS amd64 supports a limited synchronous register-only calling path
+// and UTF-8 String construction and release.
 //
 // Calls run from Go directly to exported Swift symbols with CGO_ENABLED=0
 // through purego and hand-written Go assembly. No compiled Swift shim, bridge
