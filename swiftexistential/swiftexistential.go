@@ -33,14 +33,29 @@ const (
 	ContainerSize = witnessOffset + 8
 )
 
+// Protocol descriptor header constants from include/swift/ABI/MetadataValues.h:
+//
+//	ContextDescriptorFlags bits 0..4   = ContextDescriptorKind (3 = Protocol)
+//	ContextDescriptorFlags bits 16..31 = ProtocolContextDescriptorFlags
+//	  bit 0 (overall bit 16): HasClassConstraint (0 = Class, 1 = Any)
+const (
+	contextDescriptorKindMask     = 0x1f
+	contextDescriptorKindProtocol = 3
+	protocolClassConstraintShift  = 16
+	protocolClassConstraintMask   = 1
+)
+
 // A Builder resolves one existential type and allocates containers of it. The
-// zero value is not usable; call [NewBuilder].
+// zero value is not usable; call [NewBuilder] or [NewBuilderForProtocol].
 //
 // A Builder holds no state that changes, so it is safe for concurrent use.
 type Builder struct {
 	rt         *swiftruntime.Runtime
 	typ        swiftruntime.Type
+	proto      uintptr
 	projectBox uintptr
+	allocBox   uintptr
+	deallocBox uintptr
 }
 
 // NewBuilder resolves the existential type named by its runtime mangled name —
@@ -66,18 +81,92 @@ func NewBuilder(rt *swiftruntime.Runtime, mangled string) (*Builder, error) {
 	if err != nil {
 		return nil, fmt.Errorf("swiftexistential: existential metadata %s: %w", mangled, err)
 	}
+	return newBuilder(rt, typ, mangled, 0)
+}
+
+// NewBuilderForProtocol instantiates the single-protocol opaque existential
+// metadata for proto via swift_getExistentialTypeMetadata and returns a Builder
+// for it, without requiring a mangled existential type name.
+//
+// Class-constrained protocols resolve to a 16-byte class existential container
+// and are refused just as in [NewBuilder].
+func NewBuilderForProtocol(rt *swiftruntime.Runtime, proto swiftruntime.Protocol) (*Builder, error) {
+	if rt == nil {
+		return nil, errors.New("swiftexistential: nil runtime")
+	}
+	if !proto.Valid() {
+		return nil, errors.New("swiftexistential: invalid protocol")
+	}
+	getEx, err := rt.Symbol("swift_getExistentialTypeMetadata")
+	if err != nil {
+		return nil, fmt.Errorf("swiftexistential: resolve swift_getExistentialTypeMetadata: %w", err)
+	}
+	protoPtr := proto.Pointer()
+	// Read TargetProtocolDescriptor::Flags (+0, uint32) to verify this is a
+	// Swift protocol descriptor and extract its ProtocolClassConstraint
+	// (0 = Class/AnyObject, 1 = Any). swift_getExistentialTypeMetadata trusts
+	// the caller's classConstraint argument rather than re-reading the flag.
+	descFlags := *(*uint32)(unsafe.Add(nil, protoPtr))
+	if kind := descFlags & contextDescriptorKindMask; kind != contextDescriptorKindProtocol {
+		return nil, fmt.Errorf("swiftexistential: %s is not a Swift protocol descriptor (kind %d)", proto, kind)
+	}
+	classConstraint := uintptr((descFlags >> protocolClassConstraintShift) & protocolClassConstraintMask)
+
+	var pinner runtime.Pinner
+	pinner.Pin(&protoPtr)
+	defer pinner.Unpin()
+	args := [7]uintptr{
+		classConstraint,
+		0, // no superclass constraint
+		1, // one protocol
+		uintptr(unsafe.Pointer(&protoPtr)),
+	}
+	r1, _, _, _, err := swiftcall.Call(getEx, 0, &args, 4)
+	runtime.KeepAlive(&protoPtr)
+	if err != nil {
+		return nil, fmt.Errorf("swiftexistential: swift_getExistentialTypeMetadata(%s): %w", proto, err)
+	}
+	typ, err := rt.TypeFromPointer(r1)
+	if err != nil {
+		return nil, fmt.Errorf("swiftexistential: existential metadata %s: %w", proto, err)
+	}
+	return newBuilder(rt, typ, proto.String(), proto.Pointer())
+}
+
+func newBuilder(rt *swiftruntime.Runtime, typ swiftruntime.Type, label string, protoPtr uintptr) (*Builder, error) {
 	if kind := typ.Kind(); kind != swiftruntime.KindExistential {
-		return nil, fmt.Errorf("swiftexistential: %s resolves to a %v, not an existential", mangled, kind)
+		return nil, fmt.Errorf("swiftexistential: %s resolves to a %v, not an existential", label, kind)
 	}
 	if size := typ.Layout().Size; size != ContainerSize {
 		return nil, fmt.Errorf("swiftexistential: %s has a %d-byte container; only the %d-byte single-protocol opaque container is measured",
-			mangled, size, ContainerSize)
+			label, size, ContainerSize)
+	}
+	if protoPtr == 0 {
+		// TargetExistentialTypeMetadata layout on 64-bit Darwin:
+		//   +0   Kind (KindExistential == 0x303)
+		//   +8   Flags (uint32, low 24 bits = NumWitnessTables) | NumProtocols (uint32)
+		//   +16  Protocols[0] (ProtocolDescriptorRef)
+		words := (*[3]uintptr)(unsafe.Add(nil, typ.Pointer()))
+		flags := uint32(words[1])
+		numProtos := uint32(words[1] >> 32)
+		if numProtos == 1 && flags&0x00ffffff == 1 {
+			protoPtr = words[2]
+		}
 	}
 	projectBox, err := rt.Symbol("swift_projectBox")
 	if err != nil {
 		return nil, fmt.Errorf("swiftexistential: resolve swift_projectBox: %w", err)
 	}
-	return &Builder{rt: rt, typ: typ, projectBox: projectBox}, nil
+	allocBox, _ := rt.Symbol("swift_allocBox")
+	deallocBox, _ := rt.Symbol("swift_deallocBox")
+	return &Builder{
+		rt:         rt,
+		typ:        typ,
+		proto:      protoPtr,
+		projectBox: projectBox,
+		allocBox:   allocBox,
+		deallocBox: deallocBox,
+	}, nil
 }
 
 // Type is the existential type's own metadata. Its value witnesses are what
@@ -105,6 +194,85 @@ func (b *Builder) New() (*Value, error) {
 		return nil, fmt.Errorf("swiftexistential: allocate container: %w", err)
 	}
 	return &Value{b: b, mv: mv}, nil
+}
+
+// Pack constructs an owned 5-word opaque existential container holding a copy
+// of val and its protocol witness table for proto. The caller continues to own
+// val and must destroy both val and the returned [Value] independently.
+//
+// Payload residency follows the concrete type's value witness flag
+// ([swiftruntime.Layout.Inline]): inline payloads are copied directly into the
+// three-word inline buffer; non-inline payloads are copied into a Swift heap
+// box allocated with swift_allocBox whose pointer is stored in word 0.
+func (b *Builder) Pack(val *swiftruntime.ManagedValue, proto swiftruntime.Protocol) (*Value, error) {
+	if b == nil {
+		return nil, errors.New("swiftexistential: nil Builder")
+	}
+	if b.rt == nil || !b.typ.Valid() {
+		return nil, errors.New("swiftexistential: uninitialized Builder")
+	}
+	if val == nil || val.Pointer() == nil || !val.Initialized() {
+		return nil, errors.New("swiftexistential: uninitialized value")
+	}
+	if !proto.Valid() {
+		return nil, errors.New("swiftexistential: invalid protocol")
+	}
+	if b.proto != 0 && proto.Pointer() != b.proto {
+		return nil, fmt.Errorf("swiftexistential: protocol %s does not match builder's protocol", proto)
+	}
+	typ := val.Type()
+	witness, err := typ.WitnessTable(proto)
+	if err != nil {
+		return nil, fmt.Errorf("swiftexistential: pack %s: %w", typ.Name(), err)
+	}
+
+	v, err := b.New()
+	if err != nil {
+		return nil, err
+	}
+	words := (*[5]uintptr)(v.mv.Pointer())
+	layout := typ.Layout()
+	if layout.Inline {
+		if layout.Size > metadataOffset {
+			v.mv.Discard()
+			return nil, fmt.Errorf("swiftexistential: inline payload %s size %d exceeds %d-byte inline buffer",
+				typ.Name(), layout.Size, metadataOffset)
+		}
+		if err := typ.Copy(v.mv.Pointer(), val.Pointer()); err != nil {
+			v.mv.Discard()
+			return nil, fmt.Errorf("swiftexistential: copy inline payload %s: %w", typ.Name(), err)
+		}
+		runtime.KeepAlive(val)
+	} else {
+		if b.allocBox == 0 {
+			v.mv.Discard()
+			return nil, errors.New("swiftexistential: swift_allocBox is not resolved")
+		}
+		args := [7]uintptr{typ.Pointer()}
+		box, buf, _, _, err := swiftcall.Call(b.allocBox, 0, &args, 1)
+		if err != nil {
+			v.mv.Discard()
+			return nil, fmt.Errorf("swiftexistential: alloc box for %s: %w", typ.Name(), err)
+		}
+		if box == 0 || buf == 0 {
+			v.mv.Discard()
+			return nil, fmt.Errorf("swiftexistential: swift_allocBox(%s) returned nil", typ.Name())
+		}
+		if err := typ.Copy(unsafe.Add(nil, buf), val.Pointer()); err != nil {
+			if b.deallocBox != 0 {
+				deallocArgs := [7]uintptr{box}
+				_, _, _, _, _ = swiftcall.Call(b.deallocBox, 0, &deallocArgs, 1)
+			}
+			v.mv.Discard()
+			return nil, fmt.Errorf("swiftexistential: copy boxed payload %s: %w", typ.Name(), err)
+		}
+		runtime.KeepAlive(val)
+		words[0] = box
+	}
+	words[metadataOffset/8] = typ.Pointer()
+	words[witnessOffset/8] = witness
+	v.SetInitialized()
+	return v, nil
 }
 
 // A Value is one existential container the caller owns: storage for the
@@ -186,6 +354,43 @@ func (v *Value) Boxed() (bool, error) {
 		return false, err
 	}
 	return !t.Layout().Inline, nil
+}
+
+// Words returns a copy of the container's five ABI words: three payload/box
+// words, the payload's type metadata, and the protocol witness table.
+func (v *Value) Words() ([5]uintptr, error) {
+	w, err := v.words()
+	if err != nil {
+		return [5]uintptr{}, err
+	}
+	out := *w
+	runtime.KeepAlive(v)
+	return out, nil
+}
+
+// Unpack copies the container's concrete payload into a fresh owned
+// [*swiftruntime.ManagedValue] and returns it alongside its dynamic
+// [swiftruntime.Type]. The returned value is independent of v and remains valid
+// after [Value.Destroy].
+func (v *Value) Unpack() (*swiftruntime.ManagedValue, swiftruntime.Type, error) {
+	typ, err := v.PayloadType()
+	if err != nil {
+		return nil, swiftruntime.Type{}, err
+	}
+	ptr, err := v.Payload()
+	if err != nil {
+		return nil, swiftruntime.Type{}, err
+	}
+	mv, err := swiftruntime.NewManagedValue(typ)
+	if err != nil {
+		return nil, swiftruntime.Type{}, fmt.Errorf("swiftexistential: allocate unpacked %s: %w", typ.Name(), err)
+	}
+	if err := mv.InitializeCopy(ptr); err != nil {
+		mv.Discard()
+		return nil, swiftruntime.Type{}, fmt.Errorf("swiftexistential: unpack %s: %w", typ.Name(), err)
+	}
+	runtime.KeepAlive(v)
+	return mv, typ, nil
 }
 
 // Payload is the address of the value inside the container: the container

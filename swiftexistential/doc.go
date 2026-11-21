@@ -16,5 +16,8 @@
 // it. Getting this wrong is silent in both directions: a leak returns every
 // correct answer, and an over-release faults only sometimes.
 //
-// The zero value of every type here is not usable; call [NewBuilder].
+// The zero value of every type here is not usable; call [NewBuilder] or
+// [NewBuilderForProtocol]. Callers can receive containers written by Swift into
+// [Builder.New], construct them from Go values with [Builder.Pack], inspect
+// their ABI words with [Value.Words], and copy payloads out with [Value.Unpack].
 package swiftexistential
