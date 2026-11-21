@@ -350,6 +350,9 @@ func validateErrorSlot(symbol string, e ArgSpec) error {
 // hidden argument spans two words, and a hidden word that spilled to the stack
 // is a placement nothing here has measured.
 func validateHidden(symbol string, i int, h ArgSpec) error {
+	if h.InOut {
+		return fmt.Errorf("plan %s hidden argument %d: metadata and witness words cannot be inout", symbol, i)
+	}
 	if h.Kind != KindInt {
 		return fmt.Errorf("plan %s hidden argument %d: kind %d; a metadata or witness word travels in an integer register",
 			symbol, i, h.Kind)

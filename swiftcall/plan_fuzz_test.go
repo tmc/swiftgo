@@ -35,3 +35,34 @@ func FuzzPlanRegisterPlacement(f *testing.F) {
 		}
 	})
 }
+
+func FuzzPlanStackPlacement(f *testing.F) {
+	f.Add(0, 1, 1, 2, false)
+	f.Add(0, 2, 1, 1, false)
+	f.Add(504, 8, 503, 1, false)
+	f.Add(512, 8, 0, 8, false)
+	f.Add(math.MaxInt, 8, 0, 1, false)
+	f.Add(0, 8, 8, 8, true)
+	f.Fuzz(func(t *testing.T, first, firstWidth, second, secondWidth int, hiddenInOut bool) {
+		slot := func(offset, width int) ArgSpec {
+			return ArgSpec{Kind: KindInt, Width: width, Align: width,
+				Reg: -1, Stack: offset / 8, StackByte: offset % 8}
+		}
+		hidden := regArg(KindInt, 0)
+		hidden.InOut = hiddenInOut
+		p := Plan{Symbol: "$sProbe", Args: []ArgSpec{slot(first, firstWidth), slot(second, secondWidth)}, Hidden: []ArgSpec{hidden}}
+		fits := func(offset, width int) bool {
+			switch width {
+			case 1, 2, 4, 8:
+				return offset >= 0 && offset <= 512-width && offset%width == 0
+			}
+			return false
+		}
+		want := !hiddenInOut && fits(first, firstWidth) && fits(second, secondWidth) &&
+			(first+firstWidth <= second || second+secondWidth <= first)
+		if err := p.Validate(); (err == nil) != want {
+			t.Fatalf("Validate stack (%d, %d), (%d, %d), hidden inout %t = %v, want accepted = %t",
+				first, firstWidth, second, secondWidth, hiddenInOut, err, want)
+		}
+	})
+}

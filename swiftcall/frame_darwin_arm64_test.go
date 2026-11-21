@@ -45,6 +45,15 @@ func TestCallFrameReuseABI(t *testing.T) {
 			t.Fatal(err)
 		}
 		check(wantScalar)
+		// Reject after packing the first register and leave the next
+		// caller's register and inline stack slots clear.
+		capturestub.Reset()
+		if _, err := spill.Execute(target, 0x1234, 0, []Arg{Int(71), Int(31), Int(41)}); err == nil {
+			t.Fatal("accepted an integer in a floating-point slot")
+		}
+		if got := capturestub.Read(); got != (capturestub.Image{}) {
+			t.Fatal("invalid argument reached the callee")
+		}
 		if _, _, _, _, err := Call(target, 0, nil, 0); err != nil {
 			t.Fatal(err)
 		}
