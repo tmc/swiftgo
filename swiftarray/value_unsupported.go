@@ -32,6 +32,11 @@ func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
 	return Value{}, errUnsupported
 }
 
+// BuildOptionalObjCObjects returns an unsupported-platform error.
+func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (Value, error) {
+	return Value{}, errUnsupported
+}
+
 // Wrap returns a zero Value on unsupported platforms.
 func (b *Builder) Wrap(word uintptr) Value { return Value{} }
 

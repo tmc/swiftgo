@@ -4118,6 +4118,7 @@ public func g4xFirst<T>(_ a: T, _ b: T) -> T where T: G4xSelectable {
 // Use an imported Objective-C protocol with a Swift-owned deinit counter.
 private final class ArrayLock: NSObject, NSLocking {
     nonisolated(unsafe) static var live = 0
+    nonisolated(unsafe) static var calls = 0
 
     override init() {
         super.init()
@@ -4126,8 +4127,8 @@ private final class ArrayLock: NSObject, NSLocking {
 
     deinit { Self.live -= 1 }
 
-    func lock() {}
-    func unlock() {}
+    func lock() { Self.calls += 1 }
+    func unlock() { Self.calls += 1 }
 }
 
 @_cdecl("swiftarray_lock_new")
@@ -4149,6 +4150,7 @@ public func swiftarrayLockCheck(_ locks: [any NSLocking], _ first: UInt, _ secon
     if first == 0 { return locks.isEmpty }
     guard locks.count == 3 else { return false }
     let expected = [first, second, first]
+    let before = ArrayLock.calls
     for (lock, identity) in zip(locks, expected) {
         if UInt(bitPattern: Unmanaged.passUnretained(lock as AnyObject).toOpaque()) != identity {
             return false
@@ -4156,5 +4158,23 @@ public func swiftarrayLockCheck(_ locks: [any NSLocking], _ first: UInt, _ secon
         lock.lock()
         lock.unlock()
     }
-    return true
+    return ArrayLock.calls - before == 6
+}
+
+public func swiftarrayOptionalLockCheck(_ locks: [(any NSLocking)?], _ first: UInt, _ second: UInt) -> Bool {
+    let expected: [UInt] = first == 0 ? [] : [0, first, second, 0, first, 0]
+    guard locks.count == expected.count else { return false }
+    let before = ArrayLock.calls
+    for (lock, identity) in zip(locks, expected) {
+        guard let lock else {
+            if identity != 0 { return false }
+            continue
+        }
+        if UInt(bitPattern: Unmanaged.passUnretained(lock as AnyObject).toOpaque()) != identity {
+            return false
+        }
+        lock.lock()
+        lock.unlock()
+    }
+    return ArrayLock.calls - before == (first == 0 ? 0 : 6)
 }

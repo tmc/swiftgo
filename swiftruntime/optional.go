@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"unsafe"
 )
 
 // NewOptionalSome constructs Optional.some by copying payload. The caller
@@ -129,6 +130,18 @@ func (rt *Runtime) optionalType(elem Type) (Type, error) {
 		return Type{}, fmt.Errorf("optional metadata for %s: %w", mangled, err)
 	}
 	return optional, nil
+}
+
+// OptionalPayload returns the wrapped type of t. It returns a zero Type
+// for types other than Swift.Optional.
+func (t Type) OptionalPayload() Type {
+	if !t.Valid() || t.Kind() != KindOptional {
+		return Type{}
+	}
+	// Swift ABI Metadata.h places the generic arguments of an enum after
+	// the metadata kind and type descriptor. Optional has one argument.
+	p := *(**byte)(unsafe.Add(unsafe.Pointer(t.ptr), 2*unsafe.Sizeof(uintptr(0))))
+	return Type{rt: t.rt, ptr: p}
 }
 
 // OptionalIsSome reports whether mv holds Optional.some for element type elem,

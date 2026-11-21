@@ -108,12 +108,7 @@ func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
 	if b == nil || b.alloc == nil {
 		return Value{}, errors.New("swiftarray: uninitialized Builder")
 	}
-	const wordSize = unsafe.Sizeof(uintptr(0))
-	layout := b.elem.Layout()
-	vwt, ok := b.elem.VWT()
-	if !ok || b.elem.Kind() != swiftruntime.KindExistential ||
-		layout.Size != wordSize || layout.Stride != wordSize || layout.Trivial ||
-		vwt.InitializeWithCopy == 0 || vwt.Destroy == 0 {
+	if !isWordObjectExistential(b.elem) {
 		return Value{}, errors.New("swiftarray: expected a single-word object existential")
 	}
 	for i, handle := range handles {
@@ -121,6 +116,50 @@ func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
 			return Value{}, fmt.Errorf("swiftarray: nil object at index %d", i)
 		}
 	}
+	return b.buildObjectWords(handles, 0)
+}
+
+// BuildOptionalObjCObjects copies borrowed Objective-C object handles into
+// an owned Swift Array. The Builder must be for Optional of a single-word
+// Objective-C protocol existential. Each nonzero handle must be live for the
+// call and conform to that protocol. A zero handle represents Optional.none.
+// A nil slice builds an empty Array. Release the result with [Value.Release].
+func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (Value, error) {
+	if b == nil || b.alloc == nil {
+		return Value{}, errors.New("swiftarray: uninitialized Builder")
+	}
+	payload := b.elem.OptionalPayload()
+	const wordSize = unsafe.Sizeof(uintptr(0))
+	layout := b.elem.Layout()
+	if !isWordObjectExistential(payload) || payload.Layout().ExtraInhabitants == 0 ||
+		layout.Size != wordSize || layout.Stride != wordSize {
+		return Value{}, errors.New("swiftarray: expected an optional single-word object existential")
+	}
+	// With a spare inhabitant and no extra tag storage, .some is the
+	// object word itself. Ask the payload witness to encode .none.
+	var none uintptr
+	var pin runtime.Pinner
+	pin.Pin(&none)
+	defer pin.Unpin()
+	if err := payload.StoreSinglePayloadTag(unsafe.Pointer(&none), 1, 1); err != nil {
+		return Value{}, fmt.Errorf("swiftarray: encode nil object: %w", err)
+	}
+	return b.buildObjectWords(handles, none)
+}
+
+func isWordObjectExistential(typ swiftruntime.Type) bool {
+	const wordSize = unsafe.Sizeof(uintptr(0))
+	layout := typ.Layout()
+	return typ.Kind() == swiftruntime.KindExistential &&
+		layout.Size == wordSize && layout.Stride == wordSize && !layout.Trivial
+}
+
+func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, error) {
+	vwt, ok := b.elem.VWT()
+	if !ok || vwt.InitializeWithCopy == 0 || vwt.Destroy == 0 {
+		return Value{}, errors.New("swiftarray: missing object value witnesses")
+	}
+	const wordSize = unsafe.Sizeof(uintptr(0))
 	return b.Build(len(handles), func(elements unsafe.Pointer) {
 		// Copy through the element witness so the Array acquires one
 		// reference per slot, including repeated handles.
@@ -130,6 +169,9 @@ func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
 		defer pin.Unpin()
 		for i, handle := range handles {
 			source = handle
+			if handle == 0 {
+				source = none
+			}
 			dst := ElementPointer(elements, i, wordSize)
 			args := [7]uintptr{uintptr(dst), uintptr(unsafe.Pointer(&source)), b.elem.Pointer()}
 			swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3)
