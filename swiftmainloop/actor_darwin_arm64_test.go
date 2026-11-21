@@ -185,27 +185,37 @@ func TestA2ActorAdmitsReentry(t *testing.T) {
 	rt := asyncRuntime(t)
 	self, release := a2Actor(t)
 	defer release()
-	callVoid(t, "$s12swiftfixture8a2xResetyyF")
 	const n = 32
-	var wg sync.WaitGroup
-	for i := 0; i < n; i++ {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			out := runActor(t, rt, self, a2ActorYieldTjTu, uintptr(i))
-			if int(out.Value) != i+1 {
-				t.Errorf("A2xActor.stepYield(%d) = %d, want %d", i, out.Value, i+1)
-			}
-		}(i)
+	var reenters int
+	for wave := 0; wave < 5 && reenters == 0; wave++ {
+		callVoid(t, "$s12swiftfixture8a2xResetyyF")
+		var readyWg, wg sync.WaitGroup
+		start := make(chan struct{})
+		for i := 0; i < n; i++ {
+			readyWg.Add(1)
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				readyWg.Done()
+				<-start
+				out := runActor(t, rt, self, a2ActorYieldTjTu, uintptr(i))
+				if int(out.Value) != i+1 {
+					t.Errorf("A2xActor.stepYield(%d) = %d, want %d", i, out.Value, i+1)
+				}
+			}(i)
+		}
+		readyWg.Wait()
+		close(start)
+		wg.Wait()
+		if got := callInt(t, "$s12swiftfixture16a2xReadCompletedSiyF"); got != n {
+			t.Fatalf("wave %d: a2xCompleted = %d, want %d", wave, got, n)
+		}
+		if got := callInt(t, "$s12swiftfixture15a2xReadOverlapsSiyF"); got != 0 {
+			t.Errorf("wave %d: a2xOverlaps = %d, want 0: two actor bodies ran at once between suspensions", wave, got)
+		}
+		reenters = callInt(t, "$s12swiftfixture15a2xReadReentersSiyF")
 	}
-	wg.Wait()
-	if got := callInt(t, "$s12swiftfixture16a2xReadCompletedSiyF"); got != n {
-		t.Fatalf("a2xCompleted = %d, want %d", got, n)
-	}
-	if got := callInt(t, "$s12swiftfixture15a2xReadOverlapsSiyF"); got != 0 {
-		t.Errorf("a2xOverlaps = %d, want 0: two actor bodies ran at once between suspensions", got)
-	}
-	if got := callInt(t, "$s12swiftfixture15a2xReadReentersSiyF"); got == 0 {
-		t.Errorf("a2xReenters = 0: no call entered while another was suspended, so this run does not show that reentry is admitted at all")
+	if reenters == 0 {
+		t.Errorf("a2xReenters = 0 across 5 waves: no call entered while another was suspended, so this run does not show that reentry is admitted at all")
 	}
 }

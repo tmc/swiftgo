@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"testing"
 	"time"
 
@@ -34,13 +35,17 @@ var (
 
 func TestMain(m *testing.M) {
 	runtime.LockOSThread()
-	dir, err := fixturebuild.Build()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "fixture: %v\n", err)
-		os.Exit(1)
+	mode := os.Getenv("SWIFTGO_A2_MODE")
+	if mode != "rapidcycles" && mode != "idleshutdown" {
+		dir, err := fixturebuild.Build()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "fixture: %v\n", err)
+			os.Exit(1)
+		}
+		libPath = filepath.Join(dir, "libswiftfixture.dylib")
 	}
-	libPath = filepath.Join(dir, "libswiftfixture.dylib")
 
+	var err error
 	loop, err = New()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "swiftmainloop: %v\n", err)
@@ -50,18 +55,30 @@ func TestMain(m *testing.M) {
 	code := make(chan int, 1)
 	go func() {
 		c := m.Run()
-		// Stop through the loop's own wake event. A test that left the
-		// loop running would hang the process here rather than report,
-		// which is why the shutdown gate is a gate and not a comment.
-		loop.Stop()
+		if os.Getenv("SWIFTGO_A2_MODE") == "rapidcycles" {
+			close(mainThreadTasks)
+		} else {
+			// Stop through the loop's own wake event. A test that left the
+			// loop running would hang the process here rather than report,
+			// which is why the shutdown gate is a gate and not a comment.
+			loop.Stop()
+		}
 		code <- c
 	}()
 
 	// SWIFTGO_A2_MODE names a child process that is deliberately not the
 	// process the gates assume. "nopump" is the first tooth: the main
 	// thread never drains the main queue, so a main-actor call never
-	// resumes. Nothing else changes.
-	if os.Getenv("SWIFTGO_A2_MODE") == "nopump" {
+	// resumes. "rapidcycles" hands the main thread to a task channel so
+	// rapid New/Run/Stop stress tests can drive multiple sequential Loops
+	// directly on the real main thread.
+	switch os.Getenv("SWIFTGO_A2_MODE") {
+	case "nopump":
+		os.Exit(<-code)
+	case "rapidcycles":
+		for fn := range mainThreadTasks {
+			fn()
+		}
 		os.Exit(<-code)
 	}
 
@@ -76,18 +93,37 @@ func TestMain(m *testing.M) {
 // a2RunReturned is closed when Loop.Run returns. The fourth tooth needs to
 // observe that it did NOT, and an absence needs something that would have
 // been present.
-var a2RunReturned = make(chan struct{})
+var (
+	a2RunReturned   = make(chan struct{})
+	mainThreadTasks = make(chan func())
+)
+
+var mainSymCache struct {
+	mu     sync.Mutex
+	handle uintptr
+	syms   map[string]uintptr
+}
 
 func sym(t *testing.T, name string) uintptr {
 	t.Helper()
-	h, err := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
-	if err != nil {
-		t.Fatalf("Dlopen: %v", err)
+	mainSymCache.mu.Lock()
+	defer mainSymCache.mu.Unlock()
+	if mainSymCache.handle == 0 {
+		h, err := dl.Dlopen(libPath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		if err != nil {
+			t.Fatalf("Dlopen: %v", err)
+		}
+		mainSymCache.handle = h
+		mainSymCache.syms = make(map[string]uintptr)
 	}
-	p, err := dl.Dlsym(h, name)
+	if p, ok := mainSymCache.syms[name]; ok {
+		return p
+	}
+	p, err := dl.Dlsym(mainSymCache.handle, name)
 	if err != nil {
 		t.Fatalf("Dlsym(%s): %v", name, err)
 	}
+	mainSymCache.syms[name] = p
 	return p
 }
 

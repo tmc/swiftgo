@@ -55,6 +55,13 @@ var (
 
 	defaultMode uintptr // kCFRunLoopDefaultMode, dereferenced
 	mainQueue   uintptr // &_dispatch_main_q
+	dispatchCB  uintptr // single process-wide purego callback for dispatch_async_f
+
+	dispatchWork struct {
+		mu   sync.Mutex
+		next uintptr
+		m    map[uintptr]func()
+	}
 )
 
 // CFRunLoopRunInMode's result codes.
@@ -107,8 +114,27 @@ func initRuntime() error {
 			return
 		}
 		mainQueue = q
+		dispatchWork.m = make(map[uintptr]func())
+		dispatchCB = purego.NewCallback(dispatchTrampoline)
 	})
 	return initErr
+}
+
+// dispatchTrampoline is what libdispatch calls on the main thread. It looks
+// the Go closure up by token in the process-wide table rather than passing a
+// Go pointer through C or allocating one purego callback slot per Loop. Token
+// 0 is reserved for lightweight no-op wakes.
+func dispatchTrampoline(token uintptr) {
+	if token == 0 {
+		return
+	}
+	dispatchWork.mu.Lock()
+	f := dispatchWork.m[token]
+	delete(dispatchWork.m, token)
+	dispatchWork.mu.Unlock()
+	if f != nil {
+		f()
+	}
 }
 
 // OnMainThread reports whether the calling goroutine is on the process's main
@@ -130,6 +156,7 @@ func OnMainThread() bool {
 // The zero value is not usable; call [New].
 type Loop struct {
 	stop    atomic.Bool
+	started atomic.Bool
 	running atomic.Bool
 	exited  atomic.Bool
 	// wakes counts main-queue blocks this loop's own Do and Stop
@@ -148,9 +175,6 @@ type Loop struct {
 
 	codes [4]atomic.Uint64
 
-	mu       sync.Mutex
-	work     map[uintptr]func()
-	next     uintptr
 	cb       uintptr
 	done     chan struct{}
 	doneOnce sync.Once
@@ -164,28 +188,10 @@ func New() (*Loop, error) {
 	}
 	l := &Loop{
 		iterationSeconds: 30,
-		work:             make(map[uintptr]func()),
+		cb:               dispatchCB,
 		done:             make(chan struct{}),
 	}
-	l.cb = purego.NewCallback(l.trampoline)
 	return l, nil
-}
-
-// trampoline is what libdispatch calls on the main thread. It looks the Go
-// closure up by token rather than passing it as a pointer, because a Go
-// pointer handed to C and held across a call is not a pointer this runtime
-// promises to keep valid. Token 0 is reserved for lightweight no-op wakes.
-func (l *Loop) trampoline(token uintptr) {
-	if token == 0 {
-		return
-	}
-	l.mu.Lock()
-	f := l.work[token]
-	delete(l.work, token)
-	l.mu.Unlock()
-	if f != nil {
-		f()
-	}
 }
 
 // Do runs f on the main thread, through the same main queue Swift's main-actor
@@ -200,14 +206,14 @@ func (l *Loop) Do(f func()) {
 	}
 	var token uintptr
 	if f != nil {
-		l.mu.Lock()
-		l.next++
-		if l.next == 0 {
-			l.next++
+		dispatchWork.mu.Lock()
+		dispatchWork.next++
+		if dispatchWork.next == 0 {
+			dispatchWork.next++
 		}
-		token = l.next
-		l.work[token] = f
-		l.mu.Unlock()
+		token = dispatchWork.next
+		dispatchWork.m[token] = f
+		dispatchWork.mu.Unlock()
 	}
 	l.wakes.Add(1)
 	dispatchAsyncF(mainQueue, token, l.cb)
@@ -248,9 +254,13 @@ func (l *Loop) Run() error {
 	if !OnMainThread() {
 		return errors.New("swiftmainloop: Run was called off the main thread; the main-actor executor enqueues onto the main queue, which only the main thread drains")
 	}
-	if !l.running.CompareAndSwap(false, true) {
-		return errors.New("swiftmainloop: Run is already running")
+	if !l.started.CompareAndSwap(false, true) {
+		if l.running.Load() {
+			return errors.New("swiftmainloop: Run is already running")
+		}
+		return errors.New("swiftmainloop: Loop has already exited")
 	}
+	l.running.Store(true)
 	defer func() {
 		l.exited.Store(true)
 		l.running.Store(false)
