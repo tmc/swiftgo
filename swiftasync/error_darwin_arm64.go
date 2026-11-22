@@ -5,6 +5,7 @@ package swiftasync
 import (
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
@@ -19,15 +20,18 @@ type errorValueResult struct {
 }
 
 var errorSyms struct {
-	once          sync.Once
-	getErrorValue uintptr
-	getTypeName   uintptr
-	bridgeNSError uintptr
-	objcMsgSend   uintptr
-	selLocDesc    uintptr
-	selUTF8       uintptr
-	selResponds   uintptr
+	once            sync.Once
+	getErrorValue   uintptr
+	getTypeName     uintptr
+	bridgeNSError   uintptr
+	objcMsgSend     uintptr
+	objcLookUpClass uintptr
+	selLocDesc      uintptr
+	selUTF8         uintptr
+	selResponds     uintptr
 }
+
+var nsErrorClassLoaded atomic.Uintptr
 
 func initErrorSyms() {
 	errorSyms.once.Do(func() {
@@ -38,6 +42,7 @@ func initErrorSyms() {
 		}
 		if objc, err := dl.Dlopen("/usr/lib/libobjc.A.dylib", dl.RTLD_NOW|dl.RTLD_GLOBAL); err == nil {
 			errorSyms.objcMsgSend, _ = dl.Dlsym(objc, "objc_msgSend")
+			errorSyms.objcLookUpClass, _ = dl.Dlsym(objc, "objc_lookUpClass")
 			if selReg, err := dl.Dlsym(objc, "sel_registerName"); err == nil && selReg != 0 {
 				errorSyms.selLocDesc = registerSelector(selReg, "localizedDescription")
 				errorSyms.selUTF8 = registerSelector(selReg, "UTF8String")
@@ -45,6 +50,30 @@ func initErrorSyms() {
 			}
 		}
 	})
+}
+
+// hasNSErrorClass reports whether Foundation's NSError class is loaded in this
+// process. Calling _swift_stdlib_bridgeErrorToNSError without Foundation loaded
+// traps inside libswiftCore (Swift/BridgeObjectiveC.swift).
+func hasNSErrorClass() bool {
+	if nsErrorClassLoaded.Load() != 0 {
+		return true
+	}
+	if errorSyms.objcLookUpClass == 0 {
+		return false
+	}
+	name := []byte("NSError\x00")
+	var pin runtime.Pinner
+	pin.Pin(&name[0])
+	defer pin.Unpin()
+	args := [7]uintptr{uintptr(unsafe.Pointer(&name[0]))}
+	cls, _, _, _, err := swiftcall.Call(errorSyms.objcLookUpClass, 0, &args, 1)
+	runtime.KeepAlive(name)
+	if err != nil || cls == 0 {
+		return false
+	}
+	nsErrorClassLoaded.Store(cls)
+	return true
 }
 
 func registerSelector(selReg uintptr, name string) uintptr {
@@ -118,7 +147,7 @@ func extractAndReleaseError(rt *swiftruntime.Runtime, symbol string, errBox uint
 	// an autorelease pool guarantees any autoreleased NSString or bridged helper
 	// is drained before returning, and rt.ErrorRelease(ns) executes the single
 	// swift_errorRelease for the transferred +1 ownership.
-	if errorSyms.bridgeNSError != 0 && errorSyms.objcMsgSend != 0 && errorSyms.selLocDesc != 0 && errorSyms.selUTF8 != 0 {
+	if errorSyms.bridgeNSError != 0 && errorSyms.objcMsgSend != 0 && errorSyms.selLocDesc != 0 && errorSyms.selUTF8 != 0 && hasNSErrorClass() {
 		released := false
 		_ = swiftruntime.WithAutoreleasePool(func() error {
 			args := [7]uintptr{errBox}
