@@ -28,9 +28,14 @@ var (
 	dispatchWork struct {
 		mu   sync.Mutex
 		next uintptr
-		m    map[uintptr]func()
+		m    map[uintptr]dispatchEntry
 	}
 )
+
+type dispatchEntry struct {
+	loop *Loop
+	fn   func()
+}
 
 // CFRunLoopRunInMode's result codes.
 const (
@@ -82,7 +87,7 @@ func initRuntime() error {
 			return
 		}
 		mainQueue = q
-		dispatchWork.m = make(map[uintptr]func())
+		dispatchWork.m = make(map[uintptr]dispatchEntry)
 		dispatchCB = purego.NewCallback(dispatchTrampoline)
 	})
 	return initErr
@@ -92,17 +97,30 @@ func initRuntime() error {
 // the Go closure up by token in the process-wide table rather than passing a
 // Go pointer through C or allocating one purego callback slot per Loop. Token
 // 0 is reserved for lightweight no-op wakes.
+//
+// Panics in f are recovered here so Go never unwinds through libdispatch or
+// CFRunLoopRunInMode C frames (which would crash or permanently wedge
+// _dispatch_main_q).
 func dispatchTrampoline(token uintptr) {
 	if token == 0 {
 		return
 	}
 	dispatchWork.mu.Lock()
-	f := dispatchWork.m[token]
+	entry, ok := dispatchWork.m[token]
 	delete(dispatchWork.m, token)
 	dispatchWork.mu.Unlock()
-	if f != nil {
-		f()
+	if !ok || entry.fn == nil {
+		return
 	}
+	if entry.loop != nil && (entry.loop.stop.Load() || entry.loop.exited.Load()) {
+		return
+	}
+	defer func() {
+		if recover() != nil && entry.loop != nil {
+			entry.loop.panics.Add(1)
+		}
+	}()
+	entry.fn()
 }
 
 // OnMainThread reports whether the calling goroutine is currently executing on
@@ -133,6 +151,8 @@ type Loop struct {
 	wakes atomic.Uint64
 	// handled counts CFRunLoopRunInMode iterations that handled a source.
 	handled atomic.Uint64
+	// panics counts Do callbacks whose panics were recovered in dispatchTrampoline.
+	panics atomic.Uint64
 	// iterationSeconds bounds one CFRunLoopRunInMode call as a liveness timeout.
 	iterationSeconds float64
 
@@ -141,6 +161,16 @@ type Loop struct {
 	cb       uintptr
 	done     chan struct{}
 	doneOnce sync.Once
+}
+
+func (l *Loop) clearPending() {
+	dispatchWork.mu.Lock()
+	for tok, entry := range dispatchWork.m {
+		if entry.loop == l {
+			delete(dispatchWork.m, tok)
+		}
+	}
+	dispatchWork.mu.Unlock()
 }
 
 // New initializes CoreFoundation and libdispatch bindings and returns a [Loop].
@@ -161,22 +191,28 @@ func New() (*Loop, error) {
 // waiting for f to execute.
 //
 // Do may be called from any goroutine, including before [Loop.Run] starts; f
-// runs once [Loop.Run] drains the main queue. A nil receiver or uninitialized
-// Loop is a no-op. Passing a nil f still enqueues a lightweight wake on the
-// main queue.
+// runs once [Loop.Run] drains the main queue. A nil receiver, uninitialized
+// Loop, or Loop that has been stopped or exited is a no-op. Passing a nil f
+// still enqueues a lightweight wake on the main queue. Panics in f are
+// recovered inside the main-queue trampoline so they never unwind across C
+// run-loop frames.
 func (l *Loop) Do(f func()) {
-	if l == nil || l.cb == 0 {
+	if l == nil || l.cb == 0 || l.stop.Load() || l.exited.Load() {
 		return
 	}
 	var token uintptr
 	if f != nil {
 		dispatchWork.mu.Lock()
+		if l.stop.Load() || l.exited.Load() {
+			dispatchWork.mu.Unlock()
+			return
+		}
 		dispatchWork.next++
 		if dispatchWork.next == 0 {
 			dispatchWork.next++
 		}
 		token = dispatchWork.next
-		dispatchWork.m[token] = f
+		dispatchWork.m[token] = dispatchEntry{loop: l, fn: f}
 		dispatchWork.mu.Unlock()
 	}
 	l.wakes.Add(1)
@@ -193,6 +229,7 @@ func (l *Loop) Stop() {
 		return
 	}
 	l.stop.Store(true)
+	l.clearPending()
 	if l.exited.Load() {
 		return
 	}
@@ -228,6 +265,7 @@ func (l *Loop) Run() error {
 	l.running.Store(true)
 	defer func() {
 		l.exited.Store(true)
+		l.clearPending()
 		l.running.Store(false)
 		l.doneOnce.Do(func() { close(l.done) })
 	}()
