@@ -62,6 +62,63 @@ func ExampleLibrary_NewValue() {
 	// true
 }
 
+func ExampleValue_As() {
+	lib, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer lib.Close()
+
+	intType, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	v, err := lib.NewValue(intType, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 42
+		return nil
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer v.Close()
+
+	n, err := v.As(func(ptr unsafe.Pointer) (int64, error) {
+		return *(*int64)(ptr), nil
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(n)
+	// Output:
+	// 42
+}
+
+func ExampleValue_String() {
+	lib, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer lib.Close()
+
+	intType, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	v, err := lib.NewValue(intType, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 42
+		return nil
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(v)
+	_ = v.Close()
+	fmt.Println(v)
+	// Output:
+	// 42
+	// <swiftgo.Value: closed>
+}
+
 func ExampleValue_BorrowFor() {
 	libA, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
 	if err != nil {

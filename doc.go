@@ -1,43 +1,102 @@
-// Package swiftgo is a pure-Go Swift ABI interop runtime library for macOS
-// arm64 (the Swift counterpart to github.com/tmc/apple/objc).
-// macOS amd64 supports a limited synchronous register-only calling path
-// and UTF-8 String construction and release.
+// Package swiftgo is a pure-Go (CGO_ENABLED=0) Swift ABI interop runtime for
+// macOS arm64, with a narrow synchronous calling path and UTF-8 String support
+// on macOS amd64.
 //
-// Calls run from Go directly to exported Swift symbols with CGO_ENABLED=0
-// through purego and hand-written Go assembly. No compiled Swift shim, bridge
-// library, or cgo is required on the call path.
+// Calls run from Go directly to exported Swift symbols through purego and
+// hand-written Go assembly. No compiled Swift shim, bridge library, or cgo is
+// required on the call path.
+//
+// # Libraries, Plans, and Values
 //
 // Importing swiftgo performs no dynamic loading and starts no runtime work.
-// Call [Open] to bind a dynamic library handle explicitly (optionally with
-// [WithAutoClose] for a GC leak-safety net via [runtime.AddCleanup]),
-// [Library.Bind] or [Library.Resolve] to look up symbols scoped to that image,
-// [Library.ArrayBuilder] or [Library.EnumCaseTag] for cached per-handle
-// array builders and enum case tags, and [Library.NewValue],
-// [Library.NewOptionalValue], [Library.WrapOptionalValue], or [Library.Adopt]
-// to manage owned and optional Swift values (with [ErrInitFailed] for failable
-// initializers). [Value] supports safe typed decoding via [Value.As],
-// [fmt.Stringer] formatting via [Value.String], and Swift protocol constraints
-// via [Equatable], [Comparable], and [Hashable]. Closing a [Library] bumps its
-// generation so subsequent operations on the library, any [BoundPlan], or any
-// [Value] obtained from it fail with [ErrClosed] before entering Swift. Passing
-// a [Value] created by one [Library] to another fails with [ErrForeignLibrary].
+// Call [Open] to load a dynamic library explicitly (with optional
+// [WithMinimumMacOS], [WithRuntime], and [WithAutoClose] options), then use
+// the returned [Library] to resolve symbols, bind call plans, look up type
+// metadata, and manage owned Swift values:
 //
-// Lower-level runtime packages live in subdirectories:
+//	lib, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+//	if err != nil {
+//		return err
+//	}
+//	defer lib.Close()
 //
-//	swiftcall         register, stack, self, indirect-result, async, error, coroutine, and typed-throws calls
-//	swiftasync        async, async throws, typed throws, mid-flight cancel, AsyncSequence Stream[T], actor, and @MainActor calls
-//	swiftruntime      type metadata, value witnesses, conformances, and owned values (swiftruntime/demangle for toolchain demangling)
-//	swiftclosure      Go callbacks across the Swift closure ABI (nonescaping, escaping, value, throwing, and @Sendable async)
-//	swiftobjc         Objective-C bridging and @objc protocol objects
-//	swiftarray        Swift.Array allocation, inspection, copy, take, and release
-//	swiftstring       Swift.String UTF-8 construction, extraction, and release
-//	swifthashed       Swift.Dictionary and Swift.Set construction and release
-//	swiftkeypath      Swift key path inspection and invocation
-//	swiftmainloop     macOS main-thread / main-actor dispatch helpers
-//	swiftdispatch     direct, dispatch-thunk, and protocol-witness invocation
-//	swiftopaque       opaque (some Protocol) return value handling
-//	swiftexistential  existential container construction and unboxing
+//	intType, err := lib.TypeByMangledName("Si")
+//	if err != nil {
+//		return err
+//	}
+//	v, err := lib.NewValue(intType, func(dst unsafe.Pointer) error {
+//		*(*int64)(dst) = 42
+//		return nil
+//	})
+//	if err != nil {
+//		return err
+//	}
+//	defer v.Close()
+//
+//	n, err := v.As(func(ptr unsafe.Pointer) (int64, error) {
+//		return *(*int64)(ptr), nil
+//	})
+//
+// [Library.Bind] validates a [swiftcall.Plan], resolves its symbol in that
+// image, and returns a [BoundPlan] invoked with [BoundPlan.Execute] or
+// [BoundPlan.ExecuteOn]. [Library.Resolve], [Library.TypeByMangledName],
+// [Library.TypeByAccessor], [Library.ArrayBuilder], and [Library.EnumCaseTag]
+// cache per-handle lookups until [Library.Close].
+//
+// [Value] wraps owned, pinned Swift storage created by [Library.NewValue],
+// [Library.NewOptionalValue], [Library.Adopt], or [Value.Clone]. Call
+// [Value.Borrow] or [Value.BorrowFor] to access storage safely across Swift
+// calls, [Value.As] for typed decoding, and [Value.String],
+// [Value.Description], or [Value.DebugDescription] for [fmt.Stringer]
+// formatting. [Library.WrapOptionalValue] builds Optional<T> buffers for
+// outgoing calls. [Equatable], [Comparable], and [Hashable] provide
+// self-referential type constraints mirroring the Swift standard library
+// protocols.
+//
+// # Lifetimes, Concurrency, and Errors
+//
+// The zero values of [Library], [BoundPlan], and [Value] are closed and not
+// usable. All exported methods on [Library], [BoundPlan], and [Value] are safe
+// for concurrent use.
+//
+// Deterministic [Value.Close] is the recommended way to release Swift storage.
+// Opening a library with [WithAutoClose] registers a [runtime.AddCleanup]
+// safety net on each derived [Value]; calling [Value.Close] or [Value.Discard]
+// cancels that cleanup immediately.
+//
+// Closing a [Library] invalidates its generation and clears its per-handle
+// caches so subsequent operations on the library, any [BoundPlan] bound to it,
+// or any [Value] owned by it fail with [ErrClosed] before entering Swift.
+// Calling [Value.Close] after the owning [Library] has closed still safely
+// runs the value's destroy witness and unpins its storage.
+//
+// Root sentinel errors:
+//   - [ErrClosed]: receiver, handle, or owning [Library] is nil, zero, or closed.
+//   - [ErrForeignLibrary]: a [Value] created by one [Library] was passed to another.
+//   - [ErrInitFailed]: a failable Swift initializer (init?) returned nil.
+//   - [ErrNotInitialized]: an uninitialized storage handle was adopted or inspected.
+//   - [ErrNotStringConvertible]: a value's Swift type does not conform to
+//     CustomStringConvertible or CustomDebugStringConvertible.
+//
+// # Subpackages
+//
+// Lower-level ABI and runtime packages live in subdirectories:
+//
+//	swiftcall              register, stack, self, indirect-result, error, coroutine, and typed-throws calls
+//	swiftasync             async, async throws, typed throws, cancellation, AsyncSequence Stream[T], actor, and @MainActor calls
+//	swiftruntime           type metadata, tuple/generic instantiation, value witnesses, conformances, ManagedValue, and SwiftError
+//	swiftruntime/demangle  optional toolchain libswiftDemangle wrapper (isolates os/exec discovery)
+//	swiftclosure           Go callbacks across the Swift thick-closure ABI (nonescaping, escaping, throwing, @Sendable async)
+//	swiftdispatch          direct, dispatch-thunk (Tj), and protocol-witness dispatch
+//	swiftobjc              Objective-C message sends, @objc bridging, and Go-backed blocks
+//	swiftstring            Swift.String UTF-8 construction, extraction, and release
+//	swiftarray             Swift.Array allocation, inspection, iteration, copy, take, and release
+//	swifthashed            Swift.Dictionary and Swift.Set construction and release
+//	swiftopaque            opaque (some Protocol) return value handling
+//	swiftexistential       existential container (any Protocol) packing, unboxing, and destruction
+//	swiftkeypath           Swift.KeyPath and WritableKeyPath construction and application
+//	swiftmainloop          macOS main-thread CFRunLoop draining for @MainActor work
 //
 // Bindings generation, .swiftinterface parsing, and symbol mangling live in
-// github.com/tmc/swiftgen.
+// https://github.com/tmc/swiftgen.
 package swiftgo

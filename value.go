@@ -15,8 +15,8 @@ import (
 //
 // Call [Value.Close] when done to run the type's Swift destroy witness and
 // unpin its storage. The zero value is closed and not usable; obtain one from
-// [Library.NewValue], [Library.Adopt], or [Value.Clone]. Its methods are safe
-// for concurrent use.
+// [Library.NewValue], [Library.NewOptionalValue], [Library.Adopt], or
+// [Value.Clone]. Its methods are safe for concurrent use.
 type Value struct {
 	mu         sync.RWMutex
 	lib        *Library
@@ -197,7 +197,7 @@ func (v *Value) Borrow(fn func(ptr unsafe.Pointer) error) error {
 //
 // It returns [ErrClosed] if lib, v, or v's owning [Library] is closed, and
 // [ErrForeignLibrary] if v belongs to a different [Library], without calling
-// fn.
+// fn. fn must not call [Value.Close] or [Value.Discard] on v.
 func (v *Value) BorrowFor(lib *Library, fn func(ptr unsafe.Pointer) error) error {
 	if lib == nil || lib.activeGen() == 0 {
 		return ErrClosed
@@ -245,7 +245,8 @@ func (v *Value) As[T any](decode func(unsafe.Pointer) (T, error)) (T, error) {
 }
 
 // Clone allocates a new [Value] owned by the same [Library] and initializes it
-// with a Swift copy of v through the type's copy value witness.
+// with a Swift copy of v through the type's copy value witness. It returns
+// [ErrClosed] if v or its owning [Library] is closed.
 func (v *Value) Clone() (*Value, error) {
 	if v == nil {
 		return nil, ErrClosed

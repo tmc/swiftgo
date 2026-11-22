@@ -15,16 +15,17 @@ import (
 
 // Sentinel errors reported by the root facade handle and value lifecycle.
 var (
-	// ErrClosed reports that a Library, BoundPlan, or Value is nil, zero, or
-	// has been closed (including when its owning Library has been closed).
+	// ErrClosed reports that a [Library], [BoundPlan], or [Value] is nil, zero,
+	// or has been closed (including when its owning [Library] has been closed).
 	ErrClosed = swiftcall.ErrClosed
 
-	// ErrForeignLibrary reports that a Value created by one Library was passed
-	// to an operation on a different Library.
+	// ErrForeignLibrary reports that a [Value] created by one [Library] was
+	// passed to an operation on a different [Library].
 	ErrForeignLibrary = swiftcall.ErrForeignHandle
 
-	// ErrNotInitialized reports that an uninitialized ManagedValue was passed
-	// to [Library.Adopt].
+	// ErrNotInitialized reports that an uninitialized
+	// [*swiftruntime.ManagedValue] was passed to [Library.Adopt] or inspected
+	// before initialization.
 	ErrNotInitialized = errors.New("swiftgo: value not initialized")
 
 	// ErrInitFailed reports that a failable Swift initializer (init?) returned nil.
@@ -178,8 +179,8 @@ func (l *Library) activeGen() uint64 {
 // every subsequent operation on l, on any [BoundPlan] bound to l, and on any
 // [Value] owned by l fails with [ErrClosed] before entering Swift. Close does
 // not unload the underlying Mach-O image or close the shared
-// [*swiftruntime.Runtime], so closing existing [Value]s after l.Close still
-// safely runs their destroy witnesses and unpins their storage.
+// [*swiftruntime.Runtime], so calling [Value.Close] on existing values after
+// l.Close still safely runs their destroy witnesses and unpins their storage.
 func (l *Library) Close() error {
 	if l == nil {
 		return nil
@@ -221,7 +222,8 @@ func (l *Library) Runtime() (*swiftruntime.Runtime, error) {
 }
 
 // Resolve looks up the mangled symbol name in l's own image (without the
-// leading underscore) and caches the resolved address per handle.
+// leading underscore) and caches the resolved address per handle. It returns
+// [ErrClosed] if l is closed.
 func (l *Library) Resolve(name string) (uintptr, error) {
 	gen := l.activeGen()
 	if gen == 0 {
@@ -261,7 +263,7 @@ func (l *Library) Resolve(name string) (uintptr, error) {
 }
 
 // Bind validates plan, resolves plan.Symbol in l's image, and returns a
-// [BoundPlan] tied to l's lifetime.
+// [BoundPlan] tied to l's lifetime. It returns [ErrClosed] if l is closed.
 func (l *Library) Bind(plan swiftcall.Plan) (*BoundPlan, error) {
 	gen := l.activeGen()
 	if gen == 0 {
@@ -285,8 +287,9 @@ func (l *Library) Bind(plan swiftcall.Plan) (*BoundPlan, error) {
 	}, nil
 }
 
-// TypeByMangledName returns Swift type metadata for mangled (for example "Si",
-// "SaySSG", or "$s10Foundation3URLVN") and caches the result on l.
+// TypeByMangledName returns Swift type metadata for name (for example "Si",
+// "SaySSG", or "$s10Foundation3URLVN") and caches the result on l. It returns
+// [ErrClosed] if l is closed.
 func (l *Library) TypeByMangledName(name string) (swiftruntime.Type, error) {
 	gen := l.activeGen()
 	if gen == 0 {
@@ -324,7 +327,8 @@ func (l *Library) TypeByMangledName(name string) (swiftruntime.Type, error) {
 
 // TypeByAccessor resolves a 0-generic-parameter type metadata accessor symbol
 // (such as "$s10Foundation3URLVMa") in l's image, invokes it with a complete
-// metadata request, and caches the resulting [swiftruntime.Type] on l.
+// metadata request, and caches the resulting [swiftruntime.Type] on l. It
+// returns [ErrClosed] if l is closed.
 func (l *Library) TypeByAccessor(symbol string) (swiftruntime.Type, error) {
 	gen := l.activeGen()
 	if gen == 0 {
@@ -434,9 +438,10 @@ func (l *Library) NewValue(t swiftruntime.Type, init func(dst unsafe.Pointer) er
 
 // Adopt wraps an already-initialized [*swiftruntime.ManagedValue] as a [Value]
 // tied to l's lifetime. On success, the returned [Value] owns mv and callers
-// must release it via [Value.Close] rather than calling mv.Destroy directly.
+// must release it via [Value.Close] rather than calling
+// [swiftruntime.ManagedValue.Destroy] directly.
 //
-// Adopt returns [ErrClosed] if l is closed or mv is nil/destroyed, and
+// Adopt returns [ErrClosed] if l is closed or mv is nil or destroyed, and
 // [ErrNotInitialized] if mv has not been marked initialized.
 func (l *Library) Adopt(mv *swiftruntime.ManagedValue) (*Value, error) {
 	gen := l.activeGen()

@@ -13,7 +13,7 @@ import (
 // address in a specific [Library].
 //
 // The zero value is closed and not usable; obtain one from [Library.Bind].
-// BoundPlan methods are safe for concurrent use and check the owning Library's
+// BoundPlan methods are safe for concurrent use and check the owning [Library]'s
 // generation before entering Swift.
 type BoundPlan struct {
 	lib  *Library
@@ -74,7 +74,8 @@ func (bp *BoundPlan) Addr() (uintptr, error) {
 	return bp.fn, nil
 }
 
-// Execute invokes bp if its owning [Library] is still open.
+// Execute invokes bp if its owning [Library] is still open, returning
+// [ErrClosed] otherwise.
 //
 // If the plan declares Throws and Swift returns an error in x21, Execute
 // extracts the error as a [*swiftruntime.SwiftError], releases the Swift error
@@ -87,7 +88,7 @@ func (bp *BoundPlan) Execute(self, resultPtr uintptr, args []swiftcall.Arg, hidd
 }
 
 // ExecuteOn borrows recv for bp's owning [Library] and invokes bp with recv's
-// storage pointer in x20.
+// storage pointer in x20. The bound plan must declare [swiftcall.SelfPointer].
 //
 // ExecuteOn returns [ErrClosed] if bp, its owning [Library], or recv is closed,
 // and [ErrForeignLibrary] if recv belongs to a different [Library]. No Swift

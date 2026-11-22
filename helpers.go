@@ -73,16 +73,20 @@ func (l *Library) NewOptionalValue(elemType swiftruntime.Type, initFn func(dst u
 	return val, true, nil
 }
 
-// WrapOptionalValue builds an initialized Optional<elemType> [*swiftruntime.ManagedValue]
-// suitable for passing to a Swift function taking an Optional<elemType> parameter.
+// WrapOptionalValue builds an initialized Optional<elemType>
+// [*swiftruntime.ManagedValue] suitable for passing to a Swift function taking
+// an Optional<elemType> parameter.
 //
 // If v is nil, WrapOptionalValue returns Optional.none. If v is non-nil,
 // WrapOptionalValue borrows v for l, copies its payload into Optional<elemType>,
 // and stores the .some single-payload enum tag; v remains owned by the caller.
+// It returns [ErrClosed] if l or v is closed, and [ErrForeignLibrary] if v
+// belongs to a different [Library].
 //
-// The caller owns the returned ManagedValue and must call [swiftruntime.ManagedValue.Destroy]
-// after a borrowed Swift call, or [swiftruntime.ManagedValue.Disown] after Swift
-// consumes it in an @in / OwnershipTake call.
+// The caller owns the returned [*swiftruntime.ManagedValue] and must call
+// [swiftruntime.ManagedValue.Destroy] after a borrowed Swift call, or
+// [swiftruntime.ManagedValue.Disown] after Swift consumes it in an @in /
+// OwnershipTake call.
 func (l *Library) WrapOptionalValue(elemType swiftruntime.Type, v *Value) (*swiftruntime.ManagedValue, error) {
 	gen := l.activeGen()
 	if gen == 0 {
@@ -132,7 +136,8 @@ func (l *Library) WrapOptionalValue(elemType swiftruntime.Type, v *Value) (*swif
 
 // ArrayBuilder returns a [*swiftarray.Builder] for elementMangled (for example
 // "Si", "SS", or a length-prefixed module type name) and caches the result on l.
-// The cache is cleared when [Library.Close] is called.
+// It returns [ErrClosed] if l is closed; the cache is cleared when
+// [Library.Close] is called.
 func (l *Library) ArrayBuilder(elementMangled string) (*swiftarray.Builder, error) {
 	gen := l.activeGen()
 	if gen == 0 {
@@ -176,8 +181,9 @@ func (l *Library) ArrayBuilder(elementMangled string) (*swiftarray.Builder, erro
 }
 
 // EnumCaseTag resolves an enum case tag symbol (WC) in l's image, reads its
-// case number via [swiftruntime.EnumCaseTag], and caches the result on l.
-// The cache is cleared when [Library.Close] is called.
+// case number via [swiftruntime.EnumCaseTag], and caches the result on l. It
+// returns [ErrClosed] if l is closed; the cache is cleared when [Library.Close]
+// is called.
 func (l *Library) EnumCaseTag(symbol string) (uint32, error) {
 	gen := l.activeGen()
 	if gen == 0 {
