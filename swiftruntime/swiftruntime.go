@@ -481,6 +481,37 @@ func (t Type) Kind() Kind {
 	return Kind(word)
 }
 
+// IsSubtypeOf reports whether class t is super itself or inherits from it.
+// Swift class metadata and Objective-C class wrappers are accepted. Both types
+// must belong to the same open Runtime. Nonclass types return false.
+func (t Type) IsSubtypeOf(super Type) (bool, error) {
+	if !t.Valid() || !super.Valid() {
+		return false, errors.New("invalid class type")
+	}
+	rt := t.rt
+	if super.rt != rt {
+		return false, errors.New("class types belong to different runtimes")
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	if rt.api.lib == 0 {
+		return false, ErrClosed
+	}
+	for _, typ := range [2]Type{t, super} {
+		switch typ.Kind() {
+		case KindClass, KindObjCClassWrapper:
+		default:
+			return false, nil
+		}
+	}
+	if rt.api.dynamicCastMetatype == 0 {
+		return false, errors.New("libswiftCore does not export swift_dynamicCastMetatype")
+	}
+	args := [7]uintptr{t.Pointer(), super.Pointer()}
+	result, _, _, _, err := swiftcall.Call(rt.api.dynamicCastMetatype, 0, &args, 2)
+	return result != 0, err
+}
+
 // Name returns the module-qualified name, such as "Swift.Int".
 func (t Type) Name() string { return t.name(true) }
 

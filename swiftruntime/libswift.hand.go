@@ -91,6 +91,7 @@ type library struct {
 	getMangledTypeName            uintptr
 	getTypeByMangledNameInContext uintptr
 	getObjCClassMetadata          uintptr
+	dynamicCastMetatype           uintptr
 	optionalMetadataAccessor      uintptr
 	demangle                      uintptr
 	free                          uintptr
@@ -135,6 +136,7 @@ func (l *library) bind() error {
 	reg(&l.getTypeByMangledNameInContext, l.lib, "swift_getTypeByMangledNameInContext", false)
 	reg(&l.getMangledTypeName, l.lib, "swift_getMangledTypeName", true)
 	reg(&l.getObjCClassMetadata, l.lib, "swift_getObjCClassMetadata", true)
+	reg(&l.dynamicCastMetatype, l.lib, "swift_dynamicCastMetatype", true)
 	reg(&l.optionalMetadataAccessor, l.lib, "$sSqMa", true)
 	reg(&l.demangle, l.lib, "swift_demangle", true)
 	reg(&l.free, dl.RTLD_DEFAULT, "free", false)

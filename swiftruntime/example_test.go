@@ -279,3 +279,26 @@ func ExampleType_Assign() {
 	// Output:
 	// 42
 }
+
+func ExampleType_IsSubtypeOf() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+	path, err := rt.TypeByMangledName("s7KeyPathCySiSiG")
+	if err != nil {
+		log.Fatal(err)
+	}
+	base, err := rt.TypeByMangledName("s10AnyKeyPathC")
+	if err != nil {
+		log.Fatal(err)
+	}
+	ok, err := path.IsSubtypeOf(base)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(ok)
+	// Output:
+	// true
+}
