@@ -31,16 +31,28 @@ const (
 	ContainerSize = witnessOffset + 8
 )
 
-// Protocol descriptor header constants from include/swift/ABI/MetadataValues.h:
+// Protocol descriptor and existential metadata flags from
+// include/swift/ABI/MetadataValues.h:
 //
 //	ContextDescriptorFlags bits 0..4   = ContextDescriptorKind (3 = Protocol)
 //	ContextDescriptorFlags bits 16..31 = ProtocolContextDescriptorFlags
 //	  bit 0 (overall bit 16): HasClassConstraint (0 = Class, 1 = Any)
+//
+//	ExistentialTypeFlags bits 0..23    = NumWitnessTables
+//	ExistentialTypeFlags bits 24..29   = SpecialProtocol (0 = None, 1 = Error)
+//	ExistentialTypeFlags bit 30        = HasSuperclassConstraint
+//	ExistentialTypeFlags bit 31        = ClassConstraint (0 = Class, 1 = Any)
 const (
-	contextDescriptorKindMask     = 0x1f
-	contextDescriptorKindProtocol = 3
-	protocolClassConstraintShift  = 16
-	protocolClassConstraintMask   = 1
+	contextDescriptorKindMask       = 0x1f
+	contextDescriptorKindProtocol   = 3
+	protocolClassConstraintShift    = 16
+	protocolClassConstraintMask     = 1
+	existentialNumWitnessTablesMask = 0x00ffffff
+	existentialSpecialProtocolShift = 24
+	existentialSpecialProtocolMask  = 0x3f
+	existentialHasSuperclassBit     = 1 << 30
+	existentialClassConstraintShift = 31
+	existentialClassConstraintAny   = 1
 )
 
 // A Builder resolves one existential type and allocates containers of it. The
@@ -138,17 +150,35 @@ func newBuilder(rt *swiftruntime.Runtime, typ swiftruntime.Type, label string, p
 		return nil, fmt.Errorf("swiftexistential: %s has a %d-byte container; only the %d-byte single-protocol opaque container is measured",
 			label, size, ContainerSize)
 	}
+	// TargetExistentialTypeMetadata layout on 64-bit Darwin:
+	//   +0   Kind (KindExistential == 0x303)
+	//   +8   Flags (uint32) | NumProtocols (uint32)
+	//   +16  Protocols[0] (ProtocolDescriptorRef, when no superclass constraint)
+	words := (*[3]uintptr)(unsafe.Add(nil, typ.Pointer()))
+	flags := uint32(words[1])
+	numProtos := uint32(words[1] >> 32)
+	numWitnessTables := flags & existentialNumWitnessTablesMask
+	specialProtocol := (flags >> existentialSpecialProtocolShift) & existentialSpecialProtocolMask
+	hasSuperclass := flags&existentialHasSuperclassBit != 0
+	classConstraint := (flags >> existentialClassConstraintShift) & 1
+	if classConstraint != existentialClassConstraintAny {
+		return nil, fmt.Errorf("swiftexistential: %s is class-constrained; only single-protocol opaque existentials are supported", label)
+	}
+	if hasSuperclass {
+		return nil, fmt.Errorf("swiftexistential: %s has a superclass constraint; only single-protocol opaque existentials are supported", label)
+	}
+	if specialProtocol != 0 {
+		return nil, fmt.Errorf("swiftexistential: %s is a special protocol existential (kind %d); only single-protocol opaque existentials are supported", label, specialProtocol)
+	}
+	if numWitnessTables != 1 || numProtos != 1 {
+		return nil, fmt.Errorf("swiftexistential: %s has %d protocols and %d witness tables; only single-protocol opaque existentials are supported",
+			label, numProtos, numWitnessTables)
+	}
 	if protoPtr == 0 {
-		// TargetExistentialTypeMetadata layout on 64-bit Darwin:
-		//   +0   Kind (KindExistential == 0x303)
-		//   +8   Flags (uint32, low 24 bits = NumWitnessTables) | NumProtocols (uint32)
-		//   +16  Protocols[0] (ProtocolDescriptorRef)
-		words := (*[3]uintptr)(unsafe.Add(nil, typ.Pointer()))
-		flags := uint32(words[1])
-		numProtos := uint32(words[1] >> 32)
-		if numProtos == 1 && flags&0x00ffffff == 1 {
-			protoPtr = words[2]
-		}
+		protoPtr = words[2]
+	}
+	if protoPtr == 0 || protoPtr&1 != 0 {
+		return nil, fmt.Errorf("swiftexistential: %s has no Swift protocol descriptor", label)
 	}
 	projectBox, err := rt.Symbol("swift_projectBox")
 	if err != nil {
@@ -205,7 +235,7 @@ func (b *Builder) Pack(val *swiftruntime.ManagedValue, proto swiftruntime.Protoc
 	if b == nil {
 		return nil, errors.New("swiftexistential: nil Builder")
 	}
-	if b.rt == nil || !b.typ.Valid() {
+	if b.rt == nil || !b.typ.Valid() || b.proto == 0 {
 		return nil, errors.New("swiftexistential: uninitialized Builder")
 	}
 	if val == nil || val.Pointer() == nil || !val.Initialized() {
@@ -214,7 +244,7 @@ func (b *Builder) Pack(val *swiftruntime.ManagedValue, proto swiftruntime.Protoc
 	if !proto.Valid() {
 		return nil, errors.New("swiftexistential: invalid protocol")
 	}
-	if b.proto != 0 && proto.Pointer() != b.proto {
+	if proto.Pointer() != b.proto {
 		return nil, fmt.Errorf("swiftexistential: protocol %s does not match builder's protocol", proto)
 	}
 	typ := val.Type()
