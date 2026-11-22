@@ -326,22 +326,31 @@ func (b *IntBlock) Close() {
 
 // Err returns the first failure contained by b: a recovered panic in the lent
 // func, [ErrBlockRevoked] from a post-Close invocation, or an unexpected block
-// promotion.
+// promotion. It returns nil on a nil receiver.
 func (b *IntBlock) Err() error {
+	if b == nil {
+		return nil
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.err
 }
 
 // Disposed reports whether the Objective-C runtime has freed the underlying
-// block object via its dispose helper.
+// block object via its dispose helper. It returns false on a nil receiver.
 func (b *IntBlock) Disposed() bool {
+	if b == nil {
+		return false
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.disposed
 }
 
 func (b *IntBlock) fail(err error) {
+	if b == nil {
+		return
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.err == nil {

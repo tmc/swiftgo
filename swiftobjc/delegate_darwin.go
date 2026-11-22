@@ -400,7 +400,9 @@ func (d *Delegate) Close() error {
 	}
 	d.object = 0
 	impls := d.impls
+	d.impls = nil
 	d.mu.Unlock()
+	defer runtime.KeepAlive(impls)
 
 	// Remove from the dispatch table BEFORE releasing the Objective-C object so
 	// concurrent invocations after Close answer 0 and an address immediately
@@ -413,6 +415,5 @@ func (d *Delegate) Close() error {
 	if _, _, _, _, err := swiftcall.Call(msgSendFn, 0, &regs, 0); err != nil {
 		return err
 	}
-	runtime.KeepAlive(impls)
 	return nil
 }

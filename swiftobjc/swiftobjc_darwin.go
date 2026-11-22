@@ -177,16 +177,18 @@ func (p Plan) Send(recv uintptr, args ...uintptr) (uintptr, error) {
 	if err != nil {
 		return 0, err
 	}
-	var regs [7]uintptr
-	regs[0] = recv
-	regs[1] = sel
-	copy(regs[2:], args)
-	r, _, _, _, err := swiftcall.Call(msgSendFn, 0, &regs, 0)
+	var callArgs [2 + maxArgs]swiftcall.Arg
+	callArgs[0] = swiftcall.Int(recv)
+	callArgs[1] = swiftcall.Int(sel)
+	for i, a := range args {
+		callArgs[2+i] = swiftcall.Int(a)
+	}
+	r, err := swiftcall.Invoke(msgSendFn, 0, 0, callArgs[:2+len(args)])
 	if err != nil {
 		return 0, err
 	}
 	if !p.Result {
 		return 0, nil
 	}
-	return r, nil
+	return r.R1, nil
 }
