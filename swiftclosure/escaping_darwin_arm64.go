@@ -24,16 +24,19 @@ var ErrRevoked = fmt.Errorf("escaping closure revoked: %w", swiftcall.ErrClosed)
 //
 // The zero value is not usable; call one of the LendEscaping constructors.
 // Call [Escaping.Close] to revoke the closure, release the lent Go func for
-// garbage collection, and drop this package's reference to the context. If
-// Swift still holds a copy after Close, invocations return the shape's fallback
-// (or throw [ErrRevoked]), increment [EscapingRevoked], and record
-// [ErrRevoked] on [Escaping.Err]. [Escaping.Destroyed] reports when Swift has
-// released the final reference to the context object.
+// garbage collection, and drop this package's reference to the context. Or call
+// [Escaping.Detach] after transferring the closure to Swift to hand ownership
+// of the slot and Go func to Swift ARC so Swift's final release reclaims them
+// automatically without premature revocation. If Swift still holds a copy after
+// Close, invocations return the shape's fallback (or throw [ErrRevoked]),
+// increment [EscapingRevoked], and record [ErrRevoked] on [Escaping.Err].
+// [Escaping.Destroyed] reports when Swift has released the final reference to
+// the context object.
 //
 // All methods on Escaping are safe for concurrent use.
 type Escaping struct {
 	token uintptr // slot index in the high word, generation in the low word
-	box   uintptr // the context object, retained by this Escaping until Close
+	box   uintptr // the context object, retained by this Escaping until Close or Detach
 	// tramp is the invocation function for this closure's Swift type.
 	tramp uintptr
 
@@ -48,6 +51,7 @@ type Escaping struct {
 	mu        sync.Mutex
 	err       error
 	closed    bool
+	detached  bool
 	destroyed bool
 }
 
@@ -88,6 +92,14 @@ func (e *EscapingString) Close() {
 		return
 	}
 	e.Escaping.Close()
+}
+
+// Detach transfers ownership of the closure slot and Go callback to Swift ARC.
+func (e *EscapingString) Detach() {
+	if e == nil {
+		return
+	}
+	e.Escaping.Detach()
 }
 
 // Err returns the first failure contained by the closure.
@@ -168,6 +180,14 @@ func (e *EscapingStringArg) Close() {
 		return
 	}
 	e.Escaping.Close()
+}
+
+// Detach transfers ownership of the closure slot and Go callback to Swift ARC.
+func (e *EscapingStringArg) Detach() {
+	if e == nil {
+		return
+	}
+	e.Escaping.Detach()
 }
 
 // Err returns the first failure contained by the closure.
@@ -337,15 +357,15 @@ func (e *Escaping) Function() uintptr {
 
 // Context returns the Swift heap context object pointer (word 1 of the thick
 // closure value), passed in x20 for borrowed (@guaranteed) Swift parameters.
-// It returns 0 on a nil receiver or once the Swift runtime has destroyed the
-// context object.
+// It returns 0 on a nil receiver, after [Escaping.Detach], or once the Swift
+// runtime has destroyed the context object.
 func (e *Escaping) Context() uintptr {
 	if e == nil {
 		return 0
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.destroyed {
+	if e.detached || e.destroyed {
 		return 0
 	}
 	return e.box
@@ -356,17 +376,18 @@ func (e *Escaping) Context() uintptr {
 // initializers like Binding.init(get:set:), which consume the passed closure
 // reference rather than borrowing it).
 //
-// It returns 0 if e is nil, the closure has already been closed, or its context
-// is destroyed. The caller must pass the returned reference to a Swift callee
-// that consumes it (or release it if the call is skipped); this Escaping still
-// retains its own reference until [Escaping.Close].
+// It returns 0 if e is nil, the closure has already been closed or detached,
+// or its context is destroyed. The caller must pass the returned reference to
+// a Swift callee that consumes it (or release it if the call is skipped); this
+// Escaping still retains its own reference until [Escaping.Close] or
+// [Escaping.Detach].
 func (e *Escaping) RetainContext() uintptr {
 	if e == nil || e.box == 0 {
 		return 0
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.closed || e.destroyed {
+	if e.closed || e.detached || e.destroyed {
 		return 0
 	}
 	swiftcall.Invoke(swiftRetainAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(e.box)})
@@ -379,14 +400,15 @@ func (e *Escaping) RetainContext() uintptr {
 //
 // Close never blocks waiting for a Swift callee to drop its own retained
 // references; invocations in that window are safely revoked until the context
-// is destroyed ([Escaping.Destroyed] and [EscapingContextsLive]). Close is
-// idempotent and safe to call on a nil receiver.
+// is destroyed ([Escaping.Destroyed] and [EscapingContextsLive]). If
+// [Escaping.Detach] has already transferred ownership to Swift ARC, Close is a
+// no-op. Close is idempotent and safe to call on a nil receiver.
 func (e *Escaping) Close() {
 	if e == nil || e.box == 0 {
 		return
 	}
 	e.mu.Lock()
-	if e.closed {
+	if e.closed || e.detached {
 		e.mu.Unlock()
 		return
 	}
@@ -405,6 +427,37 @@ func (e *Escaping) Close() {
 		}
 	}
 	escapings.Unlock()
+
+	swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(e.box)})
+}
+
+// Detach transfers ownership of the closure slot and lent Go callback to Swift
+// ARC by releasing this package's reference to the context object without
+// revoking the slot.
+//
+// Callers must have already retained or transferred the context to Swift (for
+// example via [Escaping.RetainContext] or by passing [Escaping.Context] to a
+// Swift callee that retains the closure) before calling Detach. While Swift
+// holds any reference, the closure remains live and callable; when Swift drops
+// its final reference, the context's destroy hook reclaims the registry slot
+// and releases the Go callback and its captures automatically. If Swift has
+// not retained the context, Detach drops the final reference and reclaims the
+// slot immediately.
+//
+// After Detach, [Escaping.Context] and [Escaping.RetainContext] return 0 and
+// [Escaping.Close] becomes a no-op. Detach is idempotent, safe to call after
+// [Escaping.Close], and safe to call on a nil receiver.
+func (e *Escaping) Detach() {
+	if e == nil || e.box == 0 {
+		return
+	}
+	e.mu.Lock()
+	if e.closed || e.detached {
+		e.mu.Unlock()
+		return
+	}
+	e.detached = true
+	e.mu.Unlock()
 
 	swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(e.box)})
 }
@@ -467,6 +520,16 @@ func destroyContext(obj uintptr) uintptr {
 	if e != nil {
 		e.zero = nil
 		e.consume = nil
+		idx := uint32(token >> 32)
+		if int(idx) < len(escapings.slots) {
+			s := escapings.slots[idx]
+			if s.current == e {
+				s.fn = nil
+				s.frameFn = nil
+				s.current = nil
+				escapings.free = append(escapings.free, idx)
+			}
+		}
 	}
 	escapings.Unlock()
 	if e != nil {

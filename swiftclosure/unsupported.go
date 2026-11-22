@@ -89,6 +89,7 @@ func (e *Escaping) Function() uintptr      { return 0 }
 func (e *Escaping) Context() uintptr       { return 0 }
 func (e *Escaping) RetainContext() uintptr { return 0 }
 func (e *Escaping) Close()                 {}
+func (e *Escaping) Detach()                {}
 func (e *Escaping) Err() error {
 	if e == nil {
 		return nil
@@ -104,6 +105,7 @@ func (e *EscapingString) Function() uintptr      { return 0 }
 func (e *EscapingString) Context() uintptr       { return 0 }
 func (e *EscapingString) RetainContext() uintptr { return 0 }
 func (e *EscapingString) Close()                 {}
+func (e *EscapingString) Detach()                {}
 func (e *EscapingString) Err() error {
 	if e == nil {
 		return nil
@@ -119,6 +121,7 @@ func (e *EscapingStringArg) Function() uintptr      { return 0 }
 func (e *EscapingStringArg) Context() uintptr       { return 0 }
 func (e *EscapingStringArg) RetainContext() uintptr { return 0 }
 func (e *EscapingStringArg) Close()                 {}
+func (e *EscapingStringArg) Detach()                {}
 func (e *EscapingStringArg) Err() error {
 	if e == nil {
 		return nil
