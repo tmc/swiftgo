@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"sync"
+	"sync/atomic"
 )
 
 var (
@@ -161,12 +162,12 @@ type ChunkReader struct {
 	stream *Stream[[]byte]
 	ctx    context.Context
 	cancel context.CancelFunc
+	closed atomic.Bool
 
-	mu     sync.Mutex
-	buf    []byte
-	closed bool
-	eof    bool
-	err    error
+	mu  sync.Mutex
+	buf []byte
+	eof bool
+	err error
 }
 
 // NewChunkReader returns a [ChunkReader] that reads chunked bytes from s using ctx.
@@ -184,13 +185,14 @@ func NewChunkReader(ctx context.Context, s *Stream[[]byte]) *ChunkReader {
 // pulled from the underlying stream into p. It returns [io.EOF] when the stream
 // completes, or any stream or context error encountered while pulling.
 func (r *ChunkReader) Read(p []byte) (int, error) {
-	if r == nil || r.stream == nil {
+	if r == nil || r.stream == nil || r.closed.Load() {
 		return 0, ErrStreamClosed
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if r.closed {
+	if r.closed.Load() {
+		r.buf = nil
 		return 0, ErrStreamClosed
 	}
 	if r.ctx == nil {
@@ -221,6 +223,9 @@ func (r *ChunkReader) Read(p []byte) (int, error) {
 			r.cancel()
 			return 0, err
 		}
+		if r.closed.Load() {
+			return 0, ErrStreamClosed
+		}
 		if !ok {
 			r.eof = true
 			r.cancel()
@@ -243,6 +248,7 @@ func (r *ChunkReader) Close() error {
 	if r == nil {
 		return nil
 	}
+	r.closed.Store(true)
 	if r.cancel != nil {
 		r.cancel()
 	}
@@ -251,7 +257,6 @@ func (r *ChunkReader) Close() error {
 		closeErr = r.stream.Close()
 	}
 	r.mu.Lock()
-	r.closed = true
 	r.buf = nil
 	r.mu.Unlock()
 	return closeErr

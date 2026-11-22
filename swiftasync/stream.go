@@ -72,7 +72,7 @@ func (s *Stream[T]) Next(ctx context.Context) (T, bool, error) {
 	s.opMu.Lock()
 	defer s.opMu.Unlock()
 
-	if s.closed {
+	if s.closed || (s.closeCtx != nil && s.closeCtx.Err() != nil) {
 		return zero, false, ErrStreamClosed
 	}
 	if s.done {
@@ -80,20 +80,30 @@ func (s *Stream[T]) Next(ctx context.Context) (T, bool, error) {
 	}
 
 	callCtx := ctx
-	var cancelCall context.CancelFunc
-	var stopClose func() bool
 	if ctx.Err() == nil && s.closeCtx != nil {
+		var cancelCall context.CancelFunc
 		callCtx, cancelCall = context.WithCancel(ctx)
-		stopClose = context.AfterFunc(s.closeCtx, cancelCall)
+		defer cancelCall()
+		stopClose := context.AfterFunc(s.closeCtx, cancelCall)
+		defer stopClose()
 	}
 	v, ok, err := s.next(callCtx)
-	if stopClose != nil {
-		stopClose()
-	}
-	if cancelCall != nil {
-		cancelCall()
+	if s.closeCtx != nil && s.closeCtx.Err() != nil {
+		if err == nil && ok {
+			s.destroyElement(v)
+		}
+		if ctx.Err() == nil {
+			return zero, false, ErrStreamClosed
+		}
+		if err != nil {
+			return zero, false, err
+		}
+		return zero, false, ctx.Err()
 	}
 	if err != nil {
+		if ctx.Err() == nil {
+			s.done = true
+		}
 		return zero, false, err
 	}
 	if !ok {
@@ -240,8 +250,8 @@ func MapStream[A, B any](src *Stream[A], fn func(A) (B, error), destroyB func(B)
 			if err != nil || !ok {
 				return zero, false, err
 			}
+			defer src.destroyElement(a)
 			b, mapErr := fn(a)
-			src.destroyElement(a)
 			if mapErr != nil {
 				return zero, false, mapErr
 			}
