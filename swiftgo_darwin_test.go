@@ -1126,3 +1126,75 @@ func TestBoundPlanCopiesErrorSlot(t *testing.T) {
 		t.Errorf("snapshot slot mutation changed bound register to %d, want 1", got)
 	}
 }
+
+func TestValueMutate(t *testing.T) {
+	lib, err := swiftgo.Open(buildFacadeFixture(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lib.Close()
+	typ, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		t.Fatal(err)
+	}
+	newValue := func() *swiftgo.Value {
+		t.Helper()
+		v, err := lib.NewValue(typ, func(p unsafe.Pointer) error {
+			*(*int64)(p) = 0
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { v.Close() })
+		return v
+	}
+	v := newValue()
+	if err := v.Mutate(nil); err == nil {
+		t.Fatal("Mutate accepted a nil callback")
+	}
+	sentinel := errors.New("callback error")
+	if err := v.Mutate(func(p unsafe.Pointer) error {
+		*(*int64)(p) = 42
+		return sentinel
+	}); err != sentinel {
+		t.Fatalf("Mutate error = %v, want %v", err, sentinel)
+	}
+
+	const workers, writes = 8, 100
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for range writes {
+				if err := v.Mutate(func(p unsafe.Pointer) error {
+					*(*int64)(p)++
+					return nil
+				}); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	got, err := v.As(func(p unsafe.Pointer) (int64, error) { return *(*int64)(p), nil })
+	if err != nil || got != 42+workers*writes {
+		t.Fatalf("value = (%d, %v), want %d", got, err, 42+workers*writes)
+	}
+
+	closedOwner := newValue()
+	if err := v.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := lib.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []*swiftgo.Value{nil, {}, v, closedOwner} {
+		if err := value.Mutate(func(unsafe.Pointer) error {
+			t.Error("closed value callback ran")
+			return nil
+		}); !errors.Is(err, swiftgo.ErrClosed) {
+			t.Errorf("Mutate error = %v, want ErrClosed", err)
+		}
+	}
+}

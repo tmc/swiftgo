@@ -192,6 +192,29 @@ func (v *Value) Borrow(fn func(ptr unsafe.Pointer) error) error {
 	return err
 }
 
+// Mutate passes v's pinned Swift storage to fn with exclusive access to v.
+// The pointer is valid only during fn. fn must leave an initialized Swift
+// value in the storage and must not call methods on v.
+//
+// Mutate returns [ErrClosed] if v or its owning [Library] is closed. A nil
+// callback is an error. Mutate releases the lock before returning fn's error.
+func (v *Value) Mutate(fn func(ptr unsafe.Pointer) error) error {
+	if v == nil {
+		return ErrClosed
+	}
+	if fn == nil {
+		return errors.New("swiftgo: nil mutate callback")
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if err := v.checkLocked(); err != nil {
+		return err
+	}
+	err := fn(v.mv.Pointer())
+	runtime.KeepAlive(v)
+	return err
+}
+
 // BorrowFor behaves like [Value.Borrow] and additionally verifies that lib is
 // open and owns v.
 //

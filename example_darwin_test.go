@@ -150,3 +150,32 @@ func ExampleValue_BorrowFor() {
 	// Output:
 	// true
 }
+
+func ExampleValue_Mutate() {
+	lib, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer lib.Close()
+	typ, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	v, err := lib.NewValue(typ, func(p unsafe.Pointer) error {
+		*(*int64)(p) = 41
+		return nil
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer v.Close()
+	if err := v.Mutate(func(p unsafe.Pointer) error {
+		*(*int64)(p)++
+		return nil
+	}); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(v)
+	// Output:
+	// 42
+}
