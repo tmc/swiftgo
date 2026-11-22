@@ -72,11 +72,12 @@ const (
 // swift_getAtKeyPath takes no metadata and no witness tables at all, because
 // the Root and Value types are inside the key path object.
 const (
-	symGetKeyPath   = "swift_getKeyPath"
-	symGetAt        = "swift_getAtKeyPath"
-	symSetAt        = "swift_setAtWritableKeyPath"
-	symRetainCount  = "swift_retainCount"
-	symObjectRetain = "swift_retain"
+	symGetKeyPath    = "swift_getKeyPath"
+	symGetAt         = "swift_getAtKeyPath"
+	symSetAt         = "swift_setAtWritableKeyPath"
+	symRetainCount   = "swift_retainCount"
+	symObjectRetain  = "swift_retain"
+	symObjectRelease = "swift_release"
 )
 
 // Access reports whether a stored property may be written through the key path.
@@ -107,12 +108,13 @@ func (a Access) String() string {
 //
 // A Builder is safe for concurrent use.
 type Builder struct {
-	rt     *swiftruntime.Runtime
-	get    uintptr
-	getAt  uintptr
-	setAt  uintptr
-	count  uintptr
-	retain uintptr
+	rt      *swiftruntime.Runtime
+	get     uintptr
+	getAt   uintptr
+	setAt   uintptr
+	count   uintptr
+	retain  uintptr
+	release uintptr
 }
 
 // The patterns this process has built, keyed by their contents.
@@ -148,6 +150,7 @@ func New(rt *swiftruntime.Runtime) (*Builder, error) {
 		{symSetAt, &b.setAt},
 		{symRetainCount, &b.count},
 		{symObjectRetain, &b.retain},
+		{symObjectRelease, &b.release},
 	} {
 		addr, err := rt.Symbol(res.name)
 		if err != nil {
@@ -573,7 +576,13 @@ func (p *Path) Close() error {
 	if p == nil || p.b == nil || p.obj == 0 {
 		return nil
 	}
-	p.b.rt.Release(p.obj)
+	obj := p.obj
 	p.obj = 0
+	if p.b.release == 0 {
+		return errors.New("swiftkeypath: swift_release is not resolved")
+	}
+	if _, err := swiftcall.Invoke(p.b.release, 0, 0, []swiftcall.Arg{swiftcall.Int(obj)}); err != nil {
+		return fmt.Errorf("swiftkeypath: swift_release: %w", err)
+	}
 	return nil
 }

@@ -1013,3 +1013,63 @@ func TestT3PatternCacheSeparatesTheValueType(t *testing.T) {
 		t.Errorf("both paths instantiate class %#x", i[wordClass])
 	}
 }
+
+func TestPathCloseAfterRuntimeCloseReleasesRefcount(t *testing.T) {
+	rt1, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rtCheck, err := swiftruntime.Open()
+	if err != nil {
+		rt1.Close()
+		t.Fatal(err)
+	}
+	defer rtCheck.Close()
+
+	kpB, err := swiftkeypath.New(rt1)
+	if err != nil {
+		rt1.Close()
+		t.Fatal(err)
+	}
+	intT, err := rt1.TypeByMangledName("Si")
+	if err != nil {
+		rt1.Close()
+		t.Fatal(err)
+	}
+	p, err := kpB.Identity(intT)
+	if err != nil {
+		rt1.Close()
+		t.Fatal(err)
+	}
+	obj := p.Object()
+	rcBefore, err := rtCheck.RetainCount(obj)
+	if err != nil {
+		_ = p.Close()
+		rt1.Close()
+		t.Fatal(err)
+	}
+
+	// Closing rt1 before p.Close must still release p's +1 KeyPath reference.
+	rt1.Close()
+	if err := p.Close(); err != nil {
+		t.Fatalf("Path.Close after Runtime.Close: %v", err)
+	}
+	rcAfter, err := rtCheck.RetainCount(obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rcAfter != rcBefore-1 {
+		t.Fatalf("KeyPath retain count after Close = %d, want %d (before=%d)", rcAfter, rcBefore-1, rcBefore)
+	}
+	// Second Close must be a no-op and not over-release.
+	if err := p.Close(); err != nil {
+		t.Fatalf("second Path.Close: %v", err)
+	}
+	rcAfter2, err := rtCheck.RetainCount(obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rcAfter2 != rcAfter {
+		t.Fatalf("KeyPath retain count after second Close = %d, want %d", rcAfter2, rcAfter)
+	}
+}
