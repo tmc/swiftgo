@@ -814,6 +814,32 @@ func (t Type) Copy(dst, src unsafe.Pointer) error {
 	return err
 }
 
+// Assign runs the type's AssignWithCopy witness. It replaces the initialized
+// value at dst with a copy of src, releasing the old destination value.
+// Both buffers must hold initialized values of t. Assigning a value to itself
+// leaves it unchanged. Otherwise the buffers must not overlap.
+//
+// The caller owns both buffers and must pin and keep alive any Go memory
+// across the call, as for [Type.Copy]. The source remains initialized.
+func (t Type) Assign(dst, src unsafe.Pointer) error {
+	vwt, ok := t.VWT()
+	if !ok {
+		return errors.New("no VWT")
+	}
+	if vwt.AssignWithCopy == 0 {
+		return errors.New("no AssignWithCopy")
+	}
+	if dst == nil || src == nil {
+		return errors.New("nil assignment buffer")
+	}
+	if dst == src {
+		return nil
+	}
+	args := [7]uintptr{uintptr(dst), uintptr(src), uintptr(unsafe.Pointer(t.ptr))}
+	_, _, _, _, err := swiftcall.Call(vwt.AssignWithCopy, 0, &args, 3)
+	return err
+}
+
 // Destroy runs the type's destroy witness over the value at p, releasing
 // whatever it holds. The value must be initialized; a zeroed buffer is not one,
 // and destroying it hands the witness a null reference to release.

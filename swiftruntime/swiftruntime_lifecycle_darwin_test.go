@@ -282,3 +282,78 @@ func TestManagedValueDisown(t *testing.T) {
 		t.Fatalf("destroy count = %d after balancing Release, want %d", got, before+1)
 	}
 }
+
+func TestTypeAssignDestroysOldValue(t *testing.T) {
+	rt := open(t)
+	if err := rt.Load(fixtureLib); err != nil {
+		t.Fatal(err)
+	}
+	typ, err := rt.TypeByMangledName("12swiftfixture15NonTrivialValueV")
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeValue := fixtureSymbol(t, "$s12swiftfixture19makeNonTrivialValueyAA0cdE0VSiF")
+	getCount := fixtureSymbol(t, "$s12swiftfixture15getDestroyCountSiyF")
+	count := func() uintptr {
+		t.Helper()
+		n, _, _, _, err := swiftcall.Call(getCount, 0, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	makeManaged := func(n uintptr) *swiftruntime.ManagedValue {
+		t.Helper()
+		mv, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := mv.Destroy(); err != nil {
+				t.Error(err)
+			}
+		})
+		args := [7]uintptr{n}
+		if _, _, _, _, err := swiftcall.CallIndirect(makeValue, 0, uintptr(mv.Pointer()), &args, 1); err != nil {
+			t.Fatal(err)
+		}
+		mv.SetInitialized()
+		return mv
+	}
+
+	before := count()
+	dst, src := makeManaged(11), makeManaged(29)
+	if err := typ.Assign(nil, src.Pointer()); err == nil {
+		t.Fatal("Assign accepted nil destination")
+	}
+	if err := typ.Assign(dst.Pointer(), nil); err == nil {
+		t.Fatal("Assign accepted nil source")
+	}
+	if err := typ.Assign(src.Pointer(), src.Pointer()); err != nil || count() != before {
+		t.Fatalf("self assignment error = %v, deinit delta = %d", err, count()-before)
+	}
+	if err := typ.Assign(dst.Pointer(), src.Pointer()); err != nil {
+		t.Fatal(err)
+	}
+	if got := count(); got != before+1 {
+		t.Fatalf("deinit count after assignment = %d, want %d", got, before+1)
+	}
+	if got, want := *(*[2]uintptr)(dst.Pointer()), *(*[2]uintptr)(src.Pointer()); got != want || got[1] != 29 {
+		t.Fatalf("destination = %v, source = %v", got, want)
+	}
+	if err := dst.Destroy(); err != nil {
+		t.Fatal(err)
+	}
+	if got := count(); got != before+1 {
+		t.Fatalf("destroying destination reclaimed live source storage, count = %d", got)
+	}
+	if got := (*[2]uintptr)(src.Pointer())[1]; got != 29 {
+		t.Fatalf("source value after destination destroy = %d, want 29", got)
+	}
+	if err := src.Destroy(); err != nil {
+		t.Fatal(err)
+	}
+	if got := count(); got != before+2 {
+		t.Fatalf("deinit count after destroying both values = %d, want %d", got, before+2)
+	}
+}

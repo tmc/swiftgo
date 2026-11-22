@@ -249,3 +249,33 @@ func ExampleRuntime_TupleType() {
 	// Output:
 	// (Swift.Bool, Swift.Int) [0 8]
 }
+
+func ExampleType_Assign() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+	typ, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	newInt := func(n int64) *swiftruntime.ManagedValue {
+		v, err := swiftruntime.NewManagedValue(typ)
+		if err != nil {
+			log.Fatal(err)
+		}
+		*(*int64)(v.Pointer()) = n
+		v.SetInitialized()
+		return v
+	}
+	dst, src := newInt(1), newInt(42)
+	defer dst.Destroy()
+	defer src.Destroy()
+	if err := typ.Assign(dst.Pointer(), src.Pointer()); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(*(*int64)(dst.Pointer()))
+	// Output:
+	// 42
+}
