@@ -885,7 +885,7 @@
         white-space: nowrap;
       }
 
-      /* Copy button + outside live region per copy-button guide */
+      /* Copy button and status live region */
       .copy {
         position: relative;
         display: inline-flex;
@@ -1015,7 +1015,7 @@
         white-space: pre;
       }
 
-      /* Syntax tokens (forced-color-adjust only on syntax spans where needed? Keep standard colors & contrast) */
+      /* Syntax tokens */
       .tok-kw { color: var(--syn-kw); font-weight: 600; }
       .tok-type { color: var(--syn-type); }
       .tok-fn { color: var(--syn-fn); }
@@ -1276,14 +1276,14 @@
         <div class="brand-mark" aria-hidden="true">S↔G</div>
         <div>
           <h1 class="brand-title">swiftgo — Swift &lt;-&gt; Go Interop Explorer</h1>
-          <p class="brand-sub">Direct darwin/arm64 Swift ABI bridge · Zero Swift/C shim · Compiler-backed bindings via <code>../swiftgen</code> -&gt; <code>../apple</code></p>
+          <p class="brand-sub">Pure-Go darwin/arm64 Swift ABI runtime · No Swift/C shim · Compiler-verified bindings via <code>swiftgen</code></p>
         </div>
       </div>
 
       <div class="header-meta">
         <span class="pill">darwin/arm64</span>
+        <span class="pill">go 1.27.0</span>
         <span class="pill">CGO_ENABLED=0</span>
-        <span class="pill pill-main">● On main</span>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
           <span class="to-dark">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -1310,14 +1310,14 @@
           <h2 id="arch-heading">Architecture &amp; darwin/arm64 ABI Register Strip</h2>
           <p>Click any register box or chip below (or hover a numbered step in the code explorer) to inspect exact register, stack, and ownership contracts.</p>
         </div>
-        <span class="pill">purego + hand-written Go arm64 asm</span>
+        <span class="pill">purego + Go arm64 assembly</span>
       </div>
 
       <figure class="arch-figure">
         <div class="arch-svg-wrap">
           <svg class="arch-svg" viewBox="0 0 1120 262" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
             <title id="arch-svg-title">swiftgo darwin/arm64 call path and register architecture</title>
-            <desc id="arch-svg-desc">Go goroutine enters runtime.cgocall on the g0 system stack, populates arm64 registers x0 through x7, v0 through v7, x8 indirect result, x20 self or context, x21 error, x22 async task context, and packed stack spills, then branches directly into Apple framework dylib symbols with zero Swift shim and CGO_ENABLED=0. Reverse trampolines return callbacks from Swift or foreign pthreads into Go.</desc>
+            <desc id="arch-svg-desc">Go goroutine enters runtime.cgocall on the g0 system stack, populates arm64 registers x0 through x7, v0 through v7, x8 indirect result, x20 self or context, x21 error, x22 async task context, and packed stack spills, then branches directly into Apple framework dylib symbols with no Swift/C shim and CGO_ENABLED=0. Reverse trampolines resolved via ABI0 PC getters return callbacks from Swift or foreign pthreads into Go.</desc>
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
@@ -1327,7 +1327,7 @@
             <!-- Forward Stage 1: Go Goroutine -->
             <rect class="svg-box-go" x="12" y="20" width="178" height="148" rx="10"/>
             <text class="svg-title" x="26" y="44">Go Goroutine (g)</text>
-            <text class="svg-sub" x="26" y="64">../apple or swiftgo</text>
+            <text class="svg-sub" x="26" y="64">swiftgo / generated API</text>
             <text class="svg-sub" x="26" y="84">• BoundPlan.Execute</text>
             <text class="svg-sub" x="26" y="102">• runtime.Pinner</text>
             <text class="svg-sub" x="26" y="120">• Value / ManagedValue</text>
@@ -1344,8 +1344,8 @@
             <text class="svg-sub" x="240" y="84">• purego syscall ABI</text>
             <text class="svg-sub" x="240" y="102">• Swift-safe stack size</text>
             <text class="svg-sub" x="240" y="120">• GC-safe safepoint</text>
-            <text class="svg-sub" x="240" y="138">• Zero C compiler</text>
-            <text class="svg-sub" x="240" y="156">• Go arm64 .s stub</text>
+            <text class="svg-sub" x="240" y="138">• No C compiler</text>
+            <text class="svg-sub" x="240" y="156">• ABI0 arm64 .s stubs</text>
 
             <!-- Arrow 2 -> 3 -->
             <path class="svg-arrow" d="M 394 94 L 426 94" marker-end="url(#arrow)" style="color: var(--border-strong);"/>
@@ -1407,14 +1407,14 @@
             <text class="svg-sub" x="920" y="102">• Thunks (Tj / TjTu)</text>
             <text class="svg-sub" x="920" y="120">• VWT &amp; PWT tables</text>
             <text class="svg-sub" x="920" y="138">• libswiftCore / Concurrency</text>
-            <text class="svg-sub" x="920" y="156">• Zero Swift shim</text>
+            <text class="svg-sub" x="920" y="156">• No Swift/C shim</text>
 
             <!-- Reverse Trampoline Path -->
             <path id="svg-rev-path" class="svg-arrow-rev" d="M 1007 168 L 1007 224 L 101 224 L 101 174" marker-end="url(#arrow)" style="color: var(--swift);"/>
             <g class="svg-reg-group" data-reg="reverse">
               <rect class="svg-reg" x="280" y="202" width="560" height="44" rx="8" data-reg="reverse"/>
-              <text class="svg-reg-label" x="296" y="220">Reverse Trampolines (swiftclosure + async resume funclets)</text>
-              <text class="svg-reg-desc" x="296" y="236">Swift / foreign pthread -&gt; captures x0..x7, d0..d7, x8, x20, x21 -&gt; Go callback / Box&lt;Int&gt; destroy hook</text>
+              <text class="svg-reg-label" x="296" y="220">Reverse Trampolines (swiftcall / swiftasync / swiftclosure ABI0 PC getters)</text>
+              <text class="svg-reg-desc" x="296" y="236">Swift / foreign pthread -&gt; MOVD $·sym(SB) -&gt; captures x0..x7, d0..d7, x8, x20, x21 -&gt; Go</text>
             </g>
           </svg>
         </div>
@@ -1444,7 +1444,6 @@
       <div class="explorer-toolbar">
         <div class="tablist-wrap">
           <div class="tablist" role="tablist" aria-label="Swift and Go interop topics" id="topic-tablist">
-            <!-- Populated declaratively in JS? No: rendered statically for instant initial paint + SEO/find-in-page -->
             <button type="button" class="tab-btn" role="tab" id="tab-direct" aria-selected="true" tabindex="0" data-topic="direct">
               <span class="tab-num">1</span>
               <span>Direct Calls &amp; Stack Spills</span>
@@ -1478,7 +1477,7 @@
 
         <div class="mode-switch" role="group" aria-label="Go code view mode">
           <button type="button" class="mode-btn" id="mode-direct" data-mode="direct" aria-pressed="true">Direct swiftgo Runtime</button>
-          <button type="button" class="mode-btn" id="mode-apple" data-mode="apple" aria-pressed="false">Generated ../apple Go API</button>
+          <button type="button" class="mode-btn" id="mode-apple" data-mode="apple" aria-pressed="false">Generated Go Bindings</button>
         </div>
       </div>
 
@@ -1505,13 +1504,13 @@
 
       <div class="table-wrap">
         <table class="ref-table">
-          <caption>swiftgo package map and ABI delivery status</caption>
+          <caption>swiftgo package map and cross-platform support</caption>
           <thead>
             <tr>
               <th scope="col">Package</th>
-              <th scope="col">Key Real APIs</th>
+              <th scope="col">Key APIs</th>
               <th scope="col">ABI Mechanism</th>
-              <th scope="col">Status</th>
+              <th scope="col">Platform / Cross-GOOS</th>
             </tr>
           </thead>
           <tbody>
@@ -1519,51 +1518,69 @@
               <td><code>swiftgo</code></td>
               <td><code>Open</code> / <code>WithAutoClose</code>, <code>Library.Bind</code>, <code>BoundPlan.ExecuteOn</code>, <code>Value.As[T]</code>, <code>Value.String</code> (<code>fmt.Stringer</code>), <code>Equatable[Self]</code> / <code>Comparable[Self]</code> / <code>Hashable[Self]</code></td>
               <td>Generation-checked handle facade, Go 1.27 generic struct methods, self-referential constraints, <code>runtime.AddCleanup</code> safety net</td>
-              <td><span class="pill pill-main">On main</span></td>
+              <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
               <td><code>swiftcall</code></td>
-              <td><code>Plan</code>, <code>Invoke</code>, <code>Call</code>, <code>AsyncPlan</code>, <code>MaxStackBytes</code> (512B), <code>BeginCoroutine</code> / <code>Coroutine.Resume</code> / <code>Abort</code>, <code>InvokeTypedError</code> / <code>Plan.ExecuteTypedError</code></td>
-              <td><code>runtime.cgocall</code> -&gt; arm64 asm (<code>x0..x7</code>, <code>v0..v7</code>, <code>x8</code>, <code>x20</code>, <code>x21</code>, packed stack)</td>
-              <td><span class="pill pill-main">On main</span></td>
+              <td><code>Plan</code>, <code>Invoke</code>, <code>Call</code>, <code>AsyncPlan</code>, <code>MaxStackBytes</code> (512B), <code>MaxArguments</code> (80), <code>BeginCoroutine</code> / <code>Coroutine.Resume</code> / <code>Abort</code>, <code>InvokeTypedError</code> / <code>Plan.ExecuteTypedError</code></td>
+              <td><code>runtime.cgocall</code> -&gt; arm64 asm (<code>x0..x7</code>, <code>v0..v7</code>, <code>x8</code>, <code>x20</code>, <code>x21</code>, packed stack), ABI0 PC getters (<code>MOVD $·&lt;sym&gt;(SB), R0</code>)</td>
+              <td><code>darwin/arm64</code> full; <code>darwin/amd64</code> sync word calls; named refusal elsewhere</td>
             </tr>
             <tr>
-              <td><code>swiftruntime</code></td>
-              <td><code>TypeByMangledName</code>, <code>InstantiateGeneric</code>, <code>WitnessTable</code>, <code>OptionalType</code>, <code>ManagedValue</code>, <code>SwiftError</code> / <code>Unwrap</code> (<code>errors.AsType</code>)</td>
-              <td><code>libswiftCore</code> metadata, VWT copy/take/destroy, <code>$sSqMa</code>, <code>swift_conformsToProtocol2</code>, structured error extraction</td>
-              <td><span class="pill pill-main">On main</span></td>
+              <td><code>swiftruntime</code> &amp; <code>swiftruntime/demangle</code></td>
+              <td><code>TypeByMangledName</code> (<code>$</code>-marker guard), <code>InstantiateGeneric</code>, <code>TupleType</code>, <code>TupleElementOffsets</code>, <code>ProtocolFromPointer</code>, <code>WitnessTable</code>, <code>OptionalType</code>, <code>ManagedValue</code>, <code>SwiftError</code> (<code>errors.AsType</code>), <code>demangle.Demangler</code></td>
+              <td><code>libswiftCore</code> metadata, VWT copy/take/destroy, <code>swift_getTupleTypeMetadata</code>, <code>$sSqMa</code>, <code>swift_conformsToProtocol2</code>; <code>demangle</code> isolates <code>os/exec</code> toolchain discovery</td>
+              <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
-              <td><code>swiftstring</code> / <code>swiftarray</code> / <code>swifthashed</code></td>
-              <td><code>String</code> (<code>fmt.Stringer</code>, <code>TextMarshaler</code>, <code>io.WriterTo</code>), <code>Value.All</code> / <code>Each[T]</code> (<code>iter.Seq2</code>), <code>NewDictionaryBuilder</code>, <code>NewSetBuilder</code></td>
-              <td>15B small / heap <code>String</code>, 32B <code>Array</code> header, <code>$sSDMa</code>/<code>$sShMa</code> + literal initializers</td>
-              <td><span class="pill pill-main">On main</span></td>
+              <td><code>swiftstring</code></td>
+              <td><code>FromUTF8</code>, <code>String</code> (<code>GoString</code>, <code>Release</code>, <code>fmt.Stringer</code>, <code>encoding.TextMarshaler</code>, <code>io.WriterTo</code>)</td>
+              <td>15B inline small <code>String</code> (<code>0xE0</code> ASCII / <code>0xA0</code> UTF-8) or heap <code>String._tryFromUTF8</code> / <code>utf8CString</code></td>
+              <td><code>darwin/arm64</code> &amp; <code>darwin/amd64</code>; fail-closed stub elsewhere</td>
             </tr>
             <tr>
-              <td><code>swiftopaque</code> / <code>swiftexistential</code> / <code>swiftdispatch</code></td>
-              <td><code>swiftopaque.Open</code>, <code>swiftexistential.NewBuilder</code>, <code>swiftdispatch.Resolve</code> / <code>Protocol.Slot</code></td>
-              <td><code>QOMQ</code> opaque descriptors, 40B existential containers, <code>Tj</code> thunks &amp; <code>(Tq-TL)/8</code> witness slots</td>
-              <td><span class="pill pill-main">On main</span></td>
+              <td><code>swiftarray</code> &amp; <code>swifthashed</code></td>
+              <td><code>swiftarray.Allocator</code> / <code>Builder</code>, <code>Value.All</code> / <code>Each[T]</code> (<code>iter.Seq2</code>), <code>swifthashed.NewDictionary</code> / <code>NewSet</code>, <code>NewDictionaryBuilder</code>, <code>NewSetBuilder</code>, <code>HashableWitness</code></td>
+              <td>32B <code>Array</code> header (<code>_allocateUninitializedArray</code>), <code>TupleType</code> + <code>$sSDMa</code>/<code>$sShMa</code>, Unicode-aware <code>Set&lt;Key&gt;</code> duplicate-key check</td>
+              <td><code>darwin/arm64</code>; fail-closed stubs elsewhere</td>
+            </tr>
+            <tr>
+              <td><code>swiftopaque</code>, <code>swiftexistential</code> &amp; <code>swiftdispatch</code></td>
+              <td><code>swiftopaque.Open</code>, <code>swiftexistential.NewBuilder</code> / <code>NewBuilderForProtocol</code> / <code>Pack</code> / <code>Unpack</code> / <code>Words</code>, <code>swiftdispatch.Resolve</code> / <code>OpenProtocol</code> / <code>Protocol.Slot</code></td>
+              <td><code>QOMQ</code> opaque descriptors, 40B existential containers (VWT inline/boxed residency), <code>Tj</code> thunks &amp; <code>(Tq - TL) / 8</code> witness slots</td>
+              <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
+            </tr>
+            <tr>
+              <td><code>swiftkeypath</code></td>
+              <td><code>New</code>, <code>Builder.Field</code>, <code>Builder.Identity</code>, <code>Path.Get</code> / <code>Set</code> / <code>Close</code> / <code>RetainCount</code></td>
+              <td><code>swift_getKeyPath</code> pattern instantiation, cached <code>+1</code> key path lifetime, field projection and writeback</td>
+              <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
               <td><code>swiftclosure</code></td>
-              <td><code>IntFunc</code>, <code>LendEscapingIndirectStringFunc</code>, <code>LendEscapingFrameFunc</code>, <code>LendEscapingThrowing*</code>, <code>LendEscapingAsync*</code>, <code>Escaping.Close</code></td>
-              <td>Two-word thick closures, <code>Box&lt;Int&gt;</code> destroy hook, foreign-pthread safe register capture</td>
-              <td><span class="pill pill-main">On main</span></td>
+              <td><code>LendIntFunc</code>, <code>LendEscapingIndirectStringFunc</code>, <code>LendEscapingFrameFunc</code>, <code>LendEscapingThrowing*</code>, <code>LendEscapingAsync*</code>, <code>Escaping.Function</code> / <code>RetainContext</code> / <code>Close</code></td>
+              <td>Two-word thick closures, ABI0 PC getters, <code>Box&lt;Int&gt;</code> destroy hook, foreign-pthread safe register capture</td>
+              <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
-              <td><code>swiftasync</code> / <code>swiftmainloop</code></td>
-              <td><code>CallString</code>, <code>CallIndirect</code>, <code>CallTypedError</code>, <code>Stream.All</code> (<code>iter.Seq2</code>), <code>Stream.Map[U]</code>, <code>NewByteReader</code> / <code>NewChunkReader</code> (<code>io.ReadCloser</code>), <code>swiftmainloop.Loop</code></td>
-              <td><code>swifttailcc</code> (<code>x22</code> task, <code>x0</code> sret, <code>x20</code> recv/err), <code>CFRunLoopRunInMode</code> main queue drain</td>
-              <td><span class="pill pill-main">On main</span></td>
+              <td><code>swiftobjc</code></td>
+              <td><code>Class</code>, <code>Selector</code>, <code>SelectorName</code>, <code>Protocol</code>, <code>MethodIMP</code>, <code>Delegate</code>, <code>LendIntBlock</code></td>
+              <td>Objective-C runtime class/selector resolution, <code>@objc</code> protocol delegate synthesis, block promotion and revocation tracking</td>
+              <td><code>darwin/arm64</code>; fail-closed stub elsewhere</td>
+            </tr>
+            <tr>
+              <td><code>swiftasync</code> &amp; <code>swiftmainloop</code></td>
+              <td><code>CallString</code>, <code>CallIndirect</code>, <code>CallTypedError</code>, <code>CallIndirectTypedError</code>, <code>Stream.All</code> (<code>iter.Seq2</code>), <code>Stream.Map[U]</code>, <code>Stream.Chan</code>, <code>NewByteReader</code> / <code>NewChunkReader</code> (<code>io.ReadCloser</code>), <code>swiftmainloop.Loop</code></td>
+              <td><code>swifttailcc</code> (<code>x22</code> task, leading <code>x0</code> sret, <code>x20</code> self/err), ABI0 funclet PC getters, <code>CFRunLoopRunInMode</code> with single shared dispatch callback</td>
+              <td><code>darwin/arm64</code>; fail-closed stubs elsewhere</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="non-goals">
-        <strong>Deliberate Non-Goals &amp; Cross-GOOS Contract:</strong>
-        <code>swiftgo</code> targets Apple's exported ABI on <code>darwin/arm64</code> with <code>CGO_ENABLED=0</code>. Inline-only <code>@_alwaysEmitIntoClient</code> bodies (which export no symbol in the dylib) and runtime synthesis of brand-new Swift nominal types or protocol conformances are explicitly out of scope. Off <code>darwin/arm64</code> (e.g., <code>GOOS=linux GOARCH=amd64</code>), non-<code>swiftcall</code> packages compile with fail-closed stubs and <code>swiftcall</code> fails with a named platform refusal.
+        <strong>Platform Envelope, Cross-GOOS Contract &amp; Non-Goals:</strong>
+        Built with <code>go 1.27.0</code> and <code>CGO_ENABLED=0</code>. Full ABI support targets <code>darwin/arm64</code>; <code>darwin/amd64</code> supports synchronous, nonthrowing, register-only word calls (up to 6 raw args in <code>swiftcall.Call</code>/<code>Invoke</code>, up to 2 argument words with no receiver in <code>Plan.Execute</code>) plus owned UTF-8 <code>swiftstring</code> construction and release. Outside <code>darwin/arm64</code> and <code>darwin/amd64</code> (such as <code>GOOS=linux GOARCH=amd64</code>), packages that do not import <code>swiftcall</code> in non-Darwin files (<code>swiftarray</code>, <code>swiftasync</code>, <code>swifthashed</code>, <code>swiftmainloop</code>, <code>swiftobjc</code>, <code>swiftstring</code>, <code>swiftcall/capturestub</code>, and <code>internal/*</code>) compile cleanly with fail-closed <code>*_unsupported.go</code> stubs, while <code>swiftcall</code> and packages importing it unconditionally fail solely via <code>swiftcall</code>'s named compile-time refusal (<code>"swiftcall requires darwin/arm64 or darwin/amd64"</code>). Inline-only <code>@_alwaysEmitIntoClient</code> bodies (which export no binary symbol) and runtime synthesis of brand-new Swift nominal types or pure-Swift protocol conformances are explicitly out of scope.
       </div>
     </section>
   </main>
@@ -1571,7 +1588,7 @@
   <footer class="site-footer">
     <div class="shell footer-row">
       <span>Self-contained offline reference · <code>github.com/tmc/swiftgo/docs/interop.html</code></span>
-      <span>Tip: Press <kbd>1</kbd>–<kbd>6</kbd> to jump between callout steps, or use <kbd>←</kbd>/<kbd>→</kbd> on the topic bar.</span>
+      <span>Tip: Press <kbd>1</kbd>–<kbd>5</kbd> to jump between callout steps, or use <kbd>←</kbd>/<kbd>→</kbd> on the topic bar.</span>
     </div>
   </footer>
 
@@ -1580,7 +1597,7 @@
       'use strict';
 
       // =========================================================================
-      // 1. Dark Mode Toggle (two-state per modern-web-guidance dark-mode-toggle)
+      // 1. Theme Toggle
       // =========================================================================
       const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
       const themeToggle = document.getElementById('theme-toggle');
@@ -1654,11 +1671,11 @@
         },
         'stack': {
           label: 'sp+0 .. sp+512',
-          desc: '16-byte-aligned stack spill area capped at swiftcall.MaxStackBytes (512 bytes, 64 words; up to MaxArguments = 80). Follows Apple darwin/arm64 packed layout: 1B for Bool/Int8/Uint8, 2B for Int16/Uint16, 4B for Int32/Float32, 8B for Int/Float64, and 16B at 16B alignment for 128-bit SIMD.'
+          desc: '16-byte-aligned stack spill area capped at swiftcall.MaxStackBytes (512 bytes, 64 words; up to swiftcall.MaxArguments = 80). Follows Apple darwin/arm64 packed layout: 1B for Bool/Int8/Uint8, 2B for Int16/Uint16, 4B for Int32/Float32, 8B for Int/Float64, and 16B at 16B alignment for 128-bit SIMD.'
         },
         'reverse': {
-          label: 'Reverse Trampolines',
-          desc: 'Native arm64 entry stubs (swiftclosure & swiftasync resume funclets) callable from any Swift thread or foreign pthread without manual thread registration. Captures x0..x7, d0..d7, x8, x20, x21, recovers Go panics safely, enforces generation-stamped revocation, and hooks Box<Int> destroy.'
+          label: 'Reverse Trampolines (ABI0 PC Getters)',
+          desc: 'Native arm64 entry stubs (swiftcall, swiftasync, and swiftclosure) callable from any Swift thread or foreign pthread without manual thread registration. Entry PCs are loaded via NOSPLIT ABI0 getters (MOVD $·<sym>(SB), R0) rather than Go func values so -cover and -fuzz ABIInternal wrappers cannot clobber Swift registers (x20/x21/x22). Captures x0..x7, d0..d7, x8, x20, x21, recovers Go panics, enforces generation-stamped revocation, and hooks Box<Int> destroy.'
         }
       };
 
@@ -1809,7 +1826,7 @@
       }
 
       // =========================================================================
-      // 4. Topic Content (100% grounded in real swiftgo/swiftgen APIs)
+      // 4. Topic Content
       // =========================================================================
       const TOPICS = [
         {
@@ -1817,7 +1834,7 @@
           title: '1. Direct Calls, Receivers & Packed Stack Spills',
           summary: 'Open an Apple framework or Swift dylib explicitly, bind a validated ABI Plan, and invoke through Go arm64 assembly on g0 with packed sub-word and 128-bit SIMD stack spills up to 512 bytes.',
           badges: [
-            { text: 'On main', kind: 'main' },
+            { text: 'darwin/arm64', kind: 'main' },
             { text: 'CGO_ENABLED=0', kind: 'neutral' },
             { text: 'MaxStackBytes = 512', kind: 'neutral' }
           ],
@@ -1856,9 +1873,9 @@
             { t: '    swiftcall.Uint16(tag), swiftcall.Float32(scale),', s: [4] },
             { t: '    swiftcall.Vector(rgbaLo, rgbaHi),', s: [4] },
             { t: '})', s: [] },
-            { t: '// On throw: ExecuteOn extracts *swiftruntime.SwiftError & calls ErrorRelease', s: [5] }
+            { t: '// On throw: ExecuteOn extracts *swiftruntime.SwiftError & calls swift_errorRelease', s: [5] }
           ],
-          goAppleFile: 'geometrykit/canvas.gen.go (../apple)',
+          goAppleFile: 'geometrykit/canvas.gen.go (github.com/tmc/apple)',
           goApple: [
             { t: 'lib, err := geometrykit.Open() // wraps swiftgo.Open + cached BoundPlans', s: [1] },
             { t: 'defer lib.Close()', s: [1] },
@@ -1916,12 +1933,12 @@
         },
         {
           id: 'values',
-          title: '2. Owned Values, Strings, Optionals & Enums',
-          summary: 'Drive resilient Swift value layouts purely from Value Witness Tables (VWT) without guessing Go struct fields—covering small/heap Strings, $sSqMa Optional<T>, and multi-payload enums.',
+          title: '2. Owned Values, Strings, Optionals, Tuples & Enums',
+          summary: 'Drive resilient Swift value layouts from Value Witness Tables (VWT) without guessing Go struct fields—covering small/heap Strings, $sSqMa Optional<T>, runtime tuples, and multi-payload enums.',
           badges: [
-            { text: 'On main', kind: 'main' },
-            { text: 'VWT-driven layout', kind: 'neutral' },
-            { text: 'Zero struct assumptions', kind: 'neutral' }
+            { text: 'VWT-driven layout', kind: 'main' },
+            { text: 'TupleType & Optional<T>', kind: 'neutral' },
+            { text: 'No struct layout assumptions', kind: 'neutral' }
           ],
           swiftFile: 'ModelTypes.swift',
           swiftLang: 'swift',
@@ -1939,6 +1956,8 @@
           goDirect: [
             { t: 'urlType, _ := lib.TypeByAccessor("$s10Foundation3URLVMa")', s: [1] },
             { t: 'optURLType, _ := rt.OptionalType(urlType) // calls $sSqMa', s: [3] },
+            { t: 'pairType, _ := rt.TupleType(urlType, strType) // swift_getTupleTypeMetadata', s: [3] },
+            { t: 'offsets, _ := pairType.TupleElementOffsets()', s: [3] },
             { t: '', s: [] },
             { t: 'raw, err := swiftstring.FromUTF8("https://apple.com")', s: [2] },
             { t: 'defer raw.Release() // no-op for <=15B inline; releases heap String', s: [2] },
@@ -1956,7 +1975,7 @@
             { t: 'payloadMV, _ := enumMV.CopyEnumPayload(urlType) // project -> VWT copy -> re-inject', s: [5] },
             { t: 'defer payloadMV.Destroy()', s: [5] }
           ],
-          goAppleFile: 'foundation/url.gen.go (../apple)',
+          goAppleFile: 'foundation/url.gen.go (github.com/tmc/apple)',
           goApple: [
             { t: '// Generated Foundation wrapper hides VWT sizing, x8 pinning & $sSqMa:', s: [1, 3] },
             { t: 'url, ok, err := foundation.ParseURL("https://apple.com")', s: [2, 3] },
@@ -1990,9 +2009,9 @@
             },
             {
               num: 3,
-              title: 'Runtime Optional<T> via $sSqMa',
+              title: 'Optional<T>, Tuples & Mangled-Name Guards',
               regs: ['x0-x7', 'x8'],
-              desc: 'Runtime.OptionalType instantiates Optional<T> metadata dynamically via $sSqMa. Single-payload enum witnesses inspect extra inhabitants (zero overhead for pointers/Strings) without assuming tag bytes.',
+              desc: 'Runtime.OptionalType instantiates Optional<T> via $sSqMa, and Runtime.TupleType / Type.TupleElementOffsets instantiate unlabeled tuples via swift_getTupleTypeMetadata and read offsets from TargetTupleTypeMetadata. TypeByMangledName rejects symbolic references (< 0x20) and Swift 6+ value-generic "$" markers that would fault libswiftCore TypeDecoder.',
               own: 'OptionalCopy / OptionalTake preserve exact VWT balance'
             },
             {
@@ -2014,11 +2033,11 @@
         {
           id: 'collections',
           title: '3. Collections, Generics, Opaque & Existentials',
-          summary: 'Construct native Swift Array, generic Dictionary/Set for any Hashable type, recover hidden "some P" concrete types from QOMQ descriptors, and inspect 40-byte "any P" existential containers.',
+          summary: 'Construct native Swift Array, generic Dictionary/Set for any Hashable type with Unicode-safe duplicate checking, recover hidden "some P" concrete types from QOMQ descriptors, and pack/unpack 40-byte "any P" existential containers.',
           badges: [
-            { text: 'On main', kind: 'main' },
+            { text: 'Unicode-safe Dictionary', kind: 'main' },
             { text: 'Generic Hashable', kind: 'neutral' },
-            { text: '40B Existential', kind: 'neutral' }
+            { text: '40B Existential Pack/Unpack', kind: 'neutral' }
           ],
           swiftFile: 'GenericsAndProtocols.swift',
           swiftLang: 'swift',
@@ -2038,8 +2057,9 @@
             { t: 'arrWord, elemsPtr, _ := alloc.Allocate(strType, len(items))', s: [1] },
             { t: '', s: [] },
             { t: '// 2. Generic Dictionary<CustomKey, Double> (any Hashable type):', s: [2] },
-            { t: 'dictB, _ := swifthashed.NewDictionaryBuilder(customKeyType, doubleType)', s: [2] },
-            { t: 'dictVal, _ := dictB.Build(keyPtrs, valPtrs) // $sSDMa + HashableWitness', s: [2] },
+            { t: 'keyWT, _ := swifthashed.HashableWitness(customKeyType)', s: [2] },
+            { t: 'dictB, _ := swifthashed.NewDictionaryBuilder(customKeyType, doubleType, keyWT)', s: [2] },
+            { t: 'dictVal, _ := dictB.BuildFromPointers(keyPtrs, valPtrs) // duplicate-checked', s: [2] },
             { t: 'defer dictVal.Close() // destroys tagged bridge object via dict VWT', s: [2] },
             { t: '', s: [] },
             { t: '// 3. Opaque "some Renderable": recover underlying type via QOMQ:', s: [3] },
@@ -2048,12 +2068,15 @@
             { t: 'defer sceneVal.Destroy()', s: [3] },
             { t: '', s: [] },
             { t: '// 4. Existential "any Renderable" (40B: 24B inline/box + meta + PWT):', s: [4] },
-            { t: 'exB, _ := swiftexistential.NewBuilder(rt, "11RenderKit10Renderable_p")', s: [4] },
-            { t: 'box, _ := exB.New() // pinned 40B container; Boxed() checks VWT flag', s: [4] },
+            { t: 'proto := swiftruntime.ProtocolFromPointer(protoDescAddr)', s: [4] },
+            { t: 'exB, _ := swiftexistential.NewBuilderForProtocol(rt, proto)', s: [4] },
+            { t: 'box, _ := exB.Pack(concreteMV, proto) // copies inline or boxed per VWT', s: [4] },
             { t: 'defer box.Destroy()', s: [4] },
-            { t: '// Protocol witness dispatch computes slot = (Tq - TL) / 8 dynamically', s: [5] }
+            { t: 'unpacked, dynType, _ := box.Unpack()  // independent ManagedValue + Type', s: [4] },
+            { t: 'defer unpacked.Destroy()', s: [4] },
+            { t: 'words, _ := box.Words() // [5]uintptr ABI words; witness slot = (Tq - TL) / 8', s: [5] }
           ],
-          goAppleFile: 'renderkit/scene.gen.go (../apple)',
+          goAppleFile: 'renderkit/scene.gen.go (github.com/tmc/apple)',
           goApple: [
             { t: '// Generated bindings accept idiomatic Go slices and maps:', s: [1, 2] },
             { t: 'n, err := renderkit.IndexLabels(', s: [1] },
@@ -2078,9 +2101,9 @@
             },
             {
               num: 2,
-              title: 'Generic Dictionary/Set & Hashable PWT',
+              title: 'Generic Dictionary/Set & Unicode Duplicate Guard',
               regs: ['x0-x7'],
-              desc: 'swifthashed instantiates Tuple2, Array, and Dictionary/Set metadata ($sSDMa/$sShMa) and resolves Key: Hashable ($sSHMp) via swift_conformsToProtocol2, then calls Dictionary.init(dictionaryLiteral:) with (arr, K, V, K:Hashable) in x0..x3.',
+              desc: 'swifthashed uses swiftruntime.Runtime.TupleType(K, V), Array metadata, Dictionary/Set accessors ($sSDMa/$sShMa), and HashableWitness ($sSHMp). Before calling Dictionary.init(dictionaryLiteral:), it checks key uniqueness via a temporary Swift Set<Key> for non-ASCII Strings (catching canonically equivalent Unicode keys such as NFC vs NFD) and generic DictionaryBuilder keys, with zero overhead for Int or pure-ASCII String keys.',
               own: 'Consumes input Array at +1; returns +1 bridge word (Close via VWT)'
             },
             {
@@ -2094,7 +2117,7 @@
               num: 4,
               title: '40-Byte Existential Container ("any P")',
               regs: ['x8', 'x0-x7'],
-              desc: 'Single-protocol opaque containers are 40 bytes: +0..+24 inline buffer (or heap box pointer if VWT flags non-inline), +24 dynamic Type metadata, +32 Protocol Witness Table. Passed by pointer (+0 guaranteed) in x0..x7.',
+              desc: 'Single-protocol opaque containers are 40 bytes: +0..+24 inline buffer (or heap box pointer if VWT flags non-inline), +24 dynamic Type metadata, +32 Protocol Witness Table. NewBuilderForProtocol (paired with swiftruntime.ProtocolFromPointer) avoids mangled names; Pack copies a ManagedValue per VWT residency, Unpack copies out an independent ManagedValue + dynamic Type, and Words returns the 5 ABI words.',
               own: 'Value.Boxed() checks VWT flag; Destroy() runs existential VWT'
             },
             {
@@ -2109,9 +2132,9 @@
         {
           id: 'closures',
           title: '4. Reverse Closures, SwiftUI.Binding<String> & Throwing/Async',
-          summary: 'Lend Go funcs to Swift as native 2-word thick closures (fnPtr, ctx) callable from any foreign pthread, with generation-safe revocation, Box<Int> destroy hooks, and throwing (x21) / @Sendable async (swifttailcc) reverse trampolines.',
+          summary: 'Lend Go funcs to Swift as native 2-word thick closures (fnPtr, ctx) callable from any foreign pthread, with ABI0 PC getters, generation-safe revocation, Box<Int> destroy hooks, and throwing (x21) / @Sendable async (swifttailcc) reverse trampolines.',
           badges: [
-            { text: 'On main', kind: 'main' },
+            { text: 'ABI0 PC getters', kind: 'main' },
             { text: 'Throwing (x21) & async closures', kind: 'neutral' },
             { text: 'Foreign-pthread safe', kind: 'neutral' }
           ],
@@ -2143,13 +2166,13 @@
             { t: '', s: [] },
             { t: '// Binding.init takes @owned closures: pass RetainContext() for +1 transfer:', s: [1] },
             { t: 'args := []swiftcall.Arg{', s: [1] },
-            { t: '    swiftcall.Int(getter.Fn()), swiftcall.Int(getter.RetainContext()),', s: [1, 2] },
-            { t: '    swiftcall.Int(setter.Fn()), swiftcall.Int(setter.RetainContext()),', s: [1, 3] },
+            { t: '    swiftcall.Int(getter.Function()), swiftcall.Int(getter.RetainContext()),', s: [1, 2] },
+            { t: '    swiftcall.Int(setter.Function()), swiftcall.Int(setter.RetainContext()),', s: [1, 3] },
             { t: '}', s: [] },
             { t: '// Throwing closures (Lend*Throwing*) return +1 NSError in x21;', s: [5] },
             { t: '// Async closures (LendEscapingAsync*) suspend via swift_continuation_await.', s: [5] }
           ],
-          goAppleFile: 'swiftui/binding.gen.go (../apple)',
+          goAppleFile: 'swiftui/binding.gen.go (github.com/tmc/apple)',
           goApple: [
             { t: 'var text = "hello"', s: [] },
             { t: '', s: [] },
@@ -2169,9 +2192,9 @@
           steps: [
             {
               num: 1,
-              title: 'Two-Word Thick Closure & Box<Int> Hook',
+              title: 'Two-Word Thick Closure, ABI0 PC & Box<Int> Hook',
               regs: ['x0-x7', 'x20', 'reverse'],
-              desc: 'A Swift closure travels as two consecutive integer words: (trampoline fnPtr, context). Escaping closures allocate a Swift heap object using copied Box<Int> metadata with its destroy hook pointing back into Go.',
+              desc: 'A Swift closure travels as two consecutive integer words: (trampoline fnPtr, context). Trampoline PCs are resolved through NOSPLIT ABI0 getters (MOVD $·<sym>(SB), R0) so -cover/-fuzz ABIInternal wrappers cannot clobber x20/x21/x22. Escaping closures allocate a Swift heap object using copied Box<Int> metadata with its destroy hook pointing back into Go.',
               own: 'Regular params borrow Context(); @owned inits consume RetainContext()'
             },
             {
@@ -2209,7 +2232,7 @@
           title: '5. Async, Actors, @MainActor & Streaming Channels',
           summary: 'Invoke swifttailcc async/throws functions and actor TjTu thunks without hijacking Swift’s global executor, cancel mid-flight via swift_task_cancel, drain @MainActor safely via CFRunLoop, and iterate AsyncSequence via iter.Seq2 / channels.',
           badges: [
-            { text: 'On main', kind: 'main' },
+            { text: 'swifttailcc + ABI0 PCs', kind: 'main' },
             { text: 'swift_task_cancel', kind: 'neutral' },
             { text: 'Stream[T] (iter.Seq2 & Chan)', kind: 'neutral' }
           ],
@@ -2239,7 +2262,7 @@
             { t: 'reply, err := rt.CallString(ctx, plan, fn, actorPtr, pLo, pHi)', s: [2] },
             { t: '', s: [] },
             { t: '// @MainActor work hops to _dispatch_main_q; drain on main OS thread:', s: [3] },
-            { t: 'loop, _ := swiftmainloop.New() // CFRunLoopRunInMode (no AppKit focus steal)', s: [3] },
+            { t: 'loop, _ := swiftmainloop.New() // CFRunLoopRunInMode (shared callback)', s: [3] },
             { t: '', s: [] },
             { t: '// Mid-flight swift_task_cancel on ctx.Done(), plus Stream[T]:', s: [4] },
             { t: 'stream, _, _ := rt.OpenAsyncSequence(seqVal)', s: [4] },
@@ -2249,7 +2272,7 @@
             { t: '}', s: [] },
             { t: '// Or use ch, errCh := stream.Chan(ctx) for Go select', s: [5] }
           ],
-          goAppleFile: 'foundationmodels/session.gen.go (../apple)',
+          goAppleFile: 'foundationmodels/session.gen.go (github.com/tmc/apple)',
           goApple: [
             { t: 'session, err := foundationmodels.NewSession()', s: [1] },
             { t: 'defer session.Close()', s: [1] },
@@ -2260,35 +2283,35 @@
             { t: '', s: [] },
             { t: 'reply, err := session.Respond(ctx, "Explain swifttailcc")', s: [1, 2] },
             { t: '', s: [] },
-            { t: '// Range directly over Swift AsyncSequence via Go 1.23+ iter.Seq2:', s: [4] },
+            { t: '// Range directly over Swift AsyncSequence via iter.Seq2:', s: [4] },
             { t: 'for token, err := range session.StreamTokens(ctx, prompt) {', s: [4] },
             { t: '    if err != nil { return err }', s: [4] },
             { t: '    fmt.Print(token)', s: [4] },
             { t: '    if done(token) { break } // cancels task & destroys unconsumed values', s: [4] },
             { t: '}', s: [] },
-            { t: '// Or use ch, errCh := stream.Chan(ctx) for Go select!', s: [5] }
+            { t: '// Or use ch, errCh := stream.Chan(ctx) for Go select', s: [5] }
           ],
           steps: [
             {
               num: 1,
-              title: 'Async Function Pointer (Tu / TjTu) & Task Frame',
-              regs: ['x22'],
-              desc: 'Lookup decodes the relative-pointer AFP to get Entry and per-callee ContextSize. swiftasync creates a Swift task, allocates the frame with {Parent, ResumeParent}, and enqueues onto swift_task_enqueueGlobal.',
+              title: 'Async Function Pointer (Tu / TjTu) & ABI0 Funclets',
+              regs: ['x22', 'reverse'],
+              desc: 'Lookup decodes the relative-pointer AFP to get Entry and per-callee ContextSize. swiftasync creates a Swift task, allocates the frame with {Parent, ResumeParent}, and enqueues onto swift_task_enqueueGlobal. Entry and resume funclet PCs come from NOSPLIT ABI0 getters (MOVD $·<sym>(SB), R0) so -cover/-fuzz instrumentation cannot clobber swifttailcc registers.',
               own: 'No global executor hook; Swift worker threads run natively'
             },
             {
               num: 2,
               title: 'Dual Role of x20 & Leading x0 Indirect Result',
               regs: ['x20', 'x0-x7', 'reverse'],
-              desc: 'At entry, actor/class self travels in x20 (retained across all suspensions). For ResultIndirect, the pinned buffer pointer takes x0 ahead of args (not x8!). On resume, x20 carries any thrown +1 Error box.',
+              desc: 'At entry, actor/class self travels in x20 (retained across all suspensions). For ResultIndirect, the pinned buffer pointer takes x0 ahead of args rather than x8. On resume, x20 carries any thrown +1 Error box.',
               own: 'Wait() always blocks for Swift completion before unpinning buffers'
             },
             {
               num: 3,
               title: '@MainActor via CFRunLoopRunInMode',
               regs: ['x22'],
-              desc: '@MainActor callees hop to libdispatch’s _dispatch_main_q. swiftmainloop.Loop drains the main queue on the main OS thread using CFRunLoopRunInMode—never calling dispatch_main() or activating NSApplication.',
-              own: 'Clean shutdown via Loop.Stop(); zero keyboard focus theft'
+              desc: '@MainActor callees hop to libdispatch’s _dispatch_main_q. swiftmainloop.Loop drains the main queue on the main OS thread using CFRunLoopRunInMode and a single process-wide shared purego dispatch callback (preventing callback-table exhaustion and permanent Loop pinning)—never calling dispatch_main() or activating NSApplication.',
+              own: 'Clean shutdown via Loop.Stop(); refuses re-running an exited Loop'
             },
             {
               num: 4,
@@ -2301,7 +2324,7 @@
               num: 5,
               title: 'Select-Ready Stream[T].Chan & Clean Close',
               regs: ['x0-x7', 'x20'],
-              desc: 'Stream.Chan(ctx) bridges AsyncSequence pulls onto read-only (<-chan T, <-chan error) channels for Go select, cancelling in-flight pulls on ctx.Done() and destroying any undelivered owned element on abort.',
+              desc: 'Stream.Chan(ctx) bridges AsyncSequence pulls onto read-only (<-chan T, <-chan error) channels for Go select, cancelling in-flight pulls on ctx.Done() or Stream.Close() and destroying any undelivered owned element on abort.',
               own: 'Stream.Close() cancels in-flight Next and releases the iterator cleanly'
             }
           ]
@@ -2311,9 +2334,9 @@
           title: '6. Coroutines (_read / _modify) & Swift 6 Typed Throws',
           summary: 'Yield-once coroutines (_read / _modify: pinned 32-byte buffer -> begin -> yielded pointer -> resume/abort) and Swift 6 concrete typed throws (throws(ConcreteError) sync and async).',
           badges: [
-            { text: 'On main', kind: 'main' },
-            { text: 'yield_once (vr / vM)', kind: 'neutral' },
-            { text: 'Swift 6 throws(E)', kind: 'neutral' }
+            { text: 'yield_once (vr / vM)', kind: 'main' },
+            { text: 'Swift 6 throws(E)', kind: 'neutral' },
+            { text: 'Double-resume guard', kind: 'neutral' }
           ],
           swiftFile: 'BufferAndTypedThrows.swift',
           swiftLang: 'swift',
@@ -2338,7 +2361,7 @@
             { t: '})', s: [] },
             { t: '// Returns {resumeFn in x0, yieldedPtr in x1}:', s: [2] },
             { t: 'pixel := (*Pixel)(coro.YieldedPointer())', s: [2] },
-            { t: 'pixel.Alpha = 255 // mutate yielded element directly in-place!', s: [2] },
+            { t: 'pixel.Alpha = 255 // mutate yielded element directly in place', s: [2] },
             { t: '', s: [] },
             { t: '// MUST call Resume() (commit, x1=0) or Abort() (unwind, x1=1) once:', s: [3] },
             { t: 'if err := coro.Resume(); err != nil { // double-resume guarded', s: [3] },
@@ -2350,7 +2373,7 @@
             { t: 'res, err := decodeTypedPlan.ExecuteTypedError(fnAddr, 0, 0, errBuf, args)', s: [4] },
             { t: '// Async typed throws: rt.CallTypedError / rt.CallIndirectTypedError', s: [5] }
           ],
-          goAppleFile: 'imaging/pixelrow.gen.go (../apple)',
+          goAppleFile: 'imaging/pixelrow.gen.go (github.com/tmc/apple)',
           goApple: [
             { t: '// Generated MutateAt scopes _modify coroutine begin + guaranteed resume:', s: [1, 2, 3] },
             { t: 'err := row.MutateAt(index, func(p *Pixel) error {', s: [1, 2] },
@@ -2361,8 +2384,7 @@
             { t: '// Swift 6 typed throws preserves concrete ParseError value without', s: [4] },
             { t: '// existential boxing overhead:', s: [4] },
             { t: 'val, err := codec.Decode(input)', s: [4] },
-            { t: 'var parseErr *codec.ParseError', s: [4] },
-            { t: 'if errors.As(err, &parseErr) {', s: [4] },
+            { t: 'if parseErr, ok := errors.AsType[*codec.ParseError](err); ok {', s: [4] },
             { t: '    log.Printf("typed Swift error case: %v", parseErr)', s: [4] },
             { t: '}', s: [] }
           ],
@@ -2392,28 +2414,28 @@
               num: 4,
               title: 'Sync Typed Throws (throws(ConcreteError))',
               regs: ['x21'],
-              desc: 'Unlike untyped throws (which box into any Error in x21), Swift 6 typed throws use x21 strictly as a 0/1 flag (Result.Threw). Fixed integer errors up to 4 words return in x0..x3 (ThrowTypedDirect); resilient, generic, or >4-word errors write into a trailing caller-pinned buffer (ThrowTypedIndirect).',
-              own: 'Measured directly against swiftc -emit-ir / -S on darwin/arm64'
+              desc: 'Unlike untyped throws (which box into any Error in x21), Swift 6 typed throws use x21 strictly as a 0/1 flag (Result.Threw). Fixed integer errors up to 4 words return in x0..x3 (ThrowTypedDirect); resilient, generic, >4-word, float-containing errors, or any call with an indirect normal result in x8 write into a trailing caller-pinned buffer (ThrowTypedIndirect).',
+              own: 'Verified against swiftc -emit-ir / -S on darwin/arm64'
             },
             {
               num: 5,
               title: 'Async Typed Throws (async throws(E))',
               regs: ['x20', 'x22'],
-              desc: 'swiftasync supports async throws(ConcreteError) via CallTypedError and CallIndirectTypedError: swifttailcc resumes with x20 = 1 as an error flag and delivers the concrete error directly in x0..x3 / d0..d3 or into a trailing buffer register.',
-              own: 'Zero uninitialized error destruction on non-throwing return'
+              desc: 'swiftasync supports async throws(ConcreteError): swifttailcc resumes with x20 = 1 as an error flag, delivering direct errors in x0..x3 / d0..d3 (TypedErrorDirect via CallDirect) or indirect errors in a trailing caller buffer (TypedErrorIndirect via CallTypedError / CallIndirectTypedError, returned as *swiftasync.TypedError).',
+              own: 'Caller owns TypedError buffer on throw (TypedError.Destroy); untouched on success'
             }
           ]
         },
         {
           id: 'pipeline',
-          title: '7. End-to-End Pipeline: ../swiftgen -> ../apple',
-          summary: 'Never guess Swift calling conventions from syntax. swiftgen asks a pinned swiftc for both SIL (ownership) and LLVM IR/MIR (physical registers), requires them to agree, and emits CGO_ENABLED=0 ../apple packages.',
+          title: '7. End-to-End Pipeline: swiftgen -> apple',
+          summary: 'Never guess Swift calling conventions from syntax. github.com/tmc/swiftgen asks a pinned swiftc for both SIL (ownership) and LLVM IR/MIR (physical registers), requires them to agree, and emits CGO_ENABLED=0 packages for github.com/tmc/apple.',
           badges: [
-            { text: 'On main', kind: 'main' },
-            { text: 'SIL + LLVM IR verified', kind: 'neutral' },
-            { text: 'Zero bridge artifacts', kind: 'neutral' }
+            { text: 'SIL + LLVM IR verified', kind: 'main' },
+            { text: 'CGO_ENABLED=0 output', kind: 'neutral' },
+            { text: 'No Swift/C bridge artifacts', kind: 'neutral' }
           ],
-          swiftFile: 'pipeline.sh (../swiftgen CLI)',
+          swiftFile: 'pipeline.sh (github.com/tmc/swiftgen CLI)',
           swiftLang: 'sh',
           swift: [
             { t: '# Stage 1: Parse Apple SDK .swiftinterface for decls & availability', s: [1] },
@@ -2428,7 +2450,7 @@
             { t: '# Stage 3: Cross-check manifest against extract.Record & emit Go', s: [3] },
             { t: 'swiftgen gen -manifest spec.json -o foundation_url.gen.go', s: [3] },
             { t: '', s: [] },
-            { t: '# Stage 4: Build & run downstream ../apple package with pure Go!', s: [4] },
+            { t: '# Stage 4: Build & run downstream pure-Go package', s: [4] },
             { t: 'CGO_ENABLED=0 go build ./foundation/...', s: [4] }
           ],
           goDirectFile: 'extract.Record -> swiftcall.Plan (swiftgen/extract)',
@@ -2450,13 +2472,13 @@
             { t: '    },', s: [] },
             { t: '}', s: [] }
           ],
-          goAppleFile: 'foundation_url.gen.go (emitted for ../apple)',
+          goAppleFile: 'foundation_url.gen.go (github.com/tmc/apple)',
           goApple: [
             { t: '// Code generated by swiftgen; DO NOT EDIT.', s: [3] },
             { t: '//go:build darwin && arm64', s: [4] },
             { t: 'package foundation', s: [3] },
             { t: '', s: [] },
-            { t: '// Path calls Foundation.URL.path directly via swiftgo (zero shim).', s: [4] },
+            { t: '// Path calls Foundation.URL.path directly via swiftgo (no shim).', s: [4] },
             { t: 'func (u *URL) Path() (string, error) {', s: [3, 4] },
             { t: '    res, err := u.lib.urlPathPlan.ExecuteOn(u.val, 0, nil)', s: [4] },
             { t: '    if err != nil {', s: [] },
@@ -2479,22 +2501,22 @@
               num: 2,
               title: 'SIL + LLVM IR (+ MIR) Agreement',
               regs: ['x0-x7', 'x20'],
-              desc: 'swiftgen/extract compiles a tiny probe with pinned swiftc and extracts BOTH SIL (@in_guaranteed, @owned, @out) and LLVM IR (swiftself, sret, {i64, ptr}). If SIL and IR disagree, extraction refuses.',
-              own: 'Every ownership & register fact is compiler-proven, not guessed'
+              desc: 'swiftgen/extract compiles a small probe with pinned swiftc and extracts both SIL (@in_guaranteed, @owned, @out) and LLVM IR (swiftself, sret, {i64, ptr}). If SIL and IR disagree, extraction refuses.',
+              own: 'Ownership and register placement are compiler-verified'
             },
             {
               num: 3,
               title: 'Deterministic Go Emission (swiftgen/emit)',
               regs: ['x8', 'x20', 'x21'],
               desc: 'swiftgen/emit cross-checks Go surface PackageSpecs against extract.Record plans and formats clean CGO_ENABLED=0 Go wrappers targeting swiftgo, swiftcall, swiftruntime, and swiftstring.',
-              own: 'Reusable library consumed by downstream generators like applegen'
+              own: 'Reusable library consumed by downstream generators such as applegen'
             },
             {
               num: 4,
-              title: '../apple Pure-Go Consumer Packages',
+              title: 'Pure-Go Consumer Packages (github.com/tmc/apple)',
               regs: ['x0-x7', 'v0-v7'],
-              desc: 'Downstream ../apple packages import swiftgo alongside ../apple/objc. Users compile with CGO_ENABLED=0 and call Apple frameworks directly from Go with zero .swift, .m, or .c build artifacts.',
-              own: 'No Xcode toolchain needed at runtime on end-user machines'
+              desc: 'Downstream packages in github.com/tmc/apple import swiftgo alongside github.com/tmc/apple/objc. Users compile with CGO_ENABLED=0 and call Apple frameworks directly from Go with no .swift, .m, or .c build artifacts.',
+              own: 'No Xcode toolchain required at runtime on end-user machines'
             }
           ]
         }
@@ -2776,7 +2798,7 @@
         }
       }
 
-      // Mode toggle (Direct swiftgo Runtime vs Generated ../apple Go API)
+      // Mode toggle (Direct swiftgo Runtime vs Generated Go Bindings)
       const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
       for (const btn of modeButtons) {
         btn.addEventListener('click', () => {
