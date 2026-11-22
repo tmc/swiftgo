@@ -36,9 +36,8 @@ var ErrStreamClosed = errors.New("swiftasync: stream is closed")
 // TypedErrorKind describes how a Swift 6 typed-throws async callee
 // (async throws(ConcreteError)) delivers its concrete error value on resume.
 //
-// Measured against swiftc 6.3.3 darwin/arm64 swifttailcc output: unlike
-// untyped async throws (which returns a +1 SwiftError box pointer in x20), a
-// typed-throws async callee resumes with x20 = 1 as a boolean error flag and
+// Unlike untyped async throws (which returns a +1 SwiftError box pointer in
+// x20), a typed-throws async callee resumes with x20 = 1 as an error flag and
 // delivers the concrete error value either directly in x0..x3 / d0..d3
 // ([TypedErrorDirect], when both result and error lower directly) or
 // indirectly into a caller-allocated trailing buffer argument in the next
@@ -108,7 +107,7 @@ func (k ResultKind) String() string {
 	}
 }
 
-// A Function is a decoded Swift async function pointer (a direct Tu symbol or
+// Function is a decoded Swift async function pointer (a direct Tu symbol or
 // an actor dispatch thunk TjTu symbol): the entry point to branch to and the
 // task-allocator frame size the caller must allocate for it.
 type Function struct {
@@ -116,7 +115,7 @@ type Function struct {
 	ContextSize uint32
 }
 
-// A Plan describes the measured ABI shape of a Swift async entry point.
+// Plan describes the ABI shape of a Swift async entry point.
 type Plan struct {
 	// Symbol names the callee for diagnostics and error wrapping.
 	Symbol string
@@ -221,12 +220,13 @@ type Result struct {
 	Floats [MaxResultFloats]float64
 }
 
-// Error describes a Swift error thrown by an async throws callee.
+// Error describes a Swift error thrown by an untyped async throws callee.
 //
 // The underlying Swift error box has already been released once with
 // swift_errorRelease before Error is returned; Ptr is recorded for diagnostics
-// only and must not be dereferenced. Error wraps [*swiftruntime.SwiftError] so
-// errors.As matches both *swiftasync.Error and *swiftruntime.SwiftError.
+// only and must not be dereferenced. Error wraps
+// [*github.com/tmc/swiftgo/swiftruntime.SwiftError] so [errors.As] matches
+// both [*Error] and [*github.com/tmc/swiftgo/swiftruntime.SwiftError].
 type Error struct {
 	Symbol      string
 	TypeName    string
@@ -253,7 +253,8 @@ func (e *Error) Error() string {
 	}
 }
 
-// Unwrap returns the underlying Swift runtime error (*swiftruntime.SwiftError on darwin/arm64).
+// Unwrap returns the underlying Swift runtime error
+// (*github.com/tmc/swiftgo/swiftruntime.SwiftError on darwin/arm64).
 func (e *Error) Unwrap() error {
 	if e == nil {
 		return nil
@@ -268,8 +269,8 @@ func (e *Error) Unwrap() error {
 // and d0..d3 registers delivered on resume; callers receiving owned references
 // or Strings in Direct assume ownership and must release them appropriately.
 // For [TypedErrorIndirect], Indirect is true and the initialized error value
-// is accessible via ManagedValue on darwin/arm64; callers must call [Destroy]
-// (or Destroy on the returned ManagedValue) exactly once.
+// is accessible via [TypedError.ManagedValue] on darwin/arm64; callers must
+// call [TypedError.Destroy] (or Destroy on the returned ManagedValue) once.
 type TypedError struct {
 	Symbol   string
 	TypeName string

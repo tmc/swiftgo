@@ -135,10 +135,11 @@ func (r *Runtime) Active() int {
 	return r.active
 }
 
-// Shutdown rejects any new calls on r and waits until every in-flight call
-// started through r has completed and released its registry entry, or until ctx
-// expires. Once drained, it closes the [swiftruntime.Runtime] if [Open] created
-// it.
+// Shutdown rejects any new calls on r (returning [ErrClosed]) and waits until
+// every in-flight call started through r has completed and released its
+// registry entry, or until ctx expires. Once drained, it closes the
+// [swiftruntime.Runtime] if [Open] created it. Shutdown returns [ErrNilContext]
+// if ctx is nil and is safe to call multiple times or on a nil receiver.
 func (r *Runtime) Shutdown(ctx context.Context) error {
 	if r == nil {
 		return nil
@@ -206,7 +207,8 @@ func (e *TypedError) ManagedValue() *swiftruntime.ManagedValue {
 // When p.Self is true, self must be a valid Swift class or actor reference; r
 // retains self before task creation and releases it after completion. When
 // p.ValueSelf is true, self must be a caller-pinned value pointer kept alive
-// until CallWord returns.
+// until CallWord returns. Returns [ErrNilContext] if ctx is nil and [ErrClosed]
+// if r has been shut down.
 func (r *Runtime) CallWord(ctx context.Context, p Plan, fn Function, self uintptr, args ...uintptr) (uintptr, error) {
 	if p.Result != ResultWord {
 		return 0, fmt.Errorf("swiftasync: CallWord requires ResultWord, plan %s has %v", p.Symbol, p.Result)

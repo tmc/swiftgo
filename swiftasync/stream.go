@@ -9,15 +9,18 @@ import (
 // Stream iterates asynchronously over elements produced by a Swift AsyncSequence,
 // AsyncStream, or custom async iterator.
 //
-// Next pulls one element at a time and serializes access to the underlying
-// mutating iterator. All exposes a zero-goroutine-leak [iter.Seq2] range
-// adapter over Next. Chan bridges Next onto a read-only channel for callers
-// that need select, cancelling in-flight pulls on ctx.Done() and destroying any
-// undelivered owned element on abort.
+// [Stream.Next] pulls one element at a time and serializes access to the
+// underlying mutating iterator. [Stream.All] exposes a zero-goroutine-leak
+// [iter.Seq2] range adapter over Next. [Stream.Chan] bridges Next onto a
+// read-only channel for callers that need select, cancelling in-flight pulls on
+// ctx.Done() and destroying any undelivered owned element on abort.
 //
 // Call [Stream.Close] when finished (even after early break or cancellation) to
 // release the underlying Swift iterator value. Close cancels any in-flight Next
 // call and waits for it to finish before running the close hook.
+//
+// A zero-value Stream is safe to call: Next returns [ErrStreamClosed] and Close
+// returns nil. All methods on Stream are safe for concurrent use.
 type Stream[T any] struct {
 	next        func(context.Context) (T, bool, error)
 	closeFn     func() error
