@@ -82,13 +82,14 @@
 //
 // Lower-level ABI and runtime packages live in subdirectories:
 //
-//	swiftbind              opt-in Mach-O export inspection, human-name type/protocol lookup, and scalar/async function binding
+//	swiftbind              opt-in Mach-O export inspection, concrete type/protocol lookup, and sync scalar/throwing function binding (async refused; use swiftasync.Plan or swiftgen)
 //	swiftcall              register, stack, self, indirect-result, error, coroutine, and typed-throws calls
 //	swiftasync             async, async throws, typed throws, cancellation, AsyncSequence Stream[T], actor, and @MainActor calls
 //	swiftruntime           type metadata, tuple/generic instantiation, value witnesses, conformances, ManagedValue, and SwiftError
 //	swiftruntime/demangle  optional toolchain libswiftDemangle wrapper (isolates os/exec discovery)
-//	swiftclosure           Go callbacks across the Swift thick-closure ABI (nonescaping, escaping, throwing, @Sendable async)
+//	swiftclosure           Go callbacks across the Swift thick-closure ABI (nonescaping, escaping with Close/Escaping.Detach, throwing, @Sendable async)
 //	swiftdispatch          direct, dispatch-thunk (Tj), and protocol-witness dispatch
+//	swiftproto             runtime synthesis of Swift nominal struct descriptors and resilient protocol conformances
 //	swiftobjc              Objective-C message sends, @objc bridging, and Go-backed blocks
 //	swiftstring            Swift.String UTF-8 construction, extraction, and release
 //	swiftarray             Swift.Array allocation, inspection, iteration, copy, take, and release

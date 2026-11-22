@@ -1522,8 +1522,8 @@
             </tr>
             <tr>
               <td><code>swiftbind</code></td>
-              <td><code>New</code>, <code>Binder.Symbols</code>, <code>Lookup</code>, <code>Type</code>, <code>Protocol</code>, <code>Plan</code>, <code>AsyncPlan</code>, <code>Bind</code></td>
-              <td>Pure-Go Mach-O export trie (<code>internal/machoexport</code>), <code>libswiftCore</code> demangling, fail-closed scalar/pointer/throws/async ABI lowering, fast-path scalar dispatch</td>
+              <td><code>New</code>, <code>Binder.Symbols</code>, <code>Lookup</code>, <code>Type</code>, <code>Protocol</code>, <code>Plan</code>, <code>Bind</code></td>
+              <td>Pure-Go Mach-O export trie (<code>internal/machoexport</code>), <code>libswiftCore</code> demangling, fail-closed sync-only scalar/pointer/throws ABI lowering (async refused due to Swift 6.2 SE-0461 hidden-actor ambiguity; use <code>swiftasync.Plan</code> or <code>swiftgen</code>), fast-path scalar dispatch</td>
               <td><code>darwin/arm64</code> full; <code>darwin/amd64</code> sync scalar envelope; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
@@ -1557,6 +1557,12 @@
               <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
+              <td><code>swiftproto</code></td>
+              <td><code>DefineStruct</code>, <code>RegisterConformance</code>, <code>MethodWitness</code>, <code>AssociatedTypeWitness</code>, <code>AssociatedConformanceWitness</code>, <code>Conformance.Close</code></td>
+              <td>Static ±2 GiB rel32 struct/field/conformance descriptors, composite VWT delegation, <code>swift_registerProtocolConformances</code>, ABI0 witness trampolines</td>
+              <td><code>darwin/arm64</code>; <code>darwin/amd64</code> returns <code>ErrUnsupported</code>; <code>swiftcall</code> refusal off Darwin</td>
+            </tr>
+            <tr>
               <td><code>swiftkeypath</code></td>
               <td><code>New</code>, <code>Builder.Field</code>, <code>Builder.Identity</code>, <code>Path.Get</code> / <code>Set</code> / <code>Close</code> / <code>RetainCount</code></td>
               <td><code>swift_getKeyPath</code> pattern instantiation, cached <code>+1</code> key path lifetime, field projection and writeback</td>
@@ -1564,8 +1570,8 @@
             </tr>
             <tr>
               <td><code>swiftclosure</code></td>
-              <td><code>LendIntFunc</code>, <code>LendEscapingIndirectStringFunc</code>, <code>LendEscapingFrameFunc</code>, <code>LendEscapingThrowing*</code>, <code>LendEscapingAsync*</code>, <code>Escaping.Function</code> / <code>RetainContext</code> / <code>Close</code></td>
-              <td>Two-word thick closures, ABI0 PC getters, <code>Box&lt;Int&gt;</code> destroy hook, foreign-pthread safe register capture</td>
+              <td><code>LendIntFunc</code>, <code>LendEscapingIndirectStringFunc</code>, <code>LendEscapingFrameFunc</code>, <code>LendEscapingThrowing*</code>, <code>LendEscapingAsync*</code>, <code>Escaping.Function</code> / <code>RetainContext</code> / <code>Detach</code> / <code>Close</code></td>
+              <td>Two-word thick closures, ABI0 PC getters, <code>Box&lt;Int&gt;</code> destroy hook (<code>Close</code> revocation or ARC-owned <code>Detach</code> teardown), foreign-pthread safe register capture</td>
               <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
@@ -1586,7 +1592,7 @@
 
       <div class="non-goals">
         <strong>Platform Envelope, Cross-GOOS Contract &amp; Non-Goals:</strong>
-        Built with <code>go 1.27.0</code> and <code>CGO_ENABLED=0</code>. Full ABI support targets <code>darwin/arm64</code>; <code>darwin/amd64</code> supports synchronous, nonthrowing, register-only word calls (up to 6 raw args in <code>swiftcall.Call</code>/<code>Invoke</code>, up to 2 argument words with no receiver in <code>Plan.Execute</code>) plus owned UTF-8 <code>swiftstring</code> construction and release. Outside <code>darwin/arm64</code> and <code>darwin/amd64</code> (such as <code>GOOS=linux GOARCH=amd64</code>), packages that do not import <code>swiftcall</code> in non-Darwin files (<code>swiftarray</code>, <code>swiftasync</code>, <code>swifthashed</code>, <code>swiftmainloop</code>, <code>swiftobjc</code>, <code>swiftstring</code>, <code>swiftcall/capturestub</code>, and <code>internal/*</code>) compile cleanly with fail-closed <code>*_unsupported.go</code> stubs, while <code>swiftcall</code> and packages importing it unconditionally fail solely via <code>swiftcall</code>'s named compile-time refusal (<code>"swiftcall requires darwin/arm64 or darwin/amd64"</code>). Inline-only <code>@_alwaysEmitIntoClient</code> bodies (which export no binary symbol) and runtime synthesis of brand-new Swift nominal types or pure-Swift protocol conformances are explicitly out of scope.
+        Built with <code>go 1.27.0</code> and <code>CGO_ENABLED=0</code>. Full ABI support targets <code>darwin/arm64</code>; <code>darwin/amd64</code> supports synchronous, nonthrowing, register-only word calls (up to 6 raw args in <code>swiftcall.Call</code>/<code>Invoke</code>, up to 2 argument words with no receiver in <code>Plan.Execute</code>) plus owned UTF-8 <code>swiftstring</code> construction and release. Outside <code>darwin/arm64</code> and <code>darwin/amd64</code> (such as <code>GOOS=linux GOARCH=amd64</code>), packages that do not import <code>swiftcall</code> in non-Darwin files (<code>swiftarray</code>, <code>swiftasync</code>, <code>swifthashed</code>, <code>swiftmainloop</code>, <code>swiftobjc</code>, <code>swiftstring</code>, <code>swiftcall/capturestub</code>, and <code>internal/*</code>) compile cleanly with fail-closed <code>*_unsupported.go</code> stubs, while <code>swiftcall</code> and packages importing it unconditionally fail solely via <code>swiftcall</code>'s named compile-time refusal (<code>"swiftcall requires darwin/arm64 or darwin/amd64"</code>). Framework-agnostic runtime struct descriptors and resilient protocol conformance registration are supported via <code>swiftproto</code>. Inline-only <code>@_alwaysEmitIntoClient</code> bodies (which export no binary symbol) and other operating systems or architectures remain out of scope.
       </div>
     </section>
   </main>
@@ -2219,9 +2225,9 @@
             },
             {
               num: 4,
-              title: 'Generation-Safe Non-Blocking Revocation',
+              title: 'Generation-Safe Revocation & ARC-Owned Detach',
               regs: ['reverse'],
-              desc: 'Escaping.Close() drops the Go func immediately so captured Go state can be GCed without blocking on Swift. Stale Swift calls see a mismatched generation token, record ErrRevoked, and answer the zero fallback.',
+              desc: 'Escaping.Close() drops the Go func immediately so captured Go state can be GCed without blocking on Swift (stale calls see a mismatched generation token, record ErrRevoked, and answer the zero fallback). Escaping.Detach() transfers ownership to Swift ARC without revoking so the Box<Int> destroy hook reclaims the slot when Swift drops its final reference.',
               own: 'Foreign-pthread safe; EscapingContextsLive() tracks exact Swift frees'
             },
             {

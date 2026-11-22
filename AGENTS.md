@@ -17,11 +17,12 @@ the `archive/pre-split` branch.
   `swiftarray.Value.Each`, and `swiftgo.Value.As`; self-referential constraints;
   `iter.Seq2`, `io.ReadCloser`, `fmt.Stringer`, `encoding.TextMarshaler`,
   `io.WriterTo`, and `errors.AsType[*swiftruntime.SwiftError]`).
-- 14 public runtime packages: `swiftbind`, `swiftcall`, `swiftasync`, `swiftruntime`
-  (plus `swiftruntime/demangle` for optional toolchain `libswiftDemangle`
-  discovery), `swiftclosure`, `swiftobjc`, `swiftarray`, `swiftstring`,
-  `swifthashed`, `swiftkeypath`, `swiftmainloop`, `swiftdispatch`,
-  `swiftopaque`, `swiftexistential`.
+- 15 public runtime packages (17 total including root `swiftgo` and
+  `swiftruntime/demangle`): `swiftbind`, `swiftcall`, `swiftasync`,
+  `swiftruntime` (plus `swiftruntime/demangle` for optional toolchain
+  `libswiftDemangle` discovery), `swiftclosure`, `swiftproto`, `swiftobjc`,
+  `swiftarray`, `swiftstring`, `swifthashed`, `swiftkeypath`, `swiftmainloop`,
+  `swiftdispatch`, `swiftopaque`, `swiftexistential`.
 - Internal support packages: `internal/dl` (dynamic loading),
   `internal/machoexport` (pure-Go Mach-O export trie reader),
   `internal/fixture` (content-cached Swift fixture builder, strict skip helper,
@@ -53,7 +54,8 @@ env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
     `*_unsupported.go` stubs.
   - `swiftcall` (and packages that import it unconditionally, such as
     `swiftgo`, `swiftbind`, `swiftruntime`, `swiftruntime/demangle`,
-    `swiftkeypath`, `swiftdispatch`, `swiftopaque`, `swiftexistential`) must
+    `swiftclosure`, `swiftproto`, `swiftkeypath`, `swiftdispatch`,
+    `swiftopaque`, `swiftexistential`) must
     fail solely via `swiftcall`'s named compile-time refusal
     (`"swiftcall requires darwin/arm64 or darwin/amd64"`),
     asserted by `swiftcall.TestNamedPlatformRefusal`.

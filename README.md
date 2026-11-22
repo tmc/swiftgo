@@ -89,7 +89,7 @@ Passing a `Value` created by one `Library` to another fails with
 
 ### Opt-in `swiftbind` ergonomics
 
-For top-level scalar, raw-pointer, throwing, and `async` Swift functions—or
+For synchronous top-level scalar, raw-pointer, and throwing Swift functions—or
 human-name type and protocol lookups—without writing mangled symbol names or
 manual `swiftcall.Plan` layouts, import the opt-in `swiftbind` package:
 
@@ -105,10 +105,14 @@ if err := b.Bind("MyModule.add(_:_:)", &add); err != nil {
 fmt.Println(add(20, 22)) // 42
 ```
 
-`swiftbind` refuses signatures whose ownership or value layout is not provable
-from Mach-O exports alone (`Swift.String`, structs, enums, classes, generics,
-`inout`, instance methods) with `ErrUnsupportedSignature`; use explicit
-`swiftcall.Plan` calls or `github.com/tmc/swiftgen` for those APIs.
+`swiftbind` fails closed with `ErrUnsupportedSignature` for any signature whose
+calling convention, ownership, or value layout is not provable from Mach-O
+exports alone—including `async` functions (Swift 6.2 SE-0461
+`nonisolated(nonsending)` prepends a hidden actor parameter with identical
+export mangling and demangled text to `@concurrent`), generic types,
+`Swift.String`, structs, enums, classes, `inout`, and instance methods. Use
+explicit `swiftcall.Plan` or `swiftasync.Plan` calls, or
+`github.com/tmc/swiftgen`, for those APIs.
 
 ## Architecture
 
@@ -121,27 +125,30 @@ from Mach-O exports alone (`Swift.String`, structs, enums, classes, generics,
 2. **ABI carriers** — `swiftcall` provides the arm64 assembly trampoline and
    calling-convention engine; `swiftasync` drives `swifttailcc` async, throwing,
    actor, and `AsyncSequence` calls; `swiftclosure` lends Go functions as Swift
-   thick closures; `swiftdispatch` resolves direct, dispatch-thunk, and
+   thick closures (with `Close` revocation or Swift ARC-owned `Escaping.Detach`
+   teardown); `swiftdispatch` resolves direct, dispatch-thunk, and
    protocol-witness entries; and `swiftobjc` bridges Objective-C messaging and
    `@objc` protocols.
-3. **Runtime metadata and value containers** — `swiftruntime` queries type
-   metadata, value witness tables, conformances, and structured errors, while
-   focused value packages handle `Swift.String`, `Swift.Array`, hashed
-   collections, opaque returns, existential containers, key paths, and the main
-   run loop.
+3. **Runtime metadata, synthesis, and value containers** — `swiftruntime`
+   queries type metadata, value witness tables, conformances, and structured
+   errors; `swiftproto` synthesizes nominal struct descriptors and registers
+   resilient protocol conformances at run time; and focused value packages
+   handle `Swift.String`, `Swift.Array`, hashed collections, opaque returns,
+   existential containers, key paths, and the main run loop.
 
 ## Packages
 
 | Package | Description |
 | --- | --- |
 | `swiftgo` | Root facade: `Library` handles, `BoundPlan` invocation, owned `Value` lifecycle, optional/array/enum helpers, and protocol constraints. |
-| `swiftbind` | Opt-in Mach-O export-trie symbol lookup, human-name `Type`/`Protocol` resolution, and automatic `Plan`/`AsyncPlan`/`Bind` for ABI-unambiguous scalar, pointer, throwing, and `async` free functions. |
+| `swiftbind` | Opt-in Mach-O export-trie symbol lookup, concrete non-generic `Type`/`Protocol` resolution, and automatic `Plan`/`Bind` for ABI-unambiguous synchronous scalar, pointer, and throwing free functions (async binding fails closed due to Swift 6.2 SE-0461 hidden-actor ambiguity; use `swiftasync.Plan` or `swiftgen`). |
 | `swiftcall` | Low-level Go-to-Swift ABI calls: register and packed stack-spill arguments, `swiftself`, indirect results, untyped and Swift 6 typed throws, and yield-once coroutines (`_read`/`_modify`). |
 | `swiftasync` | Context-aware `async`, `async throws`, typed throws, actor/`@MainActor` calls, cooperative cancellation, and `Stream[T]` iteration over `AsyncSequence`/`AsyncStream`. |
 | `swiftruntime` | Type metadata lookup, tuple (`Runtime.TupleType`) and generic instantiation, value witness operations, enum/`Optional` helpers, protocol conformances, `ManagedValue`, and `SwiftError`. |
 | `swiftruntime/demangle` | Optional wrapper around toolchain `libswiftDemangle` for simplified names, module names, and calling-convention checks, kept separate so core `swiftruntime` does not import `os/exec`. |
-| `swiftclosure` | Go callbacks passed across the Swift thick-closure ABI: nonescaping, escaping, indirect-result, throwing, and `@Sendable async` closures. |
+| `swiftclosure` | Go callbacks passed across the Swift thick-closure ABI: nonescaping, escaping (with `Close` revocation or Swift ARC-owned `Escaping.Detach` teardown), indirect-result, throwing, and `@Sendable async` closures. |
 | `swiftdispatch` | Direct symbol, library-evolution dispatch-thunk (`Tj`), and protocol witness-table dispatch. |
+| `swiftproto` | Framework-agnostic runtime synthesis of Swift nominal struct descriptors/metadata (`DefineStruct`) and resilient protocol conformance registration (`RegisterConformance`) without cgo or Swift shims. |
 | `swiftobjc` | Objective-C message sends (`objc_msgSend`), `@objc` class and protocol bridging, and Go-backed Objective-C blocks. |
 | `swiftstring` | `Swift.String` UTF-8 construction, extraction, and release, implementing `fmt.Stringer`, `encoding.TextMarshaler`, and `io.WriterTo`. |
 | `swiftarray` | `Swift.Array` header inspection, allocation, element access, copy/take/release, and `iter.Seq2` iteration (`All`, `Each`). |
@@ -163,13 +170,13 @@ Requires Go 1.27.0 or later with `CGO_ENABLED=0`.
 
 ### Non-goals
 
+Framework-agnostic runtime struct descriptors and resilient protocol conformance
+registration are supported via `swiftproto`, and `@objc` protocols and blocks
+are bridged via `swiftobjc`. The following remain out of scope:
+
 - **`@_alwaysEmitIntoClient` (AEIC) and inlined-only APIs.** Declarations that
   emit no exported binary symbol are out of scope because `swiftgo` requires
   zero Swift or C shim libraries on the call path.
-- **Runtime synthesis of Swift types or pure-Swift conformances.** Swift
-  conformance records and witness tables are emitted by `swiftc`; `swiftgo`
-  queries and dispatches existing conformances (including conditional
-  conformances) and bridges `@objc` protocols and blocks via `swiftobjc`.
 - **Other operating systems and architectures.** Only macOS arm64 (and the
   limited macOS amd64 path above) is supported.
 
