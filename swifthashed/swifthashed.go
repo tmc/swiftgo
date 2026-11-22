@@ -1,21 +1,3 @@
-// Package swifthashed builds Swift's hashed collections, Dictionary and Set,
-// from Go values and Swift value storage.
-//
-// A Dictionary and a Set each travel as one integer word holding a bridge
-// object, so a binding that passes one has nothing to lay out; what it needs
-// is a way to produce the word in the first place.
-//
-// For arbitrary Swift types conforming to Swift.Hashable (including resilient
-// structs and non-builtin types), use the metadata- and witness-driven builders
-// [NewDictionaryBuilder] and [NewSetBuilder]. For the common built-in types
-// ([Int], [Double], and [String]), [NewDictionary] and [NewSet] provide a
-// direct Go-slice convenience layer on top of those builders.
-//
-// Every [Value] returned is owned at +1 and must be released once with
-// [Value.Close].
-//
-// Construction is darwin/arm64 only. Everything here reports an error on other
-// platforms rather than returning a word Swift did not make.
 package swifthashed
 
 import (
@@ -47,6 +29,7 @@ func (e ElemType) mangled() string {
 	return ""
 }
 
+// String returns the Swift standard library name of e (for example "Swift.Int").
 func (e ElemType) String() string {
 	switch e {
 	case Int:
@@ -83,7 +66,8 @@ type releaser interface {
 }
 
 // Word returns the register word Swift passes for the collection. It is
-// borrowed: the Value keeps ownership, and the word is only valid until Close.
+// borrowed: the Value keeps ownership, and the word is only valid until
+// [Value.Close].
 func (v Value) Word() uintptr { return v.word }
 
 // String returns the Swift type this value has, which is what a refusal or a

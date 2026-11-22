@@ -1,22 +1,39 @@
-// Package swiftopaque calls Swift functions whose result is an opaque type.
+// Package swiftopaque resolves and invokes Swift functions whose return type is
+// an opaque type ("some P").
 //
-// A function declared to return "some P" does not name its result. The
-// underlying type is fixed at compile time and recorded in an opaque type
-// descriptor the compiler emits beside the function; at run time the caller
-// recovers it from that descriptor and from nothing else. The protocol in the
-// signature says only which requirements the value satisfies, so a caller that
-// reasoned from the spelling would answer a question the spelling does not ask.
+// # Opaque Types vs. Type Erasure
 //
-// This is not type erasure. An erasing box — SwiftUI.AnyView, or the fixture's
-// T2bxAnyValue — is an ordinary nominal struct holding a retained reference,
-// and its child's type is genuinely unknown: there is no descriptor to read and
-// no metadata word to recover. The two are different mechanisms and this
-// package covers only the first.
+// A Swift function returning "some P" fixes a single underlying concrete type
+// at compile time and records it in an opaque type descriptor emitted beside
+// the function symbol ([DescriptorSymbol]). At run time, the caller recovers
+// the concrete metadata from that descriptor via [Function.Underlying]. The
+// protocol written in the signature states only which requirements the result
+// satisfies and cannot predict the result's concrete layout.
 //
-// The call itself is an indirect return. An opaque result travels through the
-// indirect-result register into a buffer the caller allocates from the
-// underlying type's value witness table, whatever that type's size — measured
-// on eight-byte and forty-byte underlying types alike. What the value witness
-// table decides is the buffer's size and alignment and how the value is
-// destroyed, not whether the return is indirect.
+// This mechanism is distinct from type erasure: an erasing wrapper such as
+// SwiftUI.AnyView is an ordinary nominal struct holding an internal reference,
+// with no opaque type descriptor to query. This package handles opaque return
+// types only.
+//
+// # Calling Convention and Ownership
+//
+// An opaque return value always travels through the indirect-result register
+// into a caller-allocated buffer sized and aligned from the underlying type's
+// value witness table, regardless of whether the concrete type is small or
+// large.
+//
+// Use [Open] to bind a [Function] and its opaque descriptor from a [Resolver]
+// (such as [*swiftcall.Image] or [*swiftruntime.Runtime]), [Arguments] to
+// assemble trailing generic type-metadata and witness-table arguments in ABI
+// order, and [Function.Call] (or [Function.New] with [Value.SetInitialized]
+// for custom call plans) to obtain an owned [*Value]. Call [Call] to invoke a
+// generic function taking that value using the same hidden-argument order
+// produced by [Value.Arguments].
+//
+// Every owned [*Value] arrives at +1 and must be destroyed exactly once with
+// [Value.Destroy].
+//
+// # Platform Support
+//
+// Package swiftopaque targets darwin/arm64.
 package swiftopaque

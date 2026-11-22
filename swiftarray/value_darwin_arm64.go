@@ -228,8 +228,10 @@ func (b *Builder) Wrap(word uintptr) Value {
 	return Value{word: word, typ: b.array, stride: b.stride}
 }
 
-// A Value is a Swift Array: the single word that travels in a register, with
-// the Array metadata that releases it and the element stride that walks it.
+// A Value is a Swift Array: the single word that travels in a register, paired
+// with the Array metadata that releases it and the element stride that walks
+// it. The zero Value is not usable; obtain one from [Builder.Build] or
+// [Builder.Wrap], and release it once with [Value.Release].
 //
 // The word is the only thing Swift passes. There is no separate count register:
 // the count lives in the buffer the word addresses, at the offset [Header]

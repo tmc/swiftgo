@@ -40,21 +40,22 @@ func isASCII(s string) bool {
 	return true
 }
 
-// String mirrors the Swift 16-byte String layout.
-// On 64-bit systems, a Swift String consists of two 8-byte words.
+// String mirrors Swift's 16-byte String ABI layout on 64-bit platforms
+// (two 8-byte words). The zero String is not a valid Swift String; construct
+// one with [FromUTF8] or receive one from a Swift call.
 type String struct {
 	CountAndFlags uint64
 	Object        uintptr
 }
 
-// FromUTF8 creates a Swift String value from a Go UTF-8 string.
-// If the input is not valid UTF-8, it returns an error as required by the specification.
+// FromUTF8 creates a Swift [String] from a Go UTF-8 string. If s is not valid
+// UTF-8, FromUTF8 returns an error.
 //
-// A string of at most 15 bytes is stored inline and owns nothing. A longer one
-// is built by the Swift standard library and returned at +1: the caller holds
-// the only reference and must release it with [String.Release]. Calling
-// Release on an inline String is allowed and does nothing, so a caller need
-// not know which form it got.
+// A string of at most 15 UTF-8 bytes is stored inline and owns no heap
+// storage. A longer string is allocated by the Swift standard library and
+// returned at +1; the caller holds the only reference and must release it once
+// with [String.Release]. Calling Release on an inline String is a no-op, so a
+// caller need not distinguish between inline and heap-backed strings.
 func FromUTF8(s string) (String, error) {
 	if !utf8.ValidString(s) {
 		return String{}, fmt.Errorf("invalid UTF-8 string")

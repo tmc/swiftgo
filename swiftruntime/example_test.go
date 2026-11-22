@@ -221,3 +221,31 @@ func ExampleType_WitnessTable() {
 	// Output:
 	// true true
 }
+
+func ExampleRuntime_TupleType() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	intType, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		log.Fatal(err)
+	}
+	boolType, err := rt.TypeByMangledName("Sb")
+	if err != nil {
+		log.Fatal(err)
+	}
+	tupleType, err := rt.TupleType(boolType, intType)
+	if err != nil {
+		log.Fatal(err)
+	}
+	offsets, err := tupleType.TupleElementOffsets()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(tupleType.Name(), offsets)
+	// Output:
+	// (Swift.Bool, Swift.Int) [0 8]
+}

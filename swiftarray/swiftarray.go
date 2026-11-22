@@ -6,11 +6,9 @@ import (
 )
 
 // Header is the 32-byte header at the start of a Swift Array buffer: a
-// two-word HeapObject followed by the array body.
-//
-// The heap object is a metadata pointer and a refcount word, per
-// include/swift/ABI/HeapObject.h. An earlier revision of this type carried one
-// word for the two, which read the refcount as the element count.
+// two-word HeapObject (metadata pointer and refcount word, per
+// include/swift/ABI/HeapObject.h) followed by the array count and capacity
+// words.
 type Header struct {
 	Metadata         uintptr
 	RefCounts        uintptr
@@ -25,18 +23,18 @@ func (h Header) Capacity() int {
 	return int(h.CapacityAndFlags >> 1)
 }
 
-// BridgedVerbatim reports whether the element type is bridged verbatim, the low
-// bit of the capacity word.
+// BridgedVerbatim reports whether the element type is bridged verbatim, stored
+// in the low bit of CapacityAndFlags.
 //
 // It is true when an element can be handed to Objective-C as an id with no
-// conversion, which a class reference can and Int cannot. Measured on
-// darwin/arm64: false for Array<Int>, true for an Array of a Swift class.
+// conversion — for example, false for Array<Int> and true for an Array of a
+// Swift class.
 func (h Header) BridgedVerbatim() bool {
 	return h.CapacityAndFlags&1 != 0
 }
 
-// ElementPointer returns a pointer to the element at index i, given a pointer
-// to the first element. Elements begin one Header past the buffer pointer.
+// ElementPointer returns a pointer to the element at index, given a pointer to
+// the first element. Elements begin one [Header] past the buffer pointer.
 //
 // It returns nil if dataPtr is nil, index is negative, or index*elementStride
 // overflows uintptr.

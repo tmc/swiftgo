@@ -49,8 +49,9 @@ func (l *demangleLibrary) bind() error {
 	return nil
 }
 
-// A Demangler is the toolchain's libswiftDemangle. Its methods are safe for
-// concurrent use.
+// A Demangler wraps the toolchain's libswiftDemangle library. The zero value
+// is not usable; call [Open] or [OpenPath], and release the handle with
+// [Demangler.Close]. Its methods are safe for concurrent use.
 type Demangler struct {
 	mu    sync.Mutex
 	api   demangleLibrary
@@ -84,18 +85,22 @@ func (d *Demangler) Close() {
 }
 
 // Name returns the full demangled name, such as
-// "Swift.Array.append(__owned A) -> ()".
+// "Swift.Array.append(__owned A) -> ()". It returns an error wrapping
+// [ErrNotSwiftSymbol] if mangled is not a Swift symbol.
 func (d *Demangler) Name(mangled string) (string, error) {
 	return d.call(func(api *demangleLibrary) uintptr { return api.demangledName }, mangled, "demangled name")
 }
 
 // SimplifiedName returns the demangled name with argument labels, types, and
-// other detail elided, such as "Swift.Array.append(_:)".
+// other detail elided, such as "Swift.Array.append(_:)". It returns an error
+// wrapping [ErrNotSwiftSymbol] if mangled is not a Swift symbol.
 func (d *Demangler) SimplifiedName(mangled string) (string, error) {
 	return d.call(func(api *demangleLibrary) uintptr { return api.simplifiedName }, mangled, "simplified name")
 }
 
 // ModuleName returns the module a mangled symbol belongs to, such as "Swift".
+// It returns an error wrapping [ErrNotSwiftSymbol] if mangled is not a Swift
+// symbol.
 func (d *Demangler) ModuleName(mangled string) (string, error) {
 	return d.call(func(api *demangleLibrary) uintptr { return api.moduleName }, mangled, "module name")
 }

@@ -79,14 +79,12 @@ const (
 	symObjectRetain = "swift_retain"
 )
 
-// Access says whether a stored property may be written through the key path.
+// Access reports whether a stored property may be written through the key path.
 //
-// It is the property's own var/let axis, which the component header carries in
-// one bit, and it is not a synonym for the Swift type a declaration is spelled
-// with: KeyPath<T, U> over a var instantiates to the same object as
-// WritableKeyPath<T, U> over the same var. Writing through a component whose
-// flag is clear is not a wrong answer but a null setter call, so Set refuses it
-// here rather than letting the runtime jump to zero.
+// It reflects the property's var/let mutability bit in the component header,
+// not the static Swift spelling: KeyPath<T, U> over a var instantiates to the
+// same runtime object as WritableKeyPath<T, U>. [Path.Set] rejects [ReadOnly]
+// paths because their component carries a null setter.
 type Access int
 
 const (
@@ -96,6 +94,7 @@ const (
 	Writable
 )
 
+// String returns "writable" for [Writable] and "read-only" for [ReadOnly].
 func (a Access) String() string {
 	if a == Writable {
 		return "writable"
@@ -186,10 +185,9 @@ func (b *Builder) Identity(root swiftruntime.Type) (*Path, error) {
 // which is the only way it can be right for a resilient struct. access says
 // whether the property is a var.
 //
-// A root that is not a struct is refused. A class root's key path is a
-// ReferenceWritableKeyPath whose component is a class-offset one and whose
-// setter takes the reference rather than the storage, and neither is measured
-// here.
+// A root that is not a struct is refused. Class roots use
+// ReferenceWritableKeyPath with class-offset components and reference-based
+// setters, which are not supported here.
 func (b *Builder) Field(root swiftruntime.Type, index int, value swiftruntime.Type, access Access) (*Path, error) {
 	if b == nil {
 		return nil, errors.New("swiftkeypath: nil Builder")
@@ -415,12 +413,11 @@ func (p *Path) Access() Access {
 	return p.access
 }
 
-// Words returns the first n words of the key path object.
-//
-// It exists for the calibration gate: the object's own words are how a Go-built
-// key path is compared against the compiler's for the same property. Word zero
-// is the class, word one the reference count, word three the instantiated
-// buffer header and word four onwards the components.
+// Words returns the first n words of the instantiated KeyPath heap object for
+// low-level inspection. Word 0 is the class isa, word 1 is the reference count
+// word, word 3 is the instantiated buffer header, and word 4 onward hold the
+// component descriptors. Requests exceeding the object's allocated word count
+// return an error.
 func (p *Path) Words(n int) ([]uintptr, error) {
 	if err := p.check(); err != nil {
 		return nil, err
@@ -530,20 +527,14 @@ func (p *Path) Set(root unsafe.Pointer, value *swiftruntime.ManagedValue) error 
 	return nil
 }
 
-// RetainCount is the key path object's strong reference count.
+// RetainCount returns the key path object's strong reference count via
+// swift_retainCount.
 //
-// It has a floor of one that is not a leak: for a pattern with no captured
-// arguments — every pattern this package builds — swift_getKeyPath instantiates
-// the object into the pattern's cache word and keeps a reference there for as
-// long as the pattern is mapped, and patternCache holds every pattern for the
-// life of the process. So a fresh Path reads two, and Close takes it back to
-// one. Assert deltas around a scope, not absolute counts.
-//
-// The floor is a property of the patterns built here and not of
-// swift_getKeyPath: a pattern that captures arguments, such as a subscript
-// index, is instantiated fresh on every call and is not cached, so its caller
-// holds the only reference and the floor is zero. This package builds no such
-// pattern.
+// Because every pattern constructed by this package has no captured arguments,
+// swift_getKeyPath caches the instantiated object inside the permanent pattern
+// record, giving a baseline count of 1. A freshly returned [Path] therefore
+// starts at 2 and returns to 1 after [Path.Close]; callers checking reference
+// balance should compare deltas across a scope rather than expecting zero.
 func (p *Path) RetainCount() (int, error) {
 	if err := p.check(); err != nil {
 		return 0, err
@@ -556,9 +547,10 @@ func (p *Path) RetainCount() (int, error) {
 	return int(res.R1), nil
 }
 
-// Retain takes one more reference to the key path, which [Path.Close] does not
-// give back. It exists so that a test can assert the count moves at all, which
-// is what makes a balanced ledger evidence rather than a constant.
+// Retain increments the key path object's strong reference count via
+// swift_retain. [Path.Close] releases only the single reference owned by p;
+// callers that call Retain are responsible for releasing the extra reference
+// (for example via [swiftruntime.Runtime.Release] on [Path.Object]).
 func (p *Path) Retain() error {
 	if err := p.check(); err != nil {
 		return err

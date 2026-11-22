@@ -1,21 +1,35 @@
-// Package swiftstring converts between a Go string and Swift's 16-byte String.
+// Package swiftstring converts between Go strings and Swift's 16-byte String.
 //
-// A String of at most 15 UTF-8 bytes is stored inline in those 16 bytes, and
-// this package builds and reads that form itself. A longer one, and a String
-// bridged from an NSString, is storage this package does not own the layout
-// of, so it asks the Swift standard library instead: [FromUTF8] calls
-// String._tryFromUTF8 and [String.GoString] calls String.utf8CString. The large
-// native form is measured on macOS arm64 and amd64, and the bridged form
-// is measured on macOS arm64.
+// # Representation
 //
-// The storage is reference counted, so ownership is explicit. A String from
-// [FromUTF8], or one Swift returned at +1, must be released exactly once with
-// [String.Release]. Release on the inline form does nothing, so a caller need
-// not know which form it holds. Text obtained from [String.GoString] is a copy
-// and outlives the release.
+// A Swift String of at most 15 UTF-8 bytes is stored inline in the two-word
+// [String] value, and this package encodes and decodes that form directly in
+// Go. Longer native strings and bridged NSString values are backed by
+// runtime-managed storage whose layout is ABI-private, so [FromUTF8] delegates
+// construction to String._tryFromUTF8 and [String.GoString] extracts bytes
+// through String.utf8CString.
+//
+// # Ownership and Interfaces
+//
+// Heap-backed and bridged strings are reference-counted. Every [String]
+// obtained from [FromUTF8] or returned by Swift at +1 must be released exactly
+// once with [String.Release]. Release is a no-op on inline strings and on the
+// zero [String], so callers do not need to distinguish storage forms. Strings
+// returned by [String.GoString] are Go copies and outlive the release.
+//
+// The zero [String] is not a valid Swift string: [String.GoString],
+// [String.MarshalText], and [String.WriteTo] reject it with an error.
 //
 // [String] implements [fmt.Stringer], [encoding.TextMarshaler], and
 // [io.WriterTo]. [String.String] returns "" if conversion fails; use
 // [String.GoString], [String.MarshalText], or [String.WriteTo] when errors
 // must be observed.
+//
+// # Platform Support
+//
+// Inline strings (up to 15 UTF-8 bytes) work on all platforms. Heap-backed
+// native UTF-8 construction, extraction, and release are supported on
+// darwin/arm64 and darwin/amd64; bridged NSString extraction is supported on
+// darwin/arm64. On other platforms, heap-backed and bridged operations fail
+// closed with an error.
 package swiftstring

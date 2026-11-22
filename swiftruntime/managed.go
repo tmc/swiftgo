@@ -48,8 +48,11 @@ type ManagedValue struct {
 	projected Type
 }
 
-// NewManagedValue allocates a stride-sized buffer for a Swift value of type t,
-// pins it with runtime.Pinner, and returns a ManagedValue.
+// NewManagedValue allocates a stride-sized, alignment-honoring buffer for a
+// Swift value of type t, pins it with [runtime.Pinner], and returns a
+// [ManagedValue]. The buffer begins uninitialized; call
+// [ManagedValue.SetInitialized] after Swift writes a value into it, or
+// [ManagedValue.InitializeCopy] to copy an existing value.
 func NewManagedValue(t Type) (*ManagedValue, error) {
 	if !t.Valid() {
 		return nil, errors.New("invalid type")
@@ -286,14 +289,12 @@ func (rt *Runtime) Release(obj uintptr) {
 	swiftcall.Call(rt.api.swiftRelease, 0, &args, 1)
 }
 
-// RetainCount reports the strong reference count of a Swift class instance,
-// through swift_retainCount. It is an instrument, not a contract: the count is
-// a number that moves in both directions, so a test can show a dropped release
-// as well as a doubled one, which is what an ownership claim needs to be
-// gateable at all.
+// RetainCount reports the strong reference count of a Swift class instance
+// through swift_retainCount. It is intended for diagnostics and ownership
+// verification rather than control flow.
 //
-// It reports an error when the runtime does not export the symbol rather than
-// answering zero, because a silent zero reads exactly like a released object.
+// It returns an error if the runtime does not export swift_retainCount rather
+// than reporting zero, which would be indistinguishable from a released object.
 func (rt *Runtime) RetainCount(obj uintptr) (uint64, error) {
 	if rt == nil {
 		return 0, errors.New("nil runtime")

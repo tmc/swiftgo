@@ -12,7 +12,7 @@
 //     class is declared open, and whether or not any override exists — and
 //     emits the direct body as a local symbol. Calling that local body on a
 //     subclass returns the superclass's answer, with no fault and no
-//     diagnostic, so the thunk is not an optimisation to skip.
+//     diagnostic, so the thunk is not an optimization to skip.
 //   - Witness. A protocol requirement exports a dispatch thunk and a method
 //     descriptor and no direct entry at all; every conformance's witness is a
 //     local symbol. The entry point is a word read out of the conforming type's
@@ -51,7 +51,7 @@
 // so they move with arity and they spill to the stack. [Conformance.Call]
 // appends them and lets [swiftcall.Invoke] place them.
 //
-// # Platform
+// # Platform Support
 //
-// darwin/arm64. Every claim above was measured there and nowhere else.
+// Package swiftdispatch targets darwin/arm64.
 package swiftdispatch

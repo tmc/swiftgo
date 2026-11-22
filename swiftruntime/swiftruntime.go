@@ -15,7 +15,8 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// A Runtime is a loaded libswiftCore. Its methods are safe for concurrent use.
+// A Runtime is a loaded libswiftCore. The zero value is not usable; call [Open]
+// or [OpenPath]. Its methods are safe for concurrent use.
 type Runtime struct {
 	mu     sync.Mutex
 	api    library
@@ -40,7 +41,9 @@ type Type struct {
 	ptr *byte
 }
 
-// A Protocol is a Swift protocol descriptor, found by its mangled symbol name.
+// A Protocol is a Swift protocol descriptor, obtained from
+// [Runtime.ProtocolBySymbol] or [ProtocolFromPointer]. The zero Protocol is
+// invalid.
 type Protocol struct {
 	ptr    *byte
 	symbol string
@@ -705,6 +708,8 @@ func cString(p *byte) string {
 	return string(unsafe.Slice(p, n))
 }
 
+// Layout describes the size, alignment, and ABI value-semantics properties of a
+// Swift [Type], decoded from its [VWT].
 type Layout struct {
 	Size             uintptr
 	Stride           uintptr
@@ -712,17 +717,14 @@ type Layout struct {
 	Trivial          bool
 	BitwiseTakable   bool
 	ExtraInhabitants uint32
-	// Inline reports that a value of this type fits the fixed-size buffer
-	// an existential container and a few other runtime structures carry, so
-	// the value lives there rather than in a box the container points at.
+	// Inline reports whether a value of this type fits in the fixed-size inline
+	// buffer of an existential container and similar runtime structures rather
+	// than requiring a heap-allocated box.
 	//
-	// It is the runtime's own answer and it is the only authority. It is not
-	// a size comparison and must not be replaced by one: swiftfixture's
-	// T2axInline and T2axWeak are both sixteen bytes and only the first is
-	// inline, because a weak reference cannot be taken bitwise and a value
-	// that cannot be taken bitwise cannot live in the buffer. Sorting by
-	// size gets that pair wrong and the mistake returns the box address as
-	// though it were the value.
+	// This flag is the runtime's own authority and must not be replaced by a
+	// size comparison: two 16-byte structs can land on opposite sides if one is
+	// trivial and the other contains a weak reference, which is not
+	// bitwise-takable and therefore cannot live inline.
 	Inline bool
 }
 
@@ -739,6 +741,9 @@ const (
 	hasEnumWitnesses    = 0x00200000
 )
 
+// VWT mirrors the Swift runtime's ValueWitnessTable layout for a type: function
+// pointers for copying, moving, destroying, and single-payload enum tagging,
+// followed by size, stride, flags, and extra-inhabitant count.
 type VWT struct {
 	InitializeBufferWithCopyOfBuffer uintptr
 	Destroy                          uintptr
@@ -754,6 +759,7 @@ type VWT struct {
 	ExtraInhabitantCount             uint32
 }
 
+// VWT returns the type's value witness table and whether one is present.
 func (t Type) VWT() (VWT, bool) {
 	if !t.Valid() {
 		return VWT{}, false
@@ -765,6 +771,8 @@ func (t Type) VWT() (VWT, bool) {
 	return *(*VWT)(*vwtPtrPtr), true
 }
 
+// Layout returns the type's decoded [Layout] properties from its value witness
+// table, or the zero Layout if t is invalid or has no VWT.
 func (t Type) Layout() Layout {
 	vwt, ok := t.VWT()
 	if !ok {
@@ -838,15 +846,13 @@ func (t Type) Destroy(p unsafe.Pointer) error {
 // storage holds the payload case and index+1 for the index'th empty case, so
 // for an Optional — one empty case — 0 is .some and 1 is .none.
 //
-// This is the only correct way to ask. Measured under controlled variation on
-// DEV and on H27: the encoding is decided by the payload's extra inhabitants
-// and cannot be predicted from its size or its resilience. A resilient struct
-// with one Int field is nine bytes with a separate tag byte at offset eight,
-// while a resilient struct with one class reference is eight bytes with no tag
-// byte at all, whose .none is the null pointer. A caller that hard-coded "the
-// tag byte lives at offset size" reads poison for the second, and one that
-// hard-coded "nil is the all-zero payload" reports .some(0) as nil for the
-// first.
+// This is the only reliable way to inspect a single-payload enum tag. The
+// encoding is decided by the payload's extra inhabitants and cannot be
+// predicted from its size or resilience: a resilient struct with one Int field
+// is nine bytes with a separate tag byte at offset eight, while a resilient
+// struct with one class reference is eight bytes with no tag byte at all, whose
+// .none is the null pointer. Hard-coding either a trailing tag byte or an
+// all-zero nil check misreads one of those cases.
 //
 // The value must be initialized storage the callee wrote. On the thrown path
 // of a throwing call the callee writes nothing at all, and this witness read

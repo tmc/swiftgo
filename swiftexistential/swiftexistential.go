@@ -12,24 +12,22 @@ import (
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
-// The opaque existential container's layout, measured on darwin/arm64 three
-// ways that agree: Swift's own MemoryLayout, the disassembly of a Swift
-// function returning one, and reading back a container Swift wrote into a Go
-// buffer through x8.
+// Layout of a single-protocol opaque existential container on 64-bit Darwin:
 //
-//	+0  .. +24  inline value buffer, three words
+//	+0  .. +24  inline value buffer (three words)
 //	+24         const Metadata *      the payload's dynamic type
 //	+32         const WitnessTable *  payload : P
 //
-// A class-constrained protocol's existential is a different shape — sixteen
-// bytes, a reference and its tables, with no value buffer at all — and a
-// composition carries one more table word per protocol. [NewBuilder] rejects
-// both by measuring the size rather than trusting the caller's spelling.
+// A class-constrained protocol's existential is 16 bytes (a reference and its
+// witness table, with no inline value buffer), and a protocol composition
+// carries one extra witness table word per additional protocol. [NewBuilder]
+// and [NewBuilderForProtocol] reject both by checking the metadata's size.
 const (
 	metadataOffset = 24
 	witnessOffset  = 32
 
-	// ContainerSize is the size of a single-protocol opaque container.
+	// ContainerSize is the byte size of a single-protocol opaque existential
+	// container on 64-bit Darwin (40 bytes).
 	ContainerSize = witnessOffset + 8
 )
 
@@ -58,18 +56,17 @@ type Builder struct {
 	deallocBox uintptr
 }
 
-// NewBuilder resolves the existential type named by its runtime mangled name —
-// "12swiftfixture9T2axValue_p" for any swiftfixture.T2axValue (as emitted by
-// github.com/tmc/swiftgen/swiftmangle) — and returns a Builder for it.
+// NewBuilder resolves the existential type named by its runtime mangled name
+// (such as "SH_p" for any Swift.Hashable or "4Demo5Value_p" for any Demo.Value)
+// and returns a [Builder] for it.
 //
-// The metadata is checked, not assumed. It must be an existential and it must
-// be [ContainerSize] bytes wide: a class-constrained protocol resolves to a
-// sixteen-byte class container and a composition to a wider one, and writing
-// the opaque layout into either scribbles past the value. Refusing here is what
-// keeps that mistake out of the containers this package hands to Swift.
+// The metadata is validated to be a [swiftruntime.KindExistential] of size
+// [ContainerSize]: class-constrained protocols resolve to a 16-byte class
+// container and protocol compositions to a wider container, and both are
+// refused.
 //
-// The runtime is deliberately never closed: the metadata it hands back is valid
-// only while the image is mapped, and a Builder outlives this call.
+// The caller remains responsible for keeping rt open for as long as the
+// returned Builder and any [Value] created from it are in use.
 func NewBuilder(rt *swiftruntime.Runtime, mangled string) (*Builder, error) {
 	if rt == nil {
 		return nil, errors.New("swiftexistential: nil runtime")
@@ -342,12 +339,10 @@ func (v *Value) WitnessTable() (uintptr, error) {
 // Boxed reports whether the payload lives in a separately allocated box rather
 // than in the container's inline buffer.
 //
-// The answer is the payload's own value witness flag, which is the runtime's
-// decision and the only authority. It is deliberately not a size comparison:
-// swiftfixture's T2axInline and T2axWeak are both sixteen bytes and land on
-// opposite sides, because a weak reference cannot be taken bitwise. A caller
-// that sorted by size would read T2axWeak's box pointer as the value and get a
-// plausible integer with no fault.
+// The answer comes from the payload type's value witness flag
+// ([swiftruntime.Layout.Inline]), not from a size comparison: two 16-byte
+// structs can land on opposite sides if one is trivial and the other holds a
+// weak reference, which is not bitwise-takable and must be boxed.
 func (v *Value) Boxed() (bool, error) {
 	t, err := v.PayloadType()
 	if err != nil {
@@ -393,14 +388,14 @@ func (v *Value) Unpack() (*swiftruntime.ManagedValue, swiftruntime.Type, error) 
 	return mv, typ, nil
 }
 
-// Payload is the address of the value inside the container: the container
-// itself when the payload is inline, and the projection of the box when it is
-// not. The pointer is valid until the container is destroyed.
+// Payload returns the address of the value inside the container: the container
+// buffer itself when the payload is inline, or the projected heap box address
+// (via swift_projectBox) when it is boxed. The pointer is valid until
+// [Value.Destroy] is called.
 //
-// This is the one indirection the specification's section 3.2 is about. Reading
-// the container's first word as the value when the payload is boxed returns the
-// box address, and boxing a payload that is inline returns the box address too;
-// both are plausible integers and neither faults.
+// Always obtain the payload address through Payload rather than reading word 0
+// directly: reading a boxed container's first word as a value yields the box
+// pointer, and projecting an inline container treats inline data as a pointer.
 func (v *Value) Payload() (unsafe.Pointer, error) {
 	w, err := v.words()
 	if err != nil {

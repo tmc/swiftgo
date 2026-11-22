@@ -134,7 +134,7 @@ func HashableWitness(t swiftruntime.Type) (uintptr, error) {
 // concrete (Key, Value) pair and adopts Dictionary words returned by Swift.
 // The zero value is not usable; call [NewDictionaryBuilder].
 //
-// A DictionaryBuilder holds no mutable state and is safe for concurrent use.
+// A DictionaryBuilder is safe for concurrent use.
 type DictionaryBuilder struct {
 	keyType    swiftruntime.Type
 	valType    swiftruntime.Type
@@ -237,10 +237,11 @@ func (b *DictionaryBuilder) Wrap(word uintptr) Value {
 // Build constructs a Dictionary with count entries by invoking fill for each
 // entry i in [0, count) with uninitialized storage pointers keyDst and valDst.
 //
-// fill must initialize both slots at +1 (for example via KeyType().Copy and
-// ValueType().Copy). If fill returns a non-nil error, it must leave both
-// keyDst and valDst uninitialized; Build destroys entries [0, i) and releases
-// the staging array before returning the error.
+// fill must initialize both slots at +1 (for example via
+// [DictionaryBuilder.KeyType] and [DictionaryBuilder.ValueType] Copy
+// witnesses). If fill returns a non-nil error, it must leave both keyDst and
+// valDst uninitialized; Build destroys entries [0, i) and releases the staging
+// array before returning the error.
 //
 // Duplicate keys are rejected before invoking Dictionary.init(dictionaryLiteral:),
 // which would otherwise trap the process, and all staged entries are destroyed
@@ -470,10 +471,11 @@ func (b *SetBuilder) Wrap(word uintptr) Value {
 // Build constructs a Set from count elements by invoking fill for each index i
 // in [0, count) with an uninitialized element slot elemDst.
 //
-// fill must initialize elemDst at +1 (for example via ElementType().Copy). If
-// fill returns a non-nil error, it must leave elemDst uninitialized; Build
-// destroys elements [0, i) and releases the staging array before returning the
-// error. Duplicate elements are deduplicated by Swift's Set.init(arrayLiteral:).
+// fill must initialize elemDst at +1 (for example via
+// [SetBuilder.ElementType] Copy witness). If fill returns a non-nil error, it
+// must leave elemDst uninitialized; Build destroys elements [0, i) and
+// releases the staging array before returning the error. Duplicate elements
+// are deduplicated by Swift's Set.init(arrayLiteral:).
 func (b *SetBuilder) Build(count int, fill func(i int, elemDst unsafe.Pointer) error) (Value, error) {
 	if b == nil || !b.setType.Valid() {
 		return Value{}, errors.New("swifthashed: nil SetBuilder")
@@ -535,7 +537,7 @@ func (b *SetBuilder) BuildFromPointers(elements []unsafe.Pointer) (Value, error)
 // initializer traps on one rather than replacing the value, so letting it
 // through would kill the process.
 //
-// The returned Value is at +1 and the caller must Close it.
+// The returned [Value] is at +1 and the caller must release it with [Value.Close].
 func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
 	if !key.hashable() {
 		return Value{}, fmt.Errorf("swifthashed: %s is not a measured Dictionary key; Int and String are", key)
@@ -584,7 +586,7 @@ func NewDictionary(key, value ElemType, keys, values []any) (Value, error) {
 // NewSet builds a Swift Set of the given built-in element type.
 //
 // Repeated elements are deduplicated by Swift's Set.init(arrayLiteral:).
-// The returned Value is at +1 and the caller must Close it.
+// The returned [Value] is at +1 and the caller must release it with [Value.Close].
 func NewSet(elem ElemType, elements []any) (Value, error) {
 	if !elem.hashable() {
 		return Value{}, fmt.Errorf("swifthashed: %s is not a measured Set element; Int and String are", elem)

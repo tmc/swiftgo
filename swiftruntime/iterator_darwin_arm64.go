@@ -10,9 +10,10 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// IteratorWitness is the measured IteratorProtocol conformance for one
-// concrete iterator type. It owns no values. Values returned by [Next] belong
-// to the caller and must be destroyed.
+// IteratorWitness holds the resolved Swift.IteratorProtocol conformance for one
+// concrete iterator type. It owns no values. Values returned by
+// [IteratorWitness.Next] belong to the caller and must be destroyed with
+// [ManagedValue.Destroy].
 type IteratorWitness struct {
 	element  Type
 	optional Type
@@ -109,7 +110,7 @@ func (w IteratorWitness) Next(iterator *ManagedValue) (*ManagedValue, error) {
 }
 
 // Present reports whether result is Optional.some. The result must be the
-// initialized Optional<Element> returned by [Next].
+// initialized Optional<Element> returned by [IteratorWitness.Next].
 func (w IteratorWitness) Present(result *ManagedValue) (bool, error) {
 	if result == nil || !result.initialized || result.typ != w.optional {
 		return false, fmt.Errorf("iterator result does not match witness")
@@ -123,7 +124,7 @@ func (w IteratorWitness) Present(result *ManagedValue) (bool, error) {
 }
 
 // CopyElement returns an owned copy of result's Element. result must be a
-// present Optional<Element> returned by [Next].
+// present Optional<Element> returned by [IteratorWitness.Next].
 func (w IteratorWitness) CopyElement(result *ManagedValue) (*ManagedValue, error) {
 	present, err := w.Present(result)
 	if err != nil {

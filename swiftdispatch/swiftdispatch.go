@@ -49,20 +49,19 @@ type Entry struct {
 	Self swiftcall.SelfKind
 }
 
-// Resolve decides how a class or top-level member must be reached, from the
-// image's symbol table.
+// Resolve determines how a class or top-level member must be called by
+// inspecting the loaded image's symbol table.
 //
-// The thunk wins whenever one exists. Measured: an __allocating_init exports
-// both its direct symbol and its thunk, and the direct one runs the defining
-// class's initializer body, so it is correct only when the subclass inherits
-// that initializer. Every other thunked member exports no usable direct symbol
-// at all. Preferring the thunk is therefore right in both cases and the
-// declaration's "final", "open" or "public" spelling is not consulted, because
-// under -enable-library-evolution none of the three decides it.
+// Whenever a dispatch thunk (<mangled>Tj) is exported, Resolve chooses it over
+// the direct symbol: an __allocating_init exports both symbols, and calling the
+// direct symbol bypasses subclass overrides; other thunked members export no
+// public direct symbol. The Swift declaration's "final", "open", or "public"
+// spelling is not consulted because under -enable-library-evolution the symbol
+// table is the sole authority.
 //
-// self says what the caller will put in the self register. Resolve does not
-// infer it: an instance member and a class member of the same class produce
-// thunks that are one instruction apart and identical in the symbol table.
+// self specifies what the caller passes in the self register. Resolve does not
+// infer it because instance and class member thunks have identical symbol-table
+// forms.
 func Resolve(rt *swiftruntime.Runtime, mangled string, self swiftcall.SelfKind) (Entry, error) {
 	if rt == nil {
 		return Entry{}, errors.New("swiftdispatch: nil runtime")
@@ -86,14 +85,12 @@ func Resolve(rt *swiftruntime.Runtime, mangled string, self swiftcall.SelfKind) 
 // ThunkSymbol is the dispatch thunk's symbol for a member's mangled symbol.
 func ThunkSymbol(mangled string) string { return mangled + "Tj" }
 
-// Call invokes e with self in the self register.
+// Call invokes e with self in the swiftself register.
 //
-// A metatype call with a zero self register is refused rather than made. The
-// register is load-bearing for an overridable class member — its thunk reads
-// the vtable straight out of it — but not for a static member of a final class,
-// whose direct body never touches it. So a probe that only exercised the second
-// would report that a zero metatype is harmless, and the refusal is here rather
-// than in the caller for that reason.
+// A zero self register is refused whenever e.Self is [swiftcall.SelfMetatype]
+// or [swiftcall.SelfPointer]: an overridable class member's dispatch thunk
+// dereferences the metatype in swiftself to load its vtable, even though a
+// final class's static method might ignore it.
 func Call(e Entry, self uintptr, args []swiftcall.Arg) (swiftcall.Result, error) {
 	if e.Addr == 0 {
 		return swiftcall.Result{}, errors.New("swiftdispatch: call of an unresolved entry")
@@ -145,8 +142,9 @@ type ProtocolSpec struct {
 	RequirementOrderWhy string
 }
 
-// A Protocol is one protocol's requirements base descriptor and its retained
-// requirement metadata, resolved against a loaded image.
+// A Protocol holds a protocol's requirements base descriptor and retained
+// requirement metadata resolved against a loaded image. The zero value is not
+// usable; call [OpenProtocol].
 type Protocol struct {
 	rt      *swiftruntime.Runtime
 	mangled string
@@ -159,7 +157,7 @@ type Protocol struct {
 // protocol descriptor, and retains the requirement order spec carries.
 //
 // mangled is the protocol's mangled name without a suffix, such as
-// "$s12swiftfixture9D1xInputs"; the TL and Mp symbols are formed from it.
+// "$s4Demo7Greeter"; the TL and Mp symbols are formed from it.
 //
 // A protocol whose RequirementOrderWhy is non-empty is refused by name. That
 // is a refusal and not a fallback on purpose: a witness table is positional,
@@ -231,10 +229,9 @@ func (p *Protocol) Slot(requirement string) (int, error) {
 	return int(delta / requirementSize), nil
 }
 
-// A Conformance is one conforming type's witness table for one protocol,
-// together with that type's metadata. Both are what a witness is handed, and
-// they are kept together because they are handed over together and in that
-// order.
+// A Conformance pairs one conforming type's witness table for one protocol
+// with that type's metadata. The zero Conformance is not usable; obtain one
+// from [Protocol.Conformance].
 type Conformance struct {
 	proto    *Protocol
 	table    uintptr
@@ -289,17 +286,17 @@ func (c Conformance) Entry(slot int) (Entry, error) {
 	return Entry{Addr: word, Route: RouteWitness, Self: swiftcall.SelfPointer}, nil
 }
 
-// Call invokes the requirement at slot with self in the self register.
+// Call invokes the requirement at slot with self in the swiftself register.
 //
 // self is the address of the receiver. For a struct conformer that is the
-// address of the value. For a class conformer of a protocol that is not
-// AnyObject-constrained it is the address of the reference, not the reference:
-// measured, the witness begins with an extra load of x20 for exactly that
-// reason, so passing the object faults on the object's first field.
+// address of the value; for a class conformer of a protocol that is not
+// AnyObject-constrained it is the address of the class reference (not the
+// object pointer itself), because the witness begins by loading the reference
+// through swiftself.
 //
 // Self type metadata and the Self witness table are appended after every
-// formal argument, in that order, and their registers follow from how many the
-// formals took. Nothing here reserves a register for either.
+// formal argument, in that order, and [swiftcall.Invoke] places them in
+// registers or on the stack according to formal arity.
 func (c Conformance) Call(slot int, self uintptr, args []swiftcall.Arg) (swiftcall.Result, error) {
 	e, err := c.Entry(slot)
 	if err != nil {

@@ -34,15 +34,15 @@ type Resolver interface {
 	Symbol(name string) (uintptr, error)
 }
 
-// Arguments is the generic argument list a call and its opaque descriptor
-// share: every type metadata word, then every witness table word.
+// Arguments is the generic argument list shared by a generic Swift call and
+// its opaque type descriptor: every type metadata word, followed by every
+// protocol witness table word.
 //
-// The grouping is the ABI's and is measured, not assumed: for
-// twoParams<A: Q, B: Q>(a, b, x, y) the callee reads metadata from x4 and x5
-// and witness tables from x6 and x7, so all metadata precede all tables rather
-// than each type being followed by its own. The two kinds go in through
-// separate methods so that a caller cannot interleave them; [Arguments.Words]
-// is the single place the order is written down.
+// In the Swift ABI, all generic metadata arguments precede all witness table
+// arguments (for example, in twoParams<A: Q, B: Q>(a, b, x, y), metadata for A
+// and B precede the witness tables for A: Q and B: Q). Adding the two kinds
+// through [Arguments.AddType] and [Arguments.AddWitness] prevents interleaving;
+// [Arguments.Words] returns them in ABI order.
 //
 // The zero Arguments is an empty list and is ready to use.
 type Arguments struct {
@@ -107,12 +107,12 @@ func callArguments(formals []swiftcall.Arg, hidden []uintptr) []swiftcall.Arg {
 }
 
 // Call invokes a Swift function whose result is an ordinary value, placing the
-// formal arguments and then args's hidden words in the measured order, and
+// formal arguments followed by args's hidden generic words in ABI order, and
 // returns the raw result registers.
 //
-// It exists so that a generic function taking a value whose type was recovered
-// from a descriptor — the metadata and the witness table are exactly what args
-// holds — is called through the same ordering as the opaque call itself.
+// This allows calling a generic Swift function that accepts a value recovered
+// from an opaque descriptor using the [Arguments] returned by
+// [Value.Arguments].
 func Call(fn uintptr, args *Arguments, formals ...swiftcall.Arg) (swiftcall.Result, error) {
 	if fn == 0 {
 		return swiftcall.Result{}, errors.New("swiftopaque: nil function")
@@ -178,15 +178,14 @@ func Open(rt *swiftruntime.Runtime, res Resolver, symbol string, results int) (*
 	return &Function{rt: rt, symbol: symbol, entry: entry, descriptor: descriptor, results: results}, nil
 }
 
-// Underlying returns the metadata of the index'th opaque result, read out of
-// the descriptor. args supplies the generic arguments of the enclosing
-// function, and is empty for a function that is not generic.
+// Underlying returns the concrete metadata of the index'th opaque result, read
+// from the descriptor. args supplies the generic arguments of the enclosing
+// function and may be nil or empty for a non-generic function.
 //
-// This is the only place the underlying type comes from. Nothing here reads the
-// protocol the signature names: swiftfixture declares three functions spelled
-// "(Swift.Int) -> some CustomValueProtocol" whose underlying types are eight
-// bytes and trivial, forty bytes and non-inline, and eight bytes and
-// non-trivial, and no function of the spelling separates them.
+// Functions with identical surface signatures (such as "(Swift.Int) -> some P")
+// can have completely different underlying types — small trivial structs, large
+// non-inline structs, or reference-holding types — so the descriptor is the
+// sole authority for the return buffer's layout and value witnesses.
 func (f *Function) Underlying(args *Arguments, index int) (swiftruntime.Type, error) {
 	if f == nil {
 		return swiftruntime.Type{}, errors.New("swiftopaque: nil Function")
@@ -205,17 +204,14 @@ func (f *Function) Underlying(args *Arguments, index int) (swiftruntime.Type, er
 	return typ, nil
 }
 
-// Call runs the function and returns the one opaque value it produced, which
-// the caller owns.
+// Call runs the function and returns the opaque value it produced, which the
+// caller owns and must destroy with [Value.Destroy].
 //
 // The result is written through the indirect-result register into a buffer
-// sized and aligned from the underlying type's value witness table. That is the
-// convention for an opaque result whatever the underlying type's size: measured
-// on an eight-byte underlying struct and a forty-byte one, in a resilient
-// module and in a fragile one.
+// sized and aligned from the underlying type's value witness table, regardless
+// of the underlying type's size or module resilience.
 //
-// A function with more than one opaque result is refused here rather than half
-// bound: the second result's placement is a separate measurement.
+// Functions declaring more than one opaque result are rejected by Call.
 func (f *Function) Call(args *Arguments, formals ...swiftcall.Arg) (*Value, error) {
 	v, err := f.New(args)
 	if err != nil {
@@ -265,13 +261,13 @@ func (f *Function) New(args *Arguments) (*Value, error) {
 	return &Value{typ: typ, mv: mv}, nil
 }
 
-// A Value is one opaque result the caller owns: the buffer Swift wrote into,
-// pinned for as long as Swift may hold its address.
+// A Value is one owned opaque result: the pinned buffer Swift wrote into,
+// paired with the underlying concrete [swiftruntime.Type] recovered from the
+// descriptor.
 //
-// It must be destroyed exactly once, with [Value.Destroy]. An opaque result
-// arrives at +1: swiftfixture's t2bxOpaqueOwned returns a value holding a class
-// reference, and dropping the buffer without running the destroy witness is a
-// leak that answers every call correctly.
+// An opaque result arrives at +1 and may hold retained references. Call
+// [Value.Destroy] exactly once when finished so the underlying type's destroy
+// witness runs and the pinned buffer is released.
 type Value struct {
 	typ swiftruntime.Type
 	mv  *swiftruntime.ManagedValue

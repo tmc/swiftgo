@@ -1,20 +1,5 @@
 //go:build darwin
 
-// Package fixture builds the Swift fixture library the differential tests call
-// into, and caches the result by content.
-//
-// The cache is the point. Twenty-nine test files compile fixture.swift, and
-// every mutation tooth runs a child `go test` in a fresh copy of the tree,
-// which runs that package's TestMain again. Measured on DEV: swiftc takes
-// about 6 seconds on the 3195-line fixture, and the tagged mutation suite has
-// 190 cases, so the uncached arrangement spends roughly twenty minutes
-// rebuilding a file that did not change.
-//
-// The key is the fixture's own bytes plus the compiler's version, so a
-// mutation that rewrites fixture.swift gets its own entry and a toolchain
-// upgrade invalidates every entry. Nothing about the cache can make a mutated
-// fixture reuse an unmutated build: that would turn a tooth green by
-// construction.
 package fixture
 
 import (

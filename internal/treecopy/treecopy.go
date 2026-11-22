@@ -1,19 +1,3 @@
-// Package treecopy copies a source tree into a scratch directory, pruning the
-// directories that a live checkout writes to underneath a reader.
-//
-// The mutation teeth in swiftarray and swiftmangle copy the whole module root
-// so that a mutation never touches the checkout under test. They used to do it
-// with cp -R, which has no exclusion vocabulary and no tolerance for an entry
-// that disappears between readdir and open: cp exits 1 and the tooth fails for
-// a reason that has nothing to do with the mutation it was measuring. The
-// module root is written during a test run by the generator's scratch packages,
-// by git, and by concurrent agent worktrees, none of which a test binary can
-// serialize against.
-//
-// So Copy prunes the volatile regions by name and treats a vanished entry as a
-// skip rather than an error. The prune list is the one the repository's other
-// module-root readers already use, so the copiers agree with them instead of
-// being the two exceptions.
 package treecopy
 
 import (
