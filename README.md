@@ -1,5 +1,7 @@
 # swiftgo
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/tmc/swiftgo.svg)](https://pkg.go.dev/github.com/tmc/swiftgo)
+
 `swiftgo` is a pure-Go (`CGO_ENABLED=0`) Swift ABI interop runtime for macOS
 arm64, with a narrow synchronous calling path on macOS amd64. It invokes
 exported Swift symbols directly from Go via
