@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"strings"
 	"sync"
+	"unicode/utf8"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -41,7 +43,6 @@ const (
 	patternHeaderField  = 20
 	patternComponent    = 24
 	patternIdentitySize = 24
-	patternFieldSize    = 28
 )
 
 // Buffer header and component encodings, from KeyPathComponentHeader in
@@ -56,6 +57,11 @@ const (
 	// componentStructTag is the discriminator for a stored property of a
 	// struct, in the top byte.
 	componentStructTag = 1 << 24
+
+	// Class stored-property component with a relative reference to a
+	// pointer-sized field offset. Swift 6.3 emitted this word for the
+	// NSObject stored KVC properties in the native compiler oracle.
+	componentClassIndirect = 0x037ffffd
 
 	// componentMutable says the component is settable. It is what the
 	// runtime reads to choose the key path class, so clearing it over a var
@@ -178,7 +184,7 @@ func (b *Builder) Identity(root swiftruntime.Type) (*Path, error) {
 	if err != nil {
 		return nil, err
 	}
-	return b.instantiate(rootName, rootName, root, root, nil, Writable)
+	return b.instantiate(rootName, rootName, root, root, nil, Writable, "", 0)
 }
 
 // Field returns the key path that names one stored property of a struct root.
@@ -188,9 +194,8 @@ func (b *Builder) Identity(root swiftruntime.Type) (*Path, error) {
 // which is the only way it can be right for a resilient struct. access says
 // whether the property is a var.
 //
-// A root that is not a struct is refused. Class roots use
-// ReferenceWritableKeyPath with class-offset components and reference-based
-// setters, which are not supported here.
+// Use [Builder.ClassField] for a read-only class stored property with a
+// compiler-verified KVC key and byte offset.
 func (b *Builder) Field(root swiftruntime.Type, index int, value swiftruntime.Type, access Access) (*Path, error) {
 	if b == nil {
 		return nil, errors.New("swiftkeypath: nil Builder")
@@ -233,7 +238,40 @@ func (b *Builder) Field(root swiftruntime.Type, index int, value swiftruntime.Ty
 	if access == Writable {
 		component |= componentMutable
 	}
-	return b.instantiate(rootName, valueName, root, value, []uint32{component}, access)
+	return b.instantiate(rootName, valueName, root, value, []uint32{component}, access, "", 0)
+}
+
+// ClassField builds an owned, read-only KVC key path to a stored property of
+// a Swift NSObject subclass on darwin/arm64. The caller must supply the exact
+// compiler-verified root and value types, KVC key, and byte offset from a
+// realized class. An incorrect field offset or type can corrupt memory.
+// Close the result when done.
+func (b *Builder) ClassField(root, value swiftruntime.Type, offset uintptr, key string) (*Path, error) {
+	if b == nil || b.rt == nil || b.get == 0 {
+		return nil, errors.New("swiftkeypath: uninitialized Builder")
+	}
+	if runtime.GOARCH != "arm64" {
+		return nil, errors.New("swiftkeypath: class field requires darwin/arm64")
+	}
+	if !root.Valid() || root.Kind() != swiftruntime.KindClass {
+		return nil, errors.New("swiftkeypath: invalid class root type")
+	}
+	if key == "" || strings.ContainsAny(key, "\x00.") || !utf8.ValidString(key) {
+		return nil, errors.New("swiftkeypath: invalid KVC property name")
+	}
+	valueName, err := mangledName(value, "value")
+	if err != nil {
+		return nil, err
+	}
+	align := value.Layout().Alignment
+	if offset < 8 || offset > uintptr(^uint32(0)) || align == 0 || offset%align != 0 {
+		return nil, fmt.Errorf("swiftkeypath: invalid class field offset %d for %s", offset, valueName)
+	}
+	rootName, err := mangledName(root, "root")
+	if err != nil {
+		return nil, err
+	}
+	return b.instantiate(rootName, valueName, root, value, []uint32{componentClassIndirect, 0}, ReadOnly, key, offset)
 }
 
 // mangledName is the runtime's own spelling of a type, which is what the
@@ -251,17 +289,21 @@ func mangledName(t swiftruntime.Type, role string) (string, error) {
 }
 
 // instantiate builds or reuses the pattern and asks the runtime for the object.
-func (b *Builder) instantiate(rootName, valueName string, root, value swiftruntime.Type, components []uint32, access Access) (*Path, error) {
+func (b *Builder) instantiate(rootName, valueName string, root, value swiftruntime.Type, components []uint32, access Access, kvc string, offset uintptr) (*Path, error) {
 	key := rootName + "\x00" + valueName
 	for _, c := range components {
 		key += fmt.Sprintf("\x00%08x", c)
+	}
+
+	if kvc != "" {
+		key += fmt.Sprintf("\x00%s\x00%x", kvc, offset)
 	}
 
 	patternMu.Lock()
 	pat, ok := patternCache[key]
 	if !ok {
 		var err error
-		pat, err = newPattern(rootName, valueName, components)
+		pat, err = newPattern(rootName, valueName, components, kvc, offset)
 		if err != nil {
 			patternMu.Unlock()
 			return nil, err
@@ -299,20 +341,23 @@ type pattern struct {
 // newPattern lays out the cache word, the record and the two mangled names in
 // one eight-byte-aligned backing array.
 //
-// One array, not three. Measured: mangled names in separate small allocations
+// Other pattern storage shares the same backing array. Mangled names in separate small allocations
 // produced "Swift/UnsafeRawPointer.swift:1288: Fatal error: load from
 // misaligned raw pointer" from inside the runtime, because the cache word is
 // read atomically and must be eight-byte aligned.
-func newPattern(rootName, valueName string, components []uint32) (*pattern, error) {
-	record := patternIdentitySize
-	if len(components) > 0 {
-		record = patternFieldSize
-	}
+func newPattern(rootName, valueName string, components []uint32, kvc string, offset uintptr) (*pattern, error) {
+	record := patternIdentitySize + 4*len(components)
 
 	// cache word, then the record, then each name eight-byte aligned.
 	rootOff := align8(8 + record)
 	valueOff := align8(rootOff + len(rootName) + 1)
 	total := valueOff + len(valueName) + 1
+	var kvcOff, offsetOff int
+	if kvc != "" {
+		kvcOff = total
+		offsetOff = align8(kvcOff + len(kvc) + 1)
+		total = offsetOff + 8
+	}
 
 	// Over-allocate by seven so the cache word can start at the first
 	// eight-byte boundary inside the slice, and keep the whole slice
@@ -363,6 +408,19 @@ func newPattern(rootName, valueName string, components []uint32) (*pattern, erro
 	binary.LittleEndian.PutUint32(buf[8+patternHeaderField:], bufferTrivial|uint32(len(components)*4))
 	for i, c := range components {
 		binary.LittleEndian.PutUint32(buf[8+patternComponent+i*4:], c)
+	}
+	if kvc != "" {
+		copy(buf[kvcOff:], kvc)
+		binary.LittleEndian.PutUint64(buf[offsetOff:], uint64(offset))
+		for _, ref := range [2]struct{ field, target int }{
+			{patternObjCField, kvcOff},
+			{patternComponent + 4, offsetOff},
+		} {
+			if err := set(ref.field, start+uintptr(ref.target), 0); err != nil {
+				p.pinner.Unpin()
+				return nil, err
+			}
+		}
 	}
 	return p, nil
 }
