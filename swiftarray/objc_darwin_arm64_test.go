@@ -118,7 +118,7 @@ func TestBuildObjCObjectsRejectsInt(t *testing.T) {
 }
 
 func TestBuildOptionalObjCObjectsRejectsWrongElement(t *testing.T) {
-	for _, mangled := range []string{"So9NSLocking_p", "SiSg", "So9NSLocking_pSgSg"} {
+	for _, mangled := range []string{"So9NSLocking_p", "SiSg", "So9NSLocking_pSgSg", "s5ErrorPSg"} {
 		b, err := swiftarray.NewBuilder(mangled)
 		if err != nil {
 			t.Fatal(err)
@@ -126,5 +126,22 @@ func TestBuildOptionalObjCObjectsRejectsWrongElement(t *testing.T) {
 		if a, err := b.BuildOptionalObjCObjects([]uintptr{0}); err == nil || a.Word() != 0 {
 			t.Errorf("BuildOptionalObjCObjects with %s = (%#x, %v)", mangled, a.Word(), err)
 		}
+	}
+}
+
+func TestBuildObjCObjectsRejectsSwiftError(t *testing.T) {
+	b, err := swiftarray.NewBuilder("s5ErrorP")
+	if err != nil {
+		t.Fatalf("NewBuilder(s5ErrorP): %v", err)
+	}
+	if a, err := b.BuildObjCObjects(nil); err == nil || a.Word() != 0 {
+		t.Fatalf("BuildObjCObjects(s5ErrorP) = (%#x, %v), want error", a.Word(), err)
+	}
+	newLock := fixture(t, "swiftarray_lock_new")
+	releaseLock := fixture(t, "swiftarray_lock_release")
+	obj, _ := call1(t, newLock)
+	defer call1(t, releaseLock, obj)
+	if a, err := b.BuildObjCObjects([]uintptr{obj}); err == nil || a.Word() != 0 {
+		t.Fatalf("BuildObjCObjects(s5ErrorP, [obj]) = (%#x, %v), want error", a.Word(), err)
 	}
 }

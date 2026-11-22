@@ -52,16 +52,31 @@ func ElementPointer(dataPtr unsafe.Pointer, index int, elementStride uintptr) un
 	return unsafe.Add(dataPtr, idx*elementStride)
 }
 
+// bridgeObjectTagShift is the bit offset of the high tag byte in a 64-bit
+// Swift _BridgeObject word. Bridged Objective-C collections (such as NSArray
+// bridged into Swift [AnyObject]) set high tag bits (e.g. bit 62) that arm64
+// Top Byte Ignore would otherwise mask out during pointer dereference.
+const bridgeObjectTagShift = 56
+
+func isTaggedBridgeObject(p uintptr) bool {
+	return uint64(p)>>bridgeObjectTagShift != 0
+}
+
 // ReadHeader reads the header of a Swift Array buffer. The buffer must be one
 // Swift allocated, kept alive by a reference the caller holds.
 //
-// ReadHeader checks that the pointer is non-nil and properly aligned for
-// [Header]. Whether it addresses an Array buffer at all is the caller's
-// contract: a wrong pointer reads 32 bytes of whatever is there and reports
-// them as a header, or faults. Do not read this error as validation.
+// ReadHeader checks that the pointer is non-nil, carries no non-native
+// _BridgeObject tag bits (such as a Cocoa-bridged NSArray), and is properly
+// aligned for [Header]. Whether an untagged pointer addresses a native Array
+// buffer at all is the caller's contract: a wrong pointer reads 32 bytes of
+// whatever is there and reports them as a header, or faults. Do not read this
+// error as validation.
 func ReadHeader(arrayBufferPointer unsafe.Pointer) (Header, error) {
 	if arrayBufferPointer == nil {
 		return Header{}, errors.New("nil array buffer pointer")
+	}
+	if isTaggedBridgeObject(uintptr(arrayBufferPointer)) {
+		return Header{}, errors.New("swiftarray: non-native bridged Array storage is unsupported")
 	}
 	if uintptr(arrayBufferPointer)%unsafe.Alignof(Header{}) != 0 {
 		return Header{}, errors.New("unaligned array buffer pointer")

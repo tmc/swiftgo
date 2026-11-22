@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"iter"
 	"runtime"
+	"strings"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -53,7 +54,8 @@ func NewBuilder(elementMangled string) (*Builder, error) {
 	if err != nil {
 		return nil, fmt.Errorf("swiftarray: element metadata %s: %w", elementMangled, err)
 	}
-	arrayMangled := "Say" + elementMangled + "G"
+	normalized := normalizeElementMangled(elementMangled)
+	arrayMangled := "Say" + normalized + "G"
 	array, err := rt.TypeByMangledName(arrayMangled)
 	if err != nil {
 		return nil, fmt.Errorf("swiftarray: array metadata %s: %w", arrayMangled, err)
@@ -163,14 +165,48 @@ func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (Value, error) {
 	return b.buildObjectWords(handles, none)
 }
 
+// TargetExistentialTypeMetadata.Flags constants from
+// include/swift/ABI/MetadataValues.h:
+//
+//	bits 0..23:  NumWitnessTables
+//	bits 24..29: SpecialProtocol (0 = None, 1 = Error)
+//	bit 31:      ClassConstraint (0 = Class, 1 = Any)
+const (
+	existentialNumWitnessTablesMask = 0x00ffffff
+	existentialSpecialProtocolShift = 24
+	existentialSpecialProtocolMask  = 0x3f
+	existentialClassConstraintShift = 31
+)
+
+func normalizeElementMangled(mangled string) string {
+	name := mangled
+	name = strings.TrimPrefix(name, "_")
+	name = strings.TrimPrefix(name, "$s")
+	switch {
+	case strings.HasSuffix(name, "Ma"):
+		name = strings.TrimSuffix(name, "Ma")
+	case strings.HasSuffix(name, "N"):
+		name = strings.TrimSuffix(name, "N")
+	}
+	return name
+}
+
 func isWordObjectExistential(typ swiftruntime.Type) bool {
 	if !typ.Valid() {
 		return false
 	}
 	const wordSize = unsafe.Sizeof(uintptr(0))
 	layout := typ.Layout()
-	return typ.Kind() == swiftruntime.KindExistential &&
-		layout.Size == wordSize && layout.Stride == wordSize && !layout.Trivial
+	if typ.Kind() != swiftruntime.KindExistential ||
+		layout.Size != wordSize || layout.Stride != wordSize || layout.Trivial {
+		return false
+	}
+	words := (*[2]uintptr)(unsafe.Add(nil, typ.Pointer()))
+	flags := uint32(words[1])
+	numWitnessTables := flags & existentialNumWitnessTablesMask
+	specialProtocol := (flags >> existentialSpecialProtocolShift) & existentialSpecialProtocolMask
+	classConstraint := (flags >> existentialClassConstraintShift) & 1
+	return numWitnessTables == 0 && specialProtocol == 0 && classConstraint == 0
 }
 
 func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, error) {
@@ -281,15 +317,15 @@ func (v Value) Element(i int) (unsafe.Pointer, error) {
 	return p, nil
 }
 
-// Len returns the element count of the Array, or 0 if v is nil, zero, or
-// released. Use [Value.Count] to distinguish a zero or released Array from an
-// empty one.
+// Len returns the element count of the Array, or 0 if v is nil, zero,
+// released, or backed by non-native bridged storage. Use [Value.Count] to
+// distinguish a zero, released, or bridged Array from an empty native one.
 func (v *Value) Len() int {
 	if v == nil || v.word == 0 {
 		return 0
 	}
-	h := *(*Header)(unsafe.Add(nil, v.word))
-	if h.Count < 0 {
+	h, err := v.Header()
+	if err != nil || h.Count < 0 {
 		return 0
 	}
 	return h.Count
@@ -308,20 +344,20 @@ func (v *Value) At(i int) (unsafe.Pointer, error) {
 // and a pointer to its element in order. Yielded pointers are valid until the
 // Array is released.
 //
-// All yields nothing for a nil, zero, released, or empty Array and stops
-// immediately when the caller breaks out of the loop. As with [Value.Element],
-// callers must not write through yielded pointers if the Array buffer may be
-// shared.
+// All yields nothing for a nil, zero, released, empty, or non-native bridged
+// Array and stops immediately when the caller breaks out of the loop. As with
+// [Value.Element], callers must not write through yielded pointers if the Array
+// buffer may be shared.
 func (v *Value) All() iter.Seq2[int, unsafe.Pointer] {
 	return func(yield func(int, unsafe.Pointer) bool) {
 		if v == nil || v.word == 0 {
 			return
 		}
-		buf := unsafe.Add(nil, v.word)
-		h := *(*Header)(buf)
-		if h.Count <= 0 {
+		h, err := v.Header()
+		if err != nil || h.Count <= 0 {
 			return
 		}
+		buf := unsafe.Add(nil, v.word)
 		data := unsafe.Add(buf, unsafe.Sizeof(Header{}))
 		stride := v.stride
 		for i := range h.Count {

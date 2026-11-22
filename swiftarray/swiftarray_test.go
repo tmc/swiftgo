@@ -70,6 +70,22 @@ func TestReadHeaderNil(t *testing.T) {
 	}
 }
 
+func TestReadHeaderRejectsTaggedBridgeObject(t *testing.T) {
+	var buf [4]uintptr
+	buf[2] = 99
+	base := uintptr(unsafe.Pointer(&buf[0]))
+	for _, tag := range []uint64{
+		0x4000_0000_0000_0000, // Cocoa bridged NSArray (bit 62)
+		0x8000_0000_0000_0000, // ObjC tagged pointer (bit 63)
+		0x0100_0000_0000_0000, // non-zero top tag byte
+	} {
+		tagged := unsafe.Add(nil, base|uintptr(tag))
+		if _, err := ReadHeader(tagged); err == nil {
+			t.Errorf("ReadHeader(tag=%#x) = nil error, want non-native bridged rejection", tag)
+		}
+	}
+}
+
 func TestCapacityFlagIndependence(t *testing.T) {
 	// Capacity and BridgedVerbatim share one word. Each must read only its
 	// own part of it: a Capacity that forgot the shift would return an odd
