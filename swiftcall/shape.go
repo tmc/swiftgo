@@ -17,6 +17,8 @@ const (
 	SelfMetatype
 )
 
+// String returns the human-readable name of k ("none", "pointer", "metatype",
+// or "unknown").
 func (k SelfKind) String() string {
 	switch k {
 	case SelfNone:

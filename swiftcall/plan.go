@@ -6,11 +6,9 @@ import (
 	"fmt"
 )
 
-// Ownership is the ownership convention a call applies to one value. The
-// roadmap's ownership boundary names borrow, copy, take, destroy, retain,
-// and release; the empty value means the value is trivial (an Int, a Bool or
-// a Double) and no action applies. B1's accepted set is entirely trivial, so
-// every B1 plan carries the empty ownership; later milestones fill these in.
+// Ownership describes the value ownership convention applied to an argument
+// or result. The empty value ([OwnershipNone]) indicates a trivial value that
+// requires no retain, release, copy, or destroy action.
 type Ownership string
 
 const (
@@ -30,8 +28,8 @@ const (
 	OwnershipRelease Ownership = "release"
 )
 
-// Cleanup is the action a call takes after the result is read. The empty
-// value means no cleanup; B1's accepted set needs none.
+// Cleanup describes the cleanup action performed after a value or result is
+// read. The empty value ([CleanupNone]) indicates no cleanup is needed.
 type Cleanup string
 
 const (
@@ -90,18 +88,11 @@ type ArgSpec struct {
 	Ownership Ownership
 	// Cleanup is the cleanup action for this value after the call.
 	Cleanup Cleanup
-	// InOut marks an argument whose word is the address of the caller's
-	// storage rather than the value. The callee reads and writes through
-	// it, so the storage must be pinned for the call and read back after
-	// it.
-	//
-	// It is a placement fact, not a decoration: without it a by-value plan
-	// and an inout plan of the same pointee serialize identically, and the
-	// difference between them is whether the callee dereferences the word.
-	// [validateArg] holds it to the measured shape — one whole integer
-	// word in an argument register — so a plan that would spill the address
-	// to the stack, split it across registers, or put it in the float file
-	// is refused rather than executed.
+	// InOut marks an argument whose word is the address of caller-owned
+	// storage rather than a value. The callee reads and writes through it, so
+	// the storage must be pinned for the duration of the call. [Plan.Validate]
+	// requires an InOut placement to be a single 8-byte [KindInt] register
+	// (x0..x7).
 	InOut bool
 }
 
@@ -150,17 +141,12 @@ type Plan struct {
 	// Args is one placement per explicit argument, in source order.
 	Args []ArgSpec
 
-	// Hidden is the metadata, witness and context arguments in ABI order.
-	// They follow every explicit argument and continue the same register
-	// counter, so their placements and Args' placements are drawn from one
-	// register file and must not collide. Each is one integer word; a
-	// hidden argument that would spill to the stack is refused rather than
-	// guessed at. B1's accepted shapes have none.
+	// Hidden lists hidden metadata, witness-table, and context arguments in
+	// ABI order. They follow explicit arguments in the same integer register
+	// file and must not collide with Args. Each must be a single 8-byte
+	// [KindInt] register placement (stack spill is rejected by [Plan.Validate]).
 	//
-	// [Plan.Execute] takes one value per entry. A plan with a populated
-	// Hidden and no values is refused: a metadata pointer is resolved at
-	// run time, not baked into the plan, so the values cannot come from
-	// here.
+	// [Plan.Execute] takes one runtime value per entry in Hidden.
 	Hidden []ArgSpec
 
 	// Result is the result convention. ResultNone means the call returns
@@ -168,21 +154,14 @@ type Plan struct {
 	Result ResultSpec
 
 	// Throws is true when the callee's convention carries an error indicator
-	// in x21. When ThrowKind is ThrowNone, Throws: true selects ThrowUntyped
-	// (an owned Swift error box pointer in x21). For Swift 6 typed throws,
-	// set ThrowKind to ThrowTypedDirect or ThrowTypedIndirect.
+	// in x21. When ThrowKind is [ThrowNone], Throws: true selects
+	// [ThrowUntyped] (an owned +1 Swift error box pointer in x21). For Swift 6
+	// typed throws, set ThrowKind to [ThrowTypedDirect] or
+	// [ThrowTypedIndirect].
 	//
-	// The trampoline zeroes x21 before every call and reads it back after
-	// every call, so this does not switch the carrier on. It decides
-	// whether [Plan.Execute] and [Plan.ExecuteTypedError] report the register
-	// in [Result.Err]: for a plan that did not declare a throw the value is
-	// not an error indicator and is not reported.
-	//
-	// The zeroing is the caller's job and is unconditional for that reason.
-	// Measured: a throwing callee's success path does not write x21 at all
-	// at -O and merely restores what it was handed at -Onone, so a caller
-	// that skipped the zeroing and left 0xDEADBEEF there reads back
-	// 0xDEADBEEF on a successful call and decides the callee threw.
+	// The trampoline zeroes x21 before every call and reads it back on return.
+	// [Plan.Execute] and [Plan.ExecuteTypedError] populate [Result.Err] only
+	// when the plan declares a throw convention.
 	Throws bool
 
 	// ThrowKind selects the error-return convention. ThrowNone with Throws
@@ -586,10 +565,8 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 	return nil
 }
 
-// MarshalJSON renders the plan deterministically: struct fields in
-// declaration order, slices in order, no map iteration. Two plans built from
-// the same declaration serialize to identical bytes, which is the
-// regeneration-stability gate's plan half.
+// MarshalJSON encodes p deterministically with struct fields in declaration
+// order and no map iteration, so equal plans serialize to identical JSON bytes.
 func (p Plan) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Symbol         string     `json:"symbol"`

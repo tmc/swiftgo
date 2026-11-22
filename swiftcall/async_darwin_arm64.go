@@ -12,22 +12,19 @@ import (
 	"github.com/ebitengine/purego"
 )
 
-// An AsyncFunction is a Swift async entry point together with the size of the
-// frame its caller owes it.
+// AsyncFunction holds a decoded Swift async entry point and the task-allocator
+// frame size its caller must allocate before entering it.
 //
-// Both fields come from the async function pointer the compiler exports beside
-// every async declaration: the symbol with Tu appended. Neither is derivable
-// from the declaration. The entry is a self-relative pointer, so the same
-// declaration in a different image has a different one, and the size varies
-// per callee — 16, 48, 80 and 112 all occur in this project's own fixture, and
-// the same declaration compiled at -O and at -Onone gives two different sizes.
-// A binding that hardcodes either is wrong for every callee but one.
+// Both fields are read from the async function pointer symbol (ending in Tu or
+// TjTu) exported beside an async declaration using [ReadAsyncFunction]. The
+// entry address is image-relative and ContextSize depends on optimization
+// level and callee layout.
 type AsyncFunction struct {
-	// Entry is the direct entry point, resolved from the async function
-	// pointer's self-relative first word.
+	// Entry is the direct entry point decoded from the async function
+	// pointer's signed 32-bit self-relative offset.
 	Entry uintptr
-	// ContextSize is the frame the caller must allocate from the task
-	// allocator before branching to Entry.
+	// ContextSize is the byte size of the async frame the caller must allocate
+	// from the task allocator before branching to Entry.
 	ContextSize uint32
 }
 
@@ -36,17 +33,13 @@ type AsyncFunction struct {
 // less than this does not describe a frame the ABI can use.
 const asyncContextHeaderSize = 16
 
-// asyncMaxContextSize bounds what is believed from an image. The largest
-// measured on darwin/arm64 is 176 bytes; a value far above that means the word
-// read was not an ExpectedContextSize.
+// asyncMaxContextSize bounds what is accepted from an async function pointer.
 const asyncMaxContextSize = 1 << 16
 
-// ReadAsyncFunction decodes the async function pointer at afp.
-//
-// The layout is measured, not documented: word 0 is a signed 32-bit
-// self-relative pointer to the direct entry and word 1 is the expected context
-// size. Verified for all five of this project's async fixtures by resolving
-// the direct symbol with dlsym and comparing.
+// ReadAsyncFunction decodes the Swift async function pointer at afp: a signed
+// 32-bit self-relative entry offset followed by the uint32 expected context
+// size. It returns an error if afp is zero, the offset is zero, or the context
+// size is smaller than the 16-byte header or implausibly large.
 func ReadAsyncFunction(afp uintptr) (AsyncFunction, error) {
 	if afp == 0 {
 		return AsyncFunction{}, errors.New("swiftcall: async function pointer is nil")
@@ -96,82 +89,49 @@ func (r *AsyncRuntime) Validate() error {
 	return nil
 }
 
-// An AsyncResultKind is the shape of an async callee's result.
+// AsyncResultKind describes how an async Swift callee returns its result.
 type AsyncResultKind uint8
 
 const (
 	// AsyncResultNone is a callee returning Void.
 	AsyncResultNone AsyncResultKind = iota
-	// AsyncResultInt is a single integer or pointer word, delivered in x0
-	// to the resume funclet.
+	// AsyncResultInt is a single integer or pointer word delivered in x0 to
+	// the resume funclet.
 	AsyncResultInt
-	// AsyncResultIndirect is a value the callee writes into a buffer the
-	// CALLER owns, whose address it receives in x0 as a LEADING argument.
-	//
-	// It is x0 and not the x8 of the synchronous path, so every formal
-	// parameter shifts up one register. Measured under controlled
-	// variation and run: a poisoned buffer passed as the leading argument
-	// comes back holding exactly the value the callee computed, at three
-	// different addresses, while a decoy buffer passed in a register the
-	// callee does not declare is untouched every time; and swiftcall's own
-	// entry trampoline never writes x8, so a callee that returned through
-	// x8 would have left the poison intact.
-	//
-	// Nothing about the result arrives in the resume funclet. x0 there is
-	// not the value — on the thrown path it held a text-segment address at
-	// -O and 1 at -Onone — so a plan with this result kind reports no
-	// [AsyncOutcome.Value] at all and the buffer is the only answer.
+	// AsyncResultIndirect is a value written into a caller-owned buffer whose
+	// address travels in x0 as a leading argument (shifting all declared
+	// arguments up one register). On resume, [AsyncOutcome.Value] is left zero
+	// and the initialized value resides in the caller's buffer if the call did
+	// not throw.
 	AsyncResultIndirect
 )
 
-// AsyncMaxArgs is the number of arguments an async call accepts.
-//
-// It is eight, not more. The ninth argument goes on the outgoing stack; that
-// placement was read out of the compiler's disassembly and never run, so it is
-// refused by name rather than attempted.
+// AsyncMaxArgs is the maximum number of integer/pointer register arguments
+// (x0..x7) supported by [AsyncPlan]. For [AsyncResultIndirect], x0 holds the
+// result buffer so at most AsyncMaxArgs-1 declared arguments are accepted.
 const AsyncMaxArgs = 8
 
-// An AsyncPlan is the measured shape of one async call.
-//
-// The shape is deliberately narrow. Every refusal below names something this
-// project measured the ABI of but never drove to completion, or never measured
-// at all; a plan that accepted them would be guessing.
+// AsyncPlan describes the ABI shape of a low-level darwin/arm64 async call.
 type AsyncPlan struct {
-	// Symbol is the callee's mangled name, carried for diagnostics.
+	// Symbol is the callee's mangled name, used in diagnostics.
 	Symbol string
-	// Args is how many integer or pointer arguments the callee takes.
+	// Args is the number of declared integer or pointer arguments (excluding
+	// any indirect result buffer in x0 and any receiver in x20).
 	Args int
-	// Result is the result shape.
+	// Result is the return-value convention.
 	Result AsyncResultKind
-	// Throws is whether the callee is declared throws. The error register
-	// of an async callee is x20, not the x21 a synchronous throwing callee
-	// uses, and x20 is defined only for a callee declared throws: a
-	// non-throwing callee never writes it, so a plan that read it
-	// unconditionally would report a fabricated error out of whatever the
-	// register happened to hold.
+	// Throws reports whether the callee is declared with untyped throws.
+	// On darwin/arm64, a throwing async callee returns its +1 error box in x20
+	// on resume; a non-throwing callee never writes x20.
 	Throws bool
-	// Self is whether the callee takes a receiver in x20 at ENTRY.
-	//
-	// x20 is the same register the error comes back in, and the two are
-	// not a conflict: they are different phases of one call. Measured on
-	// this project's fixture, a final class's async method begins
-	// "mov x8, x20; str x8, [x22, #0x48]" — the receiver arrives in x20
-	// and is spilled into the callee's own async context before the first
-	// suspension, and the resume funclet reloads it from there. So a
-	// binding writes x20 before the branch and reads x20 after the resume,
-	// and must never treat one as the other.
-	//
-	// The receiver is BORROWED for the whole call and nobody on the path
-	// retains it: measured, a module that defines and calls an async
-	// instance method imports no swift_retain at all. The caller's own
-	// reference is the entire lifetime guarantee and it must span the
-	// completion, not the enqueue. [AsyncPlan.StartWith] does not take
-	// that reference — it cannot, having no runtime of its own — so the
-	// caller owes it.
+	// Self reports whether the callee expects a borrowed receiver in x20 at
+	// entry. (x20 carries the receiver at entry and any thrown error on resume.)
+	// Neither [AsyncPlan.StartWith] nor Swift's async call path retains self,
+	// so the caller must keep the receiver alive until [AsyncCall.Wait] returns.
 	Self bool
 }
 
-// Validate reports whether the plan is a shape this package measured.
+// Validate reports whether p describes a supported async call shape.
 func (p AsyncPlan) Validate() error {
 	if p.Args < 0 || p.Args > AsyncMaxArgs {
 		return fmt.Errorf("swiftcall: async call %s takes %d arguments; only %d integer registers are measured, and the ninth argument's stack slot was read from disassembly and never run", p.Symbol, p.Args, AsyncMaxArgs)
@@ -191,31 +151,29 @@ func (p AsyncPlan) Validate() error {
 	return nil
 }
 
-// An AsyncOutcome is what the resume funclet delivered.
+// AsyncOutcome holds the values delivered by the async resume funclet.
 type AsyncOutcome struct {
-	// Value is x0 on resume. It is meaningful only for a call whose plan
-	// says AsyncResultInt and which did not throw: on the thrown path x0
-	// held a text-segment address at -O and 1 at -Onone for the same
-	// declaration, so it is not a value to report.
+	// Value is x0 on resume. It is populated only when the plan declares
+	// [AsyncResultInt] and the callee did not throw.
 	Value uintptr
-	// Err is x20 on resume, the thrown error box, owned at +1 by the
-	// caller. It is zero when the call did not throw, and is read only for
-	// a plan that says Throws.
+	// Err is x20 on resume: a +1 Swift error box owned by the caller (release
+	// with swift_errorRelease). It is zero when the callee did not throw and
+	// is read only when the plan declares Throws.
 	Err uintptr
 }
 
-// An AsyncCall is one in-flight async call.
+// AsyncCall represents a single Swift async task started by [AsyncPlan.Start]
+// or [AsyncPlan.StartWith].
 //
-// The lifecycle is three explicit steps, because the runtime's own is:
-// [AsyncPlan.Start] creates the task and fills in its initial context,
-// [AsyncCall.Enqueue] hands it to the executor, and [AsyncCall.Wait] blocks
-// the calling goroutine until the resume funclet delivers. Separating create
-// from enqueue is what makes a cancellation delivered before the first
-// suspension expressible at all.
+// The lifecycle has three explicit steps: Start creates the task and
+// initializes its context, [AsyncCall.Enqueue] schedules it onto Swift's
+// global executor, and [AsyncCall.Wait] blocks the calling goroutine until the
+// resume funclet completes. Separating creation from enqueue allows cancelling
+// a task before it starts running.
 //
-// [AsyncCall.Release] gives up the registry entry the resume funclet finds the
-// call through. It is owed on every path out, including a call that was never
-// enqueued.
+// Call [AsyncCall.Release] on every exit path (including calls that were never
+// enqueued) to remove the call from the process-wide completion registry.
+// The zero value is not usable.
 type AsyncCall struct {
 	plan     AsyncPlan
 	rt       *AsyncRuntime
@@ -267,20 +225,20 @@ var asyncDoubleCompletions atomic.Uint64
 // a resume that arrived after the call was released.
 var asyncOrphanCompletions atomic.Uint64
 
-// AsyncCallsLive is how many async calls hold a registry entry. A program that
-// releases what it starts leaves this at zero, which is what the shutdown gate
-// reads.
+// AsyncCallsLive reports how many [AsyncCall] values currently hold an entry
+// in the process-wide completion registry.
 func AsyncCallsLive() int {
 	asyncCalls.Lock()
 	defer asyncCalls.Unlock()
 	return len(asyncCalls.m)
 }
 
-// AsyncDoubleCompletions is how many times a completed call was completed
-// again.
+// AsyncDoubleCompletions reports how many times an already-completed
+// [AsyncCall] received a second completion delivery.
 func AsyncDoubleCompletions() uint64 { return asyncDoubleCompletions.Load() }
 
-// AsyncOrphanCompletions is how many completions arrived for a released call.
+// AsyncOrphanCompletions reports how many completions arrived for an
+// [AsyncCall] that had already been released.
 func AsyncOrphanCompletions() uint64 { return asyncOrphanCompletions.Load() }
 
 // The globals the two funclets read. They are set once, from the first
@@ -338,37 +296,23 @@ func asyncInit(rt *AsyncRuntime) error {
 	return nil
 }
 
-// Start creates the task for one call of fn and fills in its initial context.
-// The task is not scheduled; call [AsyncCall.Enqueue].
-//
-// args are the callee's integer or pointer arguments, in declaration order.
-// The caller owes [AsyncCall.Release] on every path out.
-//
-// It is [AsyncPlan.StartWith] with no receiver and no result buffer, which is
-// the whole of A1's shape.
+// Start creates a Swift task for fn with no receiver and no indirect result
+// buffer. It is shorthand for [AsyncPlan.StartWith] with self=0 and result=0.
+// Call [AsyncCall.Enqueue] to schedule the task and [AsyncCall.Release] on
+// every exit path.
 func (p AsyncPlan) Start(rt *AsyncRuntime, fn AsyncFunction, args []uintptr) (*AsyncCall, error) {
 	return p.StartWith(rt, fn, 0, 0, args)
 }
 
-// StartWith creates the task for one call of fn with the two placements that
-// are not ordinary arguments: self, which travels in x20 at entry, and result,
-// the buffer an indirect result is written through, which travels in x0 ahead
-// of every declared argument.
+// StartWith creates a Swift task for fn with an optional borrowed receiver in
+// x20 (self, required iff p.Self is true) and an optional indirect result
+// buffer in x0 ahead of args (result, required iff p.Result is
+// [AsyncResultIndirect]).
 //
-// Each is required exactly when the plan says the callee takes it, and refused
-// otherwise. A zero self for a callee that reads one is a null receiver
-// dereferenced after the suspension; a buffer passed to a callee that returns
-// in registers is a value silently ignored.
-//
-// The buffer must be at least the result type's value witness Size, and must
-// stay alive and unmoved until the completion arrives — it is written by the
-// callee, on a thread the runtime chose, after this function has returned.
-// Measured: the compiler's own caller takes it from swift_task_alloc at
-// roundUp(Size, 16), and the ABI contract at the callee is only "a pointer to
-// writable memory of at least Size bytes, suitably aligned" — a malloc'd
-// buffer is written correctly and is never freed by the callee. This package
-// does not allocate it, because a Go binding cannot call swift_task_alloc from
-// outside the task.
+// Any receiver or result buffer must remain valid, pinned, and unmoved until
+// [AsyncCall.Wait] returns; result must point to writable memory of at least
+// the result type's value-witness size and alignment. Call [AsyncCall.Enqueue]
+// to schedule the task and [AsyncCall.Release] on every exit path.
 func (p AsyncPlan) StartWith(rt *AsyncRuntime, fn AsyncFunction, self, result uintptr, args []uintptr) (*AsyncCall, error) {
 	if err := p.Validate(); err != nil {
 		return nil, err
@@ -471,22 +415,16 @@ func (c *AsyncCall) Enqueue() error {
 	return nil
 }
 
-// Cancel marks the task cancelled. Cancellation in Swift is cooperative: it
-// never severs the completion, so a cancelled call still completes and Wait
-// still returns. A callee that does not look at Task.isCancelled answers
-// exactly as it would have.
+// Cancel marks the task cancelled via swift_task_cancel. Cancellation in Swift
+// is cooperative: a cancelled call still runs to completion and [AsyncCall.Wait]
+// still returns. Any withTaskCancellationHandler registered by the callee
+// executes synchronously on the calling thread.
 //
-// Cancelling runs Swift on the calling thread: a withTaskCancellationHandler
-// handler installed by the callee executes synchronously inside this call.
-//
-// A call that has already completed is refused rather than cancelled. The
-// lifetime of an AsyncTask across its own completion is unmeasured, and a
-// swift_task_cancel that lands after the runtime has reclaimed the task writes
-// a cancellation bit into whatever now occupies that address. This refusal is
-// not a substitute for ordering: it closes the window it can see, and the
-// window between the last check and the runtime's own completion it cannot.
-// The safe arrangement, and the only one this package's generated bindings
-// use, is to cancel before [AsyncCall.Enqueue].
+// Cancel returns an error if the task has already completed, because cancelling
+// a completed task could touch memory the Swift runtime has reclaimed. Because
+// low-level [AsyncCall] does not synchronize Cancel against in-flight task
+// completion, callers should call Cancel only before [AsyncCall.Enqueue] (for
+// synchronized mid-flight cancellation, use [github.com/tmc/swiftgo/swiftasync]).
 func (c *AsyncCall) Cancel() error {
 	if c.task == 0 {
 		return fmt.Errorf("swiftcall: async call %s has no task to cancel", c.plan.Symbol)

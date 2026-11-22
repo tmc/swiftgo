@@ -28,6 +28,8 @@ const (
 	ThrowTypedIndirect
 )
 
+// String returns the human-readable name of k ("none", "untyped",
+// "typed-direct", "typed-indirect", or "unknown").
 func (k ThrowKind) String() string {
 	switch k {
 	case ThrowNone:

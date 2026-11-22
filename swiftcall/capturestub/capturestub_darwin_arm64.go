@@ -26,31 +26,44 @@ var resultStubAddr uintptr
 func captureStub()
 func resultStub()
 
-// CaptureAddr is the address to hand Plan.Execute in place of a Swift symbol.
+// CaptureAddr returns the entry address of an arm64 stub that records the
+// incoming register and stack state into a process-global buffer. Pass it to
+// [github.com/tmc/swiftgo/swiftcall.Plan.Execute] or
+// [github.com/tmc/swiftgo/swiftcall.Invoke] in place of a Swift symbol, then
+// inspect the captured state with [Read].
+//
+// Because the capture buffer is process-global, callers must serialize uses of
+// [Reset], CaptureAddr, and [Read].
 func CaptureAddr() uintptr { return captureStubAddr }
 
-// ResultAddr is the address of the stub that writes result sentinels.
+// ResultAddr returns the entry address of an arm64 stub that returns the
+// sentinel register values installed by [SetResult].
+//
+// Because the result buffer is process-global, callers must serialize uses of
+// [SetResult] and ResultAddr.
 func ResultAddr() uintptr { return resultStubAddr }
 
-// Image is one observed call-in register image.
+// Image holds a snapshot of the darwin/arm64 call-in register and stack state
+// captured by the stub at [CaptureAddr].
 type Image struct {
-	X     [8]uint64 // x0..x7
-	X8    uint64    // indirect result address
-	X20   uint64    // self
-	X21   uint64    // error register as the callee saw it
-	SP    uint64    // stack pointer at entry
-	V     [8][2]uint64
-	Stack [8]uint64 // the first 64 bytes of the stack argument area
+	X     [8]uint64    // x0..x7 integer argument registers
+	X8    uint64       // x8 indirect result address
+	X20   uint64       // x20 self register
+	X21   uint64       // x21 error register
+	SP    uint64       // stack pointer at entry
+	V     [8][2]uint64 // v0..v7 vector/float registers (low, high 64 bits)
+	Stack [8]uint64    // first 64 bytes of the stack argument area
 }
 
-// Reset clears the buffer so a stale image cannot be mistaken for a fresh one.
+// Reset zeroes the process-global capture buffer before a stub invocation.
 func Reset() {
 	for i := range capbuf {
 		capbuf[i] = 0
 	}
 }
 
-// Read snapshots the buffer captureStub last wrote.
+// Read returns a snapshot of the register and stack state recorded by the most
+// recent call to [CaptureAddr].
 func Read() Image {
 	var im Image
 	copy(im.X[:], capbuf[0:8])
@@ -63,7 +76,8 @@ func Read() Image {
 	return im
 }
 
-// SetResult installs the sentinels resultStub writes.
+// SetResult installs the x0..x3, x21, and v0..v3 sentinel values returned by
+// subsequent calls to [ResultAddr].
 func SetResult(x [4]uint64, err uint64, v [4][2]uint64) {
 	copy(resbuf[0:4], x[:])
 	resbuf[4] = err
@@ -73,6 +87,7 @@ func SetResult(x [4]uint64, err uint64, v [4][2]uint64) {
 	}
 }
 
+// String formats im as a multi-line register and stack dump for diagnostics.
 func (im Image) String() string {
 	s := ""
 	for i, v := range im.X {

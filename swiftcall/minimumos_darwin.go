@@ -9,22 +9,13 @@ import (
 	"syscall"
 )
 
-// HostMacOS reports the macOS product version this process is running on, as
-// the host stamps it: "26.6.1".
+// HostMacOS reports the running host's macOS product version (for example,
+// "15.4" or "26.0.1") by querying the kern.osproductversion sysctl without
+// spawning a subprocess.
 //
-// It reads kern.osproductversion through sysctl rather than running sw_vers,
-// because a generated package's Open must not depend on a subprocess or on a
-// PATH. The value is the running system's, not the SDK's and not the
-// deployment target's: three numbers that are routinely different and are
-// routinely confused for each other.
-//
-// [LIMIT] kern.osproductversion is not an unconditional oracle. Under
-// SYSTEM_VERSION_COMPAT the value a process reads is shimmed according to the
-// SDK its binary was linked against, so a program built against an old enough
-// SDK can be told a different version than the one it is running on. That does
-// not fire for a modern Go toolchain, which is exactly why it is written down
-// here rather than discovered later: an oracle that lies only under conditions
-// no test in this repository creates.
+// Note: under SYSTEM_VERSION_COMPAT=1 with binaries linked against older SDKs,
+// kern.osproductversion may report a compatibility-shimmed version rather than
+// the true host OS version.
 func HostMacOS() (string, error) {
 	v, err := syscall.Sysctl("kern.osproductversion")
 	if err != nil {
@@ -33,21 +24,12 @@ func HostMacOS() (string, error) {
 	return v, nil
 }
 
-// RequireMacOS reports an error when the host is older than minimum.
+// RequireMacOS returns an error if the running macOS host version (from
+// [HostMacOS]) is older than minimum, or if minimum is empty or malformed.
 //
-// minimum is the deployment target the package was GENERATED for -- the same
-// string the manifest records as minimum_macos, and the same one availability
-// was decided against at generation time. Availability decides which
-// declarations are bound; it decides nothing at runtime, so a binding
-// generated for macOS 26 and loaded on macOS 15 resolves its symbol (or does
-// not) and calls straight through. This is the check that makes the roadmap's
-// "minimum OS ... enforced before a call" true of execution and not only of
-// generation.
-//
-// An empty minimum is an error rather than a pass. A generated package with no
-// recorded target is one whose availability decisions cannot be reproduced,
-// and reading "unknown" as "any host will do" is the reading that makes the
-// check disappear exactly when it is needed.
+// Version strings accept one to three dot-separated non-negative decimal
+// components (missing trailing components default to zero, so "15" equals
+// "15.0.0").
 func RequireMacOS(minimum string) error {
 	host, err := HostMacOS()
 	if err != nil {

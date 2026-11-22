@@ -7,24 +7,18 @@ import (
 	"fmt"
 )
 
-// Execute validates p and performs the call it describes. fn is the resolved
-// symbol address; self is the x20 value (a receiver pointer for a method or
-// property, type metadata for an initializer); resultPtr is the x8 value
-// written through when the plan's result is indirect; args are the runtime
-// argument values, one per p.Args, in source order.
+// Execute validates p and performs the synchronous call it describes.
 //
-// hidden are the values of p.Hidden, in the same order: one type-metadata
-// pointer or protocol witness table per placement. They are resolved at run
-// time — a metadata pointer comes back from an accessor call — so the plan
-// carries their placements and the caller carries their values. Supplying a
-// different number of them than the plan places is refused, because the
-// alternative is a call made with those registers left at zero.
+// fn is the resolved symbol address; self is placed in x20 when p.Self is
+// [SelfPointer] or [SelfMetatype]; resultPtr is placed in x8 when
+// p.IndirectResult is true; args supplies one value per p.Args entry in source
+// order; and hidden supplies one runtime value (such as a type metadata
+// pointer or protocol witness table) per p.Hidden entry.
 //
-// The plan decides where every value goes: the executor reads the placement
-// out of the plan rather than deriving it, so a plan that names a different
-// register, a different stack slot, a dropped self or a changed indirect
-// result produces a different call. That is exactly what the differential
-// exists to catch.
+// Execute refuses coroutine plans (use [Plan.BeginCoroutine]) and indirect
+// typed-throw plans (use [Plan.ExecuteTypedError]). Any Go memory addressed
+// by self, resultPtr, args, or hidden must be pinned and kept alive by the
+// caller until Execute returns. Execute is safe for concurrent use.
 func (p Plan) Execute(fn, self, resultPtr uintptr, args []Arg, hidden ...uintptr) (Result, error) {
 	if err := p.Validate(); err != nil {
 		return Result{}, err
