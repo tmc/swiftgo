@@ -138,3 +138,31 @@ func TestDemanglerConcurrentClose(t *testing.T) {
 		t.Error("nil Demangler.Name = nil error, want error")
 	}
 }
+
+func TestDemanglerClosedNULReturnsClosedError(t *testing.T) {
+	d, err := demangle.Open("")
+	if err != nil {
+		fixture.SkipOrFail(t, "no toolchain libswiftDemangle: %v", err)
+	}
+	d.Close()
+
+	for _, tc := range []struct {
+		name string
+		call func(string) (string, error)
+	}{
+		{"Name", d.Name},
+		{"SimplifiedName", d.SimplifiedName},
+		{"ModuleName", d.ModuleName},
+	} {
+		_, err := tc.call("foo\x00bar")
+		if err == nil {
+			t.Fatalf("closed %s(nul) succeeded, want closed error", tc.name)
+		}
+		if errors.Is(err, demangle.ErrNotSwiftSymbol) {
+			t.Fatalf("closed %s(nul) returned ErrNotSwiftSymbol (%v), want closed error", tc.name, err)
+		}
+		if !strings.Contains(err.Error(), "closed") {
+			t.Fatalf("closed %s(nul) err = %v, want error mentioning closed", tc.name, err)
+		}
+	}
+}

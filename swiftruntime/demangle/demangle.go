@@ -143,13 +143,13 @@ func (d *Demangler) call(selectFn func(*demangleLibrary) uintptr, mangled, what 
 	if mangled == "" {
 		return "", errors.New("empty symbol")
 	}
-	if strings.IndexByte(mangled, 0) >= 0 {
-		return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
-	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.api.lib == 0 {
 		return "", errors.New("demangler is closed")
+	}
+	if strings.IndexByte(mangled, 0) >= 0 {
+		return "", fmt.Errorf("%s of %q: %w", what, mangled, ErrNotSwiftSymbol)
 	}
 	fn := selectFn(&d.api)
 	if fn == 0 {
