@@ -88,12 +88,21 @@ func describeValue(rt *swiftruntime.Runtime, typ swiftruntime.Type, ptr unsafe.P
 		return "", fmt.Errorf("swiftgo: unknown string protocol %d", which)
 	}
 	if err != nil {
+		if errors.Is(err, swiftruntime.ErrClosed) {
+			return "", fmt.Errorf("swiftgo: %w: %w", ErrClosed, err)
+		}
 		return "", err
 	}
 
 	conf, err := proto.Conformance(typ)
 	if err != nil {
-		return "", fmt.Errorf("swiftgo: %s: %w", typ.Name(), ErrNotStringConvertible)
+		if errors.Is(err, swiftruntime.ErrNoConformance) {
+			return "", fmt.Errorf("swiftgo: %s: %w", typ.Name(), ErrNotStringConvertible)
+		}
+		if errors.Is(err, swiftruntime.ErrClosed) {
+			return "", fmt.Errorf("swiftgo: %w: %w", ErrClosed, err)
+		}
+		return "", fmt.Errorf("swiftgo: %w", err)
 	}
 
 	var out string

@@ -77,9 +77,15 @@ func (bp *BoundPlan) Addr() (uintptr, error) {
 // Execute invokes bp if its owning [Library] is still open, returning
 // [ErrClosed] otherwise.
 //
-// If the plan declares Throws and Swift returns an error in x21, Execute
-// extracts the error as a [*swiftruntime.SwiftError], releases the Swift error
-// object with swift_errorRelease, and returns a non-nil error.
+// If the plan uses untyped throws (ThrowKind is [swiftcall.ThrowUntyped], or
+// [swiftcall.ThrowNone] with Throws set) and Swift returns an error box in x21,
+// Execute extracts the error as a [*swiftruntime.SwiftError], releases the
+// Swift error object with swift_errorRelease, and returns a non-nil error.
+//
+// For [swiftcall.ThrowTypedDirect], Execute returns the raw [swiftcall.Result]
+// directly (with Result.Err == 1 and the concrete error in R1..R4 when Swift
+// threw), without calling ExtractError. [swiftcall.ThrowTypedIndirect] is
+// rejected by [swiftcall.Plan.Execute].
 func (bp *BoundPlan) Execute(self, resultPtr uintptr, args []swiftcall.Arg, hidden ...uintptr) (swiftcall.Result, error) {
 	if err := bp.checkOpen(); err != nil {
 		return swiftcall.Result{}, err
@@ -120,7 +126,9 @@ func (bp *BoundPlan) executeUnchecked(self, resultPtr uintptr, args []swiftcall.
 	if err != nil {
 		return swiftcall.Result{}, err
 	}
-	if bp.plan.Throws && res.Err != 0 {
+	isUntypedThrow := bp.plan.ThrowKind == swiftcall.ThrowUntyped ||
+		(bp.plan.ThrowKind == swiftcall.ThrowNone && bp.plan.Throws)
+	if isUntypedThrow && res.Err != 0 {
 		swiftErr := swiftruntime.ExtractError(res.Err)
 		bp.lib.rt.ErrorRelease(res.Err)
 		return swiftcall.Result{}, fmt.Errorf("%s: %w", bp.plan.Symbol, swiftErr)

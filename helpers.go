@@ -113,6 +113,10 @@ func (l *Library) WrapOptionalValue(elemType swiftruntime.Type, v *Value) (*swif
 		return nil, fmt.Errorf("swiftgo: allocate optional value: %w", err)
 	}
 	if err := v.BorrowFor(l, func(ptr unsafe.Pointer) error {
+		vType := v.mv.Type()
+		if vType.Pointer() != elemType.Pointer() {
+			return fmt.Errorf("swiftgo: wrap optional value: value has type %s, want %s", vType.Name(), elemType.Name())
+		}
 		if err := elemType.Copy(optMV.Pointer(), ptr); err != nil {
 			return fmt.Errorf("swiftgo: copy optional payload: %w", err)
 		}

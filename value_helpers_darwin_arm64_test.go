@@ -739,3 +739,70 @@ func TestEnumCaseTagCacheAndClosed(t *testing.T) {
 		t.Fatalf("nil Library.EnumCaseTag err = %v, want ErrClosed", err)
 	}
 }
+
+func TestWrapOptionalValueRejectsTypeMismatch(t *testing.T) {
+	lib, err := swiftgo.Open(buildHelperFixture(t))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer lib.Close()
+
+	rt, err := lib.Runtime()
+	if err != nil {
+		t.Fatal(err)
+	}
+	intT, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		t.Fatal(err)
+	}
+	strT, err := lib.TypeByMangledName("SS")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tup2T, err := rt.TupleType(intT, intT)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Tuple(Int, Int) wrapped as Optional<String> must return a type-mismatch
+	// error rather than running String's copy witness over non-String bytes.
+	vTup, err := lib.NewValue(tup2T, func(dst unsafe.Pointer) error {
+		w := (*[2]uintptr)(dst)
+		w[0] = 0x20
+		w[1] = 0x40
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer vTup.Close()
+
+	if optMV, err := lib.WrapOptionalValue(strT, vTup); err == nil {
+		_ = optMV.Destroy()
+		t.Fatal("WrapOptionalValue(String, Tuple(Int,Int)) succeeded, want type mismatch error")
+	}
+
+	// Int wrapped as Optional<Tuple(Int, Int)> must also be rejected.
+	vInt, err := lib.NewValue(intT, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 7
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer vInt.Close()
+
+	if optMV, err := lib.WrapOptionalValue(tup2T, vInt); err == nil {
+		_ = optMV.Destroy()
+		t.Fatal("WrapOptionalValue(Tuple(Int,Int), Int) succeeded, want type mismatch error")
+	}
+
+	// Symbol-form element names must work consistently with TypeByMangledName.
+	ab, err := lib.ArrayBuilder("$sSiN")
+	if err != nil {
+		t.Fatalf("Library.ArrayBuilder(\"$sSiN\"): %v", err)
+	}
+	if ab.Stride() != 8 {
+		t.Fatalf("ArrayBuilder(\"$sSiN\").Stride() = %d, want 8", ab.Stride())
+	}
+}

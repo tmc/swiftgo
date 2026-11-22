@@ -601,3 +601,48 @@ func TestStringerAndErrorBalance(t *testing.T) {
 		)
 	})
 }
+
+func TestValueDescriptionClosedCustomRuntime(t *testing.T) {
+	customRT, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	lib, err := swiftgo.Open(buildStringerFixture(t), swiftgo.WithRuntime(customRT))
+	if err != nil {
+		customRT.Close()
+		t.Fatalf("Open: %v", err)
+	}
+	defer lib.Close()
+
+	intT, err := customRT.TypeByMangledName("Si")
+	if err != nil {
+		customRT.Close()
+		t.Fatal(err)
+	}
+	v, err := lib.NewValue(intT, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 42
+		return nil
+	})
+	if err != nil {
+		customRT.Close()
+		t.Fatal(err)
+	}
+	defer v.Close()
+
+	if got, err := v.Description(); err != nil || got != "42" {
+		customRT.Close()
+		t.Fatalf("open Description = (%q, %v), want (\"42\", nil)", got, err)
+	}
+
+	customRT.Close()
+
+	if _, err := v.Description(); err == nil || errors.Is(err, swiftgo.ErrNotStringConvertible) || !errors.Is(err, swiftgo.ErrClosed) || !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Fatalf("Description after customRT.Close err = %v, want ErrClosed + swiftruntime.ErrClosed (not ErrNotStringConvertible)", err)
+	}
+	if _, err := v.DebugDescription(); err == nil || errors.Is(err, swiftgo.ErrNotStringConvertible) || !errors.Is(err, swiftgo.ErrClosed) || !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Fatalf("DebugDescription after customRT.Close err = %v, want ErrClosed + swiftruntime.ErrClosed (not ErrNotStringConvertible)", err)
+	}
+	if got := v.String(); got != "<swiftgo.Value: closed>" {
+		t.Fatalf("String after customRT.Close = %q, want %q", got, "<swiftgo.Value: closed>")
+	}
+}
