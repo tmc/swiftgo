@@ -303,6 +303,12 @@ func (p Plan) Validate() error {
 	default:
 		return fmt.Errorf("plan %s: invalid result kind %d", p.Symbol, p.Result.Kind)
 	}
+	if !validOwnership(p.Result.Ownership) {
+		return fmt.Errorf("plan %s result: invalid ownership %q", p.Symbol, p.Result.Ownership)
+	}
+	if !validCleanup(p.Result.Cleanup) {
+		return fmt.Errorf("plan %s result: invalid cleanup %q", p.Symbol, p.Result.Cleanup)
+	}
 	return nil
 }
 
@@ -536,15 +542,10 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 				symbol, label, i, offset, a.Align)
 		}
 	}
-	switch a.Ownership {
-	case OwnershipNone, OwnershipBorrow, OwnershipCopy, OwnershipTake,
-		OwnershipDestroy, OwnershipRetain, OwnershipRelease:
-	default:
+	if !validOwnership(a.Ownership) {
 		return fmt.Errorf("plan %s %s %d: invalid ownership %q", symbol, label, i, a.Ownership)
 	}
-	switch a.Cleanup {
-	case CleanupNone, CleanupRelease, CleanupDestroy:
-	default:
+	if !validCleanup(a.Cleanup) {
 		return fmt.Errorf("plan %s %s %d: invalid cleanup %q", symbol, label, i, a.Cleanup)
 	}
 	if a.InOut {
@@ -572,6 +573,25 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 		}
 	}
 	return nil
+}
+
+func validOwnership(o Ownership) bool {
+	switch o {
+	case OwnershipNone, OwnershipBorrow, OwnershipCopy, OwnershipTake,
+		OwnershipDestroy, OwnershipRetain, OwnershipRelease:
+		return true
+	default:
+		return false
+	}
+}
+
+func validCleanup(c Cleanup) bool {
+	switch c {
+	case CleanupNone, CleanupRelease, CleanupDestroy:
+		return true
+	default:
+		return false
+	}
 }
 
 // MarshalJSON encodes p deterministically with struct fields in declaration

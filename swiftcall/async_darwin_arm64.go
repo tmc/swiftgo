@@ -10,6 +10,7 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
+	"github.com/tmc/swiftgo/internal/dl"
 )
 
 // AsyncFunction holds a decoded Swift async entry point and the task-allocator
@@ -183,6 +184,12 @@ type AsyncCall struct {
 	done     chan struct{}
 	outcome  AsyncOutcome
 	delivers atomic.Uint32
+
+	// mu serializes Enqueue, Cancel, and Release transitions on c.task so an
+	// un-enqueued task is released by swift_release at most once and never
+	// concurrently with swift_task_enqueueGlobal or swift_task_cancel.
+	mu       sync.Mutex
+	enqueued atomic.Bool
 	released atomic.Bool
 }
 
@@ -260,7 +267,25 @@ var (
 
 	asyncInitOnce sync.Once
 	asyncInitErr  error
+
+	asyncSwiftReleaseOnce sync.Once
+	asyncSwiftReleaseFn   uintptr
 )
+
+func asyncSwiftRelease() uintptr {
+	asyncSwiftReleaseOnce.Do(func() {
+		if fn, err := dl.Dlsym(dl.RTLD_DEFAULT, "swift_release"); err == nil && fn != 0 {
+			asyncSwiftReleaseFn = fn
+			return
+		}
+		if h, err := dl.Dlopen("/usr/lib/swift/libswiftCore.dylib", dl.RTLD_LAZY); err == nil && h != 0 {
+			if fn, err := dl.Dlsym(h, "swift_release"); err == nil && fn != 0 {
+				asyncSwiftReleaseFn = fn
+			}
+		}
+	})
+	return asyncSwiftReleaseFn
+}
 
 func asyncEntryTrampolinePC() uintptr
 func asyncResumeTrampolinePC() uintptr
@@ -402,10 +427,28 @@ func (p AsyncPlan) StartWith(rt *AsyncRuntime, fn AsyncFunction, self, result ui
 }
 
 // Enqueue hands the task to the global executor. The call runs on a thread the
-// runtime chooses, which is never the caller's.
+// runtime chooses, which is never the caller's. Enqueue may be called at most
+// once; calling it again, after completion, or after [AsyncCall.Release]
+// returns an error without re-enqueuing the Swift task.
 func (c *AsyncCall) Enqueue() error {
+	if c == nil {
+		return errors.New("swiftcall: nil async call")
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.released.Load() {
+		return fmt.Errorf("swiftcall: async call %s has already been released", c.plan.Symbol)
+	}
+	select {
+	case <-c.done:
+		return fmt.Errorf("swiftcall: async call %s has already completed", c.plan.Symbol)
+	default:
+	}
 	if c.task == 0 {
 		return fmt.Errorf("swiftcall: async call %s has no task to enqueue", c.plan.Symbol)
+	}
+	if c.enqueued.Swap(true) {
+		return fmt.Errorf("swiftcall: async call %s has already been enqueued", c.plan.Symbol)
 	}
 	var a [7]uintptr
 	a[0] = c.task
@@ -426,6 +469,14 @@ func (c *AsyncCall) Enqueue() error {
 // completion, callers should call Cancel only before [AsyncCall.Enqueue] (for
 // synchronized mid-flight cancellation, use [github.com/tmc/swiftgo/swiftasync]).
 func (c *AsyncCall) Cancel() error {
+	if c == nil {
+		return errors.New("swiftcall: nil async call")
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.released.Load() {
+		return fmt.Errorf("swiftcall: async call %s has already been released", c.plan.Symbol)
+	}
 	if c.task == 0 {
 		return fmt.Errorf("swiftcall: async call %s has no task to cancel", c.plan.Symbol)
 	}
@@ -466,16 +517,37 @@ func (c *AsyncCall) Outcome() AsyncOutcome {
 	}
 }
 
-// Release gives up the registry entry. It is idempotent and is owed on every
-// path out of Start, including a call that was cancelled and one that was
-// never enqueued.
+// Release gives up the registry entry and, if the task was never enqueued,
+// releases the unscheduled Swift AsyncTask via swift_release. It is idempotent
+// and is owed on every path out of Start, including a call that was cancelled
+// and one that was never enqueued.
 func (c *AsyncCall) Release() {
-	if c.released.Swap(true) {
+	if c == nil {
 		return
 	}
+	c.mu.Lock()
+	if c.released.Swap(true) {
+		c.mu.Unlock()
+		return
+	}
+	var unEnqueuedTask uintptr
+	if !c.enqueued.Load() && c.task != 0 {
+		unEnqueuedTask = c.task
+		c.task = 0
+	}
+	c.mu.Unlock()
+
 	asyncCalls.Lock()
 	delete(asyncCalls.m, c.token)
 	asyncCalls.Unlock()
+
+	if unEnqueuedTask != 0 {
+		if rel := asyncSwiftRelease(); rel != 0 {
+			var a [7]uintptr
+			a[0] = unEnqueuedTask
+			_, _, _, _, _ = Call(rel, 0, &a, 1)
+		}
+	}
 }
 
 // asyncDeliver is the Go end of the resume funclet. It runs on whatever thread
@@ -497,11 +569,11 @@ func asyncDeliver(token, value, errBox uintptr) uintptr {
 		asyncDoubleCompletions.Add(1)
 		return 0
 	}
-	if c.plan.Result == AsyncResultInt {
-		c.outcome.Value = value
-	}
 	if c.plan.Throws {
 		c.outcome.Err = errBox
+	}
+	if c.plan.Result == AsyncResultInt && c.outcome.Err == 0 {
+		c.outcome.Value = value
 	}
 	close(c.done)
 	return 0

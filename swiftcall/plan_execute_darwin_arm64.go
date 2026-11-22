@@ -68,6 +68,12 @@ func populateCallArgs(c *callArgs, p Plan, fn, self, resultPtr, errorPtr uintptr
 		return nil, fmt.Errorf("plan %s: %d hidden values for %d hidden placements",
 			p.Symbol, len(hidden), len(p.Hidden))
 	}
+	if p.Self != SelfNone && self == 0 {
+		return nil, fmt.Errorf("plan %s: %s receiver is nil", p.Symbol, p.Self)
+	}
+	if p.IndirectResult && resultPtr == 0 {
+		return nil, fmt.Errorf("plan %s: indirect result buffer is nil", p.Symbol)
+	}
 	c.fn = fn
 	if p.Self == SelfPointer || p.Self == SelfMetatype {
 		c.self = self

@@ -77,33 +77,3 @@ func (s Shape) NeedsStub() bool {
 	return s.Self != SelfNone || s.Context || s.IndirectReturn || s.Throws ||
 		len(s.IndirectIn) > 0 || len(s.InOut) > 0 || s.StackArgs || len(s.Existential) > 0 || s.TupleResult > 1 || s.NeedsSIMD
 }
-
-// key returns a cache-suitable identifier for this shape.
-func (s Shape) key() uint8 {
-	var k uint8
-	switch s.Self {
-	case SelfPointer:
-		k |= 1 << 0
-	case SelfMetatype:
-		k |= 1 << 1
-	}
-	if s.IndirectReturn {
-		k |= 1 << 2
-	}
-	if s.Throws {
-		k |= 1 << 3
-	}
-	if s.Context {
-		k |= 1 << 4
-	}
-	if s.StackArgs {
-		k |= 1 << 5
-	}
-	if len(s.IndirectIn) > 0 || len(s.InOut) > 0 || len(s.Existential) > 0 {
-		k |= 1 << 6
-	}
-	if s.TupleResult > 1 {
-		k |= 1 << 7
-	}
-	return k
-}

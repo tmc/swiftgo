@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/dl"
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // The A1 gates. Every one of them drives a real Swift async function to
@@ -181,6 +182,9 @@ func TestA1AsyncThrowsBothPathsAndBalances(t *testing.T) {
 	out = runAsync(t, rt, p, "$s12swiftfixture9a1xThrowsyS2iYaKFTu", ^uintptr(0)) // -1
 	if out.Err == 0 {
 		t.Fatalf("a1xThrows(-1) reported no error; the thrown path is invisible")
+	}
+	if out.Value != 0 {
+		t.Fatalf("a1xThrows(-1) populated Value=%#x alongside Err=%#x, want 0", out.Value, out.Err)
 	}
 	var a [7]uintptr
 	a[0] = out.Err
@@ -535,5 +539,93 @@ func TestAsyncTrampolinePCsAreABI0(t *testing.T) {
 	}
 	if afp.ContextSize != asyncCtxTotal {
 		t.Errorf("asyncEntryPointer.ContextSize = %d, want %d", afp.ContextSize, asyncCtxTotal)
+	}
+}
+
+func TestAsyncEnqueueGuardsAndUnenqueuedRelease(t *testing.T) {
+	rt := asyncRuntime(t)
+	p := AsyncPlan{Symbol: "$s12swiftfixture8a1xYieldyS2iYaF", Args: 1, Result: AsyncResultInt}
+	fn := asyncFn(t, "$s12swiftfixture8a1xYieldyS2iYaFTu")
+
+	// 1. Double-enqueue and post-Wait enqueue must return errors, never UAF.
+	for i := range 20 {
+		c, err := p.Start(rt, fn, []uintptr{uintptr(i)})
+		if err != nil {
+			t.Fatalf("Start %d: %v", i, err)
+		}
+		if err := c.Enqueue(); err != nil {
+			c.Release()
+			t.Fatalf("first Enqueue %d: %v", i, err)
+		}
+		if err := c.Enqueue(); err == nil {
+			c.Wait()
+			c.Release()
+			t.Fatalf("second immediate Enqueue %d succeeded, want error", i)
+		}
+		out := c.Wait()
+		if want := uintptr(i*3 + 1); out.Value != want {
+			c.Release()
+			t.Fatalf("Wait %d = %d, want %d", i, out.Value, want)
+		}
+		if err := c.Enqueue(); err == nil {
+			c.Release()
+			t.Fatalf("post-Wait Enqueue %d succeeded, want error", i)
+		}
+		c.Release()
+		if err := c.Enqueue(); err == nil {
+			t.Fatalf("post-Release Enqueue %d succeeded, want error", i)
+		}
+	}
+
+	// 2. Enqueue or Cancel on an un-enqueued, already-released call must fail closed.
+	c, err := p.Start(rt, fn, []uintptr{7})
+	if err != nil {
+		t.Fatalf("Start un-enqueued: %v", err)
+	}
+	c.Release()
+	c.Release() // idempotent
+	if err := c.Enqueue(); err == nil {
+		t.Fatal("Enqueue on released un-enqueued call succeeded, want error")
+	}
+	if err := c.Cancel(); err == nil {
+		t.Fatal("Cancel on released un-enqueued call succeeded, want error")
+	}
+
+	// 3. Releasing an un-enqueued AsyncCall must release c.task without leaking
+	// Swift AsyncTask memory.
+	fixture.Balance(t, 200, func(n int) {
+		for range n {
+			call, err := p.Start(rt, fn, []uintptr{1})
+			if err != nil {
+				t.Fatalf("Start balanced: %v", err)
+			}
+			call.Release()
+		}
+	}, func(n int) {
+		for range n {
+			var a [7]uintptr
+			a[3] = uintptr(unsafe.Pointer(&asyncEntryPointer[0]))
+			task, _, _, _, err := Call(rt.TaskCreate, 0, &a, 5)
+			if err != nil || task == 0 {
+				t.Fatalf("raw swift_task_create = (%#x, %v)", task, err)
+			}
+		}
+	})
+
+	// 4. asyncDeliver must leave Outcome.Value zero when a throwing call throws.
+	tp := AsyncPlan{Symbol: "$s12swiftfixture9a1xThrowsyS2iYaKF", Args: 1, Result: AsyncResultInt, Throws: true}
+	tc, err := tp.Start(rt, asyncFn(t, "$s12swiftfixture9a1xThrowsyS2iYaKFTu"), []uintptr{1})
+	if err != nil {
+		t.Fatalf("Start throwing: %v", err)
+	}
+	defer tc.Release()
+	// Drive asyncDeliver directly with non-zero stale x0 value + non-zero errBox.
+	asyncDeliver(tc.token, 0xdeadbeef, 0x1234)
+	out := tc.Wait()
+	if out.Err != 0x1234 {
+		t.Fatalf("Outcome.Err = %#x, want 0x1234", out.Err)
+	}
+	if out.Value != 0 {
+		t.Fatalf("Outcome.Value = %#x when Err != 0, want 0", out.Value)
 	}
 }

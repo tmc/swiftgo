@@ -24,28 +24,3 @@ func TestShapeNeedsStub(t *testing.T) {
 		})
 	}
 }
-
-func TestShapeKey(t *testing.T) {
-	// Every distinct shape must produce a distinct key.
-	seen := make(map[uint8]Shape)
-	for _, s := range []Shape{
-		{},
-		{Self: SelfPointer},
-		{Self: SelfMetatype},
-		{IndirectReturn: true},
-		{Throws: true},
-		{Self: SelfPointer, IndirectReturn: true},
-		{Self: SelfPointer, Throws: true},
-		{Self: SelfMetatype, IndirectReturn: true},
-		{Self: SelfMetatype, Throws: true},
-		{IndirectReturn: true, Throws: true},
-		{Self: SelfPointer, IndirectReturn: true, Throws: true},
-		{Self: SelfMetatype, IndirectReturn: true, Throws: true},
-	} {
-		k := s.key()
-		if prev, ok := seen[k]; ok {
-			t.Fatalf("shapes %+v and %+v produce the same key %d", prev, s, k)
-		}
-		seen[k] = s
-	}
-}

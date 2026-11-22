@@ -167,6 +167,32 @@ func TestPlanValidateRejectsIncomplete(t *testing.T) {
 			p.Result = ResultSpec{Kind: ResultInt, Reg: 4}
 			return p
 		}(), "out of range"},
+		{"invalid result ownership", func() Plan {
+			p := base
+			p.Result.Ownership = Ownership("bogus-ownership")
+			return p
+		}(), "invalid ownership"},
+		{"invalid result cleanup", func() Plan {
+			p := base
+			p.Result.Cleanup = Cleanup("bogus-cleanup")
+			return p
+		}(), "invalid cleanup"},
+		{"invalid result ownership on ResultNone", func() Plan {
+			p := Plan{
+				Symbol:         "$sX",
+				IndirectResult: true,
+				Result:         ResultSpec{Kind: ResultNone, Ownership: Ownership("bogus")},
+			}
+			return p
+		}(), "invalid ownership"},
+		{"invalid result cleanup on ResultNone", func() Plan {
+			p := Plan{
+				Symbol:         "$sX",
+				IndirectResult: true,
+				Result:         ResultSpec{Kind: ResultNone, Cleanup: Cleanup("bogus")},
+			}
+			return p
+		}(), "invalid cleanup"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

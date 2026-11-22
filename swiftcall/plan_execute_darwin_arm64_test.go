@@ -67,6 +67,27 @@ func TestExecuteRejectsIncompletePlans(t *testing.T) {
 			args: []Arg{Float(1 << 40)},
 			want: "value kind 1, plan kind 0",
 		},
+		{
+			// IndirectResult requires a non-zero resultPtr.
+			name: "nil indirect result buffer",
+			plan: Plan{Symbol: "$sX", IndirectResult: true, Result: ResultSpec{Kind: ResultNone}},
+			fn:   1,
+			want: "indirect result buffer is nil",
+		},
+		{
+			// SelfPointer requires a non-zero self.
+			name: "nil pointer receiver",
+			plan: Plan{Symbol: "$sX", Self: SelfPointer, Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			fn:   1,
+			want: "pointer receiver is nil",
+		},
+		{
+			// SelfMetatype requires a non-zero self.
+			name: "nil metatype receiver",
+			plan: Plan{Symbol: "$sX", Self: SelfMetatype, Result: ResultSpec{Kind: ResultInt, Reg: 0}},
+			fn:   1,
+			want: "metatype receiver is nil",
+		},
 	}
 	for _, tt := range shapes {
 		t.Run(tt.name, func(t *testing.T) {
@@ -78,6 +99,28 @@ func TestExecuteRejectsIncompletePlans(t *testing.T) {
 				t.Errorf("rejection %q does not mention %q", err, tt.want)
 			}
 		})
+	}
+
+	// ExecuteTypedError and BeginCoroutine share populateCallArgs and must
+	// reject nil indirect result and nil self before entering Swift.
+	typedPlan := Plan{
+		Symbol:         "$sX",
+		IndirectResult: true,
+		ThrowKind:      ThrowTypedIndirect,
+		ErrorSlot:      &ArgSpec{Kind: KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		Result:         ResultSpec{Kind: ResultNone},
+	}
+	if _, err := typedPlan.ExecuteTypedError(1, 0, 0, 1, nil); err == nil || !strings.Contains(err.Error(), "indirect result buffer is nil") {
+		t.Fatalf("ExecuteTypedError nil resultPtr = %v, want indirect result buffer is nil", err)
+	}
+	coroPlan := Plan{
+		Symbol:    "$sX",
+		Self:      SelfPointer,
+		Coroutine: true,
+		Result:    ResultSpec{Kind: ResultInt, Reg: 1},
+	}
+	if _, err := coroPlan.BeginCoroutine(1, 0, nil); err == nil || !strings.Contains(err.Error(), "pointer receiver is nil") {
+		t.Fatalf("BeginCoroutine nil self = %v, want pointer receiver is nil", err)
 	}
 }
 
