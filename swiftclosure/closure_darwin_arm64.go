@@ -9,13 +9,13 @@ import (
 	"github.com/ebitengine/purego"
 )
 
-// An IntFunc is a Go func(int) int lent to Swift as a nonescaping closure of
+// IntFunc is a Go func(int) int lent to Swift as a nonescaping closure of
 // Swift type (Int) -> Int.
 //
-// The zero value is not usable; call [LendIntFunc]. A loan is valid until
-// [IntFunc.Return], which the lender owes on every path out of the call it
-// lent the closure to. Invoking a returned loan is not a crash: it is
-// counted by [Revoked] and answers zero.
+// The zero value is not usable; call [LendIntFunc]. Call [IntFunc.Return]
+// after the Swift call completes to release the lent func. Invoking a returned
+// loan returns 0 and increments [Revoked]. Its methods are safe for concurrent
+// use.
 type IntFunc struct {
 	token uintptr
 }
@@ -31,13 +31,12 @@ var intFuncLoans struct {
 // revoked counts invocations of a loan that was already returned.
 var revoked atomic.Uint64
 
-// Revoked reports how many times a returned loan has been invoked. It is
-// zero in a correct program: a nonescaping callee cannot call the closure
-// after it returns, so a non-zero count means a callee escaped one.
+// Revoked reports how many times a returned nonescaping loan ([IntFunc] or
+// [Loan]) was invoked after [IntFunc.Return] or [Loan.Return].
 func Revoked() uint64 { return revoked.Load() }
 
-// Loans is how many loans are live, of every shape. A lender that returns
-// what it lends leaves this where it found it.
+// Loans reports the total number of live nonescaping loans ([IntFunc] and
+// [Loan]) that have not yet been returned.
 func Loans() int {
 	intFuncLoans.Lock()
 	n := len(intFuncLoans.m)
@@ -55,6 +54,7 @@ func Loans() int {
 }
 
 // LendIntFunc lends fn to Swift as a nonescaping (Int) -> Int closure.
+// Call [IntFunc.Return] when the Swift call finishes.
 func LendIntFunc(fn func(int) int) *IntFunc {
 	initTrampoline()
 	intFuncLoans.Lock()
@@ -68,16 +68,16 @@ func LendIntFunc(fn func(int) int) *IntFunc {
 	return &IntFunc{token: token}
 }
 
-// Function is the first word of the thick closure value: the invocation
-// function pointer.
+// Function returns the invocation function pointer (word 0 of the thick
+// closure).
 func (c *IntFunc) Function() uintptr { return intFuncTrampolineAddr }
 
-// Context is the second word: the context the invocation function receives
-// in x20.
+// Context returns the integer context token passed in x20 (word 1 of the thick
+// closure).
 func (c *IntFunc) Context() uintptr { return c.token }
 
-// Return ends the loan. Invoking the closure afterwards answers zero and is
-// counted by [Revoked].
+// Return ends the loan and drops the lent Go func. It is idempotent; invoking
+// the closure afterwards returns 0 and increments [Revoked].
 func (c *IntFunc) Return() {
 	intFuncLoans.Lock()
 	defer intFuncLoans.Unlock()

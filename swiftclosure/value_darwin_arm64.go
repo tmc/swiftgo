@@ -13,25 +13,20 @@ import (
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
-// A Loan is a Go func lent to Swift as a nonescaping closure whose argument
-// and result are value shapes rather than scalars, or that throws Swift errors.
+// Loan represents a Go function lent to Swift as a nonescaping value-shaped
+// or throwing closure.
 //
-// The zero value is not usable; call one of the Lend functions. A loan is
-// valid until [Loan.Return], which the lender owes on every path out of the
-// call it lent the closure to.
+// The zero value is not usable; call one of the nonescaping Lend functions.
+// Call [Loan.Return] after the Swift call finishes to release the lent func.
 //
-// A non-throwing loan can fail: the Go func can panic, and the value it answers
-// can be one this package cannot build. Neither can be reported to Swift, which
-// has no Go error to receive and no frame a Go panic may unwind through. Both
-// are contained: the closure answers the shape's zero value, the loan is
-// failed, and every later invocation answers zero without running the func. The
-// lender reads [Loan.Err] after the Swift call returns. Containment is the rule
-// for this package.
+// For non-throwing loans, panics or conversion errors in the lent func are
+// contained: the closure returns the shape's zero fallback, records the first
+// failure on [Loan.Err], and skips running the func on subsequent invocations.
+// For throwing loans, normal Go errors returned by the lent func are bridged
+// to Swift via x21 without failing [Loan.Err], while panics are contained,
+// recorded on [Loan.Err], and thrown to Swift.
 //
-// A throwing loan delivers normal Go errors returned by the lent func directly
-// to Swift via the swifterror register (x21) without poisoning [Loan.Err].
-// Panics are still contained, recorded on [Loan.Err], and reported to Swift as
-// a thrown error.
+// All methods on Loan are safe for concurrent use.
 type Loan struct {
 	token uintptr
 
@@ -316,14 +311,10 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 // LendStringFunc lends fn as a nonescaping closure of Swift type
 // (String) -> String.
 //
-// Measured on darwin/arm64: the argument's two words arrive in x0 and x1 at
-// +0, so the closure borrows them and must not release them, and the result's
-// two words leave in x0 and x1 at +1, so the closure owes Swift a reference
-// which Swift releases. [swiftstring.FromUTF8] produces exactly that.
-//
-// A Go string this package cannot convert, and text it cannot read out of the
-// Swift argument, are failures: the closure answers the empty String and
-// [Loan.Err] reports.
+// The incoming String in x0/x1 is borrowed (+0) and not released; the returned
+// String in x0/x1 is owned (+1) via [swiftstring.FromUTF8] and released by
+// Swift. Conversion errors or panics return an empty String and record on
+// [Loan.Err].
 func LendStringFunc(fn func(string) string) *Loan {
 	return lend(&loanBody{
 		call: func(f *Frame) error {
@@ -356,9 +347,8 @@ func LendStringFunc(fn func(string) string) *Loan {
 // LendIntArrayFunc lends fn as a nonescaping closure of Swift type
 // ([Int]) -> [Int].
 //
-// Measured on darwin/arm64: an Array is one word, the argument arrives in x0
-// at +0 and the result leaves in x0 at +1. The elements are copied in and out,
-// so fn holds no Swift storage after it returns.
+// The incoming Array<Int> in x0 is borrowed (+0) and copied into Go; the
+// returned slice is copied into a fresh +1 Swift Array<Int> in x0.
 func LendIntArrayFunc(fn func([]int) []int) *Loan {
 	b, berr := swiftarray.NewBuilder("Si")
 	body := &loanBody{
