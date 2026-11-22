@@ -240,4 +240,59 @@ func TestReadImageErrors(t *testing.T) {
 	if _, err := ReadImage("/nonexistent/path/libmachoexport_missing.dylib", "_$s"); err == nil {
 		t.Fatal("ReadImage missing image: expected error, got nil")
 	}
+	if _, err := (Image{}).ReadExports("_$s"); err == nil {
+		t.Fatal("zero Image.ReadExports: expected error, got nil")
+	}
+}
+
+func TestFindImageRelativePathAfterChdir(t *testing.T) {
+	const modName = "machoexportrel"
+	srcPath := filepath.Join(t.TempDir(), "fixture.swift")
+	const swiftSrc = `public func relAdd(_ a: Int, _ b: Int) -> Int { a + b }` + "\n"
+	if err := os.WriteFile(srcPath, []byte(swiftSrc), 0o644); err != nil {
+		t.Fatalf("write swift fixture: %v", err)
+	}
+	dir, err := fixture.BuildAs(modName, srcPath)
+	if err != nil {
+		fixture.SkipOrFail(t, "build swift fixture: %v", err)
+		return
+	}
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(origWD) })
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+
+	relPath := "./lib" + modName + ".dylib"
+	h, err := dl.Dlopen(relPath, dl.RTLD_NOW)
+	if err != nil {
+		t.Fatalf("Dlopen(%q): %v", relPath, err)
+	}
+	defer func() { _ = dl.Dlclose(h) }()
+
+	img, err := FindImage(relPath)
+	if err != nil {
+		t.Fatalf("FindImage(%q): %v", relPath, err)
+	}
+
+	if err := os.Chdir(t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	exports, err := img.ReadExports("_$s")
+	if err != nil {
+		t.Fatalf("ReadExports after Chdir: %v", err)
+	}
+	found := false
+	for _, e := range exports {
+		if e.Name == "$s14machoexportrel6relAddyS2i_SitF" && e.Address != 0 {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("relAdd export not found after Chdir (got %d exports)", len(exports))
+	}
 }

@@ -39,41 +39,53 @@ func initDyld() error {
 	return dyld.err
 }
 
-// ReadImage locates the already-loaded 64-bit Mach-O image for path, reads its
-// in-memory export trie, and returns all exported symbols whose raw trie name
-// starts with prefix, sorted by Name.
-//
-// ReadImage matches both on-disk dynamic libraries (including symlinks) and
-// libraries residing in the dyld shared cache. Normal exports have Address
-// populated with their resolved runtime address; re-exports and
-// stub-and-resolver entries leave Address set to 0.
-func ReadImage(path, prefix string) ([]Export, error) {
+// Image identifies an already-loaded 64-bit Mach-O image in dyld by its
+// in-memory mach_header_64 address and ASLR slide. Locating an Image while the
+// process working directory still matches a relative library path allows lazy
+// export-trie reads to succeed even after os.Chdir.
+type Image struct {
+	path   string
+	header uintptr
+	slide  int64
+}
+
+// FindImage locates the already-loaded 64-bit Mach-O image for path without
+// parsing its export trie.
+func FindImage(path string) (Image, error) {
 	if path == "" {
-		return nil, errors.New("machoexport: empty image path")
+		return Image{}, errors.New("machoexport: empty image path")
 	}
 	if err := initDyld(); err != nil {
-		return nil, err
+		return Image{}, err
 	}
-
 	header, slide, err := findLoadedImage(path)
 	if err != nil {
-		return nil, err
+		return Image{}, err
+	}
+	return Image{path: path, header: header, slide: slide}, nil
+}
+
+// ReadExports reads img's in-memory export trie and returns all exported
+// symbols whose raw trie name starts with prefix, sorted by Name.
+func (img Image) ReadExports(prefix string) ([]Export, error) {
+	if img.header == 0 {
+		return nil, errors.New("machoexport: empty image")
 	}
 
-	hdrBytes := copyForeignBytes(header, machHeader64Size)
+	hdrBytes := copyForeignBytes(img.header, machHeader64Size)
 	ncmds, sizeofcmds, err := parseMachO64Header(hdrBytes)
 	if err != nil {
-		return nil, fmt.Errorf("machoexport: %s: %w", path, err)
+		return nil, fmt.Errorf("machoexport: %s: %w", img.path, err)
 	}
-	cmds := copyForeignBytes(header+machHeader64Size, int(sizeofcmds))
+	cmds := copyForeignBytes(img.header+machHeader64Size, int(sizeofcmds))
 	layout, err := parseMachO64LoadCommands(cmds, ncmds)
 	if err != nil {
-		return nil, fmt.Errorf("machoexport: %s: %w", path, err)
+		return nil, fmt.Errorf("machoexport: %s: %w", img.path, err)
 	}
 
-	trieAddr, trieSize, err := layout.trieAddress(header, slide)
+	trieAddr, trieSize, err := layout.trieAddress(img.header, img.slide)
 	if err != nil {
-		return nil, fmt.Errorf("machoexport: %s: %w", path, err)
+		return nil, fmt.Errorf("machoexport: %s: %w", img.path, err)
 	}
 	if trieSize == 0 {
 		return nil, nil
@@ -82,7 +94,7 @@ func ReadImage(path, prefix string) ([]Export, error) {
 	trieBuf := copyForeignBytes(trieAddr, trieSize)
 	exports, err := ParseTrie(trieBuf, prefix)
 	if err != nil {
-		return nil, fmt.Errorf("machoexport: %s: %w", path, err)
+		return nil, fmt.Errorf("machoexport: %s: %w", img.path, err)
 	}
 
 	for i := range exports {
@@ -94,9 +106,25 @@ func ReadImage(path, prefix string) ([]Export, error) {
 			exports[i].Address = uintptr(exports[i].Offset)
 			continue
 		}
-		exports[i].Address = header + uintptr(exports[i].Offset)
+		exports[i].Address = img.header + uintptr(exports[i].Offset)
 	}
 	return exports, nil
+}
+
+// ReadImage locates the already-loaded 64-bit Mach-O image for path, reads its
+// in-memory export trie, and returns all exported symbols whose raw trie name
+// starts with prefix, sorted by Name.
+//
+// ReadImage matches both on-disk dynamic libraries (including symlinks) and
+// libraries residing in the dyld shared cache. Normal exports have Address
+// populated with their resolved runtime address; re-exports and
+// stub-and-resolver entries leave Address set to 0.
+func ReadImage(path, prefix string) ([]Export, error) {
+	img, err := FindImage(path)
+	if err != nil {
+		return nil, err
+	}
+	return img.ReadExports(prefix)
 }
 
 func findLoadedImage(path string) (header uintptr, slide int64, err error) {
