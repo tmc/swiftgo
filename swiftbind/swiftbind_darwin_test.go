@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
-	"time"
 	"unsafe"
 
 	"github.com/tmc/swiftgo"
@@ -51,6 +51,34 @@ public struct NonDrawable {
 	public var value: Int
 }
 
+public struct ConcreteOuter {
+	public struct Inner {
+		public var x: Int
+	}
+}
+
+public struct GenericBox<T> {
+	public var value: T
+	public init(_ v: T) { self.value = v }
+}
+
+public struct GenericOuter<T> {
+	public struct Inner {
+		public var x: Int
+		public init(_ x: Int) { self.x = x }
+	}
+}
+
+public class GenericClass<T> {
+	public var value: T
+	public init(_ v: T) { self.value = v }
+}
+
+public enum GenericEnum<T> {
+	case value(T)
+	case empty
+}
+
 public func noop() {}
 public func answer() -> Int { return 42 }
 public func answer64() -> Int64 { return 64 }
@@ -77,6 +105,15 @@ public func invertBool(_ v: Bool) -> Bool { return !v }
 public func addFloat(_ a: Float, _ b: Float) -> Float { return a + b }
 public func readInt64Ptr(_ p: UnsafeRawPointer) -> Int64 {
 	return p.load(as: Int64.self)
+}
+public func readInt64PtrThrowing(_ p: UnsafeRawPointer) throws -> Int64 {
+	return p.load(as: Int64.self)
+}
+public func writeInt64MutPtr(_ p: UnsafeMutableRawPointer, _ v: Int64) {
+	p.storeBytes(of: v, as: Int64.self)
+}
+public func opaquePtrBits(_ p: OpaquePointer) -> Int {
+	return Int(bitPattern: p)
 }
 public func echoOptPtr(_ p: UnsafeRawPointer?) -> UnsafeRawPointer? {
 	return p
@@ -595,63 +632,210 @@ func TestBindThrowsAndLeakBalance(t *testing.T) {
 	})
 }
 
-func TestBindAsyncAndCancellation(t *testing.T) {
+func TestAsyncDiscoveryWorksAndBindingRefused(t *testing.T) {
 	_, b := openFixtureBinder(t)
 
+	// Symbols and Lookup must still discover SymbolAsyncFunc entries with valid addresses.
+	syms, err := b.Lookup("fetch(id:)")
+	if err != nil {
+		t.Fatalf("Lookup(fetch(id:)): %v", err)
+	}
+	var foundAsync bool
+	for _, s := range syms {
+		if s.Kind == swiftbind.SymbolAsyncFunc {
+			foundAsync = true
+			if s.Address == 0 {
+				t.Errorf("async symbol %s has zero address", s.Mangled)
+			}
+			if !strings.HasSuffix(s.Mangled, "Tu") {
+				t.Errorf("async symbol %s does not end in Tu", s.Mangled)
+			}
+		}
+	}
+	if !foundAsync {
+		t.Fatalf("Lookup(fetch(id:)) returned no SymbolAsyncFunc: %+v", syms)
+	}
+
+	// Bind, AsyncPlan, and Plan must fail closed with ErrUnsupportedSignature
+	// explaining SE-0461 nonisolated(nonsending) ambiguity and pointing to
+	// swiftasync.Plan / swiftgen.
 	var fetch func(context.Context, int) (int, error)
-	if err := b.Bind("fetch(id:)", &fetch); err != nil {
-		t.Fatalf("Bind fetch(id:): %v", err)
+	if err := b.Bind("fetch(id:)", &fetch); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
+		t.Fatalf("Bind(fetch(id:)) = %v, want ErrUnsupportedSignature", err)
+	} else {
+		for _, want := range []string{"SE-0461", "nonisolated(nonsending)", "swiftasync.Plan", "swiftgen"} {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("Bind(fetch(id:)) error %q missing %q", err.Error(), want)
+			}
+		}
 	}
-	got, err := fetch(context.Background(), 4)
-	if err != nil || got != 41 {
-		t.Fatalf("fetch(4) = (%d, %v), want (41, nil)", got, err)
-	}
-
-	var fetchFloat func(context.Context, float32, float32) (float32, error)
-	if err := b.Bind("fetchFloat(_:_:)", &fetchFloat); err != nil {
-		t.Fatalf("Bind fetchFloat: %v", err)
-	}
-	fgot, err := fetchFloat(context.Background(), 1.5, 2.25)
-	if err != nil || fgot != 3.75 {
-		t.Fatalf("fetchFloat(1.5, 2.25) = (%v, %v), want (3.75, nil)", fgot, err)
+	if fetch != nil {
+		t.Fatal("Bind(fetch(id:)) mutated target func on failure")
 	}
 
-	var ping func(context.Context, int) error
-	if err := b.Bind("pingAsync(_:)", &ping); err != nil {
-		t.Fatalf("Bind pingAsync: %v", err)
+	if _, err := b.AsyncPlan("fetch(id:)", reflect.TypeFor[func(context.Context, int) (int, error)]()); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
+		t.Fatalf("AsyncPlan(fetch(id:)) = %v, want ErrUnsupportedSignature", err)
 	}
-	if err := ping(context.Background(), 7); err != nil {
-		t.Fatalf("pingAsync(7) = %v, want nil", err)
+	if _, err := b.Plan("fetch(id:)", reflect.TypeFor[func(int) int]()); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
+		t.Fatalf("Plan(fetch(id:)) = %v, want ErrUnsupportedSignature", err)
+	}
+}
+
+func TestGenericTypeRejected(t *testing.T) {
+	_, b := openFixtureBinder(t)
+
+	// Control: concrete type nested inside a concrete type resolves cleanly.
+	concreteInner, err := b.Type("ConcreteOuter.Inner")
+	if err != nil {
+		t.Fatalf("Type(ConcreteOuter.Inner): %v", err)
+	}
+	if !concreteInner.Valid() {
+		t.Fatal("Type(ConcreteOuter.Inner) returned invalid Type")
 	}
 
-	var fetchChecked func(context.Context, int) (int, error)
-	if err := b.Bind("fetchChecked(id:)", &fetchChecked); err != nil {
-		t.Fatalf("Bind fetchChecked: %v", err)
-	}
-	if v, err := fetchChecked(context.Background(), 5); err != nil || v != 500 {
-		t.Fatalf("fetchChecked(5) = (%d, %v), want (500, nil)", v, err)
-	}
-	var swiftErr *swiftruntime.SwiftError
-	if _, err := fetchChecked(context.Background(), -1); !errors.As(err, &swiftErr) {
-		t.Fatalf("fetchChecked(-1) err = %v, want *swiftruntime.SwiftError", err)
+	// Generic struct, nested type inside generic struct, generic class, and
+	// generic enum must all return ErrUnsupportedSignature (never SIGSEGV).
+	for _, name := range []string{
+		"GenericBox",
+		bindFixtureModule + ".GenericBox",
+		"GenericOuter",
+		"GenericOuter.Inner",
+		bindFixtureModule + ".GenericOuter.Inner",
+		"GenericClass",
+		"GenericEnum",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if typ, err := b.Type(name); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
+				t.Fatalf("Type(%q) = (%v, %v), want ErrUnsupportedSignature", name, typ, err)
+			}
+		})
 	}
 
-	// Pre-cancelled context delivers cooperative cancellation.
-	preCtx, preCancel := context.WithCancel(context.Background())
-	preCancel()
-	if _, err := fetchChecked(preCtx, 5); !errors.As(err, &swiftErr) {
-		t.Fatalf("fetchChecked(pre-cancelled) err = %v, want *swiftruntime.SwiftError", err)
+	// Stdlib generic nominal types in libswiftCore.dylib must also fail closed.
+	coreLib, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	if err != nil {
+		t.Fatalf("Open libswiftCore: %v", err)
+	}
+	defer coreLib.Close()
+	coreBinder, err := swiftbind.New(coreLib)
+	if err != nil {
+		t.Fatalf("New(libswiftCore): %v", err)
+	}
+	for _, name := range []string{"Swift.Array", "Swift.Optional", "Swift.Dictionary", "Swift.Set"} {
+		t.Run(name, func(t *testing.T) {
+			if typ, err := coreBinder.Type(name); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
+				t.Fatalf("Type(%q) = (%v, %v), want ErrUnsupportedSignature", name, typ, err)
+			}
+		})
+	}
+}
+
+func TestNonOptionalPointerRejectsNil(t *testing.T) {
+	_, b := openFixtureBinder(t)
+
+	var (
+		readP     func(unsafe.Pointer) int64
+		readPErr  func(unsafe.Pointer) (int64, error)
+		writeMutP func(unsafe.Pointer, int64)
+		opaqueP   func(unsafe.Pointer) int
+		optP      func(unsafe.Pointer) unsafe.Pointer
+	)
+	for name, ptr := range map[string]any{
+		"readInt64Ptr(_:)":         &readP,
+		"readInt64PtrThrowing(_:)": &readPErr,
+		"writeInt64MutPtr(_:_:)":   &writeMutP,
+		"opaquePtrBits(_:)":        &opaqueP,
+		"echoOptPtr(_:)":           &optP,
+	} {
+		if err := b.Bind(name, ptr); err != nil {
+			t.Fatalf("Bind(%q): %v", name, err)
+		}
 	}
 
-	// Mid-flight cancellation.
-	var waitCancel func(context.Context) (int, error)
-	if err := b.Bind("waitForCancel()", &waitCancel); err != nil {
-		t.Fatalf("Bind waitForCancel: %v", err)
+	// Valid non-nil pointers succeed.
+	val := new(int64)
+	*val = 0x123456789abcdef
+	var pinner runtime.Pinner
+	pinner.Pin(val)
+	defer pinner.Unpin()
+	ptr := unsafe.Pointer(val)
+
+	if got, err := readPErr(ptr); err != nil || got != *val {
+		t.Fatalf("readInt64PtrThrowing(non-nil) = (%#x, %v), want (%#x, nil)", got, err, *val)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Millisecond)
-	defer cancel()
-	if _, err := waitCancel(ctx); err == nil {
-		t.Fatal("waitForCancel(timeout ctx) succeeded, want cancellation error")
+	writeMutP(ptr, 99)
+	if *val != 99 {
+		t.Fatalf("writeInt64MutPtr wrote %d, want 99", *val)
+	}
+	if got := opaqueP(ptr); uintptr(got) != uintptr(ptr) {
+		t.Fatalf("opaquePtrBits(non-nil) = %#x, want %#x", got, uintptr(ptr))
+	}
+
+	// Optional pointer accepts nil.
+	if got := optP(nil); got != nil {
+		t.Fatalf("echoOptPtr(nil) = %p, want nil", got)
+	}
+
+	// Throwing non-optional pointer returns ErrNilPointer without calling Swift.
+	if _, err := readPErr(nil); !errors.Is(err, swiftbind.ErrNilPointer) {
+		t.Fatalf("readInt64PtrThrowing(nil) err = %v, want ErrNilPointer", err)
+	}
+
+	// Non-throwing non-optional pointers panic with ErrNilPointer.
+	for name, call := range map[string]func(){
+		"UnsafeRawPointer":        func() { _ = readP(nil) },
+		"UnsafeMutableRawPointer": func() { writeMutP(nil, 1) },
+		"OpaquePointer":           func() { _ = opaqueP(nil) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer func() {
+				r := recover()
+				rerr, ok := r.(error)
+				if !ok || !errors.Is(rerr, swiftbind.ErrNilPointer) {
+					t.Fatalf("panic = %v (%T), want ErrNilPointer", r, r)
+				}
+			}()
+			call()
+		})
+	}
+}
+
+func TestRelativePathAfterChdir(t *testing.T) {
+	dylibPath := buildBindFixture(t)
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(origWD) })
+
+	if err := os.Chdir(filepath.Dir(dylibPath)); err != nil {
+		t.Fatal(err)
+	}
+	lib, err := swiftgo.Open("./" + filepath.Base(dylibPath))
+	if err != nil {
+		t.Fatalf("Open relative: %v", err)
+	}
+	defer lib.Close()
+
+	b, err := swiftbind.New(lib)
+	if err != nil {
+		t.Fatalf("swiftbind.New: %v", err)
+	}
+
+	if err := os.Chdir(t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+
+	syms, err := b.Symbols("")
+	if err != nil || len(syms) == 0 {
+		t.Fatalf("Symbols after Chdir = (%d, %v), want non-empty", len(syms), err)
+	}
+	var add func(int, int) int
+	if err := b.Bind("add(_:_:)", &add); err != nil {
+		t.Fatalf("Bind after Chdir: %v", err)
+	}
+	if got := add(20, 22); got != 42 {
+		t.Fatalf("add(20, 22) after Chdir = %d, want 42", got)
 	}
 }
 
@@ -741,10 +925,9 @@ func TestClosedLibraryAndZeroBinder(t *testing.T) {
 	}
 
 	var (
-		addFast  func(int, int) int
-		addSlow  func(int8) int8
-		divErr   func(int, int) (int, error)
-		fetchCtx func(context.Context, int) (int, error)
+		addFast func(int, int) int
+		addSlow func(int8) int8
+		divErr  func(int, int) (int, error)
 	)
 	if err := b.Bind("add(_:_:)", &addFast); err != nil {
 		t.Fatalf("Bind add: %v", err)
@@ -754,9 +937,6 @@ func TestClosedLibraryAndZeroBinder(t *testing.T) {
 	}
 	if err := b.Bind("divide(_:by:)", &divErr); err != nil {
 		t.Fatalf("Bind divide: %v", err)
-	}
-	if err := b.Bind("fetch(id:)", &fetchCtx); err != nil {
-		t.Fatalf("Bind fetch: %v", err)
 	}
 
 	if err := lib.Close(); err != nil {
@@ -776,6 +956,9 @@ func TestClosedLibraryAndZeroBinder(t *testing.T) {
 	if _, err := b.Protocol("Drawable"); !errors.Is(err, swiftgo.ErrClosed) {
 		t.Errorf("Protocol after Close = %v, want ErrClosed", err)
 	}
+	if _, err := b.AsyncPlan("fetch(id:)", reflect.TypeFor[func(context.Context, int) (int, error)]()); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Errorf("AsyncPlan after Close = %v, want ErrClosed", err)
+	}
 	var noop func()
 	if err := b.Bind("noop()", &noop); !errors.Is(err, swiftgo.ErrClosed) {
 		t.Errorf("Bind after Close = %v, want ErrClosed", err)
@@ -784,9 +967,6 @@ func TestClosedLibraryAndZeroBinder(t *testing.T) {
 	// Error-returning bound functions return ErrClosed.
 	if _, err := divErr(10, 2); !errors.Is(err, swiftgo.ErrClosed) {
 		t.Errorf("divErr after Close = %v, want ErrClosed", err)
-	}
-	if _, err := fetchCtx(context.Background(), 1); !errors.Is(err, swiftgo.ErrClosed) {
-		t.Errorf("fetchCtx after Close = %v, want ErrClosed", err)
 	}
 
 	// Non-error bound functions (both fast-path and reflect fallback) panic with ErrClosed.
@@ -813,10 +993,6 @@ func TestConcurrentBinderAndBoundCalls(t *testing.T) {
 	var add func(int, int) int
 	if err := b.Bind("add(_:_:)", &add); err != nil {
 		t.Fatalf("Bind add: %v", err)
-	}
-	var fetch func(context.Context, int) (int, error)
-	if err := b.Bind("fetch(id:)", &fetch); err != nil {
-		t.Fatalf("Bind fetch: %v", err)
 	}
 
 	const workers = 8
@@ -853,9 +1029,6 @@ func TestConcurrentBinderAndBoundCalls(t *testing.T) {
 					errCh <- errors.New("localAdd mismatch")
 					return
 				}
-			}
-			if got, err := fetch(context.Background(), id); err != nil || got != id*10+1 {
-				errCh <- errors.New("concurrent fetch mismatch")
 			}
 		}(i)
 	}

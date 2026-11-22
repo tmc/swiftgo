@@ -20,6 +20,10 @@ var (
 
 	// ErrInvalidTarget reports that fnPtr is not a non-nil pointer to a func variable.
 	ErrInvalidTarget = errors.New("swiftbind: target must be a non-nil pointer to a func")
+
+	// ErrNilPointer reports that nil was passed for a non-optional Swift pointer
+	// parameter (UnsafeRawPointer, UnsafeMutableRawPointer, or OpaquePointer).
+	ErrNilPointer = errors.New("swiftbind: nil pointer for non-optional Swift pointer parameter")
 )
 
 // SymbolKind classifies an exported Swift symbol discovered in an image.

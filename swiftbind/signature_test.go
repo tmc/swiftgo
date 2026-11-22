@@ -2,13 +2,14 @@ package swiftbind
 
 import (
 	"context"
+	"encoding/binary"
 	"errors"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"unsafe"
 
-	"github.com/tmc/swiftgo/swiftasync"
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
@@ -444,7 +445,7 @@ func TestMatchAndLowerSyncScalarsAndPointers(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			parsed := parseDemangledSymbol("_$s1M1fyS2iF", tc.demangled)
-			plan, err := matchAndLowerSyncForArch(parsed, tc.fnType, "arm64")
+			plan, _, err := matchAndLowerSyncForArch(parsed, tc.fnType, "arm64")
 			if err != nil {
 				t.Fatalf("matchAndLowerSyncForArch failed: %v", err)
 			}
@@ -495,7 +496,7 @@ func TestMatchAndLowerSyncPackedStackSpill(t *testing.T) {
 	) int64)(nil))
 
 	parsed := parseDemangledSymbol("$s10spillprobe18spillPackedSubwordys5Int64VSi_S7iSbs4Int8Vs5UInt8VSbs5Int16Vs6UInt16Vs5Int32Vs6UInt32VADtF", demangled)
-	plan, err := matchAndLowerSyncForArch(parsed, fnType, "arm64")
+	plan, _, err := matchAndLowerSyncForArch(parsed, fnType, "arm64")
 	if err != nil {
 		t.Fatalf("matchAndLowerSyncForArch failed: %v", err)
 	}
@@ -537,7 +538,7 @@ func TestMatchAndLowerSyncPackedStackSpill(t *testing.T) {
 		float32, float32, float32, float32,
 		float32, float64, float32,
 	) float64)(nil))
-	fplan, err := matchAndLowerSyncForArch(parseDemangledSymbol("$s1M6floatsySdSfF", floatSpillDem), floatFn, "arm64")
+	fplan, _, err := matchAndLowerSyncForArch(parseDemangledSymbol("$s1M6floatsySdSfF", floatSpillDem), floatFn, "arm64")
 	if err != nil {
 		t.Fatalf("float spill failed: %v", err)
 	}
@@ -568,20 +569,20 @@ func TestMatchAndLowerSyncOverloadDisambiguation(t *testing.T) {
 	doubleFn := reflect.TypeOf((func(float64, float64) float64)(nil))
 	int32Fn := reflect.TypeOf((func(int32, int32) int32)(nil))
 
-	if _, err := matchAndLowerSyncForArch(overloads[0], intFn, "arm64"); err != nil {
+	if _, _, err := matchAndLowerSyncForArch(overloads[0], intFn, "arm64"); err != nil {
 		t.Errorf("int overload should match intFn: %v", err)
 	}
-	if _, err := matchAndLowerSyncForArch(overloads[1], intFn, "arm64"); !errors.Is(err, errSignatureMismatch) {
+	if _, _, err := matchAndLowerSyncForArch(overloads[1], intFn, "arm64"); !errors.Is(err, errSignatureMismatch) {
 		t.Errorf("double overload against intFn = %v, want errSignatureMismatch", err)
 	}
-	if _, err := matchAndLowerSyncForArch(overloads[0], doubleFn, "arm64"); !errors.Is(err, errSignatureMismatch) {
+	if _, _, err := matchAndLowerSyncForArch(overloads[0], doubleFn, "arm64"); !errors.Is(err, errSignatureMismatch) {
 		t.Errorf("int overload against doubleFn = %v, want errSignatureMismatch", err)
 	}
-	if _, err := matchAndLowerSyncForArch(overloads[1], doubleFn, "arm64"); err != nil {
+	if _, _, err := matchAndLowerSyncForArch(overloads[1], doubleFn, "arm64"); err != nil {
 		t.Errorf("double overload should match doubleFn: %v", err)
 	}
 	for i, ov := range overloads {
-		if _, err := matchAndLowerSyncForArch(ov, int32Fn, "arm64"); !errors.Is(err, errSignatureMismatch) {
+		if _, _, err := matchAndLowerSyncForArch(ov, int32Fn, "arm64"); !errors.Is(err, errSignatureMismatch) {
 			t.Errorf("overload %d against int32Fn = %v, want errSignatureMismatch", i, err)
 		}
 	}
@@ -589,11 +590,11 @@ func TestMatchAndLowerSyncOverloadDisambiguation(t *testing.T) {
 
 func TestMatchAndLowerSyncAMD64Envelope(t *testing.T) {
 	pAdd := parseDemangledSymbol("$s1M3addyS2i_SitF", "M.add(Swift.Int, Swift.Int) -> Swift.Int")
-	if _, err := matchAndLowerSyncForArch(pAdd, reflect.TypeOf((func(int, int) int)(nil)), "amd64"); err != nil {
+	if _, _, err := matchAndLowerSyncForArch(pAdd, reflect.TypeOf((func(int, int) int)(nil)), "amd64"); err != nil {
 		t.Fatalf("2-word int add should succeed on amd64: %v", err)
 	}
 	pVoid := parseDemangledSymbol("$s1M4noopyyF", "M.noop() -> ()")
-	if _, err := matchAndLowerSyncForArch(pVoid, reflect.TypeOf((func())(nil)), "amd64"); err != nil {
+	if _, _, err := matchAndLowerSyncForArch(pVoid, reflect.TypeOf((func())(nil)), "amd64"); err != nil {
 		t.Fatalf("0-arg void should succeed on amd64: %v", err)
 	}
 
@@ -611,7 +612,7 @@ func TestMatchAndLowerSyncAMD64Envelope(t *testing.T) {
 	for _, tc := range rejected {
 		t.Run(tc.name, func(t *testing.T) {
 			p := parseDemangledSymbol("$s1M1fyS2iF", tc.demangled)
-			_, err := matchAndLowerSyncForArch(p, tc.fnType, "amd64")
+			_, _, err := matchAndLowerSyncForArch(p, tc.fnType, "amd64")
 			if !errors.Is(err, ErrUnsupportedSignature) {
 				t.Errorf("amd64 %s: err = %v, want ErrUnsupportedSignature", tc.name, err)
 			}
@@ -619,104 +620,107 @@ func TestMatchAndLowerSyncAMD64Envelope(t *testing.T) {
 	}
 }
 
-func TestMatchAndLowerAsync(t *testing.T) {
-	tests := []struct {
-		name      string
-		mangled   string
-		demangled string
-		fnType    reflect.Type
-		want      swiftasync.Plan
-	}{
-		{
-			name:      "async throws int",
-			mangled:   "_$s8MyModule5fetch2idS2i_tYaKFTu",
-			demangled: "async function pointer to MyModule.fetch(id: Swift.Int) async throws -> Swift.Int",
-			fnType:    reflect.TypeOf((func(context.Context, int) (int, error))(nil)),
-			want: swiftasync.Plan{
-				Symbol: "$s8MyModule5fetch2idS2i_tYaKFTu",
-				Args:   1,
-				Result: swiftasync.ResultWord,
-				Throws: true,
-			},
-		},
-		{
-			name:      "async non-throwing int",
-			mangled:   "$s8MyModule12fetchNoThrow2idS2i_tYaFTu",
-			demangled: "async function pointer to MyModule.fetchNoThrow(id: Swift.Int) async -> Swift.Int",
-			fnType:    reflect.TypeOf((func(context.Context, int) (int, error))(nil)),
-			want: swiftasync.Plan{
-				Symbol: "$s8MyModule12fetchNoThrow2idS2i_tYaFTu",
-				Args:   1,
-				Result: swiftasync.ResultWord,
-				Throws: false,
-			},
-		},
-		{
-			name:      "async void",
-			mangled:   "$s8MyModule9fetchVoidyyYaFTu",
-			demangled: "async function pointer to MyModule.fetchVoid() async -> ()",
-			fnType:    reflect.TypeOf((func(context.Context) error)(nil)),
-			want: swiftasync.Plan{
-				Symbol: "$s8MyModule9fetchVoidyyYaFTu",
-				Result: swiftasync.ResultVoid,
-				Throws: false,
-			},
-		},
-		{
-			name:      "async throws void",
-			mangled:   "$s8MyModule15fetchVoidThrowsyyYaKFTu",
-			demangled: "async function pointer to MyModule.fetchVoidThrows() async throws -> Swift.Void",
-			fnType:    reflect.TypeOf((func(context.Context) error)(nil)),
-			want: swiftasync.Plan{
-				Symbol: "$s8MyModule15fetchVoidThrowsyyYaKFTu",
-				Result: swiftasync.ResultVoid,
-				Throws: true,
-			},
-		},
-		{
-			name:      "async double to double",
-			mangled:   "$s8MyModule11fetchDoubleyS2dYaFTu",
-			demangled: "async function pointer to MyModule.fetchDouble(Swift.Double) async -> Swift.Double",
-			fnType:    reflect.TypeOf((func(context.Context, float64) (float64, error))(nil)),
-			want: swiftasync.Plan{
-				Symbol:       "$s8MyModule11fetchDoubleyS2dYaFTu",
-				FloatArgs:    1,
-				Result:       swiftasync.ResultDirect,
-				ResultFloats: 1,
-			},
-		},
-		{
-			name:      "async mixed int and float returning int uses ResultDirect",
-			mangled:   "$s8MyModule5mixedySiSi_SdtYaKFTu",
-			demangled: "async function pointer to MyModule.mixed(Swift.Int, Swift.Double) async throws -> Swift.Int",
-			fnType:    reflect.TypeOf((func(context.Context, int, float64) (int, error))(nil)),
-			want: swiftasync.Plan{
-				Symbol:      "$s8MyModule5mixedySiSi_SdtYaKFTu",
-				Args:        1,
-				FloatArgs:   1,
-				Result:      swiftasync.ResultDirect,
-				ResultWords: 1,
-				Throws:      true,
-			},
-		},
+func TestRawPointerNullabilityClassification(t *testing.T) {
+	nonOptional := []string{
+		"Swift.UnsafeRawPointer",
+		"Swift.UnsafeMutableRawPointer",
+		"Swift.OpaquePointer",
+	}
+	for _, s := range nonOptional {
+		if !isSwiftNonOptionalRawPointer(s) {
+			t.Errorf("isSwiftNonOptionalRawPointer(%q) = false, want true", s)
+		}
+		if isSwiftOptionalRawPointer(s) {
+			t.Errorf("isSwiftOptionalRawPointer(%q) = true, want false", s)
+		}
+		if !isSwiftRawPointer(s) {
+			t.Errorf("isSwiftRawPointer(%q) = false, want true", s)
+		}
+	}
+	optional := []string{
+		"Swift.UnsafeRawPointer?",
+		"Swift.UnsafeMutableRawPointer?",
+		"Swift.OpaquePointer?",
+		"Swift.Optional<Swift.UnsafeRawPointer>",
+		"Swift.Optional<Swift.UnsafeMutableRawPointer>",
+		"Swift.Optional<Swift.OpaquePointer>",
+	}
+	for _, s := range optional {
+		if isSwiftNonOptionalRawPointer(s) {
+			t.Errorf("isSwiftNonOptionalRawPointer(%q) = true, want false", s)
+		}
+		if !isSwiftOptionalRawPointer(s) {
+			t.Errorf("isSwiftOptionalRawPointer(%q) = false, want true", s)
+		}
+		if !isSwiftRawPointer(s) {
+			t.Errorf("isSwiftRawPointer(%q) = false, want true", s)
+		}
+	}
+}
+
+func TestContextDescriptorIsGeneric(t *testing.T) {
+	// Layout of a synthetic buffer containing multiple 8-byte TargetContextDescriptors:
+	// [0]:  module (flags=0x00, parent=0)
+	// [8]:  concrete struct (flags=0x51, parent -> [0])
+	// [16]: generic outer struct (flags=0xD1, parent -> [0])
+	// [24]: nested concrete-flagged inner struct whose parent is [16] (flags=0x51, parent -> [16])
+	// [32]: nested concrete inner struct whose parent is [8] (flags=0x51, parent -> [8])
+	// [40]: indirect-parent child whose parent is indirect GOT slot [48] -> [16]
+	// [48]: 8-byte GOT slot holding address of [16]
+	// [56]: cycle descriptor (flags=0x51, parent -> self)
+	var raw [8]uint64
+	var pinner runtime.Pinner
+	pinner.Pin(&raw[0])
+	defer pinner.Unpin()
+	buf := unsafe.Slice((*byte)(unsafe.Pointer(&raw[0])), len(raw)*8)
+	base := uintptr(unsafe.Pointer(&raw[0]))
+
+	writeDesc := func(off int, flags uint32, rel int32) {
+		binary.LittleEndian.PutUint32(buf[off:off+4], flags)
+		binary.LittleEndian.PutUint32(buf[off+4:off+8], uint32(rel))
 	}
 
+	writeDesc(0, 0x00000000, 0)                      // module
+	writeDesc(8, 0x00000051, -12)                    // concrete -> module (12 - 12 = 0)
+	writeDesc(16, 0x000000d1, -20)                   // generic -> module (20 - 20 = 0)
+	writeDesc(24, 0x00000051, -12)                   // inner of generic -> [16] (28 - 12 = 16)
+	writeDesc(32, 0x00000051, -28)                   // inner of concrete -> [8] (36 - 28 = 8)
+	binary.LittleEndian.PutUint64(buf[48:56], uint64(base+16))
+	writeDesc(40, 0x00000051, 4|1)                   // indirect parent: (44 + 4 = 48) with LSB=1 -> *[48] = [16]
+	writeDesc(56, 0x00000051, -4)                    // cycle: 60 - 4 = 56
+
+	tests := []struct {
+		name    string
+		off     uintptr
+		want    bool
+		wantErr bool
+	}{
+		{"module", 0, false, false},
+		{"concrete struct", 8, false, false},
+		{"generic struct", 16, true, false},
+		{"nested in generic parent", 24, true, false},
+		{"nested in concrete parent", 32, false, false},
+		{"indirect generic parent", 40, true, false},
+		{"cyclic parent chain", 56, false, true},
+	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			p := parseDemangledSymbol(tc.mangled, tc.demangled)
-			got, err := matchAndLowerAsyncForArch(p, tc.fnType, "arm64")
+			got, err := contextDescriptorIsGeneric(base + tc.off)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("expected error, got generic=%v", got)
+				}
+				return
+			}
 			if err != nil {
-				t.Fatalf("matchAndLowerAsyncForArch failed: %v", err)
+				t.Fatalf("unexpected error: %v", err)
 			}
 			if got != tc.want {
-				t.Errorf("plan = %+v, want %+v", got, tc.want)
-			}
-			// Async must fail closed on amd64.
-			if _, err := matchAndLowerAsyncForArch(p, tc.fnType, "amd64"); !errors.Is(err, ErrUnsupportedSignature) {
-				t.Errorf("amd64 async err = %v, want ErrUnsupportedSignature", err)
+				t.Errorf("contextDescriptorIsGeneric = %v, want %v", got, tc.want)
 			}
 		})
 	}
+	runtime.KeepAlive(&raw)
 }
 
 func TestFailClosedRejections(t *testing.T) {
@@ -786,7 +790,7 @@ func TestFailClosedRejections(t *testing.T) {
 		for _, tc := range badSwift {
 			t.Run(tc.name, func(t *testing.T) {
 				p := parseDemangledSymbol(tc.mangled, tc.demangled)
-				_, err := matchAndLowerSyncForArch(p, okFn, "arm64")
+				_, _, err := matchAndLowerSyncForArch(p, okFn, "arm64")
 				if !errors.Is(err, ErrUnsupportedSignature) {
 					t.Fatalf("err = %v, want ErrUnsupportedSignature", err)
 				}
@@ -797,7 +801,7 @@ func TestFailClosedRejections(t *testing.T) {
 		}
 	})
 
-	t.Run("stack spill overflow and async limits", func(t *testing.T) {
+	t.Run("stack spill overflow", func(t *testing.T) {
 		// 73 Int args = 8 regs + 65*8 (520 bytes) > MaxStackBytes (512).
 		params := make([]string, 73)
 		goIn := make([]reflect.Type, 73)
@@ -808,7 +812,7 @@ func TestFailClosedRejections(t *testing.T) {
 		dem := "M.huge(" + strings.Join(params, ", ") + ") -> Swift.Int"
 		fnType := reflect.FuncOf(goIn, []reflect.Type{reflect.TypeOf(int(0))}, false)
 		p := parseDemangledSymbol("$s1M4hugeyS2iF", dem)
-		if _, err := matchAndLowerSyncForArch(p, fnType, "arm64"); !errors.Is(err, ErrUnsupportedSignature) {
+		if _, _, err := matchAndLowerSyncForArch(p, fnType, "arm64"); !errors.Is(err, ErrUnsupportedSignature) {
 			t.Errorf("73-int spill err = %v, want ErrUnsupportedSignature", err)
 		}
 
@@ -822,31 +826,8 @@ func TestFailClosedRejections(t *testing.T) {
 		bDem := "M.manyBools(" + strings.Join(bParams, ", ") + ") -> Swift.Bool"
 		bFn := reflect.FuncOf(bGoIn, []reflect.Type{reflect.TypeOf(false)}, false)
 		bp := parseDemangledSymbol("$s1M9manyBoolsyS2bF", bDem)
-		if _, err := matchAndLowerSyncForArch(bp, bFn, "arm64"); !errors.Is(err, ErrUnsupportedSignature) {
+		if _, _, err := matchAndLowerSyncForArch(bp, bFn, "arm64"); !errors.Is(err, ErrUnsupportedSignature) {
 			t.Errorf("81-bool err = %v, want ErrUnsupportedSignature", err)
-		}
-
-		// 9 async int args > swiftasync.MaxArgs (8).
-		aParams := make([]string, 9)
-		aGoIn := make([]reflect.Type, 10)
-		aGoIn[0] = reflect.TypeFor[context.Context]()
-		for i := range aParams {
-			aParams[i] = "Swift.Int"
-			aGoIn[i+1] = reflect.TypeOf(int(0))
-		}
-		aDem := "async function pointer to M.tooMany(" + strings.Join(aParams, ", ") + ") async -> Swift.Int"
-		aFn := reflect.FuncOf(aGoIn, []reflect.Type{reflect.TypeOf(int(0)), reflect.TypeFor[error]()}, false)
-		ap := parseDemangledSymbol("$s1M7tooManyyS2iYaFTu", aDem)
-		if _, err := matchAndLowerAsyncForArch(ap, aFn, "arm64"); !errors.Is(err, ErrUnsupportedSignature) {
-			t.Errorf("9-int async err = %v, want ErrUnsupportedSignature", err)
-		}
-
-		// Async void with float arg cannot be dispatched by swiftasync.CallVoid.
-		fvDem := "async function pointer to M.floatVoid(Swift.Double) async -> ()"
-		fvFn := reflect.TypeOf((func(context.Context, float64) error)(nil))
-		fvp := parseDemangledSymbol("$s1M9floatVoidySdYaFTu", fvDem)
-		if _, err := matchAndLowerAsyncForArch(fvp, fvFn, "arm64"); !errors.Is(err, ErrUnsupportedSignature) {
-			t.Errorf("async float->void err = %v, want ErrUnsupportedSignature", err)
 		}
 	})
 }
@@ -876,19 +857,13 @@ func FuzzParseDemangledSignature(f *testing.F) {
 	}
 
 	syncFn := reflect.TypeOf((func(int) int)(nil))
-	asyncFn := reflect.TypeOf((func(context.Context, int) (int, error))(nil))
 
 	f.Fuzz(func(t *testing.T, mangled, demangled string) {
 		p := parseDemangledSymbol(mangled, demangled)
 		// Lowering must never panic and must produce a valid Plan whenever it succeeds.
-		if plan, err := matchAndLowerSyncForArch(p, syncFn, "arm64"); err == nil {
+		if plan, _, err := matchAndLowerSyncForArch(p, syncFn, "arm64"); err == nil {
 			if verr := plan.Validate(); verr != nil {
 				t.Fatalf("lowered sync plan failed Validate: %v (mangled=%q demangled=%q)", verr, mangled, demangled)
-			}
-		}
-		if aplan, err := matchAndLowerAsyncForArch(p, asyncFn, "arm64"); err == nil {
-			if verr := aplan.Validate(); verr != nil {
-				t.Fatalf("lowered async plan failed Validate: %v (mangled=%q demangled=%q)", verr, mangled, demangled)
 			}
 		}
 	})

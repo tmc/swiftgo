@@ -49,20 +49,24 @@ var builtinTypeMangled = map[string]string{
 type Binder struct {
 	lib  *swiftgo.Library
 	path string
+	img  machoexport.Image
 
-	mu       sync.Mutex
-	indexed  bool
-	all      []parsedSymbol
-	byQual   map[string][]parsedSymbol
-	byUnqual map[string][]parsedSymbol
+	mu        sync.Mutex
+	indexed   bool
+	all       []parsedSymbol
+	byQual    map[string][]parsedSymbol
+	byUnqual  map[string][]parsedSymbol
+	byMangled map[string]uintptr
 }
 
 // New returns a [Binder] backed by lib.
 //
-// New validates that lib is open and has a non-empty image path and runtime.
-// Export-trie scanning and demangling are performed lazily on the first lookup
-// and cached for the lifetime of the Binder. If lib is subsequently closed,
-// operations on the Binder and any bound functions fail with [swiftgo.ErrClosed].
+// New validates that lib is open, has a non-empty image path and runtime, and
+// locates the loaded Mach-O image in dyld while the current working directory
+// still matches any relative library path. Export-trie scanning and demangling
+// are performed lazily on the first lookup and cached for the lifetime of the
+// Binder. If lib is subsequently closed, operations on the Binder and any bound
+// functions fail with [swiftgo.ErrClosed].
 func New(lib *swiftgo.Library) (*Binder, error) {
 	if lib == nil || lib.Closed() {
 		return nil, swiftgo.ErrClosed
@@ -78,9 +82,14 @@ func New(lib *swiftgo.Library) (*Binder, error) {
 	if path == "" {
 		return nil, errors.New("swiftbind: library has empty image path")
 	}
+	img, err := machoexport.FindImage(path)
+	if err != nil {
+		return nil, fmt.Errorf("swiftbind: locate loaded image %q: %w", path, err)
+	}
 	return &Binder{
 		lib:  lib,
 		path: path,
+		img:  img,
 	}, nil
 }
 
@@ -110,12 +119,13 @@ func (b *Binder) ensureIndexed() error {
 	if err != nil {
 		return err
 	}
-	exports, err := machoexport.ReadImage(b.path, "_$s")
+	exports, err := b.img.ReadExports("_$s")
 	if err != nil {
 		return fmt.Errorf("swiftbind: read exports for %q: %w", b.path, err)
 	}
 
 	all := make([]parsedSymbol, 0, len(exports))
+	byMangled := make(map[string]uintptr, len(exports))
 	for _, exp := range exports {
 		demangled, err := rt.Demangle(exp.Name)
 		if err != nil {
@@ -129,6 +139,9 @@ func (b *Binder) ensureIndexed() error {
 			}
 		}
 		ps.Symbol.Address = addr
+		if addr != 0 {
+			byMangled[exp.Name] = addr
+		}
 		all = append(all, ps)
 	}
 
@@ -157,6 +170,7 @@ func (b *Binder) ensureIndexed() error {
 	b.all = all
 	b.byQual = byQual
 	b.byUnqual = byUnqual
+	b.byMangled = byMangled
 	b.indexed = true
 	return nil
 }
@@ -259,7 +273,84 @@ func (b *Binder) Type(name string) (swiftruntime.Type, error) {
 	if len(accessors) > 1 {
 		return swiftruntime.Type{}, fmt.Errorf("swiftbind: type %q matches multiple metadata accessors (%s): %w", name, joinMangled(accessors), ErrAmbiguous)
 	}
-	return b.lib.TypeByAccessor(accessors[0].Symbol.Mangled)
+	accMangled := accessors[0].Symbol.Mangled
+	if err := b.verifyNonGenericNominal(name, accMangled); err != nil {
+		return swiftruntime.Type{}, err
+	}
+	return b.lib.TypeByAccessor(accMangled)
+}
+
+const (
+	// contextDescriptorFlagIsGeneric is Swift ABI ContextDescriptorFlags::isGeneric (bit 7).
+	contextDescriptorFlagIsGeneric uint32 = 0x80
+	// maxContextDescriptorDepth caps Parent descriptor chain traversal.
+	maxContextDescriptorDepth = 64
+)
+
+// verifyNonGenericNominal resolves the nominal type descriptor (...Mn) paired
+// with a metadata accessor (...Ma) and refuses generic types or types nested
+// inside a generic context before TypeByAccessor calls the accessor with zero
+// generic arguments.
+func (b *Binder) verifyNonGenericNominal(name, accessorMangled string) error {
+	mnSym, ok := strings.CutSuffix(accessorMangled, "Ma")
+	if !ok {
+		return fmt.Errorf("%w: type %q metadata accessor %q has unexpected suffix", ErrUnsupportedSignature, name, accessorMangled)
+	}
+	mnSym += "Mn"
+
+	mnAddr := b.byMangled[mnSym]
+	if mnAddr == 0 {
+		if resolved, err := b.lib.Resolve(mnSym); err == nil {
+			mnAddr = resolved
+		}
+	}
+	if mnAddr == 0 {
+		return fmt.Errorf("%w: type %q has no exported nominal descriptor %s to prove it is non-generic (%s)", ErrUnsupportedSignature, name, mnSym, unsupportedGuidance)
+	}
+	if err := b.checkOpen(); err != nil {
+		return err
+	}
+	isGeneric, err := contextDescriptorIsGeneric(mnAddr)
+	if err != nil {
+		return fmt.Errorf("%w: type %q nominal descriptor %s: %v", ErrUnsupportedSignature, name, mnSym, err)
+	}
+	if isGeneric {
+		return fmt.Errorf("%w: type %q is generic or nested in a generic context; instantiate it with swiftruntime.Runtime.InstantiateGeneric or github.com/tmc/swiftgen", ErrUnsupportedSignature, name)
+	}
+	return nil
+}
+
+// contextDescriptorIsGeneric walks a Swift TargetContextDescriptor and its
+// Parent chain (RelativeIndirectablePointer at offset +4), reporting true if
+// any context along the chain has ContextDescriptorFlags::isGeneric (0x80) set.
+func contextDescriptorIsGeneric(descAddr uintptr) (bool, error) {
+	cur := descAddr
+	for depth := 0; depth < maxContextDescriptorDepth; depth++ {
+		if cur == 0 {
+			return false, nil
+		}
+		flags := *(*uint32)(uintptrToUnsafePointer(cur))
+		if flags&contextDescriptorFlagIsGeneric != 0 {
+			return true, nil
+		}
+		fieldAddr := cur + 4
+		rel := *(*int32)(uintptrToUnsafePointer(fieldAddr))
+		if rel == 0 {
+			return false, nil
+		}
+		indirect := (rel & 1) != 0
+		offset := int64(rel &^ 1)
+		target := uintptr(int64(fieldAddr) + offset)
+		if indirect {
+			if target == 0 {
+				return false, errors.New("nil indirect parent context descriptor")
+			}
+			cur = *(*uintptr)(uintptrToUnsafePointer(target))
+		} else {
+			cur = target
+		}
+	}
+	return false, errors.New("context descriptor parent chain exceeded depth limit")
 }
 
 // Protocol resolves an exported Swift protocol descriptor (...Mp) by human
@@ -315,27 +406,33 @@ func (b *Binder) Protocol(name string) (swiftruntime.Protocol, error) {
 // the returned plan to [swiftgo.Library.Bind] and invoke
 // [swiftgo.BoundPlan.Execute] directly.
 func (b *Binder) Plan(name string, fnType reflect.Type) (swiftcall.Plan, error) {
+	plan, _, err := b.planSync(name, fnType)
+	return plan, err
+}
+
+func (b *Binder) planSync(name string, fnType reflect.Type) (swiftcall.Plan, *funcSignature, error) {
 	if err := b.checkOpen(); err != nil {
-		return swiftcall.Plan{}, err
+		return swiftcall.Plan{}, nil, err
 	}
 	goShape, err := validateGoFuncType(fnType)
 	if err != nil {
-		return swiftcall.Plan{}, err
+		return swiftcall.Plan{}, nil, err
 	}
 	if goShape.Async {
-		return swiftcall.Plan{}, fmt.Errorf("%w: Go function %v has leading context.Context; use AsyncPlan for async Swift functions", ErrUnsupportedSignature, fnType)
+		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %s", ErrUnsupportedSignature, asyncUnsupportedGuidance)
 	}
 
 	cands, err := b.lookupParsed(name)
 	if err != nil {
-		return swiftcall.Plan{}, err
+		return swiftcall.Plan{}, nil, err
 	}
 	if err := b.checkOpen(); err != nil {
-		return swiftcall.Plan{}, err
+		return swiftcall.Plan{}, nil, err
 	}
 
 	type syncMatch struct {
 		plan    swiftcall.Plan
+		sig     *funcSignature
 		mangled string
 	}
 	var (
@@ -348,9 +445,9 @@ func (b *Binder) Plan(name string, fnType reflect.Type) (swiftcall.Plan, error) 
 		if ps.Symbol.Kind == SymbolAsyncFunc {
 			hasAsync = true
 		}
-		plan, lerr := matchAndLowerSync(ps, fnType)
+		plan, sig, lerr := matchAndLowerSync(ps, fnType)
 		if lerr == nil {
-			matched = append(matched, syncMatch{plan: plan, mangled: ps.Symbol.Mangled})
+			matched = append(matched, syncMatch{plan: plan, sig: sig, mangled: ps.Symbol.Mangled})
 			continue
 		}
 		if errors.Is(lerr, ErrUnsupportedSignature) {
@@ -364,107 +461,46 @@ func (b *Binder) Plan(name string, fnType reflect.Type) (swiftcall.Plan, error) 
 
 	switch len(matched) {
 	case 1:
-		return matched[0].plan, nil
+		return matched[0].plan, matched[0].sig, nil
 	case 0:
 		if len(available) > 0 {
-			return swiftcall.Plan{}, fmt.Errorf("%w: %q has no overload matching %v (available: %s)", ErrNotFound, name, fnType, strings.Join(available, "; "))
+			return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q has no overload matching %v (available: %s)", ErrNotFound, name, fnType, strings.Join(available, "; "))
 		}
 		if len(unsupported) > 0 {
-			return swiftcall.Plan{}, unsupported[0]
+			return swiftcall.Plan{}, nil, unsupported[0]
 		}
 		if hasAsync {
-			return swiftcall.Plan{}, fmt.Errorf("%w: %q is an async Swift function; use AsyncPlan or Bind with leading context.Context and trailing error", ErrUnsupportedSignature, name)
+			return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q: %s", ErrUnsupportedSignature, name, asyncUnsupportedGuidance)
 		}
-		return swiftcall.Plan{}, fmt.Errorf("%w: %q has no synchronous function matching %v", ErrNotFound, name, fnType)
+		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q has no synchronous function matching %v", ErrNotFound, name, fnType)
 	default:
 		mangled := make([]string, len(matched))
 		for i, m := range matched {
 			mangled[i] = m.mangled
 		}
-		return swiftcall.Plan{}, fmt.Errorf("%w: %q matches multiple synchronous functions for %v (%s)", ErrAmbiguous, name, fnType, strings.Join(mangled, ", "))
+		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q matches multiple synchronous functions for %v (%s)", ErrAmbiguous, name, fnType, strings.Join(mangled, ", "))
 	}
 }
 
-// AsyncPlan resolves name and derives a validated [swiftasync.Plan] matching
-// fnType (a Go func [reflect.Type] whose first parameter is [context.Context]
-// and whose final return value is error).
+// AsyncPlan always fails closed with [ErrUnsupportedSignature] for open
+// binders and valid function types.
+//
+// Swift 6.2+ SE-0461 (nonisolated(nonsending)) prepends a hidden two-word
+// isolated (any Actor)? parameter in x0, x1 while emitting identical ...YaFTu
+// mangling, AsyncFunctionPointer layout, and swift_demangle text to @concurrent
+// async functions. Because the calling convention is not provable from binary
+// exports alone, swiftbind refuses async binding; use [Binder.Symbols] or
+// [Binder.Lookup] to discover [SymbolAsyncFunc] entries and construct an
+// explicit [swiftasync.Plan] or generate bindings with
+// https://github.com/tmc/swiftgen.
 func (b *Binder) AsyncPlan(name string, fnType reflect.Type) (swiftasync.Plan, error) {
 	if err := b.checkOpen(); err != nil {
 		return swiftasync.Plan{}, err
 	}
-	goShape, err := validateGoFuncType(fnType)
-	if err != nil {
+	if _, err := validateGoFuncType(fnType); err != nil {
 		return swiftasync.Plan{}, err
 	}
-	if !goShape.Async {
-		return swiftasync.Plan{}, fmt.Errorf("%w: async plan requires a Go function with leading context.Context, got %v", ErrUnsupportedSignature, fnType)
-	}
-
-	cands, err := b.lookupParsed(name)
-	if err != nil {
-		return swiftasync.Plan{}, err
-	}
-	if err := b.checkOpen(); err != nil {
-		return swiftasync.Plan{}, err
-	}
-
-	type asyncMatch struct {
-		plan    swiftasync.Plan
-		mangled string
-	}
-	var (
-		matched          []asyncMatch
-		asyncUnsupported []error
-		otherUnsupported []error
-		available        []string
-		hasSync          bool
-	)
-	for _, ps := range cands {
-		if ps.Symbol.Kind == SymbolFunc {
-			hasSync = true
-		}
-		plan, lerr := matchAndLowerAsync(ps, fnType)
-		if lerr == nil {
-			matched = append(matched, asyncMatch{plan: plan, mangled: ps.Symbol.Mangled})
-			continue
-		}
-		if errors.Is(lerr, ErrUnsupportedSignature) {
-			if ps.Symbol.Kind == SymbolAsyncFunc {
-				asyncUnsupported = append(asyncUnsupported, lerr)
-			} else {
-				otherUnsupported = append(otherUnsupported, lerr)
-			}
-			continue
-		}
-		if errors.Is(lerr, errSignatureMismatch) && ps.Symbol.Kind == SymbolAsyncFunc && ps.Symbol.Demangled != "" {
-			available = append(available, ps.Symbol.Demangled)
-		}
-	}
-
-	switch len(matched) {
-	case 1:
-		return matched[0].plan, nil
-	case 0:
-		if len(available) > 0 {
-			return swiftasync.Plan{}, fmt.Errorf("%w: %q has no async overload matching %v (available: %s)", ErrNotFound, name, fnType, strings.Join(available, "; "))
-		}
-		if len(asyncUnsupported) > 0 {
-			return swiftasync.Plan{}, asyncUnsupported[0]
-		}
-		if len(otherUnsupported) > 0 {
-			return swiftasync.Plan{}, otherUnsupported[0]
-		}
-		if hasSync {
-			return swiftasync.Plan{}, fmt.Errorf("%w: %q is a synchronous Swift function; use Plan or Bind without context.Context", ErrUnsupportedSignature, name)
-		}
-		return swiftasync.Plan{}, fmt.Errorf("%w: %q has no async function matching %v", ErrNotFound, name, fnType)
-	default:
-		mangled := make([]string, len(matched))
-		for i, m := range matched {
-			mangled[i] = m.mangled
-		}
-		return swiftasync.Plan{}, fmt.Errorf("%w: %q matches multiple async functions for %v (%s)", ErrAmbiguous, name, fnType, strings.Join(mangled, ", "))
-	}
+	return swiftasync.Plan{}, fmt.Errorf("%w: %q: %s", ErrUnsupportedSignature, name, asyncUnsupportedGuidance)
 }
 
 // Bind resolves name, derives and validates the calling plan matching the Go
@@ -476,7 +512,8 @@ func (b *Binder) AsyncPlan(name string, fnType reflect.Type) (swiftasync.Plan, e
 // If the underlying [*swiftgo.Library] is later closed, calling a bound
 // function with a trailing error return returns [swiftgo.ErrClosed], while
 // calling a bound function without a trailing error return panics with
-// [swiftgo.ErrClosed].
+// [swiftgo.ErrClosed]. Passing nil for a non-optional Swift pointer parameter
+// fails with [ErrNilPointer] under the same return-or-panic convention.
 func (b *Binder) Bind(name string, fnPtr any) error {
 	if err := b.checkOpen(); err != nil {
 		return err
@@ -496,30 +533,10 @@ func (b *Binder) Bind(name string, fnPtr any) error {
 	}
 
 	if goShape.Async {
-		plan, err := b.AsyncPlan(name, fnType)
-		if err != nil {
-			return err
-		}
-		afpAddr, err := b.lib.Resolve(plan.Symbol)
-		if err != nil {
-			return fmt.Errorf("swiftbind: resolve async symbol %s: %w", plan.Symbol, err)
-		}
-		fn, err := swiftasync.ReadFunction(afpAddr)
-		if err != nil {
-			return fmt.Errorf("swiftbind: decode async function %s: %w", plan.Symbol, err)
-		}
-		asyncRT, err := getSharedAsyncRuntime()
-		if err != nil {
-			return err
-		}
-		if err := b.checkOpen(); err != nil {
-			return err
-		}
-		rv.Elem().Set(makeAsyncFunc(b.lib, asyncRT, plan, fn, goShape, fnType))
-		return nil
+		return fmt.Errorf("%w: %q: %s", ErrUnsupportedSignature, name, asyncUnsupportedGuidance)
 	}
 
-	plan, err := b.Plan(name, fnType)
+	plan, sig, err := b.planSync(name, fnType)
 	if err != nil {
 		return err
 	}
@@ -530,7 +547,7 @@ func (b *Binder) Bind(name string, fnPtr any) error {
 	if bindSyncFastPath(bp, fnPtr) {
 		return nil
 	}
-	rv.Elem().Set(makeSyncFunc(bp, goShape, fnType))
+	rv.Elem().Set(makeSyncFunc(bp, goShape, fnType, sig))
 	return nil
 }
 

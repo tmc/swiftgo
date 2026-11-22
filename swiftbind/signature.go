@@ -85,11 +85,12 @@ func classifySymbol(mangled string) SymbolKind {
 }
 
 const (
-	prefixAsyncFuncPtr  = "async function pointer to "
-	prefixTypeMetadata  = "type metadata accessor for "
-	prefixProtocolDesc  = "protocol descriptor for "
-	prefixWitnessTable  = "protocol witness table for "
-	unsupportedGuidance = "use swiftcall.Plan or github.com/tmc/swiftgen"
+	prefixAsyncFuncPtr       = "async function pointer to "
+	prefixTypeMetadata       = "type metadata accessor for "
+	prefixProtocolDesc       = "protocol descriptor for "
+	prefixWitnessTable       = "protocol witness table for "
+	unsupportedGuidance      = "use swiftcall.Plan or github.com/tmc/swiftgen"
+	asyncUnsupportedGuidance = "async binding is unsupported because Swift 6.2+ SE-0461 nonisolated(nonsending) prepends a hidden isolated (any Actor)? parameter in x0, x1 with identical mangling and demangled text to @concurrent async functions; use swiftasync.Plan or github.com/tmc/swiftgen"
 )
 
 // disallowedFuncPrefixes lists demangled prefixes that never represent a
@@ -813,15 +814,25 @@ func isSwiftVoid(swiftType string) bool {
 	return swiftType == "()" || swiftType == "Swift.Void"
 }
 
-// isSwiftRawPointer reports whether swiftType is one of the three raw/opaque
-// Swift pointer types or their Optional form (which Swift guarantees uses null
-// pointer representation).
-func isSwiftRawPointer(swiftType string) bool {
+// isSwiftNonOptionalRawPointer reports whether swiftType is one of the three
+// non-optional raw/opaque Swift pointer types whose ABI forbids a null word.
+func isSwiftNonOptionalRawPointer(swiftType string) bool {
 	switch swiftType {
 	case "Swift.UnsafeRawPointer",
 		"Swift.UnsafeMutableRawPointer",
-		"Swift.OpaquePointer",
-		"Swift.UnsafeRawPointer?",
+		"Swift.OpaquePointer":
+		return true
+	default:
+		return false
+	}
+}
+
+// isSwiftOptionalRawPointer reports whether swiftType is an Optional form of
+// one of the three raw/opaque Swift pointer types (which Swift represents using
+// a null pointer word for Optional.none).
+func isSwiftOptionalRawPointer(swiftType string) bool {
+	switch swiftType {
+	case "Swift.UnsafeRawPointer?",
 		"Swift.UnsafeMutableRawPointer?",
 		"Swift.OpaquePointer?",
 		"Swift.Optional<Swift.UnsafeRawPointer>",
@@ -831,6 +842,12 @@ func isSwiftRawPointer(swiftType string) bool {
 	default:
 		return false
 	}
+}
+
+// isSwiftRawPointer reports whether swiftType is one of the three raw/opaque
+// Swift pointer types or their Optional form.
+func isSwiftRawPointer(swiftType string) bool {
+	return isSwiftNonOptionalRawPointer(swiftType) || isSwiftOptionalRawPointer(swiftType)
 }
 
 // goMatchesSwiftType reports whether a validated Go scalar/pointer type matches

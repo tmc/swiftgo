@@ -1,37 +1,15 @@
 package swiftbind
 
 import (
-	"context"
 	"fmt"
 	"math"
 	"reflect"
 	"runtime"
-	"sync"
 	"unsafe"
 
 	"github.com/tmc/swiftgo"
-	"github.com/tmc/swiftgo/swiftasync"
 	"github.com/tmc/swiftgo/swiftcall"
 )
-
-var (
-	sharedAsyncMu sync.Mutex
-	sharedAsyncRT *swiftasync.Runtime
-)
-
-func getSharedAsyncRuntime() (*swiftasync.Runtime, error) {
-	sharedAsyncMu.Lock()
-	defer sharedAsyncMu.Unlock()
-	if sharedAsyncRT != nil {
-		return sharedAsyncRT, nil
-	}
-	rt, err := swiftasync.Open()
-	if err != nil {
-		return nil, fmt.Errorf("swiftbind: open async runtime: %w", err)
-	}
-	sharedAsyncRT = rt
-	return sharedAsyncRT, nil
-}
 
 // bindSyncFastPath binds common scalar synchronous signatures directly without
 // reflect.MakeFunc overhead. It returns true when fnPtr matched a fast path.
@@ -214,11 +192,22 @@ func bindSyncFastPath(bp *swiftgo.BoundPlan, fnPtr any) bool {
 
 var zeroErrValue = reflect.Zero(errorType)
 
-func makeSyncFunc(bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type) reflect.Value {
+func makeSyncFunc(bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type, sig *funcSignature) reflect.Value {
 	numParams := len(shape.Params)
 	var zeroResult reflect.Value
 	if shape.HasResult {
 		zeroResult = reflect.Zero(shape.Result)
+	}
+	var nonNullParams []bool
+	if sig != nil && len(sig.Params) == numParams {
+		for i, swiftParam := range sig.Params {
+			if isSwiftNonOptionalRawPointer(swiftParam) {
+				if nonNullParams == nil {
+					nonNullParams = make([]bool, numParams)
+				}
+				nonNullParams[i] = true
+			}
+		}
 	}
 
 	return reflect.MakeFunc(fnType, func(in []reflect.Value) []reflect.Value {
@@ -226,6 +215,17 @@ func makeSyncFunc(bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type)
 		if numParams > 0 {
 			args = make([]swiftcall.Arg, numParams)
 			for i, pt := range shape.Params {
+				if nonNullParams != nil && nonNullParams[i] && in[i].Pointer() == 0 {
+					err := fmt.Errorf("%w: %s parameter %d (%s)", ErrNilPointer, sig.CanonicalName, i, sig.Params[i])
+					if !shape.Throws {
+						panic(err)
+					}
+					errVal := reflect.ValueOf(err)
+					if shape.HasResult {
+						return []reflect.Value{zeroResult, errVal}
+					}
+					return []reflect.Value{errVal}
+				}
 				args[i] = reflectValueToSwiftArg(in[i], pt)
 			}
 		}
@@ -257,87 +257,6 @@ func makeSyncFunc(bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type)
 	})
 }
 
-func makeAsyncFunc(lib *swiftgo.Library, asyncRT *swiftasync.Runtime, plan swiftasync.Plan, fn swiftasync.Function, shape goFuncShape, fnType reflect.Type) reflect.Value {
-	var zeroResult reflect.Value
-	if shape.HasResult {
-		zeroResult = reflect.Zero(shape.Result)
-	}
-
-	return reflect.MakeFunc(fnType, func(in []reflect.Value) []reflect.Value {
-		var ctx context.Context
-		if !in[0].IsNil() {
-			ctx = in[0].Interface().(context.Context)
-		}
-		if lib.Closed() {
-			errVal := reflect.ValueOf(swiftgo.ErrClosed)
-			if shape.HasResult {
-				return []reflect.Value{zeroResult, errVal}
-			}
-			return []reflect.Value{errVal}
-		}
-
-		var intArgs []uintptr
-		if plan.Args > 0 {
-			intArgs = make([]uintptr, 0, plan.Args)
-		}
-		var floatArgs []float64
-		if plan.FloatArgs > 0 {
-			floatArgs = make([]float64, 0, plan.FloatArgs)
-		}
-		for i, pt := range shape.Params {
-			v := in[i+1]
-			switch pt.Kind() {
-			case reflect.Float32:
-				// arm64 loads floatArgs via FMOVD into d0..d7; placing the
-				// IEEE 754 float32 bits in the low 32 bits populates s0..s7.
-				floatArgs = append(floatArgs, math.Float64frombits(uint64(math.Float32bits(float32(v.Float())))))
-			case reflect.Float64:
-				floatArgs = append(floatArgs, v.Float())
-			default:
-				intArgs = append(intArgs, reflectValueToWord(v, pt))
-			}
-		}
-
-		var (
-			word  uintptr
-			fbits uint64
-			err   error
-		)
-		switch plan.Result {
-		case swiftasync.ResultVoid:
-			err = asyncRT.CallVoid(ctx, plan, fn, 0, intArgs...)
-		case swiftasync.ResultWord:
-			word, err = asyncRT.CallWord(ctx, plan, fn, 0, intArgs...)
-		case swiftasync.ResultDirect:
-			var res swiftasync.Result
-			res, err = asyncRT.CallDirect(ctx, plan, fn, 0, intArgs, floatArgs)
-			if err == nil {
-				if plan.ResultFloats > 0 {
-					fbits = math.Float64bits(res.Floats[0])
-				} else {
-					word = res.Words[0]
-				}
-			}
-		default:
-			err = fmt.Errorf("swiftbind: unsupported async result kind %v", plan.Result)
-		}
-		runtime.KeepAlive(in)
-
-		if err != nil {
-			errVal := reflect.ValueOf(err)
-			if shape.HasResult {
-				return []reflect.Value{zeroResult, errVal}
-			}
-			return []reflect.Value{errVal}
-		}
-
-		if !shape.HasResult {
-			return []reflect.Value{zeroErrValue}
-		}
-		return []reflect.Value{decodeResultValue(shape.Result, word, fbits), zeroErrValue}
-	})
-}
-
 func reflectValueToSwiftArg(v reflect.Value, t reflect.Type) swiftcall.Arg {
 	switch t.Kind() {
 	case reflect.Int, reflect.Int64:
@@ -366,24 +285,6 @@ func reflectValueToSwiftArg(v reflect.Value, t reflect.Type) swiftcall.Arg {
 		return swiftcall.Int(v.Pointer())
 	default:
 		panic(fmt.Sprintf("swiftbind: unexpected Go argument type %v", t))
-	}
-}
-
-func reflectValueToWord(v reflect.Value, t reflect.Type) uintptr {
-	switch t.Kind() {
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return uintptr(uint64(v.Int()))
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-		return uintptr(v.Uint())
-	case reflect.Bool:
-		if v.Bool() {
-			return 1
-		}
-		return 0
-	case reflect.UnsafePointer:
-		return v.Pointer()
-	default:
-		panic(fmt.Sprintf("swiftbind: unexpected Go integer/pointer type %v", t))
 	}
 }
 

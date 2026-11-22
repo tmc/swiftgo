@@ -33,27 +33,33 @@
 // calling convention and ownership are 100% provable from the binary:
 //
 //   - Symbol enumeration and human-name lookup ([Binder.Symbols],
-//     [Binder.Lookup]).
-//   - Concrete Swift type metadata via exported metadata accessors (...Ma) and
-//     standard-library scalar/string/void builtins ([Binder.Type]).
+//     [Binder.Lookup]), including [SymbolAsyncFunc] discovery.
+//   - Concrete non-generic Swift type metadata via exported metadata accessors
+//     (...Ma verified non-generic via their ...Mn nominal type descriptor chain)
+//     and standard-library scalar/string/void builtins ([Binder.Type]).
 //   - Exported Swift protocol descriptors (...Mp) ([Binder.Protocol]).
-//   - Top-level free Swift functions whose parameters and optional return value
-//     are trivial scalars or raw/opaque pointers (Int, UInt, Int8..Int64,
-//     UInt8..UInt64, Bool, Float, Double, UnsafeRawPointer,
+//   - Synchronous top-level free Swift functions whose parameters and optional
+//     return value are trivial scalars or raw/opaque pointers (Int, UInt,
+//     Int8..Int64, UInt8..UInt64, Bool, Float, Double, UnsafeRawPointer,
 //     UnsafeMutableRawPointer, OpaquePointer, their Optional forms, and Void).
+//     Non-optional pointer parameters reject nil at call time with
+//     [ErrNilPointer] (returned when the bound function returns error, or
+//     panicked otherwise); Optional pointer forms accept nil.
 //   - Untyped Swift throws (mapped to a trailing Go error returning a wrapped
 //     [*swiftruntime.SwiftError]).
-//   - Swift async and async throws functions (mapped to a leading
-//     [context.Context] parameter and required trailing Go error via
-//     [swiftasync]).
 //
 // Signatures outside this provably sound subset fail closed with an error
 // wrapping [ErrUnsupportedSignature] rather than guessing register layouts or
-// ARC ownership. Refused constructs include Swift.String, Swift.Array, classes,
-// nominal structs and enums passed or returned by value, generics, inout and
-// ownership-modified parameters, closures, tuples, typed throws, instance
-// methods, and variadic functions. For those APIs, construct an explicit
-// [swiftcall.Plan] or generate build-time bindings with
+// ARC ownership. Refused constructs include Swift async functions (Swift 6.2+
+// SE-0461 nonisolated(nonsending) prepends a hidden isolated (any Actor)?
+// parameter in x0, x1 while emitting identical ...YaFTu mangling,
+// AsyncFunctionPointer layout, and demangled text to @concurrent async
+// functions), generic types and types nested inside generic contexts,
+// Swift.String, Swift.Array, classes, nominal structs and enums passed or
+// returned by value, generic functions, inout and ownership-modified
+// parameters, closures, tuples, typed throws, instance methods, and variadic
+// functions. For those APIs, construct an explicit [swiftcall.Plan] or
+// [swiftasync.Plan], or generate build-time bindings with
 // https://github.com/tmc/swiftgen.
 //
 // # Lifetimes and Concurrency
