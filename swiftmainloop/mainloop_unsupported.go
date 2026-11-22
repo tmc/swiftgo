@@ -1,8 +1,5 @@
 //go:build !darwin
 
-// Package swiftmainloop runs the main thread's CFRunLoop on macOS so that
-// Swift work isolated to the main actor executes. On non-darwin platforms all
-// entry points fail closed.
 package swiftmainloop
 
 import "errors"

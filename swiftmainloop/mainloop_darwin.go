@@ -1,37 +1,5 @@
 //go:build darwin
 
-// Package swiftmainloop runs the main thread's CFRunLoop so that Swift work
-// isolated to the main actor executes.
-//
-// Swift's main-actor executor does not own a thread. It enqueues onto
-// libdispatch's main queue, and the main queue runs only while something on
-// the main thread drains it. A process that never drains it does not fail: a
-// main-actor call enqueued from Go simply never resumes, and the goroutine
-// waiting for its completion blocks forever. That is the failure this package
-// exists to remove, and it is why every gate that drives a main-actor call
-// through it has a bounded wait rather than an unbounded one.
-//
-// A bounded wait is only a bound if the deadline can fail the test. From the
-// A2 landing until this was fixed it could not: the gates wait on a WORKER
-// goroutine, and the deadline reported with testing.T.Fatalf, whose
-// runtime.Goexit killed the worker before it sent its result, leaving the test
-// goroutine's receive blocked. Measured with the drain below replaced by a
-// sleep: no failure at the 60 s bound and a hang to `go test -timeout`. The
-// deadline now reports with Errorf and returns, and the same mutation goes red
-// in 60.03 s. See waitCall in main_darwin_arm64_test.go.
-//
-// The loop is a CFRunLoop and not a call to dispatch_main. dispatch_main never
-// returns, so a process that called it could not shut down, and the roadmap
-// slice this package serves must pass a shutdown gate. It is also not an
-// NSApplication run loop: nothing here creates, activates or focuses an
-// application, so a test that drives main-actor work does not steal the user's
-// keyboard focus.
-//
-// Ownership: this package owns the CALLER's run loop while [Loop.Run] is on
-// the stack, and nothing else. It installs no executor hook, replaces no
-// global executor, and does not call swift_task_donateThreadToGlobalExecutor;
-// the main-actor executor stays the runtime's own and reaches this loop by the
-// main queue it already uses.
 package swiftmainloop
 
 import (
@@ -137,13 +105,12 @@ func dispatchTrampoline(token uintptr) {
 	}
 }
 
-// OnMainThread reports whether the calling goroutine is on the process's main
-// thread right now. It asks pthread_main_np, which is the same question the
-// Swift fixture asks on its side, so the two answers are about one thread and
-// not about two different notions of "main".
+// OnMainThread reports whether the calling goroutine is currently executing on
+// the process's OS main thread (via pthread_main_np).
 //
-// A goroutine that has not called runtime.LockOSThread can be moved between
-// threads, so a true answer is about this instant only.
+// Unless the calling goroutine has called [runtime.LockOSThread], the Go
+// scheduler may migrate it between OS threads at any time, so a true result
+// applies only to the instant of the call.
 func OnMainThread() bool {
 	if err := initRuntime(); err != nil {
 		return false
@@ -151,26 +118,22 @@ func OnMainThread() bool {
 	return pthreadMainNp() != 0
 }
 
-// A Loop is one main-thread run loop.
+// Loop drives macOS's main-thread CFRunLoop to drain libdispatch's main queue.
 //
-// The zero value is not usable; call [New].
+// The zero value is not usable; call [New]. A Loop is single-use: once
+// [Loop.Run] returns, calling [Loop.Run] again returns an error. All methods
+// on Loop are safe for concurrent use; [Loop.Run] itself must execute on the
+// main thread.
 type Loop struct {
 	stop    atomic.Bool
 	started atomic.Bool
 	running atomic.Bool
 	exited  atomic.Bool
-	// wakes counts main-queue blocks this loop's own Do and Stop
-	// delivered. A loop that returned from Run with this at zero was not
-	// woken by its wake event, whatever else it did.
+	// wakes counts main-queue blocks enqueued by Do and Stop.
 	wakes atomic.Uint64
-	// handled counts iterations that ended because a source ran, as
-	// opposed to timing out. A run whose iterations all timed out drained
-	// nothing.
+	// handled counts CFRunLoopRunInMode iterations that handled a source.
 	handled atomic.Uint64
-	// iterationSeconds bounds one CFRunLoopRunInMode call. It is a
-	// LIVENESS bound and not a poll interval: the loop is woken by the
-	// main queue, and this only bounds how long a lost wake event stays
-	// invisible.
+	// iterationSeconds bounds one CFRunLoopRunInMode call as a liveness timeout.
 	iterationSeconds float64
 
 	codes [4]atomic.Uint64
@@ -180,8 +143,8 @@ type Loop struct {
 	doneOnce sync.Once
 }
 
-// New returns a loop. Nothing runs until [Loop.Run] is called on the main
-// thread.
+// New initializes CoreFoundation and libdispatch bindings and returns a [Loop].
+// Nothing drains the main queue until [Loop.Run] is called on the main thread.
 func New() (*Loop, error) {
 	if err := initRuntime(); err != nil {
 		return nil, err
@@ -194,12 +157,13 @@ func New() (*Loop, error) {
 	return l, nil
 }
 
-// Do runs f on the main thread, through the same main queue Swift's main-actor
-// executor enqueues onto, and returns as soon as f is enqueued.
+// Do enqueues f onto libdispatch's main queue and returns immediately without
+// waiting for f to execute.
 //
-// It does not require the loop to be running yet: the block sits on the main
-// queue until something drains it. It DOES require that something eventually
-// will, which is [Loop.Run]. A nil receiver or uninitialized Loop is ignored.
+// Do may be called from any goroutine, including before [Loop.Run] starts; f
+// runs once [Loop.Run] drains the main queue. A nil receiver or uninitialized
+// Loop is a no-op. Passing a nil f still enqueues a lightweight wake on the
+// main queue.
 func (l *Loop) Do(f func()) {
 	if l == nil || l.cb == 0 {
 		return
@@ -219,11 +183,11 @@ func (l *Loop) Do(f func()) {
 	dispatchAsyncF(mainQueue, token, l.cb)
 }
 
-// Stop asks the loop to return. The request travels as a lightweight main-queue
-// block — the loop's wake event — because setting a flag alone leaves the loop
-// parked in CFRunLoopRunInMode with nothing to observe it.
+// Stop requests that [Loop.Run] exit and enqueues a lightweight no-op wake on
+// the main queue so a blocked CFRunLoopRunInMode call observes the request
+// promptly.
 //
-// Stop is safe to call multiple times or from multiple goroutines.
+// Stop is idempotent and safe to call from any goroutine or on a nil receiver.
 func (l *Loop) Stop() {
 	if l == nil || l.cb == 0 {
 		return
@@ -237,16 +201,17 @@ func (l *Loop) Stop() {
 	dispatchAsyncF(mainQueue, 0, l.cb)
 }
 
-// stopWithoutWake sets the stop flag and delivers nothing. It exists so a gate
-// can measure that the wake event is load-bearing rather than assert it.
+// stopWithoutWake sets the stop flag without enqueueing a wake event.
+// Used by tests to verify that Stop's wake event is what unblocks Run.
 func (l *Loop) stopWithoutWake() { l.stop.Store(true) }
 
-// Run drains the main queue until [Loop.Stop].
+// Run drains the main-thread CFRunLoop in default mode until [Loop.Stop] is
+// called, then closes the channel returned by [Loop.Done] and returns nil.
 //
-// It must be called on the main thread from a goroutine locked to it. Called
-// anywhere else it returns an error rather than draining a run loop that is
-// not the one the main-actor executor enqueues onto — a main-actor call would
-// then never resume, and the caller would see a hang with no reason attached.
+// Run must be called on the OS main thread from a goroutine locked to it; it
+// returns an error if called off the main thread, on a nil or uninitialized
+// Loop, if Run is already active or has already exited, or if the run loop is
+// stopped externally.
 func (l *Loop) Run() error {
 	if l == nil || l.cb == 0 || l.done == nil {
 		return errors.New("swiftmainloop: Run called on uninitialized Loop; call New")
@@ -289,6 +254,7 @@ func (l *Loop) Run() error {
 }
 
 // Running reports whether [Loop.Run] is currently active on the main thread.
+// It returns false on a nil receiver.
 func (l *Loop) Running() bool {
 	if l == nil {
 		return false
@@ -296,7 +262,8 @@ func (l *Loop) Running() bool {
 	return l.running.Load()
 }
 
-// Done returns a channel that is closed when [Loop.Run] returns.
+// Done returns a channel that is closed when [Loop.Run] returns, or nil on a
+// nil or uninitialized Loop.
 func (l *Loop) Done() <-chan struct{} {
 	if l == nil {
 		return nil
@@ -304,7 +271,8 @@ func (l *Loop) Done() <-chan struct{} {
 	return l.done
 }
 
-// Wakes is how many main-queue blocks this loop enqueued.
+// Wakes reports the number of main-queue blocks enqueued by [Loop.Do] and
+// [Loop.Stop]. It returns 0 on a nil receiver.
 func (l *Loop) Wakes() uint64 {
 	if l == nil {
 		return 0
@@ -312,7 +280,8 @@ func (l *Loop) Wakes() uint64 {
 	return l.wakes.Load()
 }
 
-// Codes is the CFRunLoopRunInMode result histogram, indexed by code&3.
+// Codes returns a histogram of CFRunLoopRunInMode return codes observed by
+// [Loop.Run], indexed by code&3. It returns all zeros on a nil receiver.
 func (l *Loop) Codes() [4]uint64 {
 	if l == nil {
 		return [4]uint64{}
@@ -325,7 +294,8 @@ func (l *Loop) Codes() [4]uint64 {
 	}
 }
 
-// Handled is how many run-loop iterations ended because a source ran.
+// Handled reports the number of CFRunLoopRunInMode iterations that returned
+// after handling a source. It returns 0 on a nil receiver.
 func (l *Loop) Handled() uint64 {
 	if l == nil {
 		return 0
