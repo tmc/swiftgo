@@ -144,43 +144,38 @@ func invokeEscapingAsync(task, block uintptr) uintptr {
 	}
 	escapings.Unlock()
 
+	inArgs := *f
 	if owner == nil || fn == nil {
 		escapingRevoked.Add(1)
 		if ctxOwner != nil {
 			ctxOwner.fail(ErrRevoked)
 		}
 		if consume != nil {
-			inArgs := *f
 			runEscapingHook(ctxOwner, consume, &inArgs)
 		}
-		f.X = [8]uintptr{}
-		f.F = [8]uint64{}
 		if throws {
+			f.X = [8]uintptr{}
+			f.F = [8]uint64{}
 			f.Err = newSwiftError(ErrRevoked)
 		} else {
 			f.Err = 0
-			if zero != nil {
-				runEscapingHook(ctxOwner, zero, f)
-			}
+			clearAsyncResultAndZero(ctxOwner, zero, f, inArgs.X[0])
 		}
 		resumeSwiftContinuation(task)
 		return 0
 	}
 
-	inArgs := *f
 	if prevErr := owner.Err(); prevErr != nil {
 		if consume != nil {
 			runEscapingHook(owner, consume, &inArgs)
 		}
-		f.X = [8]uintptr{}
-		f.F = [8]uint64{}
 		if throws {
+			f.X = [8]uintptr{}
+			f.F = [8]uint64{}
 			f.Err = newSwiftError(prevErr)
 		} else {
 			f.Err = 0
-			if zero != nil {
-				runEscapingHook(owner, zero, f)
-			}
+			clearAsyncResultAndZero(owner, zero, f, inArgs.X[0])
 		}
 		resumeSwiftContinuation(task)
 		return 0
@@ -229,14 +224,23 @@ func invokeEscapingAsync(task, block uintptr) uintptr {
 			}
 		}()
 		if failed {
-			f.X = [8]uintptr{}
-			f.F = [8]uint64{}
-			if zero != nil {
-				runEscapingHook(owner, zero, f)
-			}
+			clearAsyncResultAndZero(owner, zero, f, inArgs.X[0])
 		}
 	}()
 	return 0
+}
+
+// clearAsyncResultAndZero resets result registers and runs zero (if non-nil)
+// inside runEscapingHook's recover guard. On Swift's swifttailcc async ABI, an
+// indirect result buffer pointer arrives in x0 (f.X[0]), so origX0 is restored
+// before invoking zero; direct-result zero hooks overwrite f.X / f.F as needed.
+func clearAsyncResultAndZero(owner *Escaping, zero func(*Frame), f *Frame, origX0 uintptr) {
+	f.X = [8]uintptr{}
+	f.F = [8]uint64{}
+	if zero != nil {
+		f.X[0] = origX0
+		runEscapingHook(owner, zero, f)
+	}
 }
 
 // LendEscapingAsyncFrameFunc lends call to Swift as an escaping (and @Sendable)

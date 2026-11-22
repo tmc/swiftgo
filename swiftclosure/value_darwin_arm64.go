@@ -106,16 +106,30 @@ func lookupValue(token uintptr) (body *loanBody, zero, consume func(*Frame), thr
 }
 
 // Function is the first word of the thick closure value: the invocation
-// function pointer.
-func (l *Loan) Function() uintptr { return valueTrampolineAddr }
+// function pointer. It returns 0 on a nil receiver.
+func (l *Loan) Function() uintptr {
+	if l == nil {
+		return 0
+	}
+	return valueTrampolineAddr
+}
 
 // Context is the second word: the context the invocation function receives in
-// x20.
-func (l *Loan) Context() uintptr { return l.token }
+// x20. It returns 0 on a nil receiver.
+func (l *Loan) Context() uintptr {
+	if l == nil {
+		return 0
+	}
+	return l.token
+}
 
 // Return ends the loan. Invoking it afterwards answers the shape's zero value
-// and is counted by [Revoked].
+// and is counted by [Revoked]. It is idempotent and safe to call on a nil
+// receiver.
 func (l *Loan) Return() {
+	if l == nil || l.token == 0 {
+		return
+	}
 	valueLoans.Lock()
 	defer valueLoans.Unlock()
 	if e := valueLoans.m[l.token]; e != nil {
@@ -127,8 +141,12 @@ func (l *Loan) Return() {
 }
 
 // Err reports the first failure the loan contained, or nil. It is the only
-// channel a lent func has for an error: Swift receives the zero value.
+// channel a lent func has for an error: Swift receives the zero value. It
+// returns nil on a nil receiver.
 func (l *Loan) Err() error {
+	if l == nil {
+		return nil
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.err
@@ -137,6 +155,9 @@ func (l *Loan) Err() error {
 // fail records the first failure. Later ones are dropped: the first is the
 // one that happened before the answers became meaningless.
 func (l *Loan) fail(err error) {
+	if l == nil {
+		return
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.err == nil {
@@ -189,7 +210,9 @@ func (b *loanBody) run(f *Frame) {
 	}
 
 	if b.loan.Err() != nil {
-		b.zero(f)
+		if b.zero != nil {
+			runLoanHook(b.loan, b.zero, f)
+		}
 		return
 	}
 	defer func() {
@@ -205,7 +228,9 @@ func (b *loanBody) run(f *Frame) {
 			}
 			// The func stopped part way, so whatever is in the
 			// frame is not an answer. Overwrite it.
-			b.zero(f)
+			if b.zero != nil {
+				runLoanHook(b.loan, b.zero, f)
+			}
 		}
 	}()
 	_ = b.call(f)
@@ -253,7 +278,7 @@ func invokeValue(block uintptr) uintptr {
 		if throws {
 			f.Err = newSwiftError(ErrRevoked)
 		} else if zero != nil {
-			zero(f)
+			runLoanHook(nil, zero, f)
 		}
 		return 0
 	}
@@ -289,21 +314,55 @@ func initValueTrampoline() {
 // String or a class field is not, and this function must not be used for one.
 //
 // fn must answer exactly size bytes. A shorter or longer answer is a failure,
-// contained like a panic and reported by [Loan.Err].
+// contained like a panic and reported by [Loan.Err]. Passing size < 0 or a nil
+// fn returns a failed Loan whose [Loan.Err] is non-nil and whose invocations
+// safely no-op.
 func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
+	if size < 0 {
+		l := lend(&loanBody{
+			call: func(f *Frame) error { return nil },
+			zero: func(f *Frame) {},
+		})
+		l.fail(fmt.Errorf("swiftclosure: LendOpaqueFunc: negative size %d", size))
+		return l
+	}
+	if fn == nil {
+		l := lend(&loanBody{
+			call: func(f *Frame) error { return nil },
+			zero: func(f *Frame) {
+				if f.Ret != 0 && size > 0 {
+					clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
+				}
+			},
+		})
+		l.fail(errors.New("swiftclosure: LendOpaqueFunc: nil callback"))
+		return l
+	}
 	return lend(&loanBody{
 		call: func(f *Frame) error {
+			if size > 0 && f.X[0] == 0 {
+				panic("null indirect argument pointer")
+			}
+			if size > 0 && f.Ret == 0 {
+				panic("null indirect result buffer")
+			}
 			in := make([]byte, size)
-			copy(in, unsafe.Slice((*byte)(unsafe.Add(nil, f.X[0])), size))
+			if size > 0 {
+				copy(in, unsafe.Slice((*byte)(unsafe.Add(nil, f.X[0])), size))
+			}
 			out := fn(in)
 			if len(out) != size {
 				panic(fmt.Sprintf("lent closure answered %d bytes, want %d", len(out), size))
 			}
-			copy(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size), out)
+			if size > 0 {
+				copy(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size), out)
+			}
 			return nil
 		},
 		zero: func(f *Frame) {
-			clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
+			if f.Ret != 0 && size > 0 {
+				clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
+			}
 		},
 	})
 }

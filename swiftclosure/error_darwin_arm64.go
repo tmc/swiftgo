@@ -220,7 +220,7 @@ func newSwiftError(err error) uintptr {
 		return 0
 	}
 
-	msg := err.Error()
+	msg := safeErrorString(err)
 	nsMsg := newOwnedNSString(msg)
 	if nsMsg == 0 && msg != "" {
 		nsMsg = newOwnedNSString(strings.ToValidUTF8(msg, "\uFFFD"))
@@ -280,6 +280,18 @@ func newSwiftError(err error) uintptr {
 		return 0
 	}
 	return er.R1
+}
+
+// safeErrorString returns err.Error(), recovering if a typed-nil or faulty
+// error implementation panics so newSwiftError never unwinds across Swift
+// frames or crashes an async closure goroutine.
+func safeErrorString(err error) (msg string) {
+	defer func() {
+		if recover() != nil {
+			msg = fmt.Sprintf("invalid %T error", err)
+		}
+	}()
+	return err.Error()
 }
 
 func objcRelease(obj uintptr) {

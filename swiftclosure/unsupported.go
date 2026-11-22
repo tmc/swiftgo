@@ -58,7 +58,12 @@ type Loan struct{}
 func (l *Loan) Function() uintptr { return 0 }
 func (l *Loan) Context() uintptr  { return 0 }
 func (l *Loan) Return()           {}
-func (l *Loan) Err() error        { return errUnsupported }
+func (l *Loan) Err() error {
+	if l == nil {
+		return nil
+	}
+	return errUnsupported
+}
 
 func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan { return &Loan{} }
 func LendStringFunc(fn func(string) string) *Loan               { return &Loan{} }
@@ -84,14 +89,43 @@ func (e *Escaping) Function() uintptr      { return 0 }
 func (e *Escaping) Context() uintptr       { return 0 }
 func (e *Escaping) RetainContext() uintptr { return 0 }
 func (e *Escaping) Close()                 {}
-func (e *Escaping) Err() error             { return errUnsupported }
-func (e *Escaping) Destroyed() bool        { return false }
+func (e *Escaping) Err() error {
+	if e == nil {
+		return nil
+	}
+	return errUnsupported
+}
+func (e *Escaping) Destroyed() bool { return false }
 
 // EscapingString is unavailable on platforms other than darwin/arm64.
 type EscapingString struct{ *Escaping }
 
+func (e *EscapingString) Function() uintptr      { return 0 }
+func (e *EscapingString) Context() uintptr       { return 0 }
+func (e *EscapingString) RetainContext() uintptr { return 0 }
+func (e *EscapingString) Close()                 {}
+func (e *EscapingString) Err() error {
+	if e == nil {
+		return nil
+	}
+	return e.Escaping.Err()
+}
+func (e *EscapingString) Destroyed() bool { return false }
+
 // EscapingStringArg is unavailable on platforms other than darwin/arm64.
 type EscapingStringArg struct{ *Escaping }
+
+func (e *EscapingStringArg) Function() uintptr      { return 0 }
+func (e *EscapingStringArg) Context() uintptr       { return 0 }
+func (e *EscapingStringArg) RetainContext() uintptr { return 0 }
+func (e *EscapingStringArg) Close()                 {}
+func (e *EscapingStringArg) Err() error {
+	if e == nil {
+		return nil
+	}
+	return e.Escaping.Err()
+}
+func (e *EscapingStringArg) Destroyed() bool { return false }
 
 func EscapingRevoked() uint64   { return 0 }
 func EscapingDestroyed() uint64 { return 0 }

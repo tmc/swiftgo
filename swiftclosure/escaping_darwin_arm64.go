@@ -57,24 +57,54 @@ type Escaping struct {
 type EscapingString struct{ *Escaping }
 
 // Function returns the invocation function pointer (word 0 of the thick closure).
-func (e *EscapingString) Function() uintptr { return e.Escaping.tramp }
+func (e *EscapingString) Function() uintptr {
+	if e == nil {
+		return 0
+	}
+	return e.Escaping.Function()
+}
 
 // Context returns the borrowed context pointer (word 1 of the thick closure),
 // or 0 once destroyed.
-func (e *EscapingString) Context() uintptr { return e.Escaping.Context() }
+func (e *EscapingString) Context() uintptr {
+	if e == nil {
+		return 0
+	}
+	return e.Escaping.Context()
+}
 
 // RetainContext retains the context object (+1) for @owned Swift parameters
 // and returns its address, or 0 if closed or destroyed.
-func (e *EscapingString) RetainContext() uintptr { return e.Escaping.RetainContext() }
+func (e *EscapingString) RetainContext() uintptr {
+	if e == nil {
+		return 0
+	}
+	return e.Escaping.RetainContext()
+}
 
 // Close revokes the closure and releases this package's context reference.
-func (e *EscapingString) Close() { e.Escaping.Close() }
+func (e *EscapingString) Close() {
+	if e == nil {
+		return
+	}
+	e.Escaping.Close()
+}
 
 // Err returns the first failure contained by the closure.
-func (e *EscapingString) Err() error { return e.Escaping.Err() }
+func (e *EscapingString) Err() error {
+	if e == nil {
+		return nil
+	}
+	return e.Escaping.Err()
+}
 
 // Destroyed reports whether the Swift runtime has freed the context object.
-func (e *EscapingString) Destroyed() bool { return e.Escaping.Destroyed() }
+func (e *EscapingString) Destroyed() bool {
+	if e == nil {
+		return false
+	}
+	return e.Escaping.Destroyed()
+}
 
 // LendEscapingStringFunc lends fn to Swift as a direct escaping () -> String
 // (owned result in x0/x1, context in x20).
@@ -107,24 +137,54 @@ func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
 type EscapingStringArg struct{ *Escaping }
 
 // Function returns the invocation function pointer (word 0 of the thick closure).
-func (e *EscapingStringArg) Function() uintptr { return e.Escaping.tramp }
+func (e *EscapingStringArg) Function() uintptr {
+	if e == nil {
+		return 0
+	}
+	return e.Escaping.Function()
+}
 
 // Context returns the borrowed context pointer (word 1 of the thick closure),
 // or 0 once destroyed.
-func (e *EscapingStringArg) Context() uintptr { return e.Escaping.Context() }
+func (e *EscapingStringArg) Context() uintptr {
+	if e == nil {
+		return 0
+	}
+	return e.Escaping.Context()
+}
 
 // RetainContext retains the context object (+1) for @owned Swift parameters
 // and returns its address, or 0 if closed or destroyed.
-func (e *EscapingStringArg) RetainContext() uintptr { return e.Escaping.RetainContext() }
+func (e *EscapingStringArg) RetainContext() uintptr {
+	if e == nil {
+		return 0
+	}
+	return e.Escaping.RetainContext()
+}
 
 // Close revokes the closure and releases this package's context reference.
-func (e *EscapingStringArg) Close() { e.Escaping.Close() }
+func (e *EscapingStringArg) Close() {
+	if e == nil {
+		return
+	}
+	e.Escaping.Close()
+}
 
 // Err returns the first failure contained by the closure.
-func (e *EscapingStringArg) Err() error { return e.Escaping.Err() }
+func (e *EscapingStringArg) Err() error {
+	if e == nil {
+		return nil
+	}
+	return e.Escaping.Err()
+}
 
 // Destroyed reports whether the Swift runtime has freed the context object.
-func (e *EscapingStringArg) Destroyed() bool { return e.Escaping.Destroyed() }
+func (e *EscapingStringArg) Destroyed() bool {
+	if e == nil {
+		return false
+	}
+	return e.Escaping.Destroyed()
+}
 
 // LendEscapingStringArgFunc lends fn to Swift as a direct escaping
 // (@guaranteed String) -> Void (borrowed argument in x0/x1, context in x20).
@@ -266,13 +326,23 @@ func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) e
 }
 
 // Function returns the invocation function pointer (or AsyncFunctionPointer
-// for async closures): word 0 of the thick closure value.
-func (e *Escaping) Function() uintptr { return e.tramp }
+// for async closures): word 0 of the thick closure value. It returns 0 on a
+// nil receiver.
+func (e *Escaping) Function() uintptr {
+	if e == nil {
+		return 0
+	}
+	return e.tramp
+}
 
 // Context returns the Swift heap context object pointer (word 1 of the thick
 // closure value), passed in x20 for borrowed (@guaranteed) Swift parameters.
-// It returns 0 once the Swift runtime has destroyed the context object.
+// It returns 0 on a nil receiver or once the Swift runtime has destroyed the
+// context object.
 func (e *Escaping) Context() uintptr {
+	if e == nil {
+		return 0
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.destroyed {
@@ -286,11 +356,14 @@ func (e *Escaping) Context() uintptr {
 // initializers like Binding.init(get:set:), which consume the passed closure
 // reference rather than borrowing it).
 //
-// It returns 0 if the closure has already been closed or its context destroyed.
-// The caller must pass the returned reference to a Swift callee that consumes
-// it (or release it if the call is skipped); this Escaping still retains its
-// own reference until [Escaping.Close].
+// It returns 0 if e is nil, the closure has already been closed, or its context
+// is destroyed. The caller must pass the returned reference to a Swift callee
+// that consumes it (or release it if the call is skipped); this Escaping still
+// retains its own reference until [Escaping.Close].
 func (e *Escaping) RetainContext() uintptr {
+	if e == nil || e.box == 0 {
+		return 0
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.closed || e.destroyed {
@@ -337,8 +410,12 @@ func (e *Escaping) Close() {
 }
 
 // Err reports the first failure this closure contained: a panic or returned
-// error in the lent func, or [ErrRevoked] from an invocation after Close.
+// error in the lent func, or [ErrRevoked] from an invocation after Close. It
+// returns nil on a nil receiver.
 func (e *Escaping) Err() error {
+	if e == nil {
+		return nil
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return e.err
@@ -346,10 +423,14 @@ func (e *Escaping) Err() error {
 
 // Destroyed reports whether the Swift runtime has freed this closure's
 // context: whether every reference to it, this package's and every one the
-// callee made, is gone. It is false between a [Escaping.Close] and the
-// callee's last release, which is exactly the window in which an invocation
-// arrives at a revoked closure rather than at freed memory.
+// callee made, is gone. It is false on a nil receiver and between a
+// [Escaping.Close] and the callee's last release, which is exactly the window
+// in which an invocation arrives at a revoked closure rather than at freed
+// memory.
 func (e *Escaping) Destroyed() bool {
+	if e == nil {
+		return false
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return e.destroyed
@@ -374,6 +455,9 @@ func EscapingContextsLive() int {
 // notice that a context is gone. It must free the object, because it has
 // replaced the function that would have.
 func destroyContext(obj uintptr) uintptr {
+	if obj == 0 {
+		return 0
+	}
 	token := *(*uintptr)(unsafe.Add(nil, obj+boxPayload))
 	escapingDestroyed.Add(1)
 
@@ -398,6 +482,9 @@ func destroyContext(obj uintptr) uintptr {
 }
 
 func (e *Escaping) fail(err error) {
+	if e == nil {
+		return
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.err == nil {
@@ -415,6 +502,10 @@ func invokeEscaping(box uintptr) int64 { return dispatchEscaping(box, 0) }
 func invokeEscapingArg(box uintptr, arg int64) int64 { return dispatchEscaping(box, arg) }
 
 func dispatchEscaping(box uintptr, arg int64) int64 {
+	if box == 0 {
+		escapingRevoked.Add(1)
+		return 0
+	}
 	token := *(*uintptr)(unsafe.Add(nil, box+boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 

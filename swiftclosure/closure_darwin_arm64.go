@@ -54,9 +54,13 @@ func Loans() int {
 }
 
 // LendIntFunc lends fn to Swift as a nonescaping (Int) -> Int closure.
-// Call [IntFunc.Return] when the Swift call finishes.
+// Call [IntFunc.Return] when the Swift call finishes. A nil fn returns an
+// inactive handle that is not counted by [Loans] and returns 0 when invoked.
 func LendIntFunc(fn func(int) int) *IntFunc {
 	initTrampoline()
+	if fn == nil {
+		return &IntFunc{}
+	}
 	intFuncLoans.Lock()
 	defer intFuncLoans.Unlock()
 	if intFuncLoans.m == nil {
@@ -69,16 +73,30 @@ func LendIntFunc(fn func(int) int) *IntFunc {
 }
 
 // Function returns the invocation function pointer (word 0 of the thick
-// closure).
-func (c *IntFunc) Function() uintptr { return intFuncTrampolineAddr }
+// closure). It returns 0 on a nil receiver.
+func (c *IntFunc) Function() uintptr {
+	if c == nil {
+		return 0
+	}
+	return intFuncTrampolineAddr
+}
 
 // Context returns the integer context token passed in x20 (word 1 of the thick
-// closure).
-func (c *IntFunc) Context() uintptr { return c.token }
+// closure). It returns 0 on a nil receiver.
+func (c *IntFunc) Context() uintptr {
+	if c == nil {
+		return 0
+	}
+	return c.token
+}
 
-// Return ends the loan and drops the lent Go func. It is idempotent; invoking
-// the closure afterwards returns 0 and increments [Revoked].
+// Return ends the loan and drops the lent Go func. It is idempotent and safe
+// to call on a nil receiver; invoking the closure afterwards returns 0 and
+// increments [Revoked].
 func (c *IntFunc) Return() {
+	if c == nil || c.token == 0 {
+		return
+	}
 	intFuncLoans.Lock()
 	defer intFuncLoans.Unlock()
 	delete(intFuncLoans.m, c.token)
@@ -102,7 +120,7 @@ func initTrampoline() {
 
 // invokeIntFunc runs the lent Go func. It must not panic: it returns into a
 // Swift frame, which no Go recovery can unwind.
-func invokeIntFunc(token uintptr, arg int64) int64 {
+func invokeIntFunc(token uintptr, arg int64) (result int64) {
 	intFuncLoans.Lock()
 	fn := intFuncLoans.m[token]
 	intFuncLoans.Unlock()
@@ -110,5 +128,10 @@ func invokeIntFunc(token uintptr, arg int64) int64 {
 		revoked.Add(1)
 		return 0
 	}
+	defer func() {
+		if recover() != nil {
+			result = 0
+		}
+	}()
 	return int64(fn(int(arg)))
 }
