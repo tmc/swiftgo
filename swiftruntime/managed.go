@@ -58,7 +58,7 @@ func NewManagedValue(t Type) (*ManagedValue, error) {
 		return nil, errors.New("invalid type")
 	}
 	if t.rt.isClosed() {
-		return nil, errors.New("runtime is closed")
+		return nil, ErrClosed
 	}
 	layout := t.Layout()
 	if layout.Stride == 0 {
@@ -129,7 +129,7 @@ func (mv *ManagedValue) InitializeCopy(src unsafe.Pointer) error {
 		return errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return errors.New("runtime is closed")
+		return ErrClosed
 	}
 	if mv.initialized {
 		return errors.New("managed value is already initialized")
@@ -160,7 +160,7 @@ func (mv *ManagedValue) TakeClassReference() (uintptr, error) {
 		return 0, errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return 0, errors.New("runtime is closed")
+		return 0, ErrClosed
 	}
 	if mv.typ.Kind() != KindClass {
 		return 0, fmt.Errorf("managed value has type %s, not class", mv.typ.Name())
@@ -265,7 +265,7 @@ func (rt *Runtime) Retain(obj uintptr) (uintptr, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return 0, errors.New("runtime is closed")
+		return 0, ErrClosed
 	}
 	if rt.api.swiftRetain == 0 {
 		return 0, errors.New("swift_retain symbol not resolved")
@@ -305,7 +305,7 @@ func (rt *Runtime) RetainCount(obj uintptr) (uint64, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return 0, errors.New("runtime is closed")
+		return 0, ErrClosed
 	}
 	if rt.api.swiftRetainCount == 0 {
 		return 0, errors.New("swift_retainCount symbol not resolved")
@@ -335,7 +335,7 @@ func (rt *Runtime) ObjectType(obj uintptr) (Type, error) {
 	rt.mu.Lock()
 	if rt.api.lib == 0 {
 		rt.mu.Unlock()
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 	if rt.api.getObjectType == 0 {
 		rt.mu.Unlock()

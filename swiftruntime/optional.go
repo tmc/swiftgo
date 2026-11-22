@@ -110,7 +110,7 @@ func (rt *Runtime) optionalType(elem Type) (Type, error) {
 	rt.mu.Lock()
 	if rt.api.lib == 0 {
 		rt.mu.Unlock()
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 	accessor := rt.api.optionalMetadataAccessor
 	rt.mu.Unlock()

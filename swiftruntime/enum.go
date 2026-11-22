@@ -29,6 +29,12 @@ func (t Type) HasEnumWitnesses() bool {
 }
 
 func (t Type) enumVWT() (enumVWT, error) {
+	if !t.Valid() {
+		return enumVWT{}, errors.New("no VWT")
+	}
+	if t.rt.isClosed() {
+		return enumVWT{}, ErrClosed
+	}
 	vwt, ok := t.VWT()
 	if !ok {
 		return enumVWT{}, errors.New("no VWT")
@@ -211,7 +217,7 @@ func (mv *ManagedValue) SinglePayloadTag(payload Type, emptyCases uint32) (uint3
 		return 0, errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return 0, errors.New("runtime is closed")
+		return 0, ErrClosed
 	}
 	if mv.projected.Valid() {
 		return 0, errors.New("managed value enum data is currently projected")
@@ -219,13 +225,16 @@ func (mv *ManagedValue) SinglePayloadTag(payload Type, emptyCases uint32) (uint3
 	if !mv.initialized {
 		return 0, errors.New("managed value is uninitialized")
 	}
+	if k := mv.typ.Kind(); k != KindEnum && k != KindOptional {
+		return 0, fmt.Errorf("%s is a %v, not an enum", mv.typ.Name(), k)
+	}
 	if !payload.Valid() {
 		return 0, errors.New("invalid payload type")
 	}
 	if payload.rt != mv.typ.rt {
 		return 0, errors.New("payload belongs to another runtime")
 	}
-	if err := checkPayloadFits(mv.typ, payload); err != nil {
+	if err := checkSinglePayloadFits(mv.typ, payload, emptyCases); err != nil {
 		return 0, err
 	}
 	tag, err := payload.SinglePayloadTag(mv.ptr, emptyCases)
@@ -242,7 +251,7 @@ func (mv *ManagedValue) StoreSinglePayloadTag(payload Type, whichCase, emptyCase
 		return errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return errors.New("runtime is closed")
+		return ErrClosed
 	}
 	if mv.projected.Valid() {
 		return errors.New("managed value enum data is currently projected")
@@ -250,13 +259,19 @@ func (mv *ManagedValue) StoreSinglePayloadTag(payload Type, whichCase, emptyCase
 	if mv.initialized {
 		return errors.New("managed value is already initialized")
 	}
+	if k := mv.typ.Kind(); k != KindEnum && k != KindOptional {
+		return fmt.Errorf("%s is a %v, not an enum", mv.typ.Name(), k)
+	}
 	if !payload.Valid() {
 		return errors.New("invalid payload type")
 	}
 	if payload.rt != mv.typ.rt {
 		return errors.New("payload belongs to another runtime")
 	}
-	if err := checkPayloadFits(mv.typ, payload); err != nil {
+	if whichCase > emptyCases {
+		return fmt.Errorf("single-payload case %d exceeds emptyCases %d", whichCase, emptyCases)
+	}
+	if err := checkSinglePayloadFits(mv.typ, payload, emptyCases); err != nil {
 		return err
 	}
 	if err := payload.StoreSinglePayloadTag(mv.ptr, whichCase, emptyCases); err != nil {
@@ -274,7 +289,7 @@ func (mv *ManagedValue) EnumTag() (uint32, error) {
 		return 0, errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return 0, errors.New("runtime is closed")
+		return 0, ErrClosed
 	}
 	if mv.projected.Valid() {
 		return 0, errors.New("managed value enum data is currently projected")
@@ -299,7 +314,7 @@ func (mv *ManagedValue) ProjectEnumData(payload Type) error {
 		return errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return errors.New("runtime is closed")
+		return ErrClosed
 	}
 	if mv.projected.Valid() {
 		return errors.New("managed value enum data is already projected")
@@ -341,7 +356,7 @@ func (mv *ManagedValue) InjectEnumTag(tag uint32) error {
 		return errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return errors.New("runtime is closed")
+		return ErrClosed
 	}
 	if mv.projected.Valid() {
 		enumType := mv.projected
@@ -374,7 +389,7 @@ func (mv *ManagedValue) CopyEnumPayload(payload Type) (*ManagedValue, error) {
 		return nil, errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return nil, errors.New("runtime is closed")
+		return nil, ErrClosed
 	}
 	if mv.projected.Valid() {
 		return nil, errors.New("managed value enum data is currently projected")
@@ -421,7 +436,7 @@ func (mv *ManagedValue) TakeEnumPayload(payload Type) (*ManagedValue, error) {
 		return nil, errors.New("managed value is closed")
 	}
 	if mv.typ.rt.isClosed() {
-		return nil, errors.New("runtime is closed")
+		return nil, ErrClosed
 	}
 	if mv.projected.Valid() {
 		return nil, errors.New("managed value enum data is currently projected")
@@ -471,6 +486,51 @@ func checkPayloadFits(enumType, payload Type) error {
 	if pl.Size > el.Size || pl.Alignment > el.Alignment {
 		return fmt.Errorf("payload %s (size=%d align=%d) does not fit in %s (size=%d align=%d)",
 			payload.Name(), pl.Size, pl.Alignment, enumType.Name(), el.Size, el.Alignment)
+	}
+	return nil
+}
+
+// singlePayloadExtraTagBytes returns the number of extra tag bytes that
+// Swift's getEnumTagSinglePayload / storeEnumTagSinglePayload witnesses read
+// and write past payloadSize, matching getEnumTagCounts in Swift's
+// include/swift/ABI/Enum.h.
+func singlePayloadExtraTagBytes(payloadSize uintptr, emptyCases, extraInhabitants uint32) uintptr {
+	if emptyCases <= extraInhabitants {
+		return 0
+	}
+	extraCases := uint64(emptyCases - extraInhabitants)
+	var numTags uint64 = 1
+	if payloadSize >= 4 {
+		// 4 or more payload bytes hold at least 2^32 distinct bit patterns, so
+		// one non-zero extra tag value covers all uint32 extraCases.
+		numTags++
+	} else {
+		bits := uint(payloadSize) * 8
+		casesPerTag := uint64(1) << bits
+		numTags += (extraCases + casesPerTag - 1) >> bits
+	}
+	switch {
+	case numTags <= 1:
+		return 0
+	case numTags <= 256:
+		return 1
+	case numTags <= 65536:
+		return 2
+	default:
+		return 4
+	}
+}
+
+func checkSinglePayloadFits(enumType, payload Type, emptyCases uint32) error {
+	if err := checkPayloadFits(enumType, payload); err != nil {
+		return err
+	}
+	el := enumType.Layout()
+	pl := payload.Layout()
+	extraTagBytes := singlePayloadExtraTagBytes(pl.Size, emptyCases, pl.ExtraInhabitants)
+	if el.Size-pl.Size < extraTagBytes {
+		return fmt.Errorf("single-payload enum %s (size=%d) needs at least %d bytes for payload %s (size=%d) and %d empty cases",
+			enumType.Name(), el.Size, pl.Size+extraTagBytes, payload.Name(), pl.Size, emptyCases)
 	}
 	return nil
 }

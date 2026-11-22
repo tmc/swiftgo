@@ -45,6 +45,9 @@ func (t Type) FieldOffsets() ([]uintptr, error) {
 	if !t.Valid() {
 		return nil, errors.New("invalid type")
 	}
+	if t.rt.isClosed() {
+		return nil, ErrClosed
+	}
 	if k := t.Kind(); k != KindStruct {
 		return nil, fmt.Errorf("field offsets of %s: a %v has no struct field-offset vector", t.Name(), k)
 	}

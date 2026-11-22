@@ -46,7 +46,7 @@ func (rt *Runtime) TupleType(elems ...Type) (Type, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 
 	var r1, r2 uintptr
@@ -111,7 +111,7 @@ func (t Type) TupleElementOffsets() ([]uintptr, error) {
 		return nil, errors.New("invalid type")
 	}
 	if t.rt.isClosed() {
-		return nil, errors.New("runtime is closed")
+		return nil, ErrClosed
 	}
 	if k := t.Kind(); k != KindTuple {
 		return nil, fmt.Errorf("tuple element offsets of %s: a %v is not a tuple", t.Name(), k)

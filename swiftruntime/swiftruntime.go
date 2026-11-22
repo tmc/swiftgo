@@ -59,6 +59,9 @@ var ErrNotFound = errors.New("not found in loaded images")
 // constraints are not satisfied.
 var ErrNoConformance = errors.New("does not conform to protocol")
 
+// ErrClosed reports that an operation was attempted on a closed [Runtime].
+var ErrClosed = errors.New("runtime is closed")
+
 func openLibrary(path string) (*Runtime, error) {
 	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
@@ -123,7 +126,7 @@ func (rt *Runtime) Load(path string) error {
 		return errors.New("nil runtime")
 	}
 	if rt.closed.Load() {
-		return errors.New("runtime is closed")
+		return ErrClosed
 	}
 	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
@@ -133,7 +136,7 @@ func (rt *Runtime) Load(path string) error {
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
 		dl.Dlclose(lib)
-		return errors.New("runtime is closed")
+		return ErrClosed
 	}
 	rt.loaded = append(rt.loaded, lib)
 	return nil
@@ -158,7 +161,7 @@ func (rt *Runtime) TypeByMangledName(mangled string) (Type, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 	if ptr := rt.types[name]; ptr != nil {
 		return Type{rt: rt, ptr: ptr}, nil
@@ -205,7 +208,7 @@ func (rt *Runtime) TypeFromPointer(ptr uintptr) (Type, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 	return Type{rt: rt, ptr: toBytePtr(ptr)}, nil
 }
@@ -224,7 +227,7 @@ func (rt *Runtime) TypeForObjCClass(class uintptr) (Type, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 	if rt.api.getObjCClassMetadata == 0 {
 		return Type{}, errors.New("libswiftCore does not export swift_getObjCClassMetadata")
@@ -304,7 +307,7 @@ func (rt *Runtime) InstantiateGeneric(accessor uintptr, args ...uintptr) (Type, 
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 
 	var r1, r2 uintptr
@@ -351,7 +354,7 @@ func (rt *Runtime) OpaqueType(descriptor uintptr, arguments []uintptr, index uin
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return Type{}, errors.New("runtime is closed")
+		return Type{}, ErrClosed
 	}
 	if rt.api.getOpaqueTypeMetadata == 0 {
 		return Type{}, errors.New("libswiftCore does not export swift_getOpaqueTypeMetadata")
@@ -399,7 +402,7 @@ func (rt *Runtime) lookupSymbol(symbol string) (*byte, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return nil, errors.New("runtime is closed")
+		return nil, ErrClosed
 	}
 	b := append([]byte(symbol), 0)
 	var pinner runtime.Pinner
@@ -598,7 +601,7 @@ func (t Type) lookupWitnessTable(p Protocol) (uintptr, error) {
 	t.rt.mu.Lock()
 	defer t.rt.mu.Unlock()
 	if t.rt.api.lib == 0 {
-		return 0, errors.New("runtime is closed")
+		return 0, ErrClosed
 	}
 	fn := t.rt.api.conformsToProtocol2
 	if fn == 0 {
@@ -642,7 +645,7 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 		noDemangle := rt.api.demangle == 0
 		rt.mu.Unlock()
 		if closed {
-			return "", errors.New("runtime is closed")
+			return "", ErrClosed
 		}
 		if noDemangle {
 			return "", errors.New("libswiftCore does not export swift_demangle")
@@ -652,7 +655,7 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 	rt.mu.Lock()
 	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
-		return "", errors.New("runtime is closed")
+		return "", ErrClosed
 	}
 	if rt.api.demangle == 0 {
 		return "", errors.New("libswiftCore does not export swift_demangle")
@@ -799,6 +802,12 @@ func (t Type) Layout() Layout {
 // keep them alive nor hold them still. Buffers Swift owns need none of this.
 // [NewManagedValue] allocates and pins a buffer for you and is the safer path.
 func (t Type) Copy(dst, src unsafe.Pointer) error {
+	if !t.Valid() {
+		return errors.New("no VWT")
+	}
+	if t.rt.isClosed() {
+		return ErrClosed
+	}
 	vwt, ok := t.VWT()
 	if !ok {
 		return errors.New("no VWT")
@@ -822,6 +831,12 @@ func (t Type) Copy(dst, src unsafe.Pointer) error {
 // The caller owns both buffers and must pin and keep alive any Go memory
 // across the call, as for [Type.Copy]. The source remains initialized.
 func (t Type) Assign(dst, src unsafe.Pointer) error {
+	if !t.Valid() {
+		return errors.New("no VWT")
+	}
+	if t.rt.isClosed() {
+		return ErrClosed
+	}
 	vwt, ok := t.VWT()
 	if !ok {
 		return errors.New("no VWT")
@@ -851,6 +866,12 @@ func (t Type) Assign(dst, src unsafe.Pointer) error {
 // reclaimed under it, so the witness releases whatever now sits at that
 // address. [ManagedValue.Destroy] observes that order.
 func (t Type) Destroy(p unsafe.Pointer) error {
+	if !t.Valid() {
+		return errors.New("no VWT")
+	}
+	if t.rt.isClosed() {
+		return ErrClosed
+	}
 	vwt, ok := t.VWT()
 	if !ok {
 		return errors.New("no VWT")
@@ -887,6 +908,12 @@ func (t Type) Destroy(p unsafe.Pointer) error {
 //
 // The caller owns the buffer and must pin it as [Type.Copy] requires.
 func (t Type) SinglePayloadTag(p unsafe.Pointer, emptyCases uint32) (uint32, error) {
+	if !t.Valid() {
+		return 0, errors.New("no VWT")
+	}
+	if t.rt.isClosed() {
+		return 0, ErrClosed
+	}
 	vwt, ok := t.VWT()
 	if !ok {
 		return 0, errors.New("no VWT")
@@ -912,6 +939,12 @@ func (t Type) SinglePayloadTag(p unsafe.Pointer, emptyCases uint32) (uint32, err
 //
 // The caller owns the buffer and must pin it as [Type.Copy] requires.
 func (t Type) StoreSinglePayloadTag(p unsafe.Pointer, whichCase, emptyCases uint32) error {
+	if !t.Valid() {
+		return errors.New("no VWT")
+	}
+	if t.rt.isClosed() {
+		return ErrClosed
+	}
 	vwt, ok := t.VWT()
 	if !ok {
 		return errors.New("no VWT")
@@ -921,6 +954,9 @@ func (t Type) StoreSinglePayloadTag(p unsafe.Pointer, whichCase, emptyCases uint
 	}
 	if p == nil {
 		return errors.New("nil enum value pointer")
+	}
+	if whichCase > emptyCases {
+		return fmt.Errorf("single-payload case %d exceeds emptyCases %d", whichCase, emptyCases)
 	}
 	args := [7]uintptr{uintptr(p), uintptr(whichCase), uintptr(emptyCases), uintptr(unsafe.Pointer(t.ptr))}
 	_, _, _, _, err := swiftcall.Call(vwt.StoreEnumTagSinglePayload, 0, &args, 4)
@@ -935,6 +971,12 @@ func (t Type) StoreSinglePayloadTag(p unsafe.Pointer, whichCase, emptyCases uint
 // as [Type.Copy]. [NewManagedValue] allocates and pins a buffer for you and is
 // the safer path.
 func (t Type) Take(dst, src unsafe.Pointer) error {
+	if !t.Valid() {
+		return errors.New("no VWT")
+	}
+	if t.rt.isClosed() {
+		return ErrClosed
+	}
 	vwt, ok := t.VWT()
 	if !ok {
 		return errors.New("no VWT")
