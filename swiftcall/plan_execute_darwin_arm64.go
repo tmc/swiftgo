@@ -76,11 +76,11 @@ func populateCallArgs(c *callArgs, p Plan, fn, self, resultPtr, errorPtr uintptr
 		c.resultPtr = resultPtr
 	}
 	maxStackEnd := 0
-	for _, spec := range p.Args {
-		if spec.Stack >= 0 {
-			end := spec.Stack*8 + spec.StackByte + spec.stackBytes()
-			if end > maxStackEnd {
-				maxStackEnd = end
+	for _, placements := range [2][]ArgSpec{p.Args, p.Hidden} {
+		for _, spec := range placements {
+			if spec.Stack >= 0 {
+				end := spec.Stack*8 + spec.StackByte + spec.stackBytes()
+				maxStackEnd = max(maxStackEnd, end)
 			}
 		}
 	}
@@ -168,11 +168,13 @@ func populateCallArgs(c *callArgs, p Plan, fn, self, resultPtr, errorPtr uintptr
 			}
 		}
 	}
-	// The hidden words go in last. Validate has already refused any that
-	// would land on an explicit argument's register, so the order of these
-	// two loops does not decide the outcome.
 	for i, spec := range p.Hidden {
-		c.a[spec.Reg] = hidden[i]
+		if spec.Reg >= 0 {
+			c.a[spec.Reg] = hidden[i]
+		} else {
+			offset := spec.Stack*8 + spec.StackByte
+			putUint64(stack[offset:], hidden[i])
+		}
 	}
 	if p.ErrorSlot != nil {
 		if p.ErrorSlot.Reg >= 0 {

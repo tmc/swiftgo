@@ -24,6 +24,7 @@ func TestAMD64RejectsUnsupportedShapes(t *testing.T) {
 		{"throwing", Plan{Throws: true}, nil},
 		{"coroutine", Plan{Coroutine: true}, nil},
 		{"hidden", Plan{Hidden: []ArgSpec{word}}, nil},
+		{"hidden stack", Plan{Hidden: []ArgSpec{spill}}, nil},
 		{"three argument words", Plan{Args: []ArgSpec{wide}}, []Arg{Int(1)}},
 		{"stack", Plan{Args: []ArgSpec{spill}}, []Arg{Int(1)}},
 		{"vector", Plan{Args: []ArgSpec{vector}}, []Arg{Vector(1, 2)}},

@@ -143,8 +143,9 @@ type Plan struct {
 
 	// Hidden lists hidden metadata, witness-table, and context arguments in
 	// ABI order. They follow explicit arguments in the same integer register
-	// file and must not collide with Args. Each must be a single 8-byte
-	// [KindInt] register placement (stack spill is rejected by [Plan.Validate]).
+	// file and share the stack argument area with Args and ErrorSlot. Each
+	// must be one [KindInt] word in a register or, for synchronous
+	// noncoroutine calls on arm64, an 8-byte-aligned stack slot.
 	//
 	// [Plan.Execute] takes one runtime value per entry in Hidden.
 	Hidden []ArgSpec
@@ -263,6 +264,9 @@ func (p Plan) Validate() error {
 		if err := validateHidden(p.Symbol, i, h); err != nil {
 			return err
 		}
+		if p.Coroutine && h.Stack >= 0 {
+			return fmt.Errorf("plan %s hidden argument %d: coroutine stack placements are unsupported", p.Symbol, i)
+		}
 	}
 	if err := validatePlacements(p); err != nil {
 		return err
@@ -323,11 +327,7 @@ func validateErrorSlot(symbol string, e ArgSpec) error {
 	return nil
 }
 
-// validateHidden rejects a hidden-argument shape the carrier cannot deliver. A
-// type-metadata pointer and a protocol witness table are each one whole
-// integer register: neither the float nor the vector file carries one, no
-// hidden argument spans two words, and a hidden word that spilled to the stack
-// is a placement nothing here has measured.
+// validateHidden requires one whole integer word for metadata and witnesses.
 func validateHidden(symbol string, i int, h ArgSpec) error {
 	if h.InOut {
 		return fmt.Errorf("plan %s hidden argument %d: metadata and witness words cannot be inout", symbol, i)
@@ -335,10 +335,6 @@ func validateHidden(symbol string, i int, h ArgSpec) error {
 	if h.Kind != KindInt {
 		return fmt.Errorf("plan %s hidden argument %d: kind %d; a metadata or witness word travels in an integer register",
 			symbol, i, h.Kind)
-	}
-	if h.Reg < 0 {
-		return fmt.Errorf("plan %s hidden argument %d: stack slot %d; a hidden word spilled to the stack is unmeasured",
-			symbol, i, h.Stack)
 	}
 	if h.Count > 1 {
 		return fmt.Errorf("plan %s hidden argument %d: %d words; a metadata or witness word is one",
@@ -391,6 +387,18 @@ func validatePlacements(p Plan) error {
 		who        placementOwner
 	}
 	var spans []stackSpan
+	addStack := func(a ArgSpec, who placementOwner) error {
+		start := a.Stack*8 + a.StackByte
+		end := start + a.stackBytes()
+		for _, prev := range spans {
+			if start < prev.end && prev.start < end {
+				return fmt.Errorf("plan %s %s: stack bytes %d..%d overlap %s's %d..%d",
+					p.Symbol, who, start, end, prev.who, prev.start, prev.end)
+			}
+		}
+		spans = append(spans, stackSpan{start: start, end: end, who: who})
+		return nil
+	}
 
 	if p.Coroutine {
 		intTaken[0] = coroutineOwner
@@ -422,22 +430,23 @@ func validatePlacements(p Plan) error {
 			}
 			continue
 		}
-		start := a.Stack*8 + a.StackByte
-		end := start + a.stackBytes()
-		for _, prev := range spans {
-			if start < prev.end && prev.start < end {
-				return fmt.Errorf("plan %s %s: stack bytes %d..%d overlap %s's %d..%d",
-					p.Symbol, who, start, end, prev.who, prev.start, prev.end)
-			}
+		if err := addStack(a, who); err != nil {
+			return err
 		}
-		spans = append(spans, stackSpan{start: start, end: end, who: who})
 	}
 	for i, h := range p.Hidden {
+		who := -placementOwner(i + 2)
+		if h.Stack >= 0 {
+			if err := addStack(h, who); err != nil {
+				return err
+			}
+			continue
+		}
 		if prev := intTaken[h.Reg]; prev != 0 {
 			return fmt.Errorf("plan %s hidden argument %d: register x%d is already %s's",
 				p.Symbol, i, h.Reg, prev)
 		}
-		intTaken[h.Reg] = -placementOwner(i + 2)
+		intTaken[h.Reg] = who
 	}
 	if p.ErrorSlot != nil {
 		e := *p.ErrorSlot

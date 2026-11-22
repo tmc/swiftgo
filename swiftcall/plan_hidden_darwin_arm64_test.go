@@ -3,10 +3,14 @@
 package swiftcall
 
 import (
+	"encoding/binary"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"unsafe"
+
+	"github.com/tmc/swiftgo/internal/fixture"
 )
 
 // The symbols this file calls, all read out of the fixture's export table.
@@ -195,5 +199,82 @@ func TestExecuteRefusesAMismatchedHiddenCount(t *testing.T) {
 	// above are about the count rather than about hidden arguments at all.
 	if _, err := plan.Execute(0, 0, 0, []Arg{Int(7)}, 1, 2); err == nil || !strings.Contains(err.Error(), "nil Swift target") {
 		t.Errorf("a matching hidden count stopped at %v, want the nil-target check", err)
+	}
+}
+
+func TestExecuteHiddenStackNative(t *testing.T) {
+	const prefix = "$s12swiftfixture"
+	src, err := filepath.Abs("testdata/hiddenstack.swift")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir, err := fixture.BuildAs("swiftfixture", src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "libswiftfixture.dylib")
+	md, _, _, _, err := Call(getSymbol(t, path, prefix+"16HiddenStackTokenVMa"), 0, nil, 0)
+	if err != nil || md == 0 {
+		t.Fatalf("metadata accessor = (%#x, %v)", md, err)
+	}
+	witness := getSymbol(t, path, prefix+"16HiddenStackTokenVAA0bC4CodeAAWP")
+	reference := getSymbol(t, path, prefix+"20hiddenStackReferenceySi_SitSiF")
+	for _, code := range []uintptr{3, 91} {
+		referenceArgs := [maxArguments]uintptr{code}
+		split, mixed, _, _, err := Call(reference, 0, &referenceArgs, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, tc := range []struct {
+			name   string
+			symbol string
+			n      int
+			arg    ArgSpec
+			hidden []ArgSpec
+			want   uintptr
+		}{
+			{"split", "16hiddenStackSplityS2i_S5ixtAA06HiddenC4CodeRzlF", 6, regArg(KindInt, 6),
+				[]ArgSpec{regArg(KindInt, 7), stackArg(KindInt, 0)}, split},
+			{"mixed", "16hiddenStackMixedyS2i_S7ixtAA06HiddenC4CodeRzlF", 8, stackArg(KindInt, 0),
+				[]ArgSpec{stackArg(KindInt, 1), stackArg(KindInt, 2)}, mixed},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				p := Plan{Symbol: prefix + tc.symbol, Hidden: tc.hidden, Result: ResultSpec{Kind: ResultInt}}
+				var args []Arg
+				for i := range tc.n {
+					p.Args = append(p.Args, regArg(KindInt, i))
+					args = append(args, Int(uintptr(i+1)))
+				}
+				var pin runtime.Pinner
+				pin.Pin(&code)
+				defer pin.Unpin()
+				p.Args = append(p.Args, tc.arg)
+				args = append(args, Int(uintptr(unsafe.Pointer(&code))))
+				fn := getSymbol(t, path, p.Symbol)
+				got, err := p.Execute(fn, 0, 0, args, md, witness)
+				if err != nil || got.R1 != tc.want {
+					t.Fatalf("Swift result = (%d, %v), compiler-generated caller returned %d", got.R1, err, tc.want)
+				}
+			})
+		}
+	}
+}
+
+func TestHiddenStackCarrierBoundary(t *testing.T) {
+	p := Plan{Symbol: "$sProbe", Hidden: []ArgSpec{stackArg(KindInt, MaxStackBytes/8-1)}}
+	if err := p.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	const word = 0x0123456789abcdef
+	var frame callArgs
+	stack, err := populateCallArgs(&frame, p, 1, 0, 0, 0, nil, []uintptr{word})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stack) != MaxStackBytes || frame.stackBytes != MaxStackBytes {
+		t.Fatalf("stack size = (%d, %d), want %d", len(stack), frame.stackBytes, MaxStackBytes)
+	}
+	if got := binary.LittleEndian.Uint64(stack[MaxStackBytes-8:]); got != word {
+		t.Fatalf("last stack word = %#x, want %#x", got, word)
 	}
 }
