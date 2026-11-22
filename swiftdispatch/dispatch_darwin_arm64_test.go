@@ -739,3 +739,52 @@ func contains(s, sub string) bool {
 	}
 	return false
 }
+
+func TestProtocolSlotAndConformanceEntryRejectOutOfBounds(t *testing.T) {
+	rt := open(t)
+	eqProto, err := swiftdispatch.OpenProtocol(rt, "$sSQ", swiftdispatch.ProtocolSpec{Name: "Equatable"})
+	if err != nil {
+		t.Fatalf("OpenProtocol(Equatable): %v", err)
+	}
+
+	// CustomStringConvertible.description is a requirement of a different
+	// protocol and computes an out-of-bounds slot relative to Equatable's TL.
+	if slot, err := eqProto.Slot("$ss23CustomStringConvertibleP11descriptionSSvg"); err == nil {
+		t.Fatalf("Equatable.Slot(CustomStringConvertible.description) = %d, want error", slot)
+	}
+
+	intT := typeMetadata(t, rt, "Si")
+	conf, err := eqProto.Conformance(intT)
+	if err != nil {
+		t.Fatalf("Equatable.Conformance(Int): %v", err)
+	}
+	if _, err := conf.Entry(1); err != nil {
+		t.Fatalf("Equatable.Entry(1): %v", err)
+	}
+
+	var x int64 = 42
+	var pin runtime.Pinner
+	pin.Pin(&x)
+	defer pin.Unpin()
+	for _, badSlot := range []int{0, -1, 2, 1073} {
+		if _, err := conf.Entry(badSlot); err == nil {
+			t.Errorf("Equatable.Entry(%d) succeeded, want out-of-bounds error", badSlot)
+		}
+		if _, err := conf.Call(badSlot, uintptr(unsafe.Pointer(&x)), nil); err == nil {
+			t.Errorf("Equatable.Call(%d) succeeded, want out-of-bounds error", badSlot)
+		}
+		if _, err := conf.CallStatic(badSlot, nil); err == nil {
+			t.Errorf("Equatable.CallStatic(%d) succeeded, want out-of-bounds error", badSlot)
+		}
+	}
+
+	// Fixture protocol SwiftwitnessyShapes has 12 requirements: slot 12 is
+	// valid and slot 13 must be rejected.
+	_, shapesConf := shapesConformance(t, rt)
+	if _, err := shapesConf.Entry(12); err != nil {
+		t.Errorf("SwiftwitnessyShapes.Entry(12): %v", err)
+	}
+	if _, err := shapesConf.Entry(13); err == nil {
+		t.Error("SwiftwitnessyShapes.Entry(13) succeeded, want out-of-bounds error")
+	}
+}

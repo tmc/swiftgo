@@ -17,7 +17,20 @@ import (
 // also the stride of the method descriptors the linker lays out after the
 // requirements base descriptor, which is what makes the subtraction below an
 // index rather than a byte offset.
-const requirementSize = 8
+//
+// TargetProtocolDescriptor layout from include/swift/ABI/Metadata.h:
+//
+//	+0x00  uint32  Flags (bits 0..4 = ContextDescriptorKind, 3 = Protocol)
+//	+0x04  int32   Parent
+//	+0x08  int32   Name
+//	+0x0c  uint32  NumRequirementsInSignature
+//	+0x10  uint32  NumRequirements
+const (
+	requirementSize               = 8
+	protocolDescriptorKindMask    = 0x1f
+	protocolDescriptorKind        = 3
+	protocolNumRequirementsOffset = 0x10
+)
 
 // A Route says where a call's function pointer comes from.
 type Route string
@@ -150,6 +163,7 @@ type Protocol struct {
 	mangled string
 	base    uintptr
 	desc    swiftruntime.Protocol
+	numReqs uint32
 	order   []Requirement
 }
 
@@ -184,8 +198,13 @@ func OpenProtocol(rt *swiftruntime.Runtime, mangled string, spec ProtocolSpec) (
 	if err != nil {
 		return nil, fmt.Errorf("swiftdispatch: protocol %s: descriptor %sMp: %w", spec.Name, mangled, err)
 	}
+	descFlags := *(*uint32)(unsafe.Add(nil, desc.Pointer()))
+	if kind := descFlags & protocolDescriptorKindMask; kind != protocolDescriptorKind {
+		return nil, fmt.Errorf("swiftdispatch: protocol %s: %sMp is not a Swift protocol descriptor (kind %d)", spec.Name, mangled, kind)
+	}
+	numReqs := *(*uint32)(unsafe.Add(nil, desc.Pointer()+protocolNumRequirementsOffset))
 	order := append([]Requirement(nil), spec.Requirements...)
-	return &Protocol{rt: rt, mangled: mangled, base: base, desc: desc, order: order}, nil
+	return &Protocol{rt: rt, mangled: mangled, base: base, desc: desc, numReqs: numReqs, order: order}, nil
 }
 
 // Requirements is the protocol's declared requirement order, retained.
@@ -226,7 +245,11 @@ func (p *Protocol) Slot(requirement string) (int, error) {
 	if delta%requirementSize != 0 {
 		return 0, fmt.Errorf("swiftdispatch: %sTq is %d bytes past %sTL, which is not a multiple of %d", requirement, delta, p.mangled, requirementSize)
 	}
-	return int(delta / requirementSize), nil
+	slot := delta / requirementSize
+	if slot > uintptr(p.numReqs) {
+		return 0, fmt.Errorf("swiftdispatch: method descriptor %sTq is at slot %d, exceeding %s's %d requirements", requirement, slot, p.mangled, p.numReqs)
+	}
+	return int(slot), nil
 }
 
 // A Conformance pairs one conforming type's witness table for one protocol
@@ -253,9 +276,15 @@ func (p *Protocol) Conformance(typ swiftruntime.Type) (Conformance, error) {
 	if !typ.Valid() {
 		return Conformance{}, errors.New("swiftdispatch: invalid type metadata")
 	}
-	table, ok := typ.Conformance(p.desc)
-	if !ok || table == 0 {
-		return Conformance{}, fmt.Errorf("swiftdispatch: %s does not conform to %s; the runtime has no witness table for it", typ.Name(), p.mangled)
+	table, err := typ.WitnessTable(p.desc)
+	if err != nil {
+		if errors.Is(err, swiftruntime.ErrNoConformance) {
+			return Conformance{}, fmt.Errorf("swiftdispatch: %s does not conform to %s; the runtime has no witness table for it: %w", typ.Name(), p.mangled, err)
+		}
+		if name := typ.Name(); name != "" {
+			return Conformance{}, fmt.Errorf("swiftdispatch: conformance of %s to %s: %w", name, p.mangled, err)
+		}
+		return Conformance{}, fmt.Errorf("swiftdispatch: conformance to %s: %w", p.mangled, err)
 	}
 	return Conformance{proto: p, table: table, metadata: typ.Pointer(), typ: typ.Name()}, nil
 }
@@ -273,11 +302,14 @@ func (c Conformance) Metadata() uintptr { return c.metadata }
 // requirement rather than against the biased base descriptor produces, and
 // calling it would branch to a descriptor.
 func (c Conformance) Entry(slot int) (Entry, error) {
-	if c.table == 0 {
+	if c.table == 0 || c.proto == nil {
 		return Entry{}, errors.New("swiftdispatch: no witness table")
 	}
 	if slot <= 0 {
 		return Entry{}, fmt.Errorf("swiftdispatch: witness slot %d is not a requirement; slot 0 is the conformance descriptor", slot)
+	}
+	if uint64(slot) > uint64(c.proto.numReqs) {
+		return Entry{}, fmt.Errorf("swiftdispatch: witness slot %d exceeds %s's %d requirements", slot, c.proto.mangled, c.proto.numReqs)
 	}
 	word := *(*uintptr)(unsafe.Add(nil, c.table+uintptr(slot)*unsafe.Sizeof(uintptr(0))))
 	if word == 0 {
