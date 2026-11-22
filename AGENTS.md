@@ -17,12 +17,13 @@ the `archive/pre-split` branch.
   `swiftarray.Value.Each`, and `swiftgo.Value.As`; self-referential constraints;
   `iter.Seq2`, `io.ReadCloser`, `fmt.Stringer`, `encoding.TextMarshaler`,
   `io.WriterTo`, and `errors.AsType[*swiftruntime.SwiftError]`).
-- 13 public runtime packages: `swiftcall`, `swiftasync`, `swiftruntime`
+- 14 public runtime packages: `swiftbind`, `swiftcall`, `swiftasync`, `swiftruntime`
   (plus `swiftruntime/demangle` for optional toolchain `libswiftDemangle`
   discovery), `swiftclosure`, `swiftobjc`, `swiftarray`, `swiftstring`,
   `swifthashed`, `swiftkeypath`, `swiftmainloop`, `swiftdispatch`,
   `swiftopaque`, `swiftexistential`.
 - Internal support packages: `internal/dl` (dynamic loading),
+  `internal/machoexport` (pure-Go Mach-O export trie reader),
   `internal/fixture` (content-cached Swift fixture builder, strict skip helper,
   and malloc-zone leak balance checker), `internal/corecoverage`, and
   `internal/treecopy`.
@@ -47,13 +48,14 @@ env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
     identifiers or missing-symbol errors in its own files.
   - Packages that do not import `swiftcall` in non-darwin files (such as
     `swiftasync`, `swiftmainloop`, `swiftarray`, `swiftstring`, `swifthashed`,
-    `swiftobjc`, `internal/dl`, `internal/corecoverage`, `internal/fixture`,
-    `internal/treecopy`) must compile cleanly with fail-closed
+    `swiftobjc`, `internal/dl`, `internal/machoexport`, `internal/corecoverage`,
+    `internal/fixture`, `internal/treecopy`) must compile cleanly with fail-closed
     `*_unsupported.go` stubs.
   - `swiftcall` (and packages that import it unconditionally, such as
-    `swiftgo`, `swiftruntime`, `swiftruntime/demangle`, `swiftkeypath`,
-    `swiftdispatch`, `swiftopaque`, `swiftexistential`) must fail solely via
-    `swiftcall`'s named compile-time refusal (`"swiftcall requires darwin/arm64 or darwin/amd64"`),
+    `swiftgo`, `swiftbind`, `swiftruntime`, `swiftruntime/demangle`,
+    `swiftkeypath`, `swiftdispatch`, `swiftopaque`, `swiftexistential`) must
+    fail solely via `swiftcall`'s named compile-time refusal
+    (`"swiftcall requires darwin/arm64 or darwin/amd64"`),
     asserted by `swiftcall.TestNamedPlatformRefusal`.
 - **Runtime purity**:
   - Every runtime package must build with `CGO_ENABLED=0` and zero dependencies

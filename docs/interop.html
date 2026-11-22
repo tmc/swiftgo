@@ -1521,6 +1521,12 @@
               <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>
+              <td><code>swiftbind</code></td>
+              <td><code>New</code>, <code>Binder.Symbols</code>, <code>Lookup</code>, <code>Type</code>, <code>Protocol</code>, <code>Plan</code>, <code>AsyncPlan</code>, <code>Bind</code></td>
+              <td>Pure-Go Mach-O export trie (<code>internal/machoexport</code>), <code>libswiftCore</code> demangling, fail-closed scalar/pointer/throws/async ABI lowering, fast-path scalar dispatch</td>
+              <td><code>darwin/arm64</code> full; <code>darwin/amd64</code> sync scalar envelope; <code>swiftcall</code> refusal off Darwin</td>
+            </tr>
+            <tr>
               <td><code>swiftcall</code></td>
               <td><code>Plan</code>, <code>Invoke</code>, <code>Call</code>, <code>AsyncPlan</code>, <code>MaxStackBytes</code> (512B), <code>MaxArguments</code> (80), <code>BeginCoroutine</code> / <code>Coroutine.Resume</code> / <code>Abort</code>, <code>InvokeTypedError</code> / <code>Plan.ExecuteTypedError</code></td>
               <td><code>runtime.cgocall</code> -&gt; arm64 asm (<code>x0..x7</code>, <code>v0..v7</code>, <code>x8</code>, <code>x20</code>, <code>x21</code>, packed stack), ABI0 PC getters (<code>MOVD $·&lt;sym&gt;(SB), R0</code>)</td>

@@ -82,6 +82,7 @@
 //
 // Lower-level ABI and runtime packages live in subdirectories:
 //
+//	swiftbind              opt-in Mach-O export inspection, human-name type/protocol lookup, and scalar/async function binding
 //	swiftcall              register, stack, self, indirect-result, error, coroutine, and typed-throws calls
 //	swiftasync             async, async throws, typed throws, cancellation, AsyncSequence Stream[T], actor, and @MainActor calls
 //	swiftruntime           type metadata, tuple/generic instantiation, value witnesses, conformances, ManagedValue, and SwiftError

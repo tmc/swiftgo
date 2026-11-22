@@ -87,6 +87,29 @@ obtained from it; subsequent calls fail with `ErrClosed` before entering Swift.
 Passing a `Value` created by one `Library` to another fails with
 `ErrForeignLibrary`.
 
+### Opt-in `swiftbind` ergonomics
+
+For top-level scalar, raw-pointer, throwing, and `async` Swift functions—or
+human-name type and protocol lookups—without writing mangled symbol names or
+manual `swiftcall.Plan` layouts, import the opt-in `swiftbind` package:
+
+```go
+b, err := swiftbind.New(lib)
+if err != nil {
+	log.Fatal(err)
+}
+var add func(int, int) int
+if err := b.Bind("MyModule.add(_:_:)", &add); err != nil {
+	log.Fatal(err)
+}
+fmt.Println(add(20, 22)) // 42
+```
+
+`swiftbind` refuses signatures whose ownership or value layout is not provable
+from Mach-O exports alone (`Swift.String`, structs, enums, classes, generics,
+`inout`, instance methods) with `ErrUnsupportedSignature`; use explicit
+`swiftcall.Plan` calls or `github.com/tmc/swiftgen` for those APIs.
+
 ## Architecture
 
 `swiftgo` is organized in three layers:
@@ -112,6 +135,7 @@ Passing a `Value` created by one `Library` to another fails with
 | Package | Description |
 | --- | --- |
 | `swiftgo` | Root facade: `Library` handles, `BoundPlan` invocation, owned `Value` lifecycle, optional/array/enum helpers, and protocol constraints. |
+| `swiftbind` | Opt-in Mach-O export-trie symbol lookup, human-name `Type`/`Protocol` resolution, and automatic `Plan`/`AsyncPlan`/`Bind` for ABI-unambiguous scalar, pointer, throwing, and `async` free functions. |
 | `swiftcall` | Low-level Go-to-Swift ABI calls: register and packed stack-spill arguments, `swiftself`, indirect results, untyped and Swift 6 typed throws, and yield-once coroutines (`_read`/`_modify`). |
 | `swiftasync` | Context-aware `async`, `async throws`, typed throws, actor/`@MainActor` calls, cooperative cancellation, and `Stream[T]` iteration over `AsyncSequence`/`AsyncStream`. |
 | `swiftruntime` | Type metadata lookup, tuple (`Runtime.TupleType`) and generic instantiation, value witness operations, enum/`Optional` helpers, protocol conformances, `ManagedValue`, and `SwiftError`. |
