@@ -265,22 +265,27 @@ func (b *DictionaryBuilder) build(count int, fill func(i int, keyDst, valDst uns
 	if err != nil {
 		return Value{}, fmt.Errorf("swifthashed: allocate pair array: %w", err)
 	}
+	initialized := 0
+	consumed := false
+	defer func() {
+		if !consumed {
+			destroyPartialArray(b.arrayType, array, initialized)
+		}
+	}()
 	for i := range count {
 		slot := unsafe.Add(elems, uintptr(i)*b.pairStride)
 		if err := fill(i, slot, unsafe.Add(slot, b.valOffset)); err != nil {
-			destroyPartialArray(b.arrayType, array, i)
 			return Value{}, err
 		}
+		initialized = i + 1
 	}
 
 	if verifyUnique && count > 1 {
 		dup, err := b.hasDuplicateKeys(elems, count)
 		if err != nil {
-			destroyPartialArray(b.arrayType, array, count)
 			return Value{}, err
 		}
 		if dup {
-			destroyPartialArray(b.arrayType, array, count)
 			return Value{}, errors.New("swifthashed: duplicate Dictionary key; the Dictionary literal initializer traps on that")
 		}
 	}
@@ -288,9 +293,9 @@ func (b *DictionaryBuilder) build(count int, fill func(i int, keyDst, valDst uns
 	args := [7]uintptr{array, b.keyType.Pointer(), b.valType.Pointer(), b.keyWitness}
 	word, _, _, _, err := swiftcall.Call(stdlib.dictInit, 0, &args, 4)
 	if err != nil {
-		destroyPartialArray(b.arrayType, array, count)
 		return Value{}, fmt.Errorf("swifthashed: call Dictionary.init(dictionaryLiteral:): %w", err)
 	}
+	consumed = true
 	if word == 0 {
 		return Value{}, errors.New("swifthashed: Dictionary.init(dictionaryLiteral:) returned nil")
 	}
@@ -323,21 +328,28 @@ func (b *DictionaryBuilder) hasDuplicateKeys(pairElems unsafe.Pointer, count int
 	if err != nil {
 		return false, fmt.Errorf("swifthashed: allocate key check array: %w", err)
 	}
+	initialized := 0
+	consumed := false
+	defer func() {
+		if !consumed {
+			destroyPartialArray(b.keyArrType, keyArray, initialized)
+		}
+	}()
 	for i := range count {
 		src := unsafe.Add(pairElems, uintptr(i)*b.pairStride)
 		dst := unsafe.Add(keySlots, uintptr(i)*b.keyStride)
 		if err := b.keyType.Copy(dst, src); err != nil {
-			destroyPartialArray(b.keyArrType, keyArray, i)
 			return false, fmt.Errorf("swifthashed: copy key %d for uniqueness check: %w", i, err)
 		}
+		initialized = i + 1
 	}
 
 	initArgs := [7]uintptr{keyArray, b.keyType.Pointer(), b.keyWitness}
 	setWord, _, _, _, err := swiftcall.Call(stdlib.setInit, 0, &initArgs, 3)
 	if err != nil {
-		destroyPartialArray(b.keyArrType, keyArray, count)
 		return false, fmt.Errorf("swifthashed: call Set.init for key uniqueness check: %w", err)
 	}
+	consumed = true
 	if setWord == 0 {
 		return false, errors.New("swifthashed: Set.init returned nil during key uniqueness check")
 	}
@@ -491,19 +503,26 @@ func (b *SetBuilder) Build(count int, fill func(i int, elemDst unsafe.Pointer) e
 	if err != nil {
 		return Value{}, fmt.Errorf("swifthashed: allocate element array: %w", err)
 	}
+	initialized := 0
+	consumed := false
+	defer func() {
+		if !consumed {
+			destroyPartialArray(b.arrayType, array, initialized)
+		}
+	}()
 	for i := range count {
 		if err := fill(i, unsafe.Add(slots, uintptr(i)*b.elemStride)); err != nil {
-			destroyPartialArray(b.arrayType, array, i)
 			return Value{}, err
 		}
+		initialized = i + 1
 	}
 
 	args := [7]uintptr{array, b.elemType.Pointer(), b.elemWitness}
 	word, _, _, _, err := swiftcall.Call(stdlib.setInit, 0, &args, 3)
 	if err != nil {
-		destroyPartialArray(b.arrayType, array, count)
 		return Value{}, fmt.Errorf("swifthashed: call Set.init(arrayLiteral:): %w", err)
 	}
+	consumed = true
 	if word == 0 {
 		return Value{}, errors.New("swifthashed: Set.init(arrayLiteral:) returned nil")
 	}
@@ -685,7 +704,9 @@ func destroyPartialArray(arrayType swiftruntime.Type, array uintptr, initialized
 		return
 	}
 	hdr := (*swiftarray.Header)(unsafe.Add(nil, array))
-	hdr.Count = initializedCount
+	if hdr.Count != initializedCount {
+		hdr.Count = initializedCount
+	}
 	word := array
 	var pinner runtime.Pinner
 	pinner.Pin(&word)

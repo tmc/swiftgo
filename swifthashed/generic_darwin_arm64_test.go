@@ -537,3 +537,87 @@ func TestGenericOwnershipBalance(t *testing.T) {
 		t.Fatalf("balanced loop moved live LifetimeTokens by %d, want 0", int(liveCleanEnd)-int(liveCleanStart))
 	}
 }
+
+func TestBuilderPanicCleansUpStagingArray(t *testing.T) {
+	keyType := customType(t, customKeyMetaSym)
+	valType := customType(t, customValMetaSym)
+	keyWitness, err := swifthashed.HashableWitness(keyType)
+	if err != nil {
+		t.Fatalf("HashableWitness: %v", err)
+	}
+	db, err := swifthashed.NewDictionaryBuilder(keyType, valType, keyWitness)
+	if err != nil {
+		t.Fatalf("NewDictionaryBuilder: %v", err)
+	}
+	sb, err := swifthashed.NewSetBuilder(keyType, keyWitness)
+	if err != nil {
+		t.Fatalf("NewSetBuilder: %v", err)
+	}
+
+	k0 := newCustomStruct(t, keyType, makeCustomKeySym, 100, "pk0")
+	k1 := newCustomStruct(t, keyType, makeCustomKeySym, 101, "pk1")
+	v0 := newCustomStruct(t, valType, makeCustomValSym, 200, "pv0")
+	v1 := newCustomStruct(t, valType, makeCustomValSym, 201, "pv1")
+	defer func() {
+		_ = k0.Destroy()
+		_ = k1.Destroy()
+		_ = v0.Destroy()
+		_ = v1.Destroy()
+	}()
+
+	t.Run("DictionaryBuilder.Build panic", func(t *testing.T) {
+		liveBefore, _ := customCall(t, customReadLiveSym)
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			_, _ = db.Build(4, func(i int, kDst, vDst unsafe.Pointer) error {
+				switch i {
+				case 0:
+					if err := keyType.Copy(kDst, k0.Pointer()); err != nil {
+						return err
+					}
+					return valType.Copy(vDst, v0.Pointer())
+				case 1:
+					if err := keyType.Copy(kDst, k1.Pointer()); err != nil {
+						return err
+					}
+					return valType.Copy(vDst, v1.Pointer())
+				default:
+					panic("boom in DictionaryBuilder.Build")
+				}
+			})
+		}()
+		if recovered != "boom in DictionaryBuilder.Build" {
+			t.Fatalf("recovered = %v, want panic message", recovered)
+		}
+		if liveAfter, _ := customCall(t, customReadLiveSym); liveAfter != liveBefore {
+			t.Fatalf("live tokens after DictionaryBuilder.Build panic = %d, want %d (leaked %d)",
+				liveAfter, liveBefore, int(liveAfter)-int(liveBefore))
+		}
+	})
+
+	t.Run("SetBuilder.Build panic", func(t *testing.T) {
+		liveBefore, _ := customCall(t, customReadLiveSym)
+		var recovered any
+		func() {
+			defer func() { recovered = recover() }()
+			_, _ = sb.Build(4, func(i int, dst unsafe.Pointer) error {
+				switch i {
+				case 0:
+					return keyType.Copy(dst, k0.Pointer())
+				case 1:
+					return keyType.Copy(dst, k1.Pointer())
+				default:
+					panic("boom in SetBuilder.Build")
+				}
+			})
+		}()
+		if recovered != "boom in SetBuilder.Build" {
+			t.Fatalf("recovered = %v, want panic message", recovered)
+		}
+		if liveAfter, _ := customCall(t, customReadLiveSym); liveAfter != liveBefore {
+			t.Fatalf("live tokens after SetBuilder.Build panic = %d, want %d (leaked %d)",
+				liveAfter, liveBefore, int(liveAfter)-int(liveBefore))
+		}
+	})
+}
