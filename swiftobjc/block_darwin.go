@@ -76,29 +76,23 @@ type blockDescriptor struct {
 	signature uintptr
 }
 
-// ErrBlockRevoked is reported by a block that was invoked after it was closed,
-// and by one whose capture word names an earlier generation of a reused
-// registry slot. It wraps [swiftcall.ErrClosed], so a caller testing for a
-// closed handle finds one.
+// ErrBlockRevoked is recorded on [IntBlock.Err] when an Objective-C block is
+// invoked after [IntBlock.Close] or with a stale registry generation. It wraps
+// [swiftcall.ErrClosed].
 var ErrBlockRevoked = fmt.Errorf("objc block revoked: %w", swiftcall.ErrClosed)
 
-// An IntBlock is a Go func(int) int lent to Objective-C as a capturing block
-// of type Int -> Int.
+// IntBlock is a Go func(int) int lent to Objective-C or Swift as a capturing,
+// heap-allocated Objective-C block of type Int -> Int.
 //
-// The block is heap-resident from birth. It declares BLOCK_NEEDS_FREE, so
-// _Block_copy is a retain in place and the runtime never duplicates it behind
-// this package's back; the copy helper slot is filled, because the flag that
-// says the descriptor holds one must be honest, but nothing ever enters it.
-// The Go func is deleted exactly once, by the dispose helper, when the last
-// reference goes away -- and that release may be issued by any holder on any
-// thread, which is why the deletion path is a callback rather than something
-// this package schedules.
+// The block carries BLOCK_NEEDS_FREE from allocation so _Block_copy retains it
+// in place without duplicating it. Its dispose helper runs when the last
+// reference is released (on whichever thread performs that release).
 //
-// The zero value is not usable; call [LendIntBlock]. The caller owns one
-// reference and owes it a [IntBlock.Close]. Close ends the loan; the block
-// object itself lives until every reference, this package's and every one the
-// callee made, is gone. [IntBlock.Disposed] reports the second, and reports it
-// because the runtime told this package so.
+// The zero value is not usable; call [LendIntBlock]. Call [IntBlock.Close] to
+// end the loan and release this package's reference. If a callee retains a
+// copy past Close, the block object stays alive until all references are
+// released ([IntBlock.Disposed]); invocations in that window are safely revoked
+// and return 0. Its methods are safe for concurrent use.
 type IntBlock struct {
 	token uintptr // slot index in the high word, generation in the low word
 	ptr   uintptr // the block literal, in malloc memory
@@ -149,22 +143,20 @@ var (
 	blockPromoted atomic.Uint64
 )
 
-// BlockRevoked reports how many block invocations arrived after the block was
-// closed. It is zero in a correct program.
+// BlockRevoked reports the total number of block invocations that arrived
+// after the block was closed.
 func BlockRevoked() uint64 { return blockRevoked.Load() }
 
-// BlockDisposed reports how many fabricated block objects the Objective-C
-// runtime has freed, counted by this package's dispose helper as the runtime
-// calls it.
+// BlockDisposed reports the total number of fabricated block objects freed by
+// the Objective-C runtime via this package's dispose helper.
 func BlockDisposed() uint64 { return blockDisposed.Load() }
 
-// BlockPromoted reports how many times the runtime entered this package's copy
-// helper. A block that declares BLOCK_NEEDS_FREE is never promoted, so this is
-// zero in a correct program and a non-zero value means a duplicate exists that
-// no [IntBlock] owns.
+// BlockPromoted reports how many times the Objective-C runtime entered this
+// package's copy helper. Heap blocks carrying BLOCK_NEEDS_FREE are retained in
+// place, so this remains zero in normal operation.
 func BlockPromoted() uint64 { return blockPromoted.Load() }
 
-// BlocksLive reports how many lent blocks have not been closed.
+// BlocksLive reports how many lent [IntBlock] handles have not yet been closed.
 func BlocksLive() int {
 	blocks.Lock()
 	defer blocks.Unlock()
@@ -177,20 +169,21 @@ func BlocksLive() int {
 	return n
 }
 
-// BlockObjectsLive reports how many fabricated block objects exist: the ones
-// this package still holds a reference to and the ones a callee kept past a
-// Close. A program that closes what it lends and whose callees let go leaves
-// this at zero.
+// BlockObjectsLive reports how many fabricated Objective-C block objects have
+// not yet been disposed by the runtime, including closed blocks still retained
+// by a callee.
 func BlockObjectsLive() int {
 	blocks.Lock()
 	defer blocks.Unlock()
 	return len(blocks.live)
 }
 
-// LendIntBlock lends fn to Objective-C as a capturing Int -> Int block. The
-// caller owns the result and owes it a [IntBlock.Close]; until then a callee
-// may copy the block, store it, and invoke it long after the call that was
-// handed it returned, including from a thread this program did not create.
+// LendIntBlock lends fn to Objective-C or Swift as a heap-allocated capturing
+// Int -> Int block.
+//
+// The caller owns the returned [*IntBlock] and must call [IntBlock.Close] when
+// done. Callees may copy, store, and invoke the block from any thread until
+// closed. LendIntBlock returns an error if fn is nil.
 func LendIntBlock(fn func(int) int) (*IntBlock, error) {
 	if fn == nil {
 		return nil, fmt.Errorf("swiftobjc: LendIntBlock: nil func")
@@ -240,10 +233,8 @@ func LendIntBlock(fn func(int) int) (*IntBlock, error) {
 	return b, nil
 }
 
-// Pointer is the block object, the single word a callee is handed. It answers
-// zero once the block has been disposed: the address is freed memory from then
-// on, and an address the allocator has given to somebody else is the one thing
-// this package will not return.
+// Pointer returns the Objective-C block object pointer to pass to a callee.
+// It returns 0 if b is nil or once the block has been disposed by the runtime.
 func (b *IntBlock) Pointer() uintptr {
 	if b == nil {
 		return 0
@@ -256,18 +247,10 @@ func (b *IntBlock) Pointer() uintptr {
 	return b.ptr
 }
 
-// RetainWord is the low half of the block's flags word: the runtime's own
-// reference count, in the runtime's own units. It steps by two, because the
-// bottom bit is a deallocating flag rather than part of the count, so a
-// freshly lent block reads 2 and one further retain takes it to 4.
-//
-// The second result is false once the block has been disposed, when there is
-// no word left to read.
-//
-// This is an observation of the runtime's state, not of this package's: it is
-// what separates a block the runtime treats as heap-resident from one it
-// treats as global or as needing promotion, none of which a returned value can
-// tell apart.
+// RetainWord returns the low 16 bits of the block's flags word (the runtime's
+// reference count, which increments by 2 because bit 0 is the deallocating
+// flag; a newly lent block reads 2). The second result is false if b is nil or
+// has been disposed.
 func (b *IntBlock) RetainWord() (uint32, bool) {
 	if b == nil {
 		return 0, false
@@ -281,12 +264,9 @@ func (b *IntBlock) RetainWord() (uint32, bool) {
 	return flags & blockRefCountMask, true
 }
 
-// Flags is the block's whole flags word above the reference count. It is the
-// value the runtime tests, and it is answered whole rather than masked because
-// BLOCK_NEEDS_FREE sits one bit below BLOCK_HAS_COPY_DISPOSE and a check of
-// either bit alone passes for the other.
-//
-// The second result is false once the block has been disposed.
+// Flags returns the upper flag bits of the block's flags word (with the
+// reference count masked off). The second result is false if b is nil or has
+// been disposed.
 func (b *IntBlock) Flags() (uint32, bool) {
 	if b == nil {
 		return 0, false
@@ -300,14 +280,14 @@ func (b *IntBlock) Flags() (uint32, bool) {
 	return flags &^ blockRefCountMask, true
 }
 
-// Close ends the loan and gives up this package's one reference to the block
-// object. A callee may still hold one, in which case the object outlives
-// Close; an invocation in that window is revoked, not a use after free.
+// Close revokes the block, drops the lent Go func from the registry, and
+// releases this package's reference to the block object once via
+// _Block_release.
 //
-// Close is idempotent, and releases at most once however many times it is
-// called. It does not block waiting for a callee to let go, for the reason
-// [swiftcall.ErrClosed] gives: a closed thing is refused, not destroyed.
-// [IntBlock.Disposed] and [BlockObjectsLive] are what report the difference.
+// Close does not block if a callee still retains a copy; invocations in that
+// window return 0 and record [ErrBlockRevoked]. Close is idempotent and safe
+// to call on a nil receiver. Use [IntBlock.Disposed] and [BlockObjectsLive] to
+// observe when the runtime frees the underlying block object.
 func (b *IntBlock) Close() {
 	if b == nil || b.ptr == 0 {
 		return
@@ -338,33 +318,23 @@ func (b *IntBlock) Close() {
 
 	if gone {
 		// The object is already freed, so there is no reference left to
-		// give up and the address belongs to the allocator. This is
-		// reachable when a callee is handed ownership of this package's
-		// reference and drops it -- the foreign-thread gate does
-		// exactly that -- and releasing here would be a second free of
-		// memory somebody else may already hold. A correct callee that
-		// merely borrows the block cannot reach it.
+		// release and the address belongs to the allocator.
 		return
 	}
 	swiftcall.Invoke(blockReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(ptr)})
 }
 
-// Err reports the first failure this block contained: a panic in the lent
-// func, [ErrBlockRevoked] from an invocation after Close, or the promotion a
-// block that lost BLOCK_NEEDS_FREE suffers. Objective-C is told none of them --
-// an invocation of a revoked block answers zero -- so this is where the caller
-// finds out.
+// Err returns the first failure contained by b: a recovered panic in the lent
+// func, [ErrBlockRevoked] from a post-Close invocation, or an unexpected block
+// promotion.
 func (b *IntBlock) Err() error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.err
 }
 
-// Disposed reports whether the runtime has freed this block object: whether
-// every reference to it, this package's and every one a callee made, is gone.
-// It is false between a Close and a callee's last release, which is exactly
-// the window in which an invocation arrives at a revoked block rather than at
-// freed memory.
+// Disposed reports whether the Objective-C runtime has freed the underlying
+// block object via its dispose helper.
 func (b *IntBlock) Disposed() bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -435,11 +405,8 @@ func runBlock(b *IntBlock, fn func(int) int, arg int) (result int) {
 func disposeBlock(blk uintptr) {
 	token := *(*uintptr)(unsafe.Add(nil, blk+blockCaptureOffset))
 	blockDisposed.Add(1)
-	// The thread a dispose arrives on is a property of this tier and the
-	// only place to read it is inside the helper's own frame: by the time
-	// the release returns, the thread that issued it is gone. It is
-	// recorded rather than asserted here, so that a gate can compare it
-	// against the worker it created.
+	// Record the OS thread identity inside the dispose helper so tests can
+	// verify foreign-thread disposal after the worker thread exits.
 	if r, err := swiftcall.Invoke(pthreadSelfAddr, 0, 0, nil); err == nil {
 		lastDisposeThread.Store(uint64(r.R1))
 	}

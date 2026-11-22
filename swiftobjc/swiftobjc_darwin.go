@@ -58,9 +58,10 @@ func cstring(s string) ([]byte, uintptr) {
 	return b, uintptr(unsafe.Pointer(&b[0]))
 }
 
-// Class returns the Objective-C class registered under name, or an error if
-// no class is registered. It does not load an image: the class must already
-// be present, which for a Swift class means its library is loaded.
+// Class looks up the Objective-C class registered under name via objc_getClass.
+// It does not load any dynamic library; the class's image must already be
+// loaded. Class returns an error if name is empty, contains NUL, or is not
+// registered.
 func Class(name string) (uintptr, error) {
 	if err := loadRuntime(); err != nil {
 		return 0, err
@@ -84,20 +85,12 @@ func Class(name string) (uintptr, error) {
 	return cls, nil
 }
 
-// MethodIMP returns the implementation the runtime dispatches to for sel on
-// class.
+// MethodIMP returns the IMP function pointer that objc_msgSend dispatches to
+// for sel on class (via class_getMethodImplementation).
 //
-// It is the address a message send WOULD reach, obtained without sending one.
-// That is what makes it a control rather than a second observation of the same
-// thing: the value a message returns cannot say which entry point produced it,
-// and this can be compared against the address the linker recorded for the
-// compiler-emitted Objective-C entry thunk.
-//
-// A class that does not respond does NOT answer nil: the runtime hands back
-// its message-forwarding trampoline, which is a real address. So a non-zero
-// answer here is not evidence that the method exists, and a caller that wants
-// that must compare the address against something the runtime did not produce.
-// The nil check below is only for a nil class or selector reaching the call.
+// Note that the Objective-C runtime returns its message-forwarding trampoline
+// (a non-zero address) rather than nil when class does not implement sel.
+// MethodIMP returns an error if class or sel is zero.
 func MethodIMP(class, sel uintptr) (uintptr, error) {
 	if err := loadRuntime(); err != nil {
 		return 0, err
@@ -116,8 +109,8 @@ func MethodIMP(class, sel uintptr) (uintptr, error) {
 	return imp, nil
 }
 
-// Selector returns the selector named name, registering it if the runtime has
-// not seen it before. A selector name carries one colon per argument.
+// Selector returns the Objective-C selector for name via sel_registerName,
+// registering it if needed. A selector name contains one colon per argument.
 func Selector(name string) (uintptr, error) {
 	if err := loadRuntime(); err != nil {
 		return 0, err
@@ -141,10 +134,9 @@ func Selector(name string) (uintptr, error) {
 	return sel, nil
 }
 
-// Resolve looks up the plan's class and selector and reports the class, so a
-// caller that constructs a receiver has one. It validates the plan: an
-// arity that disagrees with the selector's colon count is refused here,
-// before any message can be sent.
+// Resolve validates p and looks up its Objective-C class and selector.
+// It returns an error if p.Selector is invalid, if p.Args is outside [0, 6]
+// or disagrees with the selector's colon count, or if p.Class is not registered.
 func (p Plan) Resolve() (class, sel uintptr, err error) {
 	if p.Selector == "" {
 		return 0, 0, errors.New("objc plan: empty selector")
@@ -169,10 +161,11 @@ func (p Plan) Resolve() (class, sel uintptr, err error) {
 	return class, sel, nil
 }
 
-// Send delivers the plan's message to recv. The receiver goes in x0, the
-// selector in x1, and the explicit arguments from x2 upward. A zero receiver
-// is refused rather than sent: objc_msgSend answers nil for a nil receiver,
-// which is indistinguishable from a method that returned zero.
+// Send delivers the message described by p to recv via objc_msgSend, placing
+// recv in x0, the resolved selector in x1, and args in x2..x7.
+//
+// Send rejects a zero receiver and any argument count not equal to p.Args.
+// When p.Result is false, Send discards x0 and returns (0, nil).
 func (p Plan) Send(recv uintptr, args ...uintptr) (uintptr, error) {
 	if recv == 0 {
 		return 0, fmt.Errorf("objc plan %s: nil receiver", p.Selector)

@@ -20,9 +20,10 @@ import (
 // has not measured is refused rather than guessed at.
 const maxArgs = 6
 
-// SwiftClassName returns the Objective-C name of a Swift class declared in
-// module with the given name and no explicit @objc name. It is the spelling
-// objc_getClass answers to, and it is not the mangled Swift symbol.
+// SwiftClassName returns the Objective-C runtime class name Swift assigns to
+// a class declared in module without an explicit @objc(...) name
+// (_TtC<len><module><len><class>). This is the name passed to [Class] and
+// objc_getClass, not the mangled Swift symbol.
 func SwiftClassName(module, class string) string {
 	var b strings.Builder
 	b.WriteString("_TtC")
@@ -33,14 +34,11 @@ func SwiftClassName(module, class string) string {
 	return b.String()
 }
 
-// ObjCProtocolName returns the Objective-C name of a Swift @objc protocol
-// declared in module with the given name and no explicit @objc name. It is the
-// spelling objc_getProtocol answers to.
-//
-// It is not SwiftClassName with a letter changed. A protocol's name carries a
-// trailing underscore that a class's does not, because the mangling admits a
-// protocol LIST and the underscore terminates it; a one-protocol list and a
-// class differ in that character alone.
+// ObjCProtocolName returns the Objective-C runtime name Swift assigns to an
+// @objc protocol declared in module without an explicit @objc(...) name
+// (_TtP<len><module><len><proto>_). The trailing underscore terminates the
+// mangled protocol list and distinguishes protocol names from class names.
+// This is the name passed to [Protocol] and objc_getProtocol.
 func ObjCProtocolName(module, proto string) string {
 	var b strings.Builder
 	b.WriteString("_TtP")
@@ -52,22 +50,18 @@ func ObjCProtocolName(module, proto string) string {
 	return b.String()
 }
 
-// SelectorName returns the selector Swift infers for an @objc method with the
-// given base name and argument labels, or an error for a shape whose inference
-// this package has not measured.
+// SelectorName returns the Objective-C selector Swift infers for an @objc
+// method with the given base name and parameter labels.
 //
-// The rule is not concatenation. Swift folds the FIRST argument label into the
-// base name, capitalized, and appends the remaining labels each followed by a
-// colon. Measured on a compiled fixture:
+// When labels is empty, SelectorName returns base unchanged. Otherwise Swift
+// capitalizes the first non-empty label, appends it to base followed by ':',
+// and appends each subsequent label followed by ':':
 //
-//	func objcPing(_ x: Int)            -> objcPing:
-//	func d2bxAdd(to x: Int, by y: Int) -> d2bxAddTo:by:
+//	func ping(_ x: Int)            -> "ping:"
+//	func add(to x: Int, by y: Int) -> "addTo:by:"
 //
-// A method whose first parameter is unlabeled makes the fold the identity,
-// which is why it cannot tell a derived selector apart from an echoed one.
-//
-// An unlabeled parameter after the first is refused. Swift spells its selector
-// piece as an empty component, and nothing here has measured one.
+// SelectorName returns an error if base is empty, if base or any label
+// contains ':' or NUL, or if a parameter after the first is unlabeled.
 func SelectorName(base string, labels []string) (string, error) {
 	if base == "" {
 		return "", fmt.Errorf("objc selector: empty base name")
@@ -113,61 +107,49 @@ func upperFirst(s string) string {
 	return string(unicode.ToUpper(r)) + s[n:]
 }
 
-// A Plan describes one Objective-C message send.
+// Plan describes an Objective-C message send by class name, selector name,
+// argument count, and return convention.
 //
-// Class and Selector are names, not addresses. They are what the plan is,
-// and resolving them is [Plan.Resolve]'s job; a plan is therefore inert data
-// that can be written down, compared, and serialized without a loaded image.
-//
-// Args is the number of explicit integer-class arguments. It is checked
-// against the selector's colon count on resolve, because a selector whose
-// arity disagrees with the plan is the defect this type exists to catch: the
-// runtime will happily send any selector to any object and read whatever the
-// argument registers hold.
+// Because Plan carries names rather than runtime addresses, it is pure data
+// that can be constructed, compared, and serialized on any platform.
+// [Plan.Resolve] validates that Args (0 to 6) matches the selector's colon
+// count before looking up the class and selector.
 type Plan struct {
-	Class    string
+	// Class is the Objective-C class name passed to [Class].
+	Class string
+	// Selector is the Objective-C selector name passed to [Selector].
 	Selector string
-	Args     int
-
-	// Result is true when the message returns an integer-class value.
-	// A false Result makes [Plan.Send] discard x0, which is what says the
-	// plan knows the difference rather than returning a register that
-	// happens to be there.
+	// Args is the number of explicit integer-class arguments (0 to 6),
+	// excluding the receiver and selector.
+	Args int
+	// Result reports whether the message returns an integer-class value.
+	// When false, [Plan.Send] discards x0 and returns 0.
 	Result bool
 }
 
-// A Method is one requirement a Go-realized class answers.
-//
-// Args counts explicit integer-class arguments; the receiver and the selector
-// are not among them. Result says the method returns an integer-class value,
-// which is what decides the first character of the encoding.
+// Method describes one Objective-C method implemented by a Go-realized class
+// in a [DelegatePlan].
 type Method struct {
+	// Selector is the Objective-C selector name. Its colon count must equal Args.
 	Selector string
-	Args     int
-	Result   bool
+	// Args is the number of explicit integer-class arguments, excluding the
+	// receiver and selector. [DelegatePlan.Realize] supports 0 to 3 arguments;
+	// [Method.Encoding] supports 0 to 6.
+	Args int
+	// Result reports whether the method returns an integer-class value ('q')
+	// rather than void ('v').
+	Result bool
 }
 
-// Encoding returns the Objective-C type encoding the Swift compiler emits for a
-// method of this shape.
+// Encoding returns the Objective-C method type encoding for m, including
+// notional argument frame size and per-parameter byte offsets (8 bytes per
+// word for receiver at 0, selector at 8, and explicit arguments starting at 16):
 //
-// The encoding is not a list of type letters. Each letter is followed by the
-// byte offset of that value in the notional argument frame, and the return
-// type's number is the frame's whole size, so the string carries an arithmetic
-// this derives rather than copies. Measured against the compiler on the
-// fixture's own @objc methods:
+//	ping(_ x: Int) -> Int            "q24@0:8q16"
+//	add(to x: Int, by y: Int) -> Int "q32@0:8q16q24"
 //
-//	objcPing(_ x: Int) -> Int          q24@0:8q16
-//	d2bxAdd(to: Int, by: Int) -> Int   q32@0:8q16q24
-//
-// The receiver occupies offset 0 and the selector offset 8, so the first
-// explicit argument stands at 16 and the frame is eight bytes per word of
-// receiver, selector and arguments together.
-//
-// Nothing on an ordinary objc_msgSend consults this string: a wrong encoding
-// returns the right answer. It is derived correctly anyway, and gated against
-// the compiler's own, because the paths that DO read it -- forwarding, and any
-// tool that reflects over the method list -- are reached by a caller that
-// cannot then be told the class was built wrong.
+// Encoding returns an error if Selector is empty or contains NUL, if Args is
+// outside [0, 6], or if the selector's colon count disagrees with Args.
 func (m Method) Encoding() (string, error) {
 	if m.Selector == "" {
 		return "", fmt.Errorf("objc method: empty selector")
@@ -196,19 +178,13 @@ func (m Method) Encoding() (string, error) {
 	return b.String(), nil
 }
 
-// A DelegatePlan describes an Objective-C class realized from Go so that
-// compiled Swift can call into it.
+// DelegatePlan describes an Objective-C NSObject subclass realized from Go so
+// that Swift or Objective-C code can invoke Go implementations.
 //
-// Class is the name to register the new class under, Protocol the Objective-C
-// name of the @objc protocol it declares conformance to, and Methods the
-// requirements it answers.
-//
-// Protocol may be empty, and a plan that leaves it empty still works on the
-// paths measured here: an `any P` existential of an @objc protocol is a bare
-// object reference, and Swift consults no conformance at the boundary. It is
-// declared anyway, because a class that answers a protocol's selectors without
-// saying so is invisible to conformsToProtocol and to every framework that asks
-// before it sends.
+// Class is the Objective-C class name to register, Protocol is the optional
+// Objective-C name of an @objc protocol the class conforms to (registered with
+// class_addProtocol so conformsToProtocol succeeds), and Methods lists the
+// selectors the class implements.
 type DelegatePlan struct {
 	Class    string
 	Protocol string

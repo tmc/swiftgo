@@ -14,22 +14,10 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 )
 
-// This file realizes an Objective-C class from Go, so that compiled Swift can
-// call a method whose implementation is a Go function.
-//
-// It is the reverse of a plan Send: there the class exists and Go finds it,
-// here the class does not exist and Go builds it. Nothing about it is generated
-// Swift, a bridge, or cgo -- objc_allocateClassPair, class_addMethod and
-// objc_registerClassPair are ordinary C entry points, and the implementation
-// pointer they are handed is one purego callback.
-//
-// What Swift does with such an object was measured before any of this was
-// written, on the fixture's own `func t2axCallObjC(_ v: any T2axObjC) -> Int`:
-// Swift reached the Go method and returned its value, and it did so with
-// class_addProtocol omitted entirely. An `any P` existential of an @objc
-// protocol is therefore a bare object reference and no conformance is consulted
-// at the boundary. The protocol is still declared here -- see [DelegatePlan] --
-// but the call does not rest on it.
+// This file realizes an Objective-C NSObject subclass from Go using
+// objc_allocateClassPair, class_addMethod, class_addProtocol, and
+// objc_registerClassPair so compiled Swift or Objective-C code can invoke Go
+// implementations through an @objc protocol or selector interface.
 
 var (
 	classPairOnce      sync.Once
@@ -63,11 +51,9 @@ func loadClassPair() error {
 	return classPairErr
 }
 
-// Protocol returns the Objective-C protocol registered under name.
-//
-// The compiler-emitted Protocol object of a Swift @objc protocol is a LOCAL
-// symbol, so dlsym cannot reach it. The runtime interns it by name when the
-// image loads, which is why this is a name lookup and not a symbol lookup.
+// Protocol looks up the Objective-C protocol registered under name via
+// objc_getProtocol. It returns an error if name is empty, contains NUL, or is
+// not registered in any loaded image.
 func Protocol(name string) (uintptr, error) {
 	if err := loadClassPair(); err != nil {
 		return 0, err
@@ -85,13 +71,10 @@ func Protocol(name string) (uintptr, error) {
 	return p, nil
 }
 
-// MethodEncoding returns the Objective-C type encoding the runtime holds for
-// sel on class, which is the string the class's builder registered.
-//
-// It reads the method list rather than sending a message, and that is the whole
-// reason it exists: an ordinary objc_msgSend never consults the encoding, so a
-// class built with a wrong one answers correctly and nothing observes the
-// mistake. This observes it.
+// MethodEncoding returns the Objective-C type encoding string registered for
+// instance method sel on class (via class_getInstanceMethod and
+// method_getTypeEncoding). It returns an error if class or sel is zero or if
+// class does not implement sel.
 func MethodEncoding(class uintptr, sel uintptr) (string, error) {
 	if err := loadClassPair(); err != nil {
 		return "", err
@@ -106,13 +89,18 @@ func MethodEncoding(class uintptr, sel uintptr) (string, error) {
 	return methodTypeEncoding(m), nil
 }
 
-// An Impl is the Go implementation of one requirement. args holds the explicit
-// arguments only; the receiver and the selector are not passed, because a Go
-// implementation has no use for either and taking them would invite code that
-// depends on their placement.
+// Impl is the Go implementation of one Objective-C method on a [Delegate].
+// args contains the explicit integer-class arguments only (0 to 3 elements);
+// the receiver and selector are omitted. Panics in an Impl are recovered and
+// return 0.
 type Impl func(args []uintptr) uintptr
 
-// A Delegate is one instance of a Go-realized class, owning one reference.
+// Delegate is an owned instance of a Go-realized Objective-C class created by
+// [DelegatePlan.Realize].
+//
+// The zero value is not usable; call [DelegatePlan.Realize]. Call
+// [Delegate.Close] when finished to release the Objective-C reference and
+// detach the Go implementations. Its methods are safe for concurrent use.
 type Delegate struct {
 	mu     sync.Mutex
 	class  uintptr
@@ -143,13 +131,13 @@ var (
 	instances  = map[uintptr][]Impl{}
 )
 
-// Realize registers the plan's class if it is not registered yet and returns a
-// new instance of it.
+// Realize registers the Objective-C class described by p on first use (or
+// reuses an existing registration with an identical plan) and allocates a new
+// instance backed by impls.
 //
-// impls supplies one implementation per method, keyed by selector. A plan whose
-// methods and impls disagree is refused: a missing implementation would leave
-// the runtime's forwarding trampoline in place, which answers every message
-// with a plausible value rather than a fault.
+// impls must contain one non-nil [Impl] for every selector in p.Methods and no
+// extra entries; each method may take 0 to 3 explicit arguments. The caller
+// owns the returned [*Delegate] and must call [Delegate.Close] when done.
 func (p DelegatePlan) Realize(impls map[string]Impl) (*Delegate, error) {
 	if err := loadClassPair(); err != nil {
 		return nil, err
@@ -353,21 +341,17 @@ func instantiate(cls uintptr, name string) (uintptr, error) {
 	return cls, nil
 }
 
-// DelegatesLive is the number of realized instances that still hold their one
-// reference: the delegates Realize returned and Close has not been called on.
-//
-// It exists because the ownership contract is otherwise unobservable. A Close
-// that never releases returns every correct answer, and the object it leaked is
-// not pinned Go memory, so nothing panics and nothing else reports it. This is a
-// number that moves.
+// DelegatesLive reports the number of realized [Delegate] instances that have
+// not yet been closed.
 func DelegatesLive() int {
 	realizedMu.Lock()
 	defer realizedMu.Unlock()
 	return len(instances)
 }
 
-// Pointer is the instance address, which is what an argument of @objc protocol
-// type travels as.
+// Pointer returns the Objective-C object pointer for d, suitable for passing
+// to Swift or Objective-C as an @objc protocol or object reference. It returns
+// an error wrapping [swiftcall.ErrClosed] if d is nil or has been closed.
 func (d *Delegate) Pointer() (uintptr, error) {
 	if d == nil {
 		return 0, fmt.Errorf("objc delegate: %w", swiftcall.ErrClosed)
@@ -381,9 +365,8 @@ func (d *Delegate) Pointer() (uintptr, error) {
 	return obj, nil
 }
 
-// Class is the address of the realized class. It is here so that a caller can
-// read the method list back, which is the only way the registered encodings are
-// observable.
+// Class returns the Objective-C Class pointer registered for d. It returns an
+// error wrapping [swiftcall.ErrClosed] if d is nil or has been closed.
 func (d *Delegate) Class() (uintptr, error) {
 	if d == nil {
 		return 0, fmt.Errorf("objc delegate: %w", swiftcall.ErrClosed)
@@ -397,9 +380,10 @@ func (d *Delegate) Class() (uintptr, error) {
 	return cls, nil
 }
 
-// Close releases the one reference this value owns, exactly once. The class
-// itself is not disposed: it stays registered for the life of the process, and
-// another instance of the same plan reuses it.
+// Close removes d from the dispatch table and releases its Objective-C
+// reference once. The registered Objective-C class remains live for the life
+// of the process and is reused by subsequent realizations of the same
+// [DelegatePlan]. Close is idempotent and safe to call on a nil receiver.
 func (d *Delegate) Close() error {
 	if d == nil {
 		return nil
