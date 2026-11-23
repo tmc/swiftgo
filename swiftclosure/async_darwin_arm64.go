@@ -108,7 +108,7 @@ func resumeSwiftContinuation(task uintptr) {
 // results (and Frame.Err on throw) into the suspended task's Frame and calls
 // swift_continuation_resume(task) exactly once on every exit path.
 func invokeEscapingAsync(task, block uintptr) uintptr {
-	f := (*Frame)(unsafe.Add(nil, block))
+	f := (*Frame)(rawPointer(block))
 	if f.Ctx == 0 {
 		escapingRevoked.Add(1)
 		f.X = [8]uintptr{}
@@ -117,7 +117,7 @@ func invokeEscapingAsync(task, block uintptr) uintptr {
 		resumeSwiftContinuation(task)
 		return 0
 	}
-	token := *(*uintptr)(unsafe.Add(nil, f.Ctx+boxPayload))
+	token := *(*uintptr)(rawPointer(f.Ctx + boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 
 	escapings.Lock()

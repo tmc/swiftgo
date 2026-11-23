@@ -253,7 +253,7 @@ func runLoanHook(loan *Loan, hook func(*Frame), f *Frame) {
 // invoked through. It takes the address of the register block the trampoline
 // built, which addresses Swift's stack and is never a Go pointer.
 func invokeValue(block uintptr) uintptr {
-	f := (*Frame)(unsafe.Add(nil, block))
+	f := (*Frame)(rawPointer(block))
 	body, zero, consume, throws, found := lookupValue(f.Ctx)
 	if !found {
 		// A token that was never issued. There is no shape to ask for
@@ -331,7 +331,7 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 			call: func(f *Frame) error { return nil },
 			zero: func(f *Frame) {
 				if f.Ret != 0 && size > 0 {
-					clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
+					clear(unsafe.Slice((*byte)(rawPointer(f.Ret)), size))
 				}
 			},
 		})
@@ -348,20 +348,20 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 			}
 			in := make([]byte, size)
 			if size > 0 {
-				copy(in, unsafe.Slice((*byte)(unsafe.Add(nil, f.X[0])), size))
+				copy(in, unsafe.Slice((*byte)(rawPointer(f.X[0])), size))
 			}
 			out := fn(in)
 			if len(out) != size {
 				panic(fmt.Sprintf("lent closure answered %d bytes, want %d", len(out), size))
 			}
 			if size > 0 {
-				copy(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size), out)
+				copy(unsafe.Slice((*byte)(rawPointer(f.Ret)), size), out)
 			}
 			return nil
 		},
 		zero: func(f *Frame) {
 			if f.Ret != 0 && size > 0 {
-				clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
+				clear(unsafe.Slice((*byte)(rawPointer(f.Ret)), size))
 			}
 		},
 	})

@@ -96,7 +96,7 @@ func LendEscapingIndirectStringFunc(fn func() string) (*Escaping, error) {
 			if err != nil {
 				return fmt.Errorf("build Swift String result: %w", err)
 			}
-			*(*swiftstring.String)(unsafe.Add(nil, f.Ret)) = out
+			*(*swiftstring.String)(rawPointer(f.Ret)) = out
 			return nil
 		},
 		writeEmptyIndirectString,
@@ -129,7 +129,7 @@ func LendEscapingIndirectStringArgFunc(own Ownership, fn func(string)) (*Escapin
 			if f.X[0] == 0 {
 				return errors.New("null indirect String argument")
 			}
-			s, err := (*swiftstring.String)(unsafe.Add(nil, f.X[0])).GoString()
+			s, err := (*swiftstring.String)(rawPointer(f.X[0])).GoString()
 			if err != nil {
 				return fmt.Errorf("read Swift String argument: %w", err)
 			}
@@ -241,7 +241,7 @@ func LendEscapingValueResultFunc(resType swiftruntime.Type, zero func(dst unsafe
 			if f.Ret == 0 {
 				return errors.New("null indirect result buffer")
 			}
-			return fn(unsafe.Add(nil, f.Ret))
+			return fn(rawPointer(f.Ret))
 		},
 		zeroFrame,
 		nil,
@@ -279,7 +279,7 @@ func LendEscapingValueArgFunc(argType swiftruntime.Type, own Ownership, fn func(
 			if f.X[0] == 0 {
 				return errors.New("null indirect argument pointer")
 			}
-			return fn(unsafe.Add(nil, f.X[0]))
+			return fn(rawPointer(f.X[0]))
 		},
 		nil,
 		consume,
@@ -326,7 +326,7 @@ func LendEscapingValueFunc(argType, resType swiftruntime.Type, own Ownership, ze
 			if f.Ret == 0 {
 				return errors.New("null indirect result buffer")
 			}
-			return fn(unsafe.Add(nil, f.Ret), unsafe.Add(nil, f.X[0]))
+			return fn(rawPointer(f.Ret), rawPointer(f.X[0]))
 		},
 		zeroFrame,
 		consume,
@@ -348,7 +348,7 @@ func indirectZeroWriter(resType swiftruntime.Type, zero func(dst unsafe.Pointer)
 		size := layout.Size
 		return func(f *Frame) {
 			if f.Ret != 0 && size > 0 {
-				clear(unsafe.Slice((*byte)(unsafe.Add(nil, f.Ret)), size))
+				clear(unsafe.Slice((*byte)(rawPointer(f.Ret)), size))
 			}
 		}, nil
 	}
@@ -356,7 +356,7 @@ func indirectZeroWriter(resType swiftruntime.Type, zero func(dst unsafe.Pointer)
 		if f.Ret == 0 {
 			return
 		}
-		if err := zero(unsafe.Add(nil, f.Ret)); err != nil {
+		if err := zero(rawPointer(f.Ret)); err != nil {
 			panic(fmt.Errorf("initialize fallback %s: %w", resType.Name(), err))
 		}
 	}, nil
@@ -367,7 +367,7 @@ func destroyIndirectValueArg(argType swiftruntime.Type) func(*Frame) {
 		if f.X[0] == 0 {
 			return
 		}
-		if err := argType.Destroy(unsafe.Add(nil, f.X[0])); err != nil {
+		if err := argType.Destroy(rawPointer(f.X[0])); err != nil {
 			panic(fmt.Errorf("destroy consumed %s: %w", argType.Name(), err))
 		}
 	}
@@ -384,7 +384,7 @@ func writeEmptyIndirectString(f *Frame) {
 		return
 	}
 	empty, _ := swiftstring.FromUTF8("")
-	*(*swiftstring.String)(unsafe.Add(nil, f.Ret)) = empty
+	*(*swiftstring.String)(rawPointer(f.Ret)) = empty
 }
 
 func releaseDirectStringArg(f *Frame) {
@@ -398,7 +398,7 @@ func releaseIndirectStringArg(f *Frame) {
 	if f.X[0] == 0 {
 		return
 	}
-	in := *(*swiftstring.String)(unsafe.Add(nil, f.X[0]))
+	in := *(*swiftstring.String)(rawPointer(f.X[0]))
 	if err := in.Release(); err != nil {
 		panic(fmt.Errorf("release consumed indirect Swift String: %w", err))
 	}
@@ -408,7 +408,7 @@ func releaseIndirectStringArg(f *Frame) {
 // indirect-result closure is invoked through. block addresses the Frame on
 // Swift's stack.
 func invokeEscapingValue(block uintptr) uintptr {
-	f := (*Frame)(unsafe.Add(nil, block))
+	f := (*Frame)(rawPointer(block))
 	dispatchEscapingFrame(f)
 	return 0
 }
@@ -420,7 +420,7 @@ func dispatchEscapingFrame(f *Frame) {
 		f.F = [8]uint64{}
 		return
 	}
-	token := *(*uintptr)(unsafe.Add(nil, f.Ctx+boxPayload))
+	token := *(*uintptr)(rawPointer(f.Ctx + boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 
 	escapings.Lock()

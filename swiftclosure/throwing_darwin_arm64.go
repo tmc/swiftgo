@@ -174,7 +174,7 @@ func LendThrowingValueFunc(argType, resType swiftruntime.Type, own Ownership, fn
 			if f.Ret == 0 {
 				return errors.New("null indirect result buffer")
 			}
-			return fn(unsafe.Add(nil, f.Ret), unsafe.Add(nil, f.X[0]))
+			return fn(rawPointer(f.Ret), rawPointer(f.X[0]))
 		},
 		consume: consume,
 		throws:  true,
@@ -336,7 +336,7 @@ func LendEscapingThrowingValueFunc(argType, resType swiftruntime.Type, own Owner
 			if f.Ret == 0 {
 				return errors.New("null indirect result buffer")
 			}
-			return fn(unsafe.Add(nil, f.Ret), unsafe.Add(nil, f.X[0]))
+			return fn(rawPointer(f.Ret), rawPointer(f.X[0]))
 		},
 		consume,
 	)

@@ -6,7 +6,6 @@ import (
 	"errors"
 	"testing"
 	"time"
-	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
 )
@@ -33,13 +32,13 @@ func TestContextMetadataDiffersFromABoxOnlyInDestroy(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(r.R1)})
-	md := *(*uintptr)(unsafe.Add(nil, r.R1))
+	md := *(*uintptr)(rawPointer(r.R1))
 
 	var diff []int
 	for i := -metadataWordsBack; i < metadataWordsAhead; i++ {
 		off := uintptr(i * 8)
-		box := *(*uintptr)(unsafe.Add(nil, md+off))
-		ours := *(*uintptr)(unsafe.Add(nil, contextMetadata+off))
+		box := *(*uintptr)(rawPointer(md + off))
+		ours := *(*uintptr)(rawPointer(contextMetadata + off))
 		t.Logf("metadata%+4d: box %#016x ours %#016x", i*8, box, ours)
 		if box != ours {
 			diff = append(diff, i*8)
@@ -48,7 +47,7 @@ func TestContextMetadataDiffersFromABoxOnlyInDestroy(t *testing.T) {
 	if len(diff) != 1 || diff[0] != -16 {
 		t.Fatalf("the context metadata differs from a box's at offsets %v, want exactly [-16]", diff)
 	}
-	if got := *(*uintptr)(unsafe.Add(nil, contextMetadata-16)); got == 0 {
+	if got := *(*uintptr)(rawPointer(contextMetadata - 16)); got == 0 {
 		t.Fatal("the destroy word of the context metadata is null")
 	}
 	// The payload the destroy hook reads the token from is where a box's is.

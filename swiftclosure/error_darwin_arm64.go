@@ -81,7 +81,7 @@ func initErrorBridge() error {
 			errorBridgeErr = fmt.Errorf("swiftclosure: dlsym NSLocalizedDescriptionKey: %w", err)
 			return
 		}
-		keyLocalizedDesc = *(*uintptr)(unsafe.Add(nil, keySym))
+		keyLocalizedDesc = *(*uintptr)(rawPointer(keySym))
 		if keyLocalizedDesc == 0 {
 			errorBridgeErr = fmt.Errorf("swiftclosure: NSLocalizedDescriptionKey is nil")
 			return

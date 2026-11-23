@@ -14,6 +14,14 @@ import (
 	"github.com/tmc/swiftgo/swiftstring"
 )
 
+// rawPointer converts an ABI pointer word (either Swift/C memory or a pinned
+// Go buffer echoed back through a Swift register) to an unsafe.Pointer without
+// pointer arithmetic from nil, which -race's checkptr rejects for Go heap
+// addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
+}
+
 // ErrRevoked is recorded on [Escaping.Err] (and thrown to Swift for throwing
 // closures) when an escaping or throwing closure is invoked after revocation
 // or with a stale registry generation. It wraps [swiftcall.ErrClosed].
@@ -341,7 +349,7 @@ func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) e
 	escapings.ctx[e.token] = e
 	escapings.Unlock()
 
-	*(*uintptr)(unsafe.Add(nil, box+boxPayload)) = e.token
+	*(*uintptr)(rawPointer(box + boxPayload)) = e.token
 	return e, nil
 }
 
@@ -511,7 +519,7 @@ func destroyContext(obj uintptr) uintptr {
 	if obj == 0 {
 		return 0
 	}
-	token := *(*uintptr)(unsafe.Add(nil, obj+boxPayload))
+	token := *(*uintptr)(rawPointer(obj + boxPayload))
 	escapingDestroyed.Add(1)
 
 	escapings.Lock()
@@ -569,7 +577,7 @@ func dispatchEscaping(box uintptr, arg int64) int64 {
 		escapingRevoked.Add(1)
 		return 0
 	}
-	token := *(*uintptr)(unsafe.Add(nil, box+boxPayload))
+	token := *(*uintptr)(rawPointer(box + boxPayload))
 	idx, gen := uint32(token>>32), uint32(token)
 
 	escapings.Lock()
@@ -650,13 +658,15 @@ var (
 const corePath = "/usr/lib/swift/libswiftCore.dylib"
 
 // contextAlignMask is the alignment mask of a context object's payload, one
-// Int. metadataWords is how much of the metadata around the metadata pointer
-// is copied: four words before it, which covers the two-word heap metadata
-// header, and six after.
+// Int. metadataWordsBack and metadataWordsAhead bound the exact 5-word
+// FullMetadata<HeapLocalVariableMetadata> record: two header words before the
+// metadata pointer (destroy at -16, valueWitnesses at -8) and three body words
+// starting at it (kind at +0, offsetToFirstCapture at +8, captureDescription
+// at +16).
 const (
 	contextAlignMask   = 7
-	metadataWordsBack  = 4
-	metadataWordsAhead = 6
+	metadataWordsBack  = 2
+	metadataWordsAhead = 3
 )
 
 func initEscaping() error {
@@ -700,7 +710,7 @@ func initEscaping() error {
 		}
 		boxPayload = r.R2 - r.R1
 		contextSize = boxPayload + 8
-		escapingInitErr = cloneBoxMetadata(*(*uintptr)(unsafe.Add(nil, r.R1)))
+		escapingInitErr = cloneBoxMetadata(*(*uintptr)(rawPointer(r.R1)))
 		swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(r.R1)})
 	})
 	return escapingInitErr
@@ -731,10 +741,10 @@ func cloneBoxMetadata(md uintptr) error {
 		return fmt.Errorf("swiftclosure: malloc answered null")
 	}
 	for i := uintptr(0); i < n; i += 8 {
-		*(*uintptr)(unsafe.Add(nil, r.R1+i)) = *(*uintptr)(unsafe.Add(nil, md-metadataWordsBack*8+i))
+		*(*uintptr)(rawPointer(r.R1 + i)) = *(*uintptr)(rawPointer(md - metadataWordsBack*8 + i))
 	}
 	contextMetadata = r.R1 + metadataWordsBack*8
-	*(*uintptr)(unsafe.Add(nil, contextMetadata-16)) = purego.NewCallback(destroyContext)
+	*(*uintptr)(rawPointer(contextMetadata - 16)) = purego.NewCallback(destroyContext)
 	return nil
 }
 

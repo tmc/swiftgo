@@ -62,7 +62,7 @@ func writeZeroRegBigIndirect(f *Frame) {
 		return
 	}
 	empty, _ := swiftstring.FromUTF8("")
-	*(*regBigIndirect)(unsafe.Add(nil, f.X[0])) = regBigIndirect{
+	*(*regBigIndirect)(rawPointer(f.X[0])) = regBigIndirect{
 		a:     10,
 		b:     20,
 		c:     30,
