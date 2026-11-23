@@ -35,7 +35,19 @@
 // Most Swift functions borrow escaping closure parameters (@guaranteed), so
 // passing [Escaping.Context] directly is balanced. Swift initializers taking
 // @owned closure parameters (such as Binding.init(get:set:)) consume one
-// reference; pass [Escaping.RetainContext] for those entry points.
+// reference; pass [Escaping.RetainContext] for those entry points, and call
+// [Escaping.Detach] to transfer lifetime ownership to Swift ARC.
+//
+// # SE-0431 @isolated(any) closure contexts
+//
+// Every escaping closure context reserves its first 16-byte payload slot for
+// Swift's SE-0431 Optional<any Actor> isolation existential (actor object
+// pointer and Actor protocol witness table), initialized to (0, 0) so every
+// escaping closure is a valid nonisolated @isolated(any) closure by default.
+// Call [Escaping.SetMainActorIsolation] or [Escaping.SetIsolation] before
+// transferring a closure to Swift when a callee inspects f.isolation or
+// dispatches on the closure's actor executor. The context retains the
+// configured actor and releases it automatically when replaced or destroyed.
 //
 // # Value, indirect, throwing, and async shapes
 //

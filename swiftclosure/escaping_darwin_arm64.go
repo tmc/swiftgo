@@ -3,6 +3,7 @@
 package swiftclosure
 
 import (
+	"errors"
 	"fmt"
 	"sync"
 	"sync/atomic"
@@ -126,6 +127,32 @@ func (e *EscapingString) Destroyed() bool {
 	return e.Escaping.Destroyed()
 }
 
+// SetIsolation configures the @isolated(any) actor isolation pair stored in
+// the closure context.
+func (e *EscapingString) SetIsolation(actor, witnessTable uintptr) error {
+	if e == nil {
+		return errors.New("swiftclosure: nil escaping closure")
+	}
+	return e.Escaping.SetIsolation(actor, witnessTable)
+}
+
+// SetMainActorIsolation configures the closure context for Swift's MainActor.
+func (e *EscapingString) SetMainActorIsolation() error {
+	if e == nil {
+		return errors.New("swiftclosure: nil escaping closure")
+	}
+	return e.Escaping.SetMainActorIsolation()
+}
+
+// Isolation returns the borrowed @isolated(any) actor isolation pair stored in
+// the closure context, or (0, 0) if nonisolated or inactive.
+func (e *EscapingString) Isolation() (actor, witnessTable uintptr) {
+	if e == nil {
+		return 0, 0
+	}
+	return e.Escaping.Isolation()
+}
+
 // LendEscapingStringFunc lends fn to Swift as a direct escaping () -> String
 // (owned result in x0/x1, context in x20).
 func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
@@ -212,6 +239,32 @@ func (e *EscapingStringArg) Destroyed() bool {
 		return false
 	}
 	return e.Escaping.Destroyed()
+}
+
+// SetIsolation configures the @isolated(any) actor isolation pair stored in
+// the closure context.
+func (e *EscapingStringArg) SetIsolation(actor, witnessTable uintptr) error {
+	if e == nil {
+		return errors.New("swiftclosure: nil escaping closure")
+	}
+	return e.Escaping.SetIsolation(actor, witnessTable)
+}
+
+// SetMainActorIsolation configures the closure context for Swift's MainActor.
+func (e *EscapingStringArg) SetMainActorIsolation() error {
+	if e == nil {
+		return errors.New("swiftclosure: nil escaping closure")
+	}
+	return e.Escaping.SetMainActorIsolation()
+}
+
+// Isolation returns the borrowed @isolated(any) actor isolation pair stored in
+// the closure context, or (0, 0) if nonisolated or inactive.
+func (e *EscapingStringArg) Isolation() (actor, witnessTable uintptr) {
+	if e == nil {
+		return 0, 0
+	}
+	return e.Escaping.Isolation()
 }
 
 // LendEscapingStringArgFunc lends fn to Swift as a direct escaping
@@ -349,6 +402,8 @@ func registerEscaping(tramp uintptr, intFn func(int) int, frameFn func(*Frame) e
 	escapings.ctx[e.token] = e
 	escapings.Unlock()
 
+	*(*uintptr)(rawPointer(box + boxIsolationObj)) = 0
+	*(*uintptr)(rawPointer(box + boxIsolationWT)) = 0
 	*(*uintptr)(rawPointer(box + boxPayload)) = e.token
 	return e, nil
 }
@@ -497,6 +552,104 @@ func (e *Escaping) Destroyed() bool {
 	return e.destroyed
 }
 
+// SetIsolation configures the SE-0431 @isolated(any) actor isolation pair
+// (Optional<any Actor>: object pointer and Actor protocol witness table) in
+// the first 16-byte payload slot of e's Swift heap context.
+//
+// Every escaping closure starts nonisolated ((0, 0)). Passing (0, 0) clears
+// any previously configured isolation. Passing a non-zero (actor, witnessTable)
+// pair retains actor (+1) via swift_unknownObjectRetain; the context owns that
+// reference and releases it via swift_unknownObjectRelease when replaced or
+// when Swift destroys the context object. Either both words must be zero or
+// both must be non-zero.
+//
+// Callers must configure isolation before transferring or exposing the closure
+// to Swift. SetIsolation fails if e is nil, closed, detached, or destroyed.
+func (e *Escaping) SetIsolation(actor, witnessTable uintptr) error {
+	if e == nil || e.box == 0 {
+		return errors.New("swiftclosure: nil escaping closure")
+	}
+	if (actor == 0) != (witnessTable == 0) {
+		return errors.New("swiftclosure: isolation actor and witness table must both be zero or both non-zero")
+	}
+	if err := initEscaping(); err != nil {
+		return err
+	}
+
+	e.mu.Lock()
+	if e.closed || e.detached || e.destroyed {
+		e.mu.Unlock()
+		return fmt.Errorf("swiftclosure: set isolation on inactive closure: %w", swiftcall.ErrClosed)
+	}
+	oldActor := *(*uintptr)(rawPointer(e.box + boxIsolationObj))
+	if actor != 0 {
+		if _, err := swiftcall.Invoke(swiftUnknownRetainAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(actor)}); err != nil {
+			e.mu.Unlock()
+			return fmt.Errorf("swiftclosure: retain isolation actor: %w", err)
+		}
+	}
+	*(*uintptr)(rawPointer(e.box + boxIsolationObj)) = actor
+	*(*uintptr)(rawPointer(e.box + boxIsolationWT)) = witnessTable
+	e.mu.Unlock()
+
+	if oldActor != 0 {
+		swiftcall.Invoke(swiftUnknownReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(oldActor)})
+	}
+	return nil
+}
+
+// SetMainActorIsolation configures e's @isolated(any) context slot with
+// Swift's MainActor.shared and its Actor protocol witness table, resolved
+// lazily from libswift_Concurrency.dylib.
+//
+// Callers must configure isolation before transferring or exposing the closure
+// to Swift.
+func (e *Escaping) SetMainActorIsolation() error {
+	if e == nil || e.box == 0 {
+		return errors.New("swiftclosure: nil escaping closure")
+	}
+	if err := initEscaping(); err != nil {
+		return err
+	}
+	if err := initMainActor(); err != nil {
+		return err
+	}
+	metaRes, err := swiftcall.Invoke(mainActorMetaAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(0)})
+	if err != nil {
+		return fmt.Errorf("swiftclosure: MainActor metadata: %w", err)
+	}
+	if metaRes.R1 == 0 {
+		return errors.New("swiftclosure: MainActor metadata returned null")
+	}
+	sharedRes, err := swiftcall.Invoke(mainActorSharedAddr, metaRes.R1, 0, nil)
+	if err != nil {
+		return fmt.Errorf("swiftclosure: MainActor.shared: %w", err)
+	}
+	if sharedRes.R1 == 0 {
+		return errors.New("swiftclosure: MainActor.shared returned null")
+	}
+	// $sScM6sharedScMvgZ returns a +1 owned MainActor instance; SetIsolation
+	// retains it for the context box, so drop our temporary +1 afterwards.
+	setErr := e.SetIsolation(sharedRes.R1, mainActorPWTAddr)
+	swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(sharedRes.R1)})
+	return setErr
+}
+
+// Isolation returns the borrowed @isolated(any) actor object pointer and Actor
+// protocol witness table stored in e's context. It returns (0, 0) when e is
+// nonisolated, nil, closed, detached, or destroyed.
+func (e *Escaping) Isolation() (actor, witnessTable uintptr) {
+	if e == nil || e.box == 0 {
+		return 0, 0
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.closed || e.detached || e.destroyed {
+		return 0, 0
+	}
+	return *(*uintptr)(rawPointer(e.box + boxIsolationObj)), *(*uintptr)(rawPointer(e.box + boxIsolationWT))
+}
+
 // EscapingDestroyed reports how many context objects the Swift runtime has
 // freed, counted by this package's destroy hook as the runtime calls it.
 func EscapingDestroyed() uint64 { return escapingDestroyed.Load() }
@@ -519,6 +672,7 @@ func destroyContext(obj uintptr) uintptr {
 	if obj == 0 {
 		return 0
 	}
+	isoActor := *(*uintptr)(rawPointer(obj + boxIsolationObj))
 	token := *(*uintptr)(rawPointer(obj + boxPayload))
 	escapingDestroyed.Add(1)
 
@@ -546,6 +700,9 @@ func destroyContext(obj uintptr) uintptr {
 		e.mu.Unlock()
 	}
 
+	if isoActor != 0 {
+		swiftcall.Invoke(swiftUnknownReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(isoActor)})
+	}
 	swiftcall.Invoke(swiftDeallocObjectAddr, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(obj), swiftcall.Int(contextSize), swiftcall.Int(contextAlignMask),
 	})
@@ -634,12 +791,20 @@ var (
 	escapingValueCallback       uintptr
 	escapingValueTrampolineAddr uintptr
 
-	swiftAllocBoxAddr      uintptr
-	swiftAllocObjectAddr   uintptr
-	swiftDeallocObjectAddr uintptr
-	swiftRetainAddr        uintptr
-	swiftReleaseAddr       uintptr
-	swiftIntMetadata       uintptr
+	swiftAllocBoxAddr       uintptr
+	swiftAllocObjectAddr    uintptr
+	swiftDeallocObjectAddr  uintptr
+	swiftRetainAddr         uintptr
+	swiftReleaseAddr        uintptr
+	swiftUnknownRetainAddr  uintptr
+	swiftUnknownReleaseAddr uintptr
+	swiftIntMetadata        uintptr
+
+	mainActorOnce       sync.Once
+	mainActorInitErr    error
+	mainActorMetaAddr   uintptr
+	mainActorSharedAddr uintptr
+	mainActorPWTAddr    uintptr
 
 	// contextMetadata is this package's own heap metadata: a copy of the
 	// metadata libswiftCore gives a Box<Int>, with the destroy function in
@@ -649,10 +814,14 @@ var (
 	contextMetadata uintptr
 	contextSize     uintptr
 
-	// boxPayload is the distance from a box's object pointer to the Int it
-	// holds. It is measured from the two words swift_allocBox answers, not
-	// assumed, and every later allocation is checked against it.
-	boxPayload uintptr
+	// Layout of each context object after the HeapObject header:
+	//   +boxIsolationObj (16): SE-0431 @isolated(any) actor object pointer (0 = nonisolated)
+	//   +boxIsolationWT  (24): Actor protocol witness table (0 = nonisolated)
+	//   +boxPayload      (32): generation-stamped registry token
+	// boxIsolationObj is measured from swift_allocBox rather than assumed.
+	boxIsolationObj uintptr
+	boxIsolationWT  uintptr
+	boxPayload      uintptr
 )
 
 const corePath = "/usr/lib/swift/libswiftCore.dylib"
@@ -685,6 +854,8 @@ func initEscaping() error {
 			{"swift_deallocObject", &swiftDeallocObjectAddr},
 			{"swift_retain", &swiftRetainAddr},
 			{"swift_release", &swiftReleaseAddr},
+			{"swift_unknownObjectRetain", &swiftUnknownRetainAddr},
+			{"swift_unknownObjectRelease", &swiftUnknownReleaseAddr},
 			{"$sSiN", &swiftIntMetadata},
 		} {
 			p, err := dl.Dlsym(h, s.name)
@@ -702,18 +873,46 @@ func initEscaping() error {
 		escapingValueTrampolineAddr = escapingValueTrampolinePC()
 
 		// One real Box<Int>, allocated and released, is where both the
-		// payload offset and the metadata come from. Neither is assumed.
+		// first payload offset and the metadata come from. Neither is assumed.
 		r, err := swiftcall.Invoke(swiftAllocBoxAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(swiftIntMetadata)})
 		if err != nil {
 			escapingInitErr = err
 			return
 		}
-		boxPayload = r.R2 - r.R1
+		boxIsolationObj = r.R2 - r.R1
+		boxIsolationWT = boxIsolationObj + 8
+		boxPayload = boxIsolationObj + 16
 		contextSize = boxPayload + 8
 		escapingInitErr = cloneBoxMetadata(*(*uintptr)(rawPointer(r.R1)))
 		swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(r.R1)})
 	})
 	return escapingInitErr
+}
+
+func initMainActor() error {
+	mainActorOnce.Do(func() {
+		h, err := dl.Dlopen(concurrencyPath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
+		if err != nil {
+			mainActorInitErr = fmt.Errorf("swiftclosure: open %s: %w", concurrencyPath, err)
+			return
+		}
+		for _, s := range []struct {
+			name string
+			dst  *uintptr
+		}{
+			{"$sScMMa", &mainActorMetaAddr},
+			{"$sScM6sharedScMvgZ", &mainActorSharedAddr},
+			{"$sScMScAsWP", &mainActorPWTAddr},
+		} {
+			p, err := dl.Dlsym(h, s.name)
+			if err != nil {
+				mainActorInitErr = fmt.Errorf("swiftclosure: %s: %w", s.name, err)
+				return
+			}
+			*s.dst = p
+		}
+	})
+	return mainActorInitErr
 }
 
 // cloneBoxMetadata copies the heap metadata of a Box<Int> into memory this

@@ -50,9 +50,13 @@ func TestContextMetadataDiffersFromABoxOnlyInDestroy(t *testing.T) {
 	if got := *(*uintptr)(rawPointer(contextMetadata - 16)); got == 0 {
 		t.Fatal("the destroy word of the context metadata is null")
 	}
-	// The payload the destroy hook reads the token from is where a box's is.
-	if boxPayload != r.R2-r.R1 {
-		t.Fatalf("the measured payload offset is %d, but this box's is %d", boxPayload, r.R2-r.R1)
+	// The isolation pair sits at the box's first payload offset (SE-0431
+	// @isolated(any)), followed by the 8-byte registry token.
+	if boxIsolationObj != r.R2-r.R1 {
+		t.Fatalf("the measured isolation offset is %d, but this box's payload is at %d", boxIsolationObj, r.R2-r.R1)
+	}
+	if boxPayload != boxIsolationObj+16 {
+		t.Fatalf("boxPayload = %d, want %d", boxPayload, boxIsolationObj+16)
 	}
 }
 

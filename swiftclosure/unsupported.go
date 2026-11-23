@@ -96,7 +96,10 @@ func (e *Escaping) Err() error {
 	}
 	return errUnsupported
 }
-func (e *Escaping) Destroyed() bool { return false }
+func (e *Escaping) Destroyed() bool                               { return false }
+func (e *Escaping) SetIsolation(actor, witnessTable uintptr) error { return errUnsupported }
+func (e *Escaping) SetMainActorIsolation() error                  { return errUnsupported }
+func (e *Escaping) Isolation() (actor, witnessTable uintptr)      { return 0, 0 }
 
 // EscapingString is unavailable on platforms other than darwin/arm64.
 type EscapingString struct{ *Escaping }
@@ -112,7 +115,10 @@ func (e *EscapingString) Err() error {
 	}
 	return e.Escaping.Err()
 }
-func (e *EscapingString) Destroyed() bool { return false }
+func (e *EscapingString) Destroyed() bool                               { return false }
+func (e *EscapingString) SetIsolation(actor, witnessTable uintptr) error { return errUnsupported }
+func (e *EscapingString) SetMainActorIsolation() error                  { return errUnsupported }
+func (e *EscapingString) Isolation() (actor, witnessTable uintptr)      { return 0, 0 }
 
 // EscapingStringArg is unavailable on platforms other than darwin/arm64.
 type EscapingStringArg struct{ *Escaping }
@@ -128,7 +134,10 @@ func (e *EscapingStringArg) Err() error {
 	}
 	return e.Escaping.Err()
 }
-func (e *EscapingStringArg) Destroyed() bool { return false }
+func (e *EscapingStringArg) Destroyed() bool                               { return false }
+func (e *EscapingStringArg) SetIsolation(actor, witnessTable uintptr) error { return errUnsupported }
+func (e *EscapingStringArg) SetMainActorIsolation() error                  { return errUnsupported }
+func (e *EscapingStringArg) Isolation() (actor, witnessTable uintptr)      { return 0, 0 }
 
 func EscapingRevoked() uint64   { return 0 }
 func EscapingDestroyed() uint64 { return 0 }
