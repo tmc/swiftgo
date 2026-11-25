@@ -30,6 +30,11 @@ var (
 
 	// ErrInitFailed reports that a failable Swift initializer (init?) returned nil.
 	ErrInitFailed = errors.New("swiftgo: initializer returned nil")
+
+	// ErrAmbiguousSymbol reports that an unmangled Swift symbol name matched
+	// multiple exported symbols in a [Library]. Pass the full demangled
+	// signature or mangled symbol name to disambiguate.
+	ErrAmbiguousSymbol = errors.New("swiftgo: ambiguous symbol name")
 )
 
 var (
@@ -117,6 +122,9 @@ type Library struct {
 	accessors     map[string]swiftruntime.Type
 	arrayBuilders map[string]*swiftarray.Builder
 	enumCaseTags  map[string]uint32
+
+	exportMu    sync.Mutex
+	exportIndex *symbolIndex
 }
 
 // Open loads the Swift dynamic library at path and returns an independent
@@ -195,6 +203,10 @@ func (l *Library) Close() error {
 	l.arrayBuilders = nil
 	l.enumCaseTags = nil
 	l.mu.Unlock()
+
+	l.exportMu.Lock()
+	l.exportIndex = nil
+	l.exportMu.Unlock()
 	return nil
 }
 
@@ -221,9 +233,16 @@ func (l *Library) Runtime() (*swiftruntime.Runtime, error) {
 	return l.rt, nil
 }
 
-// Resolve looks up the mangled symbol name in l's own image (without the
-// leading underscore) and caches the resolved address per handle. It returns
-// [ErrClosed] if l is closed.
+// Resolve looks up name in l's own image and caches the resolved address per
+// handle. It returns [ErrClosed] if l is closed.
+//
+// Name may be a mangled Swift symbol (without the leading underscore, such as
+// "$s8MyModule3addyS2i_SitF"), an unmangled C/@_cdecl symbol, or an unmangled
+// Swift function name — either its full demangled signature
+// ("MyModule.add(Swift.Int, Swift.Int) -> Swift.Int") or its labeled name
+// ("MyModule.add(_:_:)" or "add(_:_:)"). Mangled and C symbols resolve directly
+// via dlsym with zero export-table overhead; unmangled Swift names lazily index
+// l's Mach-O exports and fail closed with [ErrAmbiguousSymbol] if overloaded.
 func (l *Library) Resolve(name string) (uintptr, error) {
 	gen := l.activeGen()
 	if gen == 0 {
@@ -246,7 +265,17 @@ func (l *Library) Resolve(name string) (uintptr, error) {
 
 	addr, err := l.img.Symbol(name)
 	if err != nil {
-		return 0, fmt.Errorf("swiftgo: %w", err)
+		if !looksUnmangledSwiftName(name) {
+			return 0, fmt.Errorf("swiftgo: %w", err)
+		}
+		var uerr error
+		addr, uerr = l.resolveUnmangled(gen, name)
+		if uerr != nil {
+			if errors.Is(uerr, ErrClosed) || errors.Is(uerr, ErrAmbiguousSymbol) {
+				return 0, uerr
+			}
+			return 0, fmt.Errorf("swiftgo: %w", err)
+		}
 	}
 
 	l.mu.Lock()

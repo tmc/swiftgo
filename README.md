@@ -51,8 +51,9 @@ func main() {
 	defer lib.Close()
 
 	// Bind and invoke an exported Swift function: func add(_ a: Int, _ b: Int) -> Int.
+	// Symbol accepts either an unmangled Swift name or a mangled "$s..." symbol.
 	add, err := lib.Bind(swiftcall.Plan{
-		Symbol: "$s8MyModule3addyS2i_SitF",
+		Symbol: "MyModule.add(_:_:)",
 		Args: []swiftcall.ArgSpec{
 			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
 			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
