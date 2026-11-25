@@ -35,7 +35,17 @@ var (
 	// multiple exported symbols in a [Library]. Pass the full demangled
 	// signature or mangled symbol name to disambiguate.
 	ErrAmbiguousSymbol = errors.New("swiftgo: ambiguous symbol name")
+
+	// ErrUnavailable reports that the running macOS host is older than the
+	// minimum OS version required by an operation or [Library].
+	ErrUnavailable = swiftcall.ErrUnavailable
 )
+
+// MacOSAtLeast reports whether the running macOS host version (cached via
+// sync.Once from kern.osproductversion) is at least major.minor.0.
+func MacOSAtLeast(major, minor int) bool {
+	return swiftcall.MacOSAtLeast(major, minor)
+}
 
 var (
 	nextGeneration atomic.Uint64
@@ -123,6 +133,7 @@ type Library struct {
 	arrayBuilders map[string]*swiftarray.Builder
 	enumCaseTags  map[string]uint32
 	opPlans       map[*Op]*BoundPlan
+	planCache     map[string]*BoundPlan
 
 	exportMu    sync.Mutex
 	exportIndex *symbolIndex
@@ -204,6 +215,7 @@ func (l *Library) Close() error {
 	l.arrayBuilders = nil
 	l.enumCaseTags = nil
 	l.opPlans = nil
+	l.planCache = nil
 	l.mu.Unlock()
 
 	l.exportMu.Lock()
