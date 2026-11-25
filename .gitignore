@@ -1,3 +1,12 @@
 # Built binaries and test executables at the repo root.
 /swiftgo
 /*.test
+
+# Coverage and profiling outputs.
+*.out
+*.prof
+
+# Local tooling and OS metadata.
+.mcp.json
+.claude/
+.DS_Store

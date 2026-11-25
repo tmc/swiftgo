@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  darwin-arm64:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build (darwin/arm64)
+        run: GOWORK=off CGO_ENABLED=0 go build ./...
+      - name: Cross-build (darwin/amd64)
+        run: GOWORK=off GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build ./...
+      - name: Vet
+        run: GOWORK=off go vet ./...
+      - name: Test
+        run: env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -count=1 -timeout 60s ./...
+      - name: Test (race)
+        run: env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
+
+  linux-fail-closed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build non-swiftcall packages on linux/amd64
+        run: |
+          GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build \
+            ./swiftarray \
+            ./swiftasync \
+            ./swifthashed \
+            ./swiftmainloop \
+            ./swiftobjc \
+            ./swiftstring \
+            ./swiftcall/capturestub \
+            ./internal/...
+      - name: Verify swiftcall fails closed on linux/amd64
+        run: |
+          set +e
+          out=$(GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./swiftcall 2>&1)
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            echo "expected linux/amd64 build of ./swiftcall to fail" >&2
+            exit 1
+          fi
+          echo "$out"
+          echo "$out" | grep -F 'swiftcall requires darwin/arm64 or darwin/amd64' >/dev/null
