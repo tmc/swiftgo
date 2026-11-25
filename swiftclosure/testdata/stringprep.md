@@ -58,9 +58,6 @@ TMPDIR="$probe" SWIFTGO_STRING_LIBRARY="$probe/libstringprep.dylib" \
 Repeat with `null`, `alternate`, and `omit-release`. The last two must exit 1
 with the named ordinary mismatch and complete work, rather than crash or skip.
 
-Current compiler output and raw results:
-`~/tmp/swiftgo-string-callback/68F50858-owner/`.
 The earlier default malloc-zone observer was blind (held-result delta zero);
-its historical HOLD remains in `~/tmp/swiftgo-string-callback/68F50858-prep/`.
-This weak-owner experiment supersedes that observer for these pinned inputs.
+this weak-owner experiment supersedes that observer for these pinned inputs.
 Generated S0 and setter/Binding/TextField work remain outstanding.
