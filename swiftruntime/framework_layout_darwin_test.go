@@ -36,21 +36,24 @@ var frameworkLayouts = []struct {
 	name                string
 	mangled             string
 	size, stride, align uintptr
+	// altSize/altStride cover resilient framework structs whose layout changed
+	// across macOS releases (e.g. Foundation.URL: 24 bytes on macOS 15, 16 on macOS 26).
+	altSize, altStride uintptr
 }{
-	{"Foundation.URL", "10Foundation3URLV", 16, 16, 8},
-	{"Foundation.Data", "10Foundation4DataV", 16, 16, 8},
-	{"Foundation.UUID", "10Foundation4UUIDV", 16, 16, 1},
-	{"Foundation.IndexPath", "10Foundation9IndexPathV", 17, 24, 8},
-	{"Foundation.Decimal", "So9NSDecimala", 20, 20, 4},
-	{"Foundation.URLComponents", "10Foundation13URLComponentsV", 154, 160, 8},
-	{"Foundation.Measurement<UnitLength>", "10Foundation11MeasurementVySo12NSUnitLengthCG", 16, 16, 8},
-	{"CryptoKit.SHA256.Digest", "9CryptoKit12SHA256DigestV", 32, 32, 8},
-	{"CryptoKit.SHA512.Digest", "9CryptoKit12SHA512DigestV", 64, 64, 8},
-	{"SwiftUI.EdgeInsets", "7SwiftUI10EdgeInsetsV", 32, 32, 8},
-	{"SwiftUI.Alignment", "7SwiftUI9AlignmentV", 16, 16, 8},
-	{"SwiftUI.UnitPoint", "7SwiftUI9UnitPointV", 16, 16, 8},
-	{"SwiftUI.Color", "7SwiftUI5ColorV", 8, 8, 8},
-	{"CoreGraphics.CGRect", "So6CGRectV", 32, 32, 8},
+	{"Foundation.URL", "10Foundation3URLV", 16, 16, 8, 24, 24},
+	{"Foundation.Data", "10Foundation4DataV", 16, 16, 8, 0, 0},
+	{"Foundation.UUID", "10Foundation4UUIDV", 16, 16, 1, 0, 0},
+	{"Foundation.IndexPath", "10Foundation9IndexPathV", 17, 24, 8, 0, 0},
+	{"Foundation.Decimal", "So9NSDecimala", 20, 20, 4, 0, 0},
+	{"Foundation.URLComponents", "10Foundation13URLComponentsV", 154, 160, 8, 0, 0},
+	{"Foundation.Measurement<UnitLength>", "10Foundation11MeasurementVySo12NSUnitLengthCG", 16, 16, 8, 0, 0},
+	{"CryptoKit.SHA256.Digest", "9CryptoKit12SHA256DigestV", 32, 32, 8, 0, 0},
+	{"CryptoKit.SHA512.Digest", "9CryptoKit12SHA512DigestV", 64, 64, 8, 0, 0},
+	{"SwiftUI.EdgeInsets", "7SwiftUI10EdgeInsetsV", 32, 32, 8, 0, 0},
+	{"SwiftUI.Alignment", "7SwiftUI9AlignmentV", 16, 16, 8, 0, 0},
+	{"SwiftUI.UnitPoint", "7SwiftUI9UnitPointV", 16, 16, 8, 0, 0},
+	{"SwiftUI.Color", "7SwiftUI5ColorV", 8, 8, 8, 0, 0},
+	{"CoreGraphics.CGRect", "So6CGRectV", 32, 32, 8, 0, 0},
 }
 
 // frameworkOffsets are the stored-property offsets of multi-field resilient
@@ -112,7 +115,9 @@ func TestFrameworkResilientStructLayout(t *testing.T) {
 			continue
 		}
 		l := typ.Layout()
-		if l.Size != w.size || l.Stride != w.stride || l.Alignment != w.align {
+		matchPrimary := l.Size == w.size && l.Stride == w.stride && l.Alignment == w.align
+		matchAlt := w.altSize != 0 && l.Size == w.altSize && l.Stride == w.altStride && l.Alignment == w.align
+		if !matchPrimary && !matchAlt {
 			t.Errorf("%s: size=%d stride=%d align=%d, want size=%d stride=%d align=%d",
 				w.name, l.Size, l.Stride, l.Alignment, w.size, w.stride, w.align)
 		}

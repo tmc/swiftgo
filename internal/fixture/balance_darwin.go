@@ -49,6 +49,8 @@ func LiveBlocks() (int, error) {
 		return 0, malloc.err
 	}
 	var stats mallocStatistics
-	malloc.statistics(malloc.zone(), &stats)
+	// Passing 0 (NULL) aggregates statistics across all malloc zones in the
+	// process, including xzone/nanozone allocations on macOS 15+.
+	malloc.statistics(0, &stats)
 	return int(stats.BlocksInUse), nil
 }
