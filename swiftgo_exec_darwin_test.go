@@ -4,9 +4,12 @@ package swiftgo_test
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/tmc/swiftgo"
+	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftstring"
 )
@@ -103,5 +106,50 @@ func TestCallArgExecutorsAndAvailability(t *testing.T) {
 	res, err = lib.CallScalar(boxAddPlan, boxA, false, swiftgo.RawArg(swiftcall.Int(7)))
 	if err != nil || int(res.R1) != 22 {
 		t.Fatalf("CallScalar(boxAdd on boxA) = (%d, %v), want (22, nil)", int(res.R1), err)
+	}
+
+	// directSelf=true passes the receiver's value word directly in x20 (not its pointer).
+	// Use a Swift class whose method takes the 1-word object pointer in x20.
+	dir := t.TempDir()
+	src := filepath.Join(dir, "directself.swift")
+	if err := os.WriteFile(src, []byte(`
+public final class DirectBox {
+	public let value: Int
+	public init(value: Int) { self.value = value }
+	public func read() -> Int { return value }
+}
+public func makeDirectBox(_ v: Int) -> DirectBox { return DirectBox(value: v) }
+`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	built, err := fixture.BuildAs("directself", src)
+	if err != nil {
+		fixture.SkipOrFail(t, "build directself fixture: %v", err)
+	}
+	dLib, err := swiftgo.Open(filepath.Join(built, "libdirectself.dylib"))
+	if err != nil {
+		t.Fatalf("Open directself: %v", err)
+	}
+	defer dLib.Close()
+
+	makeBoxPlan := swiftcall.Plan{
+		Symbol: "directself.makeDirectBox(_:)",
+		Args:   []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	boxObj, err := dLib.CallDirectValue(makeBoxPlan, "$s10directself9DirectBoxCMa", 8, swiftgo.RawArg(swiftcall.Int(77)))
+	if err != nil {
+		t.Fatalf("CallDirectValue(makeDirectBox): %v", err)
+	}
+	defer boxObj.Close()
+
+	readPlan := swiftcall.Plan{
+		Symbol: "directself.DirectBox.read()",
+		Self:   swiftcall.SelfPointer,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	res, err = dLib.CallScalar(readPlan, boxObj, true)
+	if err != nil || int(res.R1) != 77 {
+		t.Fatalf("CallScalar(DirectBox.read, directSelf=true) = (%d, %v), want (77, nil)", int(res.R1), err)
 	}
 }

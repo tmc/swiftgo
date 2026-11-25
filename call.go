@@ -193,7 +193,6 @@ func (l *Library) prepareCallArgs(specs []swiftcall.ArgSpec, in []CallArg) ([]sw
 }
 
 func (l *Library) execCallArgs(bp *BoundPlan, plan swiftcall.Plan, self *Value, directSelf bool, result uintptr, in []CallArg) (swiftcall.Result, error) {
-	_ = directSelf
 	args, keep, taken, err := l.prepareCallArgs(plan.Args, in)
 	if err != nil {
 		return swiftcall.Result{}, err
@@ -209,10 +208,28 @@ func (l *Library) execCallArgs(bp *BoundPlan, plan swiftcall.Plan, self *Value, 
 		}
 	}()
 	var res swiftcall.Result
-	called = true
 	if self != nil {
-		res, err = bp.ExecuteOn(self, result, args)
+		if directSelf {
+			err = self.BorrowFor(l, func(ptr unsafe.Pointer) error {
+				sz := self.Type().Layout().Size
+				if sz > 8 {
+					return fmt.Errorf("swiftgo: direct self type %s size %d exceeds 8 bytes", self.Type().Name(), sz)
+				}
+				var selfWord uintptr
+				if sz > 0 {
+					copy(unsafe.Slice((*byte)(unsafe.Pointer(&selfWord)), sz), unsafe.Slice((*byte)(ptr), sz))
+				}
+				called = true
+				var cerr error
+				res, cerr = bp.Execute(selfWord, result, args)
+				return cerr
+			})
+		} else {
+			called = true
+			res, err = bp.ExecuteOn(self, result, args)
+		}
 	} else {
+		called = true
 		res, err = bp.Execute(0, result, args)
 	}
 	for _, v := range keep {
