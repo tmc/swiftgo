@@ -71,6 +71,7 @@
 // runs the value's destroy witness and unpins its storage.
 //
 // Root sentinel errors:
+//
 //   - [ErrClosed]: receiver, handle, or owning [Library] is nil, zero, or closed.
 //   - [ErrForeignLibrary]: a [Value] created by one [Library] was passed to another.
 //   - [ErrInitFailed]: a failable Swift initializer (init?) returned nil.
@@ -87,7 +88,7 @@
 //	swiftasync             async, async throws, typed throws, cancellation, AsyncSequence Stream[T], actor, and @MainActor calls
 //	swiftruntime           type metadata, tuple/generic instantiation, value witnesses, conformances, ManagedValue, and SwiftError
 //	swiftruntime/demangle  optional toolchain libswiftDemangle wrapper (isolates os/exec discovery)
-//	swiftclosure           Go callbacks across the Swift thick-closure ABI (nonescaping, escaping with Close/Escaping.Detach, throwing, @Sendable async)
+//	swiftclosure           Go callbacks across the Swift thick-closure ABI (nonescaping, escaping with Close/Escaping.Detach and SE-0431 @isolated(any) isolation, throwing, @Sendable async)
 //	swiftdispatch          direct, dispatch-thunk (Tj), and protocol-witness dispatch
 //	swiftproto             runtime synthesis of Swift nominal struct descriptors and resilient protocol conformances
 //	swiftobjc              Objective-C message sends, @objc bridging, and Go-backed blocks

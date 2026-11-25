@@ -1,6 +1,8 @@
 # swiftgo
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/tmc/swiftgo.svg)](https://pkg.go.dev/github.com/tmc/swiftgo)
+[![CI](https://github.com/tmc/swiftgo/actions/workflows/ci.yml/badge.svg)](https://github.com/tmc/swiftgo/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 `swiftgo` is a pure-Go (`CGO_ENABLED=0`) Swift ABI interop runtime for macOS
 arm64, with a narrow synchronous calling path on macOS amd64. It invokes
@@ -14,6 +16,14 @@ Bindings generation, `.swiftinterface` parsing, and symbol mangling live in
 
 - API documentation: [pkg.go.dev/github.com/tmc/swiftgo](https://pkg.go.dev/github.com/tmc/swiftgo)
 - Interactive darwin/arm64 ABI explorer: [docs/interop.html](docs/interop.html)
+
+## Install
+
+Requires Go 1.27.0 or later with `CGO_ENABLED=0` on macOS:
+
+```sh
+go get github.com/tmc/swiftgo
+```
 
 ## Usage
 
@@ -125,10 +135,11 @@ explicit `swiftcall.Plan` or `swiftasync.Plan` calls, or
 2. **ABI carriers** — `swiftcall` provides the arm64 assembly trampoline and
    calling-convention engine; `swiftasync` drives `swifttailcc` async, throwing,
    actor, and `AsyncSequence` calls; `swiftclosure` lends Go functions as Swift
-   thick closures (with `Close` revocation or Swift ARC-owned `Escaping.Detach`
-   teardown); `swiftdispatch` resolves direct, dispatch-thunk, and
-   protocol-witness entries; and `swiftobjc` bridges Objective-C messaging and
-   `@objc` protocols.
+   thick closures (with `Close` revocation, Swift ARC-owned `Escaping.Detach`
+   teardown, and SE-0431 `@isolated(any)` context isolation via `SetIsolation`,
+   `SetMainActorIsolation`, and `Isolation`); `swiftdispatch` resolves direct,
+   dispatch-thunk, and protocol-witness entries; and `swiftobjc` bridges
+   Objective-C messaging and `@objc` protocols.
 3. **Runtime metadata, synthesis, and value containers** — `swiftruntime`
    queries type metadata, value witness tables, conformances, and structured
    errors; `swiftproto` synthesizes nominal struct descriptors and registers
@@ -146,7 +157,7 @@ explicit `swiftcall.Plan` or `swiftasync.Plan` calls, or
 | `swiftasync` | Context-aware `async`, `async throws`, typed throws, actor/`@MainActor` calls, cooperative cancellation, and `Stream[T]` iteration over `AsyncSequence`/`AsyncStream`. |
 | `swiftruntime` | Type metadata lookup, tuple (`Runtime.TupleType`) and generic instantiation, value witness operations, enum/`Optional` helpers, protocol conformances, `ManagedValue`, and `SwiftError`. |
 | `swiftruntime/demangle` | Optional wrapper around toolchain `libswiftDemangle` for simplified names, module names, and calling-convention checks, kept separate so core `swiftruntime` does not import `os/exec`. |
-| `swiftclosure` | Go callbacks passed across the Swift thick-closure ABI: nonescaping, escaping (with `Close` revocation or Swift ARC-owned `Escaping.Detach` teardown), indirect-result, throwing, and `@Sendable async` closures. |
+| `swiftclosure` | Go callbacks passed across the Swift thick-closure ABI: nonescaping, escaping (with `Close` revocation, Swift ARC-owned `Escaping.Detach` teardown, and SE-0431 `@isolated(any)` closure context isolation via `SetIsolation`, `SetMainActorIsolation`, and `Isolation`), indirect-result, throwing, and `@Sendable async` closures. |
 | `swiftdispatch` | Direct symbol, library-evolution dispatch-thunk (`Tj`), and protocol witness-table dispatch. |
 | `swiftproto` | Framework-agnostic runtime synthesis of Swift nominal struct descriptors/metadata (`DefineStruct`) and resilient protocol conformance registration (`RegisterConformance`) without cgo or Swift shims. |
 | `swiftobjc` | Objective-C message sends (`objc_msgSend`), `@objc` class and protocol bridging, and Go-backed Objective-C blocks. |
@@ -204,3 +215,7 @@ The test suite builds a content-cached Swift fixture (`internal/fixture`) and
 must pass with zero skipped tests on macOS arm64. Skips fail by default so a
 missing Swift toolchain cannot produce a vacuous pass; set
 `SWIFTGO_ALLOW_SKIP=1` only when intentionally testing without Xcode or Swift.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

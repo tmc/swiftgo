@@ -1570,8 +1570,8 @@
             </tr>
             <tr>
               <td><code>swiftclosure</code></td>
-              <td><code>LendIntFunc</code>, <code>LendEscapingIndirectStringFunc</code>, <code>LendEscapingFrameFunc</code>, <code>LendEscapingThrowing*</code>, <code>LendEscapingAsync*</code>, <code>Escaping.Function</code> / <code>RetainContext</code> / <code>Detach</code> / <code>Close</code></td>
-              <td>Two-word thick closures, ABI0 PC getters, <code>Box&lt;Int&gt;</code> destroy hook (<code>Close</code> revocation or ARC-owned <code>Detach</code> teardown), foreign-pthread safe register capture</td>
+              <td><code>LendIntFunc</code>, <code>LendEscapingIndirectStringFunc</code>, <code>LendEscapingFrameFunc</code>, <code>LendEscapingThrowing*</code>, <code>LendEscapingAsync*</code>, <code>Escaping.Function</code> / <code>RetainContext</code> / <code>Detach</code> / <code>SetIsolation</code> / <code>SetMainActorIsolation</code> / <code>Isolation</code> / <code>Close</code></td>
+              <td>Two-word thick closures, ABI0 PC getters, Swift heap context with SE-0431 <code>@isolated(any)</code> actor slot and destroy hook (<code>Close</code> revocation or ARC-owned <code>Detach</code> teardown), foreign-pthread safe register capture</td>
               <td><code>darwin/arm64</code>; <code>swiftcall</code> refusal off Darwin</td>
             </tr>
             <tr>

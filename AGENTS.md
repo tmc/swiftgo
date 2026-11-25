@@ -1,12 +1,11 @@
 # swiftgo
 
 `swiftgo` is a pure `CGO_ENABLED=0` Go<->Swift ABI interop runtime library for
-macOS arm64 (the Swift counterpart to `../apple/objc`). macOS amd64 supports
-synchronous register-only word calls and UTF-8 String construction and release.
-Bindings generation, `.swiftinterface` parsing, and symbol mangling live in
-`../swiftgen`
-(`github.com/tmc/swiftgen`). The pre-split repository history is preserved on
-the `archive/pre-split` branch.
+macOS arm64 (the Swift counterpart to `github.com/tmc/apple/objc`). macOS amd64
+supports synchronous register-only word calls and UTF-8 String construction and
+release. Bindings generation, `.swiftinterface` parsing, and symbol mangling
+live in `github.com/tmc/swiftgen`. The pre-split repository history is preserved
+on the `archive/pre-split` branch.
 
 ## Layout
 
@@ -49,9 +48,10 @@ env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
     identifiers or missing-symbol errors in its own files.
   - Packages that do not import `swiftcall` in non-darwin files (such as
     `swiftasync`, `swiftmainloop`, `swiftarray`, `swiftstring`, `swifthashed`,
-    `swiftobjc`, `internal/dl`, `internal/machoexport`, `internal/corecoverage`,
-    `internal/fixture`, `internal/treecopy`) must compile cleanly with fail-closed
-    `*_unsupported.go` stubs.
+    `swiftobjc`, `swiftcall/capturestub`, `internal/dl`, `internal/machoexport`,
+    `internal/corecoverage`, `internal/fixture`, `internal/treecopy`) must
+    compile cleanly with fail-closed `*_unsupported.go` stubs (or an empty
+    package for `swiftcall/capturestub`).
   - `swiftcall` (and packages that import it unconditionally, such as
     `swiftgo`, `swiftbind`, `swiftruntime`, `swiftruntime/demangle`,
     `swiftclosure`, `swiftproto`, `swiftkeypath`, `swiftdispatch`,
@@ -72,6 +72,6 @@ env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
   `doc.go` comments, table-driven tests, and zero dead code.
 - `CLAUDE.md` is a relative symlink to `AGENTS.md`; edit `AGENTS.md` only.
 - Never commit compiled binaries or edit `go.sum` directly (use `go mod tidy`).
-- Put scratch/temp files under `~/tmp/swiftgo/<YYYYMMDD>-<topic>/`, never
-  directly in `~/tmp` or `/tmp`.
+- Keep scratch/temp files out of the repository (use `testing.T.TempDir` or
+  the system temporary directory).
 - Commit with atomic golang-style messages (`pkg: summary`, <=72 chars).
