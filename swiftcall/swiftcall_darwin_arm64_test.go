@@ -227,8 +227,8 @@ func TestPriority1_IndirectResults(t *testing.T) {
 	typeMeta := r1
 	// The value witness table pointer sits one word before the type
 	// metadata address, and destroy is the second witness in it.
-	vwtPtr := *(*uintptr)(unsafe.Add(nil, typeMeta-8))
-	destroyFn := *(*uintptr)(unsafe.Add(nil, vwtPtr+8))
+	vwtPtr := *(*uintptr)(rawPointer(typeMeta - 8))
+	destroyFn := *(*uintptr)(rawPointer(vwtPtr + 8))
 
 	// Destroy the non-trivial value buffer
 	argsDestroy := [7]uintptr{outPtr2}

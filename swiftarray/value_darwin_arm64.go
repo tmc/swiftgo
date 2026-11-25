@@ -201,7 +201,7 @@ func isWordObjectExistential(typ swiftruntime.Type) bool {
 		layout.Size != wordSize || layout.Stride != wordSize || layout.Trivial {
 		return false
 	}
-	words := (*[2]uintptr)(unsafe.Add(nil, typ.Pointer()))
+	words := (*[2]uintptr)(rawPointer(typ.Pointer()))
 	flags := uint32(words[1])
 	numWitnessTables := flags & existentialNumWitnessTablesMask
 	specialProtocol := (flags >> existentialSpecialProtocolShift) & existentialSpecialProtocolMask
@@ -236,7 +236,7 @@ func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, erro
 		dst := ElementPointer(elements, i, wordSize)
 		args := [7]uintptr{uintptr(dst), uintptr(unsafe.Pointer(&source)), b.elem.Pointer()}
 		if _, _, _, _, callErr := swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3); callErr != nil {
-			hdr := (*Header)(unsafe.Add(nil, word))
+			hdr := (*Header)(rawPointer(word))
 			hdr.Count = i
 			destroyWord := word
 			var dpin runtime.Pinner
@@ -286,7 +286,7 @@ func (v Value) Header() (Header, error) {
 	if v.word == 0 {
 		return Header{}, errors.New("swiftarray: released or zero Array")
 	}
-	return ReadHeader(unsafe.Add(nil, v.word))
+	return ReadHeader(rawPointer(v.word))
 }
 
 // Count is the element count Swift itself would report, read out of the buffer
@@ -309,7 +309,7 @@ func (v Value) Element(i int) (unsafe.Pointer, error) {
 	if i < 0 || i >= h.Count {
 		return nil, fmt.Errorf("swiftarray: element %d out of range [0, %d)", i, h.Count)
 	}
-	data := unsafe.Add(unsafe.Add(nil, v.word), unsafe.Sizeof(Header{}))
+	data := unsafe.Add(rawPointer(v.word), unsafe.Sizeof(Header{}))
 	p := ElementPointer(data, i, v.stride)
 	if p == nil {
 		return nil, fmt.Errorf("swiftarray: element %d offset overflow", i)
@@ -357,7 +357,7 @@ func (v *Value) All() iter.Seq2[int, unsafe.Pointer] {
 		if err != nil || h.Count <= 0 {
 			return
 		}
-		buf := unsafe.Add(nil, v.word)
+		buf := rawPointer(v.word)
 		data := unsafe.Add(buf, unsafe.Sizeof(Header{}))
 		stride := v.stride
 		for i := range h.Count {

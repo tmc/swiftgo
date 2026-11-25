@@ -93,8 +93,8 @@ func TestB4NonTrivialInOutDestroysTheOldValueExactlyOnce(t *testing.T) {
 	// destroying it is what keeps the count above about the writebacks
 	// rather than about the leak.
 	meta := b4Meta(t, "$s12swiftfixture15NonTrivialValueVMa")
-	vwt := *(*uintptr)(unsafe.Add(nil, meta-8))
-	destroyFn := *(*uintptr)(unsafe.Add(nil, vwt+8))
+	vwt := *(*uintptr)(rawPointer(meta - 8))
+	destroyFn := *(*uintptr)(rawPointer(vwt + 8))
 	last := destroys()
 	destroyArgs := [7]uintptr{ptr}
 	if _, _, _, _, err := Call(destroyFn, 0, &destroyArgs, 1); err != nil {

@@ -42,13 +42,17 @@ func defaultSymbol(t *testing.T, name string) uintptr {
 	return sym
 }
 
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
+}
+
 // cstring reads a NUL-terminated C string out of the process at p. It is only
 // used on pointers the Swift runtime returned, which are process-lifetime.
 func cstring(p uintptr) string {
 	if p == 0 {
 		return ""
 	}
-	base := unsafe.Add(nil, p)
+	base := rawPointer(p)
 	var n int
 	for ; n < 1<<16; n++ {
 		if *(*byte)(unsafe.Add(base, n)) == 0 {
@@ -116,7 +120,7 @@ func swiftTypeName(t *testing.T, metadata uintptr, qualified bool) string {
 	if ptr == 0 || length == 0 {
 		t.Fatalf("swift_getTypeName returned (%#x, %d)", ptr, length)
 	}
-	return string(unsafe.Slice((*byte)(unsafe.Add(nil, ptr)), int(length)))
+	return string(unsafe.Slice((*byte)(rawPointer(ptr)), int(length)))
 }
 
 func errorRelease(t *testing.T, errBox uintptr) {
@@ -159,7 +163,7 @@ func TestErrorValueNativeStruct(t *testing.T) {
 
 	// SwifterrorxNativeError has a single stored Int, so the value pointer
 	// addresses the code that was thrown.
-	if got := *(*int)(unsafe.Add(nil, out.value)); got != 7 {
+	if got := *(*int)(rawPointer(out.value)); got != 7 {
 		t.Errorf("value payload = %d, want 7", got)
 	}
 
@@ -330,7 +334,7 @@ func TestErrorBoxSurvivesBalancedBridge(t *testing.T) {
 		t.Fatal("empty description")
 	}
 	out := getErrorValue(t, errBox)
-	if got := *(*int)(unsafe.Add(nil, out.value)); got != 11 {
+	if got := *(*int)(rawPointer(out.value)); got != 11 {
 		t.Errorf("payload after bridge = %d, want 11", got)
 	}
 }

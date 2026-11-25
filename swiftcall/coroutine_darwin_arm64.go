@@ -67,13 +67,11 @@ func (c *Coroutine) Yielded() uintptr {
 // yielded pointer may address either Swift-owned storage or caller-pinned Go
 // storage and remains valid only until [Coroutine.Resume] or [Coroutine.Abort]
 // returns.
-//
-//go:nocheckptr
 func (c *Coroutine) YieldedPointer() unsafe.Pointer {
 	if c == nil || c.yielded == 0 {
 		return nil
 	}
-	return unsafe.Add(nil, c.yielded)
+	return rawPointer(c.yielded)
 }
 
 // Result returns the full register snapshot captured when the coroutine

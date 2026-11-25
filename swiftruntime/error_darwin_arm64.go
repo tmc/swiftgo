@@ -115,14 +115,14 @@ func registerObjCSelector(selReg uintptr, name string) uintptr {
 
 func underlyingErrorKey() uintptr {
 	if sym := underlyingErrorKeySym.Load(); sym != 0 {
-		return *(*uintptr)(unsafe.Add(nil, sym))
+		return *(*uintptr)(rawPointer(sym))
 	}
 	sym, err := dl.Dlsym(dl.RTLD_DEFAULT, "NSUnderlyingErrorKey")
 	if err != nil || sym == 0 {
 		return 0
 	}
 	underlyingErrorKeySym.Store(sym)
-	return *(*uintptr)(unsafe.Add(nil, sym))
+	return *(*uintptr)(rawPointer(sym))
 }
 
 func plausibleErrorPtr(p uintptr) bool {
@@ -140,7 +140,7 @@ func readErrorCString(p uintptr) string {
 	if p == 0 {
 		return ""
 	}
-	base := unsafe.Add(nil, p)
+	base := rawPointer(p)
 	var n int
 	for ; n < 1<<16; n++ {
 		if *(*byte)(unsafe.Add(base, n)) == 0 {
@@ -175,7 +175,7 @@ func extractErrorTypeName(errBox uintptr) string {
 	if err != nil || ptr == 0 || length == 0 || length > 1<<16 {
 		return ""
 	}
-	return string(unsafe.Slice((*byte)(unsafe.Add(nil, ptr)), int(length)))
+	return string(unsafe.Slice((*byte)(rawPointer(ptr)), int(length)))
 }
 
 func objcRespondsTo(obj, sel uintptr) bool {

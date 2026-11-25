@@ -47,7 +47,7 @@ func witnessIndex(t *testing.T, protocol, requirement string) int {
 
 // witnessWord reads the word at index i of a witness table.
 func witnessWord(table uintptr, i int) uintptr {
-	return *(*uintptr)(unsafe.Add(nil, table+uintptr(i)*unsafe.Sizeof(uintptr(0))))
+	return *(*uintptr)(rawPointer(table + uintptr(i)*unsafe.Sizeof(uintptr(0))))
 }
 
 // implMetadata returns type metadata for SwiftwitnessxImpl.

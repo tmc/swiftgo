@@ -204,7 +204,7 @@ func copyForeignBytes(addr uintptr, n int) []byte {
 		return nil
 	}
 	dst := make([]byte, n)
-	src := unsafe.Slice((*byte)(unsafe.Add(nil, addr)), n)
+	src := unsafe.Slice((*byte)(rawPointer(addr)), n)
 	copy(dst, src)
 	return dst
 }
@@ -215,10 +215,16 @@ func readCString(addr uintptr) string {
 	if addr == 0 {
 		return ""
 	}
-	p := unsafe.Add(nil, addr)
+	p := rawPointer(addr)
 	var n int
 	for *(*byte)(unsafe.Add(p, n)) != 0 {
 		n++
 	}
 	return string(unsafe.Slice((*byte)(p), n))
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }

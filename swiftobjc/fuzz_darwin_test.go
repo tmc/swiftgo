@@ -9,7 +9,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	"unsafe"
 
 	"github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftcall"
@@ -330,7 +329,7 @@ func runBlockAndDelegateLifecycleOps(tb testing.TB, ops []byte) {
 		}
 	}
 	blockInvokePtr := func(p uintptr, arg int64) int64 {
-		l := (*blockLayout)(unsafe.Add(nil, p))
+		l := (*blockLayout)(rawPointer(p))
 		r, err := swiftcall.Invoke(l.invoke, 0, 0, []swiftcall.Arg{swiftcall.Int(p), swiftcall.Int(uintptr(arg))})
 		if err != nil {
 			tb.Fatalf("block invoke(%#x): %v", p, err)

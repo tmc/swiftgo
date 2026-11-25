@@ -429,10 +429,10 @@ func vwtLayout(t *testing.T, img *Image, metaSym string) (meta, size, destroyFn 
 	if err != nil {
 		t.Fatalf("metadata accessor %s: %v", metaSym, err)
 	}
-	vwt := *(*uintptr)(unsafe.Add(nil, m-8))
+	vwt := *(*uintptr)(rawPointer(m - 8))
 	// On arm64 Swift VWT: slot 1 (+8) is destroy, slot 8 (+64) is size.
-	destroyFn = *(*uintptr)(unsafe.Add(nil, vwt+8))
-	size = *(*uintptr)(unsafe.Add(nil, vwt+64))
+	destroyFn = *(*uintptr)(rawPointer(vwt + 8))
+	size = *(*uintptr)(rawPointer(vwt + 64))
 	return m, size, destroyFn
 }
 

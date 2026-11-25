@@ -1023,9 +1023,15 @@ func (t Type) Take(dst, src unsafe.Pointer) error {
 	return err
 }
 
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
+}
+
 func toBytePtr(p uintptr) *byte {
 	if p == 0 {
 		return nil
 	}
-	return (*byte)(unsafe.Add(nil, p))
+	return (*byte)(rawPointer(p))
 }

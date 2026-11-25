@@ -141,7 +141,7 @@ func largeGoString(s String) (string, error) {
 		stdlib.rt.Release(r1)
 	}()
 
-	buffer := unsafe.Add(nil, r1)
+	buffer := rawPointer(r1)
 	hdr, err := swiftarray.ReadHeader(buffer)
 	if err != nil {
 		return "", fmt.Errorf("read utf8CString buffer: %w", err)
@@ -152,6 +152,12 @@ func largeGoString(s String) (string, error) {
 	}
 	data := unsafe.Add(buffer, unsafe.Sizeof(swiftarray.Header{}))
 	return string(unsafe.Slice((*byte)(data), hdr.Count)[:hdr.Count-1]), nil
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 // largeRelease releases the storage behind a heap-backed or bridged String

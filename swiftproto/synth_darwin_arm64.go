@@ -498,8 +498,14 @@ var (
 // their [Conformance] was closed.
 func Revoked() uint64 { return revokedCount.Load() }
 
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
+}
+
 func invokeWitness(framePtr uintptr) uintptr {
-	f := (*Frame)(unsafe.Add(nil, framePtr))
+	f := (*Frame)(rawPointer(framePtr))
 	slot := int(f.slot)
 	if slot < 0 || slot >= maxWitnessSlots {
 		revokedCount.Add(1)

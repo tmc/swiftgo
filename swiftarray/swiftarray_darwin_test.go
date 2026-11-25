@@ -71,9 +71,8 @@ func TestReadHeaderNative(t *testing.T) {
 	// this test holds the only reference and must release it. That happens
 	// through Array<Int>'s own destroy witness below, once the header and
 	// elements have been read; until then the reference keeps the buffer
-	// alive and the word is safe to treat as a pointer. unsafe.Add avoids
-	// the uintptr-to-pointer conversion that vet rightly flags elsewhere.
-	buffer := unsafe.Add(nil, r1)
+	// alive and the word is safe to treat as a pointer.
+	buffer := rawPointer(r1)
 
 	rt, err := swiftruntime.Open()
 	if err != nil {
@@ -124,4 +123,8 @@ func TestReadHeaderNative(t *testing.T) {
 			t.Errorf("element %d = %d, want %d", i, got, want)
 		}
 	}
+}
+
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }

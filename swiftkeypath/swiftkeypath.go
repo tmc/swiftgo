@@ -490,7 +490,7 @@ func (p *Path) Words(n int) ([]uintptr, error) {
 	// component byte length. Bound n to the object's allocated words (at least
 	// 5, covering header + first component word) so oversized requests cannot
 	// read past the Swift heap allocation.
-	header := *(*uintptr)(unsafe.Add(nil, p.obj+3*8))
+	header := *(*uintptr)(rawPointer(p.obj + 3*8))
 	bufBytes := header & 0x00ffffff
 	maxWords := 4 + int((bufBytes+7)/8)
 	if maxWords < 5 {
@@ -501,9 +501,15 @@ func (p *Path) Words(n int) ([]uintptr, error) {
 	}
 	out := make([]uintptr, n)
 	for i := range out {
-		out[i] = *(*uintptr)(unsafe.Add(nil, p.obj+uintptr(i)*8))
+		out[i] = *(*uintptr)(rawPointer(p.obj + uintptr(i)*8))
 	}
 	return out, nil
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 func (p *Path) check() error {

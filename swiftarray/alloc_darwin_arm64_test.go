@@ -90,7 +90,7 @@ func TestAllocateIntArray(t *testing.T) {
 			*(*int)(swiftarray.ElementPointer(elements, i, unsafe.Sizeof(int(0)))) = v
 		}
 
-		hdr, err := swiftarray.ReadHeader(unsafe.Add(nil, array))
+		hdr, err := swiftarray.ReadHeader(rawPointer(array))
 		if err != nil {
 			t.Fatalf("ReadHeader: %v", err)
 		}
@@ -104,7 +104,7 @@ func TestAllocateIntArray(t *testing.T) {
 		// buffer. A returned pointer that did not would let a caller
 		// write outside the elements.
 		if count > 0 {
-			if got := unsafe.Add(unsafe.Add(nil, array), unsafe.Sizeof(swiftarray.Header{})); got != elements {
+			if got := unsafe.Add(rawPointer(array), unsafe.Sizeof(swiftarray.Header{})); got != elements {
 				t.Errorf("count %d: elements = %p, want %p", count, elements, got)
 			}
 		}
@@ -187,7 +187,7 @@ func TestAllocateClassArray(t *testing.T) {
 		t.Errorf("Swift sum of ids = %d, want %d", int(got), want)
 	}
 
-	hdr, err := swiftarray.ReadHeader(unsafe.Add(nil, array))
+	hdr, err := swiftarray.ReadHeader(rawPointer(array))
 	if err != nil {
 		t.Fatalf("ReadHeader: %v", err)
 	}

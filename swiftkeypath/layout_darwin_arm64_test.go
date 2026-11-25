@@ -194,10 +194,14 @@ func (r *rig) oracleWords(symbol string, n int) []uintptr {
 	}
 	out := make([]uintptr, n)
 	for i := range out {
-		out[i] = *(*uintptr)(unsafe.Add(nil, res.R1+uintptr(i)*8))
+		out[i] = *(*uintptr)(rawPointer(res.R1 + uintptr(i)*8))
 	}
 	r.rt.Release(res.R1)
 	return out
+}
+
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 // The words of a key path object this package compares. Word two is left out

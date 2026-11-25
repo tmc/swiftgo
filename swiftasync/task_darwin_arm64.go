@@ -174,7 +174,7 @@ func startTask(rt *swiftcall.AsyncRuntime, p Plan, fn Function, self, resultBuf,
 	}
 	c.task, c.ctx = task, ctx
 
-	put := func(off, v uintptr) { *(*uintptr)(unsafe.Add(nil, ctx+off)) = v }
+	put := func(off, v uintptr) { *(*uintptr)(rawPointer(ctx + off)) = v }
 	put(asyncCtxCalleeEntry, fn.Entry)
 	put(asyncCtxCalleeSize, uintptr(fn.ContextSize))
 	put(asyncCtxCalleeCtx, 0)
@@ -204,7 +204,7 @@ func startTask(rt *swiftcall.AsyncRuntime, p Plan, fn Function, self, resultBuf,
 		if i < len(floatArgs) {
 			bits = math.Float64bits(floatArgs[i])
 		}
-		*(*uint64)(unsafe.Add(nil, ctx+asyncCtxFloatArgs+uintptr(i)*8)) = bits
+		*(*uint64)(rawPointer(ctx + asyncCtxFloatArgs + uintptr(i)*8)) = bits
 	}
 	return c, nil
 }
@@ -272,7 +272,7 @@ func asyncDeliver(token, framePtr uintptr) uintptr {
 		return 0
 	}
 
-	frame := *(*[9]uint64)(unsafe.Add(nil, framePtr))
+	frame := *(*[9]uint64)(rawPointer(framePtr))
 	if c.plan.Throws || c.plan.TypedError != TypedErrorNone {
 		c.outcome.Err = uintptr(frame[8])
 	}

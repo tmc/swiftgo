@@ -72,7 +72,7 @@ func initRuntime() error {
 			initErr = fmt.Errorf("swiftmainloop: kCFRunLoopDefaultMode: %v", err)
 			return
 		}
-		defaultMode = *(*uintptr)(unsafe.Add(nil, p))
+		defaultMode = *(*uintptr)(rawPointer(p))
 		if defaultMode == 0 {
 			initErr = errors.New("swiftmainloop: kCFRunLoopDefaultMode is nil")
 			return
@@ -91,6 +91,12 @@ func initRuntime() error {
 		dispatchCB = purego.NewCallback(dispatchTrampoline)
 	})
 	return initErr
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 // dispatchTrampoline is what libdispatch calls on the main thread. It looks

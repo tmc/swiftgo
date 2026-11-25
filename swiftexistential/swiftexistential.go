@@ -115,7 +115,7 @@ func NewBuilderForProtocol(rt *swiftruntime.Runtime, proto swiftruntime.Protocol
 	// Swift protocol descriptor and extract its ProtocolClassConstraint
 	// (0 = Class/AnyObject, 1 = Any). swift_getExistentialTypeMetadata trusts
 	// the caller's classConstraint argument rather than re-reading the flag.
-	descFlags := *(*uint32)(unsafe.Add(nil, protoPtr))
+	descFlags := *(*uint32)(rawPointer(protoPtr))
 	if kind := descFlags & contextDescriptorKindMask; kind != contextDescriptorKindProtocol {
 		return nil, fmt.Errorf("swiftexistential: %s is not a Swift protocol descriptor (kind %d)", proto, kind)
 	}
@@ -154,7 +154,7 @@ func newBuilder(rt *swiftruntime.Runtime, typ swiftruntime.Type, label string, p
 	//   +0   Kind (KindExistential == 0x303)
 	//   +8   Flags (uint32) | NumProtocols (uint32)
 	//   +16  Protocols[0] (ProtocolDescriptorRef, when no superclass constraint)
-	words := (*[3]uintptr)(unsafe.Add(nil, typ.Pointer()))
+	words := (*[3]uintptr)(rawPointer(typ.Pointer()))
 	flags := uint32(words[1])
 	numProtos := uint32(words[1] >> 32)
 	numWitnessTables := flags & existentialNumWitnessTablesMask
@@ -285,7 +285,7 @@ func (b *Builder) Pack(val *swiftruntime.ManagedValue, proto swiftruntime.Protoc
 			v.mv.Discard()
 			return nil, fmt.Errorf("swiftexistential: swift_allocBox(%s) returned nil", typ.Name())
 		}
-		if err := typ.Copy(unsafe.Add(nil, buf), val.Pointer()); err != nil {
+		if err := typ.Copy(rawPointer(buf), val.Pointer()); err != nil {
 			if b.deallocBox != 0 {
 				deallocArgs := [7]uintptr{box}
 				_, _, _, _, _ = swiftcall.Call(b.deallocBox, 0, &deallocArgs, 1)
@@ -453,10 +453,13 @@ func (v *Value) Payload() (unsafe.Pointer, error) {
 	if r1 == 0 {
 		return nil, errors.New("swiftexistential: swift_projectBox returned nil")
 	}
-	// unsafe.Add from nil converts without the uintptr-to-pointer round trip
-	// vet flags: the box is Swift's heap, which the Go collector neither
-	// moves nor traces.
-	return unsafe.Add(nil, r1), nil
+	return rawPointer(r1), nil
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 // Copy returns a second owned container holding the same value, by running the

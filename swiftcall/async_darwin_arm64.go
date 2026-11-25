@@ -37,6 +37,12 @@ const asyncContextHeaderSize = 16
 // asyncMaxContextSize bounds what is accepted from an async function pointer.
 const asyncMaxContextSize = 1 << 16
 
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
+}
+
 // ReadAsyncFunction decodes the Swift async function pointer at afp: a signed
 // 32-bit self-relative entry offset followed by the uint32 expected context
 // size. It returns an error if afp is zero, the offset is zero, or the context
@@ -45,8 +51,8 @@ func ReadAsyncFunction(afp uintptr) (AsyncFunction, error) {
 	if afp == 0 {
 		return AsyncFunction{}, errors.New("swiftcall: async function pointer is nil")
 	}
-	rel := *(*int32)(unsafe.Add(nil, afp))
-	size := *(*uint32)(unsafe.Add(nil, afp+4))
+	rel := *(*int32)(rawPointer(afp))
+	size := *(*uint32)(rawPointer(afp + 4))
 	if rel == 0 {
 		return AsyncFunction{}, errors.New("swiftcall: async function pointer has a zero relative entry")
 	}
@@ -402,7 +408,7 @@ func (p AsyncPlan) StartWith(rt *AsyncRuntime, fn AsyncFunction, self, result ui
 	}
 	c.task, c.ctx = task, ctx
 
-	put := func(off uintptr, v uintptr) { *(*uintptr)(unsafe.Add(nil, ctx+off)) = v }
+	put := func(off uintptr, v uintptr) { *(*uintptr)(rawPointer(ctx + off)) = v }
 	put(asyncCtxCalleeEntry, fn.Entry)
 	put(asyncCtxCalleeSize, uintptr(fn.ContextSize))
 	put(asyncCtxCalleeCtx, 0)

@@ -42,7 +42,7 @@ func TestB3cCopyIsARetain(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Build: %v", err)
 	}
-	before := *(*uintptr)(unsafe.Add(unsafe.Add(nil, v.Word()), refCountOffset))
+	before := *(*uintptr)(unsafe.Add(rawPointer(v.Word()), refCountOffset))
 
 	c, err := v.Copy()
 	if err != nil {
@@ -51,7 +51,7 @@ func TestB3cCopyIsARetain(t *testing.T) {
 	if c.Word() != v.Word() {
 		t.Errorf("copy word = %#x, original %#x; a copy shares the buffer", c.Word(), v.Word())
 	}
-	after := *(*uintptr)(unsafe.Add(unsafe.Add(nil, v.Word()), refCountOffset))
+	after := *(*uintptr)(unsafe.Add(rawPointer(v.Word()), refCountOffset))
 	if after == before {
 		// Fatal rather than an error: with no second reference taken,
 		// releasing the copy below frees the buffer the original still
@@ -67,7 +67,7 @@ func TestB3cCopyIsARetain(t *testing.T) {
 	if err := c.Release(); err != nil {
 		t.Fatalf("Release copy: %v", err)
 	}
-	if got := *(*uintptr)(unsafe.Add(unsafe.Add(nil, v.Word()), refCountOffset)); got != before {
+	if got := *(*uintptr)(unsafe.Add(rawPointer(v.Word()), refCountOffset)); got != before {
 		t.Errorf("refcount word after releasing the copy = %#x, want %#x", got, before)
 	}
 	if got, _ := call1(t, fixture(t, symSumInts), v.Word()); int(got) != 24 {
@@ -125,7 +125,7 @@ func TestB3cTakeMovesWithoutRetaining(t *testing.T) {
 
 	v, _ := buildTrackers(t, b, 2)
 	word := v.Word()
-	before := *(*uintptr)(unsafe.Add(unsafe.Add(nil, word), refCountOffset))
+	before := *(*uintptr)(unsafe.Add(rawPointer(word), refCountOffset))
 
 	moved, err := v.Take()
 	if err != nil {
@@ -134,7 +134,7 @@ func TestB3cTakeMovesWithoutRetaining(t *testing.T) {
 	if moved.Word() != word {
 		t.Errorf("taken word = %#x, want %#x", moved.Word(), word)
 	}
-	if got := *(*uintptr)(unsafe.Add(unsafe.Add(nil, word), refCountOffset)); got != before {
+	if got := *(*uintptr)(unsafe.Add(rawPointer(word), refCountOffset)); got != before {
 		t.Errorf("refcount word after the take = %#x, want %#x: a take must not retain", got, before)
 	}
 	// The source no longer names the buffer, so releasing it is a no-op

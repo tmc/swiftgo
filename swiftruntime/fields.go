@@ -56,8 +56,8 @@ func (t Type) FieldOffsets() ([]uintptr, error) {
 	if descriptor == 0 {
 		return nil, fmt.Errorf("field offsets of %s: no nominal type descriptor", t.Name())
 	}
-	numFields := *(*uint32)(unsafe.Add(nil, descriptor+structNumFieldsOffset))
-	vectorWords := *(*uint32)(unsafe.Add(nil, descriptor+structVectorWordsOffset))
+	numFields := *(*uint32)(rawPointer(descriptor + structNumFieldsOffset))
+	vectorWords := *(*uint32)(rawPointer(descriptor + structVectorWordsOffset))
 	if numFields == 0 {
 		return nil, nil
 	}
@@ -71,7 +71,7 @@ func (t Type) FieldOffsets() ([]uintptr, error) {
 	base := t.Pointer() + uintptr(vectorWords)*8
 	offsets := make([]uintptr, numFields)
 	for i := range offsets {
-		offsets[i] = uintptr(*(*uint32)(unsafe.Add(nil, base+uintptr(i)*4)))
+		offsets[i] = uintptr(*(*uint32)(rawPointer(base + uintptr(i)*4)))
 	}
 	return offsets, nil
 }

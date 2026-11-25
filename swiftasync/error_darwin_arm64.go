@@ -90,11 +90,17 @@ func registerSelector(selReg uintptr, name string) uintptr {
 	return s
 }
 
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
+}
+
 func readCString(p uintptr) string {
 	if p == 0 {
 		return ""
 	}
-	base := unsafe.Add(nil, p)
+	base := rawPointer(p)
 	var n int
 	for ; n < 1<<16; n++ {
 		if *(*byte)(unsafe.Add(base, n)) == 0 {
@@ -129,7 +135,7 @@ func extractErrorTypeName(errBox uintptr) string {
 	if err != nil || ptr == 0 || length == 0 || length > 1<<16 {
 		return ""
 	}
-	return string(unsafe.Slice((*byte)(unsafe.Add(nil, ptr)), int(length)))
+	return string(unsafe.Slice((*byte)(rawPointer(ptr)), int(length)))
 }
 
 // extractAndReleaseError inspects a +1 Swift error box returned in x20,

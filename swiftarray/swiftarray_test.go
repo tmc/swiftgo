@@ -79,11 +79,15 @@ func TestReadHeaderRejectsTaggedBridgeObject(t *testing.T) {
 		0x8000_0000_0000_0000, // ObjC tagged pointer (bit 63)
 		0x0100_0000_0000_0000, // non-zero top tag byte
 	} {
-		tagged := unsafe.Add(nil, base|uintptr(tag))
+		tagged := testRawPointer(base | uintptr(tag))
 		if _, err := ReadHeader(tagged); err == nil {
 			t.Errorf("ReadHeader(tag=%#x) = nil error, want non-native bridged rejection", tag)
 		}
 	}
+}
+
+func testRawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 func TestCapacityFlagIndependence(t *testing.T) {

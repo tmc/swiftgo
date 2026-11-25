@@ -219,7 +219,7 @@ func LendIntBlock(fn func(int) int) (*IntBlock, error) {
 	blocks.live[b.token] = b
 	blocks.Unlock()
 
-	l := (*blockLayout)(unsafe.Add(nil, p))
+	l := (*blockLayout)(rawPointer(p))
 	l.isa = nsConcreteMallocBlock
 	// The whole word, written once. A fresh heap block is what
 	// _Block_copy's own promotion path produces: BLOCK_NEEDS_FREE set and
@@ -260,7 +260,7 @@ func (b *IntBlock) RetainWord() (uint32, bool) {
 	if b.disposed || b.ptr == 0 {
 		return 0, false
 	}
-	flags := atomic.LoadUint32(&(*blockLayout)(unsafe.Add(nil, b.ptr)).flags)
+	flags := atomic.LoadUint32(&(*blockLayout)(rawPointer(b.ptr)).flags)
 	return flags & blockRefCountMask, true
 }
 
@@ -276,7 +276,7 @@ func (b *IntBlock) Flags() (uint32, bool) {
 	if b.disposed || b.ptr == 0 {
 		return 0, false
 	}
-	flags := atomic.LoadUint32(&(*blockLayout)(unsafe.Add(nil, b.ptr)).flags)
+	flags := atomic.LoadUint32(&(*blockLayout)(rawPointer(b.ptr)).flags)
 	return flags &^ blockRefCountMask, true
 }
 
@@ -362,7 +362,7 @@ func (b *IntBlock) fail(err error) {
 // a registry slot and a generation, and only a live func of that exact
 // generation runs.
 func dispatchBlock(blk uintptr, arg int64) int64 {
-	token := *(*uintptr)(unsafe.Add(nil, blk+blockCaptureOffset))
+	token := *(*uintptr)(rawPointer(blk + blockCaptureOffset))
 	idx, gen := uint32(token>>32), uint32(token)
 
 	blocks.Lock()
@@ -412,7 +412,7 @@ func runBlock(b *IntBlock, fn func(int) int, arg int) (result int) {
 // it must not free the block -- _Block_release does that itself once this
 // returns.
 func disposeBlock(blk uintptr) {
-	token := *(*uintptr)(unsafe.Add(nil, blk+blockCaptureOffset))
+	token := *(*uintptr)(rawPointer(blk + blockCaptureOffset))
 	blockDisposed.Add(1)
 	// Record the OS thread identity inside the dispose helper so tests can
 	// verify foreign-thread disposal after the worker thread exits.
@@ -441,7 +441,7 @@ func disposeBlock(blk uintptr) {
 // duplicate and the original will eventually dispose the same token.
 func copyBlock(dst, src uintptr) {
 	blockPromoted.Add(1)
-	token := *(*uintptr)(unsafe.Add(nil, dst+blockCaptureOffset))
+	token := *(*uintptr)(rawPointer(dst + blockCaptureOffset))
 	blocks.Lock()
 	b := blocks.live[token]
 	blocks.Unlock()
@@ -510,14 +510,14 @@ func initBlocks() error {
 			blockErr = err
 			return
 		}
-		copy(unsafe.Slice((*byte)(unsafe.Add(nil, sig)), len(blockSignature)+1), append([]byte(blockSignature), 0))
+		copy(unsafe.Slice((*byte)(rawPointer(sig)), len(blockSignature)+1), append([]byte(blockSignature), 0))
 
 		desc, err := cAlloc(unsafe.Sizeof(blockDescriptor{}))
 		if err != nil {
 			blockErr = err
 			return
 		}
-		*(*blockDescriptor)(unsafe.Add(nil, desc)) = blockDescriptor{
+		*(*blockDescriptor)(rawPointer(desc)) = blockDescriptor{
 			reserved: 0,
 			// The size the runtime is told is the size of the whole
 			// literal, header and capture, which is what it copies
@@ -554,7 +554,13 @@ func cAlloc(n uintptr) (uintptr, error) {
 		return 0, fmt.Errorf("swiftobjc: malloc(%d) answered null", n)
 	}
 	for i := uintptr(0); i < n; i++ {
-		*(*byte)(unsafe.Add(nil, r.R1+i)) = 0
+		*(*byte)(rawPointer(r.R1 + i)) = 0
 	}
 	return r.R1, nil
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }

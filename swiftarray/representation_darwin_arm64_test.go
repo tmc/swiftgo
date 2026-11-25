@@ -74,7 +74,7 @@ func TestB3cRepresentation(t *testing.T) {
 
 	// The count Swift reported is the word at countOffset in the buffer,
 	// not a number this package kept alongside the pointer.
-	raw := *(*int)(unsafe.Add(unsafe.Add(nil, v.Word()), countOffset))
+	raw := *(*int)(unsafe.Add(rawPointer(v.Word()), countOffset))
 	if raw != int(gotCount) {
 		t.Errorf("word at buffer+%d = %d, but Swift reports count %d", countOffset, raw, int(gotCount))
 	}

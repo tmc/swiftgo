@@ -198,11 +198,11 @@ func OpenProtocol(rt *swiftruntime.Runtime, mangled string, spec ProtocolSpec) (
 	if err != nil {
 		return nil, fmt.Errorf("swiftdispatch: protocol %s: descriptor %sMp: %w", spec.Name, mangled, err)
 	}
-	descFlags := *(*uint32)(unsafe.Add(nil, desc.Pointer()))
+	descFlags := *(*uint32)(rawPointer(desc.Pointer()))
 	if kind := descFlags & protocolDescriptorKindMask; kind != protocolDescriptorKind {
 		return nil, fmt.Errorf("swiftdispatch: protocol %s: %sMp is not a Swift protocol descriptor (kind %d)", spec.Name, mangled, kind)
 	}
-	numReqs := *(*uint32)(unsafe.Add(nil, desc.Pointer()+protocolNumRequirementsOffset))
+	numReqs := *(*uint32)(rawPointer(desc.Pointer() + protocolNumRequirementsOffset))
 	order := append([]Requirement(nil), spec.Requirements...)
 	return &Protocol{rt: rt, mangled: mangled, base: base, desc: desc, numReqs: numReqs, order: order}, nil
 }
@@ -311,11 +311,17 @@ func (c Conformance) Entry(slot int) (Entry, error) {
 	if uint64(slot) > uint64(c.proto.numReqs) {
 		return Entry{}, fmt.Errorf("swiftdispatch: witness slot %d exceeds %s's %d requirements", slot, c.proto.mangled, c.proto.numReqs)
 	}
-	word := *(*uintptr)(unsafe.Add(nil, c.table+uintptr(slot)*unsafe.Sizeof(uintptr(0))))
+	word := *(*uintptr)(rawPointer(c.table + uintptr(slot)*unsafe.Sizeof(uintptr(0))))
 	if word == 0 {
 		return Entry{}, fmt.Errorf("swiftdispatch: witness slot %d of %s is empty", slot, c.typ)
 	}
 	return Entry{Addr: word, Route: RouteWitness, Self: swiftcall.SelfPointer}, nil
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 // Call invokes the requirement at slot with self in the swiftself register.

@@ -99,8 +99,11 @@ func (a *Allocator) Allocate(elementType swiftruntime.Type, count int) (array ui
 	if r1 == 0 {
 		return 0, nil, errors.New("swiftarray: allocate returned a nil Array")
 	}
-	// unsafe.Add from nil converts without the uintptr-to-pointer round trip
-	// vet flags: the buffer is Swift's heap, which the Go collector neither
-	// moves nor traces.
-	return r1, unsafe.Add(nil, r2), nil
+	return r1, rawPointer(r2), nil
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }

@@ -703,7 +703,7 @@ func destroyPartialArray(arrayType swiftruntime.Type, array uintptr, initialized
 	if array == 0 || !arrayType.Valid() {
 		return
 	}
-	hdr := (*swiftarray.Header)(unsafe.Add(nil, array))
+	hdr := (*swiftarray.Header)(rawPointer(array))
 	if hdr.Count != initializedCount {
 		hdr.Count = initializedCount
 	}
@@ -713,6 +713,12 @@ func destroyPartialArray(arrayType swiftruntime.Type, array uintptr, initialized
 	defer pinner.Unpin()
 	_ = arrayType.Destroy(unsafe.Pointer(&word))
 	runtime.KeepAlive(word)
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
 
 // writeElem writes one Go value into a slot of Swift storage. A String is

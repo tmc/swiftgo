@@ -81,7 +81,7 @@ func (rt *Runtime) IteratorProtocolWitness(typ Type) (IteratorWitness, error) {
 	if err != nil {
 		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element optional type: %w", err)
 	}
-	next := *(*uintptr)(unsafe.Add(nil, table+nextIndex*unsafe.Sizeof(uintptr(0))))
+	next := *(*uintptr)(rawPointer(table + nextIndex*unsafe.Sizeof(uintptr(0))))
 	if next == 0 {
 		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next witness is nil")
 	}

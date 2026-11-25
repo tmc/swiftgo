@@ -40,11 +40,11 @@ func f2ValueWitnessSize(t *testing.T, accessor string) (metadata uintptr, size u
 	if md == 0 {
 		t.Fatalf("%s returned null metadata", accessor)
 	}
-	vwt := *(*uintptr)(unsafe.Add(nil, md-8))
+	vwt := *(*uintptr)(rawPointer(md - 8))
 	if vwt == 0 {
 		t.Fatalf("%s: null value witness table", accessor)
 	}
-	return md, uint64(*(*uintptr)(unsafe.Add(nil, vwt+0x40)))
+	return md, uint64(*(*uintptr)(rawPointer(vwt + 0x40)))
 }
 
 // f2Buffer is a poisoned, pinned buffer of at least n bytes, with 64 guard

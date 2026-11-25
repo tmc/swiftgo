@@ -78,10 +78,16 @@ func dlerror() error {
 	if errPtr == 0 {
 		return errors.New("unknown error")
 	}
-	p := unsafe.Add(nil, errPtr)
+	p := rawPointer(errPtr)
 	var n int
 	for *(*byte)(unsafe.Add(p, n)) != 0 {
 		n++
 	}
 	return errors.New(string(unsafe.Slice((*byte)(p), n)))
+}
+
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
 }
