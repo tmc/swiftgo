@@ -3,25 +3,67 @@
 package swiftcall
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 )
 
+// ErrUnavailable reports that the running macOS host is older than the minimum
+// OS version required by an operation or library.
+var ErrUnavailable = errors.New("swiftcall: host macOS version is below required minimum")
+
+var (
+	hostMacOSOnce   sync.Once
+	hostMacOSRaw    string
+	hostMacOSParsed [3]int
+	hostMacOSErr    error
+)
+
+func loadHostMacOS() (string, [3]int, error) {
+	hostMacOSOnce.Do(func() {
+		v, err := syscall.Sysctl("kern.osproductversion")
+		if err != nil {
+			hostMacOSErr = fmt.Errorf("swiftcall: read kern.osproductversion: %w", err)
+			return
+		}
+		parsed, perr := parseMacOSVersion(v)
+		if perr != nil {
+			hostMacOSErr = fmt.Errorf("swiftcall: host macOS %q: %w", v, perr)
+			return
+		}
+		hostMacOSRaw = v
+		hostMacOSParsed = parsed
+	})
+	return hostMacOSRaw, hostMacOSParsed, hostMacOSErr
+}
+
 // HostMacOS reports the running host's macOS product version (for example,
-// "15.4" or "26.0.1") by querying the kern.osproductversion sysctl without
-// spawning a subprocess.
+// "15.4" or "26.0.1") by querying the kern.osproductversion sysctl once
+// (cached via sync.Once) without spawning a subprocess.
 //
 // Note: under SYSTEM_VERSION_COMPAT=1 with binaries linked against older SDKs,
 // kern.osproductversion may report a compatibility-shimmed version rather than
 // the true host OS version.
 func HostMacOS() (string, error) {
-	v, err := syscall.Sysctl("kern.osproductversion")
-	if err != nil {
-		return "", fmt.Errorf("swiftcall: read kern.osproductversion: %w", err)
+	v, _, err := loadHostMacOS()
+	return v, err
+}
+
+// MacOSAtLeast reports whether the running macOS host version (cached via
+// sync.Once from kern.osproductversion) is at least major.minor.0. It returns
+// false if the host version cannot be queried.
+func MacOSAtLeast(major, minor int) bool {
+	if major < 0 || minor < 0 {
+		return false
 	}
-	return v, nil
+	_, got, err := loadHostMacOS()
+	if err != nil {
+		return false
+	}
+	return compareMacOSVersion(got, [3]int{major, minor, 0}) >= 0
 }
 
 // RequireMacOS returns an error if the running macOS host version (from
@@ -54,7 +96,7 @@ func requireMacOSAgainst(minimum, host string) error {
 		return fmt.Errorf("swiftcall: host macOS %q: %w", host, err)
 	}
 	if compareMacOSVersion(got, want) < 0 {
-		return fmt.Errorf("swiftcall: this package was generated for macOS %s and the host is macOS %s", minimum, host)
+		return fmt.Errorf("%w: this package was generated for macOS %s and the host is macOS %s", ErrUnavailable, minimum, host)
 	}
 	return nil
 }
