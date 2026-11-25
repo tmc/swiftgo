@@ -691,19 +691,33 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 	if rt.api.demangle == 0 {
 		return "", errors.New("libswiftCore does not export swift_demangle")
 	}
-	// size is heap-allocated and pinned, not a stack slot: libswiftCore writes
-	// into it, and a pinned heap object is the only Go memory whose address
-	// stays valid across the call. See the swiftcall package doc.
+	// scratch and size are heap-allocated and pinned, not stack slots:
+	// libswiftCore writes into them, and pinned heap objects are the only Go
+	// memory whose addresses stay valid across the call. Passing a caller-owned
+	// buffer avoids a malloc/free round-trip for ordinary symbol lengths; if
+	// swift_demangle needs a larger buffer it allocates one via malloc and
+	// returns a pointer distinct from scratch, which we free below.
+	scratch := make([]byte, 512)
+	scratchPtr := unsafe.SliceData(scratch)
 	size := new(uint64)
+	*size = uint64(len(scratch))
 	out, callErr := func() (*byte, error) {
 		b := append([]byte(mangled), 0)
 		var pinner runtime.Pinner
 		pinner.Pin(unsafe.SliceData(b))
+		pinner.Pin(scratchPtr)
 		pinner.Pin(size)
 		defer pinner.Unpin()
-		args := [7]uintptr{uintptr(unsafe.Pointer(unsafe.SliceData(b))), uintptr(len(mangled)), 0, uintptr(unsafe.Pointer(size)), 0}
+		args := [7]uintptr{
+			uintptr(unsafe.Pointer(unsafe.SliceData(b))),
+			uintptr(len(mangled)),
+			uintptr(unsafe.Pointer(scratchPtr)),
+			uintptr(unsafe.Pointer(size)),
+			0,
+		}
 		r1, _, _, _, err := swiftcall.Call(rt.api.demangle, 0, &args, 5)
 		runtime.KeepAlive(b)
+		runtime.KeepAlive(scratch)
 		return toBytePtr(r1), err
 	}()
 	if callErr != nil {
@@ -712,10 +726,12 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 	if out == nil {
 		return mangled, nil
 	}
-	defer func() {
-		args := [7]uintptr{uintptr(unsafe.Pointer(out))}
-		swiftcall.Call(rt.api.free, 0, &args, 1)
-	}()
+	if out != scratchPtr {
+		defer func() {
+			args := [7]uintptr{uintptr(unsafe.Pointer(out))}
+			swiftcall.Call(rt.api.free, 0, &args, 1)
+		}()
+	}
 	if s := cString(out); s != "" {
 		return s, nil
 	}
