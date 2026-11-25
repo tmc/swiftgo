@@ -122,6 +122,7 @@ type Library struct {
 	accessors     map[string]swiftruntime.Type
 	arrayBuilders map[string]*swiftarray.Builder
 	enumCaseTags  map[string]uint32
+	opPlans       map[*Op]*BoundPlan
 
 	exportMu    sync.Mutex
 	exportIndex *symbolIndex
@@ -202,6 +203,7 @@ func (l *Library) Close() error {
 	l.accessors = nil
 	l.arrayBuilders = nil
 	l.enumCaseTags = nil
+	l.opPlans = nil
 	l.mu.Unlock()
 
 	l.exportMu.Lock()
