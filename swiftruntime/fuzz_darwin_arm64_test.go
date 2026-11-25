@@ -72,10 +72,14 @@ func FuzzRuntimeDemangle(f *testing.F) {
 
 func TestRuntimeDemangleBalance(t *testing.T) {
 	rt := open(t)
+	// Include a >512-byte flat symbol so Demangle exercises the malloc/free
+	// overflow path (out != scratch) without hitting macOS 15's libswiftCore
+	// deep-nesting Demangler slab retention on 80-deep generic types.
+	longIdent := strings.Repeat("a", 600)
 	inputs := []string{
 		"$sSS5countSivg",
 		"$sSiN",
-		"$s" + strings.Repeat("Say", 80) + "SS" + strings.Repeat("G", 80) + "N",
+		"$s1M600" + longIdent + "yyF",
 		"_objc_msgSend",
 		"$s\x01corrupt",
 	}
