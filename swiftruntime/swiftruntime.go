@@ -694,39 +694,55 @@ func (rt *Runtime) Demangle(mangled string) (string, error) {
 	// scratch and size are heap-allocated and pinned, not stack slots:
 	// libswiftCore writes into them, and pinned heap objects are the only Go
 	// memory whose addresses stay valid across the call. Passing a caller-owned
-	// buffer avoids a malloc/free round-trip for ordinary symbol lengths; if
-	// swift_demangle needs a larger buffer it allocates one via malloc and
-	// returns a pointer distinct from scratch, which we free below.
-	scratch := make([]byte, 512)
-	scratchPtr := unsafe.SliceData(scratch)
-	size := new(uint64)
-	*size = uint64(len(scratch))
-	out, callErr := func() (*byte, error) {
-		b := append([]byte(mangled), 0)
+	// buffer avoids C malloc/free entirely; if the demangled output is longer
+	// than scratch, swift_demangle writes the required length into *size and we
+	// retry once with a right-sized Go buffer.
+	b := append([]byte(mangled), 0)
+	callDemangle := func(buf []byte) (*byte, uint64, error) {
+		bufPtr := unsafe.SliceData(buf)
+		size := new(uint64)
+		*size = uint64(len(buf))
 		var pinner runtime.Pinner
 		pinner.Pin(unsafe.SliceData(b))
-		pinner.Pin(scratchPtr)
+		pinner.Pin(bufPtr)
 		pinner.Pin(size)
 		defer pinner.Unpin()
 		args := [7]uintptr{
 			uintptr(unsafe.Pointer(unsafe.SliceData(b))),
 			uintptr(len(mangled)),
-			uintptr(unsafe.Pointer(scratchPtr)),
+			uintptr(unsafe.Pointer(bufPtr)),
 			uintptr(unsafe.Pointer(size)),
 			0,
 		}
 		r1, _, _, _, err := swiftcall.Call(rt.api.demangle, 0, &args, 5)
 		runtime.KeepAlive(b)
-		runtime.KeepAlive(scratch)
-		return toBytePtr(r1), err
-	}()
+		runtime.KeepAlive(buf)
+		return toBytePtr(r1), *size, err
+	}
+
+	buf := make([]byte, 512)
+	out, need, callErr := callDemangle(buf)
 	if callErr != nil {
 		return "", fmt.Errorf("demangle: %w", callErr)
 	}
 	if out == nil {
 		return mangled, nil
 	}
-	if out != scratchPtr {
+	if need >= uint64(len(buf)) {
+		if out != unsafe.SliceData(buf) {
+			args := [7]uintptr{uintptr(unsafe.Pointer(out))}
+			swiftcall.Call(rt.api.free, 0, &args, 1)
+		}
+		buf = make([]byte, need+1)
+		out, _, callErr = callDemangle(buf)
+		if callErr != nil {
+			return "", fmt.Errorf("demangle: %w", callErr)
+		}
+		if out == nil {
+			return mangled, nil
+		}
+	}
+	if out != unsafe.SliceData(buf) {
 		defer func() {
 			args := [7]uintptr{uintptr(unsafe.Pointer(out))}
 			swiftcall.Call(rt.api.free, 0, &args, 1)
