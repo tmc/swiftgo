@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -51,12 +52,13 @@ type Binder struct {
 	path string
 	img  machoexport.Image
 
-	mu        sync.Mutex
-	indexed   bool
-	all       []parsedSymbol
-	byQual    map[string][]parsedSymbol
-	byUnqual  map[string][]parsedSymbol
-	byMangled map[string]uintptr
+	mu          sync.Mutex
+	indexed     bool
+	all         []parsedSymbol
+	byQual      map[string][]parsedSymbol
+	byUnqual    map[string][]parsedSymbol
+	byMangled   map[string]uintptr
+	prefixCache map[string][]parsedSymbol
 }
 
 // New returns a [Binder] backed by lib.
@@ -175,12 +177,98 @@ func (b *Binder) ensureIndexed() error {
 	return nil
 }
 
+func (b *Binder) parseExportsLocked(exports []machoexport.Export) ([]parsedSymbol, error) {
+	rt, err := b.lib.Runtime()
+	if err != nil {
+		return nil, err
+	}
+	if b.byMangled == nil {
+		b.byMangled = make(map[string]uintptr, len(exports))
+	}
+	all := make([]parsedSymbol, 0, len(exports))
+	for _, exp := range exports {
+		demangled, err := rt.Demangle(exp.Name)
+		if err != nil {
+			demangled = ""
+		}
+		ps := parseDemangledSymbol(exp.Name, demangled)
+		addr := exp.Address
+		if addr == 0 && (exp.Reexport || exp.StubAndResolver) {
+			if resolved, rerr := b.lib.Resolve(exp.Name); rerr == nil {
+				addr = resolved
+			}
+		}
+		ps.Symbol.Address = addr
+		if addr != 0 {
+			b.byMangled[exp.Name] = addr
+		}
+		all = append(all, ps)
+	}
+	slices.SortFunc(all, func(a, b parsedSymbol) int {
+		return cmp.Compare(a.Symbol.Mangled, b.Symbol.Mangled)
+	})
+	return all, nil
+}
+
+func (b *Binder) lookupPrefix(name, prefix string) ([]parsedSymbol, error) {
+	if err := b.checkOpen(); err != nil {
+		return nil, err
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if err := b.checkOpen(); err != nil {
+		return nil, err
+	}
+	if b.indexed {
+		return nil, nil
+	}
+	entries, ok := b.prefixCache[prefix]
+	if !ok {
+		exports, err := b.img.ReadExports(prefix)
+		if err != nil {
+			return nil, fmt.Errorf("swiftbind: read exports(%q) for %q: %w", prefix, b.path, err)
+		}
+		entries, err = b.parseExportsLocked(exports)
+		if err != nil {
+			return nil, err
+		}
+		if err := b.checkOpen(); err != nil {
+			return nil, err
+		}
+		if b.prefixCache == nil {
+			b.prefixCache = make(map[string][]parsedSymbol)
+		}
+		b.prefixCache[prefix] = entries
+	}
+	var matches []parsedSymbol
+	for _, ps := range entries {
+		if ps.Symbol.Name == name {
+			matches = append(matches, ps)
+		}
+	}
+	return matches, nil
+}
+
 func (b *Binder) lookupParsed(name string) ([]parsedSymbol, error) {
-	if err := b.ensureIndexed(); err != nil {
+	if err := b.checkOpen(); err != nil {
 		return nil, err
 	}
 	if name == "" {
 		return nil, fmt.Errorf("%w: empty symbol name", ErrNotFound)
+	}
+	// Fast prefix-scoped trie lookup for module-qualified names before
+	// scanning the full "_$s" export table.
+	if prefix, ok := machoexport.SwiftSymbolPrefix(name); ok {
+		matches, err := b.lookupPrefix(name, prefix)
+		if err != nil {
+			return nil, err
+		}
+		if len(matches) > 0 {
+			return matches, nil
+		}
+	}
+	if err := b.ensureIndexed(); err != nil {
+		return nil, err
 	}
 	if cands := b.byQual[name]; len(cands) > 0 {
 		return cands, nil
@@ -298,7 +386,9 @@ func (b *Binder) verifyNonGenericNominal(name, accessorMangled string) error {
 	}
 	mnSym += "Mn"
 
+	b.mu.Lock()
 	mnAddr := b.byMangled[mnSym]
+	b.mu.Unlock()
 	if mnAddr == 0 {
 		if resolved, err := b.lib.Resolve(mnSym); err == nil {
 			mnAddr = resolved
@@ -406,33 +496,34 @@ func (b *Binder) Protocol(name string) (swiftruntime.Protocol, error) {
 // the returned plan to [swiftgo.Library.Bind] and invoke
 // [swiftgo.BoundPlan.Execute] directly.
 func (b *Binder) Plan(name string, fnType reflect.Type) (swiftcall.Plan, error) {
-	plan, _, err := b.planSync(name, fnType)
+	plan, _, _, err := b.planSync(name, fnType)
 	return plan, err
 }
 
-func (b *Binder) planSync(name string, fnType reflect.Type) (swiftcall.Plan, *funcSignature, error) {
+func (b *Binder) planSync(name string, fnType reflect.Type) (swiftcall.Plan, *funcSignature, loweredMeta, error) {
 	if err := b.checkOpen(); err != nil {
-		return swiftcall.Plan{}, nil, err
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
 	}
 	goShape, err := validateGoFuncType(fnType)
 	if err != nil {
-		return swiftcall.Plan{}, nil, err
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
 	}
 	if goShape.Async {
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %s", ErrUnsupportedSignature, asyncUnsupportedGuidance)
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %s", ErrUnsupportedSignature, asyncUnsupportedGuidance)
 	}
 
 	cands, err := b.lookupParsed(name)
 	if err != nil {
-		return swiftcall.Plan{}, nil, err
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
 	}
 	if err := b.checkOpen(); err != nil {
-		return swiftcall.Plan{}, nil, err
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
 	}
 
 	type syncMatch struct {
 		plan    swiftcall.Plan
 		sig     *funcSignature
+		meta    loweredMeta
 		mangled string
 	}
 	var (
@@ -445,9 +536,9 @@ func (b *Binder) planSync(name string, fnType reflect.Type) (swiftcall.Plan, *fu
 		if ps.Symbol.Kind == SymbolAsyncFunc {
 			hasAsync = true
 		}
-		plan, sig, lerr := matchAndLowerSync(ps, fnType)
+		plan, sig, meta, lerr := matchAndLowerSyncWithResolver(ps, fnType, runtime.GOARCH, b.resolveDynamicNominal)
 		if lerr == nil {
-			matched = append(matched, syncMatch{plan: plan, sig: sig, mangled: ps.Symbol.Mangled})
+			matched = append(matched, syncMatch{plan: plan, sig: sig, meta: meta, mangled: ps.Symbol.Mangled})
 			continue
 		}
 		if errors.Is(lerr, ErrUnsupportedSignature) {
@@ -461,24 +552,24 @@ func (b *Binder) planSync(name string, fnType reflect.Type) (swiftcall.Plan, *fu
 
 	switch len(matched) {
 	case 1:
-		return matched[0].plan, matched[0].sig, nil
+		return matched[0].plan, matched[0].sig, matched[0].meta, nil
 	case 0:
 		if len(available) > 0 {
-			return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q has no overload matching %v (available: %s)", ErrNotFound, name, fnType, strings.Join(available, "; "))
+			return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %q has no overload matching %v (available: %s)", ErrNotFound, name, fnType, strings.Join(available, "; "))
 		}
 		if len(unsupported) > 0 {
-			return swiftcall.Plan{}, nil, unsupported[0]
+			return swiftcall.Plan{}, nil, loweredMeta{}, unsupported[0]
 		}
 		if hasAsync {
-			return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q: %s", ErrUnsupportedSignature, name, asyncUnsupportedGuidance)
+			return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %q: %s", ErrUnsupportedSignature, name, asyncUnsupportedGuidance)
 		}
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q has no synchronous function matching %v", ErrNotFound, name, fnType)
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %q has no synchronous function matching %v", ErrNotFound, name, fnType)
 	default:
 		mangled := make([]string, len(matched))
 		for i, m := range matched {
 			mangled[i] = m.mangled
 		}
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %q matches multiple synchronous functions for %v (%s)", ErrAmbiguous, name, fnType, strings.Join(mangled, ", "))
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %q matches multiple synchronous functions for %v (%s)", ErrAmbiguous, name, fnType, strings.Join(mangled, ", "))
 	}
 }
 
@@ -536,7 +627,7 @@ func (b *Binder) Bind(name string, fnPtr any) error {
 		return fmt.Errorf("%w: %q: %s", ErrUnsupportedSignature, name, asyncUnsupportedGuidance)
 	}
 
-	plan, sig, err := b.planSync(name, fnType)
+	plan, sig, meta, err := b.planSync(name, fnType)
 	if err != nil {
 		return err
 	}
@@ -544,10 +635,10 @@ func (b *Binder) Bind(name string, fnPtr any) error {
 	if err != nil {
 		return err
 	}
-	if bindSyncFastPath(bp, fnPtr) {
+	if meta.paramNominals == nil && meta.resNominal.kind == nominalNone && bindSyncFastPath(bp, fnPtr) {
 		return nil
 	}
-	rv.Elem().Set(makeSyncFunc(bp, goShape, fnType, sig))
+	rv.Elem().Set(makeSyncFuncWithNominals(b.lib, bp, goShape, fnType, sig, false, resolvedNominal{}, meta))
 	return nil
 }
 

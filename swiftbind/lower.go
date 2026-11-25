@@ -52,50 +52,71 @@ func alignUp(n, align int) int {
 	return (n + align - 1) &^ (align - 1)
 }
 
+type loweredMeta struct {
+	paramNominals []resolvedNominal // nil when no *swiftgo.Value params
+	resNominal    resolvedNominal   // kind == nominalNone when scalar/void
+}
+
 // matchAndLowerSync verifies that p is a provably sound synchronous free Swift
 // function matching fnType and lowers it to a validated swiftcall.Plan.
 func matchAndLowerSync(p parsedSymbol, fnType reflect.Type) (swiftcall.Plan, *funcSignature, error) {
-	return matchAndLowerSyncForArch(p, fnType, runtime.GOARCH)
+	plan, sig, _, err := matchAndLowerSyncWithResolver(p, fnType, runtime.GOARCH, nil)
+	return plan, sig, err
 }
 
 func matchAndLowerSyncForArch(p parsedSymbol, fnType reflect.Type, goarch string) (swiftcall.Plan, *funcSignature, error) {
+	plan, sig, _, err := matchAndLowerSyncWithResolver(p, fnType, goarch, nil)
+	return plan, sig, err
+}
+
+func matchAndLowerSyncWithResolver(p parsedSymbol, fnType reflect.Type, goarch string, resolveNominal func(string) (resolvedNominal, error)) (swiftcall.Plan, *funcSignature, loweredMeta, error) {
 	goShape, err := validateGoFuncType(fnType)
 	if err != nil {
-		return swiftcall.Plan{}, nil, err
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
 	}
 	if goShape.Async {
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %s", ErrUnsupportedSignature, asyncUnsupportedGuidance)
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %s", ErrUnsupportedSignature, asyncUnsupportedGuidance)
 	}
 	if p.Symbol.Kind != SymbolFunc {
 		if p.RejectErr != nil {
-			return swiftcall.Plan{}, nil, p.RejectErr
+			return swiftcall.Plan{}, nil, loweredMeta{}, p.RejectErr
 		}
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: symbol %q has kind %s, want %s", errSignatureMismatch, p.Symbol.Mangled, p.Symbol.Kind, SymbolFunc)
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: symbol %q has kind %s, want %s", errSignatureMismatch, p.Symbol.Mangled, p.Symbol.Kind, SymbolFunc)
 	}
 	if p.RejectErr != nil {
-		return swiftcall.Plan{}, nil, p.RejectErr
+		return swiftcall.Plan{}, nil, loweredMeta{}, p.RejectErr
 	}
 	if p.Func == nil {
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: symbol %q has no parsed signature", ErrUnsupportedSignature, p.Symbol.Mangled)
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: symbol %q has no parsed signature", ErrUnsupportedSignature, p.Symbol.Mangled)
 	}
 	sig := p.Func
 	if sig.Async {
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %s: %s", ErrUnsupportedSignature, sig.CanonicalName, asyncUnsupportedGuidance)
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %s: %s", ErrUnsupportedSignature, sig.CanonicalName, asyncUnsupportedGuidance)
 	}
 	if sig.TypedThrows {
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %s uses typed throws(%s) (%s)", ErrUnsupportedSignature, sig.CanonicalName, sig.ErrorType, unsupportedGuidance)
+		return swiftcall.Plan{}, nil, loweredMeta{}, fmt.Errorf("%w: %s uses typed throws(%s) (%s)", ErrUnsupportedSignature, sig.CanonicalName, sig.ErrorType, unsupportedGuidance)
 	}
 
-	paramABIs, resABI, swiftVoid, err := validateSwiftFuncTypes(sig)
+	paramABIs, resABI, swiftVoid, meta, err := validateSwiftFuncTypesWithResolver(sig, resolveNominal)
 	if err != nil {
-		return swiftcall.Plan{}, nil, err
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
 	}
 	if err := matchGoAgainstSwift(goShape, sig, swiftVoid); err != nil {
-		return swiftcall.Plan{}, nil, err
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
 	}
 
+	plan, err := buildSyncPlan(strings.TrimPrefix(p.Symbol.Mangled, "_"), sig.CanonicalName, swiftcall.SelfNone, paramABIs, resABI, swiftVoid, meta.resNominal.kind == nominalLargeIndirect, sig.Throws, goarch)
+	if err != nil {
+		return swiftcall.Plan{}, nil, loweredMeta{}, err
+	}
+	return plan, sig, meta, nil
+}
+
+func buildSyncPlan(symbol, canonicalName string, selfKind swiftcall.SelfKind, paramABIs []swiftABI, resABI swiftABI, swiftVoid, indirectResult, throws bool, goarch string) (swiftcall.Plan, error) {
 	plan := swiftcall.Plan{
-		Symbol: strings.TrimPrefix(p.Symbol.Mangled, "_"),
+		Symbol:         symbol,
+		Self:           selfKind,
+		IndirectResult: indirectResult,
 	}
 	if len(paramABIs) > 0 {
 		plan.Args = make([]swiftcall.ArgSpec, len(paramABIs))
@@ -133,7 +154,7 @@ func matchAndLowerSyncForArch(p parsedSymbol, fnType reflect.Type, goarch string
 		}
 		stackOffset = alignUp(stackOffset, abi.align)
 		if stackOffset+abi.width > swiftcall.MaxStackBytes {
-			return swiftcall.Plan{}, nil, fmt.Errorf("%w: %s exceeds maximum stack spill area (%d bytes)", ErrUnsupportedSignature, sig.CanonicalName, swiftcall.MaxStackBytes)
+			return swiftcall.Plan{}, fmt.Errorf("%w: %s exceeds maximum stack spill area (%d bytes)", ErrUnsupportedSignature, canonicalName, swiftcall.MaxStackBytes)
 		}
 		plan.Args[i] = swiftcall.ArgSpec{
 			Kind:      abi.kind,
@@ -146,23 +167,23 @@ func matchAndLowerSyncForArch(p parsedSymbol, fnType reflect.Type, goarch string
 		stackOffset += abi.width
 	}
 
-	if swiftVoid {
+	if swiftVoid || indirectResult {
 		plan.Result = swiftcall.ResultSpec{Kind: swiftcall.ResultNone}
 	} else {
 		plan.Result = swiftcall.ResultSpec{Kind: resABI.resultKind, Reg: 0}
 	}
-	if sig.Throws {
+	if throws {
 		plan.Throws = true
 		plan.ThrowKind = swiftcall.ThrowUntyped
 	}
 
 	if err := plan.Validate(); err != nil {
-		return swiftcall.Plan{}, nil, fmt.Errorf("%w: %s: %v", ErrUnsupportedSignature, sig.CanonicalName, err)
+		return swiftcall.Plan{}, fmt.Errorf("%w: %s: %v", ErrUnsupportedSignature, canonicalName, err)
 	}
-	if err := validatePlatformSyncPlan(plan, sig.CanonicalName, goarch); err != nil {
-		return swiftcall.Plan{}, nil, err
+	if err := validatePlatformSyncPlan(plan, canonicalName, goarch); err != nil {
+		return swiftcall.Plan{}, err
 	}
-	return plan, sig, nil
+	return plan, nil
 }
 
 // validatePlatformSyncPlan enforces darwin/amd64's narrower swiftcall.Plan
@@ -189,27 +210,48 @@ func validatePlatformSyncPlan(plan swiftcall.Plan, canonicalName, goarch string)
 	return nil
 }
 
-func validateSwiftFuncTypes(sig *funcSignature) (paramABIs []swiftABI, resABI swiftABI, swiftVoid bool, err error) {
+func validateSwiftFuncTypesWithResolver(sig *funcSignature, resolveNominal func(string) (resolvedNominal, error)) (paramABIs []swiftABI, resABI swiftABI, swiftVoid bool, meta loweredMeta, err error) {
 	if len(sig.Params) > 0 {
 		paramABIs = make([]swiftABI, len(sig.Params))
 		for i, pt := range sig.Params {
-			abi, ok := swiftScalarABI(pt)
-			if !ok {
-				return nil, swiftABI{}, false, fmt.Errorf("%w: %s parameter %d has unsupported Swift type %q (%s)", ErrUnsupportedSignature, sig.CanonicalName, i, pt, unsupportedGuidance)
+			if abi, ok := swiftScalarABI(pt); ok {
+				paramABIs[i] = abi
+				continue
 			}
-			paramABIs[i] = abi
+			if resolveNominal != nil {
+				nom, nerr := resolveNominal(pt)
+				if nerr == nil && nom.kind != nominalNone {
+					if meta.paramNominals == nil {
+						meta.paramNominals = make([]resolvedNominal, len(sig.Params))
+					}
+					meta.paramNominals[i] = nom
+					paramABIs[i] = swiftABI{kind: swiftcall.KindInt, width: 8, align: 8, resultKind: swiftcall.ResultInt}
+					continue
+				}
+			}
+			return nil, swiftABI{}, false, loweredMeta{}, fmt.Errorf("%w: %s parameter %d has unsupported Swift type %q (%s)", ErrUnsupportedSignature, sig.CanonicalName, i, pt, unsupportedGuidance)
 		}
 	}
 	if isSwiftVoid(sig.Result) {
 		swiftVoid = true
-	} else {
-		abi, ok := swiftScalarABI(sig.Result)
-		if !ok {
-			return nil, swiftABI{}, false, fmt.Errorf("%w: %s has unsupported Swift return type %q (%s)", ErrUnsupportedSignature, sig.CanonicalName, sig.Result, unsupportedGuidance)
-		}
+	} else if abi, ok := swiftScalarABI(sig.Result); ok {
 		resABI = abi
+	} else if resolveNominal != nil {
+		nom, nerr := resolveNominal(sig.Result)
+		if nerr == nil && nom.kind != nominalNone {
+			meta.resNominal = nom
+			if nom.kind == nominalClass {
+				resABI = swiftABI{kind: swiftcall.KindInt, width: 8, align: 8, resultKind: swiftcall.ResultInt}
+			} else {
+				resABI = swiftABI{kind: swiftcall.KindInt, width: 8, align: 8, resultKind: swiftcall.ResultNone}
+			}
+		} else {
+			return nil, swiftABI{}, false, loweredMeta{}, fmt.Errorf("%w: %s has unsupported Swift return type %q (%s)", ErrUnsupportedSignature, sig.CanonicalName, sig.Result, unsupportedGuidance)
+		}
+	} else {
+		return nil, swiftABI{}, false, loweredMeta{}, fmt.Errorf("%w: %s has unsupported Swift return type %q (%s)", ErrUnsupportedSignature, sig.CanonicalName, sig.Result, unsupportedGuidance)
 	}
-	return paramABIs, resABI, swiftVoid, nil
+	return paramABIs, resABI, swiftVoid, meta, nil
 }
 
 func matchGoAgainstSwift(goShape goFuncShape, sig *funcSignature, swiftVoid bool) error {

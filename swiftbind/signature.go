@@ -9,6 +9,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 	"unsafe"
+
+	"github.com/tmc/swiftgo"
 )
 
 // errSignatureMismatch reports that a supported Go function type does not match
@@ -53,6 +55,7 @@ var (
 	contextType       = reflect.TypeFor[context.Context]()
 	errorType         = reflect.TypeFor[error]()
 	unsafePointerType = reflect.TypeFor[unsafe.Pointer]()
+	swiftValueType    = reflect.TypeFor[*swiftgo.Value]()
 )
 
 // classifySymbol classifies a Swift mangled symbol name by its ABI-frozen
@@ -786,7 +789,7 @@ func isSupportedGoValueType(t reflect.Type) bool {
 	if t == nil {
 		return false
 	}
-	if t == unsafePointerType {
+	if t == unsafePointerType || t == swiftValueType {
 		return true
 	}
 	if t.PkgPath() != "" {
@@ -855,6 +858,11 @@ func isSwiftRawPointer(swiftType string) bool {
 func goMatchesSwiftType(goType reflect.Type, swiftType string) bool {
 	if goType == unsafePointerType {
 		return isSwiftRawPointer(swiftType)
+	}
+	if goType == swiftValueType {
+		// Nominal types (classes and >32B indirect structs/enums) are matched
+		// dynamically against the loaded image's runtime metadata.
+		return !isSwiftVoid(swiftType) && !isSwiftRawPointer(swiftType) && strings.Contains(swiftType, ".")
 	}
 	if goType == nil || goType.PkgPath() != "" {
 		return false
