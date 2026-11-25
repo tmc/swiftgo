@@ -77,6 +77,64 @@ func (l *Library) ensureExportIndex(gen uint64) (*symbolIndex, error) {
 		return nil, err
 	}
 
+	idx := l.buildSymbolIndex(exports)
+
+	if l.gen.Load() != gen {
+		return nil, ErrClosed
+	}
+	l.exportIndex = idx
+	return idx, nil
+}
+
+func (l *Library) resolveUnmangled(gen uint64, name string) (uintptr, error) {
+	// Fast prefix-scoped trie lookup for module-qualified names when the full
+	// export index has not been built yet, avoiding demangling an entire system
+	// framework for a single symbol lookup.
+	l.exportMu.Lock()
+	alreadyIndexed := l.exportIndex != nil
+	l.exportMu.Unlock()
+
+	if !alreadyIndexed {
+		if prefix, ok := machoexport.SwiftSymbolPrefix(name); ok {
+			addr, err := l.resolveUnmangledPrefix(gen, name, prefix)
+			if err == nil || errors.Is(err, ErrClosed) || errors.Is(err, ErrAmbiguousSymbol) {
+				return addr, err
+			}
+			// Fall back to full "_$s" scan if not found under prefix (e.g.
+			// cross-module extensions or @_originallyDefinedIn re-exports).
+		}
+	}
+
+	idx, err := l.ensureExportIndex(gen)
+	if err != nil {
+		return 0, err
+	}
+	return lookupInIndex(idx, name)
+}
+
+func (l *Library) resolveUnmangledPrefix(gen uint64, name, prefix string) (uintptr, error) {
+	if l.gen.Load() != gen {
+		return 0, ErrClosed
+	}
+	img, err := machoexport.FindImage(l.path)
+	if err != nil {
+		return 0, err
+	}
+	exports, err := img.ReadExports(prefix)
+	if err != nil {
+		return 0, err
+	}
+	if len(exports) == 0 {
+		return 0, errUnmangledNotFound
+	}
+	idx := l.buildSymbolIndex(exports)
+	if l.gen.Load() != gen {
+		return 0, ErrClosed
+	}
+	return lookupInIndex(idx, name)
+}
+
+func (l *Library) buildSymbolIndex(exports []machoexport.Export) *symbolIndex {
 	idx := &symbolIndex{
 		byDemangled: make(map[string][]indexedExport, len(exports)),
 		byQual:      make(map[string][]indexedExport, len(exports)),
@@ -122,20 +180,10 @@ func (l *Library) ensureExportIndex(gen uint64) (*symbolIndex, error) {
 			}
 		}
 	}
-
-	if l.gen.Load() != gen {
-		return nil, ErrClosed
-	}
-	l.exportIndex = idx
-	return idx, nil
+	return idx
 }
 
-func (l *Library) resolveUnmangled(gen uint64, name string) (uintptr, error) {
-	idx, err := l.ensureExportIndex(gen)
-	if err != nil {
-		return 0, err
-	}
-
+func lookupInIndex(idx *symbolIndex, name string) (uintptr, error) {
 	for _, table := range []map[string][]indexedExport{idx.byDemangled, idx.byQual, idx.byUnqual} {
 		matches := table[name]
 		if len(matches) == 0 {
