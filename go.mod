@@ -2,4 +2,4 @@ module github.com/tmc/swiftgo
 
 go 1.27.0
 
-require github.com/ebitengine/purego v0.10.2
+require github.com/ebitengine/purego v0.11.3
