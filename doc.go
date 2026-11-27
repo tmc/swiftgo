@@ -39,9 +39,15 @@
 //
 // [Library.Bind] validates a [swiftcall.Plan], resolves its symbol in that
 // image, and returns a [BoundPlan] invoked with [BoundPlan.Execute] or
-// [BoundPlan.ExecuteOn]. [Library.Resolve], [Library.TypeByMangledName],
+// [BoundPlan.ExecuteOn]. High-level [CallArg] helpers ([RawArg], [ValPtr],
+// [ValDirect], [ValTakePtr], [ValTakeDirect]) and [Library] call methods
+// ([Library.CallScalar], [Library.CallDirectValue], [Library.CallIndirectValue],
+// [Library.CallValueOn], [Library.CallDirectFloatValue],
+// [Library.CallIndirectSelf]) marshal values across cached plans with rollback
+// on pre-entry error. [Library.Resolve], [Library.TypeByMangledName],
 // [Library.TypeByAccessor], [Library.ArrayBuilder], and [Library.EnumCaseTag]
-// cache per-handle lookups until [Library.Close].
+// cache per-handle lookups until [Library.Close]. [MacOSAtLeast] queries the
+// cached host macOS version without spawning a subprocess.
 //
 // [Value] wraps owned, pinned Swift storage created by [Library.NewValue],
 // [Library.NewOptionalValue], [Library.Adopt], or [Value.Clone]. Call
@@ -78,17 +84,21 @@
 //   - [ErrNotInitialized]: an uninitialized storage handle was adopted or inspected.
 //   - [ErrNotStringConvertible]: a value's Swift type does not conform to
 //     CustomStringConvertible or CustomDebugStringConvertible.
+//   - [ErrAmbiguousSymbol]: an unmangled Swift symbol name matched multiple
+//     exported symbols in a [Library].
+//   - [ErrUnavailable]: the running macOS host is older than the minimum OS
+//     version required by an operation or [Library].
 //
 // # Subpackages
 //
 // Lower-level ABI and runtime packages live in subdirectories:
 //
-//	swiftbind              opt-in Mach-O export inspection, concrete type/protocol lookup, and sync scalar/throwing function binding (async refused; use swiftasync.Plan or swiftgen)
-//	swiftcall              register, stack, self, indirect-result, error, coroutine, and typed-throws calls
+//	swiftbind              opt-in Mach-O export inspection, concrete type/protocol lookup, and sync binding for scalars, pointers, classes, >32B indirect nominals, Func/Method/Get, and throwing calls (async refused; use swiftasync.Plan or swiftgen)
+//	swiftcall              register, stack, self, indirect-result, error, coroutine, and typed-throws calls (pure-data plan types compile cross-GOOS; execution fails closed with ErrUnsupportedPlatform off Darwin)
 //	swiftasync             async, async throws, typed throws, cancellation, AsyncSequence Stream[T], actor, and @MainActor calls
 //	swiftruntime           type metadata, tuple/generic instantiation, value witnesses, conformances, ManagedValue, and SwiftError
 //	swiftruntime/demangle  optional toolchain libswiftDemangle wrapper (isolates os/exec discovery)
-//	swiftclosure           Go callbacks across the Swift thick-closure ABI (nonescaping, escaping with Close/Escaping.Detach and SE-0431 @isolated(any) isolation, throwing, @Sendable async)
+//	swiftclosure           Go callbacks across the Swift thick-closure ABI (nonescaping, escaping with Close/Escaping.Detach and SE-0431 @isolated(any) isolation, throwing, @Sendable async including LendEscapingAsyncVoidFunc and LendEscapingAsyncThrowingVoidFunc)
 //	swiftdispatch          direct, dispatch-thunk (Tj), and protocol-witness dispatch
 //	swiftproto             runtime synthesis of Swift nominal struct descriptors and resilient protocol conformances
 //	swiftobjc              Objective-C message sends, @objc bridging, and Go-backed blocks

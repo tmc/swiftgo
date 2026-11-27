@@ -34,26 +34,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build non-swiftcall packages on linux/amd64
-        run: |
-          GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build \
-            ./swiftarray \
-            ./swiftasync \
-            ./swifthashed \
-            ./swiftmainloop \
-            ./swiftobjc \
-            ./swiftstring \
-            ./swiftcall/capturestub \
-            ./internal/...
-      - name: Verify swiftcall fails closed on linux/amd64
-        run: |
-          set +e
-          out=$(GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./swiftcall 2>&1)
-          rc=$?
-          set -e
-          if [ "$rc" -eq 0 ]; then
-            echo "expected linux/amd64 build of ./swiftcall to fail" >&2
-            exit 1
-          fi
-          echo "$out"
-          echo "$out" | grep -F 'swiftcall requires darwin/arm64 or darwin/amd64' >/dev/null
+      - name: Build (linux/amd64)
+        run: GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...
+      - name: Vet (linux/amd64)
+        run: GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+      - name: Test fail-closed swiftcall stubs (linux/amd64)
+        run: GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go test -count=1 ./swiftcall

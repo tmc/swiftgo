@@ -43,22 +43,17 @@ env -u SWIFTGO_ALLOW_SKIP GOWORK=off go test -race -count=1 -timeout 90s ./...
   `SWIFTGO_ALLOW_SKIP` unset and zero skipped tests on macOS arm64.
 - **Race cleanliness**: `go test -race -count=1 -timeout 90s ./...` must pass
   with zero data races.
-- **Cross-GOOS fail-closed invariant** (`GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build <pkg>`):
-  - Every package must NEVER fail outside the Darwin carriers with undefined
-    identifiers or missing-symbol errors in its own files.
-  - Packages that do not import `swiftcall` in non-darwin files (such as
-    `swiftasync`, `swiftmainloop`, `swiftarray`, `swiftstring`, `swifthashed`,
-    `swiftobjc`, `swiftcall/capturestub`, `internal/dl`, `internal/machoexport`,
-    `internal/corecoverage`, `internal/fixture`, `internal/treecopy`) must
-    compile cleanly with fail-closed `*_unsupported.go` stubs (or an empty
-    package for `swiftcall/capturestub`).
-  - `swiftcall` (and packages that import it unconditionally, such as
-    `swiftgo`, `swiftbind`, `swiftruntime`, `swiftruntime/demangle`,
-    `swiftclosure`, `swiftproto`, `swiftkeypath`, `swiftdispatch`,
-    `swiftopaque`, `swiftexistential`) must
-    fail solely via `swiftcall`'s named compile-time refusal
-    (`"swiftcall requires darwin/arm64 or darwin/amd64"`),
-    asserted by `swiftcall.TestNamedPlatformRefusal`.
+- **Cross-GOOS fail-closed invariant** (`GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...` and `go vet ./...`):
+  - Every package in the module (including `swiftcall` and packages that import
+    it) must compile and vet cleanly on non-Darwin targets (`linux/amd64`,
+    `linux/arm64`) and on `darwin/amd64` with zero undefined identifiers,
+    missing-symbol errors, or duplicate declarations, asserted by
+    `swiftcall.TestCrossPlatformBuildAndVet`.
+  - Pure-data plan and ABI description types in `swiftcall` (`Plan`, `ArgSpec`,
+    `ResultSpec`, `AsyncPlan`, `Shape`, `ThrowKind`, `Validate()`, etc.) work
+    natively on all platforms; runtime execution and host macOS queries fail
+    closed via `*_unsupported.go` stubs returning `swiftcall.ErrUnsupportedPlatform`
+    (or package-local fail-closed stubs).
 - **Runtime purity**:
   - Every runtime package must build with `CGO_ENABLED=0` and zero dependencies
     on `swiftgen`, `swiftinterface`, `swiftmangle`, or Apple-framework-specific
