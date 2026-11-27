@@ -10,19 +10,24 @@ var (
 	// ErrNotFound reports that no exported Swift symbol matched the requested name or signature.
 	ErrNotFound = errors.New("swiftbind: symbol not found")
 
-	// ErrAmbiguous reports that multiple exported Swift symbols matched the requested name or signature.
+	// ErrAmbiguous reports that multiple exported Swift symbols matched the
+	// requested name or signature (see also [swiftgo.ErrAmbiguousSymbol] for
+	// [swiftgo.Library.Resolve]).
 	ErrAmbiguous = errors.New("swiftbind: ambiguous symbol")
 
 	// ErrUnsupportedSignature reports that a Swift or Go signature lies outside
-	// swiftbind's provably sound ABI subset (for example, structs, enums,
-	// generics, inout parameters, or ARC-owned types).
+	// swiftbind's provably sound ABI subset (for example, <=32-byte structs or
+	// enums, generics, inout parameters, Swift.String, closures, tuples, typed
+	// throws, or async functions).
 	ErrUnsupportedSignature = errors.New("swiftbind: unsupported signature")
 
 	// ErrInvalidTarget reports that fnPtr is not a non-nil pointer to a func variable.
 	ErrInvalidTarget = errors.New("swiftbind: target must be a non-nil pointer to a func")
 
 	// ErrNilPointer reports that nil was passed for a non-optional Swift pointer
-	// parameter (UnsafeRawPointer, UnsafeMutableRawPointer, or OpaquePointer).
+	// parameter (UnsafeRawPointer, UnsafeMutableRawPointer, or OpaquePointer),
+	// or a nil [*swiftgo.Value] was passed for a class or indirect-nominal
+	// parameter or class receiver.
 	ErrNilPointer = errors.New("swiftbind: nil pointer for non-optional Swift pointer parameter")
 )
 

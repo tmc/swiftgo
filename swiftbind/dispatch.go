@@ -9,6 +9,7 @@ import (
 
 	"github.com/tmc/swiftgo"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
 )
 
 // bindSyncFastPath binds common scalar synchronous signatures directly without
@@ -192,7 +193,7 @@ func bindSyncFastPath(bp *swiftgo.BoundPlan, fnPtr any) bool {
 
 var zeroErrValue = reflect.Zero(errorType)
 
-func makeSyncFuncWithNominals(lib *swiftgo.Library, bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type, sig *funcSignature, hasRecv bool, recvNom resolvedNominal, meta loweredMeta) reflect.Value {
+func makeSyncFuncWithNominals(lib *swiftgo.Library, rt *swiftruntime.Runtime, bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type, sig *funcSignature, hasRecv bool, recvNom resolvedNominal, meta loweredMeta) reflect.Value {
 	if !hasRecv && meta.paramNominals == nil && meta.resNominal.kind == nominalNone {
 		return makeSyncFunc(bp, shape, fnType, sig)
 	}
@@ -257,11 +258,16 @@ func makeSyncFuncWithNominals(lib *swiftgo.Library, bp *swiftgo.BoundPlan, shape
 				return nil
 			}
 			if meta.resNominal.kind == nominalClass {
+				adopted := false
 				val, verr := lib.NewValue(meta.resNominal.typ, func(dst unsafe.Pointer) error {
 					*(*uintptr)(dst) = res.R1
+					adopted = true
 					return nil
 				})
 				if verr != nil {
+					if !adopted && res.R1 != 0 && rt != nil {
+						rt.Release(res.R1)
+					}
 					return verr
 				}
 				outVal = reflect.ValueOf(val)
@@ -284,6 +290,17 @@ func makeSyncFuncWithNominals(lib *swiftgo.Library, bp *swiftgo.BoundPlan, shape
 					return fmt.Errorf("%w: %s parameter %d (%s)", ErrNilPointer, sig.CanonicalName, idx, sig.Params[idx])
 				}
 				nom := meta.paramNominals[idx]
+				if vt := v.Type(); vt.Valid() {
+					if nom.kind == nominalClass {
+						if vt.Kind() != swiftruntime.KindClass && vt.Kind() != swiftruntime.KindObjCClassWrapper {
+							return fmt.Errorf("swiftbind: %s parameter %d: got %s (%s), want class %s", sig.CanonicalName, idx, vt.Name(), vt.Kind(), nom.typ.Name())
+						}
+					} else if nom.kind == nominalLargeIndirect {
+						if vt.Pointer() != nom.typ.Pointer() {
+							return fmt.Errorf("swiftbind: %s parameter %d: got %s, want %s", sig.CanonicalName, idx, vt.Name(), nom.typ.Name())
+						}
+					}
+				}
 				return v.BorrowFor(lib, func(ptr unsafe.Pointer) error {
 					if nom.kind == nominalClass {
 						obj := *(*uintptr)(ptr)
@@ -309,6 +326,9 @@ func makeSyncFuncWithNominals(lib *swiftgo.Library, bp *swiftgo.BoundPlan, shape
 			recv, _ := in[0].Interface().(*swiftgo.Value)
 			if recv == nil {
 				return fail(fmt.Errorf("%w: %s receiver (%s)", ErrNilPointer, sig.CanonicalName, recvNom.typ.Name()))
+			}
+			if vt := recv.Type(); vt.Valid() && vt.Kind() != swiftruntime.KindClass && vt.Kind() != swiftruntime.KindObjCClassWrapper {
+				return fail(fmt.Errorf("swiftbind: %s receiver: got %s (%s), want class %s", sig.CanonicalName, vt.Name(), vt.Kind(), recvNom.typ.Name()))
 			}
 			callErr = recv.BorrowFor(lib, func(ptr unsafe.Pointer) error {
 				obj := *(*uintptr)(ptr)

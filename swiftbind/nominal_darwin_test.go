@@ -157,4 +157,28 @@ func TestDynamicClassAndLargeIndirectNominals(t *testing.T) {
 	if _, err := swiftbind.Func[func(int, int) *swiftgo.Value](b, "dynnom.makeSmallPoint(_:_:)"); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
 		t.Fatalf("makeSmallPoint err = %v, want ErrUnsupportedSignature", err)
 	}
+
+	// 4. Runtime type checks reject wrong-typed *swiftgo.Value arguments and receivers.
+	assertPanicsError := func(t *testing.T, label string, fn func()) {
+		t.Helper()
+		defer func() {
+			r := recover()
+			if r == nil {
+				t.Fatalf("%s: expected panic on type mismatch, got none", label)
+			}
+			if _, ok := r.(error); !ok {
+				t.Fatalf("%s: panic = %v (%T), want error", label, r, r)
+			}
+		}()
+		fn()
+	}
+	t.Run("wrong_class_arg", func(t *testing.T) {
+		assertPanicsError(t, "readCounter(BigRecord)", func() { _ = readCounter(rec) })
+	})
+	t.Run("wrong_indirect_arg", func(t *testing.T) {
+		assertPanicsError(t, "sumBigRecord(DynCounter)", func() { _ = sumBig(c) })
+	})
+	t.Run("wrong_class_receiver", func(t *testing.T) {
+		assertPanicsError(t, "DynCounter.add(BigRecord)", func() { _ = addMethod(rec, 1) })
+	})
 }

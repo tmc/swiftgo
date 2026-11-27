@@ -188,7 +188,7 @@ func Method[F any](b *Binder, typeName, methodName string) (F, error) {
 	}
 	// Prepend the class receiver nominal to paramNominals so makeSyncFunc
 	// borrows arg 0 as swiftself (x20) and remaining args as formal parameters.
-	fnVal := makeSyncMethodFunc(b.lib, bp, goShape, fnType, chosen.sig, recvNom, chosen.meta)
+	fnVal := makeSyncMethodFunc(b.lib, b.rt, bp, goShape, fnType, chosen.sig, recvNom, chosen.meta)
 	return fnVal.Interface().(F), nil
 }
 
@@ -287,11 +287,16 @@ func Get[T any](b *Binder, recv *swiftgo.Value, propName string) (T, error) {
 			return cerr
 		}
 		if chosen.meta.resNominal.kind == nominalClass {
+			adopted := false
 			val, verr := b.lib.NewValue(chosen.meta.resNominal.typ, func(dst unsafe.Pointer) error {
 				*(*uintptr)(dst) = res.R1
+				adopted = true
 				return nil
 			})
 			if verr != nil {
+				if !adopted && res.R1 != 0 && b.rt != nil {
+					b.rt.Release(res.R1)
+				}
 				return verr
 			}
 			out = any(val).(T)
@@ -420,6 +425,6 @@ func parseClassMethodDemangled(typeName, demangled string) (*funcSignature, bool
 	return sig, true
 }
 
-func makeSyncMethodFunc(lib *swiftgo.Library, bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type, sig *funcSignature, recvNom resolvedNominal, meta loweredMeta) reflect.Value {
-	return makeSyncFuncWithNominals(lib, bp, shape, fnType, sig, true, recvNom, meta)
+func makeSyncMethodFunc(lib *swiftgo.Library, rt *swiftruntime.Runtime, bp *swiftgo.BoundPlan, shape goFuncShape, fnType reflect.Type, sig *funcSignature, recvNom resolvedNominal, meta loweredMeta) reflect.Value {
+	return makeSyncFuncWithNominals(lib, rt, bp, shape, fnType, sig, true, recvNom, meta)
 }

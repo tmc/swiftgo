@@ -656,7 +656,7 @@ func TestAsyncDiscoveryWorksAndBindingRefused(t *testing.T) {
 		t.Fatalf("Lookup(fetch(id:)) returned no SymbolAsyncFunc: %+v", syms)
 	}
 
-	// Bind, AsyncPlan, and Plan must fail closed with ErrUnsupportedSignature
+	// Bind and Plan must fail closed with ErrUnsupportedSignature
 	// explaining SE-0461 nonisolated(nonsending) ambiguity and pointing to
 	// swiftasync.Plan / swiftgen.
 	var fetch func(context.Context, int) (int, error)
@@ -673,9 +673,6 @@ func TestAsyncDiscoveryWorksAndBindingRefused(t *testing.T) {
 		t.Fatal("Bind(fetch(id:)) mutated target func on failure")
 	}
 
-	if _, err := b.AsyncPlan("fetch(id:)", reflect.TypeFor[func(context.Context, int) (int, error)]()); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
-		t.Fatalf("AsyncPlan(fetch(id:)) = %v, want ErrUnsupportedSignature", err)
-	}
 	if _, err := b.Plan("fetch(id:)", reflect.TypeFor[func(int) int]()); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
 		t.Fatalf("Plan(fetch(id:)) = %v, want ErrUnsupportedSignature", err)
 	}
@@ -880,12 +877,9 @@ func TestFailClosedUnsupportedAndInvalidTargets(t *testing.T) {
 		t.Fatalf("Bind(add with int32) = %v, want ErrNotFound", err)
 	}
 
-	// Sync Plan on async function and AsyncPlan on sync function refuse with ErrUnsupportedSignature.
+	// Sync Plan on async function refuses with ErrUnsupportedSignature.
 	if _, err := b.Plan("fetch(id:)", reflect.TypeFor[func(int) int]()); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
 		t.Fatalf("Plan(async fetch) = %v, want ErrUnsupportedSignature", err)
-	}
-	if _, err := b.AsyncPlan("add(_:_:)", reflect.TypeFor[func(context.Context, int, int) (int, error)]()); !errors.Is(err, swiftbind.ErrUnsupportedSignature) {
-		t.Fatalf("AsyncPlan(sync add) = %v, want ErrUnsupportedSignature", err)
 	}
 }
 
@@ -955,9 +949,6 @@ func TestClosedLibraryAndZeroBinder(t *testing.T) {
 	}
 	if _, err := b.Protocol("Drawable"); !errors.Is(err, swiftgo.ErrClosed) {
 		t.Errorf("Protocol after Close = %v, want ErrClosed", err)
-	}
-	if _, err := b.AsyncPlan("fetch(id:)", reflect.TypeFor[func(context.Context, int) (int, error)]()); !errors.Is(err, swiftgo.ErrClosed) {
-		t.Errorf("AsyncPlan after Close = %v, want ErrClosed", err)
 	}
 	var noop func()
 	if err := b.Bind("noop()", &noop); !errors.Is(err, swiftgo.ErrClosed) {

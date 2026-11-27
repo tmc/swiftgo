@@ -12,7 +12,6 @@ import (
 
 	"github.com/tmc/swiftgo"
 	"github.com/tmc/swiftgo/internal/machoexport"
-	"github.com/tmc/swiftgo/swiftasync"
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
@@ -49,6 +48,7 @@ var builtinTypeMangled = map[string]string{
 // All methods on Binder are safe for concurrent use.
 type Binder struct {
 	lib  *swiftgo.Library
+	rt   *swiftruntime.Runtime
 	path string
 	img  machoexport.Image
 
@@ -90,6 +90,7 @@ func New(lib *swiftgo.Library) (*Binder, error) {
 	}
 	return &Binder{
 		lib:  lib,
+		rt:   rt,
 		path: path,
 		img:  img,
 	}, nil
@@ -573,27 +574,6 @@ func (b *Binder) planSync(name string, fnType reflect.Type) (swiftcall.Plan, *fu
 	}
 }
 
-// AsyncPlan always fails closed with [ErrUnsupportedSignature] for open
-// binders and valid function types.
-//
-// Swift 6.2+ SE-0461 (nonisolated(nonsending)) prepends a hidden two-word
-// isolated (any Actor)? parameter in x0, x1 while emitting identical ...YaFTu
-// mangling, AsyncFunctionPointer layout, and swift_demangle text to @concurrent
-// async functions. Because the calling convention is not provable from binary
-// exports alone, swiftbind refuses async binding; use [Binder.Symbols] or
-// [Binder.Lookup] to discover [SymbolAsyncFunc] entries and construct an
-// explicit [swiftasync.Plan] or generate bindings with
-// https://github.com/tmc/swiftgen.
-func (b *Binder) AsyncPlan(name string, fnType reflect.Type) (swiftasync.Plan, error) {
-	if err := b.checkOpen(); err != nil {
-		return swiftasync.Plan{}, err
-	}
-	if _, err := validateGoFuncType(fnType); err != nil {
-		return swiftasync.Plan{}, err
-	}
-	return swiftasync.Plan{}, fmt.Errorf("%w: %q: %s", ErrUnsupportedSignature, name, asyncUnsupportedGuidance)
-}
-
 // Bind resolves name, derives and validates the calling plan matching the Go
 // function type at fnPtr, and assigns a callable wrapper into *fnPtr.
 //
@@ -638,7 +618,7 @@ func (b *Binder) Bind(name string, fnPtr any) error {
 	if meta.paramNominals == nil && meta.resNominal.kind == nominalNone && bindSyncFastPath(bp, fnPtr) {
 		return nil
 	}
-	rv.Elem().Set(makeSyncFuncWithNominals(b.lib, bp, goShape, fnType, sig, false, resolvedNominal{}, meta))
+	rv.Elem().Set(makeSyncFuncWithNominals(b.lib, b.rt, bp, goShape, fnType, sig, false, resolvedNominal{}, meta))
 	return nil
 }
 
