@@ -372,3 +372,123 @@ public func callAsyncThrowIntSync(_ f: @escaping @Sendable () async throws -> In
     sem.wait()
     return box.result
 }
+
+// --- Async Void / throwing Void closure callers ---
+
+private var escAsyncVoidA: (@Sendable () async -> Void)?
+private var escAsyncVoidB: (@Sendable () async -> Void)?
+private var escAsyncThrowVoid: (@Sendable () async throws -> Void)?
+
+public func installEscAsyncVoidA(_ f: @escaping @Sendable () async -> Void) { escAsyncVoidA = f }
+public func copyEscAsyncVoidAToB() { escAsyncVoidB = escAsyncVoidA }
+public func clearEscAsyncVoidA() { escAsyncVoidA = nil }
+public func clearEscAsyncVoidB() { escAsyncVoidB = nil }
+
+public func callEscAsyncVoidA() async {
+    guard let f = escAsyncVoidA else { return }
+    await f()
+}
+
+public func callEscAsyncVoidB() async {
+    guard let f = escAsyncVoidB else { return }
+    await f()
+}
+
+public func installEscAsyncThrowVoid(_ f: @escaping @Sendable () async throws -> Void) { escAsyncThrowVoid = f }
+public func clearEscAsyncThrowVoid() { escAsyncThrowVoid = nil }
+public func callEscAsyncThrowVoid() async -> String {
+    guard let f = escAsyncThrowVoid else { return "none" }
+    do {
+        try await f()
+        return "ok"
+    } catch {
+        return "err:\(error.localizedDescription)"
+    }
+}
+
+public func callAsyncVoid(_ f: @escaping @Sendable () async -> Void) async {
+    await f()
+}
+
+public func callAsyncVoidInTask(_ f: @escaping @Sendable () async -> Void) -> String {
+    final class Box: @unchecked Sendable {
+        var work: (@Sendable () async -> Void)?
+        init(_ f: @escaping @Sendable () async -> Void) { self.work = f }
+    }
+    let box = Box(f)
+    let sem = DispatchSemaphore(value: 0)
+    Task {
+        await box.work!()
+        box.work = nil
+        sem.signal()
+    }
+    sem.wait()
+    return "ok"
+}
+
+public func callAsyncVoidMainActorIsolated(_ f: @isolated(any) @Sendable () async -> Void) -> Bool {
+    guard let iso = f.isolation else { return false }
+    return iso === MainActor.shared
+}
+
+public func callAsyncVoidConcurrent(_ n: Int, _ f: @escaping @Sendable () async -> Void) async {
+    await withTaskGroup(of: Void.self) { group in
+        for _ in 0..<n {
+            group.addTask {
+                await f()
+            }
+        }
+        await group.waitForAll()
+    }
+}
+
+public func callAsyncThrowVoid(_ f: @escaping @Sendable () async throws -> Void) async -> String {
+    do {
+        try await f()
+        return "ok"
+    } catch {
+        return "err:\(error.localizedDescription)"
+    }
+}
+
+public func callAsyncThrowVoidInTask(_ f: @escaping @Sendable () async throws -> Void) -> String {
+    final class Box: @unchecked Sendable {
+        var work: (@Sendable () async throws -> Void)?
+        var result: String = ""
+        init(_ f: @escaping @Sendable () async throws -> Void) { self.work = f }
+    }
+    let box = Box(f)
+    let sem = DispatchSemaphore(value: 0)
+    Task {
+        do {
+            try await box.work!()
+            box.result = "ok"
+        } catch {
+            box.result = "err:\(error.localizedDescription)"
+        }
+        box.work = nil
+        sem.signal()
+    }
+    sem.wait()
+    return box.result
+}
+
+public func loopAsyncVoid(_ n: Int, _ f: @escaping @Sendable () async -> Void) async -> Int {
+    for _ in 0..<n {
+        await f()
+    }
+    return n
+}
+
+public func loopAsyncThrowVoid(_ n: Int, _ f: @escaping @Sendable () async throws -> Void) async -> Int {
+    var acc = 0
+    for _ in 0..<n {
+        do {
+            try await f()
+            acc += 1
+        } catch {
+            acc += error.localizedDescription.utf8.count
+        }
+    }
+    return acc
+}

@@ -101,6 +101,24 @@ const (
 	taCallAsyncThrowStringTuSym = "$s7taprobe20callAsyncThrowStringyS2SyYaYbKcYaFTu"
 	taCallAsyncConcurrentTuSym  = "$s7taprobe19callAsyncConcurrentyS2i_S2iYaYbctYaFTu"
 	taLoopAsyncThrowIntTuSym    = "$s7taprobe17loopAsyncThrowIntyS2i_S2iYaYbKctYaFTu"
+
+	taInstallEscAsyncVoidASym         = "$s7taprobe20installEscAsyncVoidAyyyyYaYbcF"
+	taCopyEscAsyncVoidAToBSym         = "$s7taprobe20copyEscAsyncVoidAToByyF"
+	taClearEscAsyncVoidASym           = "$s7taprobe18clearEscAsyncVoidAyyF"
+	taClearEscAsyncVoidBSym           = "$s7taprobe18clearEscAsyncVoidByyF"
+	taCallEscAsyncVoidATuSym          = "$s7taprobe17callEscAsyncVoidAyyYaFTu"
+	taCallEscAsyncVoidBTuSym          = "$s7taprobe17callEscAsyncVoidByyYaFTu"
+	taInstallEscAsyncThrowVoidSym     = "$s7taprobe24installEscAsyncThrowVoidyyyyYaYbKcF"
+	taClearEscAsyncThrowVoidSym       = "$s7taprobe22clearEscAsyncThrowVoidyyF"
+	taCallEscAsyncThrowVoidTuSym      = "$s7taprobe21callEscAsyncThrowVoidSSyYaFTu"
+	taCallAsyncVoidTuSym              = "$s7taprobe13callAsyncVoidyyyyYaYbcYaFTu"
+	taCallAsyncVoidInTaskSym          = "$s7taprobe19callAsyncVoidInTaskySSyyYaYbcF"
+	taCallAsyncVoidMainActorIsoSym    = "$s7taprobe30callAsyncVoidMainActorIsolatedySbyyYaYbYAXEF"
+	taCallAsyncVoidConcurrentTuSym    = "$s7taprobe23callAsyncVoidConcurrentyySi_yyYaYbctYaFTu"
+	taCallAsyncThrowVoidTuSym         = "$s7taprobe18callAsyncThrowVoidySSyyYaYbKcYaFTu"
+	taCallAsyncThrowVoidInTaskSym     = "$s7taprobe24callAsyncThrowVoidInTaskySSyyYaYbKcF"
+	taLoopAsyncVoidTuSym              = "$s7taprobe13loopAsyncVoidyS2i_yyYaYbctYaFTu"
+	taLoopAsyncThrowVoidTuSym         = "$s7taprobe18loopAsyncThrowVoidyS2i_yyYaYbKctYaFTu"
 )
 
 type taEnv struct {
@@ -1117,4 +1135,344 @@ func TestThrowingAndAsyncEdgeCases(t *testing.T) {
 	if _, err := LendEscapingAsyncIntFunc(nil); err == nil {
 		t.Error("LendEscapingAsyncIntFunc(nil) succeeded")
 	}
+	if _, err := LendEscapingAsyncVoidFunc(nil); err == nil {
+		t.Error("LendEscapingAsyncVoidFunc(nil) succeeded")
+	}
+	if _, err := LendEscapingAsyncThrowingVoidFunc(nil); err == nil {
+		t.Error("LendEscapingAsyncThrowingVoidFunc(nil) succeeded")
+	}
+}
+
+func TestEscapingAsyncVoidClosures(t *testing.T) {
+	env := openTAEnv(t)
+	startLive := EscapingLive()
+	startCtx := EscapingContextsLive()
+	t.Cleanup(func() {
+		env.callVoid(t, taClearEscAsyncVoidASym)
+		env.callVoid(t, taClearEscAsyncVoidBSym)
+		env.callVoid(t, taClearEscAsyncThrowVoidSym)
+		if got := EscapingLive(); got != startLive {
+			t.Errorf("EscapingLive() = %d, want %d", got, startLive)
+		}
+		if got := EscapingContextsLive(); got != startCtx {
+			t.Errorf("EscapingContextsLive() = %d, want %d", got, startCtx)
+		}
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+
+	// 1. () async -> Void invoked from Swift async function and Swift Task.
+	var voidCalls atomic.Int32
+	cVoid, err := LendEscapingAsyncVoidFunc(func() {
+		time.Sleep(5 * time.Millisecond)
+		voidCalls.Add(1)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fnVoid, err := env.asyncRT.Lookup(taCallAsyncVoidTuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := env.asyncRT.CallVoid(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncVoidTuSym, Args: 2, Result: swiftasync.ResultVoid,
+	}, fnVoid, 0, cVoid.Function(), cVoid.Context()); err != nil {
+		t.Fatalf("callAsyncVoid: %v", err)
+	}
+	if got := env.callString(t, taCallAsyncVoidInTaskSym, swiftcall.Int(cVoid.Function()), swiftcall.Int(cVoid.Context())); got != "ok" {
+		t.Fatalf("callAsyncVoidInTask = %q, want ok", got)
+	}
+	if got := voidCalls.Load(); got != 2 {
+		t.Fatalf("voidCalls = %d, want 2", got)
+	}
+
+	// MainActor isolation on () async -> Void.
+	if err := cVoid.SetMainActorIsolation(); err != nil {
+		t.Fatalf("SetMainActorIsolation: %v", err)
+	}
+	rIso, err := swiftcall.Invoke(env.sym(t, taCallAsyncVoidMainActorIsoSym), 0, 0, []swiftcall.Arg{
+		swiftcall.Int(cVoid.Function()),
+		swiftcall.Int(cVoid.Context()),
+	})
+	if err != nil {
+		t.Fatalf("callAsyncVoidMainActorIsolated: %v", err)
+	}
+	if (rIso.R1 & 1) == 0 {
+		t.Fatal("MainActor-isolated async Void closure did not report MainActor.shared")
+	}
+	cVoid.Close()
+	if !cVoid.Destroyed() {
+		t.Fatal("cVoid context not destroyed")
+	}
+
+	// 2. Concurrent @Sendable () async -> Void barrier (16 tasks).
+	const workers = 16
+	var arrived atomic.Int32
+	release := make(chan struct{})
+	cConc, err := LendEscapingAsyncVoidFunc(func() {
+		if arrived.Add(1) == workers {
+			close(release)
+		}
+		<-release
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fnConc, err := env.asyncRT.Lookup(taCallAsyncVoidConcurrentTuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := env.asyncRT.CallVoid(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncVoidConcurrentTuSym, Args: 3, Result: swiftasync.ResultVoid,
+	}, fnConc, 0, workers, cConc.Function(), cConc.Context()); err != nil {
+		t.Fatalf("callAsyncVoidConcurrent: %v", err)
+	}
+	if got := arrived.Load(); got != workers {
+		t.Fatalf("arrived = %d, want %d", got, workers)
+	}
+	cConc.Close()
+
+	// 3. Stored escaping () async -> Void: copy, invoke, revoke, destroy.
+	var storedCalls atomic.Int32
+	cStored, err := LendEscapingAsyncVoidFunc(func() {
+		storedCalls.Add(1)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.callVoid(t, taInstallEscAsyncVoidASym, swiftcall.Int(cStored.Function()), swiftcall.Int(cStored.Context()))
+	env.callVoid(t, taCopyEscAsyncVoidAToBSym)
+	fnStoredA, err := env.asyncRT.Lookup(taCallEscAsyncVoidATuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fnStoredB, err := env.asyncRT.Lookup(taCallEscAsyncVoidBTuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := env.asyncRT.CallVoid(ctx, swiftasync.Plan{
+		Symbol: taCallEscAsyncVoidATuSym, Result: swiftasync.ResultVoid,
+	}, fnStoredA, 0); err != nil {
+		t.Fatalf("callEscAsyncVoidA: %v", err)
+	}
+	if got := storedCalls.Load(); got != 1 {
+		t.Fatalf("storedCalls = %d, want 1", got)
+	}
+	revBefore := EscapingRevoked()
+	cStored.Close()
+	if cStored.Destroyed() {
+		t.Fatal("async void context destroyed while Swift holds A and B")
+	}
+	if err := env.asyncRT.CallVoid(ctx, swiftasync.Plan{
+		Symbol: taCallEscAsyncVoidBTuSym, Result: swiftasync.ResultVoid,
+	}, fnStoredB, 0); err != nil {
+		t.Fatalf("revoked callEscAsyncVoidB: %v", err)
+	}
+	if got := storedCalls.Load(); got != 1 {
+		t.Fatalf("revoked callback ran: storedCalls = %d, want 1", got)
+	}
+	if !errors.Is(cStored.Err(), ErrRevoked) || EscapingRevoked() != revBefore+1 {
+		t.Fatalf("revoked async void state: err=%v revoked=%d", cStored.Err(), EscapingRevoked())
+	}
+	env.callVoid(t, taClearEscAsyncVoidASym)
+	env.callVoid(t, taClearEscAsyncVoidBSym)
+	if !cStored.Destroyed() {
+		t.Fatal("async void context not destroyed after clearing A and B")
+	}
+
+	// 4. Panic containment in () async -> Void.
+	var voidPanicCount atomic.Int32
+	cVoidPanic, err := LendEscapingAsyncVoidFunc(func() {
+		voidPanicCount.Add(1)
+		panic("async-void-panic")
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := env.asyncRT.CallVoid(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncVoidTuSym, Args: 2, Result: swiftasync.ResultVoid,
+	}, fnVoid, 0, cVoidPanic.Function(), cVoidPanic.Context()); err != nil {
+		t.Fatalf("callAsyncVoid panic 1: %v", err)
+	}
+	if cVoidPanic.Err() == nil || !strings.Contains(cVoidPanic.Err().Error(), "async-void-panic") {
+		t.Fatalf("cVoidPanic.Err() = %v, want panic error", cVoidPanic.Err())
+	}
+	if err := env.asyncRT.CallVoid(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncVoidTuSym, Args: 2, Result: swiftasync.ResultVoid,
+	}, fnVoid, 0, cVoidPanic.Function(), cVoidPanic.Context()); err != nil {
+		t.Fatalf("callAsyncVoid panic 2: %v", err)
+	}
+	if got := voidPanicCount.Load(); got != 1 {
+		t.Fatalf("voidPanicCount = %d, want 1", got)
+	}
+	cVoidPanic.Close()
+
+	// 5. () async throws -> Void: normal return, throw, Swift Task, and non-poisoning.
+	var throwMode atomic.Int32
+	cThrow, err := LendEscapingAsyncThrowingVoidFunc(func() error {
+		time.Sleep(2 * time.Millisecond)
+		if throwMode.Load() == 1 {
+			return errors.New("async-void-error")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fnThrow, err := env.asyncRT.Lookup(taCallAsyncThrowVoidTuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := env.asyncRT.CallString(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncThrowVoidTuSym, Args: 2, Result: swiftasync.ResultString,
+	}, fnThrow, 0, cThrow.Function(), cThrow.Context()); err != nil || got != "ok" {
+		t.Fatalf("callAsyncThrowVoid ok = %q, err=%v", got, err)
+	}
+	if got := env.callString(t, taCallAsyncThrowVoidInTaskSym, swiftcall.Int(cThrow.Function()), swiftcall.Int(cThrow.Context())); got != "ok" {
+		t.Fatalf("callAsyncThrowVoidInTask ok = %q, want ok", got)
+	}
+	throwMode.Store(1)
+	if got, err := env.asyncRT.CallString(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncThrowVoidTuSym, Args: 2, Result: swiftasync.ResultString,
+	}, fnThrow, 0, cThrow.Function(), cThrow.Context()); err != nil || got != "err:async-void-error" {
+		t.Fatalf("callAsyncThrowVoid err = %q, err=%v", got, err)
+	}
+	if got := env.callString(t, taCallAsyncThrowVoidInTaskSym, swiftcall.Int(cThrow.Function()), swiftcall.Int(cThrow.Context())); got != "err:async-void-error" {
+		t.Fatalf("callAsyncThrowVoidInTask err = %q, want err:async-void-error", got)
+	}
+	if cThrow.Err() != nil {
+		t.Fatalf("normal async void throw poisoned Escaping.Err: %v", cThrow.Err())
+	}
+	throwMode.Store(0)
+	if got, err := env.asyncRT.CallString(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncThrowVoidTuSym, Args: 2, Result: swiftasync.ResultString,
+	}, fnThrow, 0, cThrow.Function(), cThrow.Context()); err != nil || got != "ok" {
+		t.Fatalf("callAsyncThrowVoid after throw = %q, err=%v", got, err)
+	}
+	cThrow.Close()
+	if !cThrow.Destroyed() {
+		t.Fatal("cThrow context not destroyed")
+	}
+
+	// 6. Stored escaping () async throws -> Void revocation -> Swift catches ErrRevoked.
+	cStoredThrow, err := LendEscapingAsyncThrowingVoidFunc(func() error { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.callVoid(t, taInstallEscAsyncThrowVoidSym, swiftcall.Int(cStoredThrow.Function()), swiftcall.Int(cStoredThrow.Context()))
+	fnStoredThrow, err := env.asyncRT.Lookup(taCallEscAsyncThrowVoidTuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cStoredThrow.Close()
+	gotRevThrow, err := env.asyncRT.CallString(ctx, swiftasync.Plan{
+		Symbol: taCallEscAsyncThrowVoidTuSym, Result: swiftasync.ResultString,
+	}, fnStoredThrow, 0)
+	if err != nil {
+		t.Fatalf("revoked callEscAsyncThrowVoid: %v", err)
+	}
+	if !strings.Contains(gotRevThrow, "escaping closure revoked") {
+		t.Fatalf("revoked async throw void = %q, want ErrRevoked", gotRevThrow)
+	}
+	if !errors.Is(cStoredThrow.Err(), ErrRevoked) {
+		t.Fatalf("cStoredThrow.Err() = %v, want ErrRevoked", cStoredThrow.Err())
+	}
+	env.callVoid(t, taClearEscAsyncThrowVoidSym)
+	if !cStoredThrow.Destroyed() {
+		t.Fatal("async throwing void context not destroyed")
+	}
+
+	// 7. Panic containment in () async throws -> Void.
+	var throwPanicCount atomic.Int32
+	cThrowPanic, err := LendEscapingAsyncThrowingVoidFunc(func() error {
+		throwPanicCount.Add(1)
+		panic("async-throw-void-panic")
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := env.asyncRT.CallString(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncThrowVoidTuSym, Args: 2, Result: swiftasync.ResultString,
+	}, fnThrow, 0, cThrowPanic.Function(), cThrowPanic.Context()); err != nil || !strings.Contains(got, "async-throw-void-panic") {
+		t.Fatalf("async throw void panic 1 = %q, err=%v", got, err)
+	}
+	if got, err := env.asyncRT.CallString(ctx, swiftasync.Plan{
+		Symbol: taCallAsyncThrowVoidTuSym, Args: 2, Result: swiftasync.ResultString,
+	}, fnThrow, 0, cThrowPanic.Function(), cThrowPanic.Context()); err != nil || !strings.Contains(got, "async-throw-void-panic") {
+		t.Fatalf("async throw void panic 2 = %q, err=%v", got, err)
+	}
+	if got := throwPanicCount.Load(); got != 1 {
+		t.Fatalf("throwPanicCount = %d, want 1", got)
+	}
+	cThrowPanic.Close()
+}
+
+func TestEscapingAsyncVoidBalanceZeroLeak(t *testing.T) {
+	env := openTAEnv(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	cVoid, err := LendEscapingAsyncVoidFunc(func() {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cVoid.Close()
+
+	var iter atomic.Int64
+	cThrow, err := LendEscapingAsyncThrowingVoidFunc(func() error {
+		i := iter.Add(1)
+		if i%2 == 0 {
+			return nil
+		}
+		return fmt.Errorf("async-void-balanced-error-%d", i)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cThrow.Close()
+
+	fnLoopVoid, err := env.asyncRT.Lookup(taLoopAsyncVoidTuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fnLoopThrow, err := env.asyncRT.Lookup(taLoopAsyncThrowVoidTuSym)
+	if err != nil {
+		t.Fatal(err)
+	}
+	leakSym := env.sym(t, taLoopLeakControlSym)
+
+	fixture.Balance(t, 400,
+		func(n int) {
+			if _, err := env.asyncRT.CallWord(ctx, swiftasync.Plan{
+				Symbol: taLoopAsyncVoidTuSym, Args: 3, Result: swiftasync.ResultWord,
+			}, fnLoopVoid, 0, uintptr(n), cVoid.Function(), cVoid.Context()); err != nil {
+				t.Fatal(err)
+			}
+		},
+		func(n int) {
+			if _, err := swiftcall.Invoke(leakSym, 0, 0, []swiftcall.Arg{
+				swiftcall.Int(uintptr(n)),
+			}); err != nil {
+				t.Fatal(err)
+			}
+		},
+	)
+
+	fixture.Balance(t, 400,
+		func(n int) {
+			if _, err := env.asyncRT.CallWord(ctx, swiftasync.Plan{
+				Symbol: taLoopAsyncThrowVoidTuSym, Args: 3, Result: swiftasync.ResultWord,
+			}, fnLoopThrow, 0, uintptr(n), cThrow.Function(), cThrow.Context()); err != nil {
+				t.Fatal(err)
+			}
+		},
+		func(n int) {
+			if _, err := swiftcall.Invoke(leakSym, 0, 0, []swiftcall.Arg{
+				swiftcall.Int(uintptr(n)),
+			}); err != nil {
+				t.Fatal(err)
+			}
+		},
+	)
 }

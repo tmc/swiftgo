@@ -78,6 +78,7 @@
 // as Swift Error) without failing [Loan.Err] or [Escaping.Err].
 //
 // Async (@Sendable) closures ([LendEscapingAsyncFrameFunc],
+// [LendEscapingAsyncVoidFunc], [LendEscapingAsyncThrowingVoidFunc],
 // [LendEscapingAsyncIntFunc], [LendEscapingAsyncIntArgFunc],
 // [LendEscapingAsyncThrowingIntFunc], [LendEscapingAsyncThrowingIntArgFunc],
 // [LendEscapingAsyncStringFunc], [LendEscapingAsyncThrowingStringFunc])

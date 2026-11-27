@@ -267,6 +267,29 @@ func LendEscapingAsyncFrameFunc(throws bool, call func(*Frame) error, zero func(
 	return registerEscaping(asyncClosureAFPAddr(), nil, call, zero, nil, throws)
 }
 
+// LendEscapingAsyncVoidFunc lends fn to Swift as an escaping (@Sendable)
+// () async -> Void closure.
+func LendEscapingAsyncVoidFunc(fn func()) (*Escaping, error) {
+	if fn == nil {
+		return nil, errors.New("swiftclosure: nil async Void callback")
+	}
+	return LendEscapingAsyncFrameFunc(false, func(*Frame) error {
+		fn()
+		return nil
+	}, nil)
+}
+
+// LendEscapingAsyncThrowingVoidFunc lends fn to Swift as an escaping
+// (@Sendable) () async throws -> Void closure.
+func LendEscapingAsyncThrowingVoidFunc(fn func() error) (*Escaping, error) {
+	if fn == nil {
+		return nil, errors.New("swiftclosure: nil async throwing Void callback")
+	}
+	return LendEscapingAsyncFrameFunc(true, func(*Frame) error {
+		return fn()
+	}, nil)
+}
+
 // LendEscapingAsyncIntFunc lends fn to Swift as an escaping (@Sendable)
 // () async -> Int closure.
 func LendEscapingAsyncIntFunc(fn func() int) (*Escaping, error) {

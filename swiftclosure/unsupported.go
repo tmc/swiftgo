@@ -199,6 +199,10 @@ func LendEscapingThrowingValueFunc(argType, resType swiftruntime.Type, own Owner
 func LendEscapingAsyncFrameFunc(throws bool, call func(*Frame) error, zero func(*Frame)) (*Escaping, error) {
 	return nil, errUnsupported
 }
+func LendEscapingAsyncVoidFunc(fn func()) (*Escaping, error) { return nil, errUnsupported }
+func LendEscapingAsyncThrowingVoidFunc(fn func() error) (*Escaping, error) {
+	return nil, errUnsupported
+}
 func LendEscapingAsyncIntFunc(fn func() int) (*Escaping, error)       { return nil, errUnsupported }
 func LendEscapingAsyncIntArgFunc(fn func(int) int) (*Escaping, error) { return nil, errUnsupported }
 func LendEscapingAsyncThrowingIntFunc(fn func() (int, error)) (*Escaping, error) {
