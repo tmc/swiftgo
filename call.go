@@ -1,8 +1,11 @@
 package swiftgo
 
 import (
+	"errors"
 	"fmt"
-	"runtime"
+	"slices"
+	"strconv"
+	"strings"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -89,17 +92,88 @@ func readDirectArg(p unsafe.Pointer, size uintptr, spec swiftcall.ArgSpec) swift
 	return swiftcall.Arg{Lo: w[0], Hi: w[1], W3: w[2], W4: w[3], Kind: swiftcall.KindInt}
 }
 
+func appendKeyString(b *strings.Builder, s string) {
+	b.WriteString(strconv.Itoa(len(s)))
+	b.WriteByte(':')
+	b.WriteString(s)
+	b.WriteByte(';')
+}
+
+func appendKeyBool(b *strings.Builder, v bool) {
+	if v {
+		b.WriteByte('1')
+	} else {
+		b.WriteByte('0')
+	}
+	b.WriteByte(';')
+}
+
+func appendKeyInt(b *strings.Builder, v int) {
+	b.WriteString(strconv.Itoa(v))
+	b.WriteByte(';')
+}
+
+func appendArgSpecKey(b *strings.Builder, a swiftcall.ArgSpec) {
+	appendKeyInt(b, int(a.Kind))
+	appendKeyInt(b, a.Width)
+	appendKeyInt(b, a.Align)
+	appendKeyInt(b, a.Reg)
+	appendKeyInt(b, a.Stack)
+	appendKeyInt(b, a.StackByte)
+	appendKeyInt(b, a.Count)
+	appendKeyString(b, string(a.Ownership))
+	appendKeyString(b, string(a.Cleanup))
+	appendKeyBool(b, a.InOut)
+}
+
+func planCacheKey(p swiftcall.Plan) string {
+	var b strings.Builder
+	appendKeyString(&b, p.Symbol)
+	appendKeyInt(&b, int(p.Self))
+	appendKeyBool(&b, p.IndirectResult)
+	appendKeyBool(&b, p.Throws)
+	appendKeyInt(&b, int(p.ThrowKind))
+	appendKeyBool(&b, p.Coroutine)
+	appendKeyInt(&b, int(p.Result.Kind))
+	appendKeyInt(&b, p.Result.Reg)
+	appendKeyInt(&b, p.Result.Count)
+	appendKeyString(&b, string(p.Result.Ownership))
+	appendKeyString(&b, string(p.Result.Cleanup))
+	appendKeyBool(&b, p.ErrorSlot != nil)
+	if p.ErrorSlot != nil {
+		appendArgSpecKey(&b, *p.ErrorSlot)
+	}
+	appendKeyInt(&b, len(p.Args))
+	for _, a := range p.Args {
+		appendArgSpecKey(&b, a)
+	}
+	appendKeyInt(&b, len(p.Hidden))
+	for _, h := range p.Hidden {
+		appendArgSpecKey(&b, h)
+	}
+	return b.String()
+}
+
+func swiftEntered(err error) bool {
+	if err == nil {
+		return true
+	}
+	_, ok := errors.AsType[*swiftruntime.SwiftError](err)
+	return ok
+}
+
 func (l *Library) bindCachedPlan(plan swiftcall.Plan) (*BoundPlan, error) {
 	gen := l.activeGen()
 	if gen == 0 {
 		return nil, ErrClosed
 	}
+	key := planCacheKey(plan)
 	l.mu.RLock()
 	if l.gen.Load() != gen {
 		l.mu.RUnlock()
 		return nil, ErrClosed
 	}
-	if bp, ok := l.planCache[plan.Symbol]; ok {
+	if bp, ok := l.planCache[key]; ok {
 		l.mu.RUnlock()
 		return bp, nil
 	}
@@ -117,86 +191,20 @@ func (l *Library) bindCachedPlan(plan swiftcall.Plan) (*BoundPlan, error) {
 	if l.planCache == nil {
 		l.planCache = make(map[string]*BoundPlan)
 	}
-	l.planCache[plan.Symbol] = bp
+	l.planCache[key] = bp
 	l.mu.Unlock()
 	return bp, nil
 }
 
-func (l *Library) prepareCallArgs(specs []swiftcall.ArgSpec, in []CallArg) ([]swiftcall.Arg, []*Value, []*Value, error) {
-	if len(in) == 0 {
-		return nil, nil, nil, nil
+// withPreparedArgs clones any ValTake* arguments, borrows all ValPtr/ValDirect
+// arguments via BorrowFor across fn (preventing concurrent Value.Close), and
+// rolls back taken clones unless fn reports that Swift was entered.
+func (l *Library) withPreparedArgs(specs []swiftcall.ArgSpec, in []CallArg, borrowed []*Value, fn func(args []swiftcall.Arg, held []*Value) (entered bool, err error)) error {
+	var args []swiftcall.Arg
+	if len(in) > 0 {
+		args = make([]swiftcall.Arg, len(in))
 	}
-	args := make([]swiftcall.Arg, len(in))
-	var keep, taken []*Value
-	cleanup := func() {
-		for _, v := range taken {
-			_ = v.Close()
-		}
-	}
-	for i, a := range in {
-		switch a.mode {
-		case 0:
-			args[i] = a.arg
-		case 1, 2:
-			if a.val == nil {
-				cleanup()
-				return nil, nil, nil, ErrClosed
-			}
-			p, err := a.val.PointerFor(l)
-			if err != nil {
-				cleanup()
-				return nil, nil, nil, err
-			}
-			if a.mode == 1 {
-				args[i] = swiftcall.Int(uintptr(p))
-			} else {
-				if i >= len(specs) {
-					cleanup()
-					return nil, nil, nil, fmt.Errorf("swiftgo: direct arg %d exceeds plan arg count %d", i, len(specs))
-				}
-				args[i] = readDirectArg(p, a.val.Type().Layout().Size, specs[i])
-			}
-			keep = append(keep, a.val)
-		case 3, 4:
-			if a.val == nil {
-				cleanup()
-				return nil, nil, nil, ErrClosed
-			}
-			if _, err := a.val.PointerFor(l); err != nil {
-				cleanup()
-				return nil, nil, nil, err
-			}
-			cp, err := a.val.Clone()
-			if err != nil {
-				cleanup()
-				return nil, nil, nil, err
-			}
-			p, err := cp.Pointer()
-			if err != nil {
-				_ = cp.Close()
-				cleanup()
-				return nil, nil, nil, err
-			}
-			taken = append(taken, cp)
-			if a.mode == 3 {
-				args[i] = swiftcall.Int(uintptr(p))
-			} else {
-				if i >= len(specs) {
-					cleanup()
-					return nil, nil, nil, fmt.Errorf("swiftgo: direct take arg %d exceeds plan arg count %d", i, len(specs))
-				}
-				args[i] = readDirectArg(p, cp.Type().Layout().Size, specs[i])
-			}
-		}
-	}
-	return args, keep, taken, nil
-}
-
-func (l *Library) execCallArgs(bp *BoundPlan, plan swiftcall.Plan, self *Value, directSelf bool, result uintptr, in []CallArg) (swiftcall.Result, error) {
-	args, keep, taken, err := l.prepareCallArgs(plan.Args, in)
-	if err != nil {
-		return swiftcall.Result{}, err
-	}
+	var taken []*Value
 	called := false
 	defer func() {
 		for _, v := range taken {
@@ -207,38 +215,134 @@ func (l *Library) execCallArgs(bp *BoundPlan, plan swiftcall.Plan, self *Value, 
 			}
 		}
 	}()
-	var res swiftcall.Result
-	if self != nil {
-		if directSelf {
-			err = self.BorrowFor(l, func(ptr unsafe.Pointer) error {
-				sz := self.Type().Layout().Size
-				if sz > 8 {
-					return fmt.Errorf("swiftgo: direct self type %s size %d exceeds 8 bytes", self.Type().Name(), sz)
-				}
-				var selfWord uintptr
-				if sz > 0 {
-					copy(unsafe.Slice((*byte)(unsafe.Pointer(&selfWord)), sz), unsafe.Slice((*byte)(ptr), sz))
-				}
+
+	// First pass: handle RawArg and ValTake* clones before acquiring any
+	// BorrowFor read locks, so aliasing a value between ValPtr and ValTakePtr
+	// cannot recursively lock the same Value's RWMutex.
+	for i, a := range in {
+		switch a.mode {
+		case 0:
+			args[i] = a.arg
+		case 1, 2:
+			if a.val == nil {
+				return ErrClosed
+			}
+			if a.mode == 2 && i >= len(specs) {
+				return fmt.Errorf("swiftgo: direct arg %d exceeds plan arg count %d", i, len(specs))
+			}
+		case 3, 4:
+			if a.val == nil {
+				return ErrClosed
+			}
+			if _, err := a.val.PointerFor(l); err != nil {
+				return err
+			}
+			if a.mode == 4 && i >= len(specs) {
+				return fmt.Errorf("swiftgo: direct take arg %d exceeds plan arg count %d", i, len(specs))
+			}
+			cp, err := a.val.Clone()
+			if err != nil {
+				return err
+			}
+			p, err := cp.Pointer()
+			if err != nil {
+				_ = cp.Close()
+				return err
+			}
+			taken = append(taken, cp)
+			if a.mode == 3 {
+				args[i] = swiftcall.Int(uintptr(p))
+			} else {
+				args[i] = readDirectArg(p, cp.Type().Layout().Size, specs[i])
+			}
+		}
+	}
+
+	// Second pass: recursively borrow all ValPtr/ValDirect values so their read
+	// locks stay held across fn.
+	var step func(idx int, held []*Value) error
+	step = func(idx int, held []*Value) error {
+		for idx < len(in) && in[idx].mode != 1 && in[idx].mode != 2 {
+			idx++
+		}
+		if idx >= len(in) {
+			entered, err := fn(args, held)
+			if entered {
 				called = true
+			}
+			return err
+		}
+		a := in[idx]
+		fill := func(p unsafe.Pointer, nextHeld []*Value) error {
+			if a.mode == 1 {
+				args[idx] = swiftcall.Int(uintptr(p))
+			} else {
+				args[idx] = readDirectArg(p, a.val.mv.Type().Layout().Size, specs[idx])
+			}
+			return step(idx+1, nextHeld)
+		}
+		if slices.Contains(held, a.val) {
+			return fill(a.val.mv.Pointer(), held)
+		}
+		return a.val.BorrowFor(l, func(p unsafe.Pointer) error {
+			return fill(p, append(held, a.val))
+		})
+	}
+	return step(0, borrowed)
+}
+
+func (l *Library) execCallArgs(bp *BoundPlan, plan swiftcall.Plan, self *Value, directSelf bool, result uintptr, in []CallArg) (swiftcall.Result, error) {
+	var res swiftcall.Result
+	var err error
+	if self != nil {
+		if !directSelf && bp.plan.Self != swiftcall.SelfPointer {
+			return swiftcall.Result{}, fmt.Errorf("swiftgo: plan %s does not accept a self pointer", bp.plan.Symbol)
+		}
+		// Prepare taken clones before borrowing self so passing ValTake*(self)
+		// alongside self cannot recursively lock self.mu.
+		err = l.withPreparedArgs(plan.Args, in, nil, func(args []swiftcall.Arg, held []*Value) (bool, error) {
+			var entered bool
+			runSelf := func(ptr unsafe.Pointer) error {
+				var selfWord uintptr
+				if directSelf {
+					sz := self.mv.Type().Layout().Size
+					if sz > 8 {
+						return fmt.Errorf("swiftgo: direct self type %s size %d exceeds 8 bytes", self.mv.Type().Name(), sz)
+					}
+					if sz > 0 {
+						copy(unsafe.Slice((*byte)(unsafe.Pointer(&selfWord)), sz), unsafe.Slice((*byte)(ptr), sz))
+					}
+				} else {
+					selfWord = uintptr(ptr)
+				}
 				var cerr error
 				res, cerr = bp.Execute(selfWord, result, args)
+				entered = swiftEntered(cerr)
 				return cerr
-			})
-		} else {
-			called = true
-			res, err = bp.ExecuteOn(self, result, args)
-		}
+			}
+			if slices.Contains(held, self) {
+				return entered, runSelf(self.mv.Pointer())
+			}
+			berr := self.BorrowFor(l, runSelf)
+			return entered, berr
+		})
 	} else {
-		called = true
-		res, err = bp.Execute(0, result, args)
-	}
-	for _, v := range keep {
-		runtime.KeepAlive(v)
+		err = l.withPreparedArgs(plan.Args, in, nil, func(args []swiftcall.Arg, _ []*Value) (bool, error) {
+			var cerr error
+			res, cerr = bp.Execute(0, result, args)
+			return swiftEntered(cerr), cerr
+		})
 	}
 	return res, err
 }
 
 func (l *Library) callValueResult(plan swiftcall.Plan, accessor string, self *Value, directSelf bool, directBytes, floatWidth uintptr, args []CallArg) (*Value, error) {
+	if directBytes > 32 {
+		return nil, fmt.Errorf("swiftgo: direct value size %d exceeds maximum 32 register bytes", directBytes)
+	}
+	if floatWidth != 0 && floatWidth != 4 && floatWidth != 8 {
+		return nil, fmt.Errorf("swiftgo: invalid direct float width %d: must be 4 or 8", floatWidth)
+	}
 	bp, err := l.bindCachedPlan(plan)
 	if err != nil {
 		return nil, err
@@ -314,6 +418,12 @@ func (l *Library) CallValueOn(self *Value, directSelf bool, plan swiftcall.Plan,
 // floating-point register results of byte width width (4 or 8) from F[0..3]
 // into a new owned [*Value] whose metadata is resolved via accessor.
 func (l *Library) CallDirectFloatValue(plan swiftcall.Plan, accessor string, self *Value, directSelf bool, width, count uintptr, args ...CallArg) (*Value, error) {
+	if width != 4 && width != 8 {
+		return nil, fmt.Errorf("swiftgo: invalid direct float width %d: must be 4 or 8", width)
+	}
+	if count < 1 || count > 4 {
+		return nil, fmt.Errorf("swiftgo: invalid direct float count %d: must be between 1 and 4", count)
+	}
 	return l.callValueResult(plan, accessor, self, directSelf, width*count, width, args)
 }
 
@@ -328,20 +438,6 @@ func (l *Library) CallIndirectSelf(plan swiftcall.Plan, self *Value, retType swi
 	if err != nil {
 		return nil, err
 	}
-	callArgs, keep, taken, err := l.prepareCallArgs(plan.Args, args)
-	if err != nil {
-		return nil, err
-	}
-	called := false
-	defer func() {
-		for _, v := range taken {
-			if called {
-				v.Discard()
-			} else {
-				_ = v.Close()
-			}
-		}
-	}()
 	gself, err := self.Clone()
 	if err != nil {
 		return nil, err
@@ -351,14 +447,17 @@ func (l *Library) CallIndirectSelf(plan swiftcall.Plan, self *Value, retType swi
 	if err != nil {
 		return nil, err
 	}
-	retVal, err := l.NewValue(retType, func(dst unsafe.Pointer) error {
-		called = true
-		_, err := bp.Execute(uintptr(selfPtr), uintptr(dst), callArgs, hidden...)
-		return err
+	var retVal *Value
+	err = l.withPreparedArgs(plan.Args, args, nil, func(callArgs []swiftcall.Arg, _ []*Value) (bool, error) {
+		var entered bool
+		v, verr := l.NewValue(retType, func(dst unsafe.Pointer) error {
+			_, cerr := bp.Execute(uintptr(selfPtr), uintptr(dst), callArgs, hidden...)
+			entered = swiftEntered(cerr)
+			return cerr
+		})
+		retVal = v
+		return entered, verr
 	})
-	for _, v := range keep {
-		runtime.KeepAlive(v)
-	}
 	return retVal, err
 }
 

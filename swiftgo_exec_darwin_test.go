@@ -6,7 +6,10 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync"
 	"testing"
+	"unsafe"
 
 	"github.com/tmc/swiftgo"
 	"github.com/tmc/swiftgo/internal/fixture"
@@ -151,5 +154,212 @@ public func makeDirectBox(_ v: Int) -> DirectBox { return DirectBox(value: v) }
 	res, err = dLib.CallScalar(readPlan, boxObj, true)
 	if err != nil || int(res.R1) != 77 {
 		t.Fatalf("CallScalar(DirectBox.read, directSelf=true) = (%d, %v), want (77, nil)", int(res.R1), err)
+	}
+}
+
+func TestCallRegressions(t *testing.T) {
+	lib, err := swiftgo.Open(buildFacadeFixture(t))
+	if err != nil {
+		t.Fatalf("swiftgo.Open: %v", err)
+	}
+	defer lib.Close()
+
+	// (a) Pre-entry error in Execute / ExecuteOn rolls back ValTakePtr clones.
+	dir := t.TempDir()
+	src := filepath.Join(dir, "callreg.swift")
+	if err := os.WriteFile(src, []byte(`
+public final class RefBox {
+	public let value: Int
+	public init(value: Int) { self.value = value }
+	public func read() -> Int { return value }
+}
+public func makeRefBox(_ v: Int) -> RefBox { return RefBox(value: v) }
+`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	built, err := fixture.BuildAs("callreg", src)
+	if err != nil {
+		fixture.SkipOrFail(t, "build callreg fixture: %v", err)
+	}
+	rLib, err := swiftgo.Open(filepath.Join(built, "libcallreg.dylib"))
+	if err != nil {
+		t.Fatalf("Open callreg: %v", err)
+	}
+	defer rLib.Close()
+
+	rLib2, err := swiftgo.Open(filepath.Join(built, "libcallreg.dylib"))
+	if err != nil {
+		t.Fatalf("Open callreg #2: %v", err)
+	}
+	defer rLib2.Close()
+
+	makeBoxPlan := swiftcall.Plan{
+		Symbol: "callreg.makeRefBox(_:)",
+		Args:   []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	refObj, err := rLib.CallDirectValue(makeBoxPlan, "$s7callreg6RefBoxCMa", 8, swiftgo.RawArg(swiftcall.Int(5)))
+	if err != nil {
+		t.Fatalf("CallDirectValue(makeRefBox): %v", err)
+	}
+	defer refObj.Close()
+
+	foreignObj, err := rLib2.CallDirectValue(makeBoxPlan, "$s7callreg6RefBoxCMa", 8, swiftgo.RawArg(swiftcall.Int(6)))
+	if err != nil {
+		t.Fatalf("CallDirectValue(foreign): %v", err)
+	}
+	defer foreignObj.Close()
+
+	rt, err := rLib.Runtime()
+	if err != nil {
+		t.Fatalf("Runtime: %v", err)
+	}
+	var objWord uintptr
+	if err := refObj.Borrow(func(p unsafe.Pointer) error {
+		objWord = *(*uintptr)(p)
+		return nil
+	}); err != nil {
+		t.Fatalf("Borrow refObj: %v", err)
+	}
+	beforeRC, err := rt.RetainCount(objWord)
+	if err != nil {
+		t.Fatalf("RetainCount before: %v", err)
+	}
+
+	// Pre-entry error: foreign self on ExecuteOn path must roll back ValTakePtr clone.
+	readPlan := swiftcall.Plan{
+		Symbol: "callreg.RefBox.read()",
+		Self:   swiftcall.SelfPointer,
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	if _, err := rLib.CallScalar(readPlan, foreignObj, false, swiftgo.ValTakePtr(refObj)); !errors.Is(err, swiftgo.ErrForeignLibrary) {
+		t.Fatalf("CallScalar(foreign self + ValTakePtr) = %v, want ErrForeignLibrary", err)
+	}
+	// Pre-entry error: wrong arg count on Execute path must roll back ValTakePtr clone.
+	if _, err := rLib.CallScalar(makeBoxPlan, nil, false, swiftgo.ValTakePtr(refObj), swiftgo.RawArg(swiftcall.Int(0))); err == nil {
+		t.Fatal("CallScalar(wrong arg count) succeeded, want error")
+	}
+	afterRC, err := rt.RetainCount(objWord)
+	if err != nil {
+		t.Fatalf("RetainCount after: %v", err)
+	}
+	if afterRC != beforeRC {
+		t.Fatalf("RetainCount leaked across pre-entry errors: before=%d after=%d", beforeRC, afterRC)
+	}
+
+	// (b) planCache keys structurally and validates distinct/invalid plans sharing a symbol.
+	validAdd := swiftcall.Plan{
+		Symbol: symAdd,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	if res, err := lib.CallScalar(validAdd, nil, false, swiftgo.RawArg(swiftcall.Int(10)), swiftgo.RawArg(swiftcall.Int(32))); err != nil || int(res.R1) != 42 {
+		t.Fatalf("CallScalar(validAdd) = (%d, %v), want (42, nil)", int(res.R1), err)
+	}
+	invalidSameSym := swiftcall.Plan{
+		Symbol: symAdd,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 99, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	if _, err := lib.CallScalar(invalidSameSym, nil, false, swiftgo.RawArg(swiftcall.Int(1))); err == nil {
+		t.Fatal("CallScalar(invalidSameSym) succeeded via stale cache hit, want validation error")
+	}
+	distinctSameSym := swiftcall.Plan{
+		Symbol: symAdd,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	if _, err := lib.CallScalar(distinctSameSym, nil, false, swiftgo.RawArg(swiftcall.Int(1)), swiftgo.RawArg(swiftcall.Int(2))); err == nil {
+		t.Fatal("CallScalar(distinctSameSym with 2 args) succeeded via cache collision, want arg count mismatch")
+	}
+
+	// (c) Concurrent Value.Close() vs ValPtr borrow and aliased ValPtr arguments.
+	boxInitPlan := swiftcall.Plan{
+		Symbol:         symBoxInit,
+		IndirectResult: true,
+		Args:           []swiftcall.ArgSpec{{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1}},
+		Result:         swiftcall.ResultSpec{Kind: swiftcall.ResultNone},
+	}
+	combinePlan := swiftcall.Plan{
+		Symbol: symCombine,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	boxAlias, err := lib.CallIndirectValue(boxInitPlan, symBoxMeta, swiftgo.RawArg(swiftcall.Int(21)))
+	if err != nil {
+		t.Fatalf("CallIndirectValue(boxAlias): %v", err)
+	}
+	if res, err := lib.CallScalar(combinePlan, nil, false, swiftgo.ValPtr(boxAlias), swiftgo.ValPtr(boxAlias)); err != nil || int(res.R1) != 42 {
+		t.Fatalf("CallScalar(combine aliased ValPtr) = (%d, %v), want (42, nil)", int(res.R1), err)
+	}
+	boxAlias.Close()
+
+	for range 8 {
+		v1, err := lib.CallIndirectValue(boxInitPlan, symBoxMeta, swiftgo.RawArg(swiftcall.Int(10)))
+		if err != nil {
+			t.Fatalf("CallIndirectValue(v1): %v", err)
+		}
+		v2, err := lib.CallIndirectValue(boxInitPlan, symBoxMeta, swiftgo.RawArg(swiftcall.Int(32)))
+		if err != nil {
+			v1.Close()
+			t.Fatalf("CallIndirectValue(v2): %v", err)
+		}
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			for range 20 {
+				res, cerr := lib.CallScalar(combinePlan, nil, false, swiftgo.ValPtr(v1), swiftgo.ValPtr(v2))
+				if cerr == nil && int(res.R1) != 42 {
+					t.Errorf("concurrent combine = %d, want 42", int(res.R1))
+					return
+				}
+				if cerr != nil && !errors.Is(cerr, swiftgo.ErrClosed) {
+					t.Errorf("concurrent combine err = %v, want nil or ErrClosed", cerr)
+					return
+				}
+			}
+		}()
+		go func() {
+			defer wg.Done()
+			_ = v1.Close()
+		}()
+		wg.Wait()
+		_ = v2.Close()
+	}
+
+	// (d) Bounds validation on directBytes and CallDirectFloatValue width/count.
+	if _, err := lib.CallDirectValue(validAdd, symBoxMeta, 33); err == nil || !strings.Contains(err.Error(), "32") {
+		t.Fatalf("CallDirectValue(maxBytes=33) = %v, want >32 error", err)
+	}
+	if _, err := lib.CallValueOn(nil, false, validAdd, symBoxMeta, 64); err == nil || !strings.Contains(err.Error(), "32") {
+		t.Fatalf("CallValueOn(directBytes=64) = %v, want >32 error", err)
+	}
+	for _, tc := range []struct {
+		name  string
+		width uintptr
+		count uintptr
+	}{
+		{"width=0", 0, 1},
+		{"width=2", 2, 1},
+		{"width=16", 16, 1},
+		{"count=0", 4, 0},
+		{"count=5", 8, 5},
+	} {
+		t.Run("CallDirectFloatValue_"+tc.name, func(t *testing.T) {
+			if _, err := lib.CallDirectFloatValue(validAdd, symBoxMeta, nil, false, tc.width, tc.count); err == nil {
+				t.Fatalf("CallDirectFloatValue(width=%d, count=%d) succeeded, want error", tc.width, tc.count)
+			}
+		})
 	}
 }
