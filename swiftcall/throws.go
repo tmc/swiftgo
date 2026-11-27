@@ -44,3 +44,13 @@ func (k ThrowKind) String() string {
 		return "unknown"
 	}
 }
+
+// Threw reports whether the callee returned a non-zero x21 error indicator.
+//
+// For untyped throws (throws / throws(any Error)), Err holds an owned Swift
+// error box pointer. For Swift 6 typed throws (throws(E)), Err is 1 when an
+// error was thrown; the thrown value is in R1..R4 (direct) or in the
+// caller-supplied error buffer (indirect).
+func (r Result) Threw() bool {
+	return r.Err != 0
+}

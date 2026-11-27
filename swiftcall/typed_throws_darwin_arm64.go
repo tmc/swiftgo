@@ -7,16 +7,6 @@ import (
 	"fmt"
 )
 
-// Threw reports whether the callee returned a non-zero x21 error indicator.
-//
-// For untyped throws (throws / throws(any Error)), Err holds an owned Swift
-// error box pointer. For Swift 6 typed throws (throws(E)), Err is 1 when an
-// error was thrown; the thrown value is in R1..R4 (direct) or in the
-// caller-supplied error buffer (indirect).
-func (r Result) Threw() bool {
-	return r.Err != 0
-}
-
 // InvokeTypedError invokes a Swift 6 typed-throwing symbol (throws(E)) with
 // self in x20, resultPtr in x8 (zero when the normal result returns in
 // registers), and x21 zeroed.

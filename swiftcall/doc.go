@@ -9,10 +9,14 @@
 // On darwin/amd64, [Call], [CallIndirect], and [Invoke] support synchronous,
 // nonthrowing register-only word calls without self or indirect results, and
 // [Plan.Execute] supports up to two integer argument words and a single word
-// or void result.
+// or void result. Arm64-only entry points (async, coroutine, and typed-error
+// execution) fail closed with an error wrapping [ErrUnsupportedPlatform].
 //
-// Outside darwin/arm64 and darwin/amd64, this package refuses to compile with
-// a named platform error ("swiftcall requires darwin/arm64 or darwin/amd64").
+// Outside darwin/arm64 and darwin/amd64 (such as linux/amd64), this package
+// compiles cleanly with fail-closed runtime stubs: pure-data plan types
+// ([Plan], [ArgSpec], [ResultSpec], [AsyncPlan], [Shape], [ThrowKind], and
+// their Validate methods) work on every platform, while call execution and
+// host macOS checks fail closed with [ErrUnsupportedPlatform].
 //
 // # Synchronous calls
 //

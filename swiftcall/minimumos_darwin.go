@@ -3,17 +3,12 @@
 package swiftcall
 
 import (
-	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 	"sync"
 	"syscall"
 )
-
-// ErrUnavailable reports that the running macOS host is older than the minimum
-// OS version required by an operation or library.
-var ErrUnavailable = errors.New("swiftcall: host macOS version is below required minimum")
 
 var (
 	hostMacOSOnce   sync.Once

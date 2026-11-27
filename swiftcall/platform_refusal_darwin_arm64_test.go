@@ -10,60 +10,51 @@ import (
 	"testing"
 )
 
-// TestNamedPlatformRefusal is the compatibility C5 tooth. Building a consumer
-// of the carrier for an unsupported platform must fail with a message naming
-// the required platform instead of undefined carrier symbols, and the refusal
-// must be absent from the native darwin/arm64 build.
-//
-// The consumer is swiftruntime, a package that imports swiftcall and calls
-// its functions. Cross-building it is the fixture-consumer build the
-// compatibility contract names: a generated package imports swiftcall in the
-// same way.
-func TestNamedPlatformRefusal(t *testing.T) {
+// TestCrossPlatformBuildAndVet verifies the cross-GOOS fail-closed contract:
+// all packages in the module build and vet cleanly on non-Darwin targets
+// (linux/amd64, linux/arm64) and on darwin/amd64 using fail-closed runtime
+// stubs, and swiftcall's non-Darwin tests compile cleanly.
+func TestCrossPlatformBuildAndVet(t *testing.T) {
 	root := moduleRoot(t)
-	for _, tt := range []struct{ goos, goarch string }{
-		{"linux", "amd64"},
-		{"linux", "arm64"},
+	for _, tt := range []struct {
+		goos, goarch string
+		vet          bool
+		compileTests bool
+	}{
+		{"linux", "amd64", true, true},
+		{"linux", "arm64", false, false},
+		{"darwin", "amd64", false, false},
 	} {
 		t.Run(tt.goos+"/"+tt.goarch, func(t *testing.T) {
-			cmd := exec.Command("go", "build", "./swiftruntime")
-			cmd.Dir = root
-			cmd.Env = append(stripEnv(os.Environ(), "GOOS", "GOARCH", "CGO_ENABLED"),
-				"GOOS="+tt.goos, "GOARCH="+tt.goarch, "CGO_ENABLED=0")
-			out, err := cmd.CombinedOutput()
-			if err == nil {
-				t.Fatalf("cross-build for %s/%s succeeded; the carrier must refuse unsupported platforms", tt.goos, tt.goarch)
+			env := append(stripEnv(os.Environ(), "GOOS", "GOARCH", "CGO_ENABLED", "GOWORK"),
+				"GOOS="+tt.goos, "GOARCH="+tt.goarch, "CGO_ENABLED=0", "GOWORK=off")
+
+			build := exec.Command("go", "build", "./...")
+			build.Dir = root
+			build.Env = env
+			if out, err := build.CombinedOutput(); err != nil {
+				t.Fatalf("go build ./... for %s/%s failed: %v\n%s", tt.goos, tt.goarch, err, out)
 			}
-			if !strings.Contains(string(out), "requires darwin/arm64") {
-				t.Fatalf("cross-build for %s/%s failed without naming the required platform:\n%s", tt.goos, tt.goarch, out)
+
+			if tt.vet {
+				vet := exec.Command("go", "vet", "./...")
+				vet.Dir = root
+				vet.Env = env
+				if out, err := vet.CombinedOutput(); err != nil {
+					t.Fatalf("go vet ./... for %s/%s failed: %v\n%s", tt.goos, tt.goarch, err, out)
+				}
+			}
+
+			if tt.compileTests {
+				testBin := filepath.Join(t.TempDir(), "swiftcall.test")
+				tc := exec.Command("go", "test", "-c", "-o", testBin, "./swiftcall")
+				tc.Dir = root
+				tc.Env = env
+				if out, err := tc.CombinedOutput(); err != nil {
+					t.Fatalf("go test -c ./swiftcall for %s/%s failed: %v\n%s", tt.goos, tt.goarch, err, out)
+				}
 			}
 		})
-	}
-
-	// The refusal must be absent on darwin/arm64: the native build is green
-	// and the refusal text is not part of it.
-	cmd := exec.Command("go", "build", "./swiftruntime")
-	cmd.Dir = root
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("native darwin/arm64 build failed: %v\n%s", err, out)
-	}
-	if strings.Contains(string(out), "requires darwin/arm64") {
-		t.Fatalf("native build output contains the refusal:\n%s", out)
-	}
-	// The compiled package archive must not carry the refusal text either.
-	// go build -x writes the archive under the build cache; the output file
-	// here is a throwaway binary that links the carrier and its consumer.
-	bin := filepath.Join(t.TempDir(), "consumer")
-	cmd = exec.Command("go", "build", "-o", bin, "./swiftruntime")
-	cmd.Dir = root
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("native build to binary failed: %v\n%s", err, out)
-	}
-	if data, err := os.ReadFile(bin); err != nil {
-		t.Fatal(err)
-	} else if strings.Contains(string(data), "requires darwin/arm64") {
-		t.Fatal("the darwin/arm64 consumer binary contains the platform refusal")
 	}
 }
 
