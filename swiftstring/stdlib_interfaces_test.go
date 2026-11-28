@@ -96,8 +96,8 @@ func TestStdlibInterfacesInline(t *testing.T) {
 func TestStdlibInterfacesZeroString(t *testing.T) {
 	var zero swiftstring.String
 
-	if _, err := zero.GoString(); err == nil {
-		t.Error("zero.GoString() = nil error, want error")
+	if _, err := zero.UTF8(); err == nil {
+		t.Error("zero.UTF8() = nil error, want error")
 	}
 	if got := zero.String(); got != "" {
 		t.Errorf("zero.String() = %q, want \"\"", got)

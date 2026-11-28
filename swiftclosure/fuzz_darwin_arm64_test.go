@@ -123,7 +123,7 @@ func (e *fuzzTAEnv) callString(tb testing.TB, sym uintptr, args ...swiftcall.Arg
 		}
 		out := swiftstring.String{CountAndFlags: uint64(r.R1), Object: r.R2}
 		defer out.Release()
-		got, err = out.GoString()
+		got, err = out.UTF8()
 		return err
 	})
 	if err != nil {

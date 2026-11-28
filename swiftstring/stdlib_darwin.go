@@ -62,25 +62,25 @@ func loadStdlib() error {
 	stdlib.once.Do(func() {
 		handle, err := dl.Dlopen(corePath, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 		if err != nil {
-			stdlib.err = fmt.Errorf("load Swift runtime: %w", err)
+			stdlib.err = fmt.Errorf("swiftstring: load Swift runtime: %w", err)
 			return
 		}
 		if stdlib.tryFromUTF8, err = dl.Dlsym(handle, tryFromUTF8Sym); err != nil {
-			stdlib.err = fmt.Errorf("String._tryFromUTF8 not exported by this runtime: %w", err)
+			stdlib.err = fmt.Errorf("swiftstring: String._tryFromUTF8 not exported by this runtime: %w", err)
 			return
 		}
 		if stdlib.utf8CString, err = dl.Dlsym(handle, utf8CStringSym); err != nil {
-			stdlib.err = fmt.Errorf("String.utf8CString not exported by this runtime: %w", err)
+			stdlib.err = fmt.Errorf("swiftstring: String.utf8CString not exported by this runtime: %w", err)
 			return
 		}
 		rt, err := swiftruntime.Open()
 		if err != nil {
-			stdlib.err = fmt.Errorf("open Swift runtime: %w", err)
+			stdlib.err = fmt.Errorf("swiftstring: open Swift runtime: %w", err)
 			return
 		}
 		stdlib.rt = rt
 		if stdlib.stringType, err = rt.TypeByMangledName("SS"); err != nil {
-			stdlib.err = fmt.Errorf("Swift.String metadata: %w", err)
+			stdlib.err = fmt.Errorf("swiftstring: resolve Swift.String metadata: %w", err)
 			return
 		}
 	})
@@ -107,20 +107,20 @@ func largeFromUTF8(s string) (String, error) {
 	r1, r2, _, _, err := swiftcall.Call(stdlib.tryFromUTF8, 0, &args, 2)
 	runtime.KeepAlive(buf)
 	if err != nil {
-		return String{}, fmt.Errorf("call String._tryFromUTF8: %w", err)
+		return String{}, fmt.Errorf("swiftstring: call String._tryFromUTF8: %w", err)
 	}
 	// nil is sixteen zero bytes. A well-formed String never is: even the
 	// empty one carries the 0xE0 tag in its object word.
 	if r1 == 0 && r2 == 0 {
-		return String{}, errors.New("String._tryFromUTF8 rejected the input as ill-formed UTF-8")
+		return String{}, errors.New("swiftstring: String._tryFromUTF8 rejected the input as ill-formed UTF-8")
 	}
 	return String{CountAndFlags: uint64(r1), Object: r2}, nil
 }
 
-// largeGoString copies the UTF-8 bytes of a heap-backed or bridged String into
+// largeUTF8 copies the UTF-8 bytes of a heap-backed or bridged String into
 // Go memory. s is borrowed: the caller keeps ownership and must still release
 // it.
-func largeGoString(s String) (string, error) {
+func largeUTF8(s String) (string, error) {
 	if err := loadStdlib(); err != nil {
 		return "", err
 	}
@@ -128,10 +128,10 @@ func largeGoString(s String) (string, error) {
 	args := [7]uintptr{uintptr(s.CountAndFlags), s.Object}
 	r1, _, _, _, err := swiftcall.Call(stdlib.utf8CString, 0, &args, 2)
 	if err != nil {
-		return "", fmt.Errorf("call String.utf8CString: %w", err)
+		return "", fmt.Errorf("swiftstring: call String.utf8CString: %w", err)
 	}
 	if r1 == 0 {
-		return "", errors.New("String.utf8CString returned no buffer")
+		return "", errors.New("swiftstring: String.utf8CString returned no buffer")
 	}
 
 	// The ContiguousArray is owned by this frame. Everything below reads
@@ -144,11 +144,11 @@ func largeGoString(s String) (string, error) {
 	buffer := rawPointer(r1)
 	hdr, err := swiftarray.ReadHeader(buffer)
 	if err != nil {
-		return "", fmt.Errorf("read utf8CString buffer: %w", err)
+		return "", fmt.Errorf("swiftstring: read utf8CString buffer: %w", err)
 	}
 	// The array is NUL-terminated, so its count is one more than the text.
 	if hdr.Count < 1 {
-		return "", fmt.Errorf("utf8CString buffer holds %d elements, want at least the terminator", hdr.Count)
+		return "", fmt.Errorf("swiftstring: utf8CString buffer holds %d elements, want at least the terminator", hdr.Count)
 	}
 	data := unsafe.Add(buffer, unsafe.Sizeof(swiftarray.Header{}))
 	return string(unsafe.Slice((*byte)(data), hdr.Count)[:hdr.Count-1]), nil

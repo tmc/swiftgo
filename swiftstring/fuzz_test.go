@@ -104,12 +104,12 @@ func FuzzInlineAndWriteTo(f *testing.F) {
 			t.Fatalf("inline discriminator for %q = %#x, want %#x", input, b[15], wantTag)
 		}
 
-		got, err := ss.GoString()
+		got, err := ss.UTF8()
 		if err != nil {
-			t.Fatalf("GoString(%q): %v", input, err)
+			t.Fatalf("UTF8(%q): %v", input, err)
 		}
 		if got != input {
-			t.Fatalf("GoString = %q, want %q", got, input)
+			t.Fatalf("UTF8 = %q, want %q", got, input)
 		}
 		if ss.String() != input {
 			t.Fatalf("String = %q, want %q", ss.String(), input)
@@ -186,8 +186,8 @@ func TestNilObjectWordSafety(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := tc.s.GoString(); err == nil {
-				t.Error("GoString() = nil error, want error")
+			if _, err := tc.s.UTF8(); err == nil {
+				t.Error("UTF8() = nil error, want error")
 			}
 			if got := tc.s.String(); got != "" {
 				t.Errorf("String() = %q, want empty", got)

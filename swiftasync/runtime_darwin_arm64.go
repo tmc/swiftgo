@@ -251,7 +251,7 @@ func (r *Runtime) CallString(ctx context.Context, p Plan, fn Function, self uint
 		Object:        out.Words[1],
 	}
 	defer s.Release()
-	text, err := s.GoString()
+	text, err := s.UTF8()
 	if err != nil {
 		return "", fmt.Errorf("swiftasync: %s: decode String: %w", p.Symbol, err)
 	}

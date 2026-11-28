@@ -92,7 +92,7 @@ func TestStringValueElements(t *testing.T) {
 		}
 		// This is a borrowed String; its storage is owned by the array.
 		v := *(*swiftstring.String)(p)
-		copiedText[i], err = v.GoString()
+		copiedText[i], err = v.UTF8()
 		if err != nil {
 			t.Fatal(err)
 		}

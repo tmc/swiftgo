@@ -269,7 +269,7 @@ func (e *evEnv) getString(t *testing.T, sym string) string {
 			t.Fatal(err)
 		}
 	}()
-	got, err := s.GoString()
+	got, err := s.UTF8()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +335,7 @@ func (e *evEnv) readItem(t *testing.T, ptr unsafe.Pointer) (string, int) {
 		t.Fatal(err)
 	}
 	s := swiftstring.String{CountAndFlags: uint64(rLabel.R1), Object: rLabel.R2}
-	label, err := s.GoString()
+	label, err := s.UTF8()
 	if relErr := s.Release(); relErr != nil {
 		t.Fatal(relErr)
 	}
@@ -758,7 +758,7 @@ func TestEscapingDirectStringShapesAndOwnership(t *testing.T) {
 	}
 	_ = inB.Release()
 	outB := swiftstring.String{CountAndFlags: uint64(rB.R1), Object: rB.R2}
-	sB, err := outB.GoString()
+	sB, err := outB.UTF8()
 	_ = outB.Release()
 	if err != nil || sB != "b:"+heapStr {
 		t.Fatalf("callStrMap = %q (err=%v), want %q", sB, err, "b:"+heapStr)
@@ -777,7 +777,7 @@ func TestEscapingDirectStringShapesAndOwnership(t *testing.T) {
 	}
 	// inC was consumed by Swift/closure.
 	outC := swiftstring.String{CountAndFlags: uint64(rC.R1), Object: rC.R2}
-	sC, err := outC.GoString()
+	sC, err := outC.UTF8()
 	_ = outC.Release()
 	if err != nil || sC != "c:"+heapStr {
 		t.Fatalf("callStrConsumeMap = %q (err=%v), want %q", sC, err, "c:"+heapStr)
@@ -796,7 +796,7 @@ func TestEscapingDirectStringShapesAndOwnership(t *testing.T) {
 		t.Fatal(err)
 	}
 	outRev := swiftstring.String{CountAndFlags: uint64(rRev.R1), Object: rRev.R2}
-	sRev, err := outRev.GoString()
+	sRev, err := outRev.UTF8()
 	_ = outRev.Release()
 	if err != nil || sRev != "" {
 		t.Fatalf("revoked callStrConsumeMap = %q (err=%v), want empty", sRev, err)
@@ -1104,7 +1104,7 @@ func containEscapingValuePanics(t *testing.T) {
 		t.Fatal(err)
 	}
 	outS := swiftstring.String{CountAndFlags: uint64(rS.R1), Object: rS.R2}
-	sVal, err := outS.GoString()
+	sVal, err := outS.UTF8()
 	_ = outS.Release()
 	if err != nil || sVal != "" {
 		t.Fatalf("panicking strConsumeMap = %q (err=%v), want empty", sVal, err)

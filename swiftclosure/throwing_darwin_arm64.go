@@ -109,7 +109,7 @@ func LendThrowingStringMapFunc(own Ownership, fn func(string) (string, error)) (
 	return lend(&loanBody{
 		call: func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
-			s, err := in.GoString()
+			s, err := in.UTF8()
 			if err != nil {
 				return fmt.Errorf("read Swift String argument: %w", err)
 			}
@@ -273,7 +273,7 @@ func LendEscapingThrowingStringMapFunc(own Ownership, fn func(string) (string, e
 	return lendEscapingThrowingFrame(
 		func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
-			s, err := in.GoString()
+			s, err := in.UTF8()
 			if err != nil {
 				return fmt.Errorf("read Swift String argument: %w", err)
 			}

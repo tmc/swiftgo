@@ -193,9 +193,9 @@ func callInspectMirror(t *testing.T, env *protoEnv, mv *swiftruntime.ManagedValu
 	}
 	s := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
 	defer s.Release()
-	goStr, err := s.GoString()
+	goStr, err := s.UTF8()
 	if err != nil {
-		t.Fatalf("inspectMirror GoString: %v", err)
+		t.Fatalf("inspectMirror UTF8: %v", err)
 	}
 	return goStr
 }
@@ -266,7 +266,7 @@ func TestStructAndResilientConformanceGenericAndExistential(t *testing.T) {
 				id := readI64(f.Self, idOff)
 				scale := readI64(f.Self, scaleOff)
 				prefix := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
-				ps, err := prefix.GoString()
+				ps, err := prefix.UTF8()
 				if err != nil {
 					panic(err)
 				}
@@ -330,10 +330,10 @@ func TestStructAndResilientConformanceGenericAndExistential(t *testing.T) {
 		t.Fatalf("invokeGenericSummary: %v", err)
 	}
 	outStr := swiftstring.String{CountAndFlags: uint64(sr1), Object: sr2}
-	gotSum, err := outStr.GoString()
+	gotSum, err := outStr.UTF8()
 	outStr.Release()
 	if err != nil {
-		t.Fatalf("GoString: %v", err)
+		t.Fatalf("UTF8: %v", err)
 	}
 	if want := "gen:7*3"; gotSum != want {
 		t.Fatalf("invokeGenericSummary = %q, want %q", gotSum, want)
@@ -368,10 +368,10 @@ func TestStructAndResilientConformanceGenericAndExistential(t *testing.T) {
 		t.Fatalf("invokeExistentialSummary: %v", err)
 	}
 	exOutStr := swiftstring.String{CountAndFlags: uint64(es1), Object: es2}
-	gotExSum, err := exOutStr.GoString()
+	gotExSum, err := exOutStr.UTF8()
 	exOutStr.Release()
 	if err != nil {
-		t.Fatalf("existential GoString: %v", err)
+		t.Fatalf("existential UTF8: %v", err)
 	}
 	if want := "gen:7*3"; gotExSum != want {
 		t.Fatalf("invokeExistentialSummary = %q, want %q", gotExSum, want)
@@ -436,7 +436,7 @@ func TestCompositeNonPODStructAndLeakBalance(t *testing.T) {
 					CountAndFlags: uint64(readI64(f.Self, 8)),
 					Object:        uintptr(readI64(f.Self, 16)),
 				}
-				gs, err := s.GoString()
+				gs, err := s.UTF8()
 				if err != nil {
 					panic(err)
 				}
@@ -447,7 +447,7 @@ func TestCompositeNonPODStructAndLeakBalance(t *testing.T) {
 					CountAndFlags: uint64(readI64(f.Self, 8)),
 					Object:        uintptr(readI64(f.Self, 16)),
 				}
-				gs, err := s.GoString()
+				gs, err := s.UTF8()
 				if err != nil {
 					panic(err)
 				}

@@ -97,15 +97,15 @@ func (s String) Release() error {
 	return largeRelease(s)
 }
 
-// GoString copies the UTF-8 text of a Swift String into Go memory. The copy
+// UTF8 copies the UTF-8 text of a Swift String into Go memory. The copy
 // is independent of the Swift value, so it stays valid after [String.Release].
 //
 // s must be a String Swift produced or one [FromUTF8] returned. Any other
 // sixteen bytes are not a String: a value whose object word is a fabricated
 // pointer sends the standard library through it, which faults or worse.
-// GoString cannot check this, and does not pretend to, except for the zero
+// UTF8 cannot check this, and does not pretend to, except for the zero
 // String (and any String with a zero object word) which returns an error.
-func (s String) GoString() (string, error) {
+func (s String) UTF8() (string, error) {
 	if s.Object == 0 {
 		if s.CountAndFlags == 0 {
 			return "", errZeroString
@@ -136,16 +136,16 @@ func (s String) GoString() (string, error) {
 	// So the bytes are asked of the standard library instead, through
 	// String.utf8CString, which handles the native and the bridged form
 	// alike.
-	return largeGoString(s)
+	return largeUTF8(s)
 }
 
 // String returns the UTF-8 text of s, implementing [fmt.Stringer].
 //
-// String delegates to [String.GoString] and returns "" if conversion fails
+// String delegates to [String.UTF8] and returns "" if conversion fails
 // (for example, on the zero String or for a heap-backed String on an
-// unsupported platform). Call [String.GoString] when errors must be observed.
+// unsupported platform). Call [String.UTF8] when errors must be observed.
 func (s String) String() string {
-	text, err := s.GoString()
+	text, err := s.UTF8()
 	if err != nil {
 		return ""
 	}
@@ -157,7 +157,7 @@ func (s String) String() string {
 //
 // For inline strings (at most 15 UTF-8 bytes), MarshalText copies directly
 // from the 16-byte value without an intermediate Go string. For heap-backed
-// or bridged strings, it extracts the text via [String.GoString].
+// or bridged strings, it extracts the text via [String.UTF8].
 func (s String) MarshalText() ([]byte, error) {
 	if s.Object == 0 {
 		if s.CountAndFlags == 0 {
@@ -172,7 +172,7 @@ func (s String) MarshalText() ([]byte, error) {
 		copy(out, buf[:count])
 		return out, nil
 	}
-	text, err := largeGoString(s)
+	text, err := largeUTF8(s)
 	if err != nil {
 		return nil, err
 	}
@@ -183,7 +183,7 @@ func (s String) MarshalText() ([]byte, error) {
 //
 // For inline strings (at most 15 UTF-8 bytes), WriteTo writes directly from
 // the inline buffer without allocating an intermediate Go string. For
-// heap-backed or bridged strings, it extracts the text via [String.GoString]
+// heap-backed or bridged strings, it extracts the text via [String.UTF8]
 // and writes it to w.
 func (s String) WriteTo(w io.Writer) (int64, error) {
 	if s.Object == 0 {
@@ -216,7 +216,7 @@ func (s String) WriteTo(w io.Writer) (int64, error) {
 		}
 		return int64(n), nil
 	}
-	text, err := largeGoString(s)
+	text, err := largeUTF8(s)
 	if err != nil {
 		return 0, err
 	}

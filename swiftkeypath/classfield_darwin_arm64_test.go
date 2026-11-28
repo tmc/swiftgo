@@ -137,7 +137,7 @@ func TestClassFieldKVC(t *testing.T) {
 					t.Error("Go Bool projection returned false")
 				}
 			} else {
-				got, err := (*swiftstring.String)(mv.Pointer()).GoString()
+				got, err := (*swiftstring.String)(mv.Pointer()).UTF8()
 				if err != nil || got != "alpha 🐦 with heap storage" {
 					t.Errorf("Go String projection = (%q, %v)", got, err)
 				}

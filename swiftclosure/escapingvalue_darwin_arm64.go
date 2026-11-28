@@ -129,7 +129,7 @@ func LendEscapingIndirectStringArgFunc(own Ownership, fn func(string)) (*Escapin
 			if f.X[0] == 0 {
 				return errors.New("null indirect String argument")
 			}
-			s, err := (*swiftstring.String)(rawPointer(f.X[0])).GoString()
+			s, err := (*swiftstring.String)(rawPointer(f.X[0])).UTF8()
 			if err != nil {
 				return fmt.Errorf("read Swift String argument: %w", err)
 			}
@@ -161,7 +161,7 @@ func LendEscapingStringArgFuncWithOwnership(own Ownership, fn func(string)) (*Es
 	e, err := lendEscapingFrame(
 		func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
-			s, err := in.GoString()
+			s, err := in.UTF8()
 			if err != nil {
 				return fmt.Errorf("read Swift String argument: %w", err)
 			}
@@ -197,7 +197,7 @@ func LendEscapingStringMapFunc(own Ownership, fn func(string) string) (*Escaping
 	return lendEscapingFrame(
 		func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
-			s, err := in.GoString()
+			s, err := in.UTF8()
 			if err != nil {
 				return fmt.Errorf("read Swift String argument: %w", err)
 			}

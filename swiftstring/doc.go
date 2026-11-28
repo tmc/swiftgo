@@ -6,7 +6,7 @@
 // [String] value, and this package encodes and decodes that form directly in
 // Go. Longer native strings and bridged NSString values are backed by
 // runtime-managed storage whose layout is ABI-private, so [FromUTF8] delegates
-// construction to String._tryFromUTF8 and [String.GoString] extracts bytes
+// construction to String._tryFromUTF8 and [String.UTF8] extracts bytes
 // through String.utf8CString.
 //
 // # Ownership and Interfaces
@@ -15,14 +15,14 @@
 // obtained from [FromUTF8] or returned by Swift at +1 must be released exactly
 // once with [String.Release]. Release is a no-op on inline strings and on the
 // zero [String], so callers do not need to distinguish storage forms. Strings
-// returned by [String.GoString] are Go copies and outlive the release.
+// returned by [String.UTF8] are Go copies and outlive the release.
 //
-// The zero [String] is not a valid Swift string: [String.GoString],
+// The zero [String] is not a valid Swift string: [String.UTF8],
 // [String.MarshalText], and [String.WriteTo] reject it with an error.
 //
 // [String] implements [fmt.Stringer], [encoding.TextMarshaler], and
 // [io.WriterTo]. [String.String] returns "" if conversion fails; use
-// [String.GoString], [String.MarshalText], or [String.WriteTo] when errors
+// [String.UTF8], [String.MarshalText], or [String.WriteTo] when errors
 // must be observed.
 //
 // # Platform Support

@@ -103,7 +103,7 @@ func callString(t *testing.T, fn uintptr, l *Loan, in string) string {
 		t.Fatal(err)
 	}
 	out := swiftstring.String{CountAndFlags: uint64(r.R1), Object: r.R2}
-	s, err := out.GoString()
+	s, err := out.UTF8()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,14 +170,14 @@ func TestStringArgumentIsBorrowed(t *testing.T) {
 			t.Fatal(err)
 		}
 		out := swiftstring.String{CountAndFlags: uint64(r.R1), Object: r.R2}
-		if got, want := mustGoString(t, out), strings.ToUpper(in)+"!"; got != want {
+		if got, want := mustUTF8(t, out), strings.ToUpper(in)+"!"; got != want {
 			t.Fatalf("pass %d = %q, want %q", i, got, want)
 		}
 		if err := out.Release(); err != nil {
 			t.Fatal(err)
 		}
 		// The argument survived the callback, so nothing released it.
-		if got := mustGoString(t, arg); got != in {
+		if got := mustUTF8(t, arg); got != in {
 			t.Fatalf("after pass %d the argument reads %q, want %q", i, got, in)
 		}
 	}
@@ -189,9 +189,9 @@ func TestStringArgumentIsBorrowed(t *testing.T) {
 	}
 }
 
-func mustGoString(t *testing.T, s swiftstring.String) string {
+func mustUTF8(t *testing.T, s swiftstring.String) string {
 	t.Helper()
-	got, err := s.GoString()
+	got, err := s.UTF8()
 	if err != nil {
 		t.Fatal(err)
 	}

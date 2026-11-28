@@ -186,7 +186,7 @@ func (e *taEnv) callString(t *testing.T, sym string, args ...swiftcall.Arg) stri
 	}
 	out := swiftstring.String{CountAndFlags: uint64(r.R1), Object: r.R2}
 	defer out.Release()
-	s, err := out.GoString()
+	s, err := out.UTF8()
 	if err != nil {
 		t.Fatalf("decode string from %s: %v", sym, err)
 	}

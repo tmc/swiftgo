@@ -1540,7 +1540,7 @@
             </tr>
             <tr>
               <td><code>swiftstring</code></td>
-              <td><code>FromUTF8</code>, <code>String</code> (<code>GoString</code>, <code>Release</code>, <code>fmt.Stringer</code>, <code>encoding.TextMarshaler</code>, <code>io.WriterTo</code>)</td>
+              <td><code>FromUTF8</code>, <code>String</code> (<code>UTF8</code>, <code>Release</code>, <code>fmt.Stringer</code>, <code>encoding.TextMarshaler</code>, <code>io.WriterTo</code>)</td>
               <td>15B inline small <code>String</code> (<code>0xE0</code> ASCII / <code>0xA0</code> UTF-8) or heap <code>String._tryFromUTF8</code> / <code>utf8CString</code></td>
               <td><code>darwin/arm64</code> &amp; <code>darwin/amd64</code>; fail-closed stub elsewhere</td>
             </tr>
@@ -2001,7 +2001,7 @@
             { t: '    u, err := res.CachedURL() // CopyEnumPayload under the hood', s: [5] },
             { t: '    defer u.Close()', s: [5] },
             { t: 'case LoadResultFailed:', s: [4] },
-            { t: '    msg, _ := res.FailedReason() // String.GoString() UTF-8 copy', s: [2, 5] },
+            { t: '    msg, _ := res.FailedReason() // String.UTF8() UTF-8 copy', s: [2, 5] },
             { t: '}', s: [] }
           ],
           steps: [
@@ -2498,7 +2498,7 @@
             { t: '    }', s: [] },
             { t: '    s := swiftstring.String{CountAndFlags: uint64(res.R1), Object: res.R2}', s: [4] },
             { t: '    defer s.Release() // matches SIL @owned String contract', s: [2, 4] },
-            { t: '    return s.GoString()', s: [4] },
+            { t: '    return s.UTF8()', s: [4] },
             { t: '}', s: [] }
           ],
           steps: [

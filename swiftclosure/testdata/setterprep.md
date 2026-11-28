@@ -21,7 +21,7 @@ Apple Swift 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101), arm64 macOS target
 The private trampoline saves LR/x27/x20, puts both input words in a 64-byte
 native stack frame with 16-byte stack alignment and enters Go through `purego.NewCallback`. It reuses
 an integer registry slot only as private test plumbing, passing the frame address
-through that slot's argument. The callback calls the existing typed `GoString`
+through that slot's argument. The callback calls the existing typed `UTF8`
 conversion while the input is live, and stores only the copied Go string. It does
 not release or retain the borrowed input, store its raw words as Go state, decode
 Object masks, or bridge the String to AnyObject. The caller releases its own input

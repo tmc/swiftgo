@@ -241,7 +241,7 @@ func readSwiftStringFromMV(mv *swiftruntime.ManagedValue) (string, error) {
 		CountAndFlags: uint64(words[0]),
 		Object:        words[1],
 	}
-	text, err := s.GoString()
+	text, err := s.UTF8()
 	runtime.KeepAlive(mv)
 	return text, err
 }

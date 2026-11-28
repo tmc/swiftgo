@@ -520,7 +520,7 @@ func AssociatedWitnessWord(rt *swiftruntime.Runtime, name string, args ...uintpt
 // into a Go string, releasing the Swift String when release is true.
 func DecodeStringResult(r1, r2 uintptr, release bool) (string, error) {
 	sret := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-	text, err := sret.GoString()
+	text, err := sret.UTF8()
 	if release {
 		if relErr := sret.Release(); err == nil && relErr != nil {
 			return "", relErr

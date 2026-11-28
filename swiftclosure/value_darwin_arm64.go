@@ -378,7 +378,7 @@ func LendStringFunc(fn func(string) string) *Loan {
 	return lend(&loanBody{
 		call: func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
-			s, err := in.GoString()
+			s, err := in.UTF8()
 			if err != nil {
 				panic("read the Swift String argument: " + err.Error())
 			}

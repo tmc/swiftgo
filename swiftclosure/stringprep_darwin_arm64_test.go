@@ -122,7 +122,7 @@ func TestStringPreparation(t *testing.T) {
 	}
 	check := func(s swiftstring.String, want string) {
 		t.Helper()
-		got, err := s.GoString()
+		got, err := s.UTF8()
 		if err != nil {
 			t.Fatal(err)
 		}

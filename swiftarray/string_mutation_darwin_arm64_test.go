@@ -59,8 +59,8 @@ func readStrings(t testing.TB, array swiftarray.Value) []string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// The element is borrowed; GoString copies its text without releasing it.
-		text[i], err = (*swiftstring.String)(p).GoString()
+		// The element is borrowed; UTF8 copies its text without releasing it.
+		text[i], err = (*swiftstring.String)(p).UTF8()
 		if err != nil {
 			t.Fatal(err)
 		}

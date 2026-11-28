@@ -72,7 +72,7 @@ func amd64RunString(t *testing.T, bound *swiftgo.BoundPlan, text string) uintptr
 	if err != nil {
 		t.Fatal(err)
 	}
-	roundtrip, err := s.GoString()
+	roundtrip, err := s.UTF8()
 	if err != nil || roundtrip != text {
 		t.Errorf("String round trip of %d bytes returned %d bytes, error %v", len(text), len(roundtrip), err)
 	}

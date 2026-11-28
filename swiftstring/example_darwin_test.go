@@ -22,7 +22,7 @@ func ExampleFromUTF8() {
 		}
 	}()
 
-	got, err := s.GoString()
+	got, err := s.UTF8()
 	if err != nil {
 		log.Fatal(err)
 	}

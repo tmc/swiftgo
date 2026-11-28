@@ -38,7 +38,7 @@ func TestUTF8BoundaryRoundTrip(t *testing.T) {
 			if got := callWithString(t, sum, value); got != checksum(tt.text) {
 				t.Errorf("Swift checksum = %d, want %d", got, checksum(tt.text))
 			}
-			copied, err := value.GoString()
+			copied, err := value.UTF8()
 			if err != nil {
 				t.Fatal(err)
 			}

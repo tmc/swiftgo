@@ -120,7 +120,7 @@ func describeValue(rt *swiftruntime.Runtime, typ swiftruntime.Type, ptr unsafe.P
 				poolErr = fmt.Errorf("swiftgo: release %s string: %w", reqLabel, relErr)
 			}
 		}()
-		text, goErr := s.GoString()
+		text, goErr := s.UTF8()
 		if goErr != nil {
 			return fmt.Errorf("swiftgo: decode %s string: %w", reqLabel, goErr)
 		}

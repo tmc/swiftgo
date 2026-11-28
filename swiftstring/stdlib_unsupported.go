@@ -2,16 +2,20 @@
 
 package swiftstring
 
-import "errors"
+import (
+	"fmt"
+
+	"github.com/tmc/swiftgo/swiftcall"
+)
 
 // The large and bridged String paths call into the Swift standard library
 // through swiftcall, which exists only on Darwin. Everywhere else the
 // inline form is all this package can do, and it says so rather than guessing.
 
-var errUnsupported = errors.New("large or bridged string: swiftgo calls the Swift stdlib only on darwin/arm64 or darwin/amd64")
+var errUnsupported = fmt.Errorf("swiftstring: large or bridged string requires darwin/arm64 or darwin/amd64: %w", swiftcall.ErrUnsupportedPlatform)
 
 func largeFromUTF8(string) (String, error) { return String{}, errUnsupported }
 
-func largeGoString(String) (string, error) { return "", errUnsupported }
+func largeUTF8(String) (string, error) { return "", errUnsupported }
 
 func largeRelease(String) error { return errUnsupported }

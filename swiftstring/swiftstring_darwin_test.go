@@ -132,11 +132,11 @@ func TestFromUTF8Native(t *testing.T) {
 	}
 }
 
-// TestGoStringNative reads Strings Swift built. The native case is heap-backed
+// TestUTF8Native reads Strings Swift built. The native case is heap-backed
 // and the bridged case is an NSString wearing a String's clothes; their object
 // words are tagged differently and neither points at its own text, so reading
 // both is what separates asking the stdlib from dereferencing a word.
-func TestGoStringNative(t *testing.T) {
+func TestUTF8Native(t *testing.T) {
 	tests := []struct {
 		name string
 		sym  string
@@ -156,9 +156,9 @@ func TestGoStringNative(t *testing.T) {
 				t.Fatalf("Call: %v", err)
 			}
 			s := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-			got, err := s.GoString()
+			got, err := s.UTF8()
 			if err != nil {
-				t.Fatalf("GoString: %v", err)
+				t.Fatalf("UTF8: %v", err)
 			}
 			// The copy must outlive the Swift value. Releasing before
 			// the comparison is what catches an extraction that
@@ -167,7 +167,7 @@ func TestGoStringNative(t *testing.T) {
 				t.Fatalf("Release: %v", err)
 			}
 			if got != tt.want {
-				t.Errorf("GoString() = %q, want %q", got, tt.want)
+				t.Errorf("UTF8() = %q, want %q", got, tt.want)
 			}
 		})
 	}
@@ -194,9 +194,9 @@ func TestRoundTripThroughSwift(t *testing.T) {
 		t.Fatalf("Call: %v", err)
 	}
 	swiftMade := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-	text, err := swiftMade.GoString()
+	text, err := swiftMade.UTF8()
 	if err != nil {
-		t.Fatalf("GoString: %v", err)
+		t.Fatalf("UTF8: %v", err)
 	}
 	if err := swiftMade.Release(); err != nil {
 		t.Fatalf("Release: %v", err)
@@ -231,12 +231,12 @@ func TestExtractionBalance(t *testing.T) {
 				t.Fatalf("Call: %v", err)
 			}
 			s := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-			got, err := s.GoString()
+			got, err := s.UTF8()
 			if err != nil {
-				t.Fatalf("GoString: %v", err)
+				t.Fatalf("UTF8: %v", err)
 			}
 			if got != want {
-				t.Fatalf("iteration %d: GoString = %q", i, got)
+				t.Fatalf("iteration %d: UTF8 = %q", i, got)
 			}
 			if err := s.Release(); err != nil {
 				t.Fatalf("Release: %v", err)
@@ -267,8 +267,8 @@ func readLeaking(t *testing.T, sym uintptr, n int) {
 			t.Fatalf("Call: %v", err)
 		}
 		s := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-		if _, err := s.GoString(); err != nil {
-			t.Fatalf("GoString: %v", err)
+		if _, err := s.UTF8(); err != nil {
+			t.Fatalf("UTF8: %v", err)
 		}
 	}
 }

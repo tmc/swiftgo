@@ -291,9 +291,9 @@ func TestGenericDictionaryCustomHashableStruct(t *testing.T) {
 		}
 		r1, r2 := customCall(t, lookupCustomNoteSym, dictVal.Word(), uintptr(probe.Pointer()))
 		note := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-		gotNote, err := note.GoString()
+		gotNote, err := note.UTF8()
 		if err != nil {
-			t.Fatalf("GoString: %v", err)
+			t.Fatalf("UTF8: %v", err)
 		}
 		if err := note.Release(); err != nil {
 			t.Fatalf("note.Release: %v", err)

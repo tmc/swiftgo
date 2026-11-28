@@ -91,10 +91,10 @@ func FuzzFromUTF8RoundTrip(f *testing.F) {
 			t.Fatalf("Swift checksum = %d, want %d", got, checksum(input))
 		}
 
-		gotGo, err := ss.GoString()
+		gotGo, err := ss.UTF8()
 		if err != nil {
 			_ = ss.Release()
-			t.Fatalf("GoString: %v", err)
+			t.Fatalf("UTF8: %v", err)
 		}
 		gotStr := ss.String()
 		gotText, err := ss.MarshalText()
@@ -132,7 +132,7 @@ func FuzzFromUTF8RoundTrip(f *testing.F) {
 		}
 
 		if gotGo != input {
-			t.Fatalf("GoString mismatch: got len %d, want len %d", len(gotGo), len(input))
+			t.Fatalf("UTF8 mismatch: got len %d, want len %d", len(gotGo), len(input))
 		}
 		if gotStr != input {
 			t.Fatalf("String mismatch: got len %d, want len %d", len(gotStr), len(input))
@@ -203,9 +203,9 @@ func TestFromUTF8MixedEdgeBalance(t *testing.T) {
 			}
 			switch i % 4 {
 			case 0:
-				got, err := s.GoString()
+				got, err := s.UTF8()
 				if err != nil || got != text {
-					t.Fatalf("GoString = (%q, %v), want %q", got, err, text)
+					t.Fatalf("UTF8 = (%q, %v), want %q", got, err, text)
 				}
 			case 1:
 				got, err := s.MarshalText()

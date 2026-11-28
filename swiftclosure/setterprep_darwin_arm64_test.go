@@ -72,10 +72,10 @@ func TestSetterPreparation(t *testing.T) {
 			if !installed {
 				panic("setter entered before installation returned")
 			}
-			// Borrow while Swift's call is active. GoString copies the bytes;
+			// Borrow while Swift's call is active. UTF8 copies the bytes;
 			// neither this value nor its Object word may escape or be released.
 			s := *(*swiftstring.String)(unsafe.Pointer(uintptr(frame)))
-			value, err := s.GoString()
+			value, err := s.UTF8()
 			if err != nil {
 				panic(err)
 			}

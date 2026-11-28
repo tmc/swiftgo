@@ -194,9 +194,9 @@ func TestDictionaryStringValues(t *testing.T) {
 		r1, r2 := call(t, textForKeySym, d.Word(), lo, hi)
 		release()
 		out := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-		got, err := out.GoString()
+		got, err := out.UTF8()
 		if err != nil {
-			t.Fatalf("GoString: %v", err)
+			t.Fatalf("UTF8: %v", err)
 		}
 		if err := out.Release(); err != nil {
 			t.Fatalf("Release: %v", err)

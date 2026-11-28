@@ -18,9 +18,9 @@ func TestSmallString(t *testing.T) {
 		if err != nil {
 			t.Fatalf("FromUTF8(%q): %v", input, err)
 		}
-		got, err := ss.GoString()
+		got, err := ss.UTF8()
 		if err != nil {
-			t.Fatalf("GoString(%q): %v", input, err)
+			t.Fatalf("UTF8(%q): %v", input, err)
 		}
 		if got != input {
 			t.Errorf("got %q, want %q", got, input)
@@ -63,12 +63,12 @@ func TestSmallStringDiscriminator(t *testing.T) {
 			if buf[15] != tt.tag {
 				t.Errorf("discriminator = %#x, want %#x", buf[15], tt.tag)
 			}
-			got, err := v.GoString()
+			got, err := v.UTF8()
 			if err != nil {
-				t.Fatalf("GoString: %v", err)
+				t.Fatalf("UTF8: %v", err)
 			}
 			if got != tt.s {
-				t.Errorf("GoString = %q, want %q", got, tt.s)
+				t.Errorf("UTF8 = %q, want %q", got, tt.s)
 			}
 		})
 	}
@@ -83,11 +83,11 @@ func TestDecodeSwiftShapedSmallString(t *testing.T) {
 	buf[15] = 0xA0 | 5
 
 	s := *(*String)(unsafe.Pointer(&buf[0]))
-	got, err := s.GoString()
+	got, err := s.UTF8()
 	if err != nil {
-		t.Fatalf("GoString: %v", err)
+		t.Fatalf("UTF8: %v", err)
 	}
 	if got != "café" {
-		t.Errorf("GoString = %q, want %q", got, "café")
+		t.Errorf("UTF8 = %q, want %q", got, "café")
 	}
 }

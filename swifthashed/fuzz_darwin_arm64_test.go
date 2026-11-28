@@ -132,11 +132,11 @@ func FuzzNewDictionaryAndSet(f *testing.F) {
 				r1, r2 := call(t, textForKeySym, d.Word(), lo, hi)
 				rel()
 				out := swiftstring.String{CountAndFlags: uint64(r1), Object: r2}
-				got, err := out.GoString()
+				got, err := out.UTF8()
 				_ = out.Release()
 				if err != nil {
 					_ = d.Close()
-					t.Fatalf("GoString: %v", err)
+					t.Fatalf("UTF8: %v", err)
 				}
 				if got != vals[i].(string) {
 					_ = d.Close()
