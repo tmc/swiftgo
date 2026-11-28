@@ -449,3 +449,44 @@ func cStringBytes(b []byte) string {
 	}
 	return string(b)
 }
+
+const section64Size = 80
+
+func parseMachO64Section(cmds []byte, ncmds uint32, wantSeg, wantSect string) (vmaddr, size uint64, ok bool, err error) {
+	var off uint64
+	for i := range ncmds {
+		if off+8 > uint64(len(cmds)) {
+			return 0, 0, false, fmt.Errorf("machoexport: load command %d truncated", i)
+		}
+		cmd := binary.LittleEndian.Uint32(cmds[off : off+4])
+		cmdsize := binary.LittleEndian.Uint32(cmds[off+4 : off+8])
+		if cmdsize < 8 || off+uint64(cmdsize) > uint64(len(cmds)) {
+			return 0, 0, false, fmt.Errorf("machoexport: load command %d invalid size %d", i, cmdsize)
+		}
+		lc := cmds[off : off+uint64(cmdsize)]
+		off += uint64(cmdsize)
+
+		if cmd != lcSegment64 {
+			continue
+		}
+		if len(lc) < segmentCommand64Size {
+			return 0, 0, false, fmt.Errorf("machoexport: LC_SEGMENT_64 command %d too small (%d)", i, len(lc))
+		}
+		if cStringBytes(lc[8:24]) != wantSeg {
+			continue
+		}
+		nsects := binary.LittleEndian.Uint32(lc[64:68])
+		sectOff := uint64(segmentCommand64Size)
+		for j := range nsects {
+			if sectOff+section64Size > uint64(len(lc)) {
+				return 0, 0, false, fmt.Errorf("machoexport: segment %s section %d truncated", wantSeg, j)
+			}
+			sect := lc[sectOff : sectOff+section64Size]
+			sectOff += section64Size
+			if cStringBytes(sect[0:16]) == wantSect {
+				return binary.LittleEndian.Uint64(sect[32:40]), binary.LittleEndian.Uint64(sect[40:48]), true, nil
+			}
+		}
+	}
+	return 0, 0, false, nil
+}

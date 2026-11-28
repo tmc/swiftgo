@@ -15,6 +15,11 @@ func (Image) ReadExports(prefix string) ([]Export, error) {
 	return nil, ErrUnsupportedPlatform
 }
 
+// SectionAddress returns [ErrUnsupportedPlatform] on non-Darwin platforms.
+func (Image) SectionAddress(segName, sectName string) (uintptr, uint64, bool, error) {
+	return 0, 0, false, ErrUnsupportedPlatform
+}
+
 // ReadImage returns [ErrUnsupportedPlatform] on non-Darwin platforms.
 func ReadImage(path, prefix string) ([]Export, error) {
 	return nil, ErrUnsupportedPlatform

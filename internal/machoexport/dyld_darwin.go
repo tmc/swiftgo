@@ -119,6 +119,29 @@ func (img Image) ReadExports(prefix string) ([]Export, error) {
 // libraries residing in the dyld shared cache. Normal exports have Address
 // populated with their resolved runtime address; re-exports and
 // stub-and-resolver entries leave Address set to 0.
+// SectionAddress locates the in-memory address and byte size of section
+// (segName, sectName) in img (for example "__TEXT", "__swift5_proto").
+// It returns ok=false with a nil error when the image has no such section.
+func (img Image) SectionAddress(segName, sectName string) (addr uintptr, size uint64, ok bool, err error) {
+	if img.header == 0 {
+		return 0, 0, false, errors.New("machoexport: empty image")
+	}
+	hdrBytes := copyForeignBytes(img.header, machHeader64Size)
+	ncmds, sizeofcmds, err := parseMachO64Header(hdrBytes)
+	if err != nil {
+		return 0, 0, false, fmt.Errorf("machoexport: %s: %w", img.path, err)
+	}
+	cmds := copyForeignBytes(img.header+machHeader64Size, int(sizeofcmds))
+	vmaddr, sz, found, err := parseMachO64Section(cmds, ncmds, segName, sectName)
+	if err != nil {
+		return 0, 0, false, fmt.Errorf("machoexport: %s: %w", img.path, err)
+	}
+	if !found {
+		return 0, 0, false, nil
+	}
+	return uintptr(int64(vmaddr) + img.slide), sz, true, nil
+}
+
 func ReadImage(path, prefix string) ([]Export, error) {
 	img, err := FindImage(path)
 	if err != nil {
