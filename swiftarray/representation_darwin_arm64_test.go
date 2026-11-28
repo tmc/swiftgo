@@ -52,8 +52,8 @@ func TestB3cRepresentation(t *testing.T) {
 		t.Fatalf("Build: %v", err)
 	}
 	defer func() {
-		if err := v.Release(); err != nil {
-			t.Errorf("Release: %v", err)
+		if err := v.Close(); err != nil {
+			t.Errorf("Close: %v", err)
 		}
 	}()
 
@@ -78,8 +78,8 @@ func TestB3cRepresentation(t *testing.T) {
 	if raw != int(gotCount) {
 		t.Errorf("word at buffer+%d = %d, but Swift reports count %d", countOffset, raw, int(gotCount))
 	}
-	if got, err := v.Count(); err != nil || got != count {
-		t.Errorf("Count() = %d, %v, want %d, nil", got, err, count)
+	if got := v.Len(); got != count {
+		t.Errorf("Len() = %d, want %d", got, count)
 	}
 }
 
@@ -120,26 +120,27 @@ func TestB3cEmptySingleton(t *testing.T) {
 	if nonEmpty.Word() == first.Word() {
 		t.Error("a one-element Array has the empty singleton's word")
 	}
-	if got, err := first.Count(); err != nil || got != 0 {
-		t.Errorf("empty Count() = %d, %v, want 0, nil", got, err)
+	if got := first.Len(); got != 0 {
+		t.Errorf("empty Len() = %d, want 0", got)
 	}
-	if got, _ := call1(t, fixture(t, symSumInts), first.Word()); got != 0 {
+	emptyWord := first.Word()
+	if got, _ := call1(t, fixture(t, symSumInts), emptyWord); got != 0 {
 		t.Errorf("Swift sum of the empty Array = %d, want 0", got)
 	}
 
-	// Releasing the singleton is allowed and frees nothing: it stays usable
+	// Closing the singleton is allowed and frees nothing: it stays usable
 	// afterwards, which no allocated buffer would.
-	if err := first.Release(); err != nil {
-		t.Fatalf("Release(empty): %v", err)
+	if err := first.Close(); err != nil {
+		t.Fatalf("Close(empty): %v", err)
 	}
-	if err := second.Release(); err != nil {
-		t.Fatalf("Release(empty): %v", err)
+	if err := second.Close(); err != nil {
+		t.Fatalf("Close(empty): %v", err)
 	}
-	if got, _ := call1(t, fixture(t, symSumInts), first.Word()); got != 0 {
-		t.Errorf("the empty singleton did not survive two releases: Swift sum = %d", got)
+	if got, _ := call1(t, fixture(t, symSumInts), emptyWord); got != 0 {
+		t.Errorf("the empty singleton did not survive two closes: Swift sum = %d", got)
 	}
-	if err := nonEmpty.Release(); err != nil {
-		t.Fatalf("Release: %v", err)
+	if err := nonEmpty.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
 	}
 }
 
@@ -171,8 +172,8 @@ func TestB3cParameterIsBorrowed(t *testing.T) {
 	if got, _ := call1(t, live); int(got)-int(base) != 4 {
 		t.Errorf("live trackers after the call = %d, want %d more than %d: the Array parameter is not +0", got, 4, base)
 	}
-	if err := v.Release(); err != nil {
-		t.Fatalf("Release: %v", err)
+	if err := v.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
 	}
 	if got, _ := call1(t, live); got != base {
 		t.Errorf("live trackers after release = %d, want %d", got, base)
@@ -201,14 +202,14 @@ func TestB3cResultIsOwned(t *testing.T) {
 	// Release the argument. If the result were +0 the buffer would be gone
 	// here and the second release below would be a double free; the
 	// trackers staying alive is what says it is not.
-	if err := v.Release(); err != nil {
-		t.Fatalf("Release argument: %v", err)
+	if err := v.Close(); err != nil {
+		t.Fatalf("Close argument: %v", err)
 	}
 	if got, _ := call1(t, live); int(got)-int(base) != 3 {
-		t.Errorf("live trackers after releasing the argument = %d, want %d more than %d: the result is not +1", got, 3, base)
+		t.Errorf("live trackers after closing the argument = %d, want %d more than %d: the result is not +1", got, 3, base)
 	}
-	if err := ret.Release(); err != nil {
-		t.Fatalf("Release result: %v", err)
+	if err := ret.Close(); err != nil {
+		t.Fatalf("Close result: %v", err)
 	}
 	if got, _ := call1(t, live); got != base {
 		t.Errorf("live trackers after both releases = %d, want %d", got, base)
@@ -234,7 +235,7 @@ func TestB3cDoubleElements(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Build: %v", err)
 	}
-	defer v.Release()
+	defer v.Close()
 	// b3cxSumDoubles takes the Array word in x0 and returns a Double in d0,
 	// which is a plan rather than a bare integer call.
 	plan := swiftcall.Plan{
@@ -281,17 +282,13 @@ func TestB3cFloatStride(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Build: %v", err)
 	}
-	defer v.Release()
+	defer v.Close()
 
 	word, _ := call1(t, fixture(t, symScaleFloats), v.Word())
 	out := b.Wrap(word)
-	defer out.Release()
+	defer out.Close()
 
-	count, err := out.Count()
-	if err != nil {
-		t.Fatalf("Count: %v", err)
-	}
-	if count != len(in) {
+	if count := out.Len(); count != len(in) {
 		t.Fatalf("Swift returned %d elements, want %d", count, len(in))
 	}
 	for i, x := range in {
@@ -308,7 +305,7 @@ func TestB3cFloatStride(t *testing.T) {
 // buildTrackers builds an Array of freshly made trackers and returns it with
 // the sum of their ids. Each tracker arrives at +1 and that reference is handed
 // to the Array, which owns it from then on.
-func buildTrackers(t *testing.T, b *swiftarray.Builder, count int) (swiftarray.Value, int) {
+func buildTrackers(t *testing.T, b *swiftarray.Builder, count int) (*swiftarray.Value, int) {
 	t.Helper()
 	makeTracker := fixture(t, symMakeTracker)
 	want := 0

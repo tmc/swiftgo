@@ -24,7 +24,7 @@ func TestBuildOptionalObjCObjects(t *testing.T) {
 }
 
 func testObjectArray(t *testing.T, mangled, checkSymbol string,
-	build func(*swiftarray.Builder, []uintptr) (swiftarray.Value, error),
+	build func(*swiftarray.Builder, []uintptr) (*swiftarray.Value, error),
 	handles func(first, second uintptr) []uintptr,
 ) {
 	t.Helper()
@@ -43,7 +43,7 @@ func testObjectArray(t *testing.T, mangled, checkSymbol string,
 	if got, _ := call1(t, check, empty.Word(), 0, 0); got&1 == 0 {
 		t.Error("Swift did not see an empty array")
 	}
-	if err := empty.Release(); err != nil {
+	if err := empty.Close(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -73,10 +73,8 @@ func testObjectArray(t *testing.T, mangled, checkSymbol string,
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if a.Word() != 0 {
-			if err := a.Release(); err != nil {
-				t.Error(err)
-			}
+		if err := a.Close(); err != nil {
+			t.Error(err)
 		}
 	})
 	call1(t, releaseLock, first)
@@ -95,9 +93,7 @@ func testObjectArray(t *testing.T, mangled, checkSymbol string,
 	if got, _ := call1(t, check, a.Word(), wantFirst, wantSecond); got&1 == 0 {
 		t.Error("Swift saw incorrect object identities or order")
 	}
-	err = a.Release()
-	a = swiftarray.Value{}
-	if err != nil {
+	if err := a.Close(); err != nil {
 		t.Fatal(err)
 	}
 	if live, _ := call1(t, liveLocks); live != 0 {

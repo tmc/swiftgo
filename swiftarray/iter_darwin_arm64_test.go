@@ -12,21 +12,21 @@ import (
 	"github.com/tmc/swiftgo/swiftarray"
 )
 
-func TestValueLenAndAt(t *testing.T) {
+func TestValueLenAndElement(t *testing.T) {
 	var nilVal *swiftarray.Value
 	if got := nilVal.Len(); got != 0 {
 		t.Errorf("(*Value)(nil).Len() = %d, want 0", got)
 	}
-	if _, err := nilVal.At(0); err == nil {
-		t.Error("(*Value)(nil).At(0) = nil error, want error")
+	if _, err := nilVal.Element(0); err == nil {
+		t.Error("(*Value)(nil).Element(0) = nil error, want error")
 	}
 
 	var zero swiftarray.Value
 	if got := zero.Len(); got != 0 {
 		t.Errorf("zero.Len() = %d, want 0", got)
 	}
-	if _, err := zero.At(0); err == nil {
-		t.Error("zero.At(0) = nil error, want error")
+	if _, err := zero.Element(0); err == nil {
+		t.Error("zero.Element(0) = nil error, want error")
 	}
 
 	builder, err := swiftarray.NewBuilder("Si")
@@ -43,8 +43,8 @@ func TestValueLenAndAt(t *testing.T) {
 		t.Fatalf("Build: %v", err)
 	}
 	defer func() {
-		if err := arr.Release(); err != nil {
-			t.Errorf("Release: %v", err)
+		if err := arr.Close(); err != nil {
+			t.Errorf("Close: %v", err)
 		}
 	}()
 
@@ -52,17 +52,17 @@ func TestValueLenAndAt(t *testing.T) {
 		t.Fatalf("arr.Len() = %d, want 3", got)
 	}
 	for i := range 3 {
-		p, err := arr.At(i)
+		p, err := arr.Element(i)
 		if err != nil {
-			t.Fatalf("arr.At(%d): %v", i, err)
+			t.Fatalf("arr.Element(%d): %v", i, err)
 		}
 		if got, want := *(*int)(p), (i+1)*100; got != want {
-			t.Errorf("arr.At(%d) = %d, want %d", i, got, want)
+			t.Errorf("arr.Element(%d) = %d, want %d", i, got, want)
 		}
 	}
 	for _, bad := range []int{-1, 3, 100} {
-		if _, err := arr.At(bad); err == nil {
-			t.Errorf("arr.At(%d) = nil error, want out-of-range error", bad)
+		if _, err := arr.Element(bad); err == nil {
+			t.Errorf("arr.Element(%d) = nil error, want out-of-range error", bad)
 		}
 	}
 
@@ -71,15 +71,15 @@ func TestValueLenAndAt(t *testing.T) {
 		t.Fatalf("Take: %v", err)
 	}
 	defer func() {
-		if err := moved.Release(); err != nil {
-			t.Errorf("moved.Release: %v", err)
+		if err := moved.Close(); err != nil {
+			t.Errorf("moved.Close: %v", err)
 		}
 	}()
 	if got := arr.Len(); got != 0 {
 		t.Errorf("taken arr.Len() = %d, want 0", got)
 	}
-	if _, err := arr.At(0); err == nil {
-		t.Error("taken arr.At(0) = nil error, want error")
+	if _, err := arr.Element(0); err == nil {
+		t.Error("taken arr.Element(0) = nil error, want error")
 	}
 }
 
@@ -115,12 +115,11 @@ func TestValueAll(t *testing.T) {
 		for range arr.All() {
 			t.Fatal("taken Value yielded an element")
 		}
-		if err := moved.Release(); err != nil {
-			t.Fatalf("Release: %v", err)
+		if err := moved.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
 		}
-		moved = swiftarray.Value{}
 		for range moved.All() {
-			t.Fatal("released and zeroed Value yielded an element")
+			t.Fatal("closed Value yielded an element")
 		}
 	})
 
@@ -149,7 +148,7 @@ func TestValueAll(t *testing.T) {
 				t.Fatalf("Build(%d): %v", tt.count, err)
 			}
 			defer func() {
-				if err := arr.Release(); err != nil {
+				if err := arr.Close(); err != nil {
 					t.Errorf("Release: %v", err)
 				}
 			}()
@@ -163,12 +162,12 @@ func TestValueAll(t *testing.T) {
 				if i != len(got) {
 					t.Fatalf("yielded index %d, want %d", i, len(got))
 				}
-				elemPtr, err := arr.At(i)
+				elemPtr, err := arr.Element(i)
 				if err != nil {
-					t.Fatalf("At(%d): %v", i, err)
+					t.Fatalf("Element(%d): %v", i, err)
 				}
 				if ptr != elemPtr {
-					t.Fatalf("All() pointer %p != At(%d) pointer %p", ptr, i, elemPtr)
+					t.Fatalf("All() pointer %p != Element(%d) pointer %p", ptr, i, elemPtr)
 				}
 				got = append(got, *(*int)(ptr))
 				if tt.breakAt >= 0 && i == tt.breakAt {
@@ -207,7 +206,7 @@ func TestValueAllFloatStride(t *testing.T) {
 		t.Fatalf("Build: %v", err)
 	}
 	defer func() {
-		if err := arr.Release(); err != nil {
+		if err := arr.Close(); err != nil {
 			t.Errorf("Release: %v", err)
 		}
 	}()
@@ -237,7 +236,7 @@ func TestValueAllNativeFixture(t *testing.T) {
 			word, _ := call1(t, makeIntArray, uintptr(count))
 			arr := builder.Wrap(word)
 			defer func() {
-				if err := arr.Release(); err != nil {
+				if err := arr.Close(); err != nil {
 					t.Errorf("Release: %v", err)
 				}
 			}()
@@ -273,7 +272,7 @@ func TestValueAllZeroAlloc(t *testing.T) {
 		t.Fatalf("Build: %v", err)
 	}
 	defer func() {
-		if err := arr.Release(); err != nil {
+		if err := arr.Close(); err != nil {
 			t.Errorf("Release: %v", err)
 		}
 	}()
@@ -307,7 +306,7 @@ func ExampleValue_All() {
 	if err != nil {
 		panic(err)
 	}
-	defer arr.Release()
+	defer arr.Close()
 
 	for i, ptr := range arr.All() {
 		fmt.Printf("%d:%d\n", i, *(*int)(ptr))
@@ -343,7 +342,7 @@ func TestValueEach(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Build(0): %v", err)
 		}
-		defer empty.Release()
+		defer empty.Close()
 		for v, err := range empty.Each(decodeInt) {
 			t.Fatalf("empty Value yielded (%v, %v)", v, err)
 		}
@@ -359,7 +358,7 @@ func TestValueEach(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Take: %v", err)
 		}
-		defer moved.Release()
+		defer moved.Close()
 		for v, err := range arr.Each(decodeInt) {
 			t.Fatalf("taken Value yielded (%v, %v)", v, err)
 		}
@@ -374,7 +373,7 @@ func TestValueEach(t *testing.T) {
 		t.Fatalf("Build(4): %v", err)
 	}
 	defer func() {
-		if err := arr.Release(); err != nil {
+		if err := arr.Close(); err != nil {
 			t.Errorf("Release: %v", err)
 		}
 	}()

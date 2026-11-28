@@ -24,7 +24,7 @@ func ExampleValue_Each() {
 		log.Fatal(err)
 	}
 	defer func() {
-		if err := arr.Release(); err != nil {
+		if err := arr.Close(); err != nil {
 			log.Fatal(err)
 		}
 	}()

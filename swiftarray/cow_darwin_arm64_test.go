@@ -64,17 +64,17 @@ func TestB3cCopyIsARetain(t *testing.T) {
 
 	// Releasing the copy leaves the original usable, which is what having
 	// taken a reference rather than a snapshot means.
-	if err := c.Release(); err != nil {
-		t.Fatalf("Release copy: %v", err)
+	if err := c.Close(); err != nil {
+		t.Fatalf("Close copy: %v", err)
 	}
 	if got := *(*uintptr)(unsafe.Add(rawPointer(v.Word()), refCountOffset)); got != before {
-		t.Errorf("refcount word after releasing the copy = %#x, want %#x", got, before)
+		t.Errorf("refcount word after closing the copy = %#x, want %#x", got, before)
 	}
 	if got, _ := call1(t, fixture(t, symSumInts), v.Word()); int(got) != 24 {
-		t.Errorf("Swift sum after releasing the copy = %d, want 24", int(got))
+		t.Errorf("Swift sum after closing the copy = %d, want 24", int(got))
 	}
-	if err := v.Release(); err != nil {
-		t.Fatalf("Release: %v", err)
+	if err := v.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
 	}
 }
 
@@ -98,14 +98,14 @@ func TestB3cCopyDoesNotDuplicateElements(t *testing.T) {
 	if got, _ := call1(t, live); int(got)-int(base) != 3 {
 		t.Errorf("live trackers after the copy = %d, want %d more than %d: the copy duplicated elements", got, 3, base)
 	}
-	if err := c.Release(); err != nil {
-		t.Fatalf("Release copy: %v", err)
+	if err := c.Close(); err != nil {
+		t.Fatalf("Close copy: %v", err)
 	}
 	if got, _ := call1(t, live); int(got)-int(base) != 3 {
-		t.Errorf("live trackers after releasing the copy = %d, want %d more than %d: one release freed a buffer two Values held", got, 3, base)
+		t.Errorf("live trackers after closing the copy = %d, want %d more than %d: one close freed a buffer two Values held", got, 3, base)
 	}
-	if err := v.Release(); err != nil {
-		t.Fatalf("Release: %v", err)
+	if err := v.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
 	}
 	if got, _ := call1(t, live); got != base {
 		t.Errorf("live trackers after both releases = %d, want %d", got, base)
@@ -144,14 +144,14 @@ func TestB3cTakeMovesWithoutRetaining(t *testing.T) {
 		// would be the double free this check exists to rule out.
 		t.Fatalf("source word after the take = %#x, want 0", v.Word())
 	}
-	if err := v.Release(); err != nil {
-		t.Fatalf("Release source: %v", err)
+	if err := v.Close(); err != nil {
+		t.Fatalf("Close source: %v", err)
 	}
 	if got, _ := call1(t, live); int(got)-int(base) != 2 {
-		t.Fatalf("live trackers after releasing the moved-from Value = %d, want %d more than %d", got, 2, base)
+		t.Fatalf("live trackers after closing the moved-from Value = %d, want %d more than %d", got, 2, base)
 	}
-	if err := moved.Release(); err != nil {
-		t.Fatalf("Release moved: %v", err)
+	if err := moved.Close(); err != nil {
+		t.Fatalf("Close moved: %v", err)
 	}
 	if got, _ := call1(t, live); got != base {
 		t.Errorf("live trackers after releasing the taken Value = %d, want %d", got, base)
@@ -182,24 +182,24 @@ func TestB3cMutationOfASharedBufferCopies(t *testing.T) {
 		t.Fatalf("Build: %v", err)
 	}
 	defer func() {
-		if err := v.Release(); err != nil {
-			t.Errorf("Release: %v", err)
+		if err := v.Close(); err != nil {
+			t.Errorf("Close: %v", err)
 		}
 	}()
 
 	word, _ := call1(t, fixture(t, symAppendedCopy), v.Word(), 11)
 	appended := b.Wrap(word)
-	defer appended.Release()
+	defer appended.Close()
 
 	if word == v.Word() {
 		t.Fatalf("the appended Array is the same buffer %#x; a mutation of a shared buffer must copy", word)
 	}
-	if got, err := appended.Count(); err != nil || got != len(in)+1 {
-		t.Errorf("appended Count() = %d, %v, want %d, nil", got, err, len(in)+1)
+	if got := appended.Len(); got != len(in)+1 {
+		t.Errorf("appended Len() = %d, want %d", got, len(in)+1)
 	}
 	// The buffer Go holds still has its own count and its own elements.
-	if got, err := v.Count(); err != nil || got != len(in) {
-		t.Errorf("original Count() = %d, %v, want %d, nil", got, err, len(in))
+	if got := v.Len(); got != len(in) {
+		t.Errorf("original Len() = %d, want %d", got, len(in))
 	}
 	for i, x := range in {
 		p, err := v.Element(i)

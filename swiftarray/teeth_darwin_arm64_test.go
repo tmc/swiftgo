@@ -155,8 +155,8 @@ func TestB3cMutationTeeth(t *testing.T) {
 			// free the first release does not reveal.
 			name:  "take leaves the source naming the buffer",
 			file:  "swiftarray/value_darwin_arm64.go",
-			old:   "\tmoved := Value{word: dst, typ: v.typ, stride: v.stride}\n\tv.word = 0",
-			new:   "\tmoved := Value{word: dst, typ: v.typ, stride: v.stride}",
+			old:   "\tmoved := &Value{word: dst, typ: v.typ, stride: v.stride}\n\tv.word = 0",
+			new:   "\tmoved := &Value{word: dst, typ: v.typ, stride: v.stride}",
 			gates: []string{"TestB3cTakeMovesWithoutRetaining"},
 		},
 		{

@@ -59,7 +59,7 @@ func TestStringValueElements(t *testing.T) {
 	}
 	values = nil
 	defer func() {
-		if err := array.Release(); err != nil {
+		if err := array.Close(); err != nil {
 			t.Error(err)
 		}
 	}()
@@ -68,20 +68,19 @@ func TestStringValueElements(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() {
-		if err := copied.Release(); err != nil {
+		if err := copied.Close(); err != nil {
 			t.Error(err)
 		}
 	}()
 	if copied.Word() != array.Word() {
 		t.Fatal("array copy did not share the buffer")
 	}
-	if err := array.Release(); err != nil {
+	if err := array.Close(); err != nil {
 		t.Fatal(err)
 	}
-	array = swiftarray.Value{}
-	gotCount, err := copied.Count()
-	if err != nil || gotCount != len(tests) {
-		t.Fatalf("copied array count = %d, %v, want %d", gotCount, err, len(tests))
+	gotCount := copied.Len()
+	if gotCount != len(tests) {
+		t.Fatalf("copied array len = %d, want %d", gotCount, len(tests))
 	}
 	wantCharacters := 0
 	copiedText := make([]string, len(tests))
@@ -105,10 +104,9 @@ func TestStringValueElements(t *testing.T) {
 	if int(got) != wantCharacters {
 		t.Errorf("Swift character total = %d, want %d", got, wantCharacters)
 	}
-	if err := copied.Release(); err != nil {
+	if err := copied.Close(); err != nil {
 		t.Fatal(err)
 	}
-	copied = swiftarray.Value{}
 	for i, tt := range tests {
 		if copiedText[i] != tt.text {
 			t.Errorf("element %d after array destruction = %q, want %q", i, copiedText[i], tt.text)

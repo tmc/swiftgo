@@ -8,6 +8,7 @@ import (
 	"iter"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -15,14 +16,16 @@ import (
 )
 
 // A Builder builds Swift Arrays of one element type and adopts ones Swift
-// returned. The zero value is not usable; call [NewBuilder].
+// returned. The zero value is not usable; call [NewBuilder] or
+// [NewBuilderWithRuntime].
 //
-// A Builder holds no state that changes, so it is safe for concurrent use.
+// A Builder is safe for concurrent use.
 type Builder struct {
-	alloc  *Allocator
-	elem   swiftruntime.Type
-	array  swiftruntime.Type
-	stride uintptr
+	alloc   *Allocator
+	elem    swiftruntime.Type
+	array   swiftruntime.Type
+	stride  uintptr
+	ownedRT atomic.Pointer[swiftruntime.Runtime]
 }
 
 // NewBuilder resolves the element type and Array<Element> from the runtime and
@@ -36,19 +39,40 @@ type Builder struct {
 // argument is not the element type would release each element with the wrong
 // witness.
 //
-// The runtime is deliberately never closed: the metadata it hands back is valid
-// only while the image is mapped, and a Builder outlives this call.
+// Call [Builder.Close] when the Builder and all Values it produced are no
+// longer needed to release the Swift runtime handle opened by NewBuilder, or
+// use [NewBuilderWithRuntime] to share an existing runtime.
 func NewBuilder(elementMangled string) (*Builder, error) {
+	if elementMangled == "" {
+		return nil, errors.New("swiftarray: empty element mangled name")
+	}
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		return nil, fmt.Errorf("swiftarray: open Swift runtime: %w", err)
+	}
+	b, err := NewBuilderWithRuntime(rt, elementMangled)
+	if err != nil {
+		_ = rt.Close()
+		return nil, err
+	}
+	b.ownedRT.Store(rt)
+	return b, nil
+}
+
+// NewBuilderWithRuntime resolves the element type and Array<Element> using rt
+// and returns a Builder for that element type without opening a new runtime
+// handle. The caller retains ownership of rt; calling [Builder.Close] on a
+// Builder created with NewBuilderWithRuntime does not close rt.
+func NewBuilderWithRuntime(rt *swiftruntime.Runtime, elementMangled string) (*Builder, error) {
+	if rt == nil {
+		return nil, errors.New("swiftarray: nil runtime")
+	}
 	if elementMangled == "" {
 		return nil, errors.New("swiftarray: empty element mangled name")
 	}
 	alloc, err := NewAllocator()
 	if err != nil {
 		return nil, err
-	}
-	rt, err := swiftruntime.Open()
-	if err != nil {
-		return nil, fmt.Errorf("swiftarray: open Swift runtime: %w", err)
 	}
 	elem, err := rt.TypeByMangledName(elementMangled)
 	if err != nil {
@@ -71,6 +95,20 @@ func NewBuilder(elementMangled string) (*Builder, error) {
 	return &Builder{alloc: alloc, elem: elem, array: array, stride: stride}, nil
 }
 
+// Close releases the Swift runtime handle opened by [NewBuilder]. If b was
+// created with [NewBuilderWithRuntime], Close is a no-op and leaves the
+// caller's runtime open. Close is idempotent and safe to call on a nil Builder.
+func (b *Builder) Close() error {
+	if b == nil {
+		return nil
+	}
+	rt := b.ownedRT.Swap(nil)
+	if rt == nil {
+		return nil
+	}
+	return rt.Close()
+}
+
 // Stride is the byte distance between consecutive elements, read from the
 // element type's value witness table. It returns 0 for a nil Builder.
 func (b *Builder) Stride() uintptr {
@@ -84,25 +122,25 @@ func (b *Builder) Stride() uintptr {
 // the first one, which fill must initialize all count of: the storage comes
 // back uninitialized, and the Array's destroy runs over every element.
 //
-// The Array is at +1 and the caller owns it; release it with [Value.Release].
+// The Array is at +1 and the caller owns it; release it with [Value.Close].
 //
 // A count of zero returns the standard library's shared empty-array singleton.
 // fill is not called for it, because the pointer that comes back with the
 // singleton addresses storage with no element in it. A non-zero count requires
 // a non-nil fill callback.
-func (b *Builder) Build(count int, fill func(elements unsafe.Pointer)) (Value, error) {
+func (b *Builder) Build(count int, fill func(elements unsafe.Pointer)) (*Value, error) {
 	if b == nil || b.alloc == nil {
-		return Value{}, errors.New("swiftarray: nil Builder")
+		return nil, errors.New("swiftarray: nil Builder")
 	}
 	if count < 0 {
-		return Value{}, errors.New("swiftarray: negative count")
+		return nil, errors.New("swiftarray: negative count")
 	}
 	if count > 0 && fill == nil {
-		return Value{}, errors.New("swiftarray: nil fill function for non-empty Array")
+		return nil, errors.New("swiftarray: nil fill function for non-empty Array")
 	}
 	word, elements, err := b.alloc.Allocate(b.elem, count)
 	if err != nil {
-		return Value{}, err
+		return nil, err
 	}
 	if count > 0 {
 		fill(elements)
@@ -114,17 +152,17 @@ func (b *Builder) Build(count int, fill func(elements unsafe.Pointer)) (Value, e
 // Swift Array. The Builder must be for a single-word Objective-C protocol
 // existential. Each handle must be live for the call and conform to that
 // protocol. A nil slice builds an empty Array. A zero handle is an error.
-// Release the returned Array with [Value.Release].
-func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
+// Release the returned Array with [Value.Close].
+func (b *Builder) BuildObjCObjects(handles []uintptr) (*Value, error) {
 	if b == nil || b.alloc == nil || !b.elem.Valid() || !b.array.Valid() {
-		return Value{}, errors.New("swiftarray: uninitialized Builder")
+		return nil, errors.New("swiftarray: uninitialized Builder")
 	}
 	if !isWordObjectExistential(b.elem) {
-		return Value{}, errors.New("swiftarray: expected a single-word object existential")
+		return nil, errors.New("swiftarray: expected a single-word object existential")
 	}
 	for i, handle := range handles {
 		if handle == 0 {
-			return Value{}, fmt.Errorf("swiftarray: nil object at index %d", i)
+			return nil, fmt.Errorf("swiftarray: nil object at index %d", i)
 		}
 	}
 	return b.buildObjectWords(handles, 0)
@@ -134,17 +172,17 @@ func (b *Builder) BuildObjCObjects(handles []uintptr) (Value, error) {
 // an owned Swift Array. The Builder must be for Optional of a single-word
 // Objective-C protocol existential. Each nonzero handle must be live for the
 // call and conform to that protocol. A zero handle represents Optional.none.
-// A nil slice builds an empty Array. Release the result with [Value.Release].
-func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (Value, error) {
+// A nil slice builds an empty Array. Release the result with [Value.Close].
+func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (*Value, error) {
 	if b == nil || b.alloc == nil || !b.elem.Valid() || !b.array.Valid() {
-		return Value{}, errors.New("swiftarray: uninitialized Builder")
+		return nil, errors.New("swiftarray: uninitialized Builder")
 	}
 	payload := b.elem.OptionalPayload()
 	const wordSize = unsafe.Sizeof(uintptr(0))
 	layout := b.elem.Layout()
 	if !isWordObjectExistential(payload) || payload.Layout().ExtraInhabitants == 0 ||
 		layout.Size != wordSize || layout.Stride != wordSize {
-		return Value{}, errors.New("swiftarray: expected an optional single-word object existential")
+		return nil, errors.New("swiftarray: expected an optional single-word object existential")
 	}
 	// With a spare inhabitant and no extra tag storage, .some is the
 	// object word itself. Ask the payload witness to encode .none.
@@ -153,12 +191,12 @@ func (b *Builder) BuildOptionalObjCObjects(handles []uintptr) (Value, error) {
 	pin.Pin(&none)
 	defer pin.Unpin()
 	if err := payload.StoreSinglePayloadTag(unsafe.Pointer(&none), 1, 1); err != nil {
-		return Value{}, fmt.Errorf("swiftarray: encode nil object: %w", err)
+		return nil, fmt.Errorf("swiftarray: encode nil object: %w", err)
 	}
 	if none != 0 {
 		for i, handle := range handles {
 			if handle == none {
-				return Value{}, fmt.Errorf("swiftarray: object handle at index %d collides with Optional.none tag", i)
+				return nil, fmt.Errorf("swiftarray: object handle at index %d collides with Optional.none tag", i)
 			}
 		}
 	}
@@ -209,10 +247,10 @@ func isWordObjectExistential(typ swiftruntime.Type) bool {
 	return numWitnessTables == 0 && specialProtocol == 0 && classConstraint == 0
 }
 
-func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, error) {
+func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (*Value, error) {
 	vwt, ok := b.elem.VWT()
 	if !ok || vwt.InitializeWithCopy == 0 || vwt.Destroy == 0 {
-		return Value{}, errors.New("swiftarray: missing object value witnesses")
+		return nil, errors.New("swiftarray: missing object value witnesses")
 	}
 	if len(handles) == 0 {
 		return b.Build(0, nil)
@@ -220,7 +258,7 @@ func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, erro
 	const wordSize = unsafe.Sizeof(uintptr(0))
 	word, elements, err := b.alloc.Allocate(b.elem, len(handles))
 	if err != nil {
-		return Value{}, err
+		return nil, err
 	}
 	// Copy through the element witness so the Array acquires one
 	// reference per slot, including repeated handles.
@@ -242,12 +280,12 @@ func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, erro
 			var dpin runtime.Pinner
 			dpin.Pin(&destroyWord)
 			_ = b.array.Destroy(unsafe.Pointer(&destroyWord))
-			runtime.KeepAlive(destroyWord)
+			runtime.KeepAlive(&destroyWord)
 			dpin.Unpin()
-			return Value{}, fmt.Errorf("swiftarray: copy object at index %d: %w", i, callErr)
+			return nil, fmt.Errorf("swiftarray: copy object at index %d: %w", i, callErr)
 		}
 	}
-	runtime.KeepAlive(source)
+	runtime.KeepAlive(&source)
 	return b.Wrap(word), nil
 }
 
@@ -256,18 +294,18 @@ func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (Value, erro
 //
 // The word must be an Array of this Builder's element type. Nothing here can
 // check that, and the release Wrap arranges runs the wrong witness over every
-// element if it is not. Wrap returns a zero Value if b is nil.
-func (b *Builder) Wrap(word uintptr) Value {
-	if b == nil {
-		return Value{}
+// element if it is not. Wrap returns nil if b is nil or word is zero.
+func (b *Builder) Wrap(word uintptr) *Value {
+	if b == nil || word == 0 {
+		return nil
 	}
-	return Value{word: word, typ: b.array, stride: b.stride}
+	return &Value{word: word, typ: b.array, stride: b.stride}
 }
 
 // A Value is a Swift Array: the single word that travels in a register, paired
 // with the Array metadata that releases it and the element stride that walks
 // it. The zero Value is not usable; obtain one from [Builder.Build] or
-// [Builder.Wrap], and release it once with [Value.Release].
+// [Builder.Wrap], and release it with [Value.Close].
 //
 // The word is the only thing Swift passes. There is no separate count register:
 // the count lives in the buffer the word addresses, at the offset [Header]
@@ -278,30 +316,40 @@ type Value struct {
 	stride uintptr
 }
 
-// Word is the single word an Array occupies in a register.
-func (v Value) Word() uintptr { return v.word }
+// Word is the single word an Array occupies in a register, or 0 if v is nil or
+// closed.
+func (v *Value) Word() uintptr {
+	if v == nil {
+		return 0
+	}
+	return v.word
+}
 
-// Header reads the buffer header. The Array must not have been released.
-func (v Value) Header() (Header, error) {
-	if v.word == 0 {
+// Header reads the buffer header. The Array must not have been closed.
+func (v *Value) Header() (Header, error) {
+	if v == nil || v.word == 0 {
 		return Header{}, errors.New("swiftarray: released or zero Array")
 	}
 	return ReadHeader(rawPointer(v.word))
 }
 
-// Count is the element count Swift itself would report, read out of the buffer
-// header rather than tracked alongside the word.
-func (v Value) Count() (int, error) {
-	h, err := v.Header()
-	if err != nil {
-		return 0, err
+// Len returns the element count of the Array, or 0 if v is nil, zero, closed,
+// or backed by non-native bridged storage. Use [Value.Header] to distinguish a
+// zero, closed, or bridged Array from an empty native one.
+func (v *Value) Len() int {
+	if v == nil || v.word == 0 {
+		return 0
 	}
-	return h.Count, nil
+	h, err := v.Header()
+	if err != nil || h.Count < 0 {
+		return 0
+	}
+	return h.Count
 }
 
 // Element returns a pointer to element i. It is valid until the Array is
-// released.
-func (v Value) Element(i int) (unsafe.Pointer, error) {
+// closed.
+func (v *Value) Element(i int) (unsafe.Pointer, error) {
 	h, err := v.Header()
 	if err != nil {
 		return nil, err
@@ -317,34 +365,11 @@ func (v Value) Element(i int) (unsafe.Pointer, error) {
 	return p, nil
 }
 
-// Len returns the element count of the Array, or 0 if v is nil, zero,
-// released, or backed by non-native bridged storage. Use [Value.Count] to
-// distinguish a zero, released, or bridged Array from an empty native one.
-func (v *Value) Len() int {
-	if v == nil || v.word == 0 {
-		return 0
-	}
-	h, err := v.Header()
-	if err != nil || h.Count < 0 {
-		return 0
-	}
-	return h.Count
-}
-
-// At returns a pointer to element i. It is valid until the Array is released.
-// Unlike [Value.Element], At accepts a nil receiver without panicking.
-func (v *Value) At(i int) (unsafe.Pointer, error) {
-	if v == nil {
-		return nil, errors.New("swiftarray: released or zero Array")
-	}
-	return v.Element(i)
-}
-
 // All returns an iterator over the elements of the Array, yielding each index
 // and a pointer to its element in order. Yielded pointers are valid until the
-// Array is released.
+// Array is closed.
 //
-// All yields nothing for a nil, zero, released, empty, or non-native bridged
+// All yields nothing for a nil, zero, closed, empty, or non-native bridged
 // Array and stops immediately when the caller breaks out of the loop. As with
 // [Value.Element], callers must not write through yielded pointers if the Array
 // buffer may be shared.
@@ -371,7 +396,7 @@ func (v *Value) All() iter.Seq2[int, unsafe.Pointer] {
 // Each returns an iterator that decodes each element of the Array with decode
 // and yields each decoded value and error in order.
 //
-// Each yields nothing for a nil, zero, released, or empty Array. It stops
+// Each yields nothing for a nil, zero, closed, or empty Array. It stops
 // immediately when the caller breaks out of the loop or when decode returns a
 // non-nil error (yielding the zero value and that error once).
 func (v *Value) Each[T any](decode func(unsafe.Pointer) (T, error)) iter.Seq2[T, error] {
@@ -395,7 +420,7 @@ func (v *Value) Each[T any](decode func(unsafe.Pointer) (T, error)) iter.Seq2[T,
 }
 
 // Copy returns a second owned reference to the same Array, by running
-// Array<Element>'s copy witness over the word. Both Values must be released.
+// Array<Element>'s copy witness over the word. Both Values must be closed.
 //
 // The copy shares the buffer: the word is the same and no element is
 // duplicated. That is what copy-on-write means at this boundary — a copy is a
@@ -404,12 +429,12 @@ func (v *Value) Each[T any](decode func(unsafe.Pointer) (T, error)) iter.Seq2[T,
 // has been copied, or that Swift still holds, must not be written through
 // [Value.Element]: Swift's value semantics assume nothing writes a shared
 // buffer behind its back.
-func (v Value) Copy() (Value, error) {
-	if v.word == 0 {
-		return Value{}, errors.New("swiftarray: released or zero Array")
+func (v *Value) Copy() (*Value, error) {
+	if v == nil || v.word == 0 {
+		return nil, errors.New("swiftarray: released or zero Array")
 	}
 	if !v.typ.Valid() {
-		return Value{}, errors.New("swiftarray: Array metadata is not resolved")
+		return nil, errors.New("swiftarray: Array metadata is not resolved")
 	}
 	src := v.word
 	var dst uintptr
@@ -418,25 +443,25 @@ func (v Value) Copy() (Value, error) {
 	pinner.Pin(&dst)
 	defer pinner.Unpin()
 	if err := v.typ.Copy(unsafe.Pointer(&dst), unsafe.Pointer(&src)); err != nil {
-		return Value{}, err
+		return nil, err
 	}
-	runtime.KeepAlive(src)
-	return Value{word: dst, typ: v.typ, stride: v.stride}, nil
+	runtime.KeepAlive(&src)
+	return &Value{word: dst, typ: v.typ, stride: v.stride}, nil
 }
 
 // Take moves the reference out of v into the returned Value, leaving v
-// released: it runs the take witness, which copies the word without retaining.
-// The returned Value owes the one release v owed.
+// closed: it runs the take witness, which copies the word without retaining.
+// The returned Value owes the one close v owed.
 //
 // It is the operation a binding performs when it hands an Array it owns to
 // something that will own it, and the reason it is not a plain assignment is
-// that v must stop naming the buffer: releasing both would be a double free.
-func (v *Value) Take() (Value, error) {
+// that v must stop naming the buffer: closing both would be a double free.
+func (v *Value) Take() (*Value, error) {
 	if v == nil || v.word == 0 {
-		return Value{}, errors.New("swiftarray: released or zero Array")
+		return nil, errors.New("swiftarray: released or zero Array")
 	}
 	if !v.typ.Valid() {
-		return Value{}, errors.New("swiftarray: Array metadata is not resolved")
+		return nil, errors.New("swiftarray: Array metadata is not resolved")
 	}
 	src := v.word
 	var dst uintptr
@@ -445,16 +470,17 @@ func (v *Value) Take() (Value, error) {
 	pinner.Pin(&dst)
 	defer pinner.Unpin()
 	if err := v.typ.Take(unsafe.Pointer(&dst), unsafe.Pointer(&src)); err != nil {
-		return Value{}, err
+		return nil, err
 	}
-	moved := Value{word: dst, typ: v.typ, stride: v.stride}
+	moved := &Value{word: dst, typ: v.typ, stride: v.stride}
 	v.word = 0
 	return moved, nil
 }
 
-// Release gives up the one reference this Value holds. An Array obtained from
-// [Builder.Build], or one Swift returned at +1, must be released exactly once;
-// using it afterwards is a use-after-free.
+// Close gives up the one reference this Value holds. An Array obtained from
+// [Builder.Build], or one Swift returned at +1, must be closed to release its
+// buffer. Close is idempotent: calling it on a nil, zero, or already-closed
+// Value is a no-op and returns nil.
 //
 // The release runs Array<Element>'s own destroy witness over the word rather
 // than releasing the word as an object reference. The word is a bridge object:
@@ -462,10 +488,10 @@ func (v *Value) Take() (Value, error) {
 // and the witness is what knows the difference. The witness also releases every
 // element, which a bare release of the buffer would not.
 //
-// Releasing the empty-array singleton is allowed and frees nothing: the
+// Closing the empty-array singleton is allowed and frees nothing: the
 // singleton is immortal, and its refcount does not move.
-func (v Value) Release() error {
-	if v.word == 0 {
+func (v *Value) Close() error {
+	if v == nil || v.word == 0 {
 		return nil
 	}
 	if !v.typ.Valid() {
@@ -476,6 +502,7 @@ func (v Value) Release() error {
 	pinner.Pin(&word)
 	defer pinner.Unpin()
 	err := v.typ.Destroy(unsafe.Pointer(&word))
-	runtime.KeepAlive(word)
+	runtime.KeepAlive(&word)
+	v.word = 0
 	return err
 }

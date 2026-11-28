@@ -37,8 +37,8 @@ func FuzzValueIterAndAccess(f *testing.F) {
 		if nilVal.Len() != 0 {
 			t.Fatal("nil.Len() != 0")
 		}
-		if _, err := nilVal.At(0); err == nil {
-			t.Fatal("nil.At(0) succeeded")
+		if _, err := nilVal.Element(0); err == nil {
+			t.Fatal("nil.Element(0) succeeded")
 		}
 		if _, err := nilVal.Take(); err == nil {
 			t.Fatal("nil.Take() succeeded")
@@ -54,11 +54,11 @@ func FuzzValueIterAndAccess(f *testing.F) {
 		if zero.Len() != 0 {
 			t.Fatal("zero.Len() != 0")
 		}
-		if _, err := zero.At(0); err == nil {
-			t.Fatal("zero.At(0) succeeded")
+		if _, err := zero.Element(0); err == nil {
+			t.Fatal("zero.Element(0) succeeded")
 		}
-		if err := zero.Release(); err != nil {
-			t.Fatalf("zero.Release() = %v", err)
+		if err := zero.Close(); err != nil {
+			t.Fatalf("zero.Close() = %v", err)
 		}
 
 		if useFloat {
@@ -79,7 +79,7 @@ func FuzzValueIterAndAccess(f *testing.F) {
 				t.Fatalf("Build(Float, %d): %v", count, err)
 			}
 			defer func() {
-				if err := arr.Release(); err != nil {
+				if err := arr.Close(); err != nil {
 					t.Errorf("Release: %v", err)
 				}
 			}()
@@ -87,10 +87,10 @@ func FuzzValueIterAndAccess(f *testing.F) {
 			if arr.Len() != count {
 				t.Fatalf("Len() = %d, want %d", arr.Len(), count)
 			}
-			if _, err := arr.At(-1); err == nil {
+			if _, err := arr.Element(-1); err == nil {
 				t.Fatal("At(-1) succeeded")
 			}
-			if _, err := arr.At(count); err == nil {
+			if _, err := arr.Element(count); err == nil {
 				t.Fatalf("At(%d) succeeded", count)
 			}
 			visited := 0
@@ -134,22 +134,22 @@ func FuzzValueIterAndAccess(f *testing.F) {
 		}
 
 		if arr.Len() != count {
-			_ = arr.Release()
+			_ = arr.Close()
 			t.Fatalf("Len() = %d, want %d", arr.Len(), count)
 		}
-		if _, err := arr.At(-1); err == nil {
-			_ = arr.Release()
+		if _, err := arr.Element(-1); err == nil {
+			_ = arr.Close()
 			t.Fatal("At(-1) succeeded")
 		}
-		if _, err := arr.At(count); err == nil {
-			_ = arr.Release()
+		if _, err := arr.Element(count); err == nil {
+			_ = arr.Close()
 			t.Fatalf("At(%d) succeeded", count)
 		}
 
 		// Test Copy + All + Each (with optional failAt / breakAt).
 		cp, err := arr.Copy()
 		if err != nil {
-			_ = arr.Release()
+			_ = arr.Close()
 			t.Fatalf("Copy: %v", err)
 		}
 
@@ -166,8 +166,8 @@ func FuzzValueIterAndAccess(f *testing.F) {
 				break
 			}
 			if v != want[idx] {
-				_ = cp.Release()
-				_ = arr.Release()
+				_ = cp.Close()
+				_ = arr.Close()
 				t.Fatalf("Each[%d] = %d, want %d", idx, v, want[idx])
 			}
 			idx++
@@ -177,13 +177,13 @@ func FuzzValueIterAndAccess(f *testing.F) {
 		}
 		if failAt >= 0 && failAt < count && (breakAt < 0 || failAt <= breakAt) {
 			if !errors.Is(sawErr, sentinel) {
-				_ = cp.Release()
-				_ = arr.Release()
+				_ = cp.Close()
+				_ = arr.Close()
 				t.Fatalf("Each error = %v, want %v", sawErr, sentinel)
 			}
 		} else if sawErr != nil {
-			_ = cp.Release()
-			_ = arr.Release()
+			_ = cp.Close()
+			_ = arr.Close()
 			t.Fatalf("unexpected Each error: %v", sawErr)
 		}
 
@@ -192,19 +192,19 @@ func FuzzValueIterAndAccess(f *testing.F) {
 		for _, err := range cp.Each[int](nil) {
 			nilCount++
 			if err == nil {
-				_ = cp.Release()
-				_ = arr.Release()
+				_ = cp.Close()
+				_ = arr.Close()
 				t.Fatal("Each(nil) yielded nil error")
 			}
 		}
 		if (count == 0 && nilCount != 0) || (count > 0 && nilCount != 1) {
-			_ = cp.Release()
-			_ = arr.Release()
+			_ = cp.Close()
+			_ = arr.Close()
 			t.Fatalf("Each(nil) yielded %d times for count %d", nilCount, count)
 		}
 
-		if err := cp.Release(); err != nil {
-			_ = arr.Release()
+		if err := cp.Close(); err != nil {
+			_ = arr.Close()
 			t.Fatalf("cp.Release: %v", err)
 		}
 
@@ -214,18 +214,18 @@ func FuzzValueIterAndAccess(f *testing.F) {
 			t.Fatalf("Take: %v", err)
 		}
 		if arr.Len() != 0 {
-			_ = moved.Release()
+			_ = moved.Close()
 			t.Fatal("taken arr.Len() != 0")
 		}
-		if _, err := arr.At(0); err == nil {
-			_ = moved.Release()
-			t.Fatal("taken arr.At(0) succeeded")
+		if _, err := arr.Element(0); err == nil {
+			_ = moved.Close()
+			t.Fatal("taken arr.Element(0) succeeded")
 		}
 		for range arr.All() {
-			_ = moved.Release()
+			_ = moved.Close()
 			t.Fatal("taken arr.All() yielded")
 		}
-		if err := moved.Release(); err != nil {
+		if err := moved.Close(); err != nil {
 			t.Fatalf("moved.Release: %v", err)
 		}
 	})
@@ -308,27 +308,27 @@ func FuzzBuildOptionalObjCObjects(f *testing.F) {
 			t.Fatalf("BuildOptionalObjCObjects(len=%d): %v", len(handles), err)
 		}
 		if arr.Len() != len(handles) {
-			_ = arr.Release()
+			_ = arr.Close()
 			t.Fatalf("Len() = %d, want %d", arr.Len(), len(handles))
 		}
 		for i, ptr := range arr.All() {
 			got := *(*uintptr)(ptr)
 			if got != handles[i] {
-				_ = arr.Release()
+				_ = arr.Close()
 				t.Fatalf("slot[%d] = %#x, want %#x", i, got, handles[i])
 			}
 		}
 
 		// Retain count must equal 1 (caller) + number of occurrences in arr.
 		if rc, _ := call1(t, retainCount, first); int(rc) != 1+wantFirst {
-			_ = arr.Release()
+			_ = arr.Close()
 			t.Fatalf("first retainCount = %d, want %d", rc, 1+wantFirst)
 		}
 		if rc, _ := call1(t, retainCount, second); int(rc) != 1+wantSecond {
-			_ = arr.Release()
+			_ = arr.Close()
 			t.Fatalf("second retainCount = %d, want %d", rc, 1+wantSecond)
 		}
-		if err := arr.Release(); err != nil {
+		if err := arr.Close(); err != nil {
 			t.Fatalf("opt arr.Release: %v", err)
 		}
 
@@ -336,7 +336,7 @@ func FuzzBuildOptionalObjCObjects(f *testing.F) {
 		reqArr, err := reqBuilder.BuildObjCObjects(handles)
 		if hasZero {
 			if err == nil || reqArr.Word() != 0 {
-				_ = reqArr.Release()
+				_ = reqArr.Close()
 				t.Fatalf("BuildObjCObjects accepted zero handle: word=%#x err=%v", reqArr.Word(), err)
 			}
 		} else {
@@ -344,10 +344,10 @@ func FuzzBuildOptionalObjCObjects(f *testing.F) {
 				t.Fatalf("BuildObjCObjects(all nonzero, len=%d): %v", len(handles), err)
 			}
 			if reqArr.Len() != len(handles) {
-				_ = reqArr.Release()
+				_ = reqArr.Close()
 				t.Fatalf("reqArr.Len() = %d, want %d", reqArr.Len(), len(handles))
 			}
-			if err := reqArr.Release(); err != nil {
+			if err := reqArr.Close(); err != nil {
 				t.Fatalf("reqArr.Release: %v", err)
 			}
 		}
@@ -446,7 +446,7 @@ func TestHardeningAndOptionalObjCBalance(t *testing.T) {
 			if a.Len() != len(handles) {
 				t.Fatalf("Len() = %d, want %d", a.Len(), len(handles))
 			}
-			if err := a.Release(); err != nil {
+			if err := a.Close(); err != nil {
 				t.Fatalf("Release: %v", err)
 			}
 		}

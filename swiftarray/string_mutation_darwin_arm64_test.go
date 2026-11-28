@@ -17,8 +17,8 @@ import (
 )
 
 // buildStrings transfers each owned String into the returned array. The caller
-// owns the array and must release it. It does not hide the tested array lifetime.
-func buildStrings(t testing.TB, builder *swiftarray.Builder, text []string) swiftarray.Value {
+// owns the array and must close it. It does not hide the tested array lifetime.
+func buildStrings(t testing.TB, builder *swiftarray.Builder, text []string) *swiftarray.Value {
 	t.Helper()
 	values := make([]swiftstring.String, len(text))
 	defer func() {
@@ -47,13 +47,13 @@ func buildStrings(t testing.TB, builder *swiftarray.Builder, text []string) swif
 	return array
 }
 
-func readStrings(t testing.TB, array swiftarray.Value) []string {
+func readStrings(t testing.TB, array *swiftarray.Value) []string {
 	t.Helper()
-	count, err := array.Count()
+	h, err := array.Header()
 	if err != nil {
 		t.Fatal(err)
 	}
-	text := make([]string, count)
+	text := make([]string, h.Count)
 	for i := range text {
 		p, err := array.Element(i)
 		if err != nil {
@@ -105,7 +105,7 @@ func TestStringArraySharedAppend(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			array := buildStrings(t, builder, tt.initial)
 			defer func() {
-				if err := array.Release(); err != nil {
+				if err := array.Close(); err != nil {
 					t.Error(err)
 				}
 			}()
@@ -114,7 +114,7 @@ func TestStringArraySharedAppend(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer func() {
-				if err := alias.Release(); err != nil {
+				if err := alias.Close(); err != nil {
 					t.Error(err)
 				}
 			}()
@@ -133,7 +133,7 @@ func TestStringArraySharedAppend(t *testing.T) {
 			// Move the owned array word into pinned inout storage. Swift may
 			// replace and release that word; adopt only its resulting value.
 			word := array.Word()
-			array = swiftarray.Value{}
+			array = nil
 			var pin runtime.Pinner
 			pin.Pin(&word)
 			_, callErr := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
@@ -161,17 +161,15 @@ func TestStringArraySharedAppend(t *testing.T) {
 			if !slices.Equal(text, tt.want) {
 				t.Errorf("appended array = %q, want %q", text, tt.want)
 			}
-			if err := array.Release(); err != nil {
+			if err := array.Close(); err != nil {
 				t.Fatal(err)
 			}
-			array = swiftarray.Value{}
 			if got := readStrings(t, alias); !slices.Equal(got, tt.initial) {
 				t.Errorf("original after result destruction = %q, want %q", got, tt.initial)
 			}
-			if err := alias.Release(); err != nil {
+			if err := alias.Close(); err != nil {
 				t.Fatal(err)
 			}
-			alias = swiftarray.Value{}
 			if !slices.Equal(text, tt.want) {
 				t.Errorf("copied text after destruction = %q, want %q", text, tt.want)
 			}

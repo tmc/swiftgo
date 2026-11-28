@@ -12,6 +12,7 @@ import (
 	fixturebuild "github.com/tmc/swiftgo/internal/fixture"
 	"github.com/tmc/swiftgo/swiftarray"
 	"github.com/tmc/swiftgo/swiftcall"
+	"github.com/tmc/swiftgo/swiftruntime"
 )
 
 const bridgedArraySource = `
@@ -96,22 +97,16 @@ func TestBridgedNSArrayRejectedCleanly(t *testing.T) {
 			}
 			av := ab.Wrap(res.R1)
 			defer func() {
-				if err := av.Release(); err != nil {
-					t.Errorf("Release bridged NSArray: %v", err)
+				if err := av.Close(); err != nil {
+					t.Errorf("Close bridged NSArray: %v", err)
 				}
 			}()
 
 			if _, err := av.Header(); err == nil {
 				t.Errorf("Header() on bridged NSArray (word=%#x) succeeded, want error", av.Word())
 			}
-			if cnt, err := av.Count(); err == nil {
-				t.Errorf("Count() on bridged NSArray (word=%#x) = %d, want error", av.Word(), cnt)
-			}
 			if _, err := av.Element(0); err == nil {
 				t.Errorf("Element(0) on bridged NSArray succeeded, want error")
-			}
-			if _, err := av.At(0); err == nil {
-				t.Errorf("At(0) on bridged NSArray succeeded, want error")
 			}
 			if got := av.Len(); got != 0 {
 				t.Errorf("Len() on bridged NSArray = %d, want 0", got)
@@ -137,6 +132,11 @@ func TestNewBuilderAcceptsSymbolFormNames(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewBuilder(%q): %v", form, err)
 			}
+			defer func() {
+				if err := b.Close(); err != nil {
+					t.Errorf("Builder.Close: %v", err)
+				}
+			}()
 			if b.Stride() != 8 {
 				t.Fatalf("NewBuilder(%q).Stride() = %d, want 8", form, b.Stride())
 			}
@@ -148,13 +148,67 @@ func TestNewBuilderAcceptsSymbolFormNames(t *testing.T) {
 				t.Fatalf("Build: %v", err)
 			}
 			defer func() {
-				if err := arr.Release(); err != nil {
-					t.Errorf("Release: %v", err)
+				if err := arr.Close(); err != nil {
+					t.Errorf("Close: %v", err)
 				}
 			}()
-			if got, err := arr.Count(); err != nil || got != 2 {
-				t.Fatalf("Count() = (%d, %v), want (2, nil)", got, err)
+			if got := arr.Len(); got != 2 {
+				t.Fatalf("Len() = %d, want 2", got)
 			}
 		})
+	}
+}
+
+func TestNewBuilderWithRuntimeAndCloseIdempotent(t *testing.T) {
+	if _, err := swiftarray.NewBuilderWithRuntime(nil, "Si"); err == nil {
+		t.Fatal("NewBuilderWithRuntime(nil, Si) = nil error, want error")
+	}
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatalf("swiftruntime.Open: %v", err)
+	}
+	defer rt.Close()
+
+	b, err := swiftarray.NewBuilderWithRuntime(rt, "Si")
+	if err != nil {
+		t.Fatalf("NewBuilderWithRuntime: %v", err)
+	}
+	// Closing a Builder backed by a shared Runtime must not close rt.
+	if err := b.Close(); err != nil {
+		t.Fatalf("Builder.Close (shared): %v", err)
+	}
+	if err := b.Close(); err != nil {
+		t.Fatalf("second Builder.Close (shared): %v", err)
+	}
+	if _, err := rt.TypeByMangledName("Si"); err != nil {
+		t.Fatalf("shared runtime broken after Builder.Close: %v", err)
+	}
+
+	owned, err := swiftarray.NewBuilder("Si")
+	if err != nil {
+		t.Fatalf("NewBuilder: %v", err)
+	}
+	arr, err := owned.Build(1, func(p unsafe.Pointer) { *(*int64)(p) = 42 })
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	if err := arr.Close(); err != nil {
+		t.Fatalf("first Value.Close: %v", err)
+	}
+	if arr.Word() != 0 {
+		t.Fatalf("Word() after Close = %#x, want 0", arr.Word())
+	}
+	if err := arr.Close(); err != nil {
+		t.Fatalf("second Value.Close: %v", err)
+	}
+	if err := owned.Close(); err != nil {
+		t.Fatalf("first Builder.Close (owned): %v", err)
+	}
+	if err := owned.Close(); err != nil {
+		t.Fatalf("second Builder.Close (owned): %v", err)
+	}
+	var nilBuilder *swiftarray.Builder
+	if err := nilBuilder.Close(); err != nil {
+		t.Fatalf("nil Builder.Close: %v", err)
 	}
 }
