@@ -42,3 +42,19 @@ func ExampleValue_Each() {
 	// 20
 	// 30
 }
+
+func ExampleBuilder_BuildNativeExistentials() {
+	b, err := swiftarray.NewBuilder("SH_p") // any Hashable
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer b.Close()
+	empty, err := b.BuildNativeExistentials(nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer empty.Close()
+	fmt.Println(empty.Len())
+	// Output:
+	// 0
+}

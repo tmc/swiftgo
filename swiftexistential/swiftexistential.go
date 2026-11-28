@@ -142,13 +142,27 @@ func NewBuilderForProtocol(rt *swiftruntime.Runtime, proto swiftruntime.Protocol
 	return newBuilder(rt, typ, proto.String(), proto.Pointer())
 }
 
-func newBuilder(rt *swiftruntime.Runtime, typ swiftruntime.Type, label string, protoPtr uintptr) (*Builder, error) {
-	if kind := typ.Kind(); kind != swiftruntime.KindExistential {
-		return nil, fmt.Errorf("swiftexistential: %s resolves to a %v, not an existential", label, kind)
+// IsNativeType reports whether typ has the supported five-word layout of a
+// native, non-class-constrained single-protocol existential.
+func IsNativeType(typ swiftruntime.Type) bool {
+	_, err := nativeProtocol(typ, "type")
+	return err == nil
+}
+
+func nativeProtocol(typ swiftruntime.Type, label string) (uintptr, error) {
+	if !typ.Valid() {
+		return 0, fmt.Errorf("swiftexistential: invalid type %s", label)
 	}
-	if size := typ.Layout().Size; size != ContainerSize {
-		return nil, fmt.Errorf("swiftexistential: %s has a %d-byte container; only the %d-byte single-protocol opaque container is measured",
-			label, size, ContainerSize)
+	if kind := typ.Kind(); kind != swiftruntime.KindExistential {
+		return 0, fmt.Errorf("swiftexistential: %s resolves to a %v, not an existential", label, kind)
+	}
+	layout := typ.Layout()
+	if layout.Size != ContainerSize {
+		return 0, fmt.Errorf("swiftexistential: %s has a %d-byte container; only the %d-byte single-protocol opaque container is measured",
+			label, layout.Size, ContainerSize)
+	}
+	if layout.Stride != ContainerSize || layout.Alignment != 8 {
+		return 0, fmt.Errorf("swiftexistential: %s has unsupported stride or alignment", label)
 	}
 	// TargetExistentialTypeMetadata layout on 64-bit Darwin:
 	//   +0   Kind (KindExistential == 0x303)
@@ -162,23 +176,32 @@ func newBuilder(rt *swiftruntime.Runtime, typ swiftruntime.Type, label string, p
 	hasSuperclass := flags&existentialHasSuperclassBit != 0
 	classConstraint := (flags >> existentialClassConstraintShift) & 1
 	if classConstraint != existentialClassConstraintAny {
-		return nil, fmt.Errorf("swiftexistential: %s is class-constrained; only single-protocol opaque existentials are supported", label)
+		return 0, fmt.Errorf("swiftexistential: %s is class-constrained; only single-protocol opaque existentials are supported", label)
 	}
 	if hasSuperclass {
-		return nil, fmt.Errorf("swiftexistential: %s has a superclass constraint; only single-protocol opaque existentials are supported", label)
+		return 0, fmt.Errorf("swiftexistential: %s has a superclass constraint; only single-protocol opaque existentials are supported", label)
 	}
 	if specialProtocol != 0 {
-		return nil, fmt.Errorf("swiftexistential: %s is a special protocol existential (kind %d); only single-protocol opaque existentials are supported", label, specialProtocol)
+		return 0, fmt.Errorf("swiftexistential: %s is a special protocol existential (kind %d); only single-protocol opaque existentials are supported", label, specialProtocol)
 	}
 	if numWitnessTables != 1 || numProtos != 1 {
-		return nil, fmt.Errorf("swiftexistential: %s has %d protocols and %d witness tables; only single-protocol opaque existentials are supported",
+		return 0, fmt.Errorf("swiftexistential: %s has %d protocols and %d witness tables; only single-protocol opaque existentials are supported",
 			label, numProtos, numWitnessTables)
 	}
-	if protoPtr == 0 {
-		protoPtr = words[2]
-	}
+	protoPtr := words[2]
 	if protoPtr == 0 || protoPtr&1 != 0 {
-		return nil, fmt.Errorf("swiftexistential: %s has no Swift protocol descriptor", label)
+		return 0, fmt.Errorf("swiftexistential: %s has no Swift protocol descriptor", label)
+	}
+	return protoPtr, nil
+}
+
+func newBuilder(rt *swiftruntime.Runtime, typ swiftruntime.Type, label string, protoPtr uintptr) (*Builder, error) {
+	protocol, err := nativeProtocol(typ, label)
+	if err != nil {
+		return nil, err
+	}
+	if protoPtr == 0 {
+		protoPtr = protocol
 	}
 	projectBox, err := rt.Symbol("swift_projectBox")
 	if err != nil {
@@ -339,6 +362,37 @@ func (v *Value) words() (*[5]uintptr, error) {
 		return nil, errors.New("swiftexistential: container holds no value")
 	}
 	return (*[5]uintptr)(v.mv.Pointer()), nil
+}
+
+// ValidateAs checks the initialized container's exact static existential type,
+// payload metadata and protocol witness. Boxed payloads must have a box address.
+// The container must come from Pack or a Swift initializer. The caller must
+// keep the container and its runtime alive and must not change it while it is
+// being checked or used.
+func (v *Value) ValidateAs(typ swiftruntime.Type) error {
+	words, err := v.words()
+	if err != nil {
+		return err
+	}
+	if !typ.Valid() || typ.Pointer() != v.b.typ.Pointer() {
+		return errors.New("swiftexistential: wrong static existential type")
+	}
+	payload, err := v.b.rt.TypeFromPointer(words[metadataOffset/8])
+	if err != nil {
+		return fmt.Errorf("swiftexistential: payload metadata: %w", err)
+	}
+	witness, err := payload.WitnessTable(swiftruntime.ProtocolFromPointer(v.b.proto))
+	if err != nil {
+		return err
+	}
+	if words[witnessOffset/8] != witness {
+		return errors.New("swiftexistential: payload witness does not match its conformance")
+	}
+	if !payload.Layout().Inline && words[0] == 0 {
+		return errors.New("swiftexistential: nil box pointer")
+	}
+	runtime.KeepAlive(v)
+	return nil
 }
 
 // PayloadType is the dynamic type of the value in the container, read out of

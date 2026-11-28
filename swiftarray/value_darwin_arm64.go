@@ -274,15 +274,7 @@ func (b *Builder) buildObjectWords(handles []uintptr, none uintptr) (*Value, err
 		dst := ElementPointer(elements, i, wordSize)
 		args := [7]uintptr{uintptr(dst), uintptr(unsafe.Pointer(&source)), b.elem.Pointer()}
 		if _, _, _, _, callErr := swiftcall.Call(vwt.InitializeWithCopy, 0, &args, 3); callErr != nil {
-			hdr := (*Header)(rawPointer(word))
-			hdr.Count = i
-			destroyWord := word
-			var dpin runtime.Pinner
-			dpin.Pin(&destroyWord)
-			_ = b.array.Destroy(unsafe.Pointer(&destroyWord))
-			runtime.KeepAlive(&destroyWord)
-			dpin.Unpin()
-			return nil, fmt.Errorf("swiftarray: copy object at index %d: %w", i, callErr)
+			return nil, errors.Join(fmt.Errorf("swiftarray: copy object at index %d: %w", i, callErr), b.releasePrefix(word, i))
 		}
 	}
 	runtime.KeepAlive(&source)
