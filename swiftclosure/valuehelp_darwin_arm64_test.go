@@ -39,8 +39,8 @@ func intArray(t *testing.T) *swiftarray.Builder {
 	return b
 }
 
-// buildIntArray makes an Array<Int> at +1 that the caller releases.
-func buildIntArray(t *testing.T, v []int) swiftarray.Value {
+// buildIntArray makes an Array<Int> at +1 that the caller closes.
+func buildIntArray(t *testing.T, v []int) *swiftarray.Value {
 	t.Helper()
 	a, err := intArray(t).Build(len(v), func(elements unsafe.Pointer) {
 		copy(unsafe.Slice((*int)(elements), len(v)), v)
@@ -78,7 +78,7 @@ func readBackIntArray(t *testing.T, word uintptr) []int {
 // releaseIntArray releases an Array<Int> Swift returned at +1.
 func releaseIntArray(t *testing.T, word uintptr) {
 	t.Helper()
-	if err := intArray(t).Wrap(word).Release(); err != nil {
+	if err := intArray(t).Wrap(word).Close(); err != nil {
 		t.Fatal(err)
 	}
 }

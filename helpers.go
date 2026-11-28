@@ -162,7 +162,7 @@ func (l *Library) ArrayBuilder(elementMangled string) (*swiftarray.Builder, erro
 	}
 	l.mu.RUnlock()
 
-	b, err := swiftarray.NewBuilder(elementMangled)
+	b, err := swiftarray.NewBuilderWithRuntime(l.rt, elementMangled)
 	if err != nil {
 		return nil, fmt.Errorf("swiftgo: array builder %s: %w", elementMangled, err)
 	}

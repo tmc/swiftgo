@@ -272,7 +272,7 @@ func TestIntArrayRoundTrip(t *testing.T) {
 		if got := readIntArrayValue(t, arg.Word()); fmt.Sprint(got) != fmt.Sprint(in) {
 			t.Errorf("after the call the argument reads %v, want %v", got, in)
 		}
-		if err := arg.Release(); err != nil {
+		if err := arg.Close(); err != nil {
 			t.Fatal(err)
 		}
 		releaseIntArray(t, r.R1)
@@ -335,7 +335,7 @@ func TestNestedReentryMixesShapes(t *testing.T) {
 
 	text := LendStringMapFunc(func(s string) string {
 		a := buildIntArray(t, []int{1, 2})
-		defer a.Release()
+		defer a.Close()
 		r, err := swiftcall.Invoke(arr, 0, 0, []swiftcall.Arg{
 			swiftcall.Int(elems.Function()), swiftcall.Int(elems.Context()),
 			swiftcall.Int(a.Word()),

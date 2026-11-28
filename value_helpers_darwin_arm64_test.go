@@ -612,8 +612,8 @@ func TestArrayBuilderCacheAndClosed(t *testing.T) {
 	if got := arr.Len(); got != 3 {
 		t.Fatalf("arr.Len() = %d, want 3", got)
 	}
-	if err := arr.Release(); err != nil {
-		t.Fatalf("arr.Release: %v", err)
+	if err := arr.Close(); err != nil {
+		t.Fatalf("arr.Close: %v", err)
 	}
 
 	// Concurrent lookups must return the exact same cached *swiftarray.Builder.
