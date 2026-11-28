@@ -99,7 +99,7 @@ func text(t *testing.T, s string) (lo, hi uintptr, release func()) {
 }
 
 // dictionary builds a Dictionary and registers its release.
-func dictionary(t *testing.T, key, value swifthashed.ElemType, keys, values []any) swifthashed.Value {
+func dictionary(t *testing.T, key, value swifthashed.ElemType, keys, values []any) *swifthashed.Value {
 	t.Helper()
 	d, err := swifthashed.NewDictionary(key, value, keys, values)
 	if err != nil {
@@ -114,7 +114,7 @@ func dictionary(t *testing.T, key, value swifthashed.ElemType, keys, values []an
 }
 
 // set builds a Set and registers its release.
-func set(t *testing.T, elem swifthashed.ElemType, elements []any) swifthashed.Value {
+func set(t *testing.T, elem swifthashed.ElemType, elements []any) *swifthashed.Value {
 	t.Helper()
 	s, err := swifthashed.NewSet(elem, elements)
 	if err != nil {
@@ -337,11 +337,15 @@ func TestEmptyCollections(t *testing.T) {
 	}
 }
 
-// TestCloseOfZeroValue reports rather than releasing a word nobody owns.
+// TestCloseOfZeroValue verifies that Close is idempotent on nil and zero Values.
 func TestCloseOfZeroValue(t *testing.T) {
+	var nilVal *swifthashed.Value
+	if err := nilVal.Close(); err != nil {
+		t.Fatalf("Close of a nil Value returned error: %v", err)
+	}
 	var v swifthashed.Value
-	if err := v.Close(); err == nil {
-		t.Fatal("Close of a zero Value returned no error")
+	if err := v.Close(); err != nil {
+		t.Fatalf("Close of a zero Value returned error: %v", err)
 	}
 }
 
@@ -363,7 +367,7 @@ func TestOwnershipBalance(t *testing.T) {
 	values := []any{1, 2, 3}
 	elements := []any{1, 2, 3, 4, 5}
 
-	build := func(t *testing.T) (swifthashed.Value, swifthashed.Value) {
+	build := func(t *testing.T) (*swifthashed.Value, *swifthashed.Value) {
 		t.Helper()
 		d, err := swifthashed.NewDictionary(swifthashed.String, swifthashed.Int, keys, values)
 		if err != nil {

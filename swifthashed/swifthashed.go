@@ -1,7 +1,6 @@
 package swifthashed
 
 import (
-	"errors"
 	"fmt"
 )
 
@@ -65,17 +64,22 @@ type releaser interface {
 	destroy(word *uintptr) error
 }
 
-// Word returns the register word Swift passes for the collection. It is
-// borrowed: the Value keeps ownership, and the word is only valid until
-// [Value.Close].
-func (v Value) Word() uintptr { return v.word }
+// Word returns the register word Swift passes for the collection, or 0 if v is
+// nil or closed. It is borrowed: the Value keeps ownership, and the word is
+// only valid until [Value.Close].
+func (v *Value) Word() uintptr {
+	if v == nil {
+		return 0
+	}
+	return v.word
+}
 
 // String returns the Swift type this value has, which is what a refusal or a
 // test failure needs to name. It deliberately does not print the contents: a
 // Dictionary's iteration order comes from a per-process hash seed, so any
 // rendering of the elements would differ run to run.
-func (v Value) String() string {
-	if v.desc == "" {
+func (v *Value) String() string {
+	if v == nil || v.desc == "" {
 		return "swifthashed.Value(zero)"
 	}
 	return v.desc
@@ -84,9 +88,12 @@ func (v Value) String() string {
 // Close releases the collection through its own destroy witness. The word is
 // a tagged bridge object rather than a plain heap reference, so releasing it
 // as an object would be wrong; the witness knows the difference.
+//
+// Close is idempotent: calling it on a nil, zero, or already-closed Value is a
+// no-op and returns nil.
 func (v *Value) Close() error {
 	if v == nil || v.typ == nil || v.word == 0 {
-		return errors.New("swifthashed: close of a zero Value")
+		return nil
 	}
 	word := v.word
 	err := v.typ.destroy(&word)

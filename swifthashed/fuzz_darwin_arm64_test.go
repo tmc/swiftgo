@@ -93,8 +93,8 @@ func FuzzNewDictionaryAndSet(f *testing.F) {
 			if err := d.Close(); err != nil {
 				t.Fatalf("d.Close: %v", err)
 			}
-			if err := d.Close(); err == nil {
-				t.Fatal("second d.Close succeeded")
+			if err := d.Close(); err != nil {
+				t.Fatalf("second d.Close returned error: %v", err)
 			}
 
 		case 1:
@@ -398,8 +398,14 @@ func FuzzGenericBuilders(f *testing.F) {
 func TestNilZeroClosedAndCanonicalDupSafety(t *testing.T) {
 	// Nil/zero/closed Value safety.
 	var nilVal *swifthashed.Value
-	if err := nilVal.Close(); err == nil {
-		t.Error("(*Value)(nil).Close() succeeded, want error")
+	if nilVal.Word() != 0 {
+		t.Errorf("nilVal.Word() = %#x, want 0", nilVal.Word())
+	}
+	if nilVal.String() == "" {
+		t.Error("nilVal.String() is empty")
+	}
+	if err := nilVal.Close(); err != nil {
+		t.Errorf("(*Value)(nil).Close() = %v, want nil", err)
 	}
 	var zeroVal swifthashed.Value
 	if zeroVal.Word() != 0 {
@@ -408,8 +414,8 @@ func TestNilZeroClosedAndCanonicalDupSafety(t *testing.T) {
 	if zeroVal.String() == "" {
 		t.Error("zeroVal.String() is empty")
 	}
-	if err := zeroVal.Close(); err == nil {
-		t.Error("zeroVal.Close() succeeded, want error")
+	if err := zeroVal.Close(); err != nil {
+		t.Errorf("zeroVal.Close() = %v, want nil", err)
 	}
 
 	// Nil and zero DictionaryBuilder / SetBuilder safety.
@@ -465,12 +471,18 @@ func TestNilZeroClosedAndCanonicalDupSafety(t *testing.T) {
 		t.Fatalf("NewSetBuilder: %v", err)
 	}
 	w0 := db.Wrap(0)
-	if err := w0.Close(); err == nil {
-		t.Error("db.Wrap(0).Close() succeeded, want error")
+	if w0 != nil {
+		t.Errorf("db.Wrap(0) = %v, want nil", w0)
+	}
+	if err := w0.Close(); err != nil {
+		t.Errorf("db.Wrap(0).Close() = %v, want nil", err)
 	}
 	s0 := sb.Wrap(0)
-	if err := s0.Close(); err == nil {
-		t.Error("sb.Wrap(0).Close() succeeded, want error")
+	if s0 != nil {
+		t.Errorf("sb.Wrap(0) = %v, want nil", s0)
+	}
+	if err := s0.Close(); err != nil {
+		t.Errorf("sb.Wrap(0).Close() = %v, want nil", err)
 	}
 
 	// Wrong key types (including int for String key and nil elements) must be refused.
