@@ -23,9 +23,9 @@ func ReadFunction(afp uintptr) (Function, error) {
 	return Function{Entry: fn.Entry, ContextSize: fn.ContextSize}, nil
 }
 
-// LiveCalls reports how many async calls currently hold a process-wide resume
+// CallsLive reports how many async calls currently hold a process-wide resume
 // registry entry. A cleanly shut down program leaves this at zero.
-func LiveCalls() int {
+func CallsLive() int {
 	asyncCalls.Lock()
 	defer asyncCalls.Unlock()
 	return len(asyncCalls.m)
@@ -41,7 +41,7 @@ func OrphanCompletions() uint64 { return asyncOrphanCompletions.Load() }
 // RuntimeStats returns a snapshot of the process-wide async registry counters.
 func RuntimeStats() Stats {
 	return Stats{
-		Live:              LiveCalls(),
+		Live:              CallsLive(),
 		DoubleCompletions: DoubleCompletions(),
 		OrphanCompletions: OrphanCompletions(),
 	}
@@ -54,6 +54,7 @@ func RuntimeStats() Stats {
 // The zero value is not usable; call [Open] or [New].
 type Runtime struct {
 	rt      *swiftruntime.Runtime
+	conc    *swiftruntime.Concurrency
 	ownsRT  bool
 	asyncRT *swiftcall.AsyncRuntime
 
@@ -78,6 +79,7 @@ func Open() (*Runtime, error) {
 	}
 	r, err := New(rt, conc)
 	if err != nil {
+		conc.Close()
 		rt.Close()
 		return nil, err
 	}
@@ -87,7 +89,8 @@ func Open() (*Runtime, error) {
 
 // New constructs a Runtime from caller-owned [swiftruntime.Runtime] and
 // [swiftruntime.Concurrency] handles. [Runtime.Close] and [Runtime.Shutdown]
-// drain in-flight calls without closing the caller's swiftruntime.Runtime.
+// drain in-flight calls without closing the caller's swiftruntime.Runtime or
+// swiftruntime.Concurrency.
 func New(rt *swiftruntime.Runtime, conc *swiftruntime.Concurrency) (*Runtime, error) {
 	if rt == nil {
 		return nil, errors.New("swiftasync: nil swiftruntime.Runtime")
@@ -107,6 +110,7 @@ func New(rt *swiftruntime.Runtime, conc *swiftruntime.Concurrency) (*Runtime, er
 	}
 	return &Runtime{
 		rt:      rt,
+		conc:    conc,
 		asyncRT: asyncRT,
 	}, nil
 }
@@ -116,7 +120,7 @@ func New(rt *swiftruntime.Runtime, conc *swiftruntime.Concurrency) (*Runtime, er
 // or an actor dispatch thunk async function pointer (ending in TjTu).
 func (r *Runtime) Lookup(afpSymbol string) (Function, error) {
 	if r == nil || r.rt == nil {
-		return Function{}, errors.New("swiftasync: nil Runtime")
+		return Function{}, fmt.Errorf("swiftasync: nil Runtime: %w", ErrClosed)
 	}
 	addr, err := r.rt.Symbol(afpSymbol)
 	if err != nil {
@@ -135,11 +139,23 @@ func (r *Runtime) Active() int {
 	return r.active
 }
 
+func (r *Runtime) closeOwned() error {
+	var err1, err2 error
+	if r.conc != nil {
+		err1 = r.conc.Close()
+	}
+	if r.rt != nil {
+		err2 = r.rt.Close()
+	}
+	return errors.Join(err1, err2)
+}
+
 // Shutdown rejects any new calls on r (returning [ErrClosed]) and waits until
 // every in-flight call started through r has completed and released its
 // registry entry, or until ctx expires. Once drained, it closes the
-// [swiftruntime.Runtime] if [Open] created it. Shutdown returns [ErrNilContext]
-// if ctx is nil and is safe to call multiple times or on a nil receiver.
+// [swiftruntime.Runtime] and [swiftruntime.Concurrency] handles if [Open]
+// created them. Shutdown returns [ErrNilContext] if ctx is nil and is safe to
+// call multiple times or on a nil receiver.
 func (r *Runtime) Shutdown(ctx context.Context) error {
 	if r == nil {
 		return nil
@@ -153,8 +169,8 @@ func (r *Runtime) Shutdown(ctx context.Context) error {
 		ownsRT := r.ownsRT
 		r.ownsRT = false
 		r.mu.Unlock()
-		if ownsRT && r.rt != nil {
-			r.rt.Close()
+		if ownsRT {
+			return r.closeOwned()
 		}
 		return nil
 	}
@@ -170,8 +186,8 @@ func (r *Runtime) Shutdown(ctx context.Context) error {
 		ownsRT := r.ownsRT
 		r.ownsRT = false
 		r.mu.Unlock()
-		if ownsRT && r.rt != nil {
-			r.rt.Close()
+		if ownsRT {
+			return r.closeOwned()
 		}
 		return nil
 	case <-ctx.Done():
@@ -258,10 +274,11 @@ func (r *Runtime) CallString(ctx context.Context, p Plan, fn Function, self uint
 	return text, nil
 }
 
-// CallDirect calls an async Swift entry point returning one or more direct
+// CallDirect calls an async Swift entry point returning zero or more direct
 // register values in x0..x3 and/or d0..d3 (p.Result must be [ResultDirect]),
 // optionally passing floating-point arguments in d0..d7 alongside integer
-// arguments in x0..x7.
+// arguments in x0..x7. Use ResultWords == 0 && ResultFloats == 0 for Void
+// async entry points that accept floating-point arguments.
 //
 // Callers receiving owned references or Strings through CallDirect assume
 // ownership of the returned words and must release them appropriately.
@@ -288,6 +305,15 @@ func (r *Runtime) CallDirect(ctx context.Context, p Plan, fn Function, self uint
 // ManagedValue is marked initialized and owned by the caller, who must call
 // [swiftruntime.ManagedValue.Destroy].
 func (r *Runtime) CallIndirect(ctx context.Context, p Plan, fn Function, self uintptr, resultType swiftruntime.Type, args ...uintptr) (*swiftruntime.ManagedValue, error) {
+	return r.CallIndirectWithFloats(ctx, p, fn, self, resultType, args, nil)
+}
+
+// CallIndirectWithFloats calls an async Swift entry point returning an indirect
+// value of type resultType (p.Result must be [ResultIndirect]), passing
+// floating-point arguments in d0..d7 alongside integer arguments in x1..x7
+// (after the indirect result pointer in x0). See [Runtime.CallIndirect] for
+// buffer ownership and error-release semantics.
+func (r *Runtime) CallIndirectWithFloats(ctx context.Context, p Plan, fn Function, self uintptr, resultType swiftruntime.Type, intArgs []uintptr, floatArgs []float64) (*swiftruntime.ManagedValue, error) {
 	if p.Result != ResultIndirect {
 		return nil, fmt.Errorf("swiftasync: CallIndirect requires ResultIndirect, plan %s has %v", p.Symbol, p.Result)
 	}
@@ -298,7 +324,7 @@ func (r *Runtime) CallIndirect(ctx context.Context, p Plan, fn Function, self ui
 	if err != nil {
 		return nil, fmt.Errorf("swiftasync: CallIndirect %s: allocate result: %w", p.Symbol, err)
 	}
-	if _, err := r.invoke(ctx, p, fn, self, uintptr(mv.Pointer()), nil, args, nil); err != nil {
+	if _, err := r.invoke(ctx, p, fn, self, uintptr(mv.Pointer()), nil, intArgs, floatArgs); err != nil {
 		mv.Discard()
 		return nil, err
 	}
@@ -376,7 +402,7 @@ func (r *Runtime) CallIndirectTypedError(ctx context.Context, p Plan, fn Functio
 
 func (r *Runtime) beginCall() error {
 	if r == nil || r.rt == nil || r.asyncRT == nil {
-		return errors.New("swiftasync: nil Runtime")
+		return fmt.Errorf("swiftasync: nil Runtime: %w", ErrClosed)
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()

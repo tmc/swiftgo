@@ -32,8 +32,10 @@
 //     completion. When [Plan.ValueSelf] is set, the caller supplies a pinned
 //     value pointer in x20 without retain/release.
 //   - [Runtime.CallVoid], [Runtime.CallWord], [Runtime.CallString],
-//     [Runtime.CallDirect], and [Runtime.CallIndirect] handle Void, scalar,
-//     owned String, multi-register, and indirect
+//     [Runtime.CallDirect], [Runtime.CallIndirect], and
+//     [Runtime.CallIndirectWithFloats] handle Void, scalar, owned String,
+//     multi-register (including Void or scalar calls with floating-point
+//     arguments), and indirect
 //     [github.com/tmc/swiftgo/swiftruntime.ManagedValue] results.
 //   - Untyped thrown Swift errors returned in x20 are extracted as [*Error]
 //     (wrapping [*github.com/tmc/swiftgo/swiftruntime.SwiftError] with

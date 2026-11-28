@@ -128,7 +128,7 @@ func lookupAssociatedType(rt *swiftruntime.Runtime, typ swiftruntime.Type, witne
 // elements aborted by [Stream.Chan] on ctx.Done() are destroyed automatically).
 func (r *Runtime) OpenAsyncIterator(iter *swiftruntime.ManagedValue) (*Stream[*swiftruntime.ManagedValue], swiftruntime.Type, error) {
 	if r == nil || r.rt == nil {
-		return nil, swiftruntime.Type{}, errors.New("swiftasync: nil Runtime")
+		return nil, swiftruntime.Type{}, fmt.Errorf("swiftasync: nil Runtime: %w", ErrClosed)
 	}
 	if iter == nil || !iter.Initialized() || iter.Pointer() == nil {
 		return nil, swiftruntime.Type{}, errors.New("swiftasync: uninitialized AsyncIterator value")
@@ -197,7 +197,7 @@ func (r *Runtime) OpenAsyncIterator(iter *swiftruntime.ManagedValue) (*Stream[*s
 // destroys it on [Stream.Close].
 func (r *Runtime) OpenAsyncSequence(seq *swiftruntime.ManagedValue) (*Stream[*swiftruntime.ManagedValue], swiftruntime.Type, error) {
 	if r == nil || r.rt == nil {
-		return nil, swiftruntime.Type{}, errors.New("swiftasync: nil Runtime")
+		return nil, swiftruntime.Type{}, fmt.Errorf("swiftasync: nil Runtime: %w", ErrClosed)
 	}
 	if seq == nil || !seq.Initialized() || seq.Pointer() == nil {
 		return nil, swiftruntime.Type{}, errors.New("swiftasync: uninitialized AsyncSequence value")

@@ -44,9 +44,6 @@ func wantPlanValid(p Plan) bool {
 		if p.ResultFloats < 0 || p.ResultFloats > MaxResultFloats {
 			return false
 		}
-		if p.ResultWords == 0 && p.ResultFloats == 0 {
-			return false
-		}
 	default:
 		return false
 	}

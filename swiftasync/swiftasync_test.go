@@ -7,7 +7,15 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/tmc/swiftgo/swiftcall"
 )
+
+func TestErrClosedWrapsSwiftcallErrClosed(t *testing.T) {
+	if !errors.Is(ErrClosed, swiftcall.ErrClosed) {
+		t.Fatalf("ErrClosed = %v, does not wrap swiftcall.ErrClosed", ErrClosed)
+	}
+}
 
 func TestPlanValidate(t *testing.T) {
 	tests := []struct {
@@ -79,9 +87,8 @@ func TestPlanValidate(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name:    "direct with zero words and zero floats",
-			plan:    Plan{Symbol: "f", Result: ResultDirect},
-			wantErr: true,
+			name: "direct with zero words and zero floats",
+			plan: Plan{Symbol: "f", FloatArgs: 1, Result: ResultDirect},
 		},
 		{
 			name:    "direct with five words",

@@ -3,6 +3,8 @@ package swiftasync
 import (
 	"errors"
 	"fmt"
+
+	"github.com/tmc/swiftgo/swiftcall"
 )
 
 const (
@@ -28,7 +30,7 @@ const (
 var ErrNilContext = errors.New("swiftasync: nil context")
 
 // ErrClosed reports that a call was attempted on a Runtime after Shutdown or Close.
-var ErrClosed = errors.New("swiftasync: runtime is closed")
+var ErrClosed = fmt.Errorf("swiftasync: %w", swiftcall.ErrClosed)
 
 // ErrStreamClosed reports that Next was called on a Stream after Close.
 var ErrStreamClosed = errors.New("swiftasync: stream is closed")
@@ -84,8 +86,9 @@ const (
 	ResultIndirect
 	// ResultString is a Swift.String returned directly in x0 and x1 at +1.
 	ResultString
-	// ResultDirect is a multi-register direct return delivering Plan.ResultWords
-	// integer words in x0..x3 and/or Plan.ResultFloats floating-point words in d0..d3.
+	// ResultDirect is a direct register return delivering Plan.ResultWords
+	// integer words in x0..x3 and/or Plan.ResultFloats floating-point words in
+	// d0..d3 (both may be zero for Void returns taking float arguments).
 	ResultDirect
 )
 
@@ -186,9 +189,6 @@ func (p Plan) Validate() error {
 		}
 		if p.ResultFloats < 0 || p.ResultFloats > MaxResultFloats {
 			return fmt.Errorf("swiftasync: plan %s returns %d floats; at most %d are supported", p.Symbol, p.ResultFloats, MaxResultFloats)
-		}
-		if p.ResultWords == 0 && p.ResultFloats == 0 {
-			return fmt.Errorf("swiftasync: plan %s with ResultDirect must declare at least one result word or float", p.Symbol)
 		}
 	default:
 		return fmt.Errorf("swiftasync: plan %s has unsupported result kind %v", p.Symbol, p.Result)

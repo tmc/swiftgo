@@ -106,6 +106,11 @@ public func asyncVoid(_ delta: Int) async {
     withLock { voidCount &+= delta }
 }
 
+public func asyncVoidFloat(_ x: Double) async {
+    await Task.yield()
+    withLock { voidCount &+= Int(x * 100.0) }
+}
+
 public func asyncThrows(_ x: Int) async throws -> Int {
     await Task.yield()
     if x < 0 {
@@ -261,6 +266,13 @@ public func asyncMakeRecord(_ tag: Int) async -> AsyncRecord {
     await Task.yield()
     let label = "resilient-record-payload-\(tag)-heap-allocated-string"
     return AsyncRecord(tag: tag, label: label, ref: PayloadRef(tag &+ 1))
+}
+
+public func asyncMakeRecordFloat(_ tag: Int, _ scale: Double) async -> AsyncRecord {
+    await Task.yield()
+    let scaled = tag &+ Int(scale)
+    let label = "resilient-record-float-\(scaled)-heap-allocated-string"
+    return AsyncRecord(tag: scaled, label: label, ref: PayloadRef(scaled &+ 1))
 }
 
 public func asyncMakeRecordThrows(_ tag: Int) async throws -> AsyncRecord {

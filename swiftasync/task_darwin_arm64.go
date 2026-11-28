@@ -80,6 +80,12 @@ var (
 func asyncEntryTrampolinePC() uintptr
 func asyncResumeTrampolinePC() uintptr
 
+// rawPointer converts an ABI pointer word to an unsafe.Pointer without pointer
+// arithmetic from nil, which -race's checkptr rejects for Go heap addresses.
+func rawPointer(addr uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Pointer(&addr))
+}
+
 func asyncInit(rt *swiftcall.AsyncRuntime) error {
 	asyncInitOnce.Do(func() {
 		asyncEntryAddr = asyncEntryTrampolinePC()

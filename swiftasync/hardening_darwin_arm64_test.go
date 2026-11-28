@@ -37,10 +37,12 @@ const (
 	symAsyncDoublePairAFP       = "$s17swiftasyncfixture15asyncDoublePairySd_SdtSd_SdtYaFTu"
 	symAsyncMixedAFP            = "$s17swiftasyncfixture10asyncMixedySi_SdtSi_SdtYaFTu"
 	symAsyncMixedThrowsAFP      = "$s17swiftasyncfixture16asyncMixedThrowsySi_SdtSi_SdtYaKFTu"
+	symAsyncVoidFloatAFP        = "$s17swiftasyncfixture14asyncVoidFloatyySdYaFTu"
 	symAsyncRecordMeta          = "$s17swiftasyncfixture11AsyncRecordVMa"
 	symAsyncRecordTagValue      = "$s17swiftasyncfixture11AsyncRecordV8tagValueSivg"
 	symAsyncRecordLabelLen      = "$s17swiftasyncfixture11AsyncRecordV8labelLenSivg"
 	symAsyncMakeRecordAFP       = "$s17swiftasyncfixture15asyncMakeRecordyAA05AsyncD0VSiYaFTu"
+	symAsyncMakeRecordFloatAFP  = "$s17swiftasyncfixture20asyncMakeRecordFloatyAA05AsyncD0VSi_SdtYaFTu"
 	symAsyncMakeRecordThrowsAFP = "$s17swiftasyncfixture21asyncMakeRecordThrowsyAA05AsyncD0VSiYaKFTu"
 
 	symCounterStepThrowsAFP = "$s17swiftasyncfixture12AsyncCounterC10stepThrowsyS2iYaKFTjTu"
@@ -318,6 +320,80 @@ func TestAsyncMultiWordAndFloatDirectReturns(t *testing.T) {
 	}
 	if delta := syncCallInt(t, symReadDetailedErrorDeinits) - beforeErr; delta != 1 {
 		t.Fatalf("DetailedError deinit delta = %d, want 1", delta)
+	}
+
+	// Void return with floatArgs via CallDirect (ResultWords == 0 && ResultFloats == 0).
+	voidFloatFn, err := art.Lookup(symAsyncVoidFloatAFP)
+	if err != nil {
+		t.Fatalf("Lookup(asyncVoidFloat): %v", err)
+	}
+	syncCallVoid(t, symResetCounters)
+	res, err = art.CallDirect(ctx, swiftasync.Plan{
+		Symbol: "asyncVoidFloat", FloatArgs: 1, Result: swiftasync.ResultDirect,
+	}, voidFloatFn, 0, nil, []float64{3.25})
+	if err != nil {
+		t.Fatalf("CallDirect(asyncVoidFloat, 3.25): %v", err)
+	}
+	if res != (swiftasync.Result{}) {
+		t.Fatalf("CallDirect(asyncVoidFloat) result = %+v, want zero", res)
+	}
+	if got := syncCallInt(t, symReadVoidCount); got != 325 {
+		t.Fatalf("readVoidCount() after asyncVoidFloat(3.25) = %d, want 325", got)
+	}
+}
+
+func TestAsyncIndirectWithFloats(t *testing.T) {
+	art, rt := openTestRuntime(t)
+	ctx := context.Background()
+	recType := recordType(t, rt)
+
+	fn, err := art.Lookup(symAsyncMakeRecordFloatAFP)
+	if err != nil {
+		t.Fatalf("Lookup(asyncMakeRecordFloat): %v", err)
+	}
+	plan := swiftasync.Plan{
+		Symbol:    "asyncMakeRecordFloat",
+		Args:      1,
+		FloatArgs: 1,
+		Result:    swiftasync.ResultIndirect,
+	}
+
+	beforeRefs := syncCallInt(t, symReadPayloadRefDeinits)
+	mv, err := art.CallIndirectWithFloats(ctx, plan, fn, 0, recType, []uintptr{10}, []float64{5.0})
+	if err != nil {
+		t.Fatalf("CallIndirectWithFloats(asyncMakeRecordFloat): %v", err)
+	}
+	tv, ll := readRecordFields(t, mv)
+	wantLabel := "resilient-record-float-15-heap-allocated-string"
+	if tv != 15*10+16 || ll != len(wantLabel) {
+		mv.Destroy()
+		t.Fatalf("AsyncRecord(10, 5.0) = (tagValue=%d, labelLen=%d), want (%d, %d)", tv, ll, 15*10+16, len(wantLabel))
+	}
+	if err := mv.Destroy(); err != nil {
+		t.Fatalf("mv.Destroy: %v", err)
+	}
+	if delta := syncCallInt(t, symReadPayloadRefDeinits) - beforeRefs; delta != 1 {
+		t.Fatalf("PayloadRef deinit delta after Destroy = %d, want 1", delta)
+	}
+}
+
+func TestRuntimeNilReceiverWrapsErrClosed(t *testing.T) {
+	var nilRT *swiftasync.Runtime
+	ctx := context.Background()
+	if _, err := nilRT.Lookup("x"); !errors.Is(err, swiftasync.ErrClosed) || !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("nil Lookup error = %v, want ErrClosed", err)
+	}
+	if err := nilRT.CallVoid(ctx, swiftasync.Plan{Symbol: "f", Result: swiftasync.ResultVoid}, swiftasync.Function{}, 0); !errors.Is(err, swiftasync.ErrClosed) || !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("nil CallVoid error = %v, want ErrClosed", err)
+	}
+	if _, _, err := nilRT.OpenAsyncIterator(nil); !errors.Is(err, swiftasync.ErrClosed) || !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("nil OpenAsyncIterator error = %v, want ErrClosed", err)
+	}
+	if _, _, err := nilRT.OpenAsyncSequence(nil); !errors.Is(err, swiftasync.ErrClosed) || !errors.Is(err, swiftcall.ErrClosed) {
+		t.Fatalf("nil OpenAsyncSequence error = %v, want ErrClosed", err)
+	}
+	if got := swiftasync.CallsLive(); got < 0 {
+		t.Fatalf("CallsLive() = %d, want >= 0", got)
 	}
 }
 
