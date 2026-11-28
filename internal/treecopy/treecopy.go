@@ -14,37 +14,27 @@ import (
 
 // PruneDirs are the directory base names Copy does not descend into.
 //
-// It matches the skip lists in swiftgen's drift and manifest gates and in
-// internal/census: .git and the excluded scratch areas hold no source the
-// copies need, testdata holds the generator's own scratch packages, and
-// .claude/worktrees holds a half-finished copy of every generated package per
-// concurrent workflow.
+// .git and the excluded scratch areas hold no source the copies need, testdata
+// holds test fixtures and scratch outputs, and .claude holds concurrent
+// worktree checkouts.
 var PruneDirs = []string{".git", ".claude", "scratch", "testdata", "node_modules"}
 
 // TestdataScratchPrefixes are the os.MkdirTemp patterns this repository's tests
-// pass to create a throwaway package inside a testdata directory.
+// pass to create a throwaway directory inside a testdata directory.
 //
 // TestScratchCoversEveryInTreeTempPattern reads the module's test sources and
 // requires this list to cover every one of them.
-var TestdataScratchPrefixes = []string{
-	"dataresultgen",
-	"gen",
-	"swiftcallcopy",
-	"swiftclosurecopy",
-	"swiftinterfacecopy",
-	"v1urlgen",
-}
+var TestdataScratchPrefixes []string
 
-// RootScratchPrefixes are the same, for the directories created at the module
-// root rather than inside a testdata directory.
-var RootScratchPrefixes = []string{"swiftgencopy"}
+// RootScratchPrefixes are the same, for directories created at the module root
+// rather than inside a testdata directory.
+var RootScratchPrefixes []string
 
 // Scratch reports whether the directory at the slash-separated source-relative
 // path rel is one a live test run creates and deletes inside the checkout.
 //
-// It is separate from PruneDirs because a copy that must build swiftgen cannot
-// prune testdata wholesale -- that package's //go:embed directives name files
-// under it -- and yet must still skip the throwaway packages its own tests
+// It is separate from PruneDirs because a copy that must keep testdata cannot
+// prune testdata wholesale, yet must still skip any throwaway directories tests
 // write there. Scratch is that narrower rule, and it matches by parent so that
 // it means the same thing whether the copy starts at the module root or inside
 // a single package.
@@ -95,10 +85,7 @@ type Result struct {
 // A Copier copies a tree with a caller-chosen prune rule.
 //
 // The zero Copier is the module-root rule and is what Copy uses. A copier that
-// must keep part of a pruned region sets Prune: swiftgen copies its own package
-// directory, whose //go:embed directives name files under testdata, so it
-// cannot prune testdata wholesale the way a module-root copy does. It prunes
-// only the scratch packages its tests create underneath it.
+// must keep part of a pruned region sets Prune (for example [KeepTestdata]).
 type Copier struct {
 	// Prune reports whether to skip the directory at the source-relative
 	// slash-separated path rel. A nil Prune skips the base names in

@@ -27,7 +27,7 @@ func synthetic(t *testing.T) string {
 	root := t.TempDir()
 	write(t, root, "go.mod", "module example.com/x\n")
 	write(t, root, "swiftarray/a.go", "package swiftarray\n")
-	write(t, root, "swiftgen/testdata/gen1/f.go", "package gen1\n")
+	write(t, root, "swiftarray/testdata/fixture/f.go", "package fixture\n")
 	write(t, root, ".git/HEAD", "ref: refs/heads/main\n")
 	write(t, root, "scratch/x", "scratch\n")
 	write(t, root, ".claude/worktrees/w/y.go", "package w\n")
@@ -63,7 +63,7 @@ func TestCopyPrunesVolatileDirs(t *testing.T) {
 	// entry from it also deletes the assertion that would have caught the
 	// deletion, and the tooth would pass its own mutation. testdata is nested
 	// so the prune is proved to match a base name at any depth.
-	sites := []string{".git", ".claude", "scratch", "swiftgen/testdata", "node_modules"}
+	sites := []string{".git", ".claude", "scratch", "swiftarray/testdata", "node_modules"}
 	for _, found := range sites {
 		_, err := os.Stat(filepath.Join(dst, filepath.FromSlash(found)))
 		if !errors.Is(err, fs.ErrNotExist) {

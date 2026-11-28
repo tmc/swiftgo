@@ -10,16 +10,23 @@ import (
 )
 
 // TestScratchMatchesTheDirectoriesTestsCreate is the unit tooth for Scratch.
-// The committed fixtures are listed beside the scratch ones because the two
-// mistakes are opposite and a test that made only the first assertion would
+// Committed fixtures are listed beside configured scratch prefixes because the
+// two mistakes are opposite and a test that made only the first assertion would
 // pass a rule that pruned everything.
 func TestScratchMatchesTheDirectoriesTestsCreate(t *testing.T) {
+	origTD, origRoot := TestdataScratchPrefixes, RootScratchPrefixes
+	t.Cleanup(func() {
+		TestdataScratchPrefixes = origTD
+		RootScratchPrefixes = origRoot
+	})
+	TestdataScratchPrefixes = []string{"gen", "v1urlgen"}
+	RootScratchPrefixes = []string{"rootcopy"}
+
 	scratch := []string{
-		"swiftgen/testdata/gen1234",
+		"pkg/testdata/gen1234",
 		"testdata/gen1234",
-		"swiftgen/testdata/v1urlgen99",
-		"swiftgen/testdata/swiftcallcopy7",
-		"swiftgencopy4488",
+		"pkg/testdata/v1urlgen99",
+		"rootcopy4488",
 	}
 	for _, rel := range scratch {
 		if !Scratch(rel) {
@@ -28,15 +35,12 @@ func TestScratchMatchesTheDirectoriesTestsCreate(t *testing.T) {
 		}
 	}
 
-	// The committed input. testdata/v1url is the sharp case: the scratch
-	// prefix "v1urlgen" extends the committed name, so a rule that matched
-	// the shorter one would prune a fixture the copy needs to build.
+	// Committed input. testdata/v1url is the sharp case: the scratch prefix
+	// "v1urlgen" extends the committed name, so a rule that matched the shorter
+	// one would prune a fixture the copy needs to build.
 	keep := []string{
-		"swiftgen/testdata/v1url",
-		"swiftgen/testdata/g2hcloseorder",
-		"swiftgen/testdata/c2ccallback",
-		"swiftgen/testdata/f0",
-		"swiftgen/generate.go",
+		"pkg/testdata/v1url",
+		"swiftarray/testdata/fixture.swift",
 		"internal/fixture/fixture.swift",
 	}
 	for _, rel := range keep {
@@ -49,7 +53,7 @@ func TestScratchMatchesTheDirectoriesTestsCreate(t *testing.T) {
 	// "gen" is a prefix inside testdata only. A directory named gen* that is
 	// not a testdata child is ordinary source and must survive, or the rule
 	// prunes by a coincidence of naming.
-	for _, rel := range []string{"swiftgen", "internal/generic/x", "generate/gen.go"} {
+	for _, rel := range []string{"internal/generic/x", "generate/gen.go"} {
 		if Scratch(rel) {
 			t.Errorf("Scratch(%q) = true; the testdata prefixes are being matched "+
 				"outside a testdata directory", rel)
@@ -57,21 +61,18 @@ func TestScratchMatchesTheDirectoriesTestsCreate(t *testing.T) {
 	}
 }
 
-// TestKeepTestdataPrunesMetadataButNotTestdata is the tooth for the rule the
-// tree-mutation teeth copy with. They run `go test ./swiftgen/` inside the
-// copy, and swiftgen's //go:embed directives name files under its testdata, so
-// a copy that pruned testdata would not build.
+// TestKeepTestdataPrunesMetadataButNotTestdata verifies that KeepTestdata
+// prunes repository metadata and volatile regions while preserving testdata.
 func TestKeepTestdataPrunesMetadataButNotTestdata(t *testing.T) {
-	for _, rel := range []string{".git", ".claude", "scratch", "node_modules", "swiftgen/testdata/gen1"} {
+	for _, rel := range []string{".git", ".claude", "scratch", "node_modules"} {
 		if !KeepTestdata(rel) {
 			t.Errorf("KeepTestdata(%q) = false; that region is written underneath "+
-				"the copy by git, by another agent's worktree, or by a concurrent test", rel)
+				"the copy by git or by another agent's worktree", rel)
 		}
 	}
-	for _, rel := range []string{"swiftgen/testdata", "swiftgen/testdata/f0"} {
+	for _, rel := range []string{"swiftarray/testdata", "swiftarray/testdata/fixture"} {
 		if KeepTestdata(rel) {
-			t.Fatalf("KeepTestdata(%q) = true; the copy cannot build swiftgen "+
-				"without the files its //go:embed directives name", rel)
+			t.Fatalf("KeepTestdata(%q) = true; KeepTestdata must preserve testdata", rel)
 		}
 	}
 }
@@ -129,9 +130,10 @@ func TestScratchCoversEveryInTreeTempPattern(t *testing.T) {
 
 	// Control: verify inTreeTempPattern actually matches the expected MkdirTemp
 	// call shape so an empty scan below cannot pass vacuously due to a broken
-	// regexp.
-	controlSrc := `os.MkdirTemp("testdata", "gen")
-os.MkdirTemp(".", "swiftgencopy")`
+	// regexp. The string is split so this test's own source does not match the
+	// file walk above.
+	controlSrc := "os." + `MkdirTemp("testdata", "gen")` + "\n" +
+		"os." + `MkdirTemp(".", "rootcopy")`
 	if got := inTreeTempPattern.FindAllStringSubmatch(controlSrc, -1); len(got) != 2 {
 		t.Fatalf("control: inTreeTempPattern matched %d patterns, want 2", len(got))
 	}
