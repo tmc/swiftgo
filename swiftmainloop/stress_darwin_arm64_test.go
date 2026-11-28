@@ -40,15 +40,19 @@ func TestMainLoopConcurrentDoBurstAndGuards(t *testing.T) {
 			var nilLoop *Loop
 			var zero Loop
 			for range 16 {
-				nilLoop.Do(func() { t.Errorf("nil Loop.Do executed") })
+				if nilLoop.Do(func() { t.Errorf("nil Loop.Do executed") }) {
+					t.Errorf("nil Loop.Do returned true")
+				}
 				nilLoop.Stop()
 				_ = nilLoop.Running()
 				_ = nilLoop.Done()
 				_ = nilLoop.Wakes()
-				_ = nilLoop.Codes()
+				_ = nilLoop.codes()
 				_ = nilLoop.Handled()
 
-				zero.Do(func() { t.Errorf("zero Loop.Do executed") })
+				if zero.Do(func() { t.Errorf("zero Loop.Do executed") }) {
+					t.Errorf("zero Loop.Do returned true")
+				}
 				zero.Stop()
 				if err := zero.Run(); err == nil {
 					t.Errorf("zero Loop.Run succeeded")
@@ -56,7 +60,7 @@ func TestMainLoopConcurrentDoBurstAndGuards(t *testing.T) {
 				_ = zero.Running()
 				_ = zero.Done()
 				_ = zero.Wakes()
-				_ = zero.Codes()
+				_ = zero.codes()
 				_ = zero.Handled()
 
 				if !OnMainThread() {
@@ -94,7 +98,7 @@ func TestMainLoopConcurrentDoBurstAndGuards(t *testing.T) {
 				_ = loop.Running()
 				_ = loop.Wakes()
 				_ = loop.Handled()
-				_ = loop.Codes()
+				_ = loop.codes()
 			}
 		}(i)
 	}

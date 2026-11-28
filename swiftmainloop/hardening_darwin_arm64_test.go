@@ -26,14 +26,18 @@ func TestMainLoopZeroValueAndRefusals(t *testing.T) {
 	if zero.Running() || zero.Done() != nil || zero.Wakes() != 0 || zero.Handled() != 0 {
 		t.Fatalf("zero Loop reported non-zero state: running=%v wakes=%d handled=%d", zero.Running(), zero.Wakes(), zero.Handled())
 	}
-	if codes := zero.Codes(); codes != [4]uint64{} {
-		t.Fatalf("zero Loop.Codes() = %v, want all zero", codes)
+	if codes := zero.codes(); codes != [4]uint64{} {
+		t.Fatalf("zero Loop.codes() = %v, want all zero", codes)
 	}
-	// Do and Stop on zero or nil Loop must be safe no-ops.
-	zero.Do(func() { t.Error("zero Loop.Do unexpectedly executed callback") })
+	// Do and Stop on zero or nil Loop must be safe no-ops; Do reports false.
+	if zero.Do(func() { t.Error("zero Loop.Do unexpectedly executed callback") }) {
+		t.Fatal("zero Loop.Do returned true, want false")
+	}
 	zero.Stop()
 	var nilLoop *Loop
-	nilLoop.Do(func() {})
+	if nilLoop.Do(func() {}) {
+		t.Fatal("nil Loop.Do returned true, want false")
+	}
 	nilLoop.Stop()
 	if nilLoop.Running() || nilLoop.Done() != nil || nilLoop.Wakes() != 0 || nilLoop.Handled() != 0 {
 		t.Fatal("nil Loop reported non-zero state")
@@ -136,7 +140,7 @@ func TestMainLoopShutdownWhileIdle(t *testing.T) {
 		}
 		// Stay idle for 100ms; CFRunLoopRunInMode must block rather than spin.
 		time.Sleep(100 * time.Millisecond)
-		if finished := loop.Codes()[runFinished&3]; finished != 0 {
+		if finished := loop.codes()[runFinished&3]; finished != 0 {
 			t.Fatalf("idle loop returned runFinished %d times (busy-spin)", finished)
 		}
 		loop.Stop()
@@ -147,6 +151,9 @@ func TestMainLoopShutdownWhileIdle(t *testing.T) {
 		}
 		if loop.Running() {
 			t.Fatal("loop still reports Running after Done closed")
+		}
+		if loop.Do(func() { t.Error("stopped Loop.Do unexpectedly executed callback") }) {
+			t.Fatal("stopped Loop.Do returned true, want false")
 		}
 		// Repeated Stop calls after exit must be safe idempotent no-ops.
 		wakesAfter := loop.Wakes()

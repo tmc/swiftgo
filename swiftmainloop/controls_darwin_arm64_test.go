@@ -219,7 +219,7 @@ func a2Child(t *testing.T, mode string) {
 			if time.Now().After(deadline) {
 				t.Fatalf("the control block ran but no iteration was ever counted (codes=%v); "+
 					"the parked precondition could not be established, so this tooth cannot measure anything",
-					loop.Codes())
+					loop.codes())
 			}
 			time.Sleep(time.Millisecond)
 		}
@@ -233,7 +233,7 @@ func a2Child(t *testing.T, mode string) {
 		case <-a2RunReturned:
 			t.Fatalf("Run returned with the stop flag alone; the wake event is not load-bearing and "+
 				"TestMain's shutdown says nothing (codes=%v handled=%d wakes=%d)",
-				loop.Codes(), loop.Handled(), loop.Wakes())
+				loop.codes(), loop.Handled(), loop.Wakes())
 		case <-time.After(a2ChildBudget):
 			os.Stdout.WriteString("RUN-DID-NOT-RETURN\n")
 			os.Stdout.Sync()

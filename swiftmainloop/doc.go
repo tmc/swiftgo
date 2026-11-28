@@ -42,6 +42,7 @@
 // # Platforms
 //
 // The run loop is supported on darwin. On non-darwin platforms this package
-// compiles cleanly with fail-closed stubs: [New] and [Loop.Run] return an
-// error, and other methods report inactive or zero state.
+// compiles cleanly with fail-closed stubs: [New] and [Loop.Run] return an error
+// wrapping [swiftcall.ErrUnsupportedPlatform], [Loop.Do] returns false, and
+// other methods report inactive or zero state.
 package swiftmainloop

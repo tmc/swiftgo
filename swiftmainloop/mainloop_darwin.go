@@ -68,8 +68,12 @@ func initRuntime() error {
 		// at all and CFRunLoopRunInMode would return kCFRunLoopRunFinished
 		// immediately, which reads exactly like an empty run loop.
 		p, err := purego.Dlsym(cf, "kCFRunLoopDefaultMode")
-		if err != nil || p == 0 {
-			initErr = fmt.Errorf("swiftmainloop: kCFRunLoopDefaultMode: %v", err)
+		if err != nil {
+			initErr = fmt.Errorf("swiftmainloop: kCFRunLoopDefaultMode: %w", err)
+			return
+		}
+		if p == 0 {
+			initErr = errors.New("swiftmainloop: kCFRunLoopDefaultMode address is zero")
 			return
 		}
 		defaultMode = *(*uintptr)(rawPointer(p))
@@ -82,8 +86,12 @@ func initRuntime() error {
 		// and the symbol is the queue object itself, not a pointer to
 		// it. dlsym's address IS the queue.
 		q, err := purego.Dlsym(sys, "_dispatch_main_q")
-		if err != nil || q == 0 {
-			initErr = fmt.Errorf("swiftmainloop: _dispatch_main_q: %v", err)
+		if err != nil {
+			initErr = fmt.Errorf("swiftmainloop: _dispatch_main_q: %w", err)
+			return
+		}
+		if q == 0 {
+			initErr = errors.New("swiftmainloop: _dispatch_main_q address is zero")
 			return
 		}
 		mainQueue = q
@@ -162,7 +170,7 @@ type Loop struct {
 	// iterationSeconds bounds one CFRunLoopRunInMode call as a liveness timeout.
 	iterationSeconds float64
 
-	codes [4]atomic.Uint64
+	codeCounts [4]atomic.Uint64
 
 	cb       uintptr
 	done     chan struct{}
@@ -194,24 +202,25 @@ func New() (*Loop, error) {
 }
 
 // Do enqueues f onto libdispatch's main queue and returns immediately without
-// waiting for f to execute.
+// waiting for f to execute. It reports whether the callback was accepted: it
+// returns false on a nil receiver, uninitialized Loop, or Loop that has been
+// stopped or exited.
 //
 // Do may be called from any goroutine, including before [Loop.Run] starts; f
-// runs once [Loop.Run] drains the main queue. A nil receiver, uninitialized
-// Loop, or Loop that has been stopped or exited is a no-op. Passing a nil f
-// still enqueues a lightweight wake on the main queue. Panics in f are
-// recovered inside the main-queue trampoline so they never unwind across C
-// run-loop frames.
-func (l *Loop) Do(f func()) {
+// runs once [Loop.Run] drains the main queue. Passing a nil f still enqueues a
+// lightweight wake on the main queue and returns true while the loop is active.
+// Panics in f are recovered inside the main-queue trampoline so they never
+// unwind across C run-loop frames.
+func (l *Loop) Do(f func()) bool {
 	if l == nil || l.cb == 0 || l.stop.Load() || l.exited.Load() {
-		return
+		return false
 	}
 	var token uintptr
 	if f != nil {
 		dispatchWork.mu.Lock()
 		if l.stop.Load() || l.exited.Load() {
 			dispatchWork.mu.Unlock()
-			return
+			return false
 		}
 		dispatchWork.next++
 		if dispatchWork.next == 0 {
@@ -223,6 +232,7 @@ func (l *Loop) Do(f func()) {
 	}
 	l.wakes.Add(1)
 	dispatchAsyncF(mainQueue, token, l.cb)
+	return true
 }
 
 // Stop requests that [Loop.Run] exit and enqueues a lightweight no-op wake on
@@ -280,7 +290,7 @@ func (l *Loop) Run() error {
 	}
 	for !l.stop.Load() {
 		rc := cfRunLoopRunInMode(defaultMode, l.iterationSeconds, true)
-		l.codes[rc&3].Add(1)
+		l.codeCounts[rc&3].Add(1)
 		switch rc {
 		case runHandledSource:
 			l.handled.Add(1)
@@ -324,17 +334,17 @@ func (l *Loop) Wakes() uint64 {
 	return l.wakes.Load()
 }
 
-// Codes returns a histogram of CFRunLoopRunInMode return codes observed by
+// codes returns a histogram of CFRunLoopRunInMode return codes observed by
 // [Loop.Run], indexed by code&3. It returns all zeros on a nil receiver.
-func (l *Loop) Codes() [4]uint64 {
+func (l *Loop) codes() [4]uint64 {
 	if l == nil {
 		return [4]uint64{}
 	}
 	return [4]uint64{
-		l.codes[0].Load(),
-		l.codes[1].Load(),
-		l.codes[2].Load(),
-		l.codes[3].Load(),
+		l.codeCounts[0].Load(),
+		l.codeCounts[1].Load(),
+		l.codeCounts[2].Load(),
+		l.codeCounts[3].Load(),
 	}
 }
 
