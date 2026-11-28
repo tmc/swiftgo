@@ -171,7 +171,7 @@ unsupported APIs.
 | `swiftproto` | Framework-agnostic runtime synthesis of Swift nominal struct descriptors/metadata (`DefineStruct`) and resilient protocol conformance registration (`RegisterConformance`) without cgo or Swift shims. |
 | `swiftobjc` | Objective-C message sends (`objc_msgSend`), `@objc` class and protocol bridging, and Go-backed Objective-C blocks. |
 | `swiftstring` | `Swift.String` UTF-8 construction, extraction, and release, implementing `fmt.Stringer`, `encoding.TextMarshaler`, and `io.WriterTo`. |
-| `swiftarray` | `Swift.Array` header inspection, allocation, element access, copy/take/release, and `iter.Seq2` iteration (`All`, `Each`). |
+| `swiftarray` | `Swift.Array` header inspection, allocation, element access, copy/take/`Close`, and `iter.Seq2` iteration (`All`, `Each`). |
 | `swifthashed` | Metadata- and witness-driven `Swift.Dictionary` and `Swift.Set` construction and release, with Go-slice helpers for `Int`, `Double`, and `String`. |
 | `swiftopaque` | Calling Swift functions with opaque (`some Protocol`) return types via compiler-emitted opaque type descriptors and indirect result buffers. |
 | `swiftexistential` | Opaque existential container (`any Protocol`) allocation, packing (`Builder.Pack`), unboxing (`Value.Unpack`), word inspection, and destruction. |
@@ -186,7 +186,7 @@ Requires Go 1.27.0 or later with `CGO_ENABLED=0`.
 | --- | --- |
 | `darwin/arm64` | Full support across all packages. |
 | `darwin/amd64` | Synchronous, nonthrowing register-only `swiftcall.Plan.Execute` calls (up to two integer argument words, no receiver, single-word or void result) plus `swiftstring` owned UTF-8 `String` construction and release; tested under Rosetta. |
-| Other `GOOS`/`GOARCH` | Fail-closed runtime stubs. All packages compile and vet cleanly (`GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...`); `swiftcall`'s pure-data plan types (`Plan`, `AsyncPlan`, `Shape`, `Validate`) work on every platform, while runtime execution and host-OS checks fail closed with `swiftcall.ErrUnsupportedPlatform` (or package-local unsupported errors). |
+| Other `GOOS`/`GOARCH` | Fail-closed runtime stubs. All packages compile, vet, and pass pure-Go tests cleanly (`GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...`); `swiftcall`'s pure-data plan types (`Plan`, `AsyncPlan`, `Validate`) work on every platform, while runtime execution and host-OS checks fail closed with errors wrapping `swiftcall.ErrUnsupportedPlatform`. |
 
 ### Non-goals
 
