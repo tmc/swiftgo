@@ -133,7 +133,7 @@ func (l *Library) buildIndexForPrefix(gen uint64, prefix string) (*symbolIndex, 
 	var firstErr error
 	var okCount int
 
-	for _, li := range l.images {
+	for _, li := range l.snapshotImages() {
 		if l.gen.Load() != gen {
 			return nil, ErrClosed
 		}

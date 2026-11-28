@@ -1,6 +1,7 @@
 package swiftgo_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -14,5 +15,16 @@ func TestWithCompanionImageEmptyPath(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "empty companion image path") {
 		t.Fatalf("Open error = %q, want substring %q", err, "empty companion image path")
+	}
+}
+
+func TestAttachCompanionImageClosedAndEmpty(t *testing.T) {
+	var zero *swiftgo.Library
+	if err := zero.AttachCompanionImage("/tmp/foo.dylib"); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Fatalf("nil.AttachCompanionImage err = %v, want ErrClosed", err)
+	}
+	var l swiftgo.Library
+	if err := l.AttachCompanionImage("/tmp/foo.dylib"); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Fatalf("zero.AttachCompanionImage err = %v, want ErrClosed", err)
 	}
 }

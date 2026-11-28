@@ -184,3 +184,83 @@ func TestWithCompanionImage(t *testing.T) {
 		t.Fatalf("closed companion BoundPlan.Execute err = %v, want ErrClosed", err)
 	}
 }
+
+func TestAttachCompanionImage(t *testing.T) {
+	primaryPath := buildFacadeFixture(t)
+	shim1Path := buildCompanionDylib(t, "CompanionShim1", companionShim1Source)
+	shim2Path := buildCompanionDylib(t, "CompanionShim2", companionShim2Source)
+
+	lib, err := swiftgo.Open(primaryPath)
+	if err != nil {
+		t.Fatalf("swiftgo.Open: %v", err)
+	}
+	defer lib.Close()
+
+	// Empty path fails closed.
+	if err := lib.AttachCompanionImage(""); err == nil {
+		t.Fatal("AttachCompanionImage(\"\") succeeded, want error")
+	}
+
+	// Attaching primary path is a no-op.
+	if err := lib.AttachCompanionImage(primaryPath); err != nil {
+		t.Fatalf("AttachCompanionImage(primaryPath): %v", err)
+	}
+
+	// Warm unmangled lookup on primary before attaching companions.
+	if _, err := lib.Resolve("facadetest.add(_:_:)"); err != nil {
+		t.Fatalf("Resolve primary unmangled: %v", err)
+	}
+
+	// Attach shim1 dynamically, then verify idempotency and unmangled resolution.
+	if err := lib.AttachCompanionImage(shim1Path); err != nil {
+		t.Fatalf("AttachCompanionImage(shim1): %v", err)
+	}
+	if err := lib.AttachCompanionImage(shim1Path); err != nil {
+		t.Fatalf("idempotent AttachCompanionImage(shim1): %v", err)
+	}
+
+	doublePlan := swiftcall.Plan{
+		Symbol: "CompanionShim1.shimDouble(_:)",
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	rDouble, err := lib.CallScalar(doublePlan, nil, false, swiftgo.RawArg(swiftcall.Int(21)))
+	if err != nil || int(rDouble.R1) != 42 {
+		t.Fatalf("CallScalar(shimDouble) after attach = (%d, %v), want (42, nil)", int(rDouble.R1), err)
+	}
+
+	// Concurrent attach of shim2 + concurrent resolve/execute under -race.
+	triplePlan := swiftcall.Plan{
+		Symbol: "CompanionShim2.shimTriple(_:)",
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Add(1)
+		go func(n int) {
+			defer wg.Done()
+			if err := lib.AttachCompanionImage(shim2Path); err != nil {
+				t.Errorf("concurrent AttachCompanionImage(shim2): %v", err)
+				return
+			}
+			r, err := lib.CallScalar(triplePlan, nil, false, swiftgo.RawArg(swiftcall.Int(uintptr(n))))
+			if err != nil || int(r.R1) != n*3 {
+				t.Errorf("concurrent shimTriple(%d) = (%d, %v), want (%d, nil)", n, int(r.R1), err, n*3)
+			}
+		}(i + 1)
+	}
+	wg.Wait()
+
+	// Closed library rejects AttachCompanionImage with ErrClosed.
+	if err := lib.Close(); err != nil {
+		t.Fatalf("lib.Close: %v", err)
+	}
+	if err := lib.AttachCompanionImage(shim1Path); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Fatalf("closed AttachCompanionImage err = %v, want ErrClosed", err)
+	}
+}

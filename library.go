@@ -192,6 +192,9 @@ func Open(path string, opts ...Option) (*Library, error) {
 	images := make([]loadedImage, 0, 1+len(cfg.companionPaths))
 	images = append(images, loadedImage{path: path, img: img})
 	for _, cp := range cfg.companionPaths {
+		if hasLoadedImage(images, cp) {
+			continue
+		}
 		cimg, err := swiftcall.Open(cp)
 		if err != nil {
 			return nil, fmt.Errorf("swiftgo: companion image %s: %w", cp, err)
@@ -338,9 +341,79 @@ func (l *Library) Resolve(name string) (uintptr, error) {
 	return addr, nil
 }
 
+func hasLoadedImage(images []loadedImage, path string) bool {
+	for _, li := range images {
+		if li.path == path {
+			return true
+		}
+	}
+	return false
+}
+
+func (l *Library) snapshotImages() []loadedImage {
+	l.mu.RLock()
+	images := l.images
+	l.mu.RUnlock()
+	return images
+}
+
+// AttachCompanionImage dynamically attaches an additional Swift dynamic library
+// to an already-open [Library]. Symbols resolved through l are searched across
+// the primary image first and then each companion image in attachment order,
+// while sharing one [Library] ownership domain so [Value] handles cross
+// primary and companion calls without [ErrForeignLibrary].
+//
+// AttachCompanionImage is idempotent when path is already attached to l and
+// safe for concurrent use. It returns [ErrClosed] if l is nil, zero, or closed.
+func (l *Library) AttachCompanionImage(path string) error {
+	gen := l.activeGen()
+	if gen == 0 {
+		return ErrClosed
+	}
+	if path == "" {
+		return errors.New("swiftgo: empty companion image path")
+	}
+
+	l.mu.RLock()
+	if l.gen.Load() != gen {
+		l.mu.RUnlock()
+		return ErrClosed
+	}
+	if hasLoadedImage(l.images, path) {
+		l.mu.RUnlock()
+		return nil
+	}
+	l.mu.RUnlock()
+
+	cimg, err := swiftcall.Open(path)
+	if err != nil {
+		return fmt.Errorf("swiftgo: companion image %s: %w", path, err)
+	}
+
+	l.mu.Lock()
+	if l.gen.Load() != gen {
+		l.mu.Unlock()
+		return ErrClosed
+	}
+	if hasLoadedImage(l.images, path) {
+		l.mu.Unlock()
+		return nil
+	}
+	next := make([]loadedImage, len(l.images)+1)
+	copy(next, l.images)
+	next[len(l.images)] = loadedImage{path: path, img: cimg}
+	l.images = next
+	l.mu.Unlock()
+
+	l.exportMu.Lock()
+	l.exportIndex = nil
+	l.exportMu.Unlock()
+	return nil
+}
+
 func (l *Library) resolveSymbolInImages(name string) (uintptr, error) {
 	var firstErr error
-	for _, li := range l.images {
+	for _, li := range l.snapshotImages() {
 		addr, err := li.img.Symbol(name)
 		if err == nil {
 			return addr, nil
