@@ -4,10 +4,14 @@ package swiftruntime
 
 import (
 	"fmt"
+	"io"
 	"strings"
+	"sync"
 
 	"github.com/tmc/swiftgo/internal/dl"
 )
+
+var _ io.Closer = (*Concurrency)(nil)
 
 // concurrencyPath is the Swift concurrency runtime's install name. Like
 // libswiftCore it exists only in the dyld shared cache on current macOS; dyld
@@ -19,7 +23,9 @@ const concurrencyPath = "/usr/lib/swift/libswift_Concurrency.dylib"
 //
 // The zero value is not usable; call [OpenConcurrency].
 type Concurrency struct {
-	lib uintptr
+	mu    sync.Mutex
+	close sync.Once
+	lib   uintptr
 
 	taskCreate        uintptr
 	taskEnqueueGlobal uintptr
@@ -36,7 +42,7 @@ func OpenConcurrency() (*Concurrency, error) { return OpenConcurrencyPath(concur
 func OpenConcurrencyPath(path string) (*Concurrency, error) {
 	lib, err := dl.Dlopen(path, dl.RTLD_NOW|dl.RTLD_GLOBAL)
 	if err != nil {
-		return nil, fmt.Errorf("open %s: %w", path, err)
+		return nil, fmt.Errorf("swiftruntime: open %s: %w", path, err)
 	}
 	c := &Concurrency{lib: lib}
 	var missing []string
@@ -60,9 +66,35 @@ func OpenConcurrencyPath(path string) (*Concurrency, error) {
 	reg(&c.taskGetCurrent, "swift_task_getCurrent")
 	if len(missing) > 0 {
 		dl.Dlclose(lib)
-		return nil, fmt.Errorf("bind libswift_Concurrency: missing required symbols: %s", strings.Join(missing, ", "))
+		return nil, fmt.Errorf("swiftruntime: bind libswift_Concurrency: missing required symbols: %s", strings.Join(missing, ", "))
 	}
 	return c, nil
+}
+
+// Close releases the concurrency runtime's dylib handle. It is safe to call
+// more than once and implements [io.Closer].
+func (c *Concurrency) Close() error {
+	if c == nil {
+		return nil
+	}
+	var closeErr error
+	c.close.Do(func() {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if c.lib != 0 {
+			if err := dl.Dlclose(c.lib); err != nil {
+				closeErr = fmt.Errorf("swiftruntime: close libswift_Concurrency: %w", err)
+			}
+			c.lib = 0
+		}
+		c.taskCreate = 0
+		c.taskEnqueueGlobal = 0
+		c.taskAlloc = 0
+		c.taskDealloc = 0
+		c.taskCancel = 0
+		c.taskGetCurrent = 0
+	})
+	return closeErr
 }
 
 // TaskCreate is swift_task_create.
@@ -70,6 +102,8 @@ func (c *Concurrency) TaskCreate() uintptr {
 	if c == nil {
 		return 0
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	return c.taskCreate
 }
 
@@ -78,6 +112,8 @@ func (c *Concurrency) TaskEnqueueGlobal() uintptr {
 	if c == nil {
 		return 0
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	return c.taskEnqueueGlobal
 }
 
@@ -86,6 +122,8 @@ func (c *Concurrency) TaskAlloc() uintptr {
 	if c == nil {
 		return 0
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	return c.taskAlloc
 }
 
@@ -96,6 +134,8 @@ func (c *Concurrency) TaskDealloc() uintptr {
 	if c == nil {
 		return 0
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	return c.taskDealloc
 }
 
@@ -104,6 +144,8 @@ func (c *Concurrency) TaskCancel() uintptr {
 	if c == nil {
 		return 0
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	return c.taskCancel
 }
 
@@ -115,5 +157,7 @@ func (c *Concurrency) TaskGetCurrent() uintptr {
 	if c == nil {
 		return 0
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	return c.taskGetCurrent
 }

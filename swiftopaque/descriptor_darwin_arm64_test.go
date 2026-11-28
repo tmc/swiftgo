@@ -76,7 +76,7 @@ func newRig(t *testing.T) *rig {
 	if err != nil {
 		t.Fatalf("swiftruntime.Open: %v", err)
 	}
-	t.Cleanup(rt.Close)
+	t.Cleanup(func() { _ = rt.Close() })
 	if err := rt.Load(libPath); err != nil {
 		t.Fatalf("load fixture: %v", err)
 	}

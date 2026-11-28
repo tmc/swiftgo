@@ -223,7 +223,10 @@ func (mv *ManagedValue) Destroy() error {
 }
 
 // Discard releases a buffer whose Swift value was consumed by another call
-// or was never initialized. Unlike Destroy, it does not run the value witness.
+// (for example after an @in / OwnershipTake handoff) or was never initialized.
+// Unlike [ManagedValue.Destroy], it does not run the value witness.
+// Discard is idempotent and safe to call on a nil or already-consumed
+// ManagedValue, and leaves any subsequent [ManagedValue.Destroy] a no-op.
 func (mv *ManagedValue) Discard() {
 	if mv == nil || mv.ptr == nil {
 		return
@@ -235,43 +238,29 @@ func (mv *ManagedValue) Discard() {
 	mv.buf = nil
 }
 
-// Disown marks an initialized ManagedValue as consumed by Swift (for example
-// after an @in / OwnershipTake parameter handoff) and releases its pinned Go
-// storage without running the Swift destroy witness.
-//
-// Disown is idempotent and safe to call on a nil or already-consumed
-// ManagedValue, and leaves any subsequent [ManagedValue.Destroy] a no-op.
-// Use [ManagedValue.Discard] for uninitialized cleanup paths.
-func (mv *ManagedValue) Disown() {
-	if mv == nil || mv.ptr == nil {
-		return
-	}
-	mv.initialized = false
-	mv.projected = Type{}
-	mv.pinner.Unpin()
-	mv.ptr = nil
-	mv.buf = nil
-}
-
 // Retain increments the reference count of a Swift class instance or heap object using swift_retain.
-// It returns an error if the swift_retain symbol was not resolved.
+// It returns an error if the swift_retain symbol was not resolved or the call fails.
 func (rt *Runtime) Retain(obj uintptr) (uintptr, error) {
 	if rt == nil {
-		return 0, errors.New("nil runtime")
+		return 0, errors.New("swiftruntime: nil runtime")
 	}
 	if obj == 0 {
 		return 0, nil
 	}
 	rt.mu.Lock()
-	defer rt.mu.Unlock()
 	if rt.api.lib == 0 {
+		rt.mu.Unlock()
 		return 0, ErrClosed
 	}
-	if rt.api.swiftRetain == 0 {
-		return 0, errors.New("swift_retain symbol not resolved")
+	fn := rt.api.swiftRetain
+	rt.mu.Unlock()
+	if fn == 0 {
+		return 0, errors.New("swiftruntime: swift_retain symbol not resolved")
 	}
 	args := [7]uintptr{obj}
-	swiftcall.Call(rt.api.swiftRetain, 0, &args, 1)
+	if _, _, _, _, err := swiftcall.Call(fn, 0, &args, 1); err != nil {
+		return 0, fmt.Errorf("swiftruntime: swift_retain: %w", err)
+	}
 	return obj, nil
 }
 
@@ -281,12 +270,13 @@ func (rt *Runtime) Release(obj uintptr) {
 		return
 	}
 	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	if rt.api.swiftRelease == 0 {
+	fn := rt.api.swiftRelease
+	rt.mu.Unlock()
+	if fn == 0 {
 		return
 	}
 	args := [7]uintptr{obj}
-	swiftcall.Call(rt.api.swiftRelease, 0, &args, 1)
+	_, _, _, _, _ = swiftcall.Call(fn, 0, &args, 1)
 }
 
 // RetainCount reports the strong reference count of a Swift class instance
@@ -359,10 +349,11 @@ func (rt *Runtime) ErrorRelease(errObj uintptr) {
 		return
 	}
 	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	if rt.api.swiftErrorRelease == 0 {
+	fn := rt.api.swiftErrorRelease
+	rt.mu.Unlock()
+	if fn == 0 {
 		return
 	}
 	args := [7]uintptr{errObj}
-	swiftcall.Call(rt.api.swiftErrorRelease, 0, &args, 1)
+	_, _, _, _, _ = swiftcall.Call(fn, 0, &args, 1)
 }

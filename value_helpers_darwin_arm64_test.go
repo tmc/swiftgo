@@ -420,7 +420,7 @@ func TestWrapOptionalValue(t *testing.T) {
 			t.Fatalf("WrapOptionalValue(nil): %v", err)
 		}
 		res, err = bpConsume.Execute(0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(mvConsume.Pointer()))})
-		mvConsume.Disown()
+		mvConsume.Discard()
 		if err != nil {
 			t.Fatalf("consume(nil): %v", err)
 		}
@@ -481,7 +481,7 @@ func TestWrapOptionalValue(t *testing.T) {
 
 		// Swift consumes the @in Optional<BigBox> parameter and runs Token.deinit.
 		res, err := bpConsume.Execute(0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(mv.Pointer()))})
-		mv.Disown()
+		mv.Discard()
 		if err != nil {
 			t.Fatalf("consume(some): %v", err)
 		}
@@ -516,7 +516,7 @@ func TestWrapOptionalValue(t *testing.T) {
 					t.Fatalf("v.Close: %v", err)
 				}
 				res, err := bpConsume.Execute(0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(mv.Pointer()))})
-				mv.Disown()
+				mv.Discard()
 				if err != nil {
 					t.Fatalf("consume: %v", err)
 				}
@@ -537,7 +537,7 @@ func TestWrapOptionalValue(t *testing.T) {
 					t.Fatalf("v.Close: %v", err)
 				}
 				// Deliberately skip consumeOptionalBigBox and disown so Token leaks.
-				mv.Disown()
+				mv.Discard()
 				leakingCycles++
 			}
 		}

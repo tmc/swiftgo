@@ -318,7 +318,7 @@ func TestKeyPathGuardsAndBalance(t *testing.T) {
 					t.Fatal(err)
 				}
 				// Leak the +1 Tracker returned by Get while still unpinning Go memory.
-				got.Disown()
+				got.Discard()
 				_ = root.Destroy()
 			}
 		},

@@ -167,7 +167,7 @@ func openEVEnv(t *testing.T) *evEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(rt.Close)
+	t.Cleanup(func() { _ = rt.Close() })
 	if err := rt.Load(lib); err != nil {
 		t.Fatal(err)
 	}

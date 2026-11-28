@@ -114,19 +114,14 @@ func (l *library) bind() error {
 	var requiredMissing []string
 	l.missing = nil
 	reg := func(fptr *uintptr, lib uintptr, name string, optional bool) {
-		defer func() {
-			if r := recover(); r != nil {
-				if optional {
-					l.missing = append(l.missing, name)
-				} else {
-					requiredMissing = append(requiredMissing, name)
-				}
-			}
-		}()
 		ptr, _ := dl.Dlsym(lib, name)
 		*fptr = ptr
 		if ptr == 0 {
-			panic("missing")
+			if optional {
+				l.missing = append(l.missing, name)
+			} else {
+				requiredMissing = append(requiredMissing, name)
+			}
 		}
 	}
 	reg(&l.dlsym, dl.RTLD_DEFAULT, "dlsym", false)

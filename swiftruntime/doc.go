@@ -57,8 +57,8 @@
 // [ManagedValue] owns a pinned, alignment-honoring Go buffer and tracks
 // initialization and in-place enum projection state so [ManagedValue.Destroy]
 // always invokes the matching destroy witness before unpinning. Use
-// [ManagedValue.Disown] after handing ownership to Swift and
-// [ManagedValue.Discard] for uninitialized cleanup paths.
+// [ManagedValue.Discard] after handing ownership to Swift or for uninitialized
+// cleanup paths.
 //
 // # Errors, Reference Counting, and Concurrency
 //

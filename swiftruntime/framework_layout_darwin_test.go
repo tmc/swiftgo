@@ -96,7 +96,7 @@ func openFrameworks(t *testing.T) *swiftruntime.Runtime {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	t.Cleanup(rt.Close)
+	t.Cleanup(func() { _ = rt.Close() })
 	for _, lib := range frameworkLibraries {
 		if err := rt.Load(lib); err != nil {
 			t.Fatalf("Load %s: %v", lib, err)

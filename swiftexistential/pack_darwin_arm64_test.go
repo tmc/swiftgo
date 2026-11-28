@@ -293,7 +293,7 @@ func TestPackUnpackBalance(t *testing.T) {
 				}
 				_ = orig.Destroy()
 				// Intentionally disown without running destroy witness as leaking control.
-				mv.Disown()
+				mv.Discard()
 			}
 		},
 	)

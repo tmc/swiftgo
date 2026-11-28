@@ -20,7 +20,7 @@ func open(t *testing.T) *swiftruntime.Runtime {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	t.Cleanup(rt.Close)
+	t.Cleanup(func() { _ = rt.Close() })
 	return rt
 }
 

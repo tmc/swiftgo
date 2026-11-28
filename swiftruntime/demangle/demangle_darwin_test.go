@@ -20,7 +20,7 @@ func openDemangler(t *testing.T) *demangle.Demangler {
 	if err != nil {
 		fixture.SkipOrFail(t, "no toolchain libswiftDemangle: %v", err)
 	}
-	t.Cleanup(d.Close)
+	t.Cleanup(func() { _ = d.Close() })
 	return d
 }
 

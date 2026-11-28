@@ -32,58 +32,58 @@ func (w IteratorWitness) Optional() Type { return w.optional }
 // witness for typ. It supports the standard IteratorProtocol only.
 func (rt *Runtime) IteratorProtocolWitness(typ Type) (IteratorWitness, error) {
 	if !typ.Valid() || typ.rt != rt {
-		return IteratorWitness{}, fmt.Errorf("iterator type belongs to another runtime")
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator type belongs to another runtime")
 	}
 	protocol, err := rt.ProtocolBySymbol("$sStMp")
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol descriptor: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol descriptor: %w", err)
 	}
 	table, ok := typ.Conformance(protocol)
 	if !ok {
-		return IteratorWitness{}, fmt.Errorf("%s does not conform to IteratorProtocol", typ.Name())
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: %s does not conform to IteratorProtocol", typ.Name())
 	}
 	base, err := rt.Symbol("$sStTL")
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol requirements: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol requirements: %w", err)
 	}
 	elementDescriptor, err := rt.Symbol("$s7ElementStTl")
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element descriptor: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol Element descriptor: %w", err)
 	}
 	nextDescriptor, err := rt.Symbol("$sSt4next7ElementQzSgyFTq")
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next descriptor: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol next descriptor: %w", err)
 	}
 	if nextDescriptor < base || (nextDescriptor-base)%8 != 0 {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next descriptor offset is invalid")
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol next descriptor offset is invalid")
 	}
 	nextIndex := (nextDescriptor - base) / 8
 	if nextIndex < 1 || nextIndex > 16 {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next witness index %d is outside measured bounds", nextIndex)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol next witness index %d is outside measured bounds", nextIndex)
 	}
 	associated, err := rt.Symbol("swift_getAssociatedTypeWitness")
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element metadata: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol Element metadata: %w", err)
 	}
 	args := []swiftcall.Arg{swiftcall.Int(0), swiftcall.Int(table), swiftcall.Int(typ.Pointer()), swiftcall.Int(base), swiftcall.Int(elementDescriptor)}
 	metadata, err := swiftcall.Invoke(associated, 0, 0, args)
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element metadata: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol Element metadata: %w", err)
 	}
 	if metadata.R1 == 0 || metadata.R2 != 0 {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element metadata response = (%#x, %d)", metadata.R1, metadata.R2)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol Element metadata response = (%#x, %d)", metadata.R1, metadata.R2)
 	}
 	element, err := rt.TypeFromPointer(metadata.R1)
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element type: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol Element type: %w", err)
 	}
 	optional, err := rt.optionalType(element)
 	if err != nil {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol Element optional type: %w", err)
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol Element optional type: %w", err)
 	}
 	next := *(*uintptr)(rawPointer(table + nextIndex*unsafe.Sizeof(uintptr(0))))
 	if next == 0 {
-		return IteratorWitness{}, fmt.Errorf("IteratorProtocol next witness is nil")
+		return IteratorWitness{}, fmt.Errorf("swiftruntime: iterator protocol next witness is nil")
 	}
 	return IteratorWitness{element: element, optional: optional, next: next, typ: typ, table: table}, nil
 }
@@ -92,7 +92,7 @@ func (rt *Runtime) IteratorProtocolWitness(typ Type) (IteratorWitness, error) {
 // is initialized storage owned by the caller.
 func (w IteratorWitness) Next(iterator *ManagedValue) (*ManagedValue, error) {
 	if iterator == nil || !iterator.initialized || iterator.typ != w.typ {
-		return nil, fmt.Errorf("iterator value does not match witness")
+		return nil, fmt.Errorf("swiftruntime: iterator value does not match witness")
 	}
 	result, err := NewManagedValue(w.optional)
 	if err != nil {
@@ -102,7 +102,7 @@ func (w IteratorWitness) Next(iterator *ManagedValue) (*ManagedValue, error) {
 	if _, err := swiftcall.Invoke(w.next, uintptr(iterator.Pointer()), uintptr(result.Pointer()), args); err != nil {
 		runtime.KeepAlive(iterator)
 		result.Discard()
-		return nil, fmt.Errorf("IteratorProtocol next: %w", err)
+		return nil, fmt.Errorf("swiftruntime: iterator protocol next: %w", err)
 	}
 	runtime.KeepAlive(iterator)
 	result.SetInitialized()
@@ -113,12 +113,12 @@ func (w IteratorWitness) Next(iterator *ManagedValue) (*ManagedValue, error) {
 // initialized Optional<Element> returned by [IteratorWitness.Next].
 func (w IteratorWitness) Present(result *ManagedValue) (bool, error) {
 	if result == nil || !result.initialized || result.typ != w.optional {
-		return false, fmt.Errorf("iterator result does not match witness")
+		return false, fmt.Errorf("swiftruntime: iterator result does not match witness")
 	}
 	tag, err := w.element.SinglePayloadTag(result.Pointer(), 1)
 	runtime.KeepAlive(result)
 	if err != nil {
-		return false, fmt.Errorf("IteratorProtocol result tag: %w", err)
+		return false, fmt.Errorf("swiftruntime: iterator protocol result tag: %w", err)
 	}
 	return tag == 0, nil
 }
@@ -131,7 +131,7 @@ func (w IteratorWitness) CopyElement(result *ManagedValue) (*ManagedValue, error
 		return nil, err
 	}
 	if !present {
-		return nil, fmt.Errorf("IteratorProtocol result is empty")
+		return nil, fmt.Errorf("swiftruntime: iterator protocol result is empty")
 	}
 	element, err := NewManagedValue(w.element)
 	if err != nil {
@@ -139,7 +139,7 @@ func (w IteratorWitness) CopyElement(result *ManagedValue) (*ManagedValue, error
 	}
 	if err := element.InitializeCopy(result.Pointer()); err != nil {
 		element.Discard()
-		return nil, fmt.Errorf("IteratorProtocol Element copy: %w", err)
+		return nil, fmt.Errorf("swiftruntime: iterator protocol Element copy: %w", err)
 	}
 	runtime.KeepAlive(result)
 	return element, nil

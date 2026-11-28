@@ -17,7 +17,7 @@ func FuzzDemangler(f *testing.F) {
 		fixture.SkipOrFail(f, "no toolchain libswiftDemangle: %v", err)
 		return
 	}
-	f.Cleanup(d.Close)
+	f.Cleanup(func() { _ = d.Close() })
 
 	closedD, err := demangle.Open("")
 	if err != nil {

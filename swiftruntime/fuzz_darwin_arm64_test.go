@@ -19,7 +19,7 @@ func FuzzRuntimeDemangle(f *testing.F) {
 	if err != nil {
 		f.Fatalf("swiftruntime.Open: %v", err)
 	}
-	f.Cleanup(rt.Close)
+	f.Cleanup(func() { _ = rt.Close() })
 
 	seeds := []string{
 		"",
@@ -126,7 +126,7 @@ func FuzzTypeByMangledName(f *testing.F) {
 	if err != nil {
 		f.Fatalf("swiftruntime.Open: %v", err)
 	}
-	f.Cleanup(rt.Close)
+	f.Cleanup(func() { _ = rt.Close() })
 
 	closedRT, err := swiftruntime.Open()
 	if err != nil {
@@ -490,9 +490,9 @@ func FuzzManagedValueStateMachine(f *testing.F) {
 				}
 				runtime.KeepAlive(src.mv)
 				dst.SetInitialized()
-				src.mv.Disown()
+				src.mv.Discard()
 				// Duplicate Disown must be a safe no-op.
-				src.mv.Disown()
+				src.mv.Discard()
 				slots[idx] = slot{}
 				slots[dstIdx] = slot{mv: dst, kind: src.kind}
 
@@ -715,8 +715,8 @@ func FuzzManagedValueStateMachine(f *testing.F) {
 						slots[idx] = slot{}
 					} else {
 						obj := *(*uintptr)(s.mv.Pointer())
-						s.mv.Disown()
-						s.mv.Disown()
+						s.mv.Discard()
+						s.mv.Discard()
 						disownedTrackers = append(disownedTrackers, obj)
 						slots[idx] = slot{}
 					}
@@ -740,7 +740,7 @@ func FuzzManagedValueStateMachine(f *testing.F) {
 				case kindEmpty:
 					var nilMV *swiftruntime.ManagedValue
 					nilMV.Discard()
-					nilMV.Disown()
+					nilMV.Discard()
 					nilMV.SetInitialized()
 					if err := nilMV.Destroy(); err != nil {
 						t.Fatalf("nil Destroy: %v", err)
@@ -989,7 +989,7 @@ func TestManagedValueStateMachineBalance(t *testing.T) {
 				vwtCall(t, initOwned, uintptr(i), uintptr(i), uintptr(mv.Pointer()))
 				mv.SetInitialized()
 				// Deliberately disown without destroying to form a leaking control.
-				mv.Disown()
+				mv.Discard()
 			}
 		},
 	)

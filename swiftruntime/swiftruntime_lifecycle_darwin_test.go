@@ -219,7 +219,7 @@ func TestARCOperations(t *testing.T) {
 func TestManagedValueDisown(t *testing.T) {
 	// Safe on nil receiver.
 	var nilMV *swiftruntime.ManagedValue
-	nilMV.Disown()
+	nilMV.Discard()
 
 	rt := open(t)
 	if err := rt.Load(fixtureLib); err != nil {
@@ -256,7 +256,7 @@ func TestManagedValueDisown(t *testing.T) {
 	mv.SetInitialized()
 
 	// Disown transfers ownership away from mv without calling Swift Destroy.
-	mv.Disown()
+	mv.Discard()
 	if mv.Pointer() != nil {
 		t.Fatal("Pointer() != nil after Disown")
 	}
@@ -268,7 +268,7 @@ func TestManagedValueDisown(t *testing.T) {
 	}
 
 	// Idempotent: second Disown and subsequent Destroy are no-ops.
-	mv.Disown()
+	mv.Discard()
 	if err := mv.Destroy(); err != nil {
 		t.Fatalf("Destroy after Disown: %v", err)
 	}

@@ -43,7 +43,7 @@ func loadTupleFixture(t testing.TB) (*swiftruntime.Runtime, uintptr) {
 	if err != nil {
 		t.Fatalf("swiftruntime.Open: %v", err)
 	}
-	t.Cleanup(rt.Close)
+	t.Cleanup(func() { _ = rt.Close() })
 	if err := rt.Load(tupleFixtureLib); err != nil {
 		t.Fatalf("rt.Load(%s): %v", tupleFixtureLib, err)
 	}
@@ -468,7 +468,7 @@ func TestTuple5Balance(t *testing.T) {
 				tupleCall(t, init5, 5, uintptr(i+1), 1, 7, uintptr(i), uintptr(mv.Pointer()))
 				mv.SetInitialized()
 				// Deliberately disown without running destroy witness as leaking control.
-				mv.Disown()
+				mv.Discard()
 			}
 		},
 	)
@@ -595,7 +595,7 @@ func FuzzTupleTypeAndOffsets(f *testing.F) {
 	if err != nil {
 		f.Fatalf("swiftruntime.Open: %v", err)
 	}
-	f.Cleanup(rt.Close)
+	f.Cleanup(func() { _ = rt.Close() })
 
 	mangledPool := []string{"yt", "Sb", "s4Int8V", "s5Int16V", "s5Int32V", "Si", "Sd", "SS", "SiSg"}
 	pool := make([]swiftruntime.Type, len(mangledPool))

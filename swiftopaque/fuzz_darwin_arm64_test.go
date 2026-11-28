@@ -37,7 +37,7 @@ func FuzzDescriptorSymbolAndValidation(f *testing.F) {
 	if err := rt.Load(libPath); err != nil {
 		f.Fatalf("rt.Load: %v", err)
 	}
-	f.Cleanup(rt.Close)
+	f.Cleanup(func() { _ = rt.Close() })
 
 	closedRT, err := swiftruntime.Open()
 	if err != nil {

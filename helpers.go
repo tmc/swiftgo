@@ -85,7 +85,7 @@ func (l *Library) NewOptionalValue(elemType swiftruntime.Type, initFn func(dst u
 //
 // The caller owns the returned [*swiftruntime.ManagedValue] and must call
 // [swiftruntime.ManagedValue.Destroy] after a borrowed Swift call, or
-// [swiftruntime.ManagedValue.Disown] after Swift consumes it in an @in /
+// [swiftruntime.ManagedValue.Discard] after Swift consumes it in an @in /
 // OwnershipTake call.
 func (l *Library) WrapOptionalValue(elemType swiftruntime.Type, v *Value) (*swiftruntime.ManagedValue, error) {
 	gen := l.activeGen()

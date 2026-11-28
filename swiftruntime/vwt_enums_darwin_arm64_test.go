@@ -43,7 +43,7 @@ func loadVWTFixture(t testing.TB) (*swiftruntime.Runtime, uintptr) {
 	if err != nil {
 		t.Fatalf("swiftruntime.Open: %v", err)
 	}
-	t.Cleanup(rt.Close)
+	t.Cleanup(func() { _ = rt.Close() })
 	if err := rt.Load(vwtFixtureLib); err != nil {
 		t.Fatalf("rt.Load(%s): %v", vwtFixtureLib, err)
 	}

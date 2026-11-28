@@ -5,6 +5,7 @@ package swiftruntime
 import (
 	"errors"
 	"fmt"
+	"io"
 	"runtime"
 	"strings"
 	"sync"
@@ -14,6 +15,8 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 )
+
+var _ io.Closer = (*Runtime)(nil)
 
 // A Runtime is a loaded libswiftCore. The zero value is not usable; call [Open]
 // or [OpenPath]. Its methods are safe for concurrent use.
@@ -52,20 +55,20 @@ type Protocol struct {
 // ErrNotFound reports that a mangled name or symbol does not name anything the
 // loaded images define. It is not a malformed-input error: a name may be
 // well-formed yet belong to an image this process has not loaded.
-var ErrNotFound = errors.New("not found in loaded images")
+var ErrNotFound = errors.New("swiftruntime: not found in loaded images")
 
 // ErrNoConformance reports that a type does not conform to a protocol in the
 // images currently loaded, including conditional conformances whose generic
 // constraints are not satisfied.
-var ErrNoConformance = errors.New("does not conform to protocol")
+var ErrNoConformance = errors.New("swiftruntime: does not conform to protocol")
 
 // ErrClosed reports that an operation was attempted on a closed [Runtime].
-var ErrClosed = errors.New("runtime is closed")
+var ErrClosed = fmt.Errorf("swiftruntime: %w", swiftcall.ErrClosed)
 
 func openLibrary(path string) (*Runtime, error) {
 	lib, err := dl.Dlopen(path, dl.RTLD_LAZY|dl.RTLD_LOCAL)
 	if err != nil {
-		return nil, fmt.Errorf("open libswiftCore %s: %w", path, err)
+		return nil, fmt.Errorf("swiftruntime: open libswiftCore %s: %w", path, err)
 	}
 	rt := &Runtime{api: library{lib: lib}, types: make(map[string]*byte)}
 	if err := rt.api.bind(); err != nil {
@@ -86,23 +89,31 @@ func OpenCount() int64 { return opens.Load() }
 
 // Close releases the runtime's dylib along with every dylib opened by
 // [Runtime.Load]. Types and Protocols obtained from it must not be used
-// afterwards. It is safe to call more than once.
-func (rt *Runtime) Close() {
+// afterwards. It is safe to call more than once and implements [io.Closer].
+func (rt *Runtime) Close() error {
 	if rt == nil {
-		return
+		return nil
 	}
+	var closeErr error
 	rt.close.Do(func() {
 		rt.mu.Lock()
 		defer rt.mu.Unlock()
 		rt.closed.Store(true)
 		for _, lib := range rt.loaded {
-			dl.Dlclose(lib)
+			if err := dl.Dlclose(lib); err != nil && closeErr == nil {
+				closeErr = fmt.Errorf("swiftruntime: close loaded library: %w", err)
+			}
 		}
 		rt.loaded = nil
 		rt.types = nil
-		dl.Dlclose(rt.api.lib)
+		if rt.api.lib != 0 {
+			if err := dl.Dlclose(rt.api.lib); err != nil && closeErr == nil {
+				closeErr = fmt.Errorf("swiftruntime: close libswiftCore: %w", err)
+			}
+		}
 		rt.api = library{}
 	})
+	return closeErr
 }
 
 // Missing lists the optional libswiftCore symbols this runtime does not

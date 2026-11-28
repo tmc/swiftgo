@@ -5,6 +5,7 @@ package demangle
 import (
 	"errors"
 	"fmt"
+	"io"
 	"runtime"
 	"strings"
 	"sync"
@@ -13,6 +14,8 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 )
+
+var _ io.Closer = (*Demangler)(nil)
 
 // ErrNotSwiftSymbol reports that libswiftDemangle produced no output for a
 // symbol, which it does for anything that is not a Swift symbol.
@@ -71,17 +74,24 @@ func openLibrary(path string) (*Demangler, error) {
 	return d, nil
 }
 
-// Close releases the demangler's dylib. It is safe to call more than once.
-func (d *Demangler) Close() {
+// Close releases the demangler's dylib. It is safe to call more than once and
+// implements [io.Closer].
+func (d *Demangler) Close() error {
 	if d == nil {
-		return
+		return nil
 	}
+	var closeErr error
 	d.close.Do(func() {
 		d.mu.Lock()
 		defer d.mu.Unlock()
-		dl.Dlclose(d.api.lib)
+		if d.api.lib != 0 {
+			if err := dl.Dlclose(d.api.lib); err != nil {
+				closeErr = fmt.Errorf("demangle: close libswiftDemangle: %w", err)
+			}
+		}
 		d.api = demangleLibrary{}
 	})
+	return closeErr
 }
 
 // Name returns the full demangled name, such as
