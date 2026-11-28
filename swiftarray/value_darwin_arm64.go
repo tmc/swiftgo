@@ -17,7 +17,7 @@ import (
 
 // A Builder builds Swift Arrays of one element type and adopts ones Swift
 // returned. The zero value is not usable; call [NewBuilder] or
-// [NewBuilderWithRuntime].
+// [NewBuilderWithRuntime], or [NewBuilderWithElement].
 //
 // A Builder is safe for concurrent use.
 type Builder struct {
@@ -70,10 +70,6 @@ func NewBuilderWithRuntime(rt *swiftruntime.Runtime, elementMangled string) (*Bu
 	if elementMangled == "" {
 		return nil, errors.New("swiftarray: empty element mangled name")
 	}
-	alloc, err := NewAllocator()
-	if err != nil {
-		return nil, err
-	}
 	elem, err := rt.TypeByMangledName(elementMangled)
 	if err != nil {
 		return nil, fmt.Errorf("swiftarray: element metadata %s: %w", elementMangled, err)
@@ -84,13 +80,40 @@ func NewBuilderWithRuntime(rt *swiftruntime.Runtime, elementMangled string) (*Bu
 	if err != nil {
 		return nil, fmt.Errorf("swiftarray: array metadata %s: %w", arrayMangled, err)
 	}
+	return newBuilder(elem, array)
+}
+
+// NewBuilderWithElement builds arrays from element metadata obtained directly
+// from Swift, including types with no resolvable mangled name. The caller must
+// keep rt and the image providing element metadata loaded until the Builder
+// and all of its Values are no longer used.
+func NewBuilderWithElement(rt *swiftruntime.Runtime, elem swiftruntime.Type) (*Builder, error) {
+	if rt == nil || !elem.Valid() {
+		return nil, errors.New("swiftarray: missing runtime or element metadata")
+	}
+	accessor, err := rt.Symbol("$sSaMa")
+	if err != nil {
+		return nil, fmt.Errorf("swiftarray: resolve Array metadata accessor: %w", err)
+	}
+	array, err := rt.InstantiateGeneric(accessor, elem.Pointer())
+	if err != nil {
+		return nil, fmt.Errorf("swiftarray: instantiate Array metadata: %w", err)
+	}
+	return newBuilder(elem, array)
+}
+
+func newBuilder(elem, array swiftruntime.Type) (*Builder, error) {
+	alloc, err := NewAllocator()
+	if err != nil {
+		return nil, err
+	}
 	// The stride is read from the element's value witness table rather than
 	// assumed to be the width of the Go type that stands for it: Float is
 	// four bytes and Int is eight, and a buffer laid out at the wrong stride
 	// is read by Swift as different elements, not as an error.
 	stride := elem.Layout().Stride
 	if stride == 0 {
-		return nil, fmt.Errorf("swiftarray: element %s has a zero stride", elementMangled)
+		return nil, errors.New("swiftarray: element has a zero stride")
 	}
 	return &Builder{alloc: alloc, elem: elem, array: array, stride: stride}, nil
 }

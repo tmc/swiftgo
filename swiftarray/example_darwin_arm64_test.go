@@ -8,6 +8,7 @@ import (
 	"unsafe"
 
 	"github.com/tmc/swiftgo/swiftarray"
+	"github.com/tmc/swiftgo/swiftruntime"
 )
 
 func ExampleValue_Each() {
@@ -57,4 +58,24 @@ func ExampleBuilder_BuildNativeExistentials() {
 	fmt.Println(empty.Len())
 	// Output:
 	// 0
+}
+
+func ExampleNewBuilderWithElement() {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rt.Close()
+
+	elem, err := rt.TypeByMangledName("Si") // Swift.Int
+	if err != nil {
+		log.Fatal(err)
+	}
+	builder, err := swiftarray.NewBuilderWithElement(rt, elem)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer builder.Close()
+	fmt.Println(builder.Stride())
+	// Output: 8
 }

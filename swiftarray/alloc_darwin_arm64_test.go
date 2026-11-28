@@ -245,3 +245,40 @@ func TestNewAllocatorPathMissing(t *testing.T) {
 		t.Error("NewAllocatorPath on a missing library = nil error, want one")
 	}
 }
+
+func TestBuildArrayFromElementMetadata(t *testing.T) {
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rt.Close()
+	elem, err := rt.TypeByMangledName("Si")
+	if err != nil {
+		t.Fatal(err)
+	}
+	builder, err := swiftarray.NewBuilderWithElement(rt, elem)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer builder.Close()
+	sum := fixture(t, "$s12swiftfixture18swiftarrayxSumIntsySiSaySiGF")
+	for _, values := range [][]int{nil, {3, 7, 11}} {
+		array, err := builder.Build(len(values), func(elements unsafe.Pointer) {
+			copy(unsafe.Slice((*int)(elements), len(values)), values)
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var want int
+		for _, value := range values {
+			want += value
+		}
+		got, _ := call1(t, sum, array.Word())
+		if err := array.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if int(got) != want {
+			t.Errorf("Swift sum(%v) = %d, want %d", values, got, want)
+		}
+	}
+}

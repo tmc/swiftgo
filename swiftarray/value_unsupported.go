@@ -47,6 +47,11 @@ func NewBuilderWithRuntime(rt *swiftruntime.Runtime, elementMangled string) (*Bu
 	return nil, errUnsupported
 }
 
+// NewBuilderWithElement reports that Array construction requires darwin/arm64.
+func NewBuilderWithElement(rt *swiftruntime.Runtime, elem swiftruntime.Type) (*Builder, error) {
+	return nil, errUnsupported
+}
+
 // Close is a no-op on unsupported platforms.
 func (b *Builder) Close() error { return nil }
 
