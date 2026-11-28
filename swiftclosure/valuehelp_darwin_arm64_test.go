@@ -4,7 +4,6 @@ package swiftclosure
 
 import (
 	"runtime"
-	"sync"
 	"testing"
 	"unsafe"
 
@@ -31,21 +30,13 @@ func invokePair(fn uintptr, l *Loan, in, res *[16]byte) error {
 	return err
 }
 
-var (
-	intArrayOnce    sync.Once
-	intArrayBuilder *swiftarray.Builder
-	intArrayErr     error
-)
-
 func intArray(t *testing.T) *swiftarray.Builder {
 	t.Helper()
-	intArrayOnce.Do(func() {
-		intArrayBuilder, intArrayErr = swiftarray.NewBuilder("Si")
-	})
-	if intArrayErr != nil {
-		t.Skipf("Array<Int> builder unavailable: %v", intArrayErr)
+	b, err := getIntArrayBuilder()
+	if err != nil {
+		t.Skipf("Array<Int> builder unavailable: %v", err)
 	}
-	return intArrayBuilder
+	return b
 }
 
 // buildIntArray makes an Array<Int> at +1 that the caller releases.
@@ -65,10 +56,7 @@ func buildIntArray(t *testing.T, v []int) swiftarray.Value {
 func readIntArrayValue(t *testing.T, word uintptr) []int {
 	t.Helper()
 	v := intArray(t).Wrap(word)
-	n, err := v.Count()
-	if err != nil {
-		t.Fatal(err)
-	}
+	n := v.Len()
 	out := make([]int, n)
 	for i := range out {
 		p, err := v.Element(i)

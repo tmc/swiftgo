@@ -423,11 +423,8 @@ func TestIsolatedAnyCustomActorLifecycleAndExecution(t *testing.T) {
 
 func TestIsolatedAnyGuardsAndConcurrency(t *testing.T) {
 	var (
-		nilEsc    *Escaping
-		nilStr    *EscapingString
-		nilStrArg *EscapingStringArg
-		zeroStr   EscapingString
-		zeroArg   EscapingStringArg
+		nilEsc  *Escaping
+		zeroEsc Escaping
 	)
 	if err := nilEsc.SetIsolation(0, 0); err == nil {
 		t.Fatal("nil *Escaping.SetIsolation succeeded, want error")
@@ -438,23 +435,14 @@ func TestIsolatedAnyGuardsAndConcurrency(t *testing.T) {
 	if a, w := nilEsc.Isolation(); a != 0 || w != 0 {
 		t.Fatalf("nil *Escaping.Isolation = (%#x, %#x), want (0, 0)", a, w)
 	}
-	if err := nilStr.SetMainActorIsolation(); err == nil {
-		t.Fatal("nil *EscapingString.SetMainActorIsolation succeeded, want error")
+	if err := zeroEsc.SetIsolation(0, 0); err == nil {
+		t.Fatal("zero Escaping.SetIsolation succeeded, want error")
 	}
-	if err := zeroStr.SetIsolation(0, 0); err == nil {
-		t.Fatal("zero EscapingString.SetIsolation succeeded, want error")
+	if err := zeroEsc.SetMainActorIsolation(); err == nil {
+		t.Fatal("zero Escaping.SetMainActorIsolation succeeded, want error")
 	}
-	if a, w := nilStr.Isolation(); a != 0 || w != 0 {
-		t.Fatalf("nil *EscapingString.Isolation = (%#x, %#x), want (0, 0)", a, w)
-	}
-	if err := nilStrArg.SetMainActorIsolation(); err == nil {
-		t.Fatal("nil *EscapingStringArg.SetMainActorIsolation succeeded, want error")
-	}
-	if err := zeroArg.SetIsolation(0, 0); err == nil {
-		t.Fatal("zero EscapingStringArg.SetIsolation succeeded, want error")
-	}
-	if a, w := nilStrArg.Isolation(); a != 0 || w != 0 {
-		t.Fatalf("nil *EscapingStringArg.Isolation = (%#x, %#x), want (0, 0)", a, w)
+	if a, w := zeroEsc.Isolation(); a != 0 || w != 0 {
+		t.Fatalf("zero Escaping.Isolation = (%#x, %#x), want (0, 0)", a, w)
 	}
 
 	esc, err := LendEscapingIntFunc(func() int { return 1 })

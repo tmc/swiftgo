@@ -5,6 +5,7 @@ package swiftclosure
 import (
 	"errors"
 	"fmt"
+	"io"
 	"sync"
 	"sync/atomic"
 	"unsafe"
@@ -14,6 +15,8 @@ import (
 	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftstring"
 )
+
+var _ io.Closer = (*Escaping)(nil)
 
 // rawPointer converts an ABI pointer word (either Swift/C memory or a pinned
 // Go buffer echoed back through a Swift register) to an unsafe.Pointer without
@@ -64,102 +67,13 @@ type Escaping struct {
 	destroyed bool
 }
 
-// EscapingString is an escaping () -> String callback returning a direct
-// Swift.String in x0/x1. The zero value is not usable; call
-// [LendEscapingStringFunc].
-type EscapingString struct{ *Escaping }
-
-// Function returns the invocation function pointer (word 0 of the thick closure).
-func (e *EscapingString) Function() uintptr {
-	if e == nil {
-		return 0
-	}
-	return e.Escaping.Function()
-}
-
-// Context returns the borrowed context pointer (word 1 of the thick closure),
-// or 0 once destroyed.
-func (e *EscapingString) Context() uintptr {
-	if e == nil {
-		return 0
-	}
-	return e.Escaping.Context()
-}
-
-// RetainContext retains the context object (+1) for @owned Swift parameters
-// and returns its address, or 0 if closed or destroyed.
-func (e *EscapingString) RetainContext() uintptr {
-	if e == nil {
-		return 0
-	}
-	return e.Escaping.RetainContext()
-}
-
-// Close revokes the closure and releases this package's context reference.
-func (e *EscapingString) Close() {
-	if e == nil {
-		return
-	}
-	e.Escaping.Close()
-}
-
-// Detach transfers ownership of the closure slot and Go callback to Swift ARC.
-func (e *EscapingString) Detach() {
-	if e == nil {
-		return
-	}
-	e.Escaping.Detach()
-}
-
-// Err returns the first failure contained by the closure.
-func (e *EscapingString) Err() error {
-	if e == nil {
-		return nil
-	}
-	return e.Escaping.Err()
-}
-
-// Destroyed reports whether the Swift runtime has freed the context object.
-func (e *EscapingString) Destroyed() bool {
-	if e == nil {
-		return false
-	}
-	return e.Escaping.Destroyed()
-}
-
-// SetIsolation configures the @isolated(any) actor isolation pair stored in
-// the closure context.
-func (e *EscapingString) SetIsolation(actor, witnessTable uintptr) error {
-	if e == nil {
-		return errors.New("swiftclosure: nil escaping closure")
-	}
-	return e.Escaping.SetIsolation(actor, witnessTable)
-}
-
-// SetMainActorIsolation configures the closure context for Swift's MainActor.
-func (e *EscapingString) SetMainActorIsolation() error {
-	if e == nil {
-		return errors.New("swiftclosure: nil escaping closure")
-	}
-	return e.Escaping.SetMainActorIsolation()
-}
-
-// Isolation returns the borrowed @isolated(any) actor isolation pair stored in
-// the closure context, or (0, 0) if nonisolated or inactive.
-func (e *EscapingString) Isolation() (actor, witnessTable uintptr) {
-	if e == nil {
-		return 0, 0
-	}
-	return e.Escaping.Isolation()
-}
-
 // LendEscapingStringFunc lends fn to Swift as a direct escaping () -> String
 // (owned result in x0/x1, context in x20).
-func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
+func LendEscapingStringFunc(fn func() string) (*Escaping, error) {
 	if fn == nil {
 		return nil, fmt.Errorf("nil String callback")
 	}
-	e, err := lendEscapingFrame(
+	return lendEscapingFrame(
 		func(f *Frame) error {
 			out, err := swiftstring.FromUTF8(fn())
 			if err != nil {
@@ -172,104 +86,11 @@ func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
 		writeEmptyDirectString,
 		nil,
 	)
-	if err != nil {
-		return nil, err
-	}
-	return &EscapingString{Escaping: e}, nil
-}
-
-// EscapingStringArg is a direct escaping (String) -> Void callback. The zero
-// value is not usable; call [LendEscapingStringArgFunc] or
-// [LendEscapingStringArgFuncWithOwnership].
-type EscapingStringArg struct{ *Escaping }
-
-// Function returns the invocation function pointer (word 0 of the thick closure).
-func (e *EscapingStringArg) Function() uintptr {
-	if e == nil {
-		return 0
-	}
-	return e.Escaping.Function()
-}
-
-// Context returns the borrowed context pointer (word 1 of the thick closure),
-// or 0 once destroyed.
-func (e *EscapingStringArg) Context() uintptr {
-	if e == nil {
-		return 0
-	}
-	return e.Escaping.Context()
-}
-
-// RetainContext retains the context object (+1) for @owned Swift parameters
-// and returns its address, or 0 if closed or destroyed.
-func (e *EscapingStringArg) RetainContext() uintptr {
-	if e == nil {
-		return 0
-	}
-	return e.Escaping.RetainContext()
-}
-
-// Close revokes the closure and releases this package's context reference.
-func (e *EscapingStringArg) Close() {
-	if e == nil {
-		return
-	}
-	e.Escaping.Close()
-}
-
-// Detach transfers ownership of the closure slot and Go callback to Swift ARC.
-func (e *EscapingStringArg) Detach() {
-	if e == nil {
-		return
-	}
-	e.Escaping.Detach()
-}
-
-// Err returns the first failure contained by the closure.
-func (e *EscapingStringArg) Err() error {
-	if e == nil {
-		return nil
-	}
-	return e.Escaping.Err()
-}
-
-// Destroyed reports whether the Swift runtime has freed the context object.
-func (e *EscapingStringArg) Destroyed() bool {
-	if e == nil {
-		return false
-	}
-	return e.Escaping.Destroyed()
-}
-
-// SetIsolation configures the @isolated(any) actor isolation pair stored in
-// the closure context.
-func (e *EscapingStringArg) SetIsolation(actor, witnessTable uintptr) error {
-	if e == nil {
-		return errors.New("swiftclosure: nil escaping closure")
-	}
-	return e.Escaping.SetIsolation(actor, witnessTable)
-}
-
-// SetMainActorIsolation configures the closure context for Swift's MainActor.
-func (e *EscapingStringArg) SetMainActorIsolation() error {
-	if e == nil {
-		return errors.New("swiftclosure: nil escaping closure")
-	}
-	return e.Escaping.SetMainActorIsolation()
-}
-
-// Isolation returns the borrowed @isolated(any) actor isolation pair stored in
-// the closure context, or (0, 0) if nonisolated or inactive.
-func (e *EscapingStringArg) Isolation() (actor, witnessTable uintptr) {
-	if e == nil {
-		return 0, 0
-	}
-	return e.Escaping.Isolation()
 }
 
 // LendEscapingStringArgFunc lends fn to Swift as a direct escaping
 // (@guaranteed String) -> Void (borrowed argument in x0/x1, context in x20).
-func LendEscapingStringArgFunc(fn func(string)) (*EscapingStringArg, error) {
+func LendEscapingStringArgFunc(fn func(string)) (*Escaping, error) {
 	return LendEscapingStringArgFuncWithOwnership(Borrow, fn)
 }
 
@@ -465,15 +286,16 @@ func (e *Escaping) RetainContext() uintptr {
 // references; invocations in that window are safely revoked until the context
 // is destroyed ([Escaping.Destroyed] and [EscapingContextsLive]). If
 // [Escaping.Detach] has already transferred ownership to Swift ARC, Close is a
-// no-op. Close is idempotent and safe to call on a nil receiver.
-func (e *Escaping) Close() {
+// no-op. Close implements [io.Closer], is idempotent, and is safe to call on a
+// nil receiver.
+func (e *Escaping) Close() error {
 	if e == nil || e.box == 0 {
-		return
+		return nil
 	}
 	e.mu.Lock()
 	if e.closed || e.detached {
 		e.mu.Unlock()
-		return
+		return nil
 	}
 	e.closed = true
 	e.mu.Unlock()
@@ -492,6 +314,7 @@ func (e *Escaping) Close() {
 	escapings.Unlock()
 
 	swiftcall.Invoke(swiftReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(e.box)})
+	return nil
 }
 
 // Detach transfers ownership of the closure slot and lent Go callback to Swift

@@ -34,75 +34,79 @@ type Loan struct {
 	err error
 }
 
+// loanKind is encoded in the top 4 bits of a Loan token so invoking a returned
+// loan after its map entry is deleted still produces the shape's safe fallback
+// without keeping a process-lifetime tombstone in valueLoans.m.
+type loanKind uint8
+
+const (
+	loanKindDefault loanKind = iota
+	loanKindString
+	loanKindIntArray
+	loanKindOpaque
+	loanKindThrowing
+	loanKindThrowingConsumeString
+)
+
+const (
+	loanTokenMask      = (uintptr(1) << 40) - 1
+	loanOpaqueSizeMask = (uintptr(1) << 20) - 1
+)
+
+func makeRevokeTag(kind loanKind, payload uintptr) uintptr {
+	return (uintptr(kind) << 60) | ((payload & loanOpaqueSizeMask) << 40)
+}
+
 // A loanBody is one lent func together with the answer it owes Swift when it
 // cannot run: call writes the result into the Frame, zero writes the shape's
 // zero value there, and consume releases/destroys any consumed argument once
 // on every exit path.
 type loanBody struct {
-	loan    *Loan
-	call    func(*Frame) error
-	zero    func(*Frame)
-	consume func(*Frame)
-	throws  bool
-}
-
-// A loanEntry is one entry of the loan registry. Return drops body, so the
-// lent func and everything it captured become collectable, and keeps zero,
-// consume, and throws because an invocation of a returned loan still owes
-// Swift cleanup and either the shape's zero value or a thrown ErrRevoked.
-//
-// The entry itself outlives the loan. That is the price of always being able
-// to answer: an entry and its zero closure, tens of bytes, for every loan the
-// process ever makes. Nothing reclaims them, because reclaiming a token is
-// what would let a returned loan's context word reach a later loan's func.
-type loanEntry struct {
-	body    *loanBody // nil once the loan is returned
-	zero    func(*Frame)
-	consume func(*Frame)
-	throws  bool
+	loan      *Loan
+	call      func(*Frame) error
+	zero      func(*Frame)
+	consume   func(*Frame)
+	throws    bool
+	revokeTag uintptr
 }
 
 var valueLoans struct {
 	sync.Mutex
 	next uintptr
-	m    map[uintptr]*loanEntry
+	m    map[uintptr]*loanBody
 }
 
 // lend registers body and answers the loan that names it. The token is a
-// counter rather than an address, so the context word Swift receives is never
-// a Go pointer, and it is never reused: a token names one loan for the life
-// of the process.
+// monotonic counter tagged with the shape's revocation kind rather than an
+// address, so the context word Swift receives is never a Go pointer, and it is
+// never reused: a token names one loan for the life of the process.
 func lend(body *loanBody) *Loan {
 	initValueTrampoline()
 	valueLoans.Lock()
 	defer valueLoans.Unlock()
 	if valueLoans.m == nil {
-		valueLoans.m = make(map[uintptr]*loanEntry)
+		valueLoans.m = make(map[uintptr]*loanBody)
 	}
 	// Token 0 is never handed out: it is what an uninitialised context
 	// register would carry, and a lookup of it must find nothing.
 	valueLoans.next++
-	l := &Loan{token: valueLoans.next}
-	body.loan = l
-	valueLoans.m[l.token] = &loanEntry{
-		body:    body,
-		zero:    body.zero,
-		consume: body.consume,
-		throws:  body.throws,
+	seq := valueLoans.next & loanTokenMask
+	if seq == 0 {
+		valueLoans.next++
+		seq = valueLoans.next & loanTokenMask
 	}
+	token := (body.revokeTag &^ loanTokenMask) | seq
+	l := &Loan{token: token}
+	body.loan = l
+	valueLoans.m[l.token] = body
 	return l
 }
 
-// lookupValue snapshots the registry entry for token under valueLoans.Mutex so
-// invokeValue never races with Loan.Return clearing e.body.
-func lookupValue(token uintptr) (body *loanBody, zero, consume func(*Frame), throws, found bool) {
+// lookupValue returns the live loanBody for token, or nil if returned or unknown.
+func lookupValue(token uintptr) *loanBody {
 	valueLoans.Lock()
 	defer valueLoans.Unlock()
-	e := valueLoans.m[token]
-	if e == nil {
-		return nil, nil, nil, false, false
-	}
-	return e.body, e.zero, e.consume, e.throws, true
+	return valueLoans.m[token]
 }
 
 // Function is the first word of the thick closure value: the invocation
@@ -123,21 +127,17 @@ func (l *Loan) Context() uintptr {
 	return l.token
 }
 
-// Return ends the loan. Invoking it afterwards answers the shape's zero value
-// and is counted by [Revoked]. It is idempotent and safe to call on a nil
-// receiver.
+// Return ends the loan and removes it from the active registry. Invoking it
+// afterwards answers the shape's zero value (or throws [ErrRevoked] for
+// throwing loans) and is counted by [Revoked]. It is idempotent and safe to
+// call on a nil receiver.
 func (l *Loan) Return() {
 	if l == nil || l.token == 0 {
 		return
 	}
 	valueLoans.Lock()
 	defer valueLoans.Unlock()
-	if e := valueLoans.m[l.token]; e != nil {
-		// The zero closure stays: an invocation of a returned loan
-		// still owes Swift the shape's zero value, and only it knows
-		// what that is and where it goes.
-		e.body = nil
-	}
+	delete(valueLoans.m, l.token)
 }
 
 // Err reports the first failure the loan contained, or nil. It is the only
@@ -210,6 +210,8 @@ func (b *loanBody) run(f *Frame) {
 	}
 
 	if b.loan.Err() != nil {
+		f.X = [8]uintptr{}
+		f.F = [8]uint64{}
 		if b.zero != nil {
 			runLoanHook(b.loan, b.zero, f)
 		}
@@ -228,12 +230,21 @@ func (b *loanBody) run(f *Frame) {
 			}
 			// The func stopped part way, so whatever is in the
 			// frame is not an answer. Overwrite it.
+			f.X = [8]uintptr{}
+			f.F = [8]uint64{}
 			if b.zero != nil {
 				runLoanHook(b.loan, b.zero, f)
 			}
 		}
 	}()
-	_ = b.call(f)
+	if err := b.call(f); err != nil {
+		b.loan.fail(err)
+		f.X = [8]uintptr{}
+		f.F = [8]uint64{}
+		if b.zero != nil {
+			runLoanHook(b.loan, b.zero, f)
+		}
+	}
 }
 
 func runLoanHook(loan *Loan, hook func(*Frame), f *Frame) {
@@ -249,37 +260,40 @@ func runLoanHook(loan *Loan, hook func(*Frame), f *Frame) {
 	hook(f)
 }
 
+// revokeValueFrame writes the shape's safe fallback for a returned or unknown
+// nonescaping loan using the revocation tag encoded in f.Ctx.
+func revokeValueFrame(f *Frame) {
+	inArgs := *f
+	kind := loanKind(f.Ctx >> 60)
+	if kind == loanKindThrowingConsumeString {
+		runLoanHook(nil, releaseDirectStringArg, &inArgs)
+	}
+	f.X = [8]uintptr{}
+	f.F = [8]uint64{}
+	switch kind {
+	case loanKindString:
+		writeEmptyDirectString(f)
+	case loanKindIntArray:
+		writeEmptyIntArray(f)
+	case loanKindOpaque:
+		size := int((f.Ctx >> 40) & loanOpaqueSizeMask)
+		if f.Ret != 0 && size > 0 {
+			clear(unsafe.Slice((*byte)(rawPointer(f.Ret)), size))
+		}
+	case loanKindThrowing, loanKindThrowingConsumeString:
+		f.Err = newSwiftError(ErrRevoked)
+	}
+}
+
 // invokeValue is the one Go callback every value-shaped or throwing loan is
 // invoked through. It takes the address of the register block the trampoline
 // built, which addresses Swift's stack and is never a Go pointer.
 func invokeValue(block uintptr) uintptr {
 	f := (*Frame)(rawPointer(block))
-	body, zero, consume, throws, found := lookupValue(f.Ctx)
-	if !found {
-		// A token that was never issued. There is no shape to ask for
-		// a zero value, so answer zero words and, for an indirect
-		// result, nothing: the caller is already outside the contract
-		// and Revoked is the report.
-		revoked.Add(1)
-		f.X = [8]uintptr{}
-		f.F = [8]uint64{}
-		return 0
-	}
+	body := lookupValue(f.Ctx)
 	if body == nil {
-		// A returned loan. The func does not run, but the shape's zero
-		// value (or thrown ErrRevoked for throwing loans) is still owed.
 		revoked.Add(1)
-		inArgs := *f
-		if consume != nil {
-			runLoanHook(nil, consume, &inArgs)
-		}
-		f.X = [8]uintptr{}
-		f.F = [8]uint64{}
-		if throws {
-			f.Err = newSwiftError(ErrRevoked)
-		} else if zero != nil {
-			runLoanHook(nil, zero, f)
-		}
+		revokeValueFrame(f)
 		return 0
 	}
 	body.run(f)
@@ -300,6 +314,33 @@ func initValueTrampoline() {
 		valueCallback = purego.NewCallback(invokeValue)
 		valueTrampolineAddr = valueTrampolinePC()
 	})
+}
+
+var (
+	intArrayBuilderOnce sync.Once
+	intArrayBuilder     *swiftarray.Builder
+	intArrayBuilderErr  error
+)
+
+func getIntArrayBuilder() (*swiftarray.Builder, error) {
+	intArrayBuilderOnce.Do(func() {
+		intArrayBuilder, intArrayBuilderErr = swiftarray.NewBuilder("Si")
+	})
+	return intArrayBuilder, intArrayBuilderErr
+}
+
+func writeEmptyIntArray(f *Frame) {
+	b, err := getIntArrayBuilder()
+	if err != nil {
+		f.X[0] = 0
+		return
+	}
+	v, err := b.Build(0, func(unsafe.Pointer) {})
+	if err != nil {
+		f.X[0] = 0
+		return
+	}
+	f.X[0] = v.Word()
 }
 
 // LendOpaqueFunc lends fn as a nonescaping closure over an address-only value
@@ -326,6 +367,10 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 		l.fail(fmt.Errorf("swiftclosure: LendOpaqueFunc: negative size %d", size))
 		return l
 	}
+	var revokeTag uintptr
+	if uintptr(size) <= loanOpaqueSizeMask {
+		revokeTag = makeRevokeTag(loanKindOpaque, uintptr(size))
+	}
 	if fn == nil {
 		l := lend(&loanBody{
 			call: func(f *Frame) error { return nil },
@@ -334,6 +379,7 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 					clear(unsafe.Slice((*byte)(rawPointer(f.Ret)), size))
 				}
 			},
+			revokeTag: revokeTag,
 		})
 		l.fail(errors.New("swiftclosure: LendOpaqueFunc: nil callback"))
 		return l
@@ -341,10 +387,10 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 	return lend(&loanBody{
 		call: func(f *Frame) error {
 			if size > 0 && f.X[0] == 0 {
-				panic("null indirect argument pointer")
+				return errors.New("null indirect argument pointer")
 			}
 			if size > 0 && f.Ret == 0 {
-				panic("null indirect result buffer")
+				return errors.New("null indirect result buffer")
 			}
 			in := make([]byte, size)
 			if size > 0 {
@@ -352,7 +398,7 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 			}
 			out := fn(in)
 			if len(out) != size {
-				panic(fmt.Sprintf("lent closure answered %d bytes, want %d", len(out), size))
+				return fmt.Errorf("lent closure answered %d bytes, want %d", len(out), size)
 			}
 			if size > 0 {
 				copy(unsafe.Slice((*byte)(rawPointer(f.Ret)), size), out)
@@ -364,42 +410,36 @@ func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan {
 				clear(unsafe.Slice((*byte)(rawPointer(f.Ret)), size))
 			}
 		},
+		revokeTag: revokeTag,
 	})
 }
 
-// LendStringFunc lends fn as a nonescaping closure of Swift type
+// LendStringMapFunc lends fn as a nonescaping closure of Swift type
 // (String) -> String.
 //
 // The incoming String in x0/x1 is borrowed (+0) and not released; the returned
 // String in x0/x1 is owned (+1) via [swiftstring.FromUTF8] and released by
 // Swift. Conversion errors or panics return an empty String and record on
 // [Loan.Err].
-func LendStringFunc(fn func(string) string) *Loan {
+func LendStringMapFunc(fn func(string) string) *Loan {
 	return lend(&loanBody{
 		call: func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
 			s, err := in.UTF8()
 			if err != nil {
-				panic("read the Swift String argument: " + err.Error())
+				return fmt.Errorf("read the Swift String argument: %w", err)
 			}
 			// in is borrowed at +0. It is not released here.
 			out, err := swiftstring.FromUTF8(fn(s))
 			if err != nil {
-				panic("build the Swift String result: " + err.Error())
+				return fmt.Errorf("build the Swift String result: %w", err)
 			}
 			f.X[0] = uintptr(out.CountAndFlags)
 			f.X[1] = out.Object
 			return nil
 		},
-		zero: func(f *Frame) {
-			empty, err := swiftstring.FromUTF8("")
-			if err != nil {
-				// The empty String is inline and cannot fail.
-				panic("swiftclosure: the empty String is unbuildable: " + err.Error())
-			}
-			f.X[0] = uintptr(empty.CountAndFlags)
-			f.X[1] = empty.Object
-		},
+		zero:      writeEmptyDirectString,
+		revokeTag: makeRevokeTag(loanKindString, 0),
 	})
 }
 
@@ -409,15 +449,15 @@ func LendStringFunc(fn func(string) string) *Loan {
 // The incoming Array<Int> in x0 is borrowed (+0) and copied into Go; the
 // returned slice is copied into a fresh +1 Swift Array<Int> in x0.
 func LendIntArrayFunc(fn func([]int) []int) *Loan {
-	b, berr := swiftarray.NewBuilder("Si")
-	body := &loanBody{
+	b, berr := getIntArrayBuilder()
+	return lend(&loanBody{
 		call: func(f *Frame) error {
 			if berr != nil {
-				panic("Array<Int> builder: " + berr.Error())
+				return fmt.Errorf("Array<Int> builder: %w", berr)
 			}
 			in, err := readIntArray(b, f.X[0])
 			if err != nil {
-				panic("read the Swift Array argument: " + err.Error())
+				return fmt.Errorf("read the Swift Array argument: %w", err)
 			}
 			out := fn(in)
 			v, err := b.Build(len(out), func(elements unsafe.Pointer) {
@@ -425,28 +465,14 @@ func LendIntArrayFunc(fn func([]int) []int) *Loan {
 				copy(dst, out)
 			})
 			if err != nil {
-				panic("build the Swift Array result: " + err.Error())
+				return fmt.Errorf("build the Swift Array result: %w", err)
 			}
 			f.X[0] = v.Word()
 			return nil
 		},
-	}
-	body.zero = func(f *Frame) {
-		if berr != nil {
-			// Without a builder there is no empty Array to answer
-			// with. Answering a null word is not an Array either,
-			// so the loan cannot be given this shape at all.
-			f.X[0] = 0
-			return
-		}
-		v, err := b.Build(0, func(unsafe.Pointer) {})
-		if err != nil {
-			f.X[0] = 0
-			return
-		}
-		f.X[0] = v.Word()
-	}
-	return lend(body)
+		zero:      writeEmptyIntArray,
+		revokeTag: makeRevokeTag(loanKindIntArray, 0),
+	})
 }
 
 // readIntArray copies the elements of the Array<Int> named by word. The array
@@ -456,10 +482,7 @@ func readIntArray(b *swiftarray.Builder, word uintptr) ([]int, error) {
 		return nil, errors.New("null array word")
 	}
 	v := b.Wrap(word)
-	n, err := v.Count()
-	if err != nil {
-		return nil, err
-	}
+	n := v.Len()
 	out := make([]int, n)
 	for i := range out {
 		p, err := v.Element(i)

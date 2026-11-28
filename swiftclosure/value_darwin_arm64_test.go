@@ -130,7 +130,7 @@ func TestStringValueRoundTrip(t *testing.T) {
 		{"héllo wörld ünicode", "héllo wörld ünicode", "héllo wörld ünicode!"},
 	} {
 		var got string
-		l := LendStringFunc(func(s string) string {
+		l := LendStringMapFunc(func(s string) string {
 			got = s
 			return tt.mid
 		})
@@ -159,7 +159,7 @@ func TestStringArgumentIsBorrowed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l := LendStringFunc(strings.ToUpper)
+	l := LendStringMapFunc(strings.ToUpper)
 	defer l.Return()
 	for i := 0; i < 3; i++ {
 		r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
@@ -289,13 +289,13 @@ func TestNestedReentryKeepsEachLevelsContext(t *testing.T) {
 	base := Loans()
 
 	var inner, middle, outer *Loan
-	inner = LendStringFunc(func(s string) string { return "c(" + s + ")" })
+	inner = LendStringMapFunc(func(s string) string { return "c(" + s + ")" })
 	defer inner.Return()
-	middle = LendStringFunc(func(s string) string {
+	middle = LendStringMapFunc(func(s string) string {
 		return "b(" + callString(t, wrap, inner, s+"-b") + ")"
 	})
 	defer middle.Return()
-	outer = LendStringFunc(func(s string) string {
+	outer = LendStringMapFunc(func(s string) string {
 		if n := Loans() - base; n != 3 {
 			t.Errorf("%d loans live inside the nest, want 3", n)
 		}
@@ -333,7 +333,7 @@ func TestNestedReentryMixesShapes(t *testing.T) {
 	})
 	defer elems.Return()
 
-	text := LendStringFunc(func(s string) string {
+	text := LendStringMapFunc(func(s string) string {
 		a := buildIntArray(t, []int{1, 2})
 		defer a.Release()
 		r, err := swiftcall.Invoke(arr, 0, 0, []swiftcall.Arg{
@@ -384,7 +384,7 @@ func TestNestedReentryMixesShapes(t *testing.T) {
 func TestReturnedValueLoanIsNotInvoked(t *testing.T) {
 	fn := valueSym(t, applyStringSym)
 	ran := false
-	l := LendStringFunc(func(s string) string { ran = true; return s })
+	l := LendStringMapFunc(func(s string) string { ran = true; return s })
 	l.Return()
 	before := Revoked()
 	if got := callString(t, fn, l, "x"); got != "!" {
@@ -408,7 +408,7 @@ func TestValueClosureAfterHandleClosed(t *testing.T) {
 	fn := valueSym(t, wrapSym)
 	closed := false
 	runs := 0
-	l := LendStringFunc(func(s string) string {
+	l := LendStringMapFunc(func(s string) string {
 		runs++
 		if closed {
 			panic(swiftcall.ErrClosed)
@@ -477,7 +477,7 @@ func TestPanicIsContained(t *testing.T) {
 // containPanic is the child half of TestPanicIsContained.
 func containPanic(t *testing.T) {
 	fn := valueSym(t, wrapSym)
-	l := LendStringFunc(func(s string) string {
+	l := LendStringMapFunc(func(s string) string {
 		panic("the lent func panicked on " + s)
 	})
 	defer l.Return()
@@ -499,7 +499,7 @@ func containPanic(t *testing.T) {
 	}
 	// A different, healthy loan still works, so containment did not
 	// poison the trampoline.
-	ok := LendStringFunc(strings.ToUpper)
+	ok := LendStringMapFunc(strings.ToUpper)
 	defer ok.Return()
 	if got := callString(t, fn, ok, "fine"); got != "<FINE>" {
 		t.Fatalf("a healthy loan after a contained panic = %q", got)
@@ -534,9 +534,9 @@ func TestPanicInsideNestIsContainedAtItsOwnLevel(t *testing.T) {
 
 func containNestedPanic(t *testing.T) {
 	wrap := valueSym(t, wrapSym)
-	inner := LendStringFunc(func(s string) string { panic("inner " + s) })
+	inner := LendStringMapFunc(func(s string) string { panic("inner " + s) })
 	defer inner.Return()
-	outer := LendStringFunc(func(s string) string {
+	outer := LendStringMapFunc(func(s string) string {
 		return "a(" + callString(t, wrap, inner, s) + ")"
 	})
 	defer outer.Return()
@@ -700,9 +700,8 @@ func TestReturnedValueLoanIsNotConfusedWithALaterLoan(t *testing.T) {
 	}
 }
 
-// TestLoansDoesNotCountReturnedLoans holds the accounting the registry's
-// tombstones could quietly break: a returned loan keeps its entry for the life
-// of the process, and [Loans] must still report only the live ones.
+// TestLoansDoesNotCountReturnedLoans verifies [Loans] counts only live loans
+// and drops returned entries immediately.
 func TestLoansDoesNotCountReturnedLoans(t *testing.T) {
 	base := Loans()
 	l := lendPairFunc(0xAB)
@@ -712,6 +711,50 @@ func TestLoansDoesNotCountReturnedLoans(t *testing.T) {
 	l.Return()
 	if n := Loans() - base; n != 0 {
 		t.Fatalf("%d loans live after Return, want 0: a returned loan is still counted", n)
+	}
+}
+
+// TestValueLoansMapRemovedOnReturn verifies Return removes entries from
+// valueLoans.m so the registry map does not grow unboundedly over process
+// lifetime, and that LendIntArrayFunc reuses a single shared builder.
+func TestValueLoansMapRemovedOnReturn(t *testing.T) {
+	valueLoansLen := func() int {
+		valueLoans.Lock()
+		defer valueLoans.Unlock()
+		return len(valueLoans.m)
+	}
+	if got := valueLoansLen(); got != 0 {
+		t.Fatalf("initial valueLoans.m size = %d, want 0", got)
+	}
+
+	loans := []*Loan{
+		lendPairFunc(0xAB),
+		LendStringMapFunc(func(s string) string { return s }),
+		LendIntArrayFunc(func(in []int) []int { return in }),
+	}
+	throwLoan, err := LendThrowingIntFunc(func() (int, error) { return 1, nil })
+	if err != nil {
+		t.Fatalf("LendThrowingIntFunc: %v", err)
+	}
+	loans = append(loans, throwLoan)
+
+	if got := valueLoansLen(); got != len(loans) {
+		t.Fatalf("valueLoans.m size while live = %d, want %d", got, len(loans))
+	}
+	for _, l := range loans {
+		l.Return()
+	}
+	if got := valueLoansLen(); got != 0 {
+		t.Fatalf("valueLoans.m size after Return = %d, want 0", got)
+	}
+
+	b1, err1 := getIntArrayBuilder()
+	b2, err2 := getIntArrayBuilder()
+	if err1 != nil || err2 != nil {
+		t.Fatalf("getIntArrayBuilder errors: %v, %v", err1, err2)
+	}
+	if b1 == nil || b1 != b2 {
+		t.Fatalf("getIntArrayBuilder returned distinct builders: %p vs %p", b1, b2)
 	}
 }
 

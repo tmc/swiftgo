@@ -198,19 +198,11 @@ func TestEscapingDetachSwiftARCLifecycle(t *testing.T) {
 
 	t.Run("WrappersAndNilReceivers", func(t *testing.T) {
 		var (
-			nilEsc    *Escaping
-			nilStr    *EscapingString
-			nilStrArg *EscapingStringArg
-			zeroEsc   Escaping
-			zeroStr   EscapingString
-			zeroArg   EscapingStringArg
+			nilEsc  *Escaping
+			zeroEsc Escaping
 		)
 		nilEsc.Detach()
-		nilStr.Detach()
-		nilStrArg.Detach()
 		zeroEsc.Detach()
-		zeroStr.Detach()
-		zeroArg.Detach()
 
 		startLive := EscapingLive()
 		startCtx := EscapingContextsLive()
@@ -221,7 +213,7 @@ func TestEscapingDetachSwiftARCLifecycle(t *testing.T) {
 		}
 		es.Detach()
 		if !es.Destroyed() || es.Context() != 0 {
-			t.Fatal("EscapingString.Detach did not reclaim unretained context")
+			t.Fatal("LendEscapingStringFunc.Detach did not reclaim unretained context")
 		}
 
 		esa, err := LendEscapingStringArgFunc(func(string) {})
@@ -230,7 +222,7 @@ func TestEscapingDetachSwiftARCLifecycle(t *testing.T) {
 		}
 		esa.Detach()
 		if !esa.Destroyed() || esa.Context() != 0 {
-			t.Fatal("EscapingStringArg.Detach did not reclaim unretained context")
+			t.Fatal("LendEscapingStringArgFunc.Detach did not reclaim unretained context")
 		}
 
 		if got := EscapingLive(); got != startLive {

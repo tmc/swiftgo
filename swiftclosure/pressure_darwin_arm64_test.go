@@ -77,7 +77,7 @@ func TestCalleeSavedRegistersSurviveCallback(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	c := LendIntFunc(func(v int) int { return v*3 + 7 })
+	c := LendIntMapFunc(func(v int) int { return v*3 + 7 })
 	defer c.Return()
 	before := Revoked()
 	a, b, cc, d, e, g, hh := 2, 4, 6, 8, 10, 12, 14

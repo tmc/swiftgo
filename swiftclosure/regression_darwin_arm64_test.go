@@ -345,12 +345,12 @@ func TestLendOpaqueFuncNegativeSizeAndZeroPanicRecovery(t *testing.T) {
 	invokePair(panickingZeroLoan)
 }
 
-// TestLendIntFuncPanicRecovered verifies invokeIntFunc recovers panics instead
+// TestLendIntMapFuncPanicRecovered verifies invokeIntFunc recovers panics instead
 // of unwinding into Swift frames.
-func TestLendIntFuncPanicRecovered(t *testing.T) {
+func TestLendIntMapFuncPanicRecovered(t *testing.T) {
 	fn := sym(t, "$s8c1aprobe11c1aApplyIntyS3iXE_SitF")
-	c := LendIntFunc(func(v int) int {
-		panic("boom inside LendIntFunc")
+	c := LendIntMapFunc(func(v int) int {
+		panic("boom inside LendIntMapFunc")
 	})
 	defer c.Return()
 
@@ -368,21 +368,21 @@ func TestLendIntFuncPanicRecovered(t *testing.T) {
 	}
 }
 
-// TestLendIntFuncNilNotCountedLive verifies LendIntFunc(nil) does not store a
+// TestLendIntMapFuncNilNotCountedLive verifies LendIntMapFunc(nil) does not store a
 // nil entry counted live by Loans().
-func TestLendIntFuncNilNotCountedLive(t *testing.T) {
+func TestLendIntMapFuncNilNotCountedLive(t *testing.T) {
 	fn := sym(t, "$s8c1aprobe11c1aApplyIntyS3iXE_SitF")
 	beforeLoans := Loans()
 	beforeRevoked := Revoked()
 
-	c := LendIntFunc(nil)
+	c := LendIntMapFunc(nil)
 	defer c.Return()
 
 	if got := Loans(); got != beforeLoans {
-		t.Fatalf("Loans() after LendIntFunc(nil) = %d, want %d", got, beforeLoans)
+		t.Fatalf("Loans() after LendIntMapFunc(nil) = %d, want %d", got, beforeLoans)
 	}
 	if c.Context() != 0 {
-		t.Fatalf("LendIntFunc(nil).Context() = %#x, want 0", c.Context())
+		t.Fatalf("LendIntMapFunc(nil).Context() = %#x, want 0", c.Context())
 	}
 	r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(c.Function()),
@@ -393,7 +393,7 @@ func TestLendIntFuncNilNotCountedLive(t *testing.T) {
 		t.Fatalf("Invoke: %v", err)
 	}
 	if got := int(r.R1); got != 1 {
-		t.Fatalf("c1aApplyInt with LendIntFunc(nil) = %d, want 1", got)
+		t.Fatalf("c1aApplyInt with LendIntMapFunc(nil) = %d, want 1", got)
 	}
 	if got := Revoked(); got != beforeRevoked+1 {
 		t.Fatalf("Revoked() = %d, want %d", got, beforeRevoked+1)
@@ -451,41 +451,21 @@ func TestEscapingIntNullContextRevoked(t *testing.T) {
 	}
 }
 
-// TestNilReceiversSafe verifies nil receivers on Escaping, EscapingString,
-// EscapingStringArg, Loan, and IntFunc never panic.
+// TestNilReceiversSafe verifies nil receivers on Escaping, Loan, and IntFunc
+// never panic.
 func TestNilReceiversSafe(t *testing.T) {
 	var (
-		esc       *Escaping
-		escStr    *EscapingString
-		escStrArg *EscapingStringArg
-		zeroStr   EscapingString
-		zeroArg   EscapingStringArg
-		loan      *Loan
-		intFn     *IntFunc
+		esc   *Escaping
+		loan  *Loan
+		intFn *IntFunc
 	)
 
 	if esc.Function() != 0 || esc.Context() != 0 || esc.RetainContext() != 0 || esc.Err() != nil || esc.Destroyed() {
 		t.Fatal("nil *Escaping returned non-zero state")
 	}
-	esc.Close()
-
-	if escStr.Function() != 0 || escStr.Context() != 0 || escStr.RetainContext() != 0 || escStr.Err() != nil || escStr.Destroyed() {
-		t.Fatal("nil *EscapingString returned non-zero state")
+	if err := esc.Close(); err != nil {
+		t.Fatalf("nil *Escaping.Close() = %v, want nil", err)
 	}
-	escStr.Close()
-	if zeroStr.Function() != 0 || zeroStr.Context() != 0 || zeroStr.RetainContext() != 0 || zeroStr.Err() != nil || zeroStr.Destroyed() {
-		t.Fatal("zero EscapingString returned non-zero state")
-	}
-	zeroStr.Close()
-
-	if escStrArg.Function() != 0 || escStrArg.Context() != 0 || escStrArg.RetainContext() != 0 || escStrArg.Err() != nil || escStrArg.Destroyed() {
-		t.Fatal("nil *EscapingStringArg returned non-zero state")
-	}
-	escStrArg.Close()
-	if zeroArg.Function() != 0 || zeroArg.Context() != 0 || zeroArg.RetainContext() != 0 || zeroArg.Err() != nil || zeroArg.Destroyed() {
-		t.Fatal("zero EscapingStringArg returned non-zero state")
-	}
-	zeroArg.Close()
 
 	if loan.Function() != 0 || loan.Context() != 0 || loan.Err() != nil {
 		t.Fatal("nil *Loan returned non-zero state")

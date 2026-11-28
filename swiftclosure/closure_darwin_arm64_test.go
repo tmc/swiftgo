@@ -69,7 +69,7 @@ func TestSymbolsAreTheMangledOnes(t *testing.T) {
 func TestThickClosureLayout(t *testing.T) {
 	fn := sym(t, "$s8c1aprobe11c1aApplyIntyS3iXE_SitF")
 	before := Revoked()
-	c := LendIntFunc(func(v int) int { return v*3 + 7 })
+	c := LendIntMapFunc(func(v int) int { return v*3 + 7 })
 	defer c.Return()
 	r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(c.Function()),
@@ -99,7 +99,7 @@ func TestThickClosureWordsAreOrdered(t *testing.T) {
 	}
 	if os.Getenv("SWIFTCLOSURE_SWAP") == "1" {
 		fn := sym(t, "$s8c1aprobe11c1aApplyIntyS3iXE_SitF")
-		c := LendIntFunc(func(v int) int { return v*3 + 7 })
+		c := LendIntMapFunc(func(v int) int { return v*3 + 7 })
 		defer c.Return()
 		r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
 			swiftcall.Int(c.Context()),
@@ -130,7 +130,7 @@ func TestThickClosureWordsAreOrdered(t *testing.T) {
 func TestContextIsCarriedNotGuessed(t *testing.T) {
 	fn := sym(t, "$s8c1aprobe11c1aApplyIntyS3iXE_SitF")
 	ran := false
-	c := LendIntFunc(func(v int) int { ran = true; return v })
+	c := LendIntMapFunc(func(v int) int { ran = true; return v })
 	defer c.Return()
 	before := Revoked()
 	r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
@@ -157,7 +157,7 @@ func TestContextIsCarriedNotGuessed(t *testing.T) {
 func TestReturnedLoanIsNotInvoked(t *testing.T) {
 	fn := sym(t, "$s8c1aprobe11c1aApplyIntyS3iXE_SitF")
 	ran := false
-	c := LendIntFunc(func(v int) int { ran = true; return v })
+	c := LendIntMapFunc(func(v int) int { ran = true; return v })
 	c.Return()
 	before := Revoked()
 	if _, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
@@ -184,7 +184,7 @@ func TestReturnedLoanIsNotInvoked(t *testing.T) {
 // TestCalleeSavedRegistersSurviveCallback, which builds its callee with -O.
 func TestTwoInvocationsPerCall(t *testing.T) {
 	fn := sym(t, "$s8c1aprobe13c1aApplyTwiceyS3iXE_SitF")
-	c := LendIntFunc(func(v int) int { return v*3 + 7 })
+	c := LendIntMapFunc(func(v int) int { return v*3 + 7 })
 	defer c.Return()
 	r, err := swiftcall.Invoke(fn, 0, 0, []swiftcall.Arg{
 		swiftcall.Int(c.Function()),

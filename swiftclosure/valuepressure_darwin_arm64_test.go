@@ -88,7 +88,7 @@ func TestValueTrampolineKeepsCalleeSavedRegisters(t *testing.T) {
 	}
 	defer arg.Release()
 
-	l := LendStringFunc(func(s string) string { return s + "xy" })
+	l := LendStringMapFunc(func(s string) string { return s + "xy" })
 	defer l.Return()
 	before := Revoked()
 	a, b, c, d, e, g, hh := 2, 4, 6, 8, 10, 12, 14

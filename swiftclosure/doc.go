@@ -9,21 +9,22 @@
 //
 // # Nonescaping closures
 //
-// Nonescaping closures ([IntFunc] and [Loan]) use a monotonically allocated
-// integer token as their context word rather than a Swift heap object or Go
-// pointer. Tokens are never reused. Calling [IntFunc.Return] or [Loan.Return]
-// drops the lent Go func and its captures so they can be garbage-collected;
-// invoking a returned loan is counted by [Revoked] and safely answers the
-// shape's zero fallback (or throws [ErrRevoked] for throwing shapes).
+// Nonescaping closures ([IntFunc] from [LendIntMapFunc], and [Loan] from
+// [LendStringMapFunc], [LendOpaqueFunc], [LendIntArrayFunc], and the
+// LendThrowing* constructors) use a monotonically allocated integer token as
+// their context word rather than a Swift heap object or Go pointer. Tokens are
+// never reused. Calling [IntFunc.Return] or [Loan.Return] drops the lent Go
+// func and its captures so they can be garbage-collected; invoking a returned
+// loan is counted by [Revoked] and safely answers the shape's zero fallback
+// (or throws [ErrRevoked] for throwing shapes).
 //
 // # Escaping closures and context lifetime
 //
-// Escaping closures ([Escaping], [EscapingString], and [EscapingStringArg])
-// use a reference-counted Swift heap box as their context so Swift callees can
-// retain and copy the closure beyond the installing call. The box holds a
-// generation-stamped registry token and uses a custom destroy hook so
-// [Escaping.Destroyed], [EscapingDestroyed], and [EscapingContextsLive] report
-// exact context deallocation.
+// Escaping closures ([Escaping]) use a reference-counted Swift heap box as
+// their context so Swift callees can retain and copy the closure beyond the
+// installing call. The box holds a generation-stamped registry token and uses
+// a custom destroy hook so [Escaping.Destroyed], [EscapingDestroyed], and
+// [EscapingContextsLive] report exact context deallocation.
 //
 // [Escaping.Close] immediately revokes the closure, drops the lent Go func
 // from the registry, and releases this package's reference to the context
@@ -96,8 +97,8 @@
 //
 // # Platforms
 //
-// Native closures require darwin/arm64. On darwin/amd64 this package compiles
-// cleanly with fail-closed runtime stubs. On non-darwin platforms builds fail
-// closed at compile time via [github.com/tmc/swiftgo/swiftcall]'s named
-// platform refusal.
+// Native closures require darwin/arm64. On all other platforms (including
+// darwin/amd64 and non-darwin targets), this package compiles cleanly with
+// fail-closed runtime stubs returning errors wrapping
+// [github.com/tmc/swiftgo/swiftcall.ErrUnsupportedPlatform].
 package swiftclosure

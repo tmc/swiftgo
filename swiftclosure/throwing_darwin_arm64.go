@@ -28,8 +28,9 @@ func LendThrowingFrameFunc(call func(*Frame) error) (*Loan, error) {
 		return nil, err
 	}
 	return lend(&loanBody{
-		call:   call,
-		throws: true,
+		call:      call,
+		throws:    true,
+		revokeTag: makeRevokeTag(loanKindThrowing, 0),
 	}), nil
 }
 
@@ -103,8 +104,10 @@ func LendThrowingStringMapFunc(own Ownership, fn func(string) (string, error)) (
 		return nil, err
 	}
 	var consume func(*Frame)
+	revokeTag := makeRevokeTag(loanKindThrowing, 0)
 	if own == Consume {
 		consume = releaseDirectStringArg
+		revokeTag = makeRevokeTag(loanKindThrowingConsumeString, 0)
 	}
 	return lend(&loanBody{
 		call: func(f *Frame) error {
@@ -125,8 +128,9 @@ func LendThrowingStringMapFunc(own Ownership, fn func(string) (string, error)) (
 			f.X[1] = out.Object
 			return nil
 		},
-		consume: consume,
-		throws:  true,
+		consume:   consume,
+		throws:    true,
+		revokeTag: revokeTag,
 	}), nil
 }
 
@@ -176,8 +180,9 @@ func LendThrowingValueFunc(argType, resType swiftruntime.Type, own Ownership, fn
 			}
 			return fn(rawPointer(f.Ret), rawPointer(f.X[0]))
 		},
-		consume: consume,
-		throws:  true,
+		consume:   consume,
+		throws:    true,
+		revokeTag: makeRevokeTag(loanKindThrowing, 0),
 	}), nil
 }
 

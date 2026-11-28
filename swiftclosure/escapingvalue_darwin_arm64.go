@@ -147,7 +147,7 @@ func LendEscapingIndirectStringArgFunc(own Ownership, fn func(string)) (*Escapin
 //
 // Under Consume, the incoming String is released once on every path, including
 // panic and revocation.
-func LendEscapingStringArgFuncWithOwnership(own Ownership, fn func(string)) (*EscapingStringArg, error) {
+func LendEscapingStringArgFuncWithOwnership(own Ownership, fn func(string)) (*Escaping, error) {
 	if !own.valid() {
 		return nil, fmt.Errorf("swiftclosure: invalid ownership %d", own)
 	}
@@ -158,7 +158,7 @@ func LendEscapingStringArgFuncWithOwnership(own Ownership, fn func(string)) (*Es
 	if own == Consume {
 		consume = releaseDirectStringArg
 	}
-	e, err := lendEscapingFrame(
+	return lendEscapingFrame(
 		func(f *Frame) error {
 			in := swiftstring.String{CountAndFlags: uint64(f.X[0]), Object: f.X[1]}
 			s, err := in.UTF8()
@@ -171,10 +171,6 @@ func LendEscapingStringArgFuncWithOwnership(own Ownership, fn func(string)) (*Es
 		nil,
 		consume,
 	)
-	if err != nil {
-		return nil, err
-	}
-	return &EscapingStringArg{Escaping: e}, nil
 }
 
 // LendEscapingStringMapFunc lends fn to Swift as a direct escaping

@@ -3,17 +3,21 @@
 package swiftclosure
 
 import (
-	"errors"
+	"fmt"
+	"io"
 	"unsafe"
 
+	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
-var errUnsupported = errors.New("swiftclosure: native Swift closures require darwin/arm64")
+var _ io.Closer = (*Escaping)(nil)
+
+var errUnsupported = fmt.Errorf("swiftclosure: native Swift closures require darwin/arm64: %w", swiftcall.ErrUnsupportedPlatform)
 
 // ErrRevoked is reported by an escaping closure that was invoked after it was
-// revoked.
-var ErrRevoked = errors.New("escaping closure revoked")
+// revoked. It wraps [swiftcall.ErrClosed].
+var ErrRevoked = fmt.Errorf("escaping closure revoked: %w", swiftcall.ErrClosed)
 
 // Ownership describes whether Swift borrows or transfers ownership of a value
 // argument passed into a closure.
@@ -45,8 +49,8 @@ func Revoked() uint64 { return 0 }
 // Loans reports zero on unsupported platforms.
 func Loans() int { return 0 }
 
-// LendIntFunc returns an inactive handle on unsupported platforms.
-func LendIntFunc(fn func(int) int) *IntFunc { return &IntFunc{} }
+// LendIntMapFunc returns an inactive handle on unsupported platforms.
+func LendIntMapFunc(fn func(int) int) *IntFunc { return &IntFunc{} }
 
 func (c *IntFunc) Function() uintptr { return 0 }
 func (c *IntFunc) Context() uintptr  { return 0 }
@@ -66,7 +70,7 @@ func (l *Loan) Err() error {
 }
 
 func LendOpaqueFunc(size int, fn func(arg []byte) []byte) *Loan { return &Loan{} }
-func LendStringFunc(fn func(string) string) *Loan               { return &Loan{} }
+func LendStringMapFunc(fn func(string) string) *Loan            { return &Loan{} }
 func LendIntArrayFunc(fn func([]int) []int) *Loan               { return &Loan{} }
 
 func LendThrowingFrameFunc(call func(*Frame) error) (*Loan, error) { return nil, errUnsupported }
@@ -88,7 +92,7 @@ type Escaping struct{}
 func (e *Escaping) Function() uintptr      { return 0 }
 func (e *Escaping) Context() uintptr       { return 0 }
 func (e *Escaping) RetainContext() uintptr { return 0 }
-func (e *Escaping) Close()                 {}
+func (e *Escaping) Close() error           { return nil }
 func (e *Escaping) Detach()                {}
 func (e *Escaping) Err() error {
 	if e == nil {
@@ -101,44 +105,6 @@ func (e *Escaping) SetIsolation(actor, witnessTable uintptr) error { return errU
 func (e *Escaping) SetMainActorIsolation() error                  { return errUnsupported }
 func (e *Escaping) Isolation() (actor, witnessTable uintptr)      { return 0, 0 }
 
-// EscapingString is unavailable on platforms other than darwin/arm64.
-type EscapingString struct{ *Escaping }
-
-func (e *EscapingString) Function() uintptr      { return 0 }
-func (e *EscapingString) Context() uintptr       { return 0 }
-func (e *EscapingString) RetainContext() uintptr { return 0 }
-func (e *EscapingString) Close()                 {}
-func (e *EscapingString) Detach()                {}
-func (e *EscapingString) Err() error {
-	if e == nil {
-		return nil
-	}
-	return e.Escaping.Err()
-}
-func (e *EscapingString) Destroyed() bool                               { return false }
-func (e *EscapingString) SetIsolation(actor, witnessTable uintptr) error { return errUnsupported }
-func (e *EscapingString) SetMainActorIsolation() error                  { return errUnsupported }
-func (e *EscapingString) Isolation() (actor, witnessTable uintptr)      { return 0, 0 }
-
-// EscapingStringArg is unavailable on platforms other than darwin/arm64.
-type EscapingStringArg struct{ *Escaping }
-
-func (e *EscapingStringArg) Function() uintptr      { return 0 }
-func (e *EscapingStringArg) Context() uintptr       { return 0 }
-func (e *EscapingStringArg) RetainContext() uintptr { return 0 }
-func (e *EscapingStringArg) Close()                 {}
-func (e *EscapingStringArg) Detach()                {}
-func (e *EscapingStringArg) Err() error {
-	if e == nil {
-		return nil
-	}
-	return e.Escaping.Err()
-}
-func (e *EscapingStringArg) Destroyed() bool                               { return false }
-func (e *EscapingStringArg) SetIsolation(actor, witnessTable uintptr) error { return errUnsupported }
-func (e *EscapingStringArg) SetMainActorIsolation() error                  { return errUnsupported }
-func (e *EscapingStringArg) Isolation() (actor, witnessTable uintptr)      { return 0, 0 }
-
 func EscapingRevoked() uint64   { return 0 }
 func EscapingDestroyed() uint64 { return 0 }
 func EscapingContextsLive() int { return 0 }
@@ -146,13 +112,13 @@ func EscapingLive() int         { return 0 }
 
 func LendEscapingIntFunc(fn func() int) (*Escaping, error)       { return nil, errUnsupported }
 func LendEscapingIntArgFunc(fn func(int) int) (*Escaping, error) { return nil, errUnsupported }
-func LendEscapingStringFunc(fn func() string) (*EscapingString, error) {
+func LendEscapingStringFunc(fn func() string) (*Escaping, error) {
 	return nil, errUnsupported
 }
-func LendEscapingStringArgFunc(fn func(string)) (*EscapingStringArg, error) {
+func LendEscapingStringArgFunc(fn func(string)) (*Escaping, error) {
 	return nil, errUnsupported
 }
-func LendEscapingStringArgFuncWithOwnership(own Ownership, fn func(string)) (*EscapingStringArg, error) {
+func LendEscapingStringArgFuncWithOwnership(own Ownership, fn func(string)) (*Escaping, error) {
 	return nil, errUnsupported
 }
 func LendEscapingStringMapFunc(own Ownership, fn func(string) string) (*Escaping, error) {

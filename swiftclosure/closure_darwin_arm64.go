@@ -12,7 +12,7 @@ import (
 // IntFunc is a Go func(int) int lent to Swift as a nonescaping closure of
 // Swift type (Int) -> Int.
 //
-// The zero value is not usable; call [LendIntFunc]. Call [IntFunc.Return]
+// The zero value is not usable; call [LendIntMapFunc]. Call [IntFunc.Return]
 // after the Swift call completes to release the lent func. Invoking a returned
 // loan returns 0 and increments [Revoked]. Its methods are safe for concurrent
 // use.
@@ -42,21 +42,15 @@ func Loans() int {
 	n := len(intFuncLoans.m)
 	intFuncLoans.Unlock()
 	valueLoans.Lock()
-	// A returned loan keeps its entry -- see loanEntry -- so the live ones
-	// are those that still have a body.
-	for _, e := range valueLoans.m {
-		if e.body != nil {
-			n++
-		}
-	}
+	n += len(valueLoans.m)
 	valueLoans.Unlock()
 	return n
 }
 
-// LendIntFunc lends fn to Swift as a nonescaping (Int) -> Int closure.
+// LendIntMapFunc lends fn to Swift as a nonescaping (Int) -> Int closure.
 // Call [IntFunc.Return] when the Swift call finishes. A nil fn returns an
 // inactive handle that is not counted by [Loans] and returns 0 when invoked.
-func LendIntFunc(fn func(int) int) *IntFunc {
+func LendIntMapFunc(fn func(int) int) *IntFunc {
 	initTrampoline()
 	if fn == nil {
 		return &IntFunc{}
