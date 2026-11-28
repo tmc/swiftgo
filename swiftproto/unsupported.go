@@ -50,7 +50,7 @@ func (c *Conformance) Err() error { return ErrUnsupported }
 func (c *Conformance) SetHandler(reqAddr uintptr, fn func(*Frame)) error { return ErrUnsupported }
 
 // Close is a no-op on unsupported platforms.
-func (c *Conformance) Close() {}
+func (c *Conformance) Close() error { return nil }
 
 // RegisterConformance fails closed with [ErrUnsupported] on platforms other
 // than darwin/arm64.

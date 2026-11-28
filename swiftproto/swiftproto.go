@@ -2,13 +2,18 @@ package swiftproto
 
 import (
 	"errors"
+	"fmt"
+	"io"
 
+	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
+var _ io.Closer = (*Conformance)(nil)
+
 // ErrUnsupported reports that runtime struct and protocol conformance synthesis
 // is unavailable on the current platform (it requires darwin/arm64).
-var ErrUnsupported = errors.New("swiftproto: runtime protocol synthesis requires darwin/arm64")
+var ErrUnsupported = fmt.Errorf("swiftproto: %w", swiftcall.ErrUnsupportedPlatform)
 
 // ErrRevoked is recorded on [Conformance.Err] when Swift invokes a method
 // witness after [Conformance.Close] has revoked its Go handler.

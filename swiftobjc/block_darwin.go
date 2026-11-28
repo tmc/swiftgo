@@ -4,6 +4,7 @@ package swiftobjc
 
 import (
 	"fmt"
+	"io"
 	"sync"
 	"sync/atomic"
 	"unsafe"
@@ -12,6 +13,8 @@ import (
 	"github.com/tmc/swiftgo/internal/dl"
 	"github.com/tmc/swiftgo/swiftcall"
 )
+
+var _ io.Closer = (*IntBlock)(nil)
 
 // This file is the block half of the Objective-C adjunct: a block object
 // fabricated in Go, carrying a Go func, that Objective-C and Swift copy,
@@ -288,14 +291,14 @@ func (b *IntBlock) Flags() (uint32, bool) {
 // window return 0 and record [ErrBlockRevoked]. Close is idempotent and safe
 // to call on a nil receiver. Use [IntBlock.Disposed] and [BlockObjectsLive] to
 // observe when the runtime frees the underlying block object.
-func (b *IntBlock) Close() {
+func (b *IntBlock) Close() error {
 	if b == nil || b.ptr == 0 {
-		return
+		return nil
 	}
 	b.mu.Lock()
 	if b.closed {
 		b.mu.Unlock()
-		return
+		return nil
 	}
 	b.closed = true
 	ptr, gone := b.ptr, b.disposed
@@ -319,9 +322,12 @@ func (b *IntBlock) Close() {
 	if gone {
 		// The object is already freed, so there is no reference left to
 		// release and the address belongs to the allocator.
-		return
+		return nil
 	}
-	swiftcall.Invoke(blockReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(ptr)})
+	if _, err := swiftcall.Invoke(blockReleaseAddr, 0, 0, []swiftcall.Arg{swiftcall.Int(ptr)}); err != nil {
+		return fmt.Errorf("swiftobjc: _Block_release: %w", err)
+	}
+	return nil
 }
 
 // Err returns the first failure contained by b: a recovered panic in the lent

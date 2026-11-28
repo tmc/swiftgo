@@ -70,8 +70,7 @@
 //
 // # Platform Support
 //
-// Runtime struct and conformance synthesis runs on darwin/arm64. On
-// darwin/amd64 the package compiles and all constructors fail closed with
-// [ErrUnsupported]. Non-Darwin targets fail at compile time via swiftcall's
-// platform guard.
+// Runtime struct and conformance synthesis runs on darwin/arm64. On other
+// platforms the package compiles cleanly and all constructors fail closed with
+// [ErrUnsupported] (which wraps [swiftcall.ErrUnsupportedPlatform]).
 package swiftproto

@@ -2,12 +2,21 @@
 
 package swiftobjc
 
-import "errors"
+import (
+	"fmt"
+	"io"
 
-var errUnsupported = errors.New("swiftobjc: Objective-C runtime interop requires darwin/arm64")
+	"github.com/tmc/swiftgo/swiftcall"
+)
 
-// ErrBlockRevoked reports that an Objective-C block was invoked after close.
-var ErrBlockRevoked = errors.New("objc block revoked: swiftobjc requires darwin/arm64")
+var _ io.Closer = (*IntBlock)(nil)
+
+var errUnsupported = fmt.Errorf("swiftobjc: %w", swiftcall.ErrUnsupportedPlatform)
+
+// ErrBlockRevoked is recorded on [IntBlock.Err] when an Objective-C block is
+// invoked after [IntBlock.Close] or with a stale registry generation. It wraps
+// [swiftcall.ErrClosed].
+var ErrBlockRevoked = fmt.Errorf("objc block revoked: %w", swiftcall.ErrClosed)
 
 // Class reports that Objective-C runtime lookup requires darwin/arm64.
 func Class(name string) (uintptr, error) { return 0, errUnsupported }
@@ -82,7 +91,7 @@ func (b *IntBlock) RetainWord() (uint32, bool) { return 0, false }
 func (b *IntBlock) Flags() (uint32, bool) { return 0, false }
 
 // Close is a no-op on unsupported platforms.
-func (b *IntBlock) Close() {}
+func (b *IntBlock) Close() error { return nil }
 
 // Err returns nil on unsupported platforms.
 func (b *IntBlock) Err() error { return nil }

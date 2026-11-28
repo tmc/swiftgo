@@ -700,14 +700,14 @@ func (c *Conformance) SetHandler(reqAddr uintptr, fn func(*Frame)) error {
 // so their closures can be garbage-collected. The Swift conformance descriptor
 // remains in static memory for the lifetime of the process. Close is idempotent
 // and safe to call on a nil receiver.
-func (c *Conformance) Close() {
+func (c *Conformance) Close() error {
 	if c == nil {
-		return
+		return nil
 	}
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
-		return
+		return nil
 	}
 	c.closed = true
 	slots := c.methodSlotID
@@ -720,6 +720,7 @@ func (c *Conformance) Close() {
 		entry.handler = nil
 		entry.mu.Unlock()
 	}
+	return nil
 }
 
 // RegisterConformance builds a resilient ProtocolConformanceDescriptor for
