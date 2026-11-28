@@ -19,13 +19,13 @@ var errAMD64Shape = errors.New("swiftcall: darwin/amd64 requires a synchronous r
 // Call invokes a nonthrowing Swift symbol whose integer/pointer arguments and
 // first two results use the C ABI registers. self must be zero. The caller
 // must pin and keep alive any Go memory addressed by an argument.
-func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
+func Call(fn, self uintptr, args *[7]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	return CallIndirect(fn, self, 0, args, arguments)
 }
 
 // CallIndirect accepts the same calls as [Call]. Indirect results and self
 // are unsupported on darwin/amd64.
-func CallIndirect(fn, self, resultPtr uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
+func CallIndirect(fn, self, resultPtr uintptr, args *[7]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	if fn == 0 {
 		return 0, 0, 0, 0, errors.New("nil Swift target")
 	}

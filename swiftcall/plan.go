@@ -6,6 +6,38 @@ import (
 	"fmt"
 )
 
+// SelfKind describes how a declaration receives its receiver or metatype.
+type SelfKind int
+
+const (
+	// SelfNone means no self register assignment. Free functions.
+	SelfNone SelfKind = iota
+
+	// SelfPointer means x20 carries a pointer to the instance value.
+	// Used by instance methods on resilient structs and classes.
+	SelfPointer
+
+	// SelfMetatype means x20 carries the type metadata pointer,
+	// obtained from the metadata accessor ($sXXXVMa).
+	// Used by static methods.
+	SelfMetatype
+)
+
+// String returns the human-readable name of k ("none", "pointer", "metatype",
+// or "unknown").
+func (k SelfKind) String() string {
+	switch k {
+	case SelfNone:
+		return "none"
+	case SelfPointer:
+		return "pointer"
+	case SelfMetatype:
+		return "metatype"
+	default:
+		return "unknown"
+	}
+}
+
 // Ownership describes the value ownership convention applied to an argument
 // or result. The empty value ([OwnershipNone]) indicates a trivial value that
 // requires no retain, release, copy, or destroy action.

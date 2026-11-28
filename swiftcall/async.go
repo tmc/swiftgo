@@ -1,6 +1,9 @@
 package swiftcall
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 // AsyncFunction holds a decoded Swift async entry point and the task-allocator
 // frame size its caller must allocate before entering it.
@@ -32,6 +35,9 @@ type AsyncRuntime struct {
 
 // Validate reports whether every entry point resolved.
 func (r *AsyncRuntime) Validate() error {
+	if r == nil {
+		return errors.New("swiftcall: nil async runtime")
+	}
 	for _, f := range []struct {
 		name string
 		p    uintptr

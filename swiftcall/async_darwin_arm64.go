@@ -379,14 +379,24 @@ func (c *AsyncCall) Cancel() error {
 	return nil
 }
 
-// Done is closed when the resume funclet has delivered.
-func (c *AsyncCall) Done() <-chan struct{} { return c.done }
+// Done is closed when the resume funclet has delivered. It returns nil on a
+// nil receiver.
+func (c *AsyncCall) Done() <-chan struct{} {
+	if c == nil {
+		return nil
+	}
+	return c.done
+}
 
 // Wait blocks the calling goroutine until the call completes and returns what
 // the resume funclet delivered. It does not block a thread: the goroutine
 // parks on a channel and the delivering thread is one the Go scheduler never
-// sees.
+// sees. On a nil or zero-value receiver, Wait returns the zero [AsyncOutcome]
+// immediately instead of blocking.
 func (c *AsyncCall) Wait() AsyncOutcome {
+	if c == nil || c.done == nil {
+		return AsyncOutcome{}
+	}
 	<-c.done
 	return c.Outcome()
 }
@@ -395,6 +405,9 @@ func (c *AsyncCall) Wait() AsyncOutcome {
 // A caller that reads it without waiting reads zero, which is a wrong answer
 // rather than a race: the field is written once, before Done is closed.
 func (c *AsyncCall) Outcome() AsyncOutcome {
+	if c == nil || c.done == nil {
+		return AsyncOutcome{}
+	}
 	select {
 	case <-c.done:
 		return c.outcome

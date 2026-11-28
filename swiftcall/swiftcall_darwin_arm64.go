@@ -51,7 +51,7 @@ var swiftcallABI0 uintptr
 // the number of words written into args does not withhold the extra ones; it
 // only says how many the caller believes it filled. Zero the words a callee
 // must not see rather than shortening the count.
-func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
+func Call(fn, self uintptr, args *[7]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	return CallIndirect(fn, self, 0, args, arguments)
 }
 
@@ -59,7 +59,7 @@ func Call(fn, self uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2,
 //
 // Only the argument block is pinned. Any Go memory an argument or resultPtr
 // addresses must be pinned and kept alive by the caller; see the package doc.
-func CallIndirect(fn, self, resultPtr uintptr, args *[maxArguments]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
+func CallIndirect(fn, self, resultPtr uintptr, args *[7]uintptr, arguments int) (r1, r2, r3, swiftErr uintptr, err error) {
 	if fn == 0 {
 		return 0, 0, 0, 0, errors.New("nil Swift target")
 	}

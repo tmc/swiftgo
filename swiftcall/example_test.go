@@ -20,11 +20,3 @@ func ExamplePlan_Validate() {
 	// Output:
 	// true
 }
-
-func ExampleShape_NeedsStub() {
-	freeFn := swiftcall.Shape{Self: swiftcall.SelfNone}
-	method := swiftcall.Shape{Self: swiftcall.SelfPointer, Throws: true}
-	fmt.Println(freeFn.NeedsStub(), method.NeedsStub())
-	// Output:
-	// false true
-}

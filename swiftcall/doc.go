@@ -14,7 +14,7 @@
 //
 // Outside darwin/arm64 and darwin/amd64 (such as linux/amd64), this package
 // compiles cleanly with fail-closed runtime stubs: pure-data plan types
-// ([Plan], [ArgSpec], [ResultSpec], [AsyncPlan], [Shape], [ThrowKind], and
+// ([Plan], [ArgSpec], [ResultSpec], [AsyncPlan], [ThrowKind], and
 // their Validate methods) work on every platform, while call execution and
 // host macOS checks fail closed with [ErrUnsupportedPlatform].
 //

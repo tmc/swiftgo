@@ -347,14 +347,6 @@ func TestPriority2_CoreAggregateShapes(t *testing.T) {
 }
 
 func TestPriority3_RegisterClassification(t *testing.T) {
-	// 1. The trampoline drives v0 through v7, so a floating-point or vector
-	// shape cannot go through purego and still needs the stub. The
-	// round-trips themselves are measured in registers_darwin_arm64_test.go.
-	var fpShape Shape = Shape{NeedsSIMD: true}
-	if !fpShape.NeedsStub() {
-		t.Errorf("expected an FP/vector shape to require the stub")
-	}
-
 	// processSIMD doubles its argument; scaling (1, 2, 3, 4) gives
 	// (2, 4, 6, 8), read back out of v0.
 	processSIMDSym := getSymbol(t, libPath, "$s12swiftfixture11processSIMDys5SIMD4VySfGAEF")
@@ -411,14 +403,7 @@ func TestPriority4_DynamicTypeShapes(t *testing.T) {
 		t.Errorf("expected callExistential to return 142, got %d", r1)
 	}
 
-	// 2. Boxed/multi-protocol existential refusal
-	// Multi-protocol or >3 word payload existentials require heap boxing; mark as refused/needs-swift-shim
-	var multiExistentialShape Shape = Shape{Existential: []int{0, 1}}
-	if !multiExistentialShape.NeedsStub() {
-		t.Errorf("expected multi-protocol existential shape to require stub / refusal")
-	}
-
-	// 3. Exported generic specialization / unspecialized refusal
+	// 2. Exported generic specialization / unspecialized refusal
 	unspecSym := getSymbol(t, libPath, "$s12swiftfixture20genericUnspecializedyxxlF")
 	if unspecSym == 0 {
 		t.Fatalf("genericUnspecialized symbol missing")
