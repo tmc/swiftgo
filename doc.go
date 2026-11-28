@@ -91,7 +91,8 @@
 //
 // # Subpackages
 //
-// Lower-level ABI and runtime packages live in subdirectories:
+// Higher-level typed binding lives in swiftbind (built on root swiftgo);
+// lower-level ABI and runtime packages live in the remaining subdirectories:
 //
 //	swiftbind              opt-in Mach-O export inspection, concrete type/protocol lookup, and sync binding for scalars, pointers, classes, >32B indirect nominals, Func/Method/Get, and throwing calls (async refused; use swiftasync.Plan or swiftgen)
 //	swiftcall              register, stack, self, indirect-result, error, coroutine, and typed-throws calls (pure-data plan types compile cross-GOOS; execution fails closed with ErrUnsupportedPlatform off Darwin)

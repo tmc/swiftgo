@@ -100,6 +100,6 @@
 // and protocol lookup, and synchronous [Binder.Plan]/[Binder.Bind] calls work
 // within [swiftcall]'s amd64 register envelope (sync, nonthrowing, up to two
 // 64-bit integer arguments, word or void result); async calls and other shapes
-// return [ErrUnsupportedSignature]. Other GOOS/GOARCH targets fail at compile
-// time via [swiftcall]'s named platform refusal.
+// return [ErrUnsupportedSignature]. Other GOOS/GOARCH targets compile cleanly
+// and fail closed at run time with [swiftcall.ErrUnsupportedPlatform].
 package swiftbind

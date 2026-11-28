@@ -3,12 +3,13 @@
 package swiftgo
 
 import (
-	"errors"
+	"fmt"
 	"unsafe"
 
+	"github.com/tmc/swiftgo/swiftcall"
 	"github.com/tmc/swiftgo/swiftruntime"
 )
 
 func describeValue(*swiftruntime.Runtime, swiftruntime.Type, unsafe.Pointer, stringProtocol) (string, error) {
-	return "", errors.New("swiftgo: string conversion requires darwin/arm64")
+	return "", fmt.Errorf("swiftgo: string conversion requires darwin/arm64: %w", swiftcall.ErrUnsupportedPlatform)
 }

@@ -47,6 +47,6 @@
 // # Platform Support
 //
 // Container operations run on darwin/arm64 and compile on darwin/amd64 using
-// register-only runtime calls. Non-Darwin targets fail at compile time via
-// swiftcall's platform guard.
+// register-only runtime calls. Non-Darwin targets compile cleanly and fail
+// closed at run time with [swiftcall.ErrUnsupportedPlatform].
 package swiftexistential
