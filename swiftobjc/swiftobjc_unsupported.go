@@ -18,6 +18,24 @@ var errUnsupported = fmt.Errorf("swiftobjc: %w", swiftcall.ErrUnsupportedPlatfor
 // [swiftcall.ErrClosed].
 var ErrBlockRevoked = fmt.Errorf("objc block revoked: %w", swiftcall.ErrClosed)
 
+// Retain reports that retaining an Objective-C object requires darwin/arm64.
+// A zero id returns zero without error.
+func Retain(id uintptr) (uintptr, error) {
+	if id == 0 {
+		return 0, nil
+	}
+	return 0, errUnsupported
+}
+
+// Release reports that releasing an Objective-C object requires darwin/arm64.
+// A zero id is a no-op.
+func Release(id uintptr) error {
+	if id == 0 {
+		return nil
+	}
+	return errUnsupported
+}
+
 // Class reports that Objective-C runtime lookup requires darwin/arm64.
 func Class(name string) (uintptr, error) { return 0, errUnsupported }
 

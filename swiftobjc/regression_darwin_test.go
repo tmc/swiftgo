@@ -53,7 +53,6 @@ func TestPlanSendSixArgs(t *testing.T) {
 	}
 	allocPlan := Plan{Class: "SwiftObjCSixArgs", Selector: "alloc", Args: 0, Result: true}
 	initPlan := Plan{Class: "SwiftObjCSixArgs", Selector: "init", Args: 0, Result: true}
-	releasePlan := Plan{Class: "SwiftObjCSixArgs", Selector: "release", Args: 0, Result: false}
 
 	raw, err := allocPlan.Send(cls)
 	if err != nil || raw == 0 {
@@ -63,7 +62,18 @@ func TestPlanSendSixArgs(t *testing.T) {
 	if err != nil || obj == 0 {
 		t.Fatalf("init: obj=%#x err=%v", obj, err)
 	}
-	defer releasePlan.Send(obj)
+	defer func() {
+		if err := Release(obj); err != nil {
+			t.Errorf("Release: %v", err)
+		}
+	}()
+	ref, err := Retain(obj)
+	if err != nil || ref != obj {
+		t.Fatalf("Retain(%#x) = (%#x, %v), want the same object", obj, ref, err)
+	}
+	if err := Release(ref); err != nil {
+		t.Fatalf("Release retained reference: %v", err)
+	}
 
 	selSum6, err := SelectorName("sum6", []string{"", "b", "c", "d", "e", "f"})
 	if err != nil {

@@ -21,6 +21,8 @@ var (
 	selRegFn    uintptr
 	msgSendFn   uintptr
 	methodImpFn uintptr
+	retainFn    uintptr
+	releaseFn   uintptr
 )
 
 func loadRuntime() error {
@@ -38,6 +40,8 @@ func loadRuntime() error {
 			{"sel_registerName", &selRegFn},
 			{"objc_msgSend", &msgSendFn},
 			{"class_getMethodImplementation", &methodImpFn},
+			{"objc_retain", &retainFn},
+			{"objc_release", &releaseFn},
 		} {
 			sym, err := dl.Dlsym(h, e.name)
 			if err != nil {
@@ -48,6 +52,34 @@ func loadRuntime() error {
 		}
 	})
 	return runtimeErr
+}
+
+// Retain adds an ownership reference to an Objective-C object and returns its
+// address. A zero id returns zero without calling the runtime.
+func Retain(id uintptr) (uintptr, error) {
+	if id == 0 {
+		return 0, nil
+	}
+	if err := loadRuntime(); err != nil {
+		return 0, err
+	}
+	args := [7]uintptr{id}
+	ref, _, _, _, err := swiftcall.Call(retainFn, 0, &args, 1)
+	return ref, err
+}
+
+// Release gives up an ownership reference to an Objective-C object.
+// A zero id is a no-op.
+func Release(id uintptr) error {
+	if id == 0 {
+		return nil
+	}
+	if err := loadRuntime(); err != nil {
+		return err
+	}
+	args := [7]uintptr{id}
+	_, _, _, _, err := swiftcall.Call(releaseFn, 0, &args, 1)
+	return err
 }
 
 // cstring returns a NUL-terminated copy of s and the address of its first
