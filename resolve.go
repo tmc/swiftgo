@@ -68,16 +68,10 @@ func (l *Library) ensureExportIndex(gen uint64) (*symbolIndex, error) {
 		return l.exportIndex, nil
 	}
 
-	img, err := machoexport.FindImage(l.path)
+	idx, err := l.buildIndexForPrefix(gen, "_$s")
 	if err != nil {
 		return nil, err
 	}
-	exports, err := img.ReadExports("_$s")
-	if err != nil {
-		return nil, err
-	}
-
-	idx := l.buildSymbolIndex(exports)
 
 	if l.gen.Load() != gen {
 		return nil, ErrClosed
@@ -116,31 +110,68 @@ func (l *Library) resolveUnmangledPrefix(gen uint64, name, prefix string) (uintp
 	if l.gen.Load() != gen {
 		return 0, ErrClosed
 	}
-	img, err := machoexport.FindImage(l.path)
+	idx, err := l.buildIndexForPrefix(gen, prefix)
 	if err != nil {
 		return 0, err
 	}
-	exports, err := img.ReadExports(prefix)
-	if err != nil {
-		return 0, err
-	}
-	if len(exports) == 0 {
+	if len(idx.byDemangled) == 0 {
 		return 0, errUnmangledNotFound
 	}
-	idx := l.buildSymbolIndex(exports)
 	if l.gen.Load() != gen {
 		return 0, ErrClosed
 	}
 	return lookupInIndex(idx, name)
 }
 
-func (l *Library) buildSymbolIndex(exports []machoexport.Export) *symbolIndex {
+func (l *Library) buildIndexForPrefix(gen uint64, prefix string) (*symbolIndex, error) {
 	idx := &symbolIndex{
-		byDemangled: make(map[string][]indexedExport, len(exports)),
-		byQual:      make(map[string][]indexedExport, len(exports)),
-		byUnqual:    make(map[string][]indexedExport, len(exports)),
+		byDemangled: make(map[string][]indexedExport),
+		byQual:      make(map[string][]indexedExport),
+		byUnqual:    make(map[string][]indexedExport),
+	}
+	seen := make(map[uintptr]struct{})
+	var firstErr error
+	var okCount int
+
+	for _, li := range l.images {
+		if l.gen.Load() != gen {
+			return nil, ErrClosed
+		}
+		mimg, err := machoexport.FindImage(li.path)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		exports, err := mimg.ReadExports(prefix)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		okCount++
+		l.addExportsToIndex(idx, li, exports, seen)
+	}
+	if okCount == 0 && firstErr != nil {
+		return nil, firstErr
 	}
 
+	for _, m := range []map[string][]indexedExport{idx.byDemangled, idx.byQual, idx.byUnqual} {
+		for k, list := range m {
+			if len(list) > 1 {
+				slices.SortFunc(list, func(a, b indexedExport) int {
+					return cmp.Compare(a.demangled, b.demangled)
+				})
+				m[k] = list
+			}
+		}
+	}
+	return idx, nil
+}
+
+func (l *Library) addExportsToIndex(idx *symbolIndex, li loadedImage, exports []machoexport.Export, seen map[uintptr]struct{}) {
 	for _, exp := range exports {
 		demangled, err := l.rt.Demangle(exp.Name)
 		if err != nil || demangled == "" {
@@ -148,13 +179,17 @@ func (l *Library) buildSymbolIndex(exports []machoexport.Export) *symbolIndex {
 		}
 		addr := exp.Address
 		if addr == 0 && (exp.Reexport || exp.StubAndResolver) {
-			if resolved, rerr := l.img.Symbol(exp.Name); rerr == nil {
+			if resolved, rerr := li.img.Symbol(exp.Name); rerr == nil {
 				addr = resolved
 			}
 		}
 		if addr == 0 {
 			continue
 		}
+		if _, dup := seen[addr]; dup {
+			continue
+		}
+		seen[addr] = struct{}{}
 		entry := indexedExport{
 			mangled:   exp.Name,
 			demangled: demangled,
@@ -169,18 +204,6 @@ func (l *Library) buildSymbolIndex(exports []machoexport.Export) *symbolIndex {
 			}
 		}
 	}
-
-	for _, m := range []map[string][]indexedExport{idx.byDemangled, idx.byQual, idx.byUnqual} {
-		for k, list := range m {
-			if len(list) > 1 {
-				slices.SortFunc(list, func(a, b indexedExport) int {
-					return cmp.Compare(a.demangled, b.demangled)
-				})
-				m[k] = list
-			}
-		}
-	}
-	return idx
 }
 
 func lookupInIndex(idx *symbolIndex, name string) (uintptr, error) {

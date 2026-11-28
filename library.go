@@ -69,10 +69,16 @@ func getSharedRuntime() (*swiftruntime.Runtime, error) {
 }
 
 type openConfig struct {
-	minMacOS    string
-	hasMinMacOS bool
-	rt          *swiftruntime.Runtime
-	autoClose   bool
+	minMacOS       string
+	hasMinMacOS    bool
+	rt             *swiftruntime.Runtime
+	autoClose      bool
+	companionPaths []string
+}
+
+type loadedImage struct {
+	path string
+	img  *swiftcall.Image
 }
 
 // Option configures [Open].
@@ -110,6 +116,21 @@ func WithAutoClose() Option {
 	}
 }
 
+// WithCompanionImage attaches an additional Swift dynamic library (such as a
+// generated ABI companion shim) to the opened [Library]. Symbols resolved
+// through the [Library] are searched across the primary image first and then
+// each companion image in option order, while sharing one [Library] ownership
+// domain so [Value] handles cross primary and companion calls without
+// [ErrForeignLibrary].
+//
+// WithCompanionImage may be passed multiple times. An empty path is rejected
+// by [Open].
+func WithCompanionImage(path string) Option {
+	return func(c *openConfig) {
+		c.companionPaths = append(c.companionPaths, path)
+	}
+}
+
 // A Library is an opened Swift dynamic library handle with per-handle symbol
 // and type metadata caches and generation-checked lifecycle tracking.
 //
@@ -117,7 +138,7 @@ func WithAutoClose() Option {
 // are safe for concurrent use.
 type Library struct {
 	path      string
-	img       *swiftcall.Image
+	images    []loadedImage
 	rt        *swiftruntime.Runtime
 	autoClose bool
 
@@ -154,6 +175,11 @@ func Open(path string, opts ...Option) (*Library, error) {
 			opt(&cfg)
 		}
 	}
+	for _, cp := range cfg.companionPaths {
+		if cp == "" {
+			return nil, errors.New("swiftgo: empty companion image path")
+		}
+	}
 	if cfg.hasMinMacOS {
 		if err := swiftcall.RequireMacOS(cfg.minMacOS); err != nil {
 			return nil, fmt.Errorf("swiftgo: %w", err)
@@ -162,6 +188,15 @@ func Open(path string, opts ...Option) (*Library, error) {
 	img, err := swiftcall.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("swiftgo: %w", err)
+	}
+	images := make([]loadedImage, 0, 1+len(cfg.companionPaths))
+	images = append(images, loadedImage{path: path, img: img})
+	for _, cp := range cfg.companionPaths {
+		cimg, err := swiftcall.Open(cp)
+		if err != nil {
+			return nil, fmt.Errorf("swiftgo: companion image %s: %w", cp, err)
+		}
+		images = append(images, loadedImage{path: cp, img: cimg})
 	}
 	rt := cfg.rt
 	if rt == nil {
@@ -172,7 +207,7 @@ func Open(path string, opts ...Option) (*Library, error) {
 	}
 	l := &Library{
 		path:          path,
-		img:           img,
+		images:        images,
 		rt:            rt,
 		autoClose:     cfg.autoClose,
 		syms:          make(map[string]uintptr),
@@ -275,7 +310,7 @@ func (l *Library) Resolve(name string) (uintptr, error) {
 	}
 	l.mu.RUnlock()
 
-	addr, err := l.img.Symbol(name)
+	addr, err := l.resolveSymbolInImages(name)
 	if err != nil {
 		if !looksUnmangledSwiftName(name) {
 			return 0, fmt.Errorf("swiftgo: %w", err)
@@ -301,6 +336,20 @@ func (l *Library) Resolve(name string) (uintptr, error) {
 	l.syms[name] = addr
 	l.mu.Unlock()
 	return addr, nil
+}
+
+func (l *Library) resolveSymbolInImages(name string) (uintptr, error) {
+	var firstErr error
+	for _, li := range l.images {
+		addr, err := li.img.Symbol(name)
+		if err == nil {
+			return addr, nil
+		}
+		if firstErr == nil {
+			firstErr = err
+		}
+	}
+	return 0, firstErr
 }
 
 // Bind validates plan, resolves plan.Symbol in l's image, and returns a

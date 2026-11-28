@@ -1,0 +1,186 @@
+//go:build darwin && arm64
+
+package swiftgo_test
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+	"unsafe"
+
+	"github.com/tmc/swiftgo"
+	"github.com/tmc/swiftgo/internal/fixture"
+	"github.com/tmc/swiftgo/swiftcall"
+)
+
+const companionShim1Source = `
+import Foundation
+
+public func shimDouble(_ x: Int) -> Int {
+	return x * 2
+}
+
+public func sharedTag() -> Int {
+	return 101
+}
+
+public func ainuCodeIdentifier() -> String {
+	return Locale.LanguageCode.ainu.identifier
+}
+`
+
+const companionShim2Source = `
+public func shimTriple(_ x: Int) -> Int {
+	return x * 3
+}
+
+public func sharedTag() -> Int {
+	return 202
+}
+`
+
+func buildCompanionDylib(t *testing.T, module, src string) string {
+	t.Helper()
+	dir := t.TempDir()
+	srcPath := filepath.Join(dir, module+".swift")
+	if err := os.WriteFile(srcPath, []byte(src), 0o644); err != nil {
+		t.Fatalf("write %s: %v", module, err)
+	}
+	built, err := fixture.BuildAs(module, srcPath)
+	if err != nil {
+		fixture.SkipOrFail(t, "build %s: %v", module, err)
+	}
+	return filepath.Join(built, "lib"+module+".dylib")
+}
+
+func TestWithCompanionImage(t *testing.T) {
+	primaryPath := buildFacadeFixture(t)
+	shim1Path := buildCompanionDylib(t, "CompanionShim1", companionShim1Source)
+	shim2Path := buildCompanionDylib(t, "CompanionShim2", companionShim2Source)
+
+	lib, err := swiftgo.Open(
+		primaryPath,
+		swiftgo.WithCompanionImage(shim1Path),
+		swiftgo.WithCompanionImage(shim2Path),
+	)
+	if err != nil {
+		t.Fatalf("swiftgo.Open with companions: %v", err)
+	}
+	defer lib.Close()
+
+	// 1. Resolve & execute across primary, shim1, and shim2 via one Library.
+	addPlan := swiftcall.Plan{
+		Symbol: symAdd,
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 1, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	doublePlan := swiftcall.Plan{
+		Symbol: "CompanionShim1.shimDouble(_:)",
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	triplePlan := swiftcall.Plan{
+		Symbol: "CompanionShim2.shimTriple(_:)",
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+
+	rAdd, err := lib.CallScalar(addPlan, nil, false, swiftgo.RawArg(swiftcall.Int(10)), swiftgo.RawArg(swiftcall.Int(11)))
+	if err != nil || int(rAdd.R1) != 21 {
+		t.Fatalf("primary add = (%d, %v), want (21, nil)", int(rAdd.R1), err)
+	}
+	rDouble, err := lib.CallScalar(doublePlan, nil, false, swiftgo.RawArg(swiftcall.Int(21)))
+	if err != nil || int(rDouble.R1) != 42 {
+		t.Fatalf("companion1 shimDouble = (%d, %v), want (42, nil)", int(rDouble.R1), err)
+	}
+	rTriple, err := lib.CallScalar(triplePlan, nil, false, swiftgo.RawArg(swiftcall.Int(14)))
+	if err != nil || int(rTriple.R1) != 42 {
+		t.Fatalf("companion2 shimTriple = (%d, %v), want (42, nil)", int(rTriple.R1), err)
+	}
+
+	// 2. Option order precedence: shim1 appears before shim2 for identical mangled symbol.
+	tagPlan1 := swiftcall.Plan{
+		Symbol: "CompanionShim1.sharedTag()",
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	tagPlan2 := swiftcall.Plan{
+		Symbol: "CompanionShim2.sharedTag()",
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	rTag1, err := lib.CallScalar(tagPlan1, nil, false)
+	if err != nil || int(rTag1.R1) != 101 {
+		t.Fatalf("shim1 sharedTag = (%d, %v), want (101, nil)", int(rTag1.R1), err)
+	}
+	rTag2, err := lib.CallScalar(tagPlan2, nil, false)
+	if err != nil || int(rTag2.R1) != 202 {
+		t.Fatalf("shim2 sharedTag = (%d, %v), want (202, nil)", int(rTag2.R1), err)
+	}
+
+	// 3. Real Apple AEIC wrapper (Foundation Locale.LanguageCode.ainu) resolved via companion.
+	ainuPlan := swiftcall.Plan{
+		Symbol: "CompanionShim1.ainuCodeIdentifier()",
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0, Count: 2},
+	}
+	rAinu, err := lib.CallScalar(ainuPlan, nil, false)
+	if err != nil {
+		t.Fatalf("CallScalar(ainuCodeIdentifier): %v", err)
+	}
+	gotAinu, err := swiftgo.DecodeStringResult(rAinu.R1, rAinu.R2, true)
+	if err != nil || gotAinu != "ain" {
+		t.Fatalf("ainuCodeIdentifier = (%q, %v), want (%q, nil)", gotAinu, err, "ain")
+	}
+
+	// 4. Shared Library ownership domain: a Value created on lib works with companion BoundPlans.
+	intType, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		t.Fatalf("TypeByMangledName(Si): %v", err)
+	}
+	val, err := lib.NewValue(intType, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 21
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("NewValue: %v", err)
+	}
+	defer val.Close()
+
+	resDirect, err := lib.CallScalar(doublePlan, nil, false, swiftgo.ValDirect(val))
+	if err != nil || int(resDirect.R1) != 42 {
+		t.Fatalf("CallScalar(shimDouble, ValDirect) = (%d, %v), want (42, nil)", int(resDirect.R1), err)
+	}
+
+	// 5. Concurrent calls across primary + companions under -race.
+	bpDouble, err := lib.Bind(doublePlan)
+	if err != nil {
+		t.Fatalf("Bind(shimDouble): %v", err)
+	}
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Add(1)
+		go func(n int) {
+			defer wg.Done()
+			r, err := bpDouble.Execute(0, 0, []swiftcall.Arg{swiftcall.Int(uintptr(n))})
+			if err != nil || int(r.R1) != n*2 {
+				t.Errorf("concurrent shimDouble(%d) = (%d, %v), want (%d, nil)", n, int(r.R1), err, n*2)
+			}
+		}(i + 1)
+	}
+	wg.Wait()
+
+	// 6. Close invalidates companion BoundPlans with ErrClosed.
+	if err := lib.Close(); err != nil {
+		t.Fatalf("lib.Close: %v", err)
+	}
+	if _, err := bpDouble.Execute(0, 0, []swiftcall.Arg{swiftcall.Int(1)}); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Fatalf("closed companion BoundPlan.Execute err = %v, want ErrClosed", err)
+	}
+}
