@@ -55,6 +55,9 @@ func NewBuilderWithElement(rt *swiftruntime.Runtime, elem swiftruntime.Type) (*B
 // Close is a no-op on unsupported platforms.
 func (b *Builder) Close() error { return nil }
 
+// MangledName returns an empty type identity on unsupported platforms.
+func (b *Builder) MangledName() string { return "" }
+
 // Stride returns 0 on unsupported platforms.
 func (b *Builder) Stride() uintptr { return 0 }
 
@@ -82,6 +85,9 @@ type Value struct{}
 
 // Word returns 0 on unsupported platforms.
 func (v *Value) Word() uintptr { return 0 }
+
+// MangledName returns an empty type identity on unsupported platforms.
+func (v *Value) MangledName() string { return "" }
 
 // Header reports that Array inspection requires darwin/arm64.
 func (v *Value) Header() (Header, error) { return Header{}, errUnsupported }

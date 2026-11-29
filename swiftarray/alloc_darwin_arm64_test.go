@@ -261,6 +261,9 @@ func TestBuildArrayFromElementMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer builder.Close()
+	if got := builder.MangledName(); got != "SaySiG" {
+		t.Fatalf("builder type = %q, want SaySiG", got)
+	}
 	sum := fixture(t, "$s12swiftfixture18swiftarrayxSumIntsySiSaySiGF")
 	for _, values := range [][]int{nil, {3, 7, 11}} {
 		array, err := builder.Build(len(values), func(elements unsafe.Pointer) {
@@ -272,6 +275,9 @@ func TestBuildArrayFromElementMetadata(t *testing.T) {
 		var want int
 		for _, value := range values {
 			want += value
+		}
+		if got := array.MangledName(); got != "SaySiG" {
+			t.Errorf("array mangled name = %q, want SaySiG", got)
 		}
 		got, _ := call1(t, sum, array.Word())
 		if err := array.Close(); err != nil {

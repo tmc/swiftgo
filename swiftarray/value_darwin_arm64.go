@@ -132,6 +132,14 @@ func (b *Builder) Close() error {
 	return rt.Close()
 }
 
+// MangledName returns the Swift Array type identity resolved by this Builder.
+func (b *Builder) MangledName() string {
+	if b == nil {
+		return ""
+	}
+	return b.array.MangledName()
+}
+
 // Stride is the byte distance between consecutive elements, read from the
 // element type's value witness table. It returns 0 for a nil Builder.
 func (b *Builder) Stride() uintptr {
@@ -329,6 +337,15 @@ type Value struct {
 	word   uintptr
 	typ    swiftruntime.Type
 	stride uintptr
+}
+
+// MangledName returns the array's Swift type identity, for example "SaySiG"
+// for Array<Int>. It returns an empty string after Close.
+func (v *Value) MangledName() string {
+	if v == nil || v.word == 0 {
+		return ""
+	}
+	return v.typ.MangledName()
 }
 
 // Word is the single word an Array occupies in a register, or 0 if v is nil or
