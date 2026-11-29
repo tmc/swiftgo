@@ -68,13 +68,20 @@ func getSharedRuntime() (*swiftruntime.Runtime, error) {
 	return sharedRT, nil
 }
 
+type companionSpec struct {
+	path    string
+	name    string
+	bytes   []byte
+	isBytes bool
+}
+
 type openConfig struct {
-	minMacOS       string
-	hasMinMacOS    bool
-	rt             *swiftruntime.Runtime
-	autoClose      bool
-	isolated       bool
-	companionPaths []string
+	minMacOS    string
+	hasMinMacOS bool
+	rt          *swiftruntime.Runtime
+	autoClose   bool
+	isolated    bool
+	companions  []companionSpec
 }
 
 type loadedImage struct {
@@ -136,7 +143,7 @@ func WithAutoClose() Option {
 // by [Open].
 func WithCompanionImage(path string) Option {
 	return func(c *openConfig) {
-		c.companionPaths = append(c.companionPaths, path)
+		c.companions = append(c.companions, companionSpec{path: path})
 	}
 }
 
@@ -187,8 +194,12 @@ func Open(path string, opts ...Option) (*Library, error) {
 			opt(&cfg)
 		}
 	}
-	for _, cp := range cfg.companionPaths {
-		if cp == "" {
+	for _, comp := range cfg.companions {
+		if comp.isBytes {
+			if len(comp.bytes) == 0 {
+				return nil, errEmptyCompanionBytes
+			}
+		} else if comp.path == "" {
 			return nil, errors.New("swiftgo: empty companion image path")
 		}
 	}
@@ -201,9 +212,16 @@ func Open(path string, opts ...Option) (*Library, error) {
 	if err != nil {
 		return nil, fmt.Errorf("swiftgo: %w", err)
 	}
-	images := make([]loadedImage, 0, 1+len(cfg.companionPaths))
+	images := make([]loadedImage, 0, 1+len(cfg.companions))
 	images = append(images, loadedImage{path: path, img: img})
-	for _, cp := range cfg.companionPaths {
+	for _, comp := range cfg.companions {
+		cp := comp.path
+		if comp.isBytes {
+			cp, err = materializeCompanionBytes(comp.name, comp.bytes)
+			if err != nil {
+				return nil, err
+			}
+		}
 		if hasLoadedImage(images, cp) {
 			continue
 		}

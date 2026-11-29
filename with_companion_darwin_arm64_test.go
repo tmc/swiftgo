@@ -264,3 +264,157 @@ func TestAttachCompanionImage(t *testing.T) {
 		t.Fatalf("closed AttachCompanionImage err = %v, want ErrClosed", err)
 	}
 }
+
+func TestWithCompanionBytes(t *testing.T) {
+	primaryPath := buildFacadeFixture(t)
+	shim1Path := buildCompanionDylib(t, "CompanionShim1", companionShim1Source)
+	shim1Bytes, err := os.ReadFile(shim1Path)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", shim1Path, err)
+	}
+
+	lib, err := swiftgo.Open(
+		primaryPath,
+		swiftgo.WithCompanionBytes("shim1.dylib", shim1Bytes),
+		swiftgo.WithCompanionBytes("shim1.dylib", shim1Bytes), // idempotent duplicate
+	)
+	if err != nil {
+		t.Fatalf("swiftgo.Open with companion bytes: %v", err)
+	}
+	defer lib.Close()
+
+	doublePlan := swiftcall.Plan{
+		Symbol: "CompanionShim1.shimDouble(_:)",
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+
+	rDouble, err := lib.CallScalar(doublePlan, nil, false, swiftgo.RawArg(swiftcall.Int(21)))
+	if err != nil || int(rDouble.R1) != 42 {
+		t.Fatalf("CallScalar(shimDouble) = (%d, %v), want (42, nil)", int(rDouble.R1), err)
+	}
+
+	// Shared Library ownership domain: a Value created on lib works with companion bytes BoundPlans.
+	intType, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		t.Fatalf("TypeByMangledName(Si): %v", err)
+	}
+	val, err := lib.NewValue(intType, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 21
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("NewValue: %v", err)
+	}
+	defer val.Close()
+
+	resDirect, err := lib.CallScalar(doublePlan, nil, false, swiftgo.ValDirect(val))
+	if err != nil || int(resDirect.R1) != 42 {
+		t.Fatalf("CallScalar(shimDouble, ValDirect) = (%d, %v), want (42, nil)", int(resDirect.R1), err)
+	}
+
+	// Idempotent re-attach via AttachCompanionBytes.
+	if err := lib.AttachCompanionBytes("shim1.dylib", shim1Bytes); err != nil {
+		t.Fatalf("idempotent AttachCompanionBytes: %v", err)
+	}
+}
+
+func TestAttachCompanionBytes(t *testing.T) {
+	primaryPath := buildFacadeFixture(t)
+	shim1Path := buildCompanionDylib(t, "CompanionShim1", companionShim1Source)
+	shim2Path := buildCompanionDylib(t, "CompanionShim2", companionShim2Source)
+
+	shim1Bytes, err := os.ReadFile(shim1Path)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", shim1Path, err)
+	}
+	shim2Bytes, err := os.ReadFile(shim2Path)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", shim2Path, err)
+	}
+
+	lib, err := swiftgo.Open(primaryPath)
+	if err != nil {
+		t.Fatalf("swiftgo.Open: %v", err)
+	}
+	defer lib.Close()
+
+	// Empty bytes fail closed on an open library.
+	if err := lib.AttachCompanionBytes("shim1.dylib", nil); err == nil {
+		t.Fatal("AttachCompanionBytes(nil) succeeded, want error")
+	}
+
+	// Attach shim1 bytes dynamically, then verify idempotent re-attach and execution.
+	if err := lib.AttachCompanionBytes("shim1.dylib", shim1Bytes); err != nil {
+		t.Fatalf("AttachCompanionBytes(shim1): %v", err)
+	}
+	if err := lib.AttachCompanionBytes("shim1.dylib", shim1Bytes); err != nil {
+		t.Fatalf("idempotent AttachCompanionBytes(shim1): %v", err)
+	}
+
+	doublePlan := swiftcall.Plan{
+		Symbol: "CompanionShim1.shimDouble(_:)",
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	rDouble, err := lib.CallScalar(doublePlan, nil, false, swiftgo.RawArg(swiftcall.Int(21)))
+	if err != nil || int(rDouble.R1) != 42 {
+		t.Fatalf("CallScalar(shimDouble) after AttachCompanionBytes = (%d, %v), want (42, nil)", int(rDouble.R1), err)
+	}
+
+	// Shared Library ownership domain with dynamically attached companion bytes.
+	intType, err := lib.TypeByMangledName("Si")
+	if err != nil {
+		t.Fatalf("TypeByMangledName(Si): %v", err)
+	}
+	val, err := lib.NewValue(intType, func(dst unsafe.Pointer) error {
+		*(*int64)(dst) = 15
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("NewValue: %v", err)
+	}
+	defer val.Close()
+
+	resDirect, err := lib.CallScalar(doublePlan, nil, false, swiftgo.ValDirect(val))
+	if err != nil || int(resDirect.R1) != 30 {
+		t.Fatalf("CallScalar(shimDouble, ValDirect) = (%d, %v), want (30, nil)", int(resDirect.R1), err)
+	}
+
+	// 8-goroutine concurrent AttachCompanionBytes + resolve/execute under -race.
+	triplePlan := swiftcall.Plan{
+		Symbol: "CompanionShim2.shimTriple(_:)",
+		Args: []swiftcall.ArgSpec{
+			{Kind: swiftcall.KindInt, Width: 8, Align: 8, Reg: 0, Stack: -1},
+		},
+		Result: swiftcall.ResultSpec{Kind: swiftcall.ResultInt, Reg: 0},
+	}
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Add(1)
+		go func(n int) {
+			defer wg.Done()
+			if err := lib.AttachCompanionBytes("shim2.dylib", shim2Bytes); err != nil {
+				t.Errorf("concurrent AttachCompanionBytes(shim2): %v", err)
+				return
+			}
+			r, err := lib.CallScalar(triplePlan, nil, false, swiftgo.RawArg(swiftcall.Int(uintptr(n))))
+			if err != nil || int(r.R1) != n*3 {
+				t.Errorf("concurrent shimTriple(%d) = (%d, %v), want (%d, nil)", n, int(r.R1), err, n*3)
+			}
+		}(i + 1)
+	}
+	wg.Wait()
+
+	// Closed library rejects AttachCompanionBytes with ErrClosed.
+	if err := lib.Close(); err != nil {
+		t.Fatalf("lib.Close: %v", err)
+	}
+	if err := lib.AttachCompanionBytes("shim1.dylib", shim1Bytes); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Fatalf("closed AttachCompanionBytes err = %v, want ErrClosed", err)
+	}
+}
