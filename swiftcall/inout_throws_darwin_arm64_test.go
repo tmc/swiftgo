@@ -194,10 +194,11 @@ func TestB4InOutPlanRules(t *testing.T) {
 		want bool // want an error
 	}{
 		{"one whole word in an argument register", arg(func(*ArgSpec) {}), false},
+		{"one whole word spilled to the stack", arg(func(a *ArgSpec) { a.Reg, a.Stack = -1, 0 }), false},
 		{"the float file", arg(func(a *ArgSpec) { a.Kind = KindFloat }), true},
 		{"a sub-word address", arg(func(a *ArgSpec) { a.Width = 4 }), true},
 		{"two registers", arg(func(a *ArgSpec) { a.Count = 2 }), true},
-		{"spilled to the stack", arg(func(a *ArgSpec) { a.Reg, a.Stack = -1, 0 }), true},
+		{"misaligned stack spill", arg(func(a *ArgSpec) { a.Reg, a.Stack, a.StackByte = -1, 0, 4 }), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := tc.plan.Validate()

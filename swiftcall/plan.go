@@ -581,14 +581,12 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 		return fmt.Errorf("plan %s %s %d: invalid cleanup %q", symbol, label, i, a.Cleanup)
 	}
 	if a.InOut {
-		// The measured shape is one whole pointer in one argument
-		// register. Everything outside it is a question no fixture has
-		// answered: whether an inout address past x7 spills to the
-		// stack as a pointer was not established, an address is not a
-		// float, and no inout takes two registers however wide the
-		// pointee is.
+		// An inout parameter travels as one whole pointer word in either an
+		// integer argument register (x0-x7) or an 8-byte-aligned stack slot
+		// once the integer registers are exhausted. An address is never a
+		// float, sub-word, or multi-register value however wide the pointee.
 		if a.Kind != KindInt {
-			return fmt.Errorf("plan %s %s %d: inout kind %d; the caller's address travels in an integer register",
+			return fmt.Errorf("plan %s %s %d: inout kind %d; the caller's address travels in an integer register or stack slot",
 				symbol, label, i, a.Kind)
 		}
 		if a.Width != 8 || a.Align != 8 {
@@ -598,10 +596,6 @@ func validateArg(symbol, label string, i int, a ArgSpec) error {
 		if count != 1 {
 			return fmt.Errorf("plan %s %s %d: inout count %d; the address is one word",
 				symbol, label, i, a.Count)
-		}
-		if a.Reg < 0 {
-			return fmt.Errorf("plan %s %s %d: inout in stack slot %d; an inout address spilled to the stack is unmeasured",
-				symbol, label, i, a.Stack)
 		}
 	}
 	return nil
