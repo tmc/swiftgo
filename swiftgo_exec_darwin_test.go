@@ -187,7 +187,7 @@ public func makeRefBox(_ v: Int) -> RefBox { return RefBox(value: v) }
 	}
 	defer rLib.Close()
 
-	rLib2, err := swiftgo.Open(filepath.Join(built, "libcallreg.dylib"))
+	rLib2, err := swiftgo.Open(filepath.Join(built, "libcallreg.dylib"), swiftgo.WithIsolatedDomain())
 	if err != nil {
 		t.Fatalf("Open callreg #2: %v", err)
 	}

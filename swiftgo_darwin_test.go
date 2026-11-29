@@ -586,6 +586,88 @@ func TestDoubleCloseAndZeroValueSafety(t *testing.T) {
 	runtime.GC()
 }
 
+func TestSharedRuntimeDomain(t *testing.T) {
+	path := buildFacadeFixture(t)
+	open := func(opts ...swiftgo.Option) *swiftgo.Library {
+		t.Helper()
+		lib, err := swiftgo.Open(path, opts...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { lib.Close() })
+		return lib
+	}
+	producer := open()
+	consumer := open()
+	isolated := open(swiftgo.WithIsolatedDomain())
+	custom, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer custom.Close()
+	other := open(swiftgo.WithRuntime(custom))
+
+	typ, err := producer.TypeByAccessor(symBoxMeta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	init, err := producer.Bind(planBoxInit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := makeBox(t, producer, init, typ, 42)
+	defer value.Close()
+
+	bindTag := func(lib *swiftgo.Library) *swiftgo.BoundPlan {
+		t.Helper()
+		bp, err := lib.Bind(planBoxTag)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return bp
+	}
+	consumerTag := bindTag(consumer)
+	if res, err := consumerTag.ExecuteOn(value, 0, nil); res.R1 != 42 || err != nil {
+		t.Fatalf("consumer ExecuteOn = (%d, %v), want (42, nil)", res.R1, err)
+	}
+	for _, lib := range []*swiftgo.Library{isolated, other} {
+		if _, err := bindTag(lib).ExecuteOn(value, 0, nil); !errors.Is(err, swiftgo.ErrForeignLibrary) {
+			t.Fatalf("outside domain ExecuteOn error = %v, want ErrForeignLibrary", err)
+		}
+	}
+
+	// Closing the custom runtime makes its values impossible to clone.
+	// An out-of-domain call must reject the receiver before that copy.
+	intType, err := other.TypeByMangledName("Si")
+	if err != nil {
+		t.Fatal(err)
+	}
+	foreign, err := other.NewValue(intType, func(p unsafe.Pointer) error {
+		*(*int64)(p) = 9
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer foreign.Discard()
+	if err := custom.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := consumer.CallIndirectSelf(planBoxTag, foreign, typ, nil); !errors.Is(err, swiftgo.ErrForeignLibrary) {
+		t.Fatalf("foreign CallIndirectSelf error = %v, want ErrForeignLibrary", err)
+	}
+
+	consumer.Close()
+	if _, err := consumerTag.ExecuteOn(value, 0, nil); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Fatalf("closed consumer ExecuteOn error = %v, want ErrClosed", err)
+	}
+	consumerTag = bindTag(open())
+	producer.Close()
+	if _, err := consumerTag.ExecuteOn(value, 0, nil); !errors.Is(err, swiftgo.ErrClosed) {
+		t.Fatalf("closed producer ExecuteOn error = %v, want ErrClosed", err)
+	}
+}
+
 func TestUseAfterCloseAndForeignLibraryNeverEnterSwift(t *testing.T) {
 	libPath := buildFacadeFixture(t)
 
@@ -603,7 +685,7 @@ func TestUseAfterCloseAndForeignLibraryNeverEnterSwift(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open lib1: %v", err)
 	}
-	lib2, err := swiftgo.Open(libPath)
+	lib2, err := swiftgo.Open(libPath, swiftgo.WithIsolatedDomain())
 	if err != nil {
 		_ = lib1.Close()
 		t.Fatalf("Open lib2: %v", err)

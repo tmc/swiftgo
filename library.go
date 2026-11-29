@@ -20,7 +20,7 @@ var (
 	ErrClosed = swiftcall.ErrClosed
 
 	// ErrForeignLibrary reports that a [Value] created by one [Library] was
-	// passed to an operation on a different [Library].
+	// passed to an operation on a [Library] outside its runtime domain.
 	ErrForeignLibrary = swiftcall.ErrForeignHandle
 
 	// ErrNotInitialized reports that an uninitialized
@@ -73,6 +73,7 @@ type openConfig struct {
 	hasMinMacOS    bool
 	rt             *swiftruntime.Runtime
 	autoClose      bool
+	isolated       bool
 	companionPaths []string
 }
 
@@ -100,6 +101,14 @@ func WithMinimumMacOS(version string) Option {
 func WithRuntime(rt *swiftruntime.Runtime) Option {
 	return func(c *openConfig) {
 		c.rt = rt
+	}
+}
+
+// WithIsolatedDomain prevents the opened library from exchanging values with
+// other libraries, even when they use the same [swiftruntime.Runtime].
+func WithIsolatedDomain() Option {
+	return func(c *openConfig) {
+		c.isolated = true
 	}
 }
 
@@ -141,6 +150,7 @@ type Library struct {
 	images    []loadedImage
 	rt        *swiftruntime.Runtime
 	autoClose bool
+	isolated  bool
 
 	// gen is a unique non-zero generation while the handle is open, and 0 once
 	// Close has run. BoundPlans and Values snapshot gen at creation and check
@@ -160,7 +170,9 @@ type Library struct {
 }
 
 // Open loads the Swift dynamic library at path and returns an independent
-// [Library] handle.
+// [Library] handle. By default, handles using the same runtime can use each
+// other's values while both handles are open. Use [WithIsolatedDomain] to
+// limit a handle to its own values.
 //
 // Open performs all loading explicitly; importing package swiftgo loads
 // nothing. If [WithMinimumMacOS] is provided, the host version check runs
@@ -213,6 +225,7 @@ func Open(path string, opts ...Option) (*Library, error) {
 		images:        images,
 		rt:            rt,
 		autoClose:     cfg.autoClose,
+		isolated:      cfg.isolated,
 		syms:          make(map[string]uintptr),
 		types:         make(map[string]swiftruntime.Type),
 		accessors:     make(map[string]swiftruntime.Type),
@@ -228,6 +241,13 @@ func (l *Library) activeGen() uint64 {
 		return 0
 	}
 	return l.gen.Load()
+}
+
+func (l *Library) sharesDomain(other *Library) bool {
+	if l == nil || other == nil {
+		return false
+	}
+	return l == other || (l.rt != nil && l.rt == other.rt && !l.isolated && !other.isolated)
 }
 
 // Close marks l closed and clears its per-handle caches.

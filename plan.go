@@ -97,7 +97,7 @@ func (bp *BoundPlan) Execute(self, resultPtr uintptr, args []swiftcall.Arg, hidd
 // storage pointer in x20. The bound plan must declare [swiftcall.SelfPointer].
 //
 // ExecuteOn returns [ErrClosed] if bp, its owning [Library], or recv is closed,
-// and [ErrForeignLibrary] if recv belongs to a different [Library]. No Swift
+// and [ErrForeignLibrary] if recv is outside bp's runtime domain. No Swift
 // code runs when any of those checks fail.
 func (bp *BoundPlan) ExecuteOn(recv *Value, resultPtr uintptr, args []swiftcall.Arg, hidden ...uintptr) (swiftcall.Result, error) {
 	if err := bp.checkOpen(); err != nil {

@@ -40,7 +40,7 @@ func (v *Value) checkForLocked(lib *Library) error {
 	if err := v.checkLocked(); err != nil {
 		return err
 	}
-	if v.lib != lib {
+	if !v.lib.sharesDomain(lib) {
 		return ErrForeignLibrary
 	}
 	return nil
@@ -150,10 +150,10 @@ func (v *Value) Pointer() (unsafe.Pointer, error) {
 }
 
 // PointerFor returns the pinned pointer to v's Swift value storage after
-// verifying that lib is open, v is open, and v belongs to lib.
+// verifying that lib and v are open and share a runtime domain.
 //
 // It returns [ErrClosed] if lib, v, or v's owning [Library] is closed, and
-// [ErrForeignLibrary] if v belongs to a different [Library].
+// [ErrForeignLibrary] if lib and v's owning library are in different domains.
 func (v *Value) PointerFor(lib *Library) (unsafe.Pointer, error) {
 	if lib == nil || lib.activeGen() == 0 {
 		return nil, ErrClosed
@@ -216,11 +216,11 @@ func (v *Value) Mutate(fn func(ptr unsafe.Pointer) error) error {
 }
 
 // BorrowFor behaves like [Value.Borrow] and additionally verifies that lib is
-// open and owns v.
+// open and shares v's runtime domain.
 //
 // It returns [ErrClosed] if lib, v, or v's owning [Library] is closed, and
-// [ErrForeignLibrary] if v belongs to a different [Library], without calling
-// fn. fn must not call [Value.Close] or [Value.Discard] on v.
+// [ErrForeignLibrary] if the libraries are in different domains. In either
+// case it does not call fn. fn must not call [Value.Close] or [Value.Discard] on v.
 func (v *Value) BorrowFor(lib *Library, fn func(ptr unsafe.Pointer) error) error {
 	if lib == nil || lib.activeGen() == 0 {
 		return ErrClosed

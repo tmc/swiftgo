@@ -126,7 +126,7 @@ func ExampleValue_BorrowFor() {
 	}
 	defer libA.Close()
 
-	libB, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib")
+	libB, err := swiftgo.Open("/usr/lib/swift/libswiftCore.dylib", swiftgo.WithIsolatedDomain())
 	if err != nil {
 		log.Fatal(err)
 	}

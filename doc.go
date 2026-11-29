@@ -79,7 +79,7 @@
 // Root sentinel errors:
 //
 //   - [ErrClosed]: receiver, handle, or owning [Library] is nil, zero, or closed.
-//   - [ErrForeignLibrary]: a [Value] created by one [Library] was passed to another.
+//   - [ErrForeignLibrary]: a [Value] was used outside its runtime domain.
 //   - [ErrInitFailed]: a failable Swift initializer (init?) returned nil.
 //   - [ErrNotInitialized]: an uninitialized storage handle was adopted or inspected.
 //   - [ErrNotStringConvertible]: a value's Swift type does not conform to

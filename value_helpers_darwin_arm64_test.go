@@ -361,7 +361,7 @@ func TestWrapOptionalValue(t *testing.T) {
 	}
 	defer lib.Close()
 
-	otherLib, err := swiftgo.Open(libPath)
+	otherLib, err := swiftgo.Open(libPath, swiftgo.WithIsolatedDomain())
 	if err != nil {
 		t.Fatalf("Open(other): %v", err)
 	}

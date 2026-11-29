@@ -431,8 +431,8 @@ func (l *Library) CallDirectFloatValue(plan swiftcall.Plan, accessor string, sel
 // allocates an indirect result [*Value] of retType in x8, and passes hidden
 // metadata/witness arguments alongside args.
 func (l *Library) CallIndirectSelf(plan swiftcall.Plan, self *Value, retType swiftruntime.Type, hidden []uintptr, args ...CallArg) (*Value, error) {
-	if self == nil {
-		return nil, ErrClosed
+	if _, err := self.PointerFor(l); err != nil {
+		return nil, err
 	}
 	bp, err := l.bindCachedPlan(plan)
 	if err != nil {

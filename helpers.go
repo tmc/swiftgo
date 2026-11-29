@@ -81,7 +81,7 @@ func (l *Library) NewOptionalValue(elemType swiftruntime.Type, initFn func(dst u
 // WrapOptionalValue borrows v for l, copies its payload into Optional<elemType>,
 // and stores the .some single-payload enum tag; v remains owned by the caller.
 // It returns [ErrClosed] if l or v is closed, and [ErrForeignLibrary] if v
-// belongs to a different [Library].
+// is outside l's runtime domain.
 //
 // The caller owns the returned [*swiftruntime.ManagedValue] and must call
 // [swiftruntime.ManagedValue.Destroy] after a borrowed Swift call, or
