@@ -19,6 +19,8 @@ public protocol Discoverable {
 }
 
 public struct PublicItem: Discoverable {
+	public let id: Int
+	public var label: String
 	public static var tag: Int { 11 }
 }
 
@@ -28,7 +30,20 @@ struct InternalItem: Discoverable {
 	static var tag: Int { 22 }
 }
 
+public class PublicClass {
+	public let fixed: Int = 1
+	public var count: Int = 2
+	public init() {}
+}
+
+public enum PublicEnum {
+	case empty
+	case payload(Int)
+	indirect case recursive(PublicEnum)
+}
+
 public struct GenericItem<T>: Discoverable {
+	public var value: T
 	public static var tag: Int { 33 }
 }
 
@@ -37,7 +52,8 @@ public struct Unrelated {
 }
 `
 
-func TestDiscoverConformances(t *testing.T) {
+func buildDiscoverFixture(t *testing.T) (string, *swiftruntime.Runtime) {
+	t.Helper()
 	dir := t.TempDir()
 	srcPath := filepath.Join(dir, "DiscoverMod.swift")
 	if err := os.WriteFile(srcPath, []byte(discoverFixtureSource), 0o644); err != nil {
@@ -49,6 +65,20 @@ func TestDiscoverConformances(t *testing.T) {
 	}
 	dylibPath := filepath.Join(built, "libDiscoverMod.dylib")
 
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatalf("swiftruntime.Open: %v", err)
+	}
+	t.Cleanup(func() { rt.Close() })
+	if err := rt.Load(dylibPath); err != nil {
+		t.Fatalf("rt.Load: %v", err)
+	}
+	return dylibPath, rt
+}
+
+func TestDiscoverConformances(t *testing.T) {
+	dylibPath, rt := buildDiscoverFixture(t)
+
 	img, err := swiftcall.Open(dylibPath)
 	if err != nil {
 		t.Fatalf("swiftcall.Open: %v", err)
@@ -56,15 +86,6 @@ func TestDiscoverConformances(t *testing.T) {
 	tagThunk, err := img.Symbol("$s11DiscoverMod12DiscoverableP3tagSivgZTj")
 	if err != nil {
 		t.Fatalf("Symbol(tag thunk): %v", err)
-	}
-
-	rt, err := swiftruntime.Open()
-	if err != nil {
-		t.Fatalf("swiftruntime.Open: %v", err)
-	}
-	defer rt.Close()
-	if err := rt.Load(dylibPath); err != nil {
-		t.Fatalf("rt.Load: %v", err)
 	}
 
 	proto, err := rt.ProtocolBySymbol("$s11DiscoverMod12DiscoverableMp")
@@ -122,5 +143,246 @@ func TestDiscoverConformances(t *testing.T) {
 	}
 	if len(wantTags) != 0 {
 		t.Errorf("missing expected conformances: %v", wantTags)
+	}
+}
+
+func TestDiscoverTypes(t *testing.T) {
+	dylibPath, rt := buildDiscoverFixture(t)
+
+	types, err := rt.DiscoverTypes(dylibPath)
+	if err != nil {
+		t.Fatalf("DiscoverTypes: %v", err)
+	}
+
+	type wantType struct {
+		kind    swiftruntime.Kind
+		generic bool
+	}
+	want := map[string]wantType{
+		"PublicItem":   {kind: swiftruntime.KindStruct, generic: false},
+		"InternalItem": {kind: swiftruntime.KindStruct, generic: false},
+		"PublicClass":  {kind: swiftruntime.KindClass, generic: false},
+		"PublicEnum":   {kind: swiftruntime.KindEnum, generic: false},
+		"GenericItem":  {kind: swiftruntime.KindStruct, generic: true},
+		"Unrelated":    {kind: swiftruntime.KindStruct, generic: false},
+	}
+
+	byName := make(map[string]swiftruntime.DiscoveredType, len(types))
+	for _, dt := range types {
+		byName[dt.Name] = dt
+	}
+
+	for name, w := range want {
+		dt, ok := byName[name]
+		if !ok {
+			t.Errorf("missing discovered type %q (got %+v)", name, types)
+			continue
+		}
+		if dt.Kind != w.kind {
+			t.Errorf("%s: Kind = %v, want %v", name, dt.Kind, w.kind)
+		}
+		if dt.Generic != w.generic {
+			t.Errorf("%s: Generic = %v, want %v", name, dt.Generic, w.generic)
+		}
+		if dt.Descriptor == 0 {
+			t.Errorf("%s: Descriptor = 0, want non-zero", name)
+		}
+		if w.generic {
+			if dt.Type.Valid() {
+				t.Errorf("%s: generic type has valid Type %v, want zero", name, dt.Type)
+			}
+		} else {
+			if !dt.Type.Valid() {
+				t.Errorf("%s: concrete type has invalid Type", name)
+			} else if gotKind := dt.Type.Kind(); gotKind != w.kind {
+				t.Errorf("%s: Type.Kind() = %v, want %v", name, gotKind, w.kind)
+			}
+		}
+	}
+}
+
+func TestDiscoverProtocols(t *testing.T) {
+	dylibPath, rt := buildDiscoverFixture(t)
+
+	protoSym, err := rt.ProtocolBySymbol("$s11DiscoverMod12DiscoverableMp")
+	if err != nil {
+		t.Fatalf("ProtocolBySymbol: %v", err)
+	}
+
+	protos, err := rt.DiscoverProtocols(dylibPath)
+	if err != nil {
+		t.Fatalf("DiscoverProtocols: %v", err)
+	}
+
+	var found *swiftruntime.DiscoveredProtocol
+	for i := range protos {
+		if protos[i].Name == "Discoverable" {
+			found = &protos[i]
+			break
+		}
+	}
+	if found == nil {
+		t.Fatalf("DiscoverProtocols did not find Discoverable (got %+v)", protos)
+	}
+	if found.Descriptor == 0 {
+		t.Fatal("Discoverable Descriptor = 0, want non-zero")
+	}
+	if !found.Protocol.Valid() {
+		t.Fatal("Discoverable Protocol is invalid")
+	}
+	if found.Protocol.Pointer() != protoSym.Pointer() {
+		t.Errorf("Discoverable Protocol.Pointer() = %#x, want %#x", found.Protocol.Pointer(), protoSym.Pointer())
+	}
+}
+
+func TestDiscoverFieldDescriptors(t *testing.T) {
+	dylibPath, rt := buildDiscoverFixture(t)
+
+	descs, err := rt.DiscoverFieldDescriptors(dylibPath)
+	if err != nil {
+		t.Fatalf("DiscoverFieldDescriptors: %v", err)
+	}
+	if len(descs) == 0 {
+		t.Fatal("DiscoverFieldDescriptors returned empty slice")
+	}
+
+	findByFields := func(names ...string) *swiftruntime.DiscoveredFieldDescriptor {
+		for i := range descs {
+			if len(descs[i].Fields) != len(names) {
+				continue
+			}
+			match := true
+			for j, wantName := range names {
+				if descs[i].Fields[j].Name != wantName {
+					match = false
+					break
+				}
+			}
+			if match {
+				return &descs[i]
+			}
+		}
+		return nil
+	}
+
+	// PublicItem: let id: Int, var label: String
+	pubItem := findByFields("id", "label")
+	if pubItem == nil {
+		t.Fatalf("missing field descriptor for PublicItem (id, label) in %+v", descs)
+	}
+	if pubItem.Kind != 0 { // Struct
+		t.Errorf("PublicItem Kind = %d, want 0 (Struct)", pubItem.Kind)
+	}
+	if pubItem.MangledTypeName == "" {
+		t.Error("PublicItem MangledTypeName is empty")
+	}
+	if pubItem.Fields[0].Var {
+		t.Errorf("PublicItem.id Var = true, want false (let)")
+	}
+	if pubItem.Fields[0].MangledTypeName != "Si" {
+		t.Errorf("PublicItem.id MangledTypeName = %q, want %q", pubItem.Fields[0].MangledTypeName, "Si")
+	}
+	if !pubItem.Fields[1].Var {
+		t.Errorf("PublicItem.label Var = false, want true (var)")
+	}
+	if pubItem.Fields[1].MangledTypeName != "SS" {
+		t.Errorf("PublicItem.label MangledTypeName = %q, want %q", pubItem.Fields[1].MangledTypeName, "SS")
+	}
+
+	// PublicClass: let fixed: Int, var count: Int
+	pubClass := findByFields("fixed", "count")
+	if pubClass == nil {
+		t.Fatalf("missing field descriptor for PublicClass (fixed, count) in %+v", descs)
+	}
+	if pubClass.Kind != 1 { // Class
+		t.Errorf("PublicClass Kind = %d, want 1 (Class)", pubClass.Kind)
+	}
+	if pubClass.Fields[0].Var {
+		t.Errorf("PublicClass.fixed Var = true, want false")
+	}
+	if !pubClass.Fields[1].Var {
+		t.Errorf("PublicClass.count Var = false, want true")
+	}
+
+	// PublicEnum: case empty, case payload(Int), indirect case recursive(PublicEnum)
+	// Swift orders payload cases before empty cases in FieldDescriptor.
+	var pubEnum *swiftruntime.DiscoveredFieldDescriptor
+	for i := range descs {
+		if len(descs[i].Fields) != 3 {
+			continue
+		}
+		seen := map[string]swiftruntime.DiscoveredField{}
+		for _, f := range descs[i].Fields {
+			seen[f.Name] = f
+		}
+		if _, ok1 := seen["empty"]; ok1 {
+			if _, ok2 := seen["payload"]; ok2 {
+				if _, ok3 := seen["recursive"]; ok3 {
+					pubEnum = &descs[i]
+					break
+				}
+			}
+		}
+	}
+	if pubEnum == nil {
+		t.Fatalf("missing field descriptor for PublicEnum in %+v", descs)
+	}
+	if pubEnum.Kind != 2 && pubEnum.Kind != 3 { // Enum or MultiPayloadEnum
+		t.Errorf("PublicEnum Kind = %d, want 2 (Enum) or 3 (MultiPayloadEnum)", pubEnum.Kind)
+	}
+	cases := make(map[string]swiftruntime.DiscoveredField, len(pubEnum.Fields))
+	for _, f := range pubEnum.Fields {
+		cases[f.Name] = f
+	}
+	if cases["empty"].MangledTypeName != "" || cases["empty"].IndirectCase {
+		t.Errorf("PublicEnum.empty = %+v, want empty type and IndirectCase=false", cases["empty"])
+	}
+	if cases["payload"].MangledTypeName != "Si" || cases["payload"].IndirectCase {
+		t.Errorf("PublicEnum.payload = %+v, want type Si and IndirectCase=false", cases["payload"])
+	}
+	if !cases["recursive"].IndirectCase || cases["recursive"].MangledTypeName == "" {
+		t.Errorf("PublicEnum.recursive = %+v, want IndirectCase=true and non-empty type", cases["recursive"])
+	}
+}
+
+func TestDiscoverClosedAndInvalid(t *testing.T) {
+	dylibPath, rt := buildDiscoverFixture(t)
+
+	var nilRT *swiftruntime.Runtime
+	if _, err := nilRT.DiscoverTypes(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("nil.DiscoverTypes err = %v, want ErrClosed", err)
+	}
+	if _, err := nilRT.DiscoverProtocols(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("nil.DiscoverProtocols err = %v, want ErrClosed", err)
+	}
+	if _, err := nilRT.DiscoverFieldDescriptors(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("nil.DiscoverFieldDescriptors err = %v, want ErrClosed", err)
+	}
+
+	if _, err := rt.DiscoverTypes(""); err == nil {
+		t.Error("DiscoverTypes(\"\") succeeded, want error")
+	}
+	if _, err := rt.DiscoverProtocols(""); err == nil {
+		t.Error("DiscoverProtocols(\"\") succeeded, want error")
+	}
+	if _, err := rt.DiscoverFieldDescriptors(""); err == nil {
+		t.Error("DiscoverFieldDescriptors(\"\") succeeded, want error")
+	}
+
+	closedRT, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatalf("swiftruntime.Open: %v", err)
+	}
+	if err := closedRT.Close(); err != nil {
+		t.Fatalf("closedRT.Close: %v", err)
+	}
+	if _, err := closedRT.DiscoverTypes(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("closed.DiscoverTypes err = %v, want ErrClosed", err)
+	}
+	if _, err := closedRT.DiscoverProtocols(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("closed.DiscoverProtocols err = %v, want ErrClosed", err)
+	}
+	if _, err := closedRT.DiscoverFieldDescriptors(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("closed.DiscoverFieldDescriptors err = %v, want ErrClosed", err)
 	}
 }
