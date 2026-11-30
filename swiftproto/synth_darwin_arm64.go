@@ -779,7 +779,13 @@ func RegisterConformance(rt *swiftruntime.Runtime, spec ConformanceSpec) (*Confo
 			case w.MangledType != "":
 				pw.resolvedMangle = w.MangledType
 			case w.AssociatedType.Valid():
-				if syn := lookupStructRecord(w.AssociatedType.Pointer()); syn != nil {
+				if w.AssociatedType.Kind() == swiftruntime.KindObjCClassWrapper {
+					name := w.AssociatedType.Name()
+					if name == "" {
+						return nil, fmt.Errorf("swiftproto: associated type witness %d ObjC class has empty name", i)
+					}
+					pw.resolvedMangle = fmt.Sprintf("So%d%sC", len(name), name)
+				} else if syn := lookupStructRecord(w.AssociatedType.Pointer()); syn != nil {
 					pw.directDesc = syn.descriptorAddr
 				} else if desc := nonGenericNominalDescriptor(w.AssociatedType); desc != 0 {
 					pw.resolvedDesc = desc
@@ -794,6 +800,11 @@ func RegisterConformance(rt *swiftruntime.Runtime, spec ConformanceSpec) (*Confo
 		case WitnessAssociatedConformance:
 			if w.WitnessTable == 0 && w.AssociatedConformanceFunc == nil {
 				return nil, fmt.Errorf("swiftproto: associated conformance witness %d has neither witness table nor callback", i)
+			}
+			needAssocConfSlots++
+		case WitnessBaseProtocol:
+			if w.WitnessTable == 0 {
+				return nil, fmt.Errorf("swiftproto: base protocol witness %d has zero witness table", i)
 			}
 			needAssocConfSlots++
 		default:
@@ -902,6 +913,18 @@ func RegisterConformance(rt *swiftruntime.Runtime, spec ConformanceSpec) (*Confo
 			}
 			// Bit 0 = 1 tags the resilient witness implementation as a mangled
 			// associated conformance record (recAddr is 2-byte aligned).
+			implTargets[i] = recAddr + 1
+
+		case WitnessBaseProtocol:
+			// An inherited base-protocol resilient witness uses an accessor
+			// slot in __TEXT returning the base protocol's witness table.
+			slot := assocConfNext
+			assocConfNext++
+			assocWitnessTable[slot] = pw.w.WitnessTable
+			_, recAddr, err := slabPutAssocConfRecord(assocConfSlotPC(slot))
+			if err != nil {
+				return rollback(err)
+			}
 			implTargets[i] = recAddr + 1
 		}
 	}

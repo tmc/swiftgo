@@ -103,6 +103,11 @@ const (
 	// WitnessAssociatedConformance binds an associated conformance requirement
 	// descriptor (symbol ending in "Tn") to a protocol witness table.
 	WitnessAssociatedConformance
+
+	// WitnessBaseProtocol binds an inherited base-protocol requirement
+	// descriptor (symbol ending in "Tb") to the conforming type's base
+	// protocol witness table.
+	WitnessBaseProtocol
 )
 
 // Witness describes one resilient witness entry in a [ConformanceSpec].
@@ -222,6 +227,17 @@ func AssociatedConformanceFuncWitness(reqAddr uintptr, fn func(assocMeta, selfMe
 		Kind:                      WitnessAssociatedConformance,
 		Requirement:               reqAddr,
 		AssociatedConformanceFunc: fn,
+	}
+}
+
+// BaseProtocolWitness returns a [Witness] binding an inherited base-protocol
+// requirement descriptor at reqAddr (a "Tb" symbol) to the conforming type's
+// protocol witness table for that base protocol.
+func BaseProtocolWitness(reqAddr, witnessTable uintptr) Witness {
+	return Witness{
+		Kind:         WitnessBaseProtocol,
+		Requirement:  reqAddr,
+		WitnessTable: witnessTable,
 	}
 }
 
