@@ -66,10 +66,6 @@ func slabPutU32(off int, v uint32) {
 	binary.LittleEndian.PutUint32(slabBytes()[off:off+4], v)
 }
 
-func slabPutU64(off int, v uint64) {
-	binary.LittleEndian.PutUint64(slabBytes()[off:off+8], v)
-}
-
 func slabPutPtr(off int, v uintptr) {
 	binary.LittleEndian.PutUint64(slabBytes()[off:off+8], uint64(v))
 }

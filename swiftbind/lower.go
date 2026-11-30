@@ -3,7 +3,6 @@ package swiftbind
 import (
 	"fmt"
 	"reflect"
-	"runtime"
 	"strings"
 
 	"github.com/tmc/swiftgo/swiftcall"
@@ -55,13 +54,6 @@ func alignUp(n, align int) int {
 type loweredMeta struct {
 	paramNominals []resolvedNominal // nil when no *swiftgo.Value params
 	resNominal    resolvedNominal   // kind == nominalNone when scalar/void
-}
-
-// matchAndLowerSync verifies that p is a provably sound synchronous free Swift
-// function matching fnType and lowers it to a validated swiftcall.Plan.
-func matchAndLowerSync(p parsedSymbol, fnType reflect.Type) (swiftcall.Plan, *funcSignature, error) {
-	plan, sig, _, err := matchAndLowerSyncWithResolver(p, fnType, runtime.GOARCH, nil)
-	return plan, sig, err
 }
 
 func matchAndLowerSyncForArch(p parsedSymbol, fnType reflect.Type, goarch string) (swiftcall.Plan, *funcSignature, error) {
