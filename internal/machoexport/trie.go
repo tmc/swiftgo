@@ -451,6 +451,39 @@ func cStringBytes(b []byte) string {
 }
 
 const section64Size = 80
+const lcReexportDylib = 0x8000001f
+
+func parseMachO64Reexports(cmds []byte, ncmds uint32) ([]string, error) {
+	var out []string
+	var off uint64
+	for i := range ncmds {
+		if off+8 > uint64(len(cmds)) {
+			return nil, fmt.Errorf("machoexport: load command %d truncated", i)
+		}
+		cmd := binary.LittleEndian.Uint32(cmds[off : off+4])
+		cmdsize := binary.LittleEndian.Uint32(cmds[off+4 : off+8])
+		if cmdsize < 8 || off+uint64(cmdsize) > uint64(len(cmds)) {
+			return nil, fmt.Errorf("machoexport: load command %d invalid size %d", i, cmdsize)
+		}
+		lc := cmds[off : off+uint64(cmdsize)]
+		off += uint64(cmdsize)
+
+		if cmd != lcReexportDylib {
+			continue
+		}
+		if len(lc) < 24 {
+			return nil, fmt.Errorf("machoexport: LC_REEXPORT_DYLIB command %d too small (%d)", i, len(lc))
+		}
+		nameOff := uint64(binary.LittleEndian.Uint32(lc[8:12]))
+		if nameOff >= uint64(len(lc)) {
+			return nil, fmt.Errorf("machoexport: LC_REEXPORT_DYLIB command %d name offset %d out of range", i, nameOff)
+		}
+		if p := cStringBytes(lc[nameOff:]); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
 
 func parseMachO64Section(cmds []byte, ncmds uint32, wantSeg, wantSect string) (vmaddr, size uint64, ok bool, err error) {
 	var off uint64

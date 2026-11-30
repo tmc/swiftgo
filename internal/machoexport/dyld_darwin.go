@@ -3,9 +3,11 @@
 package machoexport
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sync"
 	"unsafe"
 
@@ -119,6 +121,79 @@ func (img Image) ReadExports(prefix string) ([]Export, error) {
 // libraries residing in the dyld shared cache. Normal exports have Address
 // populated with their resolved runtime address; re-exports and
 // stub-and-resolver entries leave Address set to 0.
+// Reexports returns the LC_REEXPORT_DYLIB install paths declared by img.
+func (img Image) Reexports() ([]string, error) {
+	if img.header == 0 {
+		return nil, errors.New("machoexport: empty image")
+	}
+	hdrBytes := copyForeignBytes(img.header, machHeader64Size)
+	ncmds, sizeofcmds, err := parseMachO64Header(hdrBytes)
+	if err != nil {
+		return nil, fmt.Errorf("machoexport: %s: %w", img.path, err)
+	}
+	cmds := copyForeignBytes(img.header+machHeader64Size, int(sizeofcmds))
+	paths, err := parseMachO64Reexports(cmds, ncmds)
+	if err != nil {
+		return nil, fmt.Errorf("machoexport: %s: %w", img.path, err)
+	}
+	return paths, nil
+}
+
+// ReadExportsWithReexports reads exports matching prefix from img and
+// recursively from every loaded LC_REEXPORT_DYLIB image it re-exports.
+// Earlier images win on duplicate symbol names; unloaded re-exports are
+// skipped gracefully. The returned slice is sorted by Name.
+func (img Image) ReadExportsWithReexports(prefix string) ([]Export, error) {
+	if img.header == 0 {
+		return nil, errors.New("machoexport: empty image")
+	}
+	visited := map[uintptr]struct{}{img.header: {}}
+	queue := []Image{img}
+	seenName := make(map[string]struct{})
+	var all []Export
+
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+
+		exports, err := cur.ReadExports(prefix)
+		if err != nil {
+			if cur.header == img.header {
+				return nil, err
+			}
+			continue
+		}
+		for _, exp := range exports {
+			if _, dup := seenName[exp.Name]; dup {
+				continue
+			}
+			seenName[exp.Name] = struct{}{}
+			all = append(all, exp)
+		}
+
+		reexports, err := cur.Reexports()
+		if err != nil {
+			continue
+		}
+		for _, rp := range reexports {
+			rimg, err := FindImage(rp)
+			if err != nil || rimg.header == 0 {
+				continue
+			}
+			if _, ok := visited[rimg.header]; ok {
+				continue
+			}
+			visited[rimg.header] = struct{}{}
+			queue = append(queue, rimg)
+		}
+	}
+
+	slices.SortFunc(all, func(a, b Export) int {
+		return cmp.Compare(a.Name, b.Name)
+	})
+	return all, nil
+}
+
 // SectionAddress locates the in-memory address and byte size of section
 // (segName, sectName) in img (for example "__TEXT", "__swift5_proto").
 // It returns ok=false with a nil error when the image has no such section.

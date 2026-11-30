@@ -144,7 +144,7 @@ func (l *Library) buildIndexForPrefix(gen uint64, prefix string) (*symbolIndex, 
 			}
 			continue
 		}
-		exports, err := mimg.ReadExports(prefix)
+		exports, err := mimg.ReadExportsWithReexports(prefix)
 		if err != nil {
 			if firstErr == nil {
 				firstErr = err

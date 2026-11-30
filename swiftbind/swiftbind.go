@@ -122,7 +122,7 @@ func (b *Binder) ensureIndexed() error {
 	if err != nil {
 		return err
 	}
-	exports, err := b.img.ReadExports("_$s")
+	exports, err := b.img.ReadExportsWithReexports("_$s")
 	if err != nil {
 		return fmt.Errorf("swiftbind: read exports for %q: %w", b.path, err)
 	}
@@ -225,7 +225,7 @@ func (b *Binder) lookupPrefix(name, prefix string) ([]parsedSymbol, error) {
 	}
 	entries, ok := b.prefixCache[prefix]
 	if !ok {
-		exports, err := b.img.ReadExports(prefix)
+		exports, err := b.img.ReadExportsWithReexports(prefix)
 		if err != nil {
 			return nil, fmt.Errorf("swiftbind: read exports(%q) for %q: %w", prefix, b.path, err)
 		}

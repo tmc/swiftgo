@@ -318,7 +318,7 @@ func (b *Binder) classMemberExports(typeName string) ([]parsedSymbol, error) {
 		if !b.indexed {
 			entries, ok := b.prefixCache[prefix]
 			if !ok {
-				exports, err := b.img.ReadExports(prefix)
+				exports, err := b.img.ReadExportsWithReexports(prefix)
 				if err != nil {
 					b.mu.Unlock()
 					return nil, err
