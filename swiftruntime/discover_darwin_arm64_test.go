@@ -385,4 +385,87 @@ func TestDiscoverClosedAndInvalid(t *testing.T) {
 	if _, err := closedRT.DiscoverFieldDescriptors(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
 		t.Errorf("closed.DiscoverFieldDescriptors err = %v, want ErrClosed", err)
 	}
+	if _, err := closedRT.DiscoverAllConformances(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("closed.DiscoverAllConformances err = %v, want ErrClosed", err)
+	}
+	if _, err := closedRT.DiscoverAssociatedTypes(dylibPath); !errors.Is(err, swiftruntime.ErrClosed) {
+		t.Errorf("closed.DiscoverAssociatedTypes err = %v, want ErrClosed", err)
+	}
+}
+
+const assocFixtureSource = `
+public protocol Boxed {
+	associatedtype Element
+	associatedtype Tag
+	var value: Element { get }
+}
+
+public protocol Marker {}
+
+public struct IntBox: Boxed, Marker {
+	public typealias Element = Int
+	public typealias Tag = String
+	public var value: Int
+}
+`
+
+func TestDiscoverAllConformancesAndAssociatedTypes(t *testing.T) {
+	dir := t.TempDir()
+	srcPath := filepath.Join(dir, "AssocMod.swift")
+	if err := os.WriteFile(srcPath, []byte(assocFixtureSource), 0o644); err != nil {
+		t.Fatalf("write fixture: %v", err)
+	}
+	built, err := fixture.BuildAs("AssocMod", srcPath)
+	if err != nil {
+		fixture.SkipOrFail(t, "build AssocMod: %v", err)
+	}
+	dylibPath := filepath.Join(built, "libAssocMod.dylib")
+
+	rt, err := swiftruntime.Open()
+	if err != nil {
+		t.Fatalf("swiftruntime.Open: %v", err)
+	}
+	defer rt.Close()
+	if err := rt.Load(dylibPath); err != nil {
+		t.Fatalf("rt.Load: %v", err)
+	}
+
+	confs, err := rt.DiscoverAllConformances(dylibPath)
+	if err != nil {
+		t.Fatalf("DiscoverAllConformances: %v", err)
+	}
+	seenProtos := make(map[string]bool)
+	for _, c := range confs {
+		if c.Name == "IntBox" {
+			if !c.Type.Valid() || !c.Protocol.Valid() || c.WitnessTable == 0 {
+				t.Errorf("invalid conformance record for IntBox:%s: %+v", c.ProtocolName, c)
+			}
+			seenProtos[c.ProtocolName] = true
+		}
+	}
+	for _, want := range []string{"Boxed", "Marker"} {
+		if !seenProtos[want] {
+			t.Errorf("DiscoverAllConformances missing IntBox:%s (got %v)", want, seenProtos)
+		}
+	}
+
+	assocs, err := rt.DiscoverAssociatedTypes(dylibPath)
+	if err != nil {
+		t.Fatalf("DiscoverAssociatedTypes: %v", err)
+	}
+	if len(assocs) == 0 {
+		t.Fatal("DiscoverAssociatedTypes returned 0 descriptors, want >= 1")
+	}
+	gotBindings := make(map[string]string)
+	for _, d := range assocs {
+		for _, a := range d.AssociatedTypes {
+			gotBindings[a.Name] = a.SubstitutedTypeName
+		}
+	}
+	if got := gotBindings["Element"]; got != "Si" {
+		t.Errorf("associatedtype Element = %q, want %q (all=%v)", got, "Si", gotBindings)
+	}
+	if got := gotBindings["Tag"]; got != "SS" {
+		t.Errorf("associatedtype Tag = %q, want %q (all=%v)", got, "SS", gotBindings)
+	}
 }

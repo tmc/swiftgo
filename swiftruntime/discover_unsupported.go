@@ -43,3 +43,21 @@ func (rt *Runtime) DiscoverFieldDescriptors(imagePath string) ([]DiscoveredField
 	}
 	return nil, fmt.Errorf("swiftruntime: discover field descriptors: %w", swiftcall.ErrUnsupportedPlatform)
 }
+
+// DiscoverAllConformances returns an error wrapping
+// [swiftcall.ErrUnsupportedPlatform] on unsupported platforms.
+func (rt *Runtime) DiscoverAllConformances(imagePath string) ([]ConformanceRecord, error) {
+	if rt == nil {
+		return nil, ErrClosed
+	}
+	return nil, fmt.Errorf("swiftruntime: discover conformances: %w", swiftcall.ErrUnsupportedPlatform)
+}
+
+// DiscoverAssociatedTypes returns an error wrapping
+// [swiftcall.ErrUnsupportedPlatform] on unsupported platforms.
+func (rt *Runtime) DiscoverAssociatedTypes(imagePath string) ([]DiscoveredAssociatedTypeDescriptor, error) {
+	if rt == nil {
+		return nil, ErrClosed
+	}
+	return nil, fmt.Errorf("swiftruntime: discover associated types: %w", swiftcall.ErrUnsupportedPlatform)
+}

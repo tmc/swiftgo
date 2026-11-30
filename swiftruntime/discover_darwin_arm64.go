@@ -34,6 +34,10 @@ const (
 	fieldRecordMinSize      = 12
 	fieldFlagIsIndirectCase = 1 << 0
 	fieldFlagIsVar          = 1 << 1
+
+	// Swift 5+ ABI AssociatedTypeDescriptor header and record layout constants.
+	assocTypeDescHeaderSize = 16
+	assocTypeRecordMinSize  = 8
 )
 
 func (rt *Runtime) openSection(op, imagePath, section string) (uintptr, uint64, bool, error) {
@@ -80,7 +84,21 @@ func (rt *Runtime) DiscoverConformances(imagePath string, proto Protocol) ([]Con
 	if !proto.Valid() {
 		return nil, errors.New("swiftruntime: invalid protocol")
 	}
+	return rt.discoverConformances(imagePath, proto.Pointer())
+}
 
+// DiscoverAllConformances scans the already-loaded image at imagePath for all
+// concrete non-generic protocol conformances in its __TEXT,__swift5_proto
+// section, returning each matching type's metadata, protocol handle, and
+// runtime witness table in section order.
+//
+// Generic conformances and non-nominal references are skipped. Images without
+// a __TEXT,__swift5_proto section return an empty slice and nil error.
+func (rt *Runtime) DiscoverAllConformances(imagePath string) ([]ConformanceRecord, error) {
+	return rt.discoverConformances(imagePath, 0)
+}
+
+func (rt *Runtime) discoverConformances(imagePath string, filterProto uintptr) ([]ConformanceRecord, error) {
 	sectAddr, sectSize, ok, err := rt.openSection("discover conformances", imagePath, "__swift5_proto")
 	if err != nil {
 		return nil, err
@@ -89,14 +107,17 @@ func (rt *Runtime) DiscoverConformances(imagePath string, proto Protocol) ([]Con
 		return nil, nil
 	}
 
-	protoAddr := proto.Pointer()
 	var out []ConformanceRecord
 	for off := uint64(0); off+4 <= sectSize; off += 4 {
 		confDesc := readRelPtr(sectAddr + uintptr(off))
 		if confDesc == 0 {
 			continue
 		}
-		if readRelIndirectablePtr(confDesc) != protoAddr {
+		protoDesc := readRelIndirectablePtr(confDesc)
+		if protoDesc == 0 {
+			continue
+		}
+		if filterProto != 0 && protoDesc != filterProto {
 			continue
 		}
 
@@ -139,16 +160,20 @@ func (rt *Runtime) DiscoverConformances(imagePath string, proto Protocol) ([]Con
 		if err != nil {
 			continue
 		}
+		proto := ProtocolFromPointer(protoDesc)
 		wt, err := typ.WitnessTable(proto)
 		if err != nil || wt == 0 {
 			continue
 		}
 
 		name := readCStringLimit(readRelPtr(typeDesc+8), 4096)
+		protoName := readCStringLimit(readRelPtr(protoDesc+8), 4096)
 		out = append(out, ConformanceRecord{
 			Type:         typ,
+			Protocol:     proto,
 			WitnessTable: wt,
 			Name:         name,
+			ProtocolName: protoName,
 		})
 	}
 	return out, nil
@@ -307,6 +332,65 @@ func (rt *Runtime) DiscoverFieldDescriptors(imagePath string) ([]DiscoveredField
 			Fields:          fields,
 		})
 		off = recordsOff + numFields*recSize
+	}
+	return out, nil
+}
+
+// DiscoverAssociatedTypes scans the already-loaded image at imagePath for
+// Swift associated-type reflection descriptors by reading its
+// __TEXT,__swift5_assocty section.
+//
+// Images without a __TEXT,__swift5_assocty section return an empty slice and
+// nil error. Corrupt or truncated descriptors return an error.
+func (rt *Runtime) DiscoverAssociatedTypes(imagePath string) ([]DiscoveredAssociatedTypeDescriptor, error) {
+	sectAddr, sectSize, ok, err := rt.openSection("discover associated types", imagePath, "__swift5_assocty")
+	if err != nil {
+		return nil, err
+	}
+	if !ok || sectSize < assocTypeDescHeaderSize {
+		return nil, nil
+	}
+
+	var out []DiscoveredAssociatedTypeDescriptor
+	for off := uint64(0); off+assocTypeDescHeaderSize <= sectSize; {
+		descAddr := sectAddr + uintptr(off)
+		conformingType := readMangledNameLimit(readRelPtr(descAddr), 4096)
+		protocolType := readMangledNameLimit(readRelPtr(descAddr+4), 4096)
+		numAssoc := uint64(*(*uint32)(rawPointer(descAddr + 8)))
+		recSize := uint64(*(*uint32)(rawPointer(descAddr + 12)))
+
+		recordsOff := off + assocTypeDescHeaderSize
+		remaining := sectSize - recordsOff
+		if recSize < assocTypeRecordMinSize {
+			if numAssoc > 0 {
+				return out, fmt.Errorf("swiftruntime: discover associated types %s: corrupt record size %d at offset %d", imagePath, recSize, off)
+			}
+			recSize = assocTypeRecordMinSize
+		}
+		if numAssoc > remaining/recSize {
+			return out, fmt.Errorf("swiftruntime: discover associated types %s: truncated descriptor at offset %d (%d records of %d bytes, %d bytes remaining)", imagePath, off, numAssoc, recSize, remaining)
+		}
+
+		var items []DiscoveredAssociatedType
+		if numAssoc > 0 {
+			items = make([]DiscoveredAssociatedType, 0, numAssoc)
+			for i := range numAssoc {
+				recAddr := sectAddr + uintptr(recordsOff+i*recSize)
+				name := readCStringLimit(readRelPtr(recAddr), 4096)
+				subst := readMangledNameLimit(readRelPtr(recAddr+4), 4096)
+				items = append(items, DiscoveredAssociatedType{
+					Name:                name,
+					SubstitutedTypeName: subst,
+				})
+			}
+		}
+
+		out = append(out, DiscoveredAssociatedTypeDescriptor{
+			ConformingTypeName: conformingType,
+			ProtocolTypeName:   protocolType,
+			AssociatedTypes:    items,
+		})
+		off = recordsOff + numAssoc*recSize
 	}
 	return out, nil
 }

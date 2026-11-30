@@ -6,11 +6,16 @@ package swiftruntime
 type ConformanceRecord struct {
 	// Type is the conforming Swift type's runtime metadata.
 	Type Type
+	// Protocol is the protocol handle the type conforms to.
+	Protocol Protocol
 	// WitnessTable is the runtime protocol witness table for Type's
-	// conformance to the queried protocol.
+	// conformance to Protocol.
 	WitnessTable uintptr
 	// Name is the nominal type's unqualified name from its type descriptor.
 	Name string
+	// ProtocolName is the protocol's unqualified name from its protocol
+	// descriptor.
+	ProtocolName string
 }
 
 // A DiscoveredType describes a nominal type (class, struct, or enum) discovered
@@ -70,4 +75,27 @@ type DiscoveredFieldDescriptor struct {
 	Kind uint16
 	// Fields lists the stored properties or enum cases in declaration order.
 	Fields []DiscoveredField
+}
+
+// A DiscoveredAssociatedType maps one associated type name to its substituted
+// mangled type name in a [DiscoveredAssociatedTypeDescriptor].
+type DiscoveredAssociatedType struct {
+	// Name is the associated type's unqualified name (for example "Element").
+	Name string
+	// SubstitutedTypeName is the raw mangled name of the concrete type bound
+	// to Name.
+	SubstitutedTypeName string
+}
+
+// A DiscoveredAssociatedTypeDescriptor describes the associated-type bindings
+// for one protocol conformance in a loaded image's __TEXT,__swift5_assocty
+// section.
+type DiscoveredAssociatedTypeDescriptor struct {
+	// ConformingTypeName is the raw mangled name of the conforming type.
+	ConformingTypeName string
+	// ProtocolTypeName is the raw mangled name of the protocol.
+	ProtocolTypeName string
+	// AssociatedTypes lists the conformance's associated-type bindings in
+	// section order.
+	AssociatedTypes []DiscoveredAssociatedType
 }
